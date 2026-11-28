@@ -1,0 +1,186 @@
+// Aero Client browser smoke test (runs on GitHub's computers, see .github/workflows/build.yml).
+//
+// For each browser: opens the web build, waits for the game to start, clicks
+// through the name screen, the welcome guide, the title screen and Aero
+// Settings, creates a singleplayer world, and measures the frame rate with the
+// Low-end preset off and on. It prints every error the page shows, a summary
+// table, and small screenshots (as text) so they can be read from the log.
+//
+// Usage: node tests/browser/smoke.mjs <url> [browser names...]
+import { chromium, firefox, webkit } from 'playwright';
+
+const URL = process.argv[2] || 'http://localhost:8080/index.html';
+const ONLY = process.argv.slice(3);
+const W = 1166, H = 518; // same size as the desktop tests, so the GUI scale is 2
+
+const BROWSERS = [
+  { name: 'Chrome', type: chromium, opts: { channel: 'chrome' } },
+  { name: 'Edge', type: chromium, opts: { channel: 'msedge' } },
+  { name: 'Firefox', type: firefox, opts: {} },
+  { name: 'WebKit (Safari engine)', type: webkit, opts: {} },
+];
+
+// Where things are on screen at 1166x518 (game pixels = screen pixels).
+const AT = {
+  profileDone: [581, 441],
+  welcomeNext: [817, 447],
+  singleplayer: [580, 244],
+  aeroSettings: [480, 339],
+  lowEnd: [683, 331],
+  settingsDone: [581, 476],
+  createNew: [738, 433],
+  worldName: [580, 226],
+  moreOptions: [580, 392],
+  allowCheats: [420, 320],
+  createWorld: [420, 480],
+  menuGear: [982, 42],
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function shot(page, label) {
+  try {
+    const buf = await page.screenshot({ type: 'jpeg', quality: 45 });
+    const b64 = buf.toString('base64');
+    const parts = Math.ceil(b64.length / 3000);
+    for (let i = 0; i < parts; i++) {
+      console.log(`SHOT ${label.replace(/\s+/g, '_')} ${i + 1}/${parts} ${b64.slice(i * 3000, (i + 1) * 3000)}`);
+    }
+  } catch (e) {
+    console.log(`(no screenshot for ${label}: ${e.message})`);
+  }
+}
+
+async function click(page, [x, y], wait = 700) {
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await sleep(60);
+  await page.mouse.up();
+  await sleep(wait);
+}
+
+/** Frames drawn per second, counted from the game's requestAnimationFrame calls. */
+async function measureFps(page, seconds) {
+  const start = await page.evaluate(() => window.__aeroFrames || 0);
+  await sleep(seconds * 1000);
+  const end = await page.evaluate(() => window.__aeroFrames || 0);
+  return Math.round(((end - start) / seconds) * 10) / 10;
+}
+
+async function waitForLog(logs, pattern, ms) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    if (logs.some((l) => pattern.test(l))) return true;
+    await sleep(500);
+  }
+  return false;
+}
+
+async function testBrowser(b) {
+  const result = { browser: b.name, started: false, world: false, errors: [], fpsOff: '-', fpsOn: '-', notes: [] };
+  let browser;
+  try {
+    browser = await b.type.launch({ ...b.opts, headless: false,
+      args: b.type === chromium ? ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] : [] });
+  } catch (e) {
+    result.notes.push('could not start: ' + e.message.split('\n')[0]);
+    return result;
+  }
+  const page = await browser.newPage({ viewport: { width: W, height: H } });
+  // count frames: the game asks for one animation frame per frame it draws
+  await page.addInitScript(() => {
+    window.__aeroFrames = 0;
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) => raf((t) => { window.__aeroFrames++; cb(t); });
+  });
+  const logs = [];
+  page.on('console', (m) => {
+    const text = m.text();
+    logs.push(text);
+    if (m.type() === 'error' && !/favicon|ERR_NAME_NOT_RESOLVED|net::ERR|WebSocket connection/i.test(text)) {
+      result.errors.push(text.slice(0, 300));
+    }
+  });
+  page.on('pageerror', (e) => result.errors.push('page error: ' + String(e.message || e).slice(0, 300)));
+
+  try {
+    await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
+    result.started = await waitForLog(logs, /Aero Client .* loaded/, 120000);
+    await sleep(6000);
+    const gl = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      return c.getContext('webgl2') ? 'WebGL 2' : (c.getContext('webgl') ? 'WebGL 1 only' : 'no WebGL');
+    });
+    result.notes.push(gl);
+    await shot(page, `${b.name} 1 start`);
+    if (!result.started) {
+      const text = await page.evaluate(() => document.body.innerText.slice(0, 400));
+      result.notes.push('page says: ' + text.replace(/\s+/g, ' '));
+      return result;
+    }
+    await click(page, AT.profileDone, 2500);
+    await shot(page, `${b.name} 2 welcome`);
+    await click(page, AT.welcomeNext, 900);
+    await click(page, AT.welcomeNext, 900);
+    await shot(page, `${b.name} 3 welcome page 3`);
+    await click(page, AT.welcomeNext, 2000);
+    await shot(page, `${b.name} 4 title screen`);
+    await click(page, AT.aeroSettings, 1200);
+    await shot(page, `${b.name} 5 aero settings`);
+    await click(page, AT.settingsDone, 1200);
+
+    // a new singleplayer world
+    await click(page, AT.singleplayer, 2500);
+    await click(page, AT.createNew, 1500);
+    await click(page, AT.worldName, 300);
+    for (let i = 0; i < 12; i++) await page.keyboard.press('Backspace');
+    await page.keyboard.type('Test', { delay: 50 });
+    await click(page, AT.moreOptions, 800);
+    await click(page, AT.allowCheats, 500);
+    await click(page, AT.createWorld, 1000);
+    result.world = await waitForLog(logs, /joined the game|logged in with entity id/i, 180000);
+    await sleep(15000); // let the chunks around the player load
+    await shot(page, `${b.name} 6 in world`);
+    result.fpsOff = await measureFps(page, 15);
+
+    // Low-end preset: Right Shift -> gear -> Low-end Preset (two clicks) -> Done -> close
+    await page.keyboard.press('ShiftRight');
+    await sleep(1200);
+    await click(page, AT.menuGear, 1200);
+    await click(page, AT.lowEnd, 400);
+    await click(page, AT.lowEnd, 1200);
+    await shot(page, `${b.name} 7 low-end applied`);
+    await click(page, AT.settingsDone, 1000);
+    await page.keyboard.press('Escape');
+    await sleep(8000);
+    result.fpsOn = await measureFps(page, 15);
+    await shot(page, `${b.name} 8 in world low-end`);
+
+    const crashed = await page.evaluate(() => /crash/i.test(document.body.innerText || ''));
+    if (crashed) result.notes.push('CRASH SCREEN SHOWN');
+  } catch (e) {
+    result.notes.push('test stopped: ' + e.message.split('\n')[0]);
+  } finally {
+    const aeroLines = logs.filter((l) => /Aero Client|AeroClient|\[aeroclient/i.test(l)).slice(0, 8);
+    console.log(`--- ${b.name}: Aero log lines ---\n${aeroLines.join('\n')}`);
+    const javaErrors = logs.filter((l) => /Exception|Error:|ERROR\]/.test(l) && !/WebSocket|UnknownHost|ERR_NAME|eagler\.host/i.test(l));
+    if (javaErrors.length) console.log(`--- ${b.name}: errors in the game log ---\n${javaErrors.slice(0, 30).join('\n')}`);
+    await browser.close().catch(() => {});
+  }
+  return result;
+}
+
+const results = [];
+for (const b of BROWSERS) {
+  if (ONLY.length && !ONLY.some((n) => b.name.toLowerCase().startsWith(n.toLowerCase()))) continue;
+  console.log(`=== ${b.name} ===`);
+  const r = await testBrowser(b);
+  results.push(r);
+  console.log(JSON.stringify(r));
+}
+console.log('\nRESULTS');
+console.log('Browser | Started | World | FPS (default) | FPS (Low-end) | Errors | Notes');
+for (const r of results) {
+  console.log(`${r.browser} | ${r.started ? 'yes' : 'NO'} | ${r.world ? 'yes' : 'no'} | ${r.fpsOff} | ${r.fpsOn} | ${r.errors.length} | ${r.notes.join('; ')}`);
+  for (const e of r.errors.slice(0, 10)) console.log(`   error: ${e}`);
+}

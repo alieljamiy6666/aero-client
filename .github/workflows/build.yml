@@ -63,3 +63,36 @@ jobs:
             javascript/favicon.png
             javascript/lang/
           if-no-files-found: error
+
+  # Opens the web build in real browsers and plays it a little (see tests/browser/smoke.mjs).
+  # The results table and small screenshots are printed in this job's log.
+  browser-tests:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Get the web build from the build job
+        uses: actions/download-artifact@v4
+        with:
+          name: aero-client-web
+          path: web
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the test browsers (Chrome and Edge are already there)
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps firefox webkit
+
+      - name: Test in Chrome, Edge, Firefox and WebKit (Safari's engine)
+        run: |
+          (cd web && python3 -m http.server 8080 > /dev/null 2>&1 &)
+          sleep 2
+          xvfb-run -a -s "-screen 0 1920x1080x24" node tests/browser/smoke.mjs http://localhost:8080/index.html
