@@ -143,11 +143,18 @@ public final class AeroBranding {
 
 	// ---------------- title screen ----------------
 
-	/** Logo size for the title screen: as big as fits above the buttons, at most 3. */
+	/** The player card in the title screen's top-left corner ends about here. */
+	private static final int CARD_RIGHT = 160, CARD_BOTTOM = 40;
+
+	/** Logo size for the title screen: as big as fits above the buttons (and below the player card), at most 3. */
 	public static int titleLogoScale(int width, int height) {
 		int room = height / 4 + 48 - 24;
-		int scale = Math.min((width - 20) / LOGO_W, room / LOGO_H);
-		return Math.max(1, Math.min(3, scale));
+		int scale = Math.max(1, Math.min(3, Math.min((width - 20) / LOGO_W, room / LOGO_H)));
+		while (scale > 1 && width / 2 - LOGO_W * scale / 2 < CARD_RIGHT
+				&& CARD_BOTTOM + LOGO_H * scale > height / 4 + 48 - 6) {
+			scale--; // small screens: shrink it so it fits between the player card and the buttons
+		}
+		return scale;
 	}
 
 	public static int titleLogoX(int width, int height) {
@@ -156,7 +163,11 @@ public final class AeroBranding {
 
 	public static int titleLogoY(int width, int height) {
 		int scale = titleLogoScale(width, height);
-		return Math.max(6, (height / 4 + 48 - LOGO_H * scale) / 2 - 2);
+		int y = Math.max(6, (height / 4 + 48 - LOGO_H * scale) / 2 - 2);
+		if (titleLogoX(width, height) < CARD_RIGHT) { // stay below the player card
+			y = Math.max(y, Math.min(CARD_BOTTOM, height / 4 + 48 - 6 - LOGO_H * scale));
+		}
+		return y;
 	}
 
 	/** Draws the animated logo where the Minecraft title used to be. */

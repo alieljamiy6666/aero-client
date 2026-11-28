@@ -105,7 +105,11 @@ async function testBrowser(b) {
 
   try {
     await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
-    result.started = await waitForLog(logs, /Aero Client .* loaded/, 120000);
+    // browsers only allow sound after a key press or click, and the game waits for one
+    await sleep(4000);
+    await page.mouse.click(W / 2, H / 2);
+    await page.keyboard.press('Enter');
+    result.started = await waitForLog(logs, /Aero Client .* loaded/, 150000);
     await sleep(6000);
     const gl = await page.evaluate(() => {
       const c = document.createElement('canvas');
@@ -162,7 +166,8 @@ async function testBrowser(b) {
     result.notes.push('test stopped: ' + e.message.split('\n')[0]);
   } finally {
     const aeroLines = logs.filter((l) => /Aero Client|AeroClient|\[aeroclient/i.test(l)).slice(0, 8);
-    console.log(`--- ${b.name}: Aero log lines ---\n${aeroLines.join('\n')}`);
+    console.log(`--- ${b.name}: ${logs.length} console lines; Aero lines: ---\n${aeroLines.join('\n')}`);
+    if (!result.started) console.log(`--- ${b.name}: first console lines ---\n${logs.slice(0, 25).join('\n')}`);
     const javaErrors = logs.filter((l) => /Exception|Error:|ERROR\]/.test(l) && !/WebSocket|UnknownHost|ERR_NAME|eagler\.host/i.test(l));
     if (javaErrors.length) console.log(`--- ${b.name}: errors in the game log ---\n${javaErrors.slice(0, 30).join('\n')}`);
     await browser.close().catch(() => {});

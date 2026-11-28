@@ -313,7 +313,7 @@ public class AeroKeybindsScreen extends GuiScreen {
 		// help line (or the last note) at the bottom of the panel
 		long sinceNote = Minecraft.getSystemTime() - this.noteAt;
 		String help = this.listeningFor != null ? "Press a key...  Esc cancels, Backspace clears it"
-				: sinceNote < 3000L ? this.note : "Click a key to change it.  Right-click puts it back to default.";
+				: sinceNote < 3000L ? this.note : "Click a key to change it. Right-click resets it.";
 		TextUtil.drawCenteredTrimmed(this.fontRendererObj, help, this.width / 2.0F, this.panelY + this.panelH - 14,
 				(int) this.panelW - 20, Theme.withAlpha(this.listeningFor != null ? Theme.accentLight : Theme.textFaded, a));
 		super.drawScreen(mouseX, mouseY, partialTicks);

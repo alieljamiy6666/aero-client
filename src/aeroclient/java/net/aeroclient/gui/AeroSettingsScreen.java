@@ -42,22 +42,25 @@ public class AeroSettingsScreen extends GuiScreen {
 	public void initGui() {
 		this.buttonList.clear();
 		this.panelW = Math.min(300, this.width - 20);
-		this.panelH = 214;
+		boolean compact = this.height < 252; // small screens: a little tighter so Done still fits
+		int step = compact ? 22 : 24, top = compact ? 70 : 76;
+		this.panelH = top + 4 * step + 20 + 18;
 		this.panelX = this.width / 2.0F - this.panelW / 2.0F;
 		this.panelY = Math.max(8, this.height / 2.0F - this.panelH / 2.0F - 14);
 		int cx = this.width / 2;
-		int y = (int) this.panelY + 76;
+		int y = (int) this.panelY + top;
 		this.buttonList.add(new GuiButton(ID_BUTTONS, cx - 100, y, 200, 20, buttonsLabel()));
-		this.buttonList.add(new GuiButton(ID_BACKGROUND, cx - 100, y + 24, 200, 20, backgroundLabel()));
-		this.buttonList.add(new GuiButton(ID_PROFILES, cx - 100, y + 48, 98, 20, "Profiles..."));
-		this.buttonList.add(new GuiButton(ID_PREVIEW, cx + 2, y + 48, 98, 20, "Theme Preview..."));
-		this.buttonList.add(new GuiButton(ID_SCREENSHOTS, cx - 100, y + 72, 98, 20, "Screenshots..."));
-		this.lowEndButton = new GuiButton(ID_LOW_END, cx + 2, y + 72, 98, 20, "Low-end Preset...");
+		this.buttonList.add(new GuiButton(ID_BACKGROUND, cx - 100, y + step, 200, 20, backgroundLabel()));
+		this.buttonList.add(new GuiButton(ID_PROFILES, cx - 100, y + step * 2, 98, 20, "Profiles..."));
+		this.buttonList.add(new GuiButton(ID_PREVIEW, cx + 2, y + step * 2, 98, 20, "Theme Preview..."));
+		this.buttonList.add(new GuiButton(ID_SCREENSHOTS, cx - 100, y + step * 3, 98, 20, "Screenshots..."));
+		this.lowEndButton = new GuiButton(ID_LOW_END, cx + 2, y + step * 3, 98, 20, "Low-end Preset...");
 		this.buttonList.add(this.lowEndButton);
 		this.lowEndArmedAt = 0L;
-		this.buttonList.add(new GuiButton(ID_KEYBINDS, cx - 100, y + 96, 98, 20, "Keybinds..."));
-		this.buttonList.add(new GuiButton(ID_WELCOME, cx + 2, y + 96, 98, 20, "Welcome Guide..."));
-		this.buttonList.add(new GuiButton(ID_DONE, cx - 100, (int) (this.panelY + this.panelH) + 6, 200, 20, "Done"));
+		this.buttonList.add(new GuiButton(ID_KEYBINDS, cx - 100, y + step * 4, 98, 20, "Keybinds..."));
+		this.buttonList.add(new GuiButton(ID_WELCOME, cx + 2, y + step * 4, 98, 20, "Welcome Guide..."));
+		this.buttonList.add(new GuiButton(ID_DONE, cx - 100, (int) (this.panelY + this.panelH) + (compact ? 4 : 6), 200, 20,
+				"Done"));
 	}
 
 	private static String buttonsLabel() {

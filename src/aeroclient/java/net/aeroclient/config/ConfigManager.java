@@ -178,9 +178,9 @@ public final class ConfigManager {
 
 	private static void load() {
 		loading = true;
+		byte[] data = null;
 		try {
 			profiles.clear();
-			byte[] data = null;
 			try {
 				data = EagRuntime.getStorage(STORAGE_KEY);
 			} catch (Throwable t) {
@@ -193,17 +193,16 @@ public final class ConfigManager {
 				} catch (Throwable t) {
 					AeroClient.LOGGER.error("The Aero Client config was broken. Keeping a backup and starting fresh.");
 					Toasts.error("Settings were reset", "Your saved settings were broken, so Aero Client started fresh. A backup was kept.");
-					try {
-						EagRuntime.setStorage(BACKUP_KEY, data);
-					} catch (Throwable t2) {
-						// nothing more we can do
-					}
+					keepBackup(data);
 				}
 			}
 			if (root == null) {
 				startFresh();
 			} else {
 				readRoot(root);
+				if (root.optJSONObject("profiles") == null) {
+					keepBackup(data); // nothing usable in it: keep a copy before it's saved over
+				}
 			}
 			applyModules(profiles.get(activeProfile));
 			AeroClient.LOGGER.info("Config loaded: profile \"" + activeProfile + "\" (" + profiles.size() + " profiles)");
@@ -211,9 +210,27 @@ public final class ConfigManager {
 			AeroClient.LOGGER.error("Couldn't load the Aero Client config, using defaults");
 			AeroClient.LOGGER.error(t);
 			Toasts.error("Settings were reset", "Your saved settings couldn't be loaded, so the defaults are used.");
+			keepBackup(data);
 			startFresh();
+			try {
+				applyModules(profiles.get(activeProfile));
+			} catch (Throwable t2) {
+				// modules keep whatever they have
+			}
 		} finally {
 			loading = false;
+		}
+	}
+
+	/** Saves a copy of settings that couldn't be used, so they aren't lost when the new ones are saved. */
+	private static void keepBackup(byte[] data) {
+		if (data == null || data.length == 0) {
+			return;
+		}
+		try {
+			EagRuntime.setStorage(BACKUP_KEY, data);
+		} catch (Throwable t) {
+			// nothing more we can do
 		}
 	}
 

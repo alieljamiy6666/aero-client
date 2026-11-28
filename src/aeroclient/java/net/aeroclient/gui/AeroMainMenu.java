@@ -59,6 +59,7 @@ public class AeroMainMenu extends GuiMainMenu {
 	private final Animation.Fader appear = new Animation.Fader(420.0F);
 	private final Animation.Fader cardHover = new Animation.Fader(150.0F);
 	private int mojangTextX, mojangTextWidth;
+	private String mojangText = "Resources copyright Mojang AB";
 
 	public AeroMainMenu() {
 		this.splash = pickSplash();
@@ -102,7 +103,12 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.buttonList.add(new GuiButton(ID_CREDITS, this.width - 152, 6, 62, 16, I18n.format("menu.credits")));
 		this.buttonList.add(new GuiButton(ID_CLASSIC, this.width - 86, 6, 80, 16, "Classic Menu"));
 
-		this.mojangTextWidth = this.fontRendererObj.getStringWidth("Resources copyright Mojang AB");
+		this.mojangText = "Resources copyright Mojang AB";
+		if (this.fontRendererObj.getStringWidth(AeroBranding.CREDIT_LINE) + this.fontRendererObj.getStringWidth(this.mojangText)
+				+ 10 > this.width) {
+			this.mojangText = "\u00a9 Mojang AB"; // small screens: the short version, so it doesn't run into the credit line
+		}
+		this.mojangTextWidth = this.fontRendererObj.getStringWidth(this.mojangText);
 		this.mojangTextX = this.width - this.mojangTextWidth - 2;
 	}
 
@@ -205,7 +211,7 @@ public class AeroMainMenu extends GuiMainMenu {
 			this.fontRendererObj.drawStringWithShadow("What's new?", 2 + w + 6, this.height - 20, Theme.textFaded);
 			net.aeroclient.gui.clickgui.Widgets.handCursor();
 		}
-		this.fontRendererObj.drawStringWithShadow("Resources copyright Mojang AB", this.mojangTextX,
+		this.fontRendererObj.drawStringWithShadow(this.mojangText, this.mojangTextX,
 				this.height - 10, 0xFFB0B0B0);
 
 		if (a < 1.0F) { // gentle fade-in when the menu opens
