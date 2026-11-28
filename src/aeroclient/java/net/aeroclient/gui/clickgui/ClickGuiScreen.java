@@ -61,10 +61,11 @@ public class ClickGuiScreen extends GuiScreen {
 	private static final PixelIcons.Icon[] CATEGORY_ICONS = { PixelIcons.ALL, PixelIcons.RENDER, PixelIcons.HUD,
 			PixelIcons.MISC, PixelIcons.PVP };
 
-	private static final int BTN_HUD = 0, BTN_PROFILES = 1, BTN_SETTINGS = 2, BTN_CLOSE = 3;
-	private static final PixelIcons.Icon[] BUTTON_ICONS = { PixelIcons.MOVE, PixelIcons.PROFILE, PixelIcons.GEAR,
-			PixelIcons.CLOSE };
-	private static final String[] BUTTON_TIPS = { "HUD Editor", "Profiles", "Client Settings", "Close (Right Shift)" };
+	private static final int BTN_HUD = 0, BTN_COSMETICS = 1, BTN_PROFILES = 2, BTN_SETTINGS = 3, BTN_CLOSE = 4;
+	private static final PixelIcons.Icon[] BUTTON_ICONS = { PixelIcons.MOVE, PixelIcons.CAPE, PixelIcons.PROFILE,
+			PixelIcons.GEAR, PixelIcons.CLOSE };
+	private static final String[] BUTTON_TIPS = { "HUD Editor", "Cosmetics (Capes)", "Profiles", "Client Settings",
+			"Close (Right Shift)" };
 
 	private static final String VERSION_TEXT = "v" + AeroClient.VERSION;
 	private static final String CREDIT_TEXT = AeroClient.getDisplayName() + " - Made by " + AeroClient.AUTHOR;
@@ -726,6 +727,9 @@ public class ClickGuiScreen extends GuiScreen {
 		switch (index) {
 		case BTN_HUD:
 			this.mc.displayGuiScreen(new HudEditorScreen(this));
+			break;
+		case BTN_COSMETICS:
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroCosmeticsScreen(this));
 			break;
 		case BTN_PROFILES:
 			this.mc.displayGuiScreen(new AeroProfilesScreen(this));

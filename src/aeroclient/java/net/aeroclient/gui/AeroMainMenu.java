@@ -50,7 +50,7 @@ public class AeroMainMenu extends GuiMainMenu {
 	public static boolean classicMode = false;
 
 	private static final int ID_OPTIONS = 0, ID_SINGLEPLAYER = 1, ID_MULTIPLAYER = 2, ID_LANGUAGE = 5,
-			ID_CREDITS = 14, ID_AERO_SETTINGS = 301, ID_CLASSIC = 302;
+			ID_CREDITS = 14, ID_AERO_SETTINGS = 301, ID_CLASSIC = 302, ID_COSMETICS = 303;
 	private static final ResourceLocation SPLASHES = new ResourceLocation("aeroclient/splashes.txt");
 	private static final Random RANDOM = new Random();
 
@@ -88,6 +88,7 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.buttonList.add(new GuiButton(ID_AERO_SETTINGS, cx - 100, y + 48, 98, 20, "Aero Settings"));
 		this.buttonList.add(new GuiButton(ID_OPTIONS, cx + 2, y + 48, 98, 20, I18n.format("menu.options")));
 		this.buttonList.add(new AeroButton(ID_LANGUAGE, cx - 124, y + 48, 20, 20, "", AeroButton.ICON_GLOBE));
+		this.buttonList.add(new AeroButton(ID_COSMETICS, cx + 104, y + 48, 20, 20, "", AeroButton.ICON_CAPE));
 		this.buttonList.add(new GuiButton(ID_CREDITS, this.width - 152, 6, 62, 16, I18n.format("menu.credits")));
 		this.buttonList.add(new GuiButton(ID_CLASSIC, this.width - 86, 6, 80, 16, "Classic Menu"));
 
@@ -106,6 +107,9 @@ public class AeroMainMenu extends GuiMainMenu {
 			break;
 		case ID_AERO_SETTINGS:
 			this.mc.displayGuiScreen(new AeroSettingsScreen(this));
+			break;
+		case ID_COSMETICS:
+			this.mc.displayGuiScreen(new AeroCosmeticsScreen(this));
 			break;
 		case ID_OPTIONS:
 			this.mc.displayGuiScreen(new GuiOptions(this, this.mc.gameSettings));

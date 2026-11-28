@@ -24,6 +24,7 @@ public abstract class Setting<T> {
 	private final T defaultValue;
 	private T value;
 	private BooleanSupplier visibility = () -> true;
+	private java.util.function.Consumer<T> listener;
 
 	protected Setting(String name, String description, T defaultValue) {
 		this.name = name;
@@ -56,6 +57,18 @@ public abstract class Setting<T> {
 		}
 		this.value = clean;
 		ConfigManager.markDirty();
+		if (this.listener != null) {
+			this.listener.accept(clean);
+		}
+	}
+
+	/**
+	 * Runs {@code listener} whenever the player changes this setting (not
+	 * when a config or profile is loaded). Returns this, for chaining.
+	 */
+	public final Setting<T> onChange(java.util.function.Consumer<T> listener) {
+		this.listener = listener;
+		return this;
 	}
 
 	public final void reset() {

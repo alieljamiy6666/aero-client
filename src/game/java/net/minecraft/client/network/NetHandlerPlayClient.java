@@ -1765,6 +1765,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	 * the identifier of the default server resourcepack for the client to load.
 	 */
 	public void handleCustomPayload(SPacketCustomPayload packetIn) {
+		if (net.aeroclient.cosmetics.CosmeticsSync.handle(packetIn)) {
+			return; // Aero Client: optional cape sharing channel
+		}
 		if ("MC|TrList".equals(packetIn.getChannelName())) {
 			PacketBuffer packetbuffer = packetIn.getBufferData();
 

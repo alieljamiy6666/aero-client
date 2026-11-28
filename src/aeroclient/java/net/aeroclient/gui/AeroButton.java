@@ -15,6 +15,8 @@ public class AeroButton extends GuiButton {
 	public static final int ICON_NONE = 0;
 	/** Round button with a globe, for picking the language. */
 	public static final int ICON_GLOBE = 1;
+	/** Round button with a cape, for the Cosmetics menu. */
+	public static final int ICON_CAPE = 2;
 
 	private final int icon;
 

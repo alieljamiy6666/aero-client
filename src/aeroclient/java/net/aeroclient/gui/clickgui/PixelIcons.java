@@ -61,6 +61,16 @@ public final class PixelIcons {
 			".#.##...",
 			"#...#...");
 
+	public static final Icon CAPE = new Icon(
+			"..####..",
+			".######.",
+			".######.",
+			".######.",
+			"########",
+			"########",
+			"########",
+			"##.##.##");
+
 	public static final Icon GEAR = new Icon(
 			"..#..#..",
 			".######.",

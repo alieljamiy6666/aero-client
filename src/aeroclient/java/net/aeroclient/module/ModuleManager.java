@@ -21,6 +21,7 @@ import net.aeroclient.module.misc.BetterChatModule;
 import net.aeroclient.module.misc.ChatCopyModule;
 import net.aeroclient.module.misc.ChatStackingModule;
 import net.aeroclient.module.misc.ChatTimestampsModule;
+import net.aeroclient.module.misc.CosmeticsModule;
 import net.aeroclient.module.misc.NameMentionModule;
 import net.aeroclient.module.misc.ScreenshotManagerModule;
 import net.aeroclient.module.misc.TestModule;
@@ -96,6 +97,7 @@ public final class ModuleManager {
 		register(new BetterChatModule());
 		register(new AutoGGModule());
 		register(new ScreenshotManagerModule());
+		register(new CosmeticsModule());
 
 		AeroClient.EVENTS.subscribe(KeyEvent.class, this::onKey);
 		AeroClient.LOGGER.info("Registered " + modules.size() + " module(s)");
