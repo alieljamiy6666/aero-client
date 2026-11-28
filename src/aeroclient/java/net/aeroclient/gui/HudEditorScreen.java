@@ -66,6 +66,9 @@ public class HudEditorScreen extends GuiScreen {
 	private HudModule scaleLabelFor;
 	private long scaleLabelAt;
 
+	/** The layout when the editor opened, to tell whether anything changed. */
+	private final String layoutAtStart = layoutSnapshot();
+
 	public HudEditorScreen(GuiScreen parent) {
 		this.parent = parent;
 		for (int i = 0; i < BUTTONS; i++) {
@@ -433,7 +436,7 @@ public class HudEditorScreen extends GuiScreen {
 			ConfigManager.markDirty();
 			break;
 		default:
-			this.mc.displayGuiScreen(this.parent);
+			leave();
 			break;
 		}
 	}
@@ -490,10 +493,32 @@ public class HudEditorScreen extends GuiScreen {
 
 	// ---------------- keyboard ----------------
 
+	/** Goes back, with a "saved" pop-up if anything was moved, resized, or turned on or off. */
+	private void leave() {
+		if (!layoutSnapshot().equals(this.layoutAtStart)) {
+			net.aeroclient.config.ConfigManager.markDirty();
+			net.aeroclient.toast.Toasts.success("HUD layout saved", "It stays like this, even after a reload.");
+		}
+		this.mc.displayGuiScreen(this.parent);
+	}
+
+	private static String layoutSnapshot() {
+		StringBuilder sb = new StringBuilder();
+		for (Module m : AeroClient.MODULES.getModules()) {
+			if (m instanceof HudModule) {
+				HudModule h = (HudModule) m;
+				org.json.JSONObject json = new org.json.JSONObject();
+				h.saveExtra(json);
+				sb.append(h.getName()).append(h.isEnabled()).append(h.getScale()).append(json.toString()).append(';');
+			}
+		}
+		return sb.toString();
+	}
+
 	@Override
 	protected void keyTyped(char typedChar, int keyCode) throws IOException {
 		if (keyCode == 1) { // Escape
-			this.mc.displayGuiScreen(this.parent);
+			leave();
 			return;
 		}
 		if (this.selected == null) {

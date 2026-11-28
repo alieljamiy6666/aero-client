@@ -99,6 +99,8 @@ final class KeybindRow extends SettingRow {
 			this.setter.accept(0);
 		} else if (key != KEY_ESCAPE && key != ClickGuiScreen.MENU_KEY && key > 0) {
 			this.setter.accept(key); // Right Shift is kept for the menu itself
+			// a pop-up if another key already uses it
+			net.aeroclient.keybinds.Keybinds.warnIfClash(key, this.setting != null ? this.setting : this.panel.getModule());
 		}
 		this.panel.setListening(null);
 		Widgets.click(1.1F);

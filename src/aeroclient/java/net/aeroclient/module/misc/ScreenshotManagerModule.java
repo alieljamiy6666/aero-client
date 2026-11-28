@@ -66,6 +66,11 @@ public class ScreenshotManagerModule extends Module {
 		}
 		int key = instance.galleryKey.getKey();
 		String keyName = key == 0 ? null : Keyboard.getKeyName(key);
+		if (NotificationsModule.showsGeneral()) { // a pop-up instead of a chat line
+			net.aeroclient.toast.Toasts.success("Screenshot saved",
+					keyName == null ? "It's in your Aero gallery." : "Press " + keyName + " to see your gallery.");
+			return true;
+		}
 		ITextComponent msg = new TextComponentString("Screenshot saved to your Aero gallery"
 				+ (keyName == null ? "." : " (press " + keyName + " to see it)."));
 		msg.getStyle().setColor(TextFormatting.AQUA);

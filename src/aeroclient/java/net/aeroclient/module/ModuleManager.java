@@ -24,6 +24,7 @@ import net.aeroclient.module.misc.ChatStackingModule;
 import net.aeroclient.module.misc.ChatTimestampsModule;
 import net.aeroclient.module.misc.CosmeticsModule;
 import net.aeroclient.module.misc.NameMentionModule;
+import net.aeroclient.module.misc.NotificationsModule;
 import net.aeroclient.module.misc.ScreenshotManagerModule;
 import net.aeroclient.module.misc.TestModule;
 import net.aeroclient.module.performance.BackgroundFpsModule;
@@ -100,6 +101,7 @@ public final class ModuleManager {
 		register(new AutoGGModule());
 		register(new ScreenshotManagerModule());
 		register(new CosmeticsModule());
+		register(new NotificationsModule());
 
 		AeroClient.EVENTS.subscribe(KeyEvent.class, this::onKey);
 		AeroClient.LOGGER.info("Registered " + modules.size() + " module(s)");
@@ -163,6 +165,7 @@ public final class ModuleManager {
 		for (Module m : modules) {
 			if (m.getKeybind() == event.getKey()) {
 				m.toggle();
+				net.aeroclient.toast.Toasts.moduleToggled(m);
 			}
 		}
 	}

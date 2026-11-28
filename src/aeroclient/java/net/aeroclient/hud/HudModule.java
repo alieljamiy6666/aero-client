@@ -44,6 +44,7 @@ public abstract class HudModule extends Module {
 	private final float defaultX, defaultY;
 	private Anchor anchor;
 	private float offsetX, offsetY; // distance from the anchor, as a fraction of the screen size
+	private boolean reportedProblem = false;
 
 	/**
 	 * @param anchor   where it starts (for example {@link Anchor#TOP_LEFT})
@@ -267,8 +268,13 @@ public abstract class HudModule extends Module {
 			GlStateManager.translate(getPadding(), getPadding(), 0.0F);
 			renderContent(editing);
 		} catch (Throwable t) {
-			AeroClient.LOGGER.error("HUD module " + getName() + " failed to draw");
-			AeroClient.LOGGER.error(t);
+			if (!this.reportedProblem) { // tell the player once, and keep the console readable
+				this.reportedProblem = true;
+				AeroClient.LOGGER.error("HUD module " + getName() + " failed to draw");
+				AeroClient.LOGGER.error(t);
+				net.aeroclient.toast.Toasts.error(getName() + " had a problem",
+						"It couldn't draw, so it's skipped. The rest of the game keeps working.");
+			}
 		} finally {
 			GlStateManager.popMatrix();
 			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);

@@ -18,7 +18,9 @@ import net.aeroclient.gui.AeroMenuBackground;
 import net.aeroclient.gui.HudEditorScreen;
 import net.aeroclient.module.Module;
 import net.aeroclient.module.setting.Setting;
+import net.aeroclient.onboarding.Onboarding;
 import net.aeroclient.theme.Theme;
+import net.aeroclient.toast.Toasts;
 import net.lax1dude.eaglercraft.EagRuntime;
 import net.minecraft.client.Minecraft;
 
@@ -59,6 +61,7 @@ public final class ConfigManager {
 	private static boolean loading = false;
 	private static boolean dirty = false;
 	private static long firstChange = 0L, lastChange = 0L;
+	private static long lastSaveError = -60000L;
 
 	private ConfigManager() {
 	}
@@ -106,6 +109,12 @@ public final class ConfigManager {
 		} catch (Throwable t) {
 			AeroClient.LOGGER.error("Couldn't save the Aero Client config");
 			AeroClient.LOGGER.error(t);
+			long now = Minecraft.getSystemTime();
+			if (now - lastSaveError > 60000L) { // at most once a minute
+				lastSaveError = now;
+				Toasts.error("Couldn't save your settings",
+						"Your browser may be out of storage space. Changes still work until you reload.");
+			}
 		}
 	}
 
@@ -132,6 +141,8 @@ public final class ConfigManager {
 		client.put("animatedBackground", AeroMenuBackground.animated);
 		client.put("classicMenu", AeroMainMenu.classicMode);
 		client.put("hudSnapping", HudEditorScreen.snapping);
+		client.put("welcomeSeen", Onboarding.welcomeSeen);
+		client.put("lastSeenVersion", Onboarding.lastSeenVersion);
 		return client;
 	}
 
@@ -181,6 +192,7 @@ public final class ConfigManager {
 					root = new JSONObject(new String(data, StandardCharsets.UTF_8));
 				} catch (Throwable t) {
 					AeroClient.LOGGER.error("The Aero Client config was broken. Keeping a backup and starting fresh.");
+					Toasts.error("Settings were reset", "Your saved settings were broken, so Aero Client started fresh. A backup was kept.");
 					try {
 						EagRuntime.setStorage(BACKUP_KEY, data);
 					} catch (Throwable t2) {
@@ -198,6 +210,7 @@ public final class ConfigManager {
 		} catch (Throwable t) {
 			AeroClient.LOGGER.error("Couldn't load the Aero Client config, using defaults");
 			AeroClient.LOGGER.error(t);
+			Toasts.error("Settings were reset", "Your saved settings couldn't be loaded, so the defaults are used.");
 			startFresh();
 		} finally {
 			loading = false;
@@ -275,6 +288,11 @@ public final class ConfigManager {
 		if (snapping instanceof Boolean) {
 			HudEditorScreen.snapping = (Boolean) snapping;
 		}
+		Object welcome = client.opt("welcomeSeen");
+		if (welcome instanceof Boolean) {
+			Onboarding.welcomeSeen = (Boolean) welcome;
+		}
+		Onboarding.lastSeenVersion = client.optString("lastSeenVersion", "");
 	}
 
 	/** Puts every module back to default, then applies whatever this profile has saved. */

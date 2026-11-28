@@ -85,6 +85,10 @@ public final class EventBus {
 					errorsLogged++;
 					AeroClient.LOGGER.error("A listener failed while handling " + event.getClass().getSimpleName());
 					AeroClient.LOGGER.error(t);
+					if (errorsLogged == 1) {
+						net.aeroclient.toast.Toasts.error("Aero Client hit a problem",
+								"Something failed, but the game kept running. Details are in the console.");
+					}
 				}
 			}
 		}

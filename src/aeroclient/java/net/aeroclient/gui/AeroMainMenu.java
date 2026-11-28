@@ -32,7 +32,6 @@ import net.minecraft.client.gui.GuiWinGame;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
-import net.peyton.eagler.gui.GuiCredits;
 
 /**
  * Aero Client's main menu: the animated logo and background, the main
@@ -80,6 +79,11 @@ public class AeroMainMenu extends GuiMainMenu {
 	public void initGui() {
 		if (!this.mc.gameSettings.hasSeenFirstLoad) { // the one-time credits notice
 			this.mc.displayGuiScreen(new GuiScreenFirstLoad(this.mc.gameSettings));
+			return;
+		}
+		GuiScreen first = net.aeroclient.onboarding.Onboarding.screenToShow(this); // welcome guide or "what's new"
+		if (first != null) {
+			this.mc.displayGuiScreen(first);
 			return;
 		}
 		this.buttonList.clear();
@@ -130,7 +134,7 @@ public class AeroMainMenu extends GuiMainMenu {
 			this.mc.displayGuiScreen(new GuiLanguage(this, this.mc.gameSettings, this.mc.getLanguageManager()));
 			break;
 		case ID_CREDITS:
-			this.mc.displayGuiScreen(new GuiCredits(this, "/assets/eagler/credits.txt"));
+			this.mc.displayGuiScreen(new AeroCreditsScreen(this));
 			break;
 		case ID_CLASSIC:
 			classicMode = true;
@@ -167,6 +171,12 @@ public class AeroMainMenu extends GuiMainMenu {
 			this.mc.displayGuiScreen(new GuiWinGame(false, null));
 			return;
 		}
+		if (mouseButton == 0 && isOverVersion(mouseX, mouseY)) { // the version text opens "what's new"
+			this.mc.getSoundHandler().playSound(net.minecraft.client.audio.PositionedSoundRecord
+					.getMasterRecord(net.minecraft.init.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+			this.mc.displayGuiScreen(new AeroChangelogScreen(this, false));
+			return;
+		}
 		if (mouseButton == 0 && isOverCard(mouseX, mouseY)) {
 			this.mc.getSoundHandler().playSound(net.minecraft.client.audio.PositionedSoundRecord
 					.getMasterRecord(net.minecraft.init.SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -189,12 +199,27 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 
 		AeroBranding.drawVersionText(this.fontRendererObj, this.height);
+		if (isOverVersion(mouseX, mouseY)) { // underline it and say what a click does
+			int w = versionTextWidth();
+			Gui.drawRect(2, this.height - 11, 2 + w, this.height - 10, Theme.accentLight);
+			this.fontRendererObj.drawStringWithShadow("What's new?", 2 + w + 6, this.height - 20, Theme.textFaded);
+			net.aeroclient.gui.clickgui.Widgets.handCursor();
+		}
 		this.fontRendererObj.drawStringWithShadow("Resources copyright Mojang AB", this.mojangTextX,
 				this.height - 10, 0xFFB0B0B0);
 
 		if (a < 1.0F) { // gentle fade-in when the menu opens
 			Gui.drawRect(0, 0, this.width, this.height, Theme.withAlpha(Theme.background, 1.0F - a));
 		}
+	}
+
+	private int versionTextWidth() {
+		return this.fontRendererObj.getStringWidth(net.aeroclient.AeroClient.getDisplayName() + " by "
+				+ net.aeroclient.AeroClient.AUTHOR);
+	}
+
+	private boolean isOverVersion(int mouseX, int mouseY) {
+		return mouseX >= 2 && mouseX < 2 + versionTextWidth() && mouseY >= this.height - 21 && mouseY < this.height - 10;
 	}
 
 	// ---------------- splash text ----------------

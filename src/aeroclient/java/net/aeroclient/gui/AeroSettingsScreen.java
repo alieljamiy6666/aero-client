@@ -20,7 +20,7 @@ import net.minecraft.client.gui.GuiScreen;
 public class AeroSettingsScreen extends GuiScreen {
 
 	private static final int ID_BUTTONS = 1, ID_BACKGROUND = 2, ID_PREVIEW = 3, ID_DONE = 4, ID_PROFILES = 5,
-			ID_LOW_END = 6, ID_SCREENSHOTS = 7;
+			ID_LOW_END = 6, ID_SCREENSHOTS = 7, ID_KEYBINDS = 8, ID_WELCOME = 9;
 
 	private final GuiScreen parent;
 	private final Animation.Fader appear = new Animation.Fader(300.0F);
@@ -42,11 +42,11 @@ public class AeroSettingsScreen extends GuiScreen {
 	public void initGui() {
 		this.buttonList.clear();
 		this.panelW = Math.min(300, this.width - 20);
-		this.panelH = 198;
+		this.panelH = 214;
 		this.panelX = this.width / 2.0F - this.panelW / 2.0F;
 		this.panelY = Math.max(8, this.height / 2.0F - this.panelH / 2.0F - 14);
 		int cx = this.width / 2;
-		int y = (int) this.panelY + 82;
+		int y = (int) this.panelY + 76;
 		this.buttonList.add(new GuiButton(ID_BUTTONS, cx - 100, y, 200, 20, buttonsLabel()));
 		this.buttonList.add(new GuiButton(ID_BACKGROUND, cx - 100, y + 24, 200, 20, backgroundLabel()));
 		this.buttonList.add(new GuiButton(ID_PROFILES, cx - 100, y + 48, 98, 20, "Profiles..."));
@@ -55,7 +55,9 @@ public class AeroSettingsScreen extends GuiScreen {
 		this.lowEndButton = new GuiButton(ID_LOW_END, cx + 2, y + 72, 98, 20, "Low-end Preset...");
 		this.buttonList.add(this.lowEndButton);
 		this.lowEndArmedAt = 0L;
-		this.buttonList.add(new GuiButton(ID_DONE, cx - 100, (int) (this.panelY + this.panelH) + 10, 200, 20, "Done"));
+		this.buttonList.add(new GuiButton(ID_KEYBINDS, cx - 100, y + 96, 98, 20, "Keybinds..."));
+		this.buttonList.add(new GuiButton(ID_WELCOME, cx + 2, y + 96, 98, 20, "Welcome Guide..."));
+		this.buttonList.add(new GuiButton(ID_DONE, cx - 100, (int) (this.panelY + this.panelH) + 6, 200, 20, "Done"));
 	}
 
 	private static String buttonsLabel() {
@@ -96,6 +98,12 @@ public class AeroSettingsScreen extends GuiScreen {
 				button.displayString = "Applied!";
 				this.buttonList.get(1).displayString = backgroundLabel();
 			}
+			break;
+		case ID_KEYBINDS:
+			this.mc.displayGuiScreen(new AeroKeybindsScreen(this));
+			break;
+		case ID_WELCOME:
+			this.mc.displayGuiScreen(new AeroWelcomeScreen(this));
 			break;
 		case ID_SCREENSHOTS:
 			this.mc.displayGuiScreen(new AeroScreenshotsScreen(this));

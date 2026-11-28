@@ -156,6 +156,15 @@ public final class PixelIcons {
 			"##...",
 			"#....");
 
+	public static final Icon KEYBOARD = new Icon(
+			"#########",
+			"#.#.#.#.#",
+			"#########",
+			"#.#.#.#.#",
+			"#########",
+			"##.....##",
+			"#########");
+
 	public static final Icon CHECK = new Icon(
 			"......#",
 			".....##",
@@ -171,6 +180,11 @@ public final class PixelIcons {
 	public static final class Icon {
 		private final int width, height;
 		private final boolean[] pixels;
+
+		/** Makes an icon from rows of '#' (lit) and '.' (empty), for code outside this package. */
+		public static Icon of(String... rows) {
+			return new Icon(rows);
+		}
 
 		Icon(String... rows) {
 			this.height = rows.length;

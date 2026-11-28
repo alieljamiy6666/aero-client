@@ -172,6 +172,8 @@ public abstract class Module {
 		} catch (Throwable t) {
 			AeroClient.LOGGER.error("Module " + this.name + " failed while turning " + (enabled ? "on" : "off"));
 			AeroClient.LOGGER.error(t);
+			net.aeroclient.toast.Toasts.error(this.name + " had a problem",
+					"Something went wrong while turning it " + (enabled ? "on" : "off") + ".");
 		}
 	}
 

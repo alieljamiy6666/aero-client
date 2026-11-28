@@ -1026,6 +1026,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					throw new ReportedException(crashreport);
 				}
 			}
+			net.aeroclient.toast.Toasts.render(l, i1); // Aero Client: pop-up notifications, over the game and menus
 		}
 	}
 

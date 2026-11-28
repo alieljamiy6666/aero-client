@@ -1,0 +1,18 @@
+// Aero Client changelog, shown in game by the "What's new" screen.
+// "# version | title" starts a version (newest first).
+// "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
+
+# 1.0.0 | The first version
++ A fresh rounded look for every menu, with 6 accent colors to pick from
++ Right Shift opens the Aero menu: 39 modules in Render, HUD, Misc and PvP, with search
++ HUD editor: drag, snap and resize everything on your screen
++ HUD: FPS, Ping, Coordinates, Armor Status, Potion Effects, Clock, Server Info, Speed, Keystrokes, CPS Counter and Playing Status
++ PvP: Toggle Sprint, Custom Crosshair, Hit Color, Combo Counter, Old Animations and Low Fire & Shield
++ Render: Zoom, Fullbright, Block Outline, Time Changer, Weather Toggle, Particle Multiplier and Nametags
++ Performance: Entity Culling, Particle Limit, Smart Chunk Updates, Fast Text, Background FPS Limit and a one-click Low-end Preset
++ Chat: timestamps, name mentions, stacking, copying, smooth chat and Auto GG
++ Screenshot Manager with an in-game gallery
++ 18 animated capes, or use your own cape picture
++ Profiles: keep different setups and share them with friends
++ Youth Center SMP is featured, with a one-click Join button on the title screen
++ Pop-up notifications, this welcome guide, a keybinds list and a credits screen
