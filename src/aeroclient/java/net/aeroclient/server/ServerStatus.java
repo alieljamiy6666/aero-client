@@ -63,6 +63,7 @@ public final class ServerStatus {
 	private long answeredAt; // when this round's answer came; 0 = not yet
 	private boolean iconComing, iconArrived;
 	private long lastDone; // when the last answer (or failure) came; 0 = ask now
+	private long lastUpdate; // when update() was last called
 	private State state = State.PINGING;
 	private int online = -1, max = -1;
 	private long ping = -1L;
@@ -86,6 +87,13 @@ public final class ServerStatus {
 	/** Call every tick while the status is shown. */
 	public void update() {
 		long now = EagRuntime.steadyTimeMillis();
+		boolean wasAway = this.lastUpdate != 0L && now - this.lastUpdate > 5000L;
+		this.lastUpdate = now;
+		if (wasAway && this.query != null) {
+			// the screen was closed while waiting: that old question is stale, so ask again now
+			stop();
+			this.lastDone = 0L;
+		}
 		if (this.query == null) {
 			if (this.lastDone == 0L || now - this.lastDone >= REFRESH_MS) {
 				start(now);
