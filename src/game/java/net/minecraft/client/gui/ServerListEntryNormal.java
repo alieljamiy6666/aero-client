@@ -36,6 +36,16 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 		boolean flag = this.server.version > 340;
 		boolean flag1 = this.server.version < 340;
 		boolean flag2 = flag || flag1;
+		// Aero Client: the pinned Youth Center SMP entry gets a soft blue tint and a "FEATURED" tag
+		int aeroTagX = -1, aeroTagW = 0;
+		if (this.server.aeroFeatured) {
+			net.aeroclient.util.RenderUtil.roundedRect(p_192634_2_ - 2, p_192634_3_ - 2, p_192634_4_, 36, 5.0F,
+					net.aeroclient.theme.Theme.withAlpha(net.aeroclient.theme.Theme.accent, 0.09F));
+			aeroTagX = p_192634_2_ + 35 + this.mc.fontRendererObj.getStringWidth(this.server.serverName) + 4;
+			aeroTagW = this.mc.fontRendererObj.getStringWidth("FEATURED") + 8;
+			net.aeroclient.util.RenderUtil.pill(aeroTagX, p_192634_3_, aeroTagW, 10, net.aeroclient.theme.Theme.accent);
+			this.mc.fontRendererObj.drawString("FEATURED", aeroTagX + 4, p_192634_3_ + 1, 0xFF0E1116);
+		}
 		this.mc.fontRendererObj.drawString(this.server.serverName, p_192634_2_ + 32 + 3, p_192634_3_ + 1, 16777215);
 		List<String> list = this.mc.fontRendererObj.listFormattedStringToWidth(this.server.serverMOTD,
 				p_192634_4_ - 32 - 2);
@@ -47,7 +57,8 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 			} else if (k1 == 1) {
 				this.mc.fontRendererObj.drawString(
 						this.server.hideAddress ? I18n.format("selectServer.hiddenAddress", new Object[0])
-								: this.server.serverIP,
+								: (this.server.aeroFeatured ? net.aeroclient.server.YouthCenter.DISPLAY_ADDRESS // Aero Client
+										: this.server.serverIP),
 								p_192634_2_ + 32 + 3, p_192634_3_ + 12 + this.mc.fontRendererObj.FONT_HEIGHT * k1 + k1, 0x444444);
 			}
 		}
@@ -107,7 +118,9 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 			GlStateManager.setShaderBlendAdd(0.3f, 0.3f, 0.3f, 0.0f);
 		}
 
-		if (this.server.iconTextureObject != null) {
+		if (this.server.aeroFeatured && this.server.iconTextureObject == null) { // Aero Client: saved icon until it loads
+			this.drawTextureAt(p_192634_2_, p_192634_3_, net.aeroclient.server.YouthCenter.icon());
+		} else if (this.server.iconTextureObject != null) {
 			this.drawTextureAt(p_192634_2_, p_192634_3_, this.server.iconResourceLocation);
 		} else {
 			this.drawTextureAt(p_192634_2_, p_192634_3_, UNKNOWN_SERVER);
@@ -120,6 +133,9 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 			this.owner.setHoveringText(s1);
 		} else if (i1 >= p_192634_4_ - j - 15 - 2 && i1 <= p_192634_4_ - 15 - 2 && j1 >= 0 && j1 <= 8) {
 			this.owner.setHoveringText(s);
+		} else if (aeroTagX >= 0 && p_192634_6_ >= aeroTagX && p_192634_6_ < aeroTagX + aeroTagW && j1 >= 0
+				&& j1 <= 10) { // Aero Client
+			this.owner.setHoveringText("Featured by Aero Client\nPinned to the top, so it can't be moved or deleted.");
 		}
 		
 		if (this.mc.gameSettings.touchscreen || p_192634_8_) {

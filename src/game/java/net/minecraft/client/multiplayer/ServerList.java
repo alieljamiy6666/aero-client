@@ -86,6 +86,8 @@ public class ServerList {
 			freeServerIcons();
 
 			this.allServers.clear();
+			// Aero Client: Youth Center SMP is pinned at the top. It's never saved, so it can't be lost.
+			this.allServers.add(net.aeroclient.server.YouthCenter.newServerData());
 			for (DefaultServer srv : EagRuntime.getConfiguration().getDefaultServerList()) {
 				ServerData dat = new ServerData(srv.name, srv.addr, true);
 				dat.isDefault = true;
@@ -306,6 +308,9 @@ public class ServerList {
 						r = dat.currentQuery.getBinaryResponse();
 					} while (dat.currentQuery.binaryResponsesAvailable() > 0);
 					dat.setIconPacket(r);
+					if (dat.aeroFeatured) { // Aero Client: remember the featured server's real icon
+						net.aeroclient.server.ServerStatus.FEATURED.offerIcon(r);
+					}
 				}
 				if (!dat.currentQuery.isOpen() && dat.pingSentTime > 0l
 						&& (EagRuntime.steadyTimeMillis() - dat.pingSentTime) > 2000l && !dat.hasPing) {

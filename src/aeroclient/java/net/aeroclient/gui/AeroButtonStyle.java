@@ -109,6 +109,9 @@ public final class AeroButtonStyle {
 		} else if (icon == AeroButton.ICON_CAPE) {
 			net.aeroclient.gui.clickgui.PixelIcons.CAPE.drawCentered(x + w / 2.0F, y + height / 2.0F,
 					Math.max(1.0F, Math.min(w, height) / 16.0F), Theme.mix(Theme.text, 0xFFFFFFFF, s.h));
+		} else if (icon == AeroButton.ICON_INFO) {
+			net.aeroclient.gui.clickgui.PixelIcons.INFO.drawCentered(x + w / 2.0F, y + height / 2.0F,
+					Math.max(1.0F, Math.min(w, height) / 16.0F), Theme.mix(Theme.text, 0xFFFFFFFF, s.h));
 		} else {
 			int color = !b.enabled ? 0xFF6B7280 : Theme.mix(Theme.text, 0xFFFFFFFF, s.h);
 			TextUtil.drawCenteredTrimmed(mc.fontRendererObj, b.displayString, x + w / 2.0F,

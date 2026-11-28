@@ -13,6 +13,7 @@ import net.aeroclient.module.hud.CpsModule;
 import net.aeroclient.module.hud.FpsModule;
 import net.aeroclient.module.hud.KeystrokesModule;
 import net.aeroclient.module.hud.PingModule;
+import net.aeroclient.module.hud.PlayingStatusModule;
 import net.aeroclient.module.hud.PotionEffectsModule;
 import net.aeroclient.module.hud.ServerInfoModule;
 import net.aeroclient.module.hud.SpeedModule;
@@ -65,6 +66,7 @@ public final class ModuleManager {
 		register(new PotionEffectsModule());
 		register(new ClockModule());
 		register(new ServerInfoModule());
+		register(new PlayingStatusModule());
 		register(new SpeedModule());
 		register(new KeystrokesModule());
 		register(new CpsModule());

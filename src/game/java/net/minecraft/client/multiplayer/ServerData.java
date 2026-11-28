@@ -76,6 +76,8 @@ public class ServerData {
 	public boolean hasPing = false;
 	public boolean serverIconEnabled = false;
 	public boolean isDefault = false;
+	/** Aero Client: the pinned Youth Center SMP entry (can't be edited, deleted or moved). */
+	public boolean aeroFeatured = false;
 	public boolean enableCookies;
 
 	private static final Logger logger = LogManager.getLogger("MOTDQuery");

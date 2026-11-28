@@ -36,7 +36,8 @@ import net.peyton.eagler.gui.GuiCredits;
 
 /**
  * Aero Client's main menu: the animated logo and background, the main
- * buttons, a player card with your skin's face and name (click it to edit
+ * buttons, a one-click Join button for Youth Center SMP (with its live player
+ * count), a player card with your skin's face and name (click it to edit
  * your profile), and small Credits and Classic Menu buttons.
  *
  * It extends the classic menu so any game code that checks "is this the main
@@ -50,7 +51,8 @@ public class AeroMainMenu extends GuiMainMenu {
 	public static boolean classicMode = false;
 
 	private static final int ID_OPTIONS = 0, ID_SINGLEPLAYER = 1, ID_MULTIPLAYER = 2, ID_LANGUAGE = 5,
-			ID_CREDITS = 14, ID_AERO_SETTINGS = 301, ID_CLASSIC = 302, ID_COSMETICS = 303;
+			ID_CREDITS = 14, ID_AERO_SETTINGS = 301, ID_CLASSIC = 302, ID_COSMETICS = 303, ID_JOIN_FEATURED = 304,
+			ID_SERVER_INFO = 305;
 	private static final ResourceLocation SPLASHES = new ResourceLocation("aeroclient/splashes.txt");
 	private static final Random RANDOM = new Random();
 
@@ -89,6 +91,10 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.buttonList.add(new GuiButton(ID_OPTIONS, cx + 2, y + 48, 98, 20, I18n.format("menu.options")));
 		this.buttonList.add(new AeroButton(ID_LANGUAGE, cx - 124, y + 48, 20, 20, "", AeroButton.ICON_GLOBE));
 		this.buttonList.add(new AeroButton(ID_COSMETICS, cx + 104, y + 48, 20, 20, "", AeroButton.ICON_CAPE));
+		// below the other buttons, but kept clear of the version text on short screens
+		int joinY = Math.max(y + 72, Math.min(y + 76, this.height - 24 - FeaturedServerButton.HEIGHT));
+		this.buttonList.add(new FeaturedServerButton(ID_JOIN_FEATURED, cx - 100, joinY, 200));
+		this.buttonList.add(new AeroButton(ID_SERVER_INFO, cx + 104, joinY + 8, 20, 20, "", AeroButton.ICON_INFO));
 		this.buttonList.add(new GuiButton(ID_CREDITS, this.width - 152, 6, 62, 16, I18n.format("menu.credits")));
 		this.buttonList.add(new GuiButton(ID_CLASSIC, this.width - 86, 6, 80, 16, "Classic Menu"));
 
@@ -107,6 +113,12 @@ public class AeroMainMenu extends GuiMainMenu {
 			break;
 		case ID_AERO_SETTINGS:
 			this.mc.displayGuiScreen(new AeroSettingsScreen(this));
+			break;
+		case ID_JOIN_FEATURED:
+			net.aeroclient.server.YouthCenter.join(this.mc, this);
+			break;
+		case ID_SERVER_INFO:
+			this.mc.displayGuiScreen(new AeroServerInfoScreen(this));
 			break;
 		case ID_COSMETICS:
 			this.mc.displayGuiScreen(new AeroCosmeticsScreen(this));
@@ -128,6 +140,12 @@ public class AeroMainMenu extends GuiMainMenu {
 		default:
 			break;
 		}
+	}
+
+	@Override
+	public void updateScreen() {
+		super.updateScreen();
+		net.aeroclient.server.ServerStatus.FEATURED.update(); // live player count for the Join button
 	}
 
 	@Override

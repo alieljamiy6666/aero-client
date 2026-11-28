@@ -135,6 +135,27 @@ public final class PixelIcons {
 			"..###..",
 			"...#...");
 
+	public static final Icon INFO = new Icon(
+			".##.",
+			".##.",
+			"....",
+			"###.",
+			".##.",
+			".##.",
+			".##.",
+			"####");
+
+	public static final Icon PLAY = new Icon(
+			"#....",
+			"##...",
+			"###..",
+			"####.",
+			"#####",
+			"####.",
+			"###..",
+			"##...",
+			"#....");
+
 	public static final Icon CHECK = new Icon(
 			"......#",
 			".....##",

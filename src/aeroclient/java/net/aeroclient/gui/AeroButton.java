@@ -17,6 +17,8 @@ public class AeroButton extends GuiButton {
 	public static final int ICON_GLOBE = 1;
 	/** Round button with a cape, for the Cosmetics menu. */
 	public static final int ICON_CAPE = 2;
+	/** Round button with an "i", for info screens. */
+	public static final int ICON_INFO = 3;
 
 	private final int icon;
 

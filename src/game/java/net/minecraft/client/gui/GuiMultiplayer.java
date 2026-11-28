@@ -116,7 +116,8 @@ public class GuiMultiplayer extends GuiScreen {
 					? null
 					: this.serverListSelector.getListEntry(this.serverListSelector.getSelected());
 
-			if (button.id == 2 && guilistextended$iguilistentry instanceof ServerListEntryNormal) {
+			if (button.id == 2 && guilistextended$iguilistentry instanceof ServerListEntryNormal
+					&& !this.aeroPinned(this.serverListSelector.getSelected())) { // Aero Client: pinned can't be deleted
 				String s4 = ((ServerListEntryNormal) guilistextended$iguilistentry).getServerData().serverName;
 
 				if (s4 != null) {
@@ -138,7 +139,8 @@ public class GuiMultiplayer extends GuiScreen {
 				this.addingServer = true;
 				this.selectedServer = new ServerData(I18n.format("selectServer.defaultName"), "", false);
 				this.mc.displayGuiScreen(new GuiScreenAddServer(this, this.selectedServer));
-			} else if (button.id == 7 && guilistextended$iguilistentry instanceof ServerListEntryNormal) {
+			} else if (button.id == 7 && guilistextended$iguilistentry instanceof ServerListEntryNormal
+					&& !this.aeroPinned(this.serverListSelector.getSelected())) { // Aero Client: or edited
 				this.editingServer = true;
 				ServerData serverdata = ((ServerListEntryNormal) guilistextended$iguilistentry).getServerData();
 				this.selectedServer = new ServerData(serverdata.serverName, serverdata.serverIP, false);
@@ -167,7 +169,8 @@ public class GuiMultiplayer extends GuiScreen {
 		if (this.deletingServer) {
 			this.deletingServer = false;
 
-			if (result && guilistextended$iguilistentry instanceof ServerListEntryNormal) {
+			if (result && guilistextended$iguilistentry instanceof ServerListEntryNormal
+					&& !this.aeroPinned(this.serverListSelector.getSelected())) { // Aero Client
 				this.savedServerList.removeServerData(this.serverListSelector.getSelected());
 				this.savedServerList.saveServerList();
 				this.serverListSelector.setSelectedSlotIndex(-1);
@@ -232,7 +235,8 @@ public class GuiMultiplayer extends GuiScreen {
 			if (i >= 0) {
 				if (keyCode == 200) {
 					if (isShiftKeyDown()) {
-						if (i > 0 && guilistextended$iguilistentry instanceof ServerListEntryNormal) {
+						if (i > this.aeroFirstMovable() // Aero Client: nothing goes above the pinned server
+								&& guilistextended$iguilistentry instanceof ServerListEntryNormal) {
 							this.savedServerList.swapServers(i, i - 1);
 							this.selectServer(this.serverListSelector.getSelected() - 1);
 							this.serverListSelector.scrollBy(-this.serverListSelector.getSlotHeight());
@@ -246,7 +250,7 @@ public class GuiMultiplayer extends GuiScreen {
 					}
 				} else if (keyCode == 208) {
 					if (isShiftKeyDown()) {
-						if (i < this.savedServerList.countServers() - 1) {
+						if (i >= this.aeroFirstMovable() && i < this.savedServerList.countServers() - 1) { // Aero Client
 							this.savedServerList.swapServers(i, i + 1);
 							this.selectServer(i + 1);
 							this.serverListSelector.scrollBy(this.serverListSelector.getSlotHeight());
@@ -308,7 +312,7 @@ public class GuiMultiplayer extends GuiScreen {
 		if (guilistextended$iguilistentry != null) {
 			this.btnSelectServer.enabled = true;
 
-			if (guilistextended$iguilistentry instanceof ServerListEntryNormal) {
+			if (guilistextended$iguilistentry instanceof ServerListEntryNormal && !this.aeroPinned(index)) { // Aero Client
 				this.btnEditServer.enabled = true;
 				this.btnDeleteServer.enabled = true;
 			}
@@ -340,15 +344,31 @@ public class GuiMultiplayer extends GuiScreen {
 	}
 
 	public boolean canMoveUp(ServerListEntryNormal p_175392_1_, int p_175392_2_) {
-		return p_175392_2_ > 0;
+		return p_175392_2_ > this.aeroFirstMovable(); // Aero Client: the pinned server stays first
 	}
 
 	public boolean canMoveDown(ServerListEntryNormal p_175394_1_, int p_175394_2_) {
-		return p_175394_2_ < this.savedServerList.countServers() - 1;
+		return p_175394_2_ >= this.aeroFirstMovable() // Aero Client
+				&& p_175394_2_ < this.savedServerList.countServers() - 1;
+	}
+
+	// Aero Client: is the entry at this index the pinned Youth Center SMP one?
+	private boolean aeroPinned(int index) {
+		return index >= 0 && index < this.savedServerList.countServers()
+				&& this.savedServerList.getServerData(index).aeroFeatured;
+	}
+
+	// Aero Client: the first index that can be moved around (everything after the pinned entry)
+	private int aeroFirstMovable() {
+		int i = 0;
+		while (this.aeroPinned(i)) {
+			++i;
+		}
+		return i;
 	}
 
 	public void moveServerUp(ServerListEntryNormal p_175391_1_, int p_175391_2_, boolean p_175391_3_) {
-		int i = p_175391_3_ ? 0 : p_175391_2_ - 1;
+		int i = p_175391_3_ ? this.aeroFirstMovable() : p_175391_2_ - 1; // Aero Client: not above the pinned server
 		this.savedServerList.swapServers(p_175391_2_, i);
 
 		if (this.serverListSelector.getSelected() == p_175391_2_) {

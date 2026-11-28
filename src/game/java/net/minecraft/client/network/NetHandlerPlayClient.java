@@ -261,6 +261,8 @@ import org.apache.logging.log4j.Logger;
 
 public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	private static final Logger LOGGER = LogManager.getLogger();
+	/** Aero Client: when this connection started, for the Playing Status timer. */
+	public final long aeroConnectedAt = System.currentTimeMillis();
 
 	/**
 	 * The NetworkManager instance used to communicate with the server (used only by
@@ -404,8 +406,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		this.gameController.player.setReducedDebug(packetIn.isReducedDebugInfo());
 		this.gameController.playerController.setGameType(packetIn.getGameType());
 		this.gameController.gameSettings.sendSettingsToServer();
-		this.netManager.sendPacket(new CPacketCustomPayload("MC|Brand",
-				(new PacketBuffer(Unpooled.buffer())).writeString(ClientBrandRetriever.getClientModName())));
+		// Aero Client: tell the server this is Aero Client (brand + version), see docs/server-integration.md
+		this.netManager.sendPacket(net.aeroclient.server.AeroBrand.brandPacket());
+		net.aeroclient.server.AeroBrand.sendHello(this);
 		WebViewOverlayController.setPacketSendCallback(this::webViewSendHandler);
 		// Aero Client: server join event
 		net.minecraft.client.multiplayer.ServerData aeroServer = this.gameController.getCurrentServerData();
