@@ -1,5 +1,7 @@
 package net.minecraft.item;
 
 public enum EnumAction {
-	NONE, EAT, DRINK, BLOCK, BOW;
+	NONE, EAT, DRINK, BLOCK, BOW,
+	/** Aero Client (Minecraft 1.20): brushing with a Brush */
+	BRUSH;
 }

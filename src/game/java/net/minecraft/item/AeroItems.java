@@ -11,6 +11,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.util.ResourceLocation;
 
 /**
  * Aero Client: registers the Netherite items and the item forms of the
@@ -20,7 +21,7 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 public final class AeroItems {
 
 	public static final int FIRST_ITEM_ID = 454;
-	public static final int LAST_ITEM_ID = 491;
+	public static final int LAST_ITEM_ID = 507;
 
 	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
 	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
@@ -140,6 +141,13 @@ public final class AeroItems {
 				(new ItemDecoratedPot(AeroBlocks.DECORATED_POT)).setUnlocalizedName("decoratedPot"));
 		Item.registerItemBlock(AeroBlocks.TORCHFLOWER);
 		Item.registerItemBlock(AeroBlocks.PITCHER_PLANT);
+		Item.registerItemBlock(AeroBlocks.CHISELED_BOOKSHELF);
+		for (int i = 0; i < AeroBlocks.HANGING_SIGNS.length; ++i) {
+			Item.registerItemBlock(AeroBlocks.HANGING_SIGNS[i],
+					(new ItemHangingSign(AeroBlocks.HANGING_SIGNS[i], AeroBlocks.WALL_HANGING_SIGNS[i]))
+							.setMaxStackSize(16).setCreativeTab(CreativeTabs.DECORATIONS));
+		}
+		Item.registerItemBlock(AeroBlocks.BAMBOO_STALK, (new ItemBamboo(AeroBlocks.BAMBOO_STALK)).setUnlocalizedName("bamboo"));
 		Item.registerItem(469, "brush", (new ItemBrush()).setUnlocalizedName("brush"));
 		SHERD_ITEMS.clear();
 		for (int i = 0; i < SHERDS.length; ++i) {
@@ -152,6 +160,18 @@ public final class AeroItems {
 				.setUnlocalizedName("torchflowerSeeds"));
 		Item.registerItem(491, "pitcher_pod",
 				(new ItemSeeds(AeroBlocks.PITCHER_CROP, Blocks.FARMLAND)).setUnlocalizedName("pitcherPod"));
+
+		// ---- Minecraft 1.20 armor trims (items 492-507) ----
+		for (int i = 0; i < AeroTrims.PATTERNS.length; ++i) {
+			String p = AeroTrims.PATTERNS[i];
+			Item.registerItem(492 + i, p + "_armor_trim_smithing_template",
+					(new ItemSmithingTemplate(p)).setUnlocalizedName("smithingTemplate"));
+		}
+		for (Item item : Item.REGISTRY) {
+			if (item instanceof ItemArmor) {
+				item.addPropertyOverride(new ResourceLocation("trim_type"), AeroTrims.TRIM_TYPE);
+			}
+		}
 	}
 
 	/** A pottery sherd by its short name ("angler"), or null. */

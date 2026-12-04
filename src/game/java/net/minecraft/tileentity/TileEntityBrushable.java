@@ -1,10 +1,14 @@
 package net.minecraft.tileentity;
 
+import javax.annotation.Nullable;
+
 import net.lax1dude.eaglercraft.EaglercraftRandom;
 import net.minecraft.block.AeroBlocks;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockSuspicious;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.AeroItems;
@@ -17,76 +21,109 @@ import net.minecraft.world.World;
 
 /**
  * Aero Client (Minecraft 1.20): what's buried in a block of Suspicious Sand or
- * Gravel, and how far it has been brushed. The item is picked the first time
- * the block is brushed; brushing 4 steps (DUSTED 0..3, then done) pops it out
- * and turns the block back into plain sand or gravel.
+ * Gravel, and how far it has been brushed. Same rules as 1.20's
+ * BrushableBlockEntity: one stroke at most every 10 ticks, 10 strokes to
+ * finish (DUSTED shows 0-3 along the way), and if nobody brushes for 2
+ * seconds the dust settles back 2 strokes at a time. The item is picked the
+ * first time the block is brushed.
  */
 public class TileEntityBrushable extends TileEntity {
-	/** Brush "strokes" per DUSTED step (a stroke happens every 4 ticks while you hold right-click). */
-	private static final int STROKES_PER_STEP = 3;
-
-	/** Ticks without brushing before the dust starts settling back. */
-	public static final int DECAY_TICKS = 40;
+	private static final int STROKES = 10;
 
 	private ItemStack item = ItemStack.field_190927_a;
-	private int strokes;
-	private long lastBrush;
+	private int brushCount;
+	private long resetsAt;
+	private long coolDownEndsAt;
+	@Nullable
+	private EnumFacing hitDirection;
 
-	/** One brush stroke from {@code side}. Returns true if the block was finished. */
-	public boolean brush(World world, BlockPos pos, EnumFacing side) {
-		IBlockState state = world.getBlockState(pos);
+	private int completionState() {
+		return this.brushCount == 0 ? 0 : this.brushCount < 3 ? 1 : this.brushCount < 6 ? 2 : 3;
+	}
+
+	/** One brush stroke at game time {@code now}. Returns true if the block was finished. */
+	public boolean brush(long now, @Nullable EntityPlayer player, EnumFacing side) {
+		if (this.hitDirection == null) {
+			this.hitDirection = side;
+		}
+
+		this.resetsAt = now + 40L;
+
+		if (now < this.coolDownEndsAt || this.world == null || this.world.isRemote) {
+			return false;
+		}
+
+		this.coolDownEndsAt = now + 10L;
+		IBlockState state = this.world.getBlockState(this.pos);
 
 		if (!(state.getBlock() instanceof BlockSuspicious)) {
 			return false;
 		}
 
 		if (this.item.func_190926_b()) {
-			this.item = pickLoot(((BlockSuspicious) state.getBlock()).isGravel(), world.rand);
+			this.item = pickLoot(((BlockSuspicious) state.getBlock()).isGravel(), this.world.rand);
 		}
 
-		++this.strokes;
-		int step = this.strokes / STROKES_PER_STEP;
-		this.lastBrush = world.getTotalWorldTime();
-		this.markDirty();
+		int before = this.completionState();
 
-		if (step > 3) {
-			double x = pos.getX() + 0.5D + side.getFrontOffsetX() * 0.65D;
-			double y = pos.getY() + 0.5D + side.getFrontOffsetY() * 0.65D;
-			double z = pos.getZ() + 0.5D + side.getFrontOffsetZ() * 0.65D;
-			EntityItem drop = new EntityItem(world, x, y, z, this.item.copy());
-			drop.motionX = side.getFrontOffsetX() * 0.1D;
-			drop.motionY = 0.1D;
-			drop.motionZ = side.getFrontOffsetZ() * 0.1D;
-			drop.setDefaultPickupDelay();
-			world.spawnEntityInWorld(drop);
-			world.setBlockState(pos, ((BlockSuspicious) state.getBlock()).isGravel() ? Blocks.GRAVEL.getDefaultState()
-					: Blocks.SAND.getDefaultState(), 3);
+		if (++this.brushCount >= STROKES) {
+			this.complete(state);
 			return true;
 		}
 
-		if (((Integer) state.getValue(BlockSuspicious.DUSTED)).intValue() != step) {
-			world.setBlockState(pos, state.withProperty(BlockSuspicious.DUSTED, Integer.valueOf(step)), 3);
+		this.world.scheduleUpdate(this.pos, state.getBlock(), 2);
+		int after = this.completionState();
+
+		if (before != after) {
+			this.world.setBlockState(this.pos, state.withProperty(BlockSuspicious.DUSTED, Integer.valueOf(after)), 3);
 		}
 
-		world.scheduleUpdate(pos, state.getBlock(), DECAY_TICKS);
+		this.markDirty();
 		return false;
 	}
 
-	/**
-	 * Scheduled tick: if nobody has brushed for a while, the block goes back one
-	 * DUSTED step (like 1.20). Returns true while it still has dust to lose.
-	 */
-	public boolean decay(World world, BlockPos pos, IBlockState state) {
-		if (world.getTotalWorldTime() - this.lastBrush < DECAY_TICKS || this.strokes <= 0) {
-			return this.strokes > 0;
+	private void complete(IBlockState state) {
+		EnumFacing side = this.hitDirection == null ? EnumFacing.UP : this.hitDirection;
+		double x = this.pos.getX() + 0.5D + side.getFrontOffsetX() * 0.65D;
+		double y = this.pos.getY() + 0.5D + side.getFrontOffsetY() * 0.65D;
+		double z = this.pos.getZ() + 0.5D + side.getFrontOffsetZ() * 0.65D;
+		EntityItem drop = new EntityItem(this.world, x, y, z, this.item.copy());
+		drop.motionX = side.getFrontOffsetX() * 0.05D;
+		drop.motionY = 0.1D;
+		drop.motionZ = side.getFrontOffsetZ() * 0.05D;
+		drop.setDefaultPickupDelay();
+		this.world.spawnEntityInWorld(drop);
+		this.item = ItemStack.field_190927_a;
+		// break particles, then the block turns back into plain sand / gravel
+		this.world.playEvent(2001, this.pos, Block.getStateId(state));
+		this.world.setBlockState(this.pos, ((BlockSuspicious) state.getBlock()).isGravel()
+				? Blocks.GRAVEL.getDefaultState() : Blocks.SAND.getDefaultState(), 3);
+	}
+
+	/** Scheduled tick: let the dust settle back if nobody is brushing. */
+	public void checkReset(World world, BlockPos pos, IBlockState state) {
+		long now = world.getTotalWorldTime();
+
+		if (this.brushCount != 0 && now >= this.resetsAt) {
+			int before = this.completionState();
+			this.brushCount = Math.max(0, this.brushCount - 2);
+			int after = this.completionState();
+
+			if (before != after) {
+				world.setBlockState(pos, state.withProperty(BlockSuspicious.DUSTED, Integer.valueOf(after)), 3);
+			}
+
+			this.resetsAt = now + 4L;
+			this.markDirty();
 		}
 
-		int step = Math.max(0, this.strokes / STROKES_PER_STEP - 1);
-		this.strokes = step * STROKES_PER_STEP;
-		this.lastBrush = world.getTotalWorldTime();
-		this.markDirty();
-		world.setBlockState(pos, state.withProperty(BlockSuspicious.DUSTED, Integer.valueOf(step)), 3);
-		return this.strokes > 0;
+		if (this.brushCount == 0) {
+			this.hitDirection = null;
+			this.resetsAt = 0L;
+			this.coolDownEndsAt = 0L;
+		} else {
+			world.scheduleUpdate(pos, state.getBlock(), 2);
+		}
 	}
 
 	/** Loot close to 1.20's desert / ocean archaeology tables (plus the sniffer's seeds). */
@@ -96,7 +133,12 @@ public class TileEntityBrushable extends TileEntity {
 						{ "explorer", 2 }, { "mourner", 2 }, { "plenty", 2 }, { "burn", 1 }, { "danger", 1 },
 						{ "friend", 1 }, { "heart", 1 }, { "heartbreak", 1 }, { "howl", 1 }, { "sheaf", 1 },
 						{ Items.EMERALD, 2 }, { Items.WHEAT, 2 }, { Items.COAL, 2 }, { Items.GOLD_NUGGET, 2 },
-						{ Items.IRON_AXE, 1 }, { Items.TORCHFLOWER_SEEDS, 2 }, { Items.PITCHER_POD, 2 } }
+						{ Items.IRON_AXE, 1 }, { Items.TORCHFLOWER_SEEDS, 2 }, { Items.PITCHER_POD, 2 },
+						// 1.20's trail ruins templates (1.12 has no trail ruins)
+						{ Item.getByNameOrId("wayfinder_armor_trim_smithing_template"), 1 },
+						{ Item.getByNameOrId("raiser_armor_trim_smithing_template"), 1 },
+						{ Item.getByNameOrId("shaper_armor_trim_smithing_template"), 1 },
+						{ Item.getByNameOrId("host_armor_trim_smithing_template"), 1 } }
 				: new Object[][] { { "archer", 3 }, { "miner", 3 }, { "prize", 3 }, { "skull", 3 }, { "arms_up", 2 },
 						{ "brewer", 2 }, { Items.DIAMOND, 1 }, { Items.EMERALD, 2 }, { Items.GUNPOWDER, 2 },
 						{ Item.getItemFromBlock(Blocks.TNT), 1 }, { Items.BRICK, 2 }, { Items.STICK, 2 },
@@ -125,8 +167,9 @@ public class TileEntityBrushable extends TileEntity {
 		super.readFromNBT(compound);
 		this.item = compound.hasKey("item", 10) ? new ItemStack(compound.getCompoundTag("item"))
 				: ItemStack.field_190927_a;
-		this.strokes = compound.getInteger("strokes");
-		this.lastBrush = compound.getLong("last_brush");
+		this.brushCount = compound.getInteger("brush_count");
+		this.hitDirection = compound.hasKey("hit_direction", 99)
+				? EnumFacing.getFront(compound.getInteger("hit_direction")) : null;
 	}
 
 	public NBTTagCompound writeToNBT(NBTTagCompound compound) {
@@ -134,8 +177,10 @@ public class TileEntityBrushable extends TileEntity {
 		if (!this.item.func_190926_b()) {
 			compound.setTag("item", this.item.writeToNBT(new NBTTagCompound()));
 		}
-		compound.setInteger("strokes", this.strokes);
-		compound.setLong("last_brush", this.lastBrush);
+		compound.setInteger("brush_count", this.brushCount);
+		if (this.hitDirection != null) {
+			compound.setInteger("hit_direction", this.hitDirection.getIndex());
+		}
 		return compound;
 	}
 

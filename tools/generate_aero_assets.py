@@ -119,7 +119,24 @@ def rename_models_in_blockstate(src, dst, swap_names):
 # ----------------------------------------------------------------------------
 
 FORCE = False
-REAL_DIR = None  # modern assets/minecraft folder given with --real
+REAL_DIR = None  # modern assets/minecraft folder given with --real (26.3: Netherite + 26.3 blocks)
+REAL120_DIR = None  # Minecraft 1.20.1 assets/minecraft folder given with --real120
+# Things 1.20.1 draws with a block entity renderer that 26.3 turned into block models:
+# their models/blockstates always come from 26.3.
+ALWAYS_263 = ("_hanging_sign", "template_hanging_sign", "template_attached_hanging_sign",
+              "template_wall_hanging_sign")
+
+
+def real_src(sub, rel, force_263=False):
+    """Where an official file comes from: Minecraft 1.20.1 if it has it (so 1.20 content
+    looks exactly like 1.20), otherwise 26.3 (Netherite is identical in both; the
+    26.3 blocks only exist there)."""
+    name = os.path.basename(rel)
+    if REAL120_DIR and not force_263 and not any(k in name for k in ALWAYS_263):
+        p = os.path.join(REAL120_DIR, sub, rel)
+        if os.path.exists(p):
+            return p
+    return os.path.join(REAL_DIR, sub, rel)
 REAL_MANIFEST = os.path.join(HERE, "aero_real_textures.json")
 MODEL_CACHE = os.path.join(HERE, "aero_models")  # Mojang models converted to 1.12, kept in the repo
 
@@ -357,6 +374,9 @@ SHERDS = ["angler", "archer", "arms_up", "blade", "brewer", "burn", "danger", "e
           "heartbreak", "howl", "miner", "mourner", "plenty", "prize", "sheaf", "shelter", "skull", "snort"]
 
 
+HANGING_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "poplar", "cherry", "bamboo"]
+
+
 def c26(name):
     """1.12 color name -> modern color name."""
     return "light_gray" if name == "silver" else name
@@ -388,6 +408,20 @@ def real_texture_map():
     for meta, name, unloc, english in COLORS:
         m["blocks/cushion_" + name] = "entity/cushion/%s_cushion" % c26(name)
         m["items/%s_cushion" % name] = "item/%s_cushion" % c26(name)
+    # chiseled bookshelf, hanging signs (+ the stripped logs 1.20 uses for their particles)
+    for b in ("chiseled_bookshelf_empty", "chiseled_bookshelf_occupied", "chiseled_bookshelf_side",
+              "chiseled_bookshelf_top"):
+        m["blocks/" + b] = "block/" + b
+    for w in HANGING_WOODS:
+        m["blocks/%s_hanging_sign" % w] = "block/%s_hanging_sign" % w
+        m["items/%s_hanging_sign" % w] = "item/%s_hanging_sign" % w
+        m["gui/hanging_signs/" + w] = "gui/hanging_signs/" + w
+    for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak"):
+        m["blocks/stripped_%s_log" % w] = "block/stripped_%s_log" % w
+    # the bamboo plant
+    for b in ("bamboo_stalk", "bamboo_small_leaves", "bamboo_large_leaves", "bamboo_stage0"):
+        m["blocks/" + b] = "block/" + b
+    m["items/bamboo"] = "item/bamboo"
     # Minecraft 1.20 archaeology
     for i in range(4):
         m["blocks/suspicious_sand_%d" % i] = "block/suspicious_sand_%d" % i
@@ -399,6 +433,8 @@ def real_texture_map():
         m["blocks/" + b] = "block/" + b
     for i in ["brush", "torchflower_seeds", "pitcher_pod", "pitcher_plant"] + [s + "_pottery_sherd" for s in SHERDS]:
         m["items/" + i] = "item/" + i
+    for p in TRIM_PATTERNS:
+        m["items/%s_armor_trim_smithing_template" % p] = "item/%s_armor_trim_smithing_template" % p
     for t in ["decorated_pot_base", "decorated_pot_side"] + [s + "_pottery_pattern" for s in SHERDS]:
         m["entity/decorated_pot/" + t] = "entity/decorated_pot/" + t
     return m
@@ -410,7 +446,7 @@ def import_real_textures():
     import backport_textures as bt
     done, missing = {}, []
     for dest, src in sorted(real_texture_map().items()):
-        sp = os.path.join(REAL_DIR, "textures", src + ".png")
+        sp = real_src("textures", src + ".png")
         if not os.path.exists(sp):
             missing.append(src)
             continue
@@ -442,6 +478,64 @@ def import_real_textures():
         json.dump(done, f, indent=2, sort_keys=True)
         f.write("\n")
     return done, missing
+
+
+ROTATIONS_112 = (0, 22.5, -22.5, 45, -45)
+TURN_Y = {90: {"north": "west", "west": "south", "south": "east", "east": "north"},
+          -90: {"north": "east", "east": "south", "south": "west", "west": "north"},
+          180: {"north": "south", "south": "north", "east": "west", "west": "east"}}
+
+
+def fit_rotation(e):
+    """1.12 only allows element rotations of 0, +-22.5 and +-45 degrees. Newer
+    models use others (e.g. -67.5 for hanging sign chains). A Y rotation like that
+    is the same as first turning the element a quarter turn (which just moves its
+    corners and renames its side faces) and then rotating by an allowed angle."""
+    r = e.get("rotation")
+    if not r or r["angle"] in ROTATIONS_112:
+        return
+    if r["axis"] != "y":
+        raise SystemExit("can't convert a %r rotation on axis %s" % (r["angle"], r["axis"]))
+    for turn in (90, -90, 180):
+        rest = r["angle"] - turn
+        if rest in ROTATIONS_112:
+            break
+    else:
+        raise SystemExit("can't convert rotation %r" % r["angle"])
+    ox, oz = r["origin"][0], r["origin"][2]
+    import math
+    c, sn = round(math.cos(math.radians(turn))), round(math.sin(math.radians(turn)))
+
+    def rot(x, z):  # same direction as 1.12's FaceBakery rotation about +Y
+        dx, dz = x - ox, z - oz
+        return ox + dx * c + dz * sn, oz - dx * sn + dz * c
+    x1, z1 = rot(e["from"][0], e["from"][2])
+    x2, z2 = rot(e["to"][0], e["to"][2])
+    e["from"] = [round(min(x1, x2), 5), e["from"][1], round(min(z1, z2), 5)]
+    e["to"] = [round(max(x1, x2), 5), e["to"][1], round(max(z1, z2), 5)]
+    names = TURN_Y[turn]
+    faces = {}
+    # top/bottom faces stay put but their picture must turn with the element
+    # (worked out from FaceBakery's vertex order for UP and DOWN faces)
+    turn_uv = {"up": {-90: 90, 90: 270, 180: 180}, "down": {-90: 270, 90: 90, 180: 180}}
+    for fname, fc in e["faces"].items():
+        fc = dict(fc)
+        if fc.get("cullface") in names:
+            fc["cullface"] = names[fc["cullface"]]
+        if fname in turn_uv:
+            rot = (fc.get("rotation", 0) + turn_uv[fname][turn]) % 360
+            if rot:
+                fc["rotation"] = rot
+            else:
+                fc.pop("rotation", None)
+            faces[fname] = fc
+        else:
+            faces[names[fname]] = fc
+    e["faces"] = faces
+    if rest == 0:
+        e.pop("rotation")
+    else:
+        r["angle"] = rest
 
 
 def convert_modern_model(js):
@@ -490,6 +584,7 @@ def convert_modern_model(js):
             for fname, fc in e["faces"].items():
                 ne["faces"][fname] = {k: fc[k] for k in ("uv", "texture", "cullface", "rotation", "tintindex")
                                       if k in fc}
+            fit_rotation(ne)
             els.append(ne)
         out["elements"] = els
     return out
@@ -499,7 +594,7 @@ def cached_model(name):
     """A Mojang model (already converted to 1.12). Refreshed from --real, otherwise read from tools/aero_models."""
     cp = os.path.join(MODEL_CACHE, name + ".json")
     if REAL_DIR:
-        src = os.path.join(REAL_DIR, "models", "block", name + ".json")
+        src = real_src("models/block", name + ".json")
         if os.path.exists(src):
             with open(src) as f:
                 js = convert_modern_model(json.load(f))
@@ -536,7 +631,7 @@ INVISIBLE_ELEMENT = {"from": [8, 8, 8], "to": [8, 8, 8],
                      "faces": {"up": {"uv": [0, 0, 0, 0], "texture": "#particle"}}}
 
 
-def import_modern_model(name, is_parent=False, done=None):
+def import_modern_model(name, is_parent=False, done=None, force_263=False):
     """Import a modern block model and its whole parent chain. Returns the 1.12 model
     name to use. Templates (parents) live in aero_modern/ so they can never replace
     a vanilla 1.12 model of the same name; so does any model whose name 1.12 already uses."""
@@ -549,7 +644,7 @@ def import_modern_model(name, is_parent=False, done=None):
     done[name] = out
     cp = os.path.join(MODEL_CACHE, "modern", name + ".json")
     if REAL_DIR:
-        src = os.path.join(REAL_DIR, "models", "block", name + ".json")
+        src = real_src("models/block", name + ".json", force_263)
         with open(src) as f:
             js = convert_modern_model(json.load(f))
         os.makedirs(os.path.dirname(cp), exist_ok=True)
@@ -560,18 +655,18 @@ def import_modern_model(name, is_parent=False, done=None):
         js = json.load(f)
     if "parent" in js:
         p = modern_name(js["parent"])
-        js["parent"] = "block/" + import_modern_model(p, True, done)
+        js["parent"] = "block/" + import_modern_model(p, True, done, force_263)
     elif not is_parent and not js.get("elements"):
         js["elements"] = [INVISIBLE_ELEMENT]
     model(out, js)
     return out
 
 
-def import_modern_blockstate(block, dst=None, extra=None):
+def import_modern_blockstate(block, dst=None, extra=None, force_263=False):
     """Import a modern blockstate (+ models) for a block whose 1.12 properties match."""
     cp = os.path.join(MODEL_CACHE, "modern_blockstates", block + ".json")
     if REAL_DIR:
-        with open(os.path.join(REAL_DIR, "blockstates", block + ".json")) as f:
+        with open(real_src("blockstates", block + ".json", force_263)) as f:
             js = json.load(f)
         os.makedirs(os.path.dirname(cp), exist_ok=True)
         with open(cp, "w") as f:
@@ -583,7 +678,7 @@ def import_modern_blockstate(block, dst=None, extra=None):
 
     def fix(entry):
         for e in (entry if isinstance(entry, list) else [entry]):
-            e["model"] = import_modern_model(modern_name(e["model"]), False, done)
+            e["model"] = import_modern_model(modern_name(e["model"]), False, done, force_263)
 
     if "variants" in js and "" in js["variants"]:
         js["variants"]["normal"] = js["variants"].pop("")
@@ -591,10 +686,28 @@ def import_modern_blockstate(block, dst=None, extra=None):
         fix(v)
     for part in js.get("multipart") or []:
         fix(part["apply"])
+        if "when" in part:
+            part["when"] = fix_when(part["when"])
     if extra:
         js.setdefault("variants", {}).update(extra)
     blockstate(dst or block, js)
     return js
+
+
+def fix_when(w):
+    """1.12 multipart conditions: several keys in one object are ANDed, and "OR" works,
+    but there is no "AND" key (added later), so {"AND": [{a}, {b}]} becomes {a, b}."""
+    if isinstance(w, dict) and "AND" in w:
+        merged = {}
+        for part in w["AND"]:
+            part = fix_when(part)
+            if "OR" in part or "AND" in part:
+                raise SystemExit("can't convert nested multipart condition %r" % (w,))
+            merged.update(part)
+        return merged
+    if isinstance(w, dict) and "OR" in w:
+        return {"OR": [fix_when(x) for x in w["OR"]]}
+    return w
 
 
 FACE_ROT180 = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "up", "down": "down"}
@@ -966,12 +1079,145 @@ def make_archaeology():
     item_generated("torchflower", "blocks/torchflower")
     item_generated("pitcher_plant", "items/pitcher_plant")
     # Items
-    item_model("brush", {"parent": "item/generated", "textures": {"layer0": "items/brush"}, "display": {
-        "firstperson_lefthand": {"rotation": [55, -85, 0], "translation": [8.0, 0.5, -5.5], "scale": [1, 1, 1]},
-        "thirdperson_righthand": {"rotation": [0, 0, 45], "translation": [0, 4, 0], "scale": [0.9] * 3},
-        "thirdperson_lefthand": {"rotation": [0, 0, -45], "translation": [0, 4, 0], "scale": [0.9] * 3}}})
+    # Brush: Mojang's models; the "brushing" item property picks one of three poses
+    # while brushing (the third-person wiggle), like 1.20
+    def brush_display(tp_rot, tp_tr):
+        return {"firstperson_lefthand": {"rotation": [55, -85, 0], "translation": [8.0, 0.5, -5.5], "scale": [1, 1, 1]},
+                "thirdperson_righthand": {"rotation": [0, 0, tp_rot], "translation": tp_tr, "scale": [0.9] * 3},
+                "thirdperson_lefthand": {"rotation": [0, 0, -tp_rot], "translation": [-tp_tr[0], tp_tr[1], 0],
+                                         "scale": [0.9] * 3}}
+    poses = [(0, [4, 2, 0]), (45, [0, 4, 0]), (90, [-4, 2, 0])]
+    for i, (rot, tr) in enumerate(poses):
+        item_model("brush_brushing_%d" % i, {"parent": "item/generated", "textures": {"layer0": "items/brush"},
+                                             "display": brush_display(rot, tr)})
+    item_model("brush", {"parent": "item/generated", "textures": {"layer0": "items/brush"},
+                         "display": brush_display(45, [0, 4, 0]),
+                         "overrides": [{"predicate": {"brushing": v}, "model": "item/brush_brushing_%d" % i}
+                                       for i, v in enumerate((0.25, 0.5, 0.75))]})
     for i in ["torchflower_seeds", "pitcher_pod"] + [sh + "_pottery_sherd" for sh in SHERDS]:
         item_generated(i, "items/" + i)
+
+
+def make_bookshelf_and_signs():
+    # Chiseled bookshelf: Mojang's multipart model (6 slots x 4 directions)
+    import_modern_blockstate("chiseled_bookshelf")
+    item_from_block("chiseled_bookshelf", import_modern_model("chiseled_bookshelf_inventory"))
+    # Hanging signs: 26.3 made them block models (1.20.1 drew them with a renderer);
+    # the look is the same. Their -67.5 degree chains are converted by fit_rotation().
+    for w in HANGING_WOODS:
+        import_modern_blockstate(w + "_hanging_sign", force_263=True)
+        import_modern_blockstate(w + "_wall_hanging_sign", force_263=True)
+        item_generated(w + "_hanging_sign", "items/%s_hanging_sign" % w)
+
+
+TRIM_PATTERNS = ["coast", "dune", "eye", "host", "raiser", "rib", "sentry", "shaper", "silence", "snout", "spire",
+                 "tide", "vex", "ward", "wayfinder", "wild"]
+# (material, 1.20 item model index); 1.12 has no copper or amethyst
+TRIM_MATERIALS = [("quartz", 0.1), ("iron", 0.2), ("netherite", 0.3), ("redstone", 0.4), ("gold", 0.6),
+                  ("emerald", 0.7), ("diamond", 0.8), ("lapis", 0.9)]
+TRIM_PALETTES = [m for m, _ in TRIM_MATERIALS] + ["iron_darker", "gold_darker", "diamond_darker", "netherite_darker"]
+ARMOR_SETS = [("leather", None), ("chainmail", None), ("iron", "iron"), ("golden", "gold"), ("diamond", "diamond"),
+              ("netherite", "netherite")]
+ARMOR_PIECES = ["helmet", "chestplate", "leggings", "boots"]
+
+
+def make_trim_textures():
+    """1.20 colors its gray trim patterns with a material palette when the game
+    starts (paletted_permutations). 1.12 can't, so do the same here once: every
+    pattern x palette for worn armor, every armor piece x palette for item icons."""
+    if not REAL120_DIR:
+        return 0
+    base = os.path.join(REAL120_DIR, "textures", "trims")
+    key = Image.open(os.path.join(base, "color_palettes", "trim_palette.png")).convert("RGBA")
+    keyc = [key.getpixel((x, 0))[:3] for x in range(key.size[0])]
+    maps = {}
+    for pal in TRIM_PALETTES:
+        im = Image.open(os.path.join(base, "color_palettes", pal + ".png")).convert("RGBA")
+        maps[pal] = {keyc[i]: im.getpixel((i, 0))[:3] for i in range(len(keyc))}
+
+    def recolor(src, pal, dst):
+        im = Image.open(src).convert("RGBA")
+        px = im.load()
+        for y in range(im.size[1]):
+            for x in range(im.size[0]):
+                r, g, b, a = px[x, y]
+                if a:
+                    c = maps[pal].get((r, g, b))
+                    if c is None:
+                        raise SystemExit("%s has a color %r that is not in the trim palette" % (src, (r, g, b)))
+                    px[x, y] = c + (a,)
+        dp = path(dst)
+        os.makedirs(os.path.dirname(dp), exist_ok=True)
+        im.save(dp, optimize=True)
+
+    n = 0
+    for pattern in TRIM_PATTERNS:
+        for layer in ("", "_leggings"):
+            src = os.path.join(base, "models", "armor", pattern + layer + ".png")
+            for pal in TRIM_PALETTES:
+                recolor(src, pal, "textures/trims/models/armor/%s%s_%s.png" % (pattern, layer, pal))
+                n += 1
+    for piece in ARMOR_PIECES:
+        src = os.path.join(base, "items", piece + "_trim.png")
+        for pal in TRIM_PALETTES:
+            recolor(src, pal, "textures/items/trim_%s_%s.png" % (piece, pal))
+            n += 1
+    return n
+
+
+def make_trims():
+    for p in TRIM_PATTERNS:
+        item_generated(p + "_armor_trim_smithing_template", "items/%s_armor_trim_smithing_template" % p)
+    # trimmed armor icons: the armor's own layers + the colored trim on top, chosen
+    # by the "trim_type" item property (same values as 1.20's item models)
+    for armor, own in ARMOR_SETS:
+        for piece in ARMOR_PIECES:
+            name = "%s_%s" % (armor, piece)
+            js = read_json("models/item/%s.json" % name)
+            layers = [js["textures"][k] for k in ("layer0", "layer1", "layer2") if k in js.get("textures", {})]
+            overrides = []
+            for mat, index in TRIM_MATERIALS:
+                pal = mat + "_darker" if mat == own else mat
+                tex = {"layer%d" % i: t for i, t in enumerate(layers)}
+                tex["layer%d" % len(layers)] = "items/trim_%s_%s" % (piece, pal)
+                item_model("%s_%s_trim" % (name, mat), {"parent": "item/generated", "textures": tex})
+                overrides.append({"predicate": {"trim_type": index}, "model": "item/%s_%s_trim" % (name, mat)})
+            js["overrides"] = overrides
+            item_model(name, js)
+
+
+def add_loot(table, item, weight):
+    """An extra loot pool (1 roll: the item with weight/100, otherwise nothing). Added
+    after the vanilla pools, so what vanilla puts in the chest stays the same."""
+    rel = "loot_tables/%s.json" % table
+    js = read_json(rel)
+    name = "minecraft:" + item
+    pools = [p for p in js.get("pools", []) if not any(e.get("name") == name for e in p.get("entries", []))]
+    pools.append({"rolls": 1, "entries": [{"type": "item", "name": name, "weight": weight},
+                                          {"type": "empty", "weight": 100 - weight}]})
+    js["pools"] = pools
+    write_json(rel, js, "recipes")
+
+
+def patch_trim_loot():
+    # where 1.20 hides each template, mapped onto 1.12 structures (the four trail
+    # ruins templates come from suspicious gravel instead, see TileEntityBrushable)
+    for table, pattern, weight in (
+            ("chests/desert_pyramid", "dune", 14), ("chests/jungle_temple", "wild", 33),
+            ("chests/woodland_mansion", "vex", 50), ("chests/stronghold_corridor", "eye", 10),
+            ("chests/stronghold_crossing", "eye", 10), ("chests/stronghold_library", "eye", 50),
+            ("chests/stronghold_library", "ward", 10), ("chests/stronghold_library", "silence", 3),
+            ("chests/nether_bridge", "rib", 7), ("chests/nether_bridge", "snout", 8),
+            ("chests/end_city_treasure", "spire", 7), ("chests/simple_dungeon", "sentry", 10),
+            ("chests/village_blacksmith", "coast", 15), ("entities/elder_guardian", "tide", 20)):
+        add_loot(table, pattern + "_armor_trim_smithing_template", weight)
+
+
+def make_bamboo_plant():
+    # Mojang's models: 4 random stalk shapes per thickness + leaves, and the shoot
+    import_modern_blockstate("bamboo")
+    import_modern_blockstate("bamboo_sapling")
+    item_model("bamboo", {"parent": "item/handheld", "textures": {"layer0": "items/bamboo"}})
 
 
 def make_colored_stairs_and_slabs():
@@ -1083,7 +1329,8 @@ def make_recipes():
     shaped("stripped_cherry_wood", ["##", "##"], {"#": it("stripped_cherry_log")}, "stripped_cherry_wood", 3,
            group="bark")
     # 1.12 has no bamboo plant: a bamboo block is made from 9 sugar cane instead of 9 bamboo
-    shaped("bamboo_block_from_sugar_cane", ["###", "###", "###"], {"#": it("reeds")}, "bamboo_block", 1)
+    shaped("bamboo_block", ["###", "###", "###"], {"#": it("bamboo")}, "bamboo_block", 1)
+    shaped("stick_from_bamboo_item", ["#", "#"], {"#": it("bamboo")}, "stick", 1, group="sticks")
     shapeless("bamboo_planks_from_block", [it("bamboo_block")], "bamboo_planks", 2, group="planks")
     shapeless("bamboo_planks_from_stripped_block", [it("stripped_bamboo_block")], "bamboo_planks", 2,
               group="planks")
@@ -1091,6 +1338,27 @@ def make_recipes():
     shaped("bamboo_mosaic_stairs", ["#  ", "## ", "###"], {"#": it("bamboo_mosaic")}, "bamboo_mosaic_stairs", 4)
     shaped("bamboo_mosaic_slab", ["###"], {"#": it("bamboo_mosaic")}, "bamboo_mosaic_slab", 6)
 
+    # Armor trim templates: copy one with 7 diamonds + its block (1.12 has no deepslate or
+    # blackstone: stone bricks / nether bricks instead)
+    dup = {"coast": it("cobblestone"), "dune": it("sandstone"), "eye": it("end_stone"), "host": it("hardened_clay"),
+           "raiser": it("hardened_clay"), "rib": it("netherrack"), "sentry": it("cobblestone"),
+           "shaper": it("hardened_clay"), "silence": it("stonebrick"), "snout": it("nether_brick"),
+           "spire": it("purpur_block"), "tide": it("prismarine"), "vex": it("cobblestone"),
+           "ward": it("stonebrick"), "wayfinder": it("hardened_clay"), "wild": it("mossy_cobblestone")}
+    for p in TRIM_PATTERNS:
+        t = p + "_armor_trim_smithing_template"
+        shaped(t, ["DTD", "DMD", "DDD"], {"D": it("diamond"), "T": it(t), "M": dup[p]}, t, 2)
+    # Chiseled bookshelf: 6 planks + 3 wooden slabs (any wood)
+    planks_any = [it("planks", d) for d in range(6)] + [it(w + "_planks") for w in ("poplar", "cherry", "bamboo")]
+    slabs_any = [it("wooden_slab", d) for d in range(6)] + [it(w + "_slab") for w in ("poplar", "cherry", "bamboo")]
+    shaped("chiseled_bookshelf", ["###", "XXX", "###"], {"#": planks_any, "X": slabs_any}, "chiseled_bookshelf")
+    # Hanging signs: 1.12 has no chains or stripped vanilla logs, so iron nuggets + logs
+    logs = {"oak": it("log", 0), "spruce": it("log", 1), "birch": it("log", 2), "jungle": it("log", 3),
+            "acacia": it("log2", 0), "dark_oak": it("log2", 1), "poplar": it("stripped_poplar_log"),
+            "cherry": it("stripped_cherry_log"), "bamboo": it("stripped_bamboo_block")}
+    for w in HANGING_WOODS:
+        shaped(w + "_hanging_sign", ["N N", "###", "###"], {"N": it("iron_nugget"), "#": logs[w]},
+               w + "_hanging_sign", 6, group="hanging_sign")
     # Archaeology (Minecraft 1.20). 1.12 has no copper, so the brush takes an iron ingot.
     shaped("brush", ["F", "I", "S"], {"F": it("feather"), "I": it("iron_ingot"), "S": it("stick")}, "brush")
     shaped("decorated_pot_simple", [" # ", "# #", " # "], {"#": it("brick")}, "decorated_pot")
@@ -1202,6 +1470,11 @@ def make_lang():
     L += ["tile.cherryLog.name=Cherry Log", "tile.strippedCherryLog.name=Stripped Cherry Log",
           "tile.cherryWood.name=Cherry Wood", "tile.strippedCherryWood.name=Stripped Cherry Wood",
           "tile.cherrySapling.name=Cherry Sapling", "tile.cherryLeaves.name=Cherry Leaves"]
+    L += ["item.smithingTemplate.name=Smithing Template"]
+    L += ["tile.bamboo.name=Bamboo", "tile.bambooSapling.name=Bamboo Shoot",
+          "tile.chiseledBookshelf.name=Chiseled Bookshelf"]
+    for w in HANGING_WOODS:
+        L.append("tile.hangingSign.%s.name=%s Hanging Sign" % (w, " ".join(x.capitalize() for x in w.split("_"))))
     L += ["tile.suspiciousSand.name=Suspicious Sand", "tile.suspiciousGravel.name=Suspicious Gravel",
           "tile.decoratedPot.name=Decorated Pot", "tile.torchflower.name=Torchflower",
           "tile.torchflowerCrop.name=Torchflower Crop", "tile.pitcherPlant.name=Pitcher Plant",
@@ -1232,12 +1505,15 @@ def main():
     global FORCE
     ap = argparse.ArgumentParser(description="Generate Aero Client Netherite + 26.3 assets")
     ap.add_argument("--force-textures", action="store_true", help="remake stand-in textures even if they exist")
+    ap.add_argument("--real120", help="Minecraft 1.20.1 assets/minecraft folder: 1.20 content uses its files")
     ap.add_argument("--real", help="a modern Minecraft assets/minecraft folder (e.g. 26.3) to take the official "
                                    "textures and models from")
     args = ap.parse_args()
     FORCE = args.force_textures
     global REAL_DIR, REAL
     REAL_DIR = os.path.abspath(args.real) if args.real else None
+    global REAL120_DIR
+    REAL120_DIR = os.path.abspath(args.real120) if args.real120 else None
     REAL = load_manifest()
     if REAL_DIR:
         REAL, missing = import_real_textures()
@@ -1249,6 +1525,11 @@ def main():
     make_1_20_wood()
     make_flora_and_functional()
     make_archaeology()
+    make_bamboo_plant()
+    make_bookshelf_and_signs()
+    print("Armor trim textures colored: %d" % make_trim_textures())
+    make_trims()
+    patch_trim_loot()
     make_colored_stairs_and_slabs()
     make_recipes()
     patched = patch_vanilla_plank_recipes()

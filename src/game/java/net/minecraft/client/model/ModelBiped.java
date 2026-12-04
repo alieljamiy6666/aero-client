@@ -184,6 +184,15 @@ public class ModelBiped extends ModelBase {
 		case ITEM:
 			this.bipedLeftArm.rotateAngleX = this.bipedLeftArm.rotateAngleX * 0.5F - ((float) Math.PI / 10F);
 			this.bipedLeftArm.rotateAngleY = 0.0F;
+			break;
+
+		case BRUSH:
+			this.bipedLeftArm.rotateAngleX = this.bipedLeftArm.rotateAngleX * 0.5F - ((float) Math.PI / 5F);
+			this.bipedLeftArm.rotateAngleY = 0.0F;
+			break;
+
+		default:
+			break;
 		}
 
 		switch (this.rightArmPose) {
@@ -199,6 +208,15 @@ public class ModelBiped extends ModelBase {
 		case ITEM:
 			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - ((float) Math.PI / 10F);
 			this.bipedRightArm.rotateAngleY = 0.0F;
+			break;
+
+		case BRUSH:
+			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - ((float) Math.PI / 5F);
+			this.bipedRightArm.rotateAngleY = 0.0F;
+			break;
+
+		default:
+			break;
 		}
 
 		if (this.swingProgress > 0.0F) {
@@ -309,6 +327,8 @@ public class ModelBiped extends ModelBase {
 	}
 
 	public static enum ArmPose {
-		EMPTY, ITEM, BLOCK, BOW_AND_ARROW;
+		EMPTY, ITEM, BLOCK, BOW_AND_ARROW,
+		/** Aero Client (Minecraft 1.20): brushing */
+		BRUSH;
 	}
 }

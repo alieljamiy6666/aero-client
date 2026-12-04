@@ -17,55 +17,55 @@
                 "north": {
                     "uv": [
                         14,
-                        2,
+                        0,
                         16,
-                        13
+                        11
                     ],
                     "texture": "#texture"
                 },
                 "east": {
                     "uv": [
                         14,
-                        2,
+                        0,
                         16,
-                        13
+                        11
                     ],
                     "texture": "#texture"
                 },
                 "south": {
                     "uv": [
-                        14,
-                        2,
-                        16,
-                        13
+                        10,
+                        0,
+                        12,
+                        11
                     ],
                     "texture": "#texture"
                 },
                 "west": {
                     "uv": [
                         14,
-                        2,
+                        0,
                         16,
-                        13
+                        11
                     ],
                     "texture": "#texture",
                     "cullface": "west"
                 },
                 "up": {
                     "uv": [
-                        14,
+                        2,
+                        10,
                         0,
-                        16,
-                        2
+                        12
                     ],
                     "texture": "#texture"
                 },
                 "down": {
                     "uv": [
-                        16,
-                        13,
-                        14,
-                        15
+                        0,
+                        10,
+                        2,
+                        12
                     ],
                     "texture": "#texture"
                 }
@@ -85,56 +85,56 @@
             "faces": {
                 "north": {
                     "uv": [
+                        14,
                         0,
-                        2,
-                        2,
-                        13
+                        16,
+                        11
                     ],
                     "texture": "#texture"
                 },
                 "east": {
                     "uv": [
+                        14,
                         0,
-                        2,
-                        2,
-                        13
+                        16,
+                        11
                     ],
                     "texture": "#texture",
                     "cullface": "east"
                 },
                 "south": {
                     "uv": [
+                        14,
                         0,
-                        2,
-                        2,
-                        13
+                        16,
+                        11
                     ],
                     "texture": "#texture"
                 },
                 "west": {
                     "uv": [
+                        14,
                         0,
-                        2,
-                        2,
-                        13
+                        16,
+                        11
                     ],
                     "texture": "#texture"
                 },
                 "up": {
                     "uv": [
-                        0,
-                        0,
                         2,
-                        2
+                        10,
+                        0,
+                        12
                     ],
                     "texture": "#texture"
                 },
                 "down": {
                     "uv": [
-                        2,
-                        13,
-                        0,
-                        15
+                        14,
+                        7,
+                        16,
+                        9
                     ],
                     "texture": "#texture"
                 }
@@ -154,55 +154,55 @@
             "faces": {
                 "north": {
                     "uv": [
-                        8,
-                        3,
-                        10,
-                        12
+                        2,
+                        0,
+                        0,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "east": {
                     "uv": [
-                        8,
-                        3,
-                        10,
-                        12
+                        2,
+                        0,
+                        4,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "south": {
                     "uv": [
-                        8,
-                        3,
-                        10,
-                        12
+                        4,
+                        0,
+                        2,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "west": {
                     "uv": [
-                        8,
-                        3,
-                        10,
-                        12
+                        0,
+                        0,
+                        2,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "up": {
                     "uv": [
-                        8,
-                        1,
+                        0,
                         10,
-                        3
+                        2,
+                        12
                     ],
                     "texture": "#texture"
                 },
                 "down": {
                     "uv": [
-                        8,
-                        14,
-                        10,
-                        12
+                        0,
+                        12,
+                        2,
+                        10
                     ],
                     "texture": "#texture"
                 }
@@ -222,55 +222,55 @@
             "faces": {
                 "north": {
                     "uv": [
-                        6,
-                        3,
-                        8,
-                        12
+                        2,
+                        0,
+                        0,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "east": {
                     "uv": [
-                        6,
-                        3,
-                        8,
-                        12
+                        2,
+                        0,
+                        4,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "south": {
                     "uv": [
-                        6,
-                        3,
-                        8,
-                        12
+                        0,
+                        0,
+                        2,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "west": {
                     "uv": [
-                        6,
-                        3,
-                        8,
-                        12
+                        2,
+                        0,
+                        0,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "up": {
                     "uv": [
-                        6,
-                        1,
-                        8,
-                        3
+                        0,
+                        10,
+                        2,
+                        12
                     ],
                     "texture": "#texture"
                 },
                 "down": {
                     "uv": [
-                        6,
-                        14,
-                        8,
-                        12
+                        0,
+                        12,
+                        2,
+                        10
                     ],
                     "texture": "#texture"
                 }
@@ -290,41 +290,41 @@
             "faces": {
                 "east": {
                     "uv": [
-                        2,
+                        5,
+                        0,
                         9,
-                        6,
-                        12
+                        3
                     ],
                     "texture": "#texture"
                 },
                 "west": {
                     "uv": [
-                        2,
-                        3,
+                        5,
                         6,
-                        6
+                        9,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "up": {
                     "uv": [
                         2,
-                        1,
+                        10,
                         6,
-                        3
+                        12
                     ],
                     "texture": "#texture",
-                    "rotation": 270
+                    "rotation": 90
                 },
                 "down": {
                     "uv": [
                         2,
-                        12,
+                        10,
                         6,
-                        14
+                        12
                     ],
                     "texture": "#texture",
-                    "rotation": 270
+                    "rotation": 90
                 }
             }
         },
@@ -342,41 +342,41 @@
             "faces": {
                 "east": {
                     "uv": [
-                        2,
+                        5,
+                        3,
                         9,
-                        6,
-                        12
+                        6
                     ],
                     "texture": "#texture"
                 },
                 "west": {
                     "uv": [
-                        2,
-                        3,
-                        6,
-                        6
+                        5,
+                        0,
+                        9,
+                        3
                     ],
                     "texture": "#texture"
                 },
                 "up": {
                     "uv": [
                         2,
-                        1,
+                        10,
                         6,
-                        3
+                        12
                     ],
                     "texture": "#texture",
-                    "rotation": 270
+                    "rotation": 90
                 },
                 "down": {
                     "uv": [
                         2,
-                        12,
+                        10,
                         6,
-                        14
+                        12
                     ],
                     "texture": "#texture",
-                    "rotation": 270
+                    "rotation": 90
                 }
             }
         },
@@ -394,41 +394,41 @@
             "faces": {
                 "east": {
                     "uv": [
-                        10,
+                        5,
+                        0,
                         9,
-                        14,
-                        12
+                        3
                     ],
                     "texture": "#texture"
                 },
                 "west": {
                     "uv": [
-                        10,
-                        3,
-                        14,
-                        6
+                        5,
+                        6,
+                        9,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "up": {
                     "uv": [
+                        2,
                         10,
-                        1,
-                        14,
-                        3
+                        6,
+                        12
                     ],
                     "texture": "#texture",
-                    "rotation": 270
+                    "rotation": 90
                 },
                 "down": {
                     "uv": [
+                        2,
                         10,
-                        12,
-                        14,
-                        14
+                        6,
+                        12
                     ],
                     "texture": "#texture",
-                    "rotation": 270
+                    "rotation": 90
                 }
             }
         },
@@ -446,41 +446,41 @@
             "faces": {
                 "east": {
                     "uv": [
-                        10,
+                        5,
+                        3,
                         9,
-                        14,
-                        12
+                        6
                     ],
                     "texture": "#texture"
                 },
                 "west": {
                     "uv": [
-                        14,
-                        3,
-                        10,
-                        6
+                        5,
+                        6,
+                        9,
+                        9
                     ],
                     "texture": "#texture"
                 },
                 "up": {
                     "uv": [
+                        2,
                         10,
-                        1,
-                        14,
-                        3
+                        6,
+                        12
                     ],
                     "texture": "#texture",
-                    "rotation": 270
+                    "rotation": 90
                 },
                 "down": {
                     "uv": [
+                        2,
                         10,
-                        12,
-                        14,
-                        14
+                        6,
+                        12
                     ],
                     "texture": "#texture",
-                    "rotation": 270
+                    "rotation": 90
                 }
             }
         }

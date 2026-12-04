@@ -311,5 +311,7 @@ public abstract class TileEntity {
 		// Aero Client (Minecraft 1.20)
 		func_190560_a("brushable_block", TileEntityBrushable.class, TileEntityBrushable::new);
 		func_190560_a("decorated_pot", TileEntityDecoratedPot.class, TileEntityDecoratedPot::new);
+		func_190560_a("chiseled_bookshelf", TileEntityChiseledBookshelf.class, TileEntityChiseledBookshelf::new);
+		func_190560_a("hanging_sign", TileEntityHangingSign.class, TileEntityHangingSign::new);
 	}
 }

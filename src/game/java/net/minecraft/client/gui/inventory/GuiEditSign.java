@@ -102,7 +102,8 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 		}
 
 		if (ChatAllowedCharacters.isAllowedCharacter(typedChar)
-				&& this.fontRendererObj.getStringWidth(s + typedChar) <= 90) {
+				&& this.fontRendererObj.getStringWidth(s + typedChar) <= (this.tileSign instanceof net.minecraft.tileentity.TileEntityHangingSign
+						? net.minecraft.tileentity.TileEntityHangingSign.MAX_LINE_WIDTH : 90)) {
 			s = s + typedChar;
 		}
 
@@ -116,9 +117,58 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 	/**
 	 * Draws the screen and all the components in it.
 	 */
+	/**
+	 * Aero Client (Minecraft 1.20): the hanging sign edit screen draws a flat
+	 * picture of the sign (textures/gui/hanging_signs/) with the text on it, like
+	 * 1.20's HangingSignEditScreen.
+	 */
+	private void drawHangingSign() {
+		String wood = "oak";
+		Block block = this.tileSign.getBlockType();
+
+		if (block instanceof net.minecraft.block.BlockHangingSignBase) {
+			wood = ((net.minecraft.block.BlockHangingSignBase) block).wood;
+		}
+
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		GlStateManager.pushMatrix();
+		GlStateManager.translate((float) (this.width / 2), 125.0F, 50.0F);
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(0.0F, -13.0F, 0.0F);
+		GlStateManager.scale(4.5F, 4.5F, 1.0F);
+		this.mc.getTextureManager().bindTexture(
+				new net.minecraft.util.ResourceLocation("textures/gui/hanging_signs/" + wood + ".png"));
+		GlStateManager.enableBlend();
+		drawModalRectWithCustomSizedTexture(-8, -8, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
+		GlStateManager.popMatrix();
+		GlStateManager.translate(0.0F, 0.0F, 4.0F);
+		int lineHeight = net.minecraft.tileentity.TileEntityHangingSign.LINE_HEIGHT;
+		int half = 4 * lineHeight / 2;
+		boolean blink = this.updateCounter / 6 % 2 == 0;
+
+		for (int j = 0; j < this.tileSign.signText.length; ++j) {
+			String s = this.tileSign.signText[j] == null ? "" : this.tileSign.signText[j].getUnformattedText();
+
+			if (j == this.editLine && blink) {
+				s = "> " + s + " <";
+			}
+
+			this.fontRendererObj.drawString(s, -this.fontRendererObj.getStringWidth(s) / 2, j * lineHeight - half, 0);
+		}
+
+		GlStateManager.popMatrix();
+	}
+
 	public void drawScreen0(int mouseX, int mouseY, float partialTicks) {
 		this.drawDefaultBackground();
 		this.drawCenteredString(this.fontRendererObj, I18n.format("sign.edit"), this.width / 2, 40, 16777215);
+
+		if (this.tileSign instanceof net.minecraft.tileentity.TileEntityHangingSign) {
+			this.drawHangingSign();
+			super.drawScreen0(mouseX, mouseY, partialTicks);
+			return;
+		}
+
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		GlStateManager.pushMatrix();
 		GlStateManager.translate((float) (this.width / 2), 0.0F, 50.0F);

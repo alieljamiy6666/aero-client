@@ -375,6 +375,26 @@ public class ItemRenderer {
 					this.transformSideFirstPerson(enumhandside, p_187457_7_);
 					break;
 
+				case BRUSH:
+					// Aero Client (Minecraft 1.20): the brushing sweep (ItemInHandRenderer.applyBrushTransform)
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					float bt = (float) (this.mc.player.getItemInUseCount() % 10);
+					float bp = 1.0F - (bt - p_187457_2_ + 1.0F) / 10.0F;
+					float sweep = -15.0F + 75.0F * MathHelper.cos(bp * 2.0F * (float) Math.PI);
+					if (!flag1) {
+						GlStateManager.translate(0.1F, 0.83F, 0.35F);
+						GlStateManager.rotate(-80.0F, 1.0F, 0.0F, 0.0F);
+						GlStateManager.rotate(-90.0F, 0.0F, 1.0F, 0.0F);
+						GlStateManager.rotate(sweep, 1.0F, 0.0F, 0.0F);
+						GlStateManager.translate(-0.3F, 0.22F, 0.35F);
+					} else {
+						GlStateManager.translate(-0.25F, 0.22F, 0.35F);
+						GlStateManager.rotate(-80.0F, 1.0F, 0.0F, 0.0F);
+						GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
+						GlStateManager.rotate(sweep, 1.0F, 0.0F, 0.0F);
+					}
+					break;
+
 				case BOW:
 					this.transformSideFirstPerson(enumhandside, p_187457_7_);
 					GlStateManager.translate((float) j * -0.2785682F, 0.18344387F, 0.15731531F);

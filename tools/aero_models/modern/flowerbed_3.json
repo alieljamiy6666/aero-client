@@ -48,24 +48,26 @@
         1.9
       ],
       "faces": {
-        "north": {
+        "up": {
           "uv": [
             0,
-            5,
-            1,
-            7
+            0,
+            0,
+            1
           ],
           "texture": "#stem",
+          "rotation": 270,
           "tintindex": 1
         },
-        "south": {
+        "down": {
           "uv": [
             0,
-            5,
-            1,
-            7
+            0,
+            0,
+            1
           ],
           "texture": "#stem",
+          "rotation": 90,
           "tintindex": 1
         }
       },

@@ -127,6 +127,11 @@ public final class AeroModels {
 		more.add(AeroBlocks.DECORATED_POT);
 		more.add(AeroBlocks.TORCHFLOWER);
 		more.add(AeroBlocks.PITCHER_PLANT);
+		more.add(AeroBlocks.BAMBOO_STALK);
+		more.add(AeroBlocks.CHISELED_BOOKSHELF);
+		for (Block sign : AeroBlocks.HANGING_SIGNS) {
+			more.add(sign);
+		}
 		for (Block block : more) {
 			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
 		}
@@ -137,6 +142,9 @@ public final class AeroModels {
 		moreItems.add(Items.PITCHER_POD);
 		for (String sherd : net.minecraft.item.AeroItems.SHERDS) {
 			moreItems.add(net.minecraft.item.AeroItems.sherd(sherd));
+		}
+		for (String pattern : net.minecraft.item.AeroTrims.PATTERNS) {
+			moreItems.add(Item.getByNameOrId(pattern + "_armor_trim_smithing_template"));
 		}
 		for (Item item : moreItems) {
 			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());

@@ -5,7 +5,8 @@
         "model": "minecraft:block/pink_petals_1"
       },
       "when": {
-        "facing": "north"
+        "facing": "north",
+        "flower_amount": "1|2|3|4"
       }
     },
     {
@@ -14,7 +15,8 @@
         "y": 90
       },
       "when": {
-        "facing": "east"
+        "facing": "east",
+        "flower_amount": "1|2|3|4"
       }
     },
     {
@@ -23,7 +25,8 @@
         "y": 180
       },
       "when": {
-        "facing": "south"
+        "facing": "south",
+        "flower_amount": "1|2|3|4"
       }
     },
     {
@@ -32,7 +35,8 @@
         "y": 270
       },
       "when": {
-        "facing": "west"
+        "facing": "west",
+        "flower_amount": "1|2|3|4"
       }
     },
     {

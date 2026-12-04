@@ -332,6 +332,8 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 				return 200;
 			} else if (item instanceof ItemHoe && "WOOD".equals(((ItemHoe) item).getMaterialName())) {
 				return 200;
+			} else if (item == Item.getItemFromBlock(net.minecraft.block.AeroBlocks.BAMBOO_STALK)) {
+				return 50; // Aero Client: bamboo burns like in 1.20
 			} else if (item == Items.STICK) {
 				return 100;
 			} else if (item != Items.BOW && item != Items.FISHING_ROD) {

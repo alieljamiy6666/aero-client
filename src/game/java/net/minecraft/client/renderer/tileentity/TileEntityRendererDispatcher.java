@@ -75,6 +75,8 @@ public class TileEntityRendererDispatcher {
 		// Aero Client (Minecraft 1.20)
 		this.mapSpecialRenderers.put(net.minecraft.tileentity.TileEntityDecoratedPot.class,
 				new TileEntityDecoratedPotRenderer());
+		this.mapSpecialRenderers.put(net.minecraft.tileentity.TileEntityHangingSign.class,
+				new TileEntityHangingSignRenderer());
 
 		for (TileEntitySpecialRenderer<?> tileentityspecialrenderer : this.mapSpecialRenderers.values()) {
 			tileentityspecialrenderer.setRendererDispatcher(this);

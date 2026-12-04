@@ -2481,6 +2481,14 @@ public abstract class EntityLivingBase extends Entity {
 			ItemStack itemstack = this.getHeldItem(this.getActiveHand());
 
 			if (itemstack == this.activeItemStack) {
+				if (itemstack.getItem() instanceof net.minecraft.item.ItemBrush) { // Aero Client (1.20)
+					((net.minecraft.item.ItemBrush) itemstack.getItem()).onUseTick(this.world, this, itemstack,
+							this.activeItemStackUseCount);
+					if (!this.isHandActive()) {
+						return;
+					}
+				}
+
 				if (this.getItemInUseCount() <= 25 && this.getItemInUseCount() % 4 == 0) {
 					this.updateItemUse(this.activeItemStack, 5);
 				}

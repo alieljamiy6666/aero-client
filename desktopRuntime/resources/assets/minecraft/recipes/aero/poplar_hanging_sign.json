@@ -1,0 +1,24 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "N N",
+        "###",
+        "###"
+    ],
+    "key": {
+        "N": {
+            "item": "minecraft:iron_nugget",
+            "data": 0
+        },
+        "#": {
+            "item": "minecraft:stripped_poplar_log",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:poplar_hanging_sign",
+        "count": 6,
+        "data": 0
+    },
+    "group": "hanging_sign"
+}

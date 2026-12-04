@@ -92,6 +92,15 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 					t.render(entityLivingBaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
 
 				default:
+					// Aero Client (Minecraft 1.20): armor trim drawn over the armor
+					net.minecraft.util.ResourceLocation trim = net.minecraft.item.AeroTrims.armorTexture(itemstack,
+							itemarmor, flag);
+					if (trim != null) {
+						this.renderer.bindTexture(trim);
+						GlStateManager.color(this.colorR, this.colorG, this.colorB, this.alpha);
+						t.render(entityLivingBaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
+					}
+
 					if (!this.skipRenderGlint && itemstack.isItemEnchanted() && (!Config.isCustomItems() || !CustomItems.renderCustomArmorEffect(entityLivingBaseIn, itemstack, t, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale))) {
 						renderEnchantedGlint(this.renderer, entityLivingBaseIn, t, limbSwing, limbSwingAmount,
 								partialTicks, ageInTicks, netHeadYaw, headPitch, scale);

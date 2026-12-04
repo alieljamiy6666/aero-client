@@ -200,6 +200,13 @@ public class ItemArmor extends Item {
 	/**
 	 * Return whether this item is repairable in an anvil.
 	 */
+	/** Aero Client (Minecraft 1.20): show the armor trim, like 1.20. */
+	public void addInformation(ItemStack stack, @javax.annotation.Nullable net.minecraft.world.World playerIn,
+			List<String> tooltip, net.minecraft.client.util.ITooltipFlag advanced) {
+		super.addInformation(stack, playerIn, tooltip, advanced);
+		AeroTrims.addTooltip(stack, tooltip);
+	}
+
 	public boolean getIsRepairable(ItemStack toRepair, ItemStack repair) {
 		return this.material.getRepairItem() == repair.getItem() ? true : super.getIsRepairable(toRepair, repair);
 	}

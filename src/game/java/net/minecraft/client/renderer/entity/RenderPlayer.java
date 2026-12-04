@@ -107,6 +107,8 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 						modelbiped$armpose = ModelBiped.ArmPose.BLOCK;
 					} else if (enumaction == EnumAction.BOW) {
 						modelbiped$armpose = ModelBiped.ArmPose.BOW_AND_ARROW;
+					} else if (enumaction == EnumAction.BRUSH) {
+						modelbiped$armpose = ModelBiped.ArmPose.BRUSH;
 					}
 				}
 			}
@@ -119,6 +121,8 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 
 					if (enumaction1 == EnumAction.BLOCK) {
 						modelbiped$armpose1 = ModelBiped.ArmPose.BLOCK;
+					} else if (enumaction1 == EnumAction.BRUSH) {
+						modelbiped$armpose1 = ModelBiped.ArmPose.BRUSH;
 					}
 				}
 			}

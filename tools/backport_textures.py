@@ -172,6 +172,7 @@ def build_block_map():
         "fire_0": "fire_layer_0", "fire_1": "fire_layer_1", "item_frame": "itemframe_background",
         "enchanting_table_top": "enchanting_table_top", "chorus_flower_dead": "chorus_flower_dead",
         "purple_shulker_box": "shulker_top_purple",
+        "nether_portal": "portal", "tripwire": "trip_wire", "tripwire_hook": "trip_wire_source",
     })
     return m
 
@@ -192,9 +193,7 @@ def build_item_map():
         m[k] = "dye_powder_" + v
     for d in ("13", "cat", "blocks", "chirp", "far", "mall", "mellohi", "stal", "strad", "ward", "11", "wait"):
         m["music_disc_" + d] = "record_" + d
-    for w, w12 in (("oak", "oak"), ("spruce", "spruce"), ("birch", "birch"), ("jungle", "jungle"),
-                   ("acacia", "acacia"), ("dark_oak", "dark_oak")):
-        m[w + "_boat"] = "boat_" + w12
+    # boats: 1.12 already uses the modern names (oak_boat.png ...)
     for w, w12 in DOORS.items():
         m[w + "_door"] = "door_" + w12
     m.update({
@@ -237,7 +236,7 @@ ARMOR_MATERIALS = {"leather": "leather", "chainmail": "chainmail", "iron": "iron
 # Mob/chest textures whose UV layout changed after 1.12. From MODERN packs these
 # are never copied (the 1.12 model would read the wrong pixels).
 MODERN_ENTITY_DENY = ("entity/chest/", "entity/villager/", "entity/zombie_villager/", "entity/horse/",
-                      "entity/bed/", "entity/cow/", "entity/pig/", "entity/chicken/", "entity/cat/",
+                      "entity/cow/", "entity/pig/", "entity/chicken/", "entity/cat/",
                       "entity/wolf/", "entity/llama/", "entity/equipment/", "entity/shield", "entity/banner",
                       "entity/signs/", "entity/conduit", "entity/trident", "entity/turtle")
 
@@ -327,6 +326,14 @@ def convert_modern_path(rel):
                                                           "_overlay" if m.group(3) else "", ext)
     if base.startswith("textures/models/armor/"):
         return rel
+
+    # Block entities whose layout is the same as 1.12's (only the file names changed):
+    # beds and shulker boxes ("light_gray" was "silver"), and the oak sign.
+    m = re.match(r"textures/entity/(bed|shulker)/(.+)$", base)
+    if m:
+        return "textures/entity/%s/%s%s" % (m.group(1), m.group(2).replace("light_gray", "silver"), ext)
+    if base == "textures/entity/signs/oak":
+        return "textures/entity/sign" + ext
 
     if base.startswith("textures/entity/"):
         if any(base.startswith("textures/" + d) for d in MODERN_ENTITY_DENY):
@@ -545,7 +552,8 @@ def elements_problem(elements):
     return None
 
 
-def model_chain(view, model, textures=None, chain=None, seen=None, elements=None, need_particle=False):
+def model_chain(view, model, textures=None, chain=None, seen=None, elements=None, need_particle=False,
+                block_model=False):
     """Returns (ok, files) for a model: files = every model file in its parent chain.
 
     Besides "does every file and texture exist", this checks what 1.12 would
@@ -557,7 +565,7 @@ def model_chain(view, model, textures=None, chain=None, seen=None, elements=None
     chain = chain if chain is not None else []
     seen = seen if seen is not None else set()
     if model.startswith("builtin/") or model in BUILTIN_MODELS:
-        if need_particle and not elements:
+        if block_model and not elements:
             chain.append("(no elements: 1.12 draws a block model without elements as missing)")
             return False, chain
         return _final_ok(view, textures, elements, need_particle), chain
@@ -582,8 +590,9 @@ def model_chain(view, model, textures=None, chain=None, seen=None, elements=None
             chain.append("(%s)" % elements_problem(elements))
             return False, chain
     if js.get("parent"):
-        return model_chain(view, norm_model(js["parent"]), merged, chain, seen, elements, need_particle)
-    if need_particle and not elements:
+        return model_chain(view, norm_model(js["parent"]), merged, chain, seen, elements, need_particle,
+                           block_model)
+    if block_model and not elements:
         # 1.12's ModelBakery logs "Missing elements" and uses the missing model
         chain.append("(no elements: 1.12 draws a block model without elements as missing)")
         return False, chain
@@ -627,17 +636,18 @@ def find_broken(assets, writes):
         if not isinstance(js, dict):
             bad.append(([rel], "blockstate is not valid JSON"))
             continue
-        entries = []
+        entries = []  # (entry, does its particle texture get used)
         for v in (js.get("variants") or {}).values():
-            entries += v if isinstance(v, list) else [v]
-        for part in js.get("multipart") or []:
+            entries += [(x, True) for x in (v if isinstance(v, list) else [v])]
+        for i, part in enumerate(js.get("multipart") or []):
             a = part.get("apply")
-            entries += a if isinstance(a, list) else [a]
-        for e in entries:
+            # a multipart block's particles come from its FIRST part's model (MultipartBakedModel)
+            entries += [(x, i == 0) for x in (a if isinstance(a, list) else [a])]
+        for e, particle in entries:
             if not isinstance(e, dict) or "model" not in e:
                 bad.append(([rel], "bad blockstate entry"))
                 continue
-            ok, chain = model_chain(view, norm_model(e["model"]), need_particle=True)
+            ok, chain = model_chain(view, norm_model(e["model"]), need_particle=particle, block_model=True)
             if not ok:
                 bad.append(([rel] + chain, "model %s can't find all its parts" % e["model"]))
     return bad

@@ -61,6 +61,16 @@ public final class AeroBlocks {
 	public static BlockTorchflowerCrop TORCHFLOWER_CROP;
 	public static BlockPitcherPlant PITCHER_PLANT;
 	public static BlockPitcherCrop PITCHER_CROP;
+	/** Minecraft 1.20: chiseled bookshelf and hanging signs. */
+	public static BlockChiseledBookshelf CHISELED_BOOKSHELF;
+	/** Hanging sign woods, in ID order (ceiling sign 624+2i, wall sign 625+2i). */
+	public static final String[] HANGING_SIGN_WOODS = { "oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
+			"poplar", "cherry", "bamboo" };
+	public static final BlockHangingSign[] HANGING_SIGNS = new BlockHangingSign[9];
+	public static final BlockWallHangingSign[] WALL_HANGING_SIGNS = new BlockWallHangingSign[9];
+	/** The bamboo plant (1.14+, as in 1.20). */
+	public static BlockBamboo BAMBOO_STALK;
+	public static BlockBambooSapling BAMBOO_SAPLING;
 	public static BlockRedShrub RED_SHRUB;
 	public static BlockShelfMushroom SHELF_MUSHROOM;
 	public static BlockStrawBed STRAW_BED;
@@ -283,6 +293,30 @@ public final class AeroBlocks {
 		register(621, "pitcher_plant", PITCHER_PLANT);
 		PITCHER_CROP = (BlockPitcherCrop) new BlockPitcherCrop().setUnlocalizedName("pitcherCrop");
 		register(622, "pitcher_crop", PITCHER_CROP);
+
+		// ---------------- Minecraft 1.20: chiseled bookshelf, hanging signs ----------------
+		CHISELED_BOOKSHELF = (BlockChiseledBookshelf) new BlockChiseledBookshelf().setHardness(1.5F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName("chiseledBookshelf");
+		register(623, "chiseled_bookshelf", CHISELED_BOOKSHELF);
+		for (int i = 0; i < HANGING_SIGN_WOODS.length; ++i) {
+			String wood = HANGING_SIGN_WOODS[i];
+			HANGING_SIGNS[i] = (BlockHangingSign) new BlockHangingSign(wood).setHardness(1.0F)
+					.setSoundType(SoundType.WOOD).setUnlocalizedName("hangingSign." + wood);
+			WALL_HANGING_SIGNS[i] = (BlockWallHangingSign) new BlockWallHangingSign(wood).setHardness(1.0F)
+					.setSoundType(SoundType.WOOD).setUnlocalizedName("hangingSign." + wood);
+			HANGING_SIGNS[i].setCeiling(HANGING_SIGNS[i]);
+			WALL_HANGING_SIGNS[i].setCeiling(HANGING_SIGNS[i]);
+			register(624 + 2 * i, wood + "_hanging_sign", HANGING_SIGNS[i]);
+			register(625 + 2 * i, wood + "_wall_hanging_sign", WALL_HANGING_SIGNS[i]);
+		}
+
+		// ---------------- the bamboo plant ----------------
+		BAMBOO_STALK = (BlockBamboo) new BlockBamboo().setHardness(1.0F).setSoundType(SoundType.WOOD)
+				.setUnlocalizedName("bamboo");
+		register(642, "bamboo", BAMBOO_STALK);
+		BAMBOO_SAPLING = (BlockBambooSapling) new BlockBambooSapling().setHardness(1.0F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName("bambooSapling");
+		register(643, "bamboo_sapling", BAMBOO_SAPLING);
 	}
 
 	/** One wood type's blocks (Minecraft 1.20 Cherry and Bamboo). */
@@ -448,6 +482,9 @@ public final class AeroBlocks {
 		fire.setFireInfo(PINK_PETALS, 60, 100);
 		fire.setFireInfo(TORCHFLOWER, 60, 100);
 		fire.setFireInfo(PITCHER_PLANT, 60, 100);
+		fire.setFireInfo(BAMBOO_STALK, 60, 60);
+		fire.setFireInfo(CHISELED_BOOKSHELF, 30, 20);
+		fire.setFireInfo(BAMBOO_SAPLING, 60, 60);
 
 		for (WoodSet set : new WoodSet[] { CHERRY, BAMBOO }) {
 			for (Block bl : new Block[] { set.planks, set.mosaic, set.stairs, set.mosaicStairs, set.slab,

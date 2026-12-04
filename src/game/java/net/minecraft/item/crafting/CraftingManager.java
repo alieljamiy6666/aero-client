@@ -51,6 +51,7 @@ public class CraftingManager {
 			}
 			func_193379_a("aero_netherite_upgrade", new RecipeNetheriteUpgrade());
 			func_193379_a("aero_decorated_pot", new RecipeDecoratedPot());
+			func_193379_a("aero_armor_trim", new RecipeArmorTrim());
 			return true;
 		} catch (Throwable var1) {
 			return false;

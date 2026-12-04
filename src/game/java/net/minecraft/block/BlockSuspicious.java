@@ -8,6 +8,7 @@ import net.minecraft.block.properties.PropertyInteger;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.item.EntityFallingBlock;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.tileentity.TileEntity;
@@ -19,8 +20,9 @@ import net.minecraft.world.World;
 /**
  * Aero Client (Minecraft 1.20): Suspicious Sand / Suspicious Gravel. Something
  * is buried inside; hold right-click on it with a Brush to dig it out. DUSTED
- * (0-3) shows how far it's been brushed. Breaking it any other way destroys
- * what's inside (it drops nothing).
+ * (0-3) shows how far it's been brushed. Like 1.20 it has gravity: with
+ * nothing under it, it falls and breaks when it lands. Breaking it any other
+ * way destroys what's inside (it drops nothing).
  */
 public class BlockSuspicious extends BlockContainer {
 	public static final PropertyInteger DUSTED = PropertyInteger.create("dusted", 0, 3);
@@ -46,12 +48,36 @@ public class BlockSuspicious extends BlockContainer {
 		return new TileEntityBrushable();
 	}
 
+	// ---- gravity (1.20: BrushableBlock is Fallable) ----
+
+	public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
+		super.onBlockAdded(worldIn, pos, state);
+		worldIn.scheduleUpdate(pos, this, 2);
+	}
+
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+		worldIn.scheduleUpdate(pos, this, 2);
+	}
+
 	public void updateTick(World worldIn, BlockPos pos, IBlockState state, EaglercraftRandom rand) {
 		TileEntity te = worldIn.getTileEntity(pos);
 
-		if (te instanceof TileEntityBrushable && ((TileEntityBrushable) te).decay(worldIn, pos, state)) {
-			worldIn.scheduleUpdate(pos, this, TileEntityBrushable.DECAY_TICKS);
+		if (te instanceof TileEntityBrushable) {
+			((TileEntityBrushable) te).checkReset(worldIn, pos, state);
 		}
+
+		if (!worldIn.isRemote && pos.getY() >= 0 && !BlockFalling.fallInstantly
+				&& (worldIn.isAirBlock(pos.down()) || BlockFalling.canFallThrough(worldIn.getBlockState(pos.down())))
+				&& worldIn.isAreaLoaded(pos, 32)) {
+			EntityFallingBlock falling = new EntityFallingBlock(worldIn, pos.getX() + 0.5D, pos.getY(),
+					pos.getZ() + 0.5D, worldIn.getBlockState(pos));
+			falling.shouldDropItem = false; // it breaks when it lands (see EntityFallingBlock)
+			worldIn.spawnEntityInWorld(falling);
+		}
+	}
+
+	public int tickRate(World worldIn) {
+		return 2;
 	}
 
 	public Item getItemDropped(IBlockState state, EaglercraftRandom rand, int fortune) {

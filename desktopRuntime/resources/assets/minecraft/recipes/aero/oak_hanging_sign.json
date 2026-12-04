@@ -1,0 +1,24 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "N N",
+        "###",
+        "###"
+    ],
+    "key": {
+        "N": {
+            "item": "minecraft:iron_nugget",
+            "data": 0
+        },
+        "#": {
+            "item": "minecraft:log",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:oak_hanging_sign",
+        "count": 6,
+        "data": 0
+    },
+    "group": "hanging_sign"
+}
