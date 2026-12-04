@@ -4,7 +4,7 @@
 
 # 1.0.0 | The first version
 + A fresh rounded look for every menu, with 6 accent colors to pick from
-+ Right Shift opens the Aero menu: 39 modules in Render, HUD, Misc and PvP, with search
++ Right Shift opens the Aero menu: 38 modules in Render, HUD, Misc and PvP, with search
 + HUD editor: drag, snap and resize everything on your screen
 + HUD: FPS, Ping, Coordinates, Armor Status, Potion Effects, Clock, Server Info, Speed, Keystrokes, CPS Counter and Playing Status
 + PvP: Toggle Sprint, Custom Crosshair, Hit Color, Combo Counter, Old Animations and Low Fire & Shield

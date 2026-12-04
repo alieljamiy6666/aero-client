@@ -1,0 +1,22 @@
+Aero Client
+Copyright 2026 AliEljamiy6666
+
+Aero Client is built on Eaglercraft 1.12 by PeytonPlayz585
+(https://github.com/Eaglercraft-1-12/1.12), which is licensed under the
+Apache License, Version 2.0 (see LICENSE). Aero Client's own code (the
+net.aeroclient package and the files in tools/, tests/ and docs/) is released
+under the same license. Changes Aero Client makes to existing files are marked
+with "// Aero Client" comments.
+
+Eaglercraft 1.12 uses the EaglercraftX engine by lax1dude and ayunami2000
+(https://git.eaglercraft.rip/eaglercraft/). Those files keep their own
+copyright notices, unchanged.
+
+Aero Client also includes software from other people, each under its own
+license. The full list, with every license text, is in CREDITS.md and in
+desktopRuntime/resources/assets/eagler/credits.txt (shown in the game under
+Credits > Full Credits).
+
+Minecraft is a trademark of Mojang AB. Aero Client is a fan-made project. It
+is not an official Minecraft product and is not made by, approved by or
+connected to Mojang or Microsoft.

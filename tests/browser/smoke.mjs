@@ -6,12 +6,16 @@
 // Low-end preset off and on. It prints every error the page shows, a summary
 // table, and small screenshots (as text) so they can be read from the log.
 //
+// If OFFLINE_FILE is set, Chrome also opens that offline .html file straight
+// from the disk with all internet blocked, and plays it the same way.
+//
 // Usage: node tests/browser/smoke.mjs <url> [browser names...]
 import { chromium, firefox, webkit } from 'playwright';
 
 const URL = process.argv[2] || 'http://localhost:8080/index.html';
 // Set JOIN_FEATURED=1 to also join Youth Center SMP once in Chrome (only when started by hand, never on every push).
 const JOIN_FEATURED = process.env.JOIN_FEATURED === '1';
+const OFFLINE_FILE = process.env.OFFLINE_FILE || '';
 const ONLY = process.argv.slice(3);
 const W = 1166, H = 518; // same size as the desktop tests, so the GUI scale is 2
 
@@ -38,6 +42,7 @@ const AT = {
   moreOptions: [580, 392],
   allowCheats: [420, 320],
   createWorld: [420, 480],
+  saveAndQuit: [581, 356], // "Save and Quit to Title" in the pause menu
   menuGear: [982, 42],
 };
 
@@ -119,8 +124,8 @@ async function openTab(browser, result) {
 }
 
 /** Opens the game and clicks through everything a new player sees, up to the title screen. */
-async function firstStart(page, logs, name, result) {
-  await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
+async function firstStart(page, logs, name, result, url = URL) {
+  await page.goto(url, { waitUntil: 'load', timeout: 120000 });
   // browsers only allow sound after a key press or click, and the game waits for one
   await sleep(4000);
   await page.mouse.click(W / 2, H / 2);
@@ -142,6 +147,62 @@ async function firstStart(page, logs, name, result) {
   await sleep(4000); // time for the server status (players online) to come in
   await shot(page, `${name} 4 title screen`);
   return true;
+}
+
+/** From the title screen: makes a new singleplayer world (cheats on). True once the player is in it. */
+async function makeWorld(page, logs) {
+  await click(page, AT.singleplayer, 2500);
+  await click(page, AT.createNew, 1500);
+  await click(page, AT.worldName, 300);
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Backspace');
+  await page.keyboard.type('Test', { delay: 50 });
+  await click(page, AT.moreOptions, 800);
+  await click(page, AT.allowCheats, 500);
+  await click(page, AT.createWorld, 1000);
+  return waitForLog(logs, /NetHandlerSingleplayerLogin|Server is using protocol|joined the game/i, 180000);
+}
+
+/** The offline file, opened from the disk in Chrome with every website blocked (no internet). */
+async function testOfflineFile(file) {
+  const result = { browser: 'Offline file (Chrome, no internet)', started: false, world: false, errors: [], fpsOff: '-', fpsOn: '-', notes: [] };
+  let browser;
+  try {
+    browser = await chromium.launch({ channel: 'chrome', headless: false,
+      args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required',
+        '--host-resolver-rules=MAP * ~NOTFOUND'] }); // no website can be reached
+  } catch (e) {
+    result.notes.push('could not start: ' + e.message.split('\n')[0]);
+    return result;
+  }
+  const { context, page, logs } = await openTab(browser, result);
+  try {
+    const url = 'file://' + file;
+    result.started = await firstStart(page, logs, 'Offline', result, url);
+    if (result.started) {
+      result.world = await makeWorld(page, logs);
+      await sleep(25000);
+      await faceForward(page);
+      await shot(page, 'Offline 6 in world');
+      result.fpsOff = await measureFps(page, 10);
+      await page.keyboard.press('Escape');
+      await sleep(800);
+      // leave the world (Save and Quit) so it's saved, then check it's listed
+      await click(page, AT.saveAndQuit, 6000);
+      await click(page, AT.singleplayer, 2500);
+      await shot(page, 'Offline 7 world list after leaving');
+      result.notes.push(logs.some((l) => /Saving|saved/i.test(l)) ? 'world saved' : 'no save message seen');
+    } else {
+      result.notes.push('page says: ' + (await page.evaluate(() => document.body.innerText.slice(0, 300))).replace(/\s+/g, ' '));
+    }
+  } catch (e) {
+    result.notes.push('test stopped: ' + e.message.split('\n')[0]);
+  } finally {
+    const javaErrors = logs.filter((l) => /Exception|Error:|ERROR\]/.test(l) && !/WebSocket|UnknownHost|ERR_NAME|eagler\.host/i.test(l));
+    if (javaErrors.length) console.log(`--- offline file: errors in the game log ---\n${javaErrors.slice(0, 30).join('\n')}`);
+    await context.close().catch(() => {});
+    await browser.close().catch(() => {});
+  }
+  return result;
 }
 
 async function testBrowser(b) {
@@ -172,16 +233,7 @@ async function testBrowser(b) {
     await shot(page, `${b.name} 5 aero settings`);
     await click(page, AT.settingsDone, 1200);
 
-    // a new singleplayer world
-    await click(page, AT.singleplayer, 2500);
-    await click(page, AT.createNew, 1500);
-    await click(page, AT.worldName, 300);
-    for (let i = 0; i < 12; i++) await page.keyboard.press('Backspace');
-    await page.keyboard.type('Test', { delay: 50 });
-    await click(page, AT.moreOptions, 800);
-    await click(page, AT.allowCheats, 500);
-    await click(page, AT.createWorld, 1000);
-    result.world = await waitForLog(logs, /NetHandlerSingleplayerLogin|Server is using protocol|joined the game/i, 180000);
+    result.world = await makeWorld(page, logs);
     await sleep(25000); // let the chunks around the player load
     await faceForward(page);
     await shot(page, `${b.name} 6 in world`);
@@ -247,6 +299,12 @@ for (const b of BROWSERS) {
   if (ONLY.length && !ONLY.some((n) => b.name.toLowerCase().startsWith(n.toLowerCase()))) continue;
   console.log(`=== ${b.name} ===`);
   const r = await testBrowser(b);
+  results.push(r);
+  console.log(JSON.stringify(r));
+}
+if (OFFLINE_FILE && (!ONLY.length || ONLY.some((n) => 'offline'.startsWith(n.toLowerCase())))) {
+  console.log('=== Offline file ===');
+  const r = await testOfflineFile(OFFLINE_FILE);
   results.push(r);
   console.log(JSON.stringify(r));
 }

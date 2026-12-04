@@ -8,6 +8,13 @@
 #   2. CompileJS           -> javascript/classes.js   (the game, as JavaScript)
 #   3. MakeOfflineDownload -> one offline .html file  (the whole game in one file)
 # When it finishes, the results are saved as downloads at the bottom of the run page.
+#
+# After that:
+#   browser-tests -> plays the web build and the offline file in real browsers
+#   deploy-site   -> puts the tested web build online (GitHub Pages), main only
+#   release       -> only when "Make a release" is ticked: a GitHub Release with
+#                    the offline file, named after VERSION in AeroClient.java
+# See docs/HOSTING.md and docs/RELEASING.md.
 
 name: Build Aero Client
 
@@ -16,10 +23,20 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      release:
+        description: "Make a release (uses VERSION from AeroClient.java and its CHANGELOG.md entry)"
+        type: boolean
+        default: false
       join_featured:
         description: "Browser test also joins Youth Center SMP once (Chrome only)"
         type: boolean
         default: false
+
+# Only one build per branch at a time; a newer push replaces an older one that
+# hasn't finished (a release run is never cancelled).
+concurrency:
+  group: build-${{ github.ref }}-${{ github.event.inputs.release == 'true' && 'release' || 'build' }}
+  cancel-in-progress: ${{ github.event.inputs.release != 'true' }}
 
 jobs:
   build:
@@ -86,6 +103,12 @@ jobs:
           name: aero-client-web
           path: web
 
+      - name: Get the offline file from the build job
+        uses: actions/download-artifact@v4
+        with:
+          name: aero-client-offline
+          path: offline
+
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
@@ -96,10 +119,119 @@ jobs:
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps firefox webkit
 
-      - name: Test in Chrome, Edge, Firefox and WebKit (Safari's engine)
+      - name: Test in Chrome, Edge, Firefox, WebKit (Safari's engine) and the offline file
         run: |
           (cd web && python3 -m http.server 8080 > /dev/null 2>&1 &)
           sleep 2
           xvfb-run -a -s "-screen 0 1920x1080x24" node tests/browser/smoke.mjs http://localhost:8080/index.html
         env:
           JOIN_FEATURED: ${{ github.event.inputs.join_featured == 'true' && '1' || '0' }}
+          OFFLINE_FILE: ${{ github.workspace }}/offline/Aero_Client_1.12_Offline_en_US.html
+
+  # Puts the tested web build online with GitHub Pages, free:
+  #   https://alieljamiy6666.github.io/aero-client/
+  # Only builds of main that passed the browser tests go online.
+  # One-time setup: Settings > Pages > Source: "GitHub Actions" (docs/HOSTING.md).
+  deploy-site:
+    needs: [build, browser-tests]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - name: Check that GitHub Pages is turned on
+        uses: actions/configure-pages@v5
+
+      - name: Get the web build
+        uses: actions/download-artifact@v4
+        with:
+          name: aero-client-web
+          path: site
+
+      - name: Pack the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Put it online
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Check the site answers
+        run: |
+          url="${{ steps.deploy.outputs.page_url }}"
+          echo "Site: $url"
+          for f in index.html classes.js assets.epk favicon.png lang/en_us.lang; do
+            for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "${url}${f}")
+              [ "$code" = 200 ] && break
+              sleep 10
+            done
+            echo "$f -> $code"
+            [ "$code" = 200 ] || exit 1
+          done
+          echo "### Aero Client is online: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: What to do if this failed
+        if: failure()
+        run: |
+          echo "::error::If the first step failed, GitHub Pages is not turned on yet: open Settings > Pages and set Source to 'GitHub Actions', then press 'Re-run jobs'."
+
+  # Makes a GitHub Release with the offline file, when "Run workflow" is pressed
+  # with "Make a release" ticked. See docs/RELEASING.md.
+  release:
+    needs: [build, browser-tests]
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.release == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Read the version and its CHANGELOG.md entry
+        id: version
+        run: python3 tools/version.py notes release-notes.md >> "$GITHUB_OUTPUT"
+
+      - name: Get the offline file
+        uses: actions/download-artifact@v4
+        with:
+          name: aero-client-offline
+          path: offline
+
+      - name: Get the web build
+        uses: actions/download-artifact@v4
+        with:
+          name: aero-client-web
+          path: web
+
+      - name: Name the downloads
+        run: |
+          mkdir dist
+          cp offline/Aero_Client_1.12_Offline_en_US.html dist/Aero_Client_Offline.html
+          (cd web && zip -qr "../dist/Aero_Client_${{ steps.version.outputs.version }}_Web.zip" .)
+          ls -l dist
+
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::error::$TAG is already released. Raise VERSION in AeroClient.java and add it to CHANGELOG.md first (docs/RELEASING.md)."
+            exit 1
+          fi
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" \
+            --title "Aero Client ${{ steps.version.outputs.version }}" --notes-file release-notes.md
+          echo "### Released $TAG: https://github.com/${GITHUB_REPOSITORY}/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"

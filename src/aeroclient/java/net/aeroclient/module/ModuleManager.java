@@ -45,6 +45,8 @@ import net.aeroclient.module.render.ParticleMultiplierModule;
 import net.aeroclient.module.render.TimeChangerModule;
 import net.aeroclient.module.render.WeatherToggleModule;
 import net.aeroclient.module.render.ZoomModule;
+import net.lax1dude.eaglercraft.EagRuntime;
+import net.lax1dude.eaglercraft.internal.EnumPlatformType;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -58,7 +60,11 @@ public final class ModuleManager {
 
 	/** Registers every module and starts listening for keybinds. Called once at startup. */
 	public void init() {
-		register(new TestModule());
+		// The Test Module (press K) is for developers trying things out in the
+		// desktop runtime. Players on the web and offline builds don't get it.
+		if (EagRuntime.getPlatformType() == EnumPlatformType.DESKTOP) {
+			register(new TestModule());
+		}
 		// HUD modules
 		register(new FpsModule());
 		register(new PingModule());

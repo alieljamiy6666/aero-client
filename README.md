@@ -1,50 +1,178 @@
-# Eaglercraft 1.12
-(README ripped from 1.8)
+<p align="center">
+  <img src="desktopRuntime/resources/assets/minecraft/aeroclient/logo.png" width="96" alt="Aero Client logo">
+</p>
 
-### Java 17 is recommended for compiling to TeaVM
+<h1 align="center">Aero Client</h1>
 
-### Java 8 or greater is required for the desktop runtime
+<p align="center">
+  A fast, fair-play Minecraft 1.12.2 client that runs in your browser.<br>
+  Made by <b>AliEljamiy6666</b>. Based on Eaglercraft 1.12 by PeytonPlayz595.
+</p>
 
-**Most Java IDEs will allow you to import this repository as a gradle project for compiling it to JavaScript.**
+<p align="center">
+  <a href="https://alieljamiy6666.github.io/aero-client/"><b>▶ Play in your browser</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/alieljamiy6666/aero-client/releases/latest/download/Aero_Client_Offline.html"><b>⬇ Download the offline file</b></a>
+  &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">What's new</a>
+</p>
 
-Java must be added to your PATH!
+![The Aero Client title screen](docs/images/title-screen.jpg)
 
-**To compile the web client:**
-1. Run `CompileEPK`
-2. Run `CompileJS` (or the `generateJavaScript` gradle task in your IDE)
-3. Check the "javascript" folder
+## What is Aero Client?
 
-**To compile an offline download:**
-1. Run `CompileEPK`
-2. Run `CompileJS` (or the `generateJavaScript` gradle task in your IDE)
-3. Run `MakeOfflineDownload`
-4. Check the "javascript" folder
+Aero Client is Minecraft 1.12.2 in a web browser, with a fresh rounded look
+and 38 modules: a HUD you can arrange, zoom, custom crosshairs, chat tools,
+capes, profiles and performance boosts. It runs on Chromebooks, cheap laptops
+and anything else with Chrome, Edge, Firefox or Safari. Nothing to install.
 
-**To use the desktop runtime:**
-1. Open a terminal and run `./gradlew runclient`
-2. Run/Debug the client with the included "eaglercraftDebugRuntime" configuration
+- **Fair play only.** No hacks: nothing that gives you an advantage other
+  players can't have. Every PvP module is visual only, and Fullbright doesn't
+  show hidden blocks.
+- **Fast.** Made for low-end computers first. The Low-end Preset sets
+  everything for the best frame rate in one click.
+- **For everyone.** Join any Eaglercraft 1.12 server.
+  [Youth Center SMP](#youth-center-smp) is featured with a one-click Join button.
 
-**To setup a multiplayer server:**
+## Two ways to play
 
-Dead simple test server: https://github.com/catfoolyou/EagsTestServer
+**In your browser:** open **https://alieljamiy6666.github.io/aero-client/**.
+It always has the newest version. Your worlds and settings are saved in your
+browser.
 
-To make a server for Eaglercraft 1.12 the recommended software to use is EaglercraftXBungee ("EaglerXBungee") which is included [here](https://github.com/lax1dude/eagl3rxbungee/blob/main/EaglerXBungee-Latest.jar). This is a plugin designed to be used with BungeeCord to allow Eaglercraft players to join your BungeeCord server. It is assumed that the reader already knows what BungeeCord is and has a working server set up that is joinable via java edition. If you don't know what BungeeCord is, please research the topic yourself first before continuing. Waterfall and FlameCord have also been tested, but EaglerXBungee was natively compiled against BungeeCord.
+**Offline file:** download
+[`Aero_Client_Offline.html`](https://github.com/alieljamiy6666/aero-client/releases/latest/download/Aero_Client_Offline.html)
+from the [Releases page](https://github.com/alieljamiy6666/aero-client/releases)
+and open it in your browser (double-click it, or on a Chromebook open it from
+the Files app). It's the whole game in one file and works without internet;
+you only need internet to join servers. You can also put it in Google Drive or
+on a USB stick and share it.
 
-There is an experimental velocity plugin available [here](https://github.com/lax1dude/eagl3rxbungee/blob/main/EaglerXVelocity-Latest.jar) but it is still in development and not recommended for public servers, so be sure to check for updates regularly if you use it. Configuration files are basically identical to EaglercraftXBungee so its safe to just directy copy in your old EaglercraftXBungee config files to the `plugins/eaglerxvelocity` folder and they should work with a minimal number of edits if you are migrating your network from BungeeCord to Velocity.
+> On a school or work computer, some websites or downloads may be blocked.
+> That's up to whoever runs the computer, so follow their rules.
 
-**Warning:** Both EaglerXBungee and EaglerXVelocity perform a lot of reflection that will inevitably break after a while when BungeeCord or Velocity is updated upstream. Both plugins will display the precise build number of BungeeCord and Velocity that has been tested by the developers and known to be compatible with EaglerXBungee and EaglerXVelocity when the proxy first starts up. If you are experiencing issues, try checking the BungeeCord or Velocity website for old versions and find the closest version number to whatever the current compatible version number is that is printed by EaglerXBungee/EaglerXVelocity, it will probably fix whatever missing functions the error messages are complaining about.
+## Features
 
-### Installation
+| | |
+| --- | --- |
+| **Look** | Rounded menus, an animated night-sky background, 6 accent colors, an Aero title screen (or the Classic Menu if you prefer) |
+| **Aero menu** | Right Shift opens every module, with search and settings for each one |
+| **HUD** | FPS, Ping, Coordinates, Armor Status, Potion Effects, Clock, Server Info, Speed, Keystrokes, CPS Counter, Playing Status. Drag, snap and resize them in the HUD editor |
+| **PvP** (visual only) | Toggle Sprint, Custom Crosshair, Hit Color, Combo Counter, Old Animations, Low Fire & Shield |
+| **Render** | Zoom, Fullbright, Block Outline, Time Changer, Weather Toggle, Particle Multiplier, Nametags |
+| **Performance** | Entity Culling, Particle Limit, Smart Chunk Updates, Fast Text, Background FPS Limit, one-click Low-end Preset |
+| **Chat** | Timestamps, name mentions, stacking repeated messages, click to copy, smooth chat, Auto GG |
+| **Screenshots** | F2 screenshots go into an in-game gallery |
+| **Cosmetics** | 18 animated capes, or your own cape picture (only you see them) |
+| **Profiles** | Different setups for different servers; import and export them to share with friends. Everything saves by itself |
+| **Help** | Pop-up notifications, a welcome guide, What's New, a keybinds list that shows clashes, credits |
 
-Obtain the latest version of the EaglerXBungee JAR file (it can be downloaded in the 1.8 client from the "Multiplayer" screen) and place it in the "plugins" folder of your BungeeCord server. It's recommended to only join native Minecraft 1.12.2 servers through an EaglerXBungee server but plugins like ProtocolSupport have allowed some people to join newer servers too.
+## How to play
 
-Configuration files and other plugin data will be written in `plugins/EaglercraftXBungee`
+1. Open Aero Client. The first time, pick a name and skin (**Edit Profile**),
+   then follow the short welcome guide.
+2. **Singleplayer** makes a world on your computer. **Multiplayer** joins a
+   server. Eaglercraft servers have addresses that start with `wss://`.
+3. Press **Right Shift** in game to open the Aero menu. Click a module to turn
+   it on or off. Right-click it (or click its gear) for its settings.
+4. Click the **HUD Editor** button in the Aero menu to move things on your screen.
+5. Game running slowly? Open **Aero Settings → Low-end Preset**.
+6. **Aero Settings** also has your accent color, profiles, screenshots,
+   keybinds and the welcome guide.
 
-For more information about EaglerXBungee/Velocity and how to setup a multiplayer server look at the 1.8 readme [here](https://git.eaglercraft.rip/eaglercraft/eaglercraft-1.8#making-a-server)
+### Keybinds
 
-**Note:** 
-This is eclipse-specific problem, just import it into IntelliJ as a Gradle project (NOT as an Eclipse project!) and it will work fine
+| Key | What it does |
+| --- | --- |
+| **Right Shift** | Open the Aero menu |
+| **C** (hold) | Zoom. Scroll while zooming to zoom more or less |
+| **F2** | Take a screenshot |
+| **G** | Open your screenshot gallery |
+| **Ctrl / Shift** | Sprint / sneak (with Toggle Sprint on, tap once to keep going) |
+| **F5** | Change the camera view |
+| **F1** | Hide the HUD |
+| **F3** | Minecraft's debug screen |
 
-If you are trying to use the desktop runtime on Linux, make sure you add the "desktopRuntime" folder to the `LD_LIBRARY_PATH` environment variable of the Java process. This should be done automatically by the Eclipse project's default run configuration, but it might not work properly on every system ~~or when the Eclipse project is imported into IntelliJ.~~
+Every other module has no key at first. Give one a key with **Toggle Key**
+at the top of its settings in the Aero menu, or in **Aero Settings →
+Keybinds**, which also shows when two things share a key. Right-click a key there to reset it. The
+normal Minecraft keys (WASD, Space, E, T, Tab...) work as usual and can be
+changed in **Options → Controls**.
 
-The source codes of EaglercraftXBungee and EaglercraftXVelocity are not included here.
+## Youth Center SMP
+
+Aero Client's featured server, run by AliEljamiy6666. It's pinned at the top
+of the server list and has a **Join** card on the title screen that shows if
+it's online and how many players are on. Click **i** for its game modes:
+Parkour, Bedwars, KitPvP, Floor is Lava, OneBlock and Pillars of Fortune.
+
+Address: `wss://YouthCenterSmp.eagler.host`
+
+**Server owners:** Aero Client tells servers it's Aero Client and which
+version, so you can greet players or show a tag. See
+[docs/server-integration.md](docs/server-integration.md).
+
+## Build it yourself
+
+### On GitHub (nothing to install)
+
+Every time code is pushed to `main`, GitHub builds Aero Client, tests it in
+Chrome, Edge, Firefox, Safari's engine and as an offline file, and puts the
+tested build online. The builds are also saved as downloads on each run's
+page in the **Actions** tab. See [.github/workflows/build.yml](.github/workflows/build.yml).
+
+### On your own computer
+
+You need [Java 17](https://adoptium.net/) (Java 8 or newer is enough for the
+desktop runtime), added to your PATH.
+
+**Web build:**
+1. Run `CompileEPK` (`.bat` on Windows, `.sh` on Mac/Linux). This packs the
+   textures and sounds into `javascript/assets.epk`.
+2. Run `CompileJS`, or the `generateJavaScript` Gradle task. This turns the
+   Java code into `javascript/classes.js`.
+3. Put `index.html`, `classes.js`, `assets.epk`, `favicon.png` and the `lang`
+   folder from `javascript/` on any web server.
+
+**Offline file:** do steps 1 and 2, then run `MakeOfflineDownload`. The file
+appears in `javascript/` as `Aero_Client_1.12_Offline_en_US.html`.
+
+**Desktop runtime (for testing your changes quickly):** run
+`./gradlew runclient`. On Linux, add the `desktopRuntime` folder to
+`LD_LIBRARY_PATH`. IntelliJ users: import the folder as a Gradle project.
+
+### Where things are
+
+| Folder | What's in it |
+| --- | --- |
+| `src/aeroclient/java/net/aeroclient` | All of Aero Client's own code |
+| `src/game/java`, `src/main/java`, ... | Minecraft 1.12 and Eaglercraft. Aero Client's changes are marked `// Aero Client` |
+| `desktopRuntime/resources/assets/minecraft/aeroclient` | Aero Client's pictures, capes and in-game changelog |
+| `tests/browser` | The browser test robot |
+| `tools` | Helper scripts (version numbers, server art) |
+| `docs` | Hosting, releasing, testing and server integration guides |
+
+## Hosting and releases
+
+- [docs/HOSTING.md](docs/HOSTING.md): how the web build gets online for free,
+  step by step, and other ways to share Aero Client.
+- [docs/RELEASING.md](docs/RELEASING.md): version numbers (1.0.1, 1.1.0...) and
+  how to make a release with the offline file.
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version.
+- [docs/TESTING.md](docs/TESTING.md): how Aero Client is tested.
+
+## Credits and license
+
+Aero Client is made by **AliEljamiy6666**, on top of
+[Eaglercraft 1.12](https://github.com/Eaglercraft-1-12/1.12) by
+**PeytonPlayz595** (with fixes by CatFoolYou and Leah Anderson), the
+[EaglercraftX](https://git.eaglercraft.rip/eaglercraft/) engine by
+**lax1dude** and **ayunami2000**, and [TeaVM](https://teavm.org/) by
+**Alexey Andreev**. Everyone, and every library with its license, is listed in
+[CREDITS.md](CREDITS.md).
+
+Licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE).
+
+Minecraft is a trademark of Mojang AB. Aero Client is a fan-made project. It
+is not an official Minecraft product and is not made by, approved by or
+connected to Mojang or Microsoft.
