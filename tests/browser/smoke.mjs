@@ -83,16 +83,23 @@ async function measureFps(page, seconds) {
  * Clicks can turn the camera, and looking at the empty sky draws nothing.
  */
 async function faceForward(page, logs) {
+  return chatCommand(page, logs, '/tp @p ~ ~ ~ 0 10', /Teleported/);
+}
+
+/**
+ * Types a command in chat (the test worlds have cheats on) and waits for the
+ * game's answer. Safari's engine sometimes misses the first key press after a
+ * world opens, until the game is clicked, so it tries up to 3 times.
+ */
+async function chatCommand(page, logs, command, answer) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const before = logs ? logs.length : 0;
     await page.keyboard.press('t');
     await sleep(700);
-    await page.keyboard.type('/tp @p ~ ~ ~ 0 10', { delay: 30 });
+    await page.keyboard.type(command, { delay: 30 });
     await page.keyboard.press('Enter');
     await sleep(3000);
-    // the game prints "Teleported ..." when it worked; Safari's engine sometimes
-    // misses the first key press after a world opens, until the game is clicked
-    if (!logs || logs.slice(before).some((l) => /Teleported/.test(l))) return true;
+    if (!logs || logs.slice(before).some((l) => answer.test(l))) return true;
     await page.mouse.click(W / 2, H / 2); // Enter already closed the chat, so this clicks the game itself
     await sleep(800);
   }
@@ -168,7 +175,13 @@ async function makeWorld(page, logs) {
   await click(page, AT.moreOptions, 800);
   await click(page, AT.allowCheats, 500);
   await click(page, AT.createWorld, 1000);
-  return waitForLog(logs, /NetHandlerSingleplayerLogin|Server is using protocol|joined the game/i, 180000);
+  const joined = await waitForLog(logs, /NetHandlerSingleplayerLogin|Server is using protocol|joined the game/i, 180000);
+  if (joined) {
+    // creative, so a world that starts in the sea can't drown the test player
+    await sleep(6000);
+    await chatCommand(page, logs, '/gamemode creative', /game mode/i);
+  }
+  return joined;
 }
 
 /** The offline file, opened from the disk in Chrome with every website blocked (no internet). */

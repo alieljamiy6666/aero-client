@@ -170,6 +170,22 @@ Chromebook or laptop graphics chip.
 | Smart Leaves, Fast Biome Colors | Frame rate and rebuild time | Both work (fewer leaf faces; 1 biome lookup instead of 9), but the difference was within the noise on this computer |
 | All new modules on together | Errors in the log | None |
 
+In the browsers (GitHub's computers, the run that made the 1.1.0 release),
+all four start with no errors, make a world, and are faster with the Low-end
+Preset, which now includes Render Scale 75%:
+
+| Browser | Default | Low-end |
+| --- | --- | --- |
+| Chrome | 37.3 | 41.6 |
+| Edge | 37.7 | 42.4 |
+| Firefox | 50.6 | 53.9 |
+| WebKit (Safari's engine) | 22.8 | 25.3 |
+
+GitHub's computers are not all equally fast (the same build has measured
+anywhere from 27 to 49 FPS in Chrome), so only compare numbers from the same
+run. The test player is now put in creative mode, because one test world
+started in the sea and the player drowned during the measurement.
+
 Two planned modules were dropped after testing because Eaglercraft already
 does what they would have done: skipping chunks hidden behind hills, and
 skipping chunks hidden in the fog (its OptiFine-based code limits the
