@@ -147,13 +147,23 @@ public abstract class BlockHangingSignBase extends BlockContainer {
 
 		TileEntityHangingSign sign = (TileEntityHangingSign) te;
 
-		if (hasCommand(sign)) {
+		// 1.20: right-click a sign to edit the side you are standing on. The side is
+		// sent with the sign before the edit screen opens (same connection, in order).
+		boolean back = !TileEntityHangingSign.isFacingFront(playerIn, this.rotationDegrees(state),
+				(double) pos.getX() + 0.5D, (double) pos.getZ() + 0.5D);
+
+		if (!back && hasCommand(sign)) {
 			return sign.executeCommand(playerIn);
 		}
 
-		// 1.20: right-click a sign to edit it again
+		sign.editingBack = back;
 		sign.setEditable(true);
 		sign.setPlayer(playerIn);
+
+		if (playerIn instanceof net.minecraft.entity.player.EntityPlayerMP) {
+			((net.minecraft.entity.player.EntityPlayerMP) playerIn).connection.sendPacket(sign.getUpdatePacket());
+		}
+
 		playerIn.openEditSign(sign);
 		return true;
 	}

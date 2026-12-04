@@ -56,7 +56,7 @@ public class ItemHangingSign extends ItemBlock {
 			return EnumActionResult.FAIL;
 		}
 
-		SoundType sound = SoundType.WOOD;
+		SoundType sound = state.getBlock().getSoundType();
 		worldIn.playSound(player, place, sound.getPlaceSound(), SoundCategory.BLOCKS,
 				(sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
 		TileEntity te = worldIn.getTileEntity(place);

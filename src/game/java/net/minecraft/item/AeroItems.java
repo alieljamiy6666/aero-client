@@ -21,7 +21,10 @@ import net.minecraft.util.ResourceLocation;
 public final class AeroItems {
 
 	public static final int FIRST_ITEM_ID = 454;
-	public static final int LAST_ITEM_ID = 507;
+	public static final int LAST_ITEM_ID = 511;
+
+	/** Minecraft 1.20 batch 2 (items 508-511). */
+	public static Item NETHERITE_UPGRADE_TEMPLATE, RAW_COPPER, COPPER_INGOT, AMETHYST_SHARD;
 
 	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
 	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
@@ -170,6 +173,27 @@ public final class AeroItems {
 		for (Item item : Item.REGISTRY) {
 			if (item instanceof ItemArmor) {
 				item.addPropertyOverride(new ResourceLocation("trim_type"), AeroTrims.TRIM_TYPE);
+			}
+		}
+
+		// ---- Minecraft 1.20: smithing, copper, amethyst (items 508-511 + blocks 644-691) ----
+		NETHERITE_UPGRADE_TEMPLATE = (new ItemSmithingTemplate(null)).setUnlocalizedName("smithingTemplate");
+		Item.registerItem(508, "netherite_upgrade_smithing_template", NETHERITE_UPGRADE_TEMPLATE);
+		RAW_COPPER = (new Item()).setUnlocalizedName("rawCopper").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(509, "raw_copper", RAW_COPPER);
+		COPPER_INGOT = (new Item()).setUnlocalizedName("copperIngot").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(510, "copper_ingot", COPPER_INGOT);
+		AMETHYST_SHARD = (new Item()).setUnlocalizedName("amethystShard").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(511, "amethyst_shard", AMETHYST_SHARD);
+
+		for (Block block : AeroBlocks.ITEM_BLOCKS_120B) {
+			if (block instanceof net.minecraft.block.AeroCopper.HalfSlab) {
+				net.minecraft.block.AeroCopper.HalfSlab half = (net.minecraft.block.AeroCopper.HalfSlab) block;
+				int i = ((net.minecraft.block.AeroCopper.Weathering) half).weatherLevel();
+				Item.registerItemBlock(half, (new ItemSlab(half, half, AeroBlocks.DOUBLE_CUT_COPPER_SLABS[i]))
+						.setUnlocalizedName(half.getUnlocalizedName().substring(5)));
+			} else {
+				Item.registerItemBlock(block);
 			}
 		}
 	}

@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.MapColor;
+import net.minecraft.init.AeroSounds;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
@@ -69,6 +70,31 @@ public final class AeroBlocks {
 	public static final BlockHangingSign[] HANGING_SIGNS = new BlockHangingSign[9];
 	public static final BlockWallHangingSign[] WALL_HANGING_SIGNS = new BlockWallHangingSign[9];
 	/** The bamboo plant (1.14+, as in 1.20). */
+	// ---------------- Minecraft 1.20: smithing, chains, copper, amethyst ----------------
+	public static BlockSmithingTable SMITHING_TABLE;
+	public static BlockChain CHAIN;
+	/** Stripped oak, spruce, birch, jungle, acacia and dark oak logs (by planks metadata). */
+	public static final BlockAeroLog[] STRIPPED_LOGS = new BlockAeroLog[6];
+	public static final String[] VANILLA_WOODS = { "oak", "spruce", "birch", "jungle", "acacia", "dark_oak" };
+	/** The attached (fence, chain, sneaking) hanging signs, 16 rotations, same order as {@link #HANGING_SIGNS}. */
+	public static final BlockHangingSign[] ATTACHED_HANGING_SIGNS = new BlockHangingSign[9];
+	public static BlockCopperOre COPPER_ORE;
+	public static Block RAW_COPPER_BLOCK;
+	/** By weathering stage: unaffected, exposed, weathered, oxidized. */
+	public static final AeroCopper.Full[] COPPER_BLOCKS = new AeroCopper.Full[4];
+	public static final AeroCopper.Full[] CUT_COPPER = new AeroCopper.Full[4];
+	public static final AeroCopper.Stairs[] CUT_COPPER_STAIRS = new AeroCopper.Stairs[4];
+	public static final AeroCopper.HalfSlab[] CUT_COPPER_SLABS = new AeroCopper.HalfSlab[4];
+	public static final AeroCopper.DoubleSlab[] DOUBLE_CUT_COPPER_SLABS = new AeroCopper.DoubleSlab[4];
+	public static BlockAmethyst AMETHYST_BLOCK;
+	public static BlockBuddingAmethyst BUDDING_AMETHYST;
+	public static BlockAmethystCluster SMALL_AMETHYST_BUD, MEDIUM_AMETHYST_BUD, LARGE_AMETHYST_BUD, AMETHYST_CLUSTER;
+	public static Block CALCITE;
+	public static Block SMOOTH_BASALT;
+	public static BlockTintedGlass TINTED_GLASS;
+	/** Every block added in this batch that has an item (for item models, creative tabs, lang). */
+	public static final java.util.List<Block> ITEM_BLOCKS_120B = new java.util.ArrayList<Block>();
+
 	public static BlockBamboo BAMBOO_STALK;
 	public static BlockBambooSapling BAMBOO_SAPLING;
 	public static BlockRedShrub RED_SHRUB;
@@ -317,6 +343,176 @@ public final class AeroBlocks {
 		BAMBOO_SAPLING = (BlockBambooSapling) new BlockBambooSapling().setHardness(1.0F)
 				.setSoundType(SoundType.WOOD).setUnlocalizedName("bambooSapling");
 		register(643, "bamboo_sapling", BAMBOO_SAPLING);
+
+		registerSmithingCopperAmethyst();
+		applySounds();
+	}
+
+	private static <T extends Block> T item120(int id, String name, T block) {
+		register(id, name, block);
+		ITEM_BLOCKS_120B.add(block);
+		return block;
+	}
+
+	/**
+	 * Minecraft 1.20 batch 2: Smithing Table, Chain, stripped vanilla logs,
+	 * attached hanging signs (22.5 degree steps), copper and amethyst. IDs 644-691.
+	 */
+	private static void registerSmithingCopperAmethyst() {
+		SMITHING_TABLE = item120(644, "smithing_table", (BlockSmithingTable) new BlockSmithingTable()
+				.setHardness(2.5F).setSoundType(SoundType.WOOD).setUnlocalizedName("smithingTable"));
+		CHAIN = item120(645, "chain", (BlockChain) new BlockChain().setHardness(5.0F).setResistance(6.0F)
+				.setSoundType(AeroSounds.CHAIN).setUnlocalizedName("chain"));
+
+		MapColor[] woodColors = { MapColor.WOOD, MapColor.OBSIDIAN, MapColor.SAND, MapColor.DIRT, MapColor.ADOBE,
+				MapColor.BROWN };
+
+		for (int i = 0; i < 6; ++i) {
+			STRIPPED_LOGS[i] = item120(646 + i, "stripped_" + VANILLA_WOODS[i] + "_log",
+					(BlockAeroLog) new BlockAeroLog(woodColors[i], woodColors[i])
+							.setUnlocalizedName("strippedLog." + VANILLA_WOODS[i]));
+		}
+
+		for (int i = 0; i < HANGING_SIGN_WOODS.length; ++i) {
+			String wood = HANGING_SIGN_WOODS[i];
+			ATTACHED_HANGING_SIGNS[i] = (BlockHangingSign) new BlockHangingSign(wood, true).setHardness(1.0F)
+					.setUnlocalizedName("hangingSign." + wood);
+			ATTACHED_HANGING_SIGNS[i].setCeiling(HANGING_SIGNS[i]);
+			HANGING_SIGNS[i].setAttachedVariant(ATTACHED_HANGING_SIGNS[i]);
+			register(652 + i, wood + "_attached_hanging_sign", ATTACHED_HANGING_SIGNS[i]);
+		}
+
+		COPPER_ORE = item120(661, "copper_ore", (BlockCopperOre) new BlockCopperOre().setHardness(3.0F)
+				.setResistance(5.0F).setSoundType(SoundType.STONE).setUnlocalizedName("copperOre"));
+		RAW_COPPER_BLOCK = item120(662, "raw_copper_block",
+				new Block(Material.ROCK, MapColor.ADOBE).setHardness(5.0F).setResistance(10.0F)
+						.setSoundType(SoundType.STONE).setUnlocalizedName("rawCopperBlock")
+						.setCreativeTab(CreativeTabs.BUILDING_BLOCKS));
+
+		String[] stageNames = { "", "exposed", "weathered", "oxidized" };
+
+		for (int i = 0; i < 4; ++i) {
+			String p = AeroCopper.STAGES[i];
+			String u = stageNames[i];
+			COPPER_BLOCKS[i] = item120(663 + i, i == 0 ? "copper_block" : p + "copper",
+					(AeroCopper.Full) new AeroCopper.Full(i).setHardness(3.0F).setResistance(6.0F)
+							.setSoundType(AeroSounds.COPPER).setUnlocalizedName("copper." + (i == 0 ? "block" : u)));
+		}
+
+		for (int i = 0; i < 4; ++i) {
+			String p = AeroCopper.STAGES[i];
+			CUT_COPPER[i] = item120(667 + i, p + "cut_copper",
+					(AeroCopper.Full) new AeroCopper.Full(i).setHardness(3.0F).setResistance(6.0F)
+							.setSoundType(AeroSounds.COPPER).setUnlocalizedName("cutCopper." + stage(i)));
+		}
+
+		for (int i = 0; i < 4; ++i) {
+			String p = AeroCopper.STAGES[i];
+			CUT_COPPER_STAIRS[i] = item120(671 + i, p + "cut_copper_stairs",
+					(AeroCopper.Stairs) new AeroCopper.Stairs(CUT_COPPER[i].getDefaultState(), i)
+							.setUnlocalizedName("cutCopperStairs." + stage(i)));
+		}
+
+		for (int i = 0; i < 4; ++i) {
+			String p = AeroCopper.STAGES[i];
+			CUT_COPPER_SLABS[i] = (AeroCopper.HalfSlab) new AeroCopper.HalfSlab(i).setHardness(3.0F)
+					.setResistance(6.0F).setSoundType(AeroSounds.COPPER)
+					.setUnlocalizedName("cutCopperSlab." + stage(i));
+			DOUBLE_CUT_COPPER_SLABS[i] = (AeroCopper.DoubleSlab) new AeroCopper.DoubleSlab(i).setHardness(3.0F)
+					.setResistance(6.0F).setSoundType(AeroSounds.COPPER)
+					.setUnlocalizedName("cutCopperSlab." + stage(i));
+			DOUBLE_CUT_COPPER_SLABS[i].setHalfSlab(CUT_COPPER_SLABS[i]);
+			item120(675 + 2 * i, p + "cut_copper_slab", CUT_COPPER_SLABS[i]);
+			register(676 + 2 * i, "double_" + p + "cut_copper_slab", DOUBLE_CUT_COPPER_SLABS[i]);
+		}
+
+		for (int i = 0; i < 4; ++i) {
+			COPPER_BLOCKS[i].next = i < 3 ? COPPER_BLOCKS[i + 1] : null;
+			COPPER_BLOCKS[i].previous = i > 0 ? COPPER_BLOCKS[i - 1] : null;
+			CUT_COPPER[i].next = i < 3 ? CUT_COPPER[i + 1] : null;
+			CUT_COPPER[i].previous = i > 0 ? CUT_COPPER[i - 1] : null;
+			CUT_COPPER_STAIRS[i].next = i < 3 ? CUT_COPPER_STAIRS[i + 1] : null;
+			CUT_COPPER_STAIRS[i].previous = i > 0 ? CUT_COPPER_STAIRS[i - 1] : null;
+			CUT_COPPER_SLABS[i].next = i < 3 ? CUT_COPPER_SLABS[i + 1] : null;
+			CUT_COPPER_SLABS[i].previous = i > 0 ? CUT_COPPER_SLABS[i - 1] : null;
+			DOUBLE_CUT_COPPER_SLABS[i].next = i < 3 ? DOUBLE_CUT_COPPER_SLABS[i + 1] : null;
+			DOUBLE_CUT_COPPER_SLABS[i].previous = i > 0 ? DOUBLE_CUT_COPPER_SLABS[i - 1] : null;
+		}
+
+		AMETHYST_BLOCK = item120(683, "amethyst_block", (BlockAmethyst) new BlockAmethyst().setHardness(1.5F)
+				.setSoundType(AeroSounds.AMETHYST).setUnlocalizedName("amethystBlock"));
+		BUDDING_AMETHYST = item120(684, "budding_amethyst", (BlockBuddingAmethyst) new BlockBuddingAmethyst()
+				.setHardness(1.5F).setSoundType(AeroSounds.AMETHYST).setUnlocalizedName("buddingAmethyst"));
+		AMETHYST_CLUSTER = (BlockAmethystCluster) new BlockAmethystCluster(7, 3, true).setHardness(1.5F)
+				.setLightLevel(5.0F / 15.0F).setSoundType(AeroSounds.AMETHYST_CLUSTER)
+				.setUnlocalizedName("amethystCluster");
+		LARGE_AMETHYST_BUD = ((BlockAmethystCluster) new BlockAmethystCluster(5, 3, false).setHardness(1.5F)
+				.setLightLevel(4.0F / 15.0F).setSoundType(AeroSounds.LARGE_AMETHYST_BUD)
+				.setUnlocalizedName("largeAmethystBud")).setNext(AMETHYST_CLUSTER);
+		MEDIUM_AMETHYST_BUD = ((BlockAmethystCluster) new BlockAmethystCluster(4, 3, false).setHardness(1.5F)
+				.setLightLevel(2.0F / 15.0F).setSoundType(AeroSounds.MEDIUM_AMETHYST_BUD)
+				.setUnlocalizedName("mediumAmethystBud")).setNext(LARGE_AMETHYST_BUD);
+		SMALL_AMETHYST_BUD = ((BlockAmethystCluster) new BlockAmethystCluster(3, 4, false).setHardness(1.5F)
+				.setLightLevel(1.0F / 15.0F).setSoundType(AeroSounds.SMALL_AMETHYST_BUD)
+				.setUnlocalizedName("smallAmethystBud")).setNext(MEDIUM_AMETHYST_BUD);
+		item120(685, "small_amethyst_bud", SMALL_AMETHYST_BUD);
+		item120(686, "medium_amethyst_bud", MEDIUM_AMETHYST_BUD);
+		item120(687, "large_amethyst_bud", LARGE_AMETHYST_BUD);
+		item120(688, "amethyst_cluster", AMETHYST_CLUSTER);
+		CALCITE = item120(689, "calcite", new Block(Material.ROCK, MapColor.field_193561_M)
+				.setHardness(0.75F).setSoundType(AeroSounds.CALCITE).setUnlocalizedName("calcite")
+				.setCreativeTab(CreativeTabs.BUILDING_BLOCKS));
+		SMOOTH_BASALT = item120(690, "smooth_basalt", new Block(Material.ROCK, MapColor.BLACK).setHardness(1.25F)
+				.setResistance(4.2F).setSoundType(AeroSounds.BASALT).setUnlocalizedName("smoothBasalt")
+				.setCreativeTab(CreativeTabs.BUILDING_BLOCKS));
+		TINTED_GLASS = item120(691, "tinted_glass", (BlockTintedGlass) new BlockTintedGlass().setHardness(0.3F)
+				.setSoundType(SoundType.GLASS).setUnlocalizedName("tintedGlass"));
+	}
+
+	private static String stage(int i) {
+		return i == 0 ? "unaffected" : new String[] { "", "exposed", "weathered", "oxidized" }[i];
+	}
+
+	/** 1.20's block sounds for the blocks added before this batch. */
+	private static void applySounds() {
+		for (WoodSet set : new WoodSet[] { CHERRY, BAMBOO }) {
+			SoundType wood = set == CHERRY ? AeroSounds.CHERRY_WOOD : AeroSounds.BAMBOO_WOOD;
+
+			for (Block bl : new Block[] { set.log, set.strippedLog, set.wood, set.strippedWood, set.planks, set.mosaic,
+					set.stairs, set.mosaicStairs, set.slab, set.doubleSlab, set.mosaicSlab, set.doubleMosaicSlab,
+					set.fence, set.fenceGate, set.door, set.trapdoor, set.button, set.pressurePlate }) {
+				if (bl != null) {
+					bl.setSoundType(wood);
+				}
+			}
+		}
+
+		CHERRY.leaves.setSoundType(AeroSounds.CHERRY_LEAVES);
+		CHERRY.sapling.setSoundType(AeroSounds.CHERRY_SAPLING);
+		PINK_PETALS.setSoundType(AeroSounds.PINK_PETALS);
+		BAMBOO_STALK.setSoundType(AeroSounds.BAMBOO);
+		BAMBOO_SAPLING.setSoundType(AeroSounds.BAMBOO_SAPLING);
+		SUSPICIOUS_SAND.setSoundType(AeroSounds.SUSPICIOUS_SAND);
+		SUSPICIOUS_GRAVEL.setSoundType(AeroSounds.SUSPICIOUS_GRAVEL);
+		DECORATED_POT.setSoundType(AeroSounds.DECORATED_POT);
+		CHISELED_BOOKSHELF.setSoundType(AeroSounds.CHISELED_BOOKSHELF);
+
+		for (int i = 0; i < HANGING_SIGN_WOODS.length; ++i) {
+			SoundType sign = AeroSounds.hangingSign(HANGING_SIGN_WOODS[i]);
+			HANGING_SIGNS[i].setSoundType(sign);
+			WALL_HANGING_SIGNS[i].setSoundType(sign);
+			ATTACHED_HANGING_SIGNS[i].setSoundType(sign);
+		}
+	}
+
+	/** Aero Client (1.20): blocks that need a stone pickaxe or better (copper). */
+	public static boolean needsStoneTool(Block block) {
+		return block == COPPER_ORE || block == RAW_COPPER_BLOCK || block instanceof AeroCopper.Weathering;
+	}
+
+	/** Aero Client (1.20): blocks a pickaxe mines fast that aren't rock or metal (amethyst buds). */
+	public static boolean isPickaxeBlock(Block block) {
+		return block instanceof BlockAmethystCluster;
 	}
 
 	/** One wood type's blocks (Minecraft 1.20 Cherry and Bamboo). */

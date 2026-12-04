@@ -30,8 +30,18 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 	/** "Done" button for the GUI. */
 	private GuiButton doneBtn;
 
+	/**
+	 * Aero Client (1.20): the lines being edited. A hanging sign has a front and a
+	 * back; the server says which side this screen is for.
+	 */
+	private final net.minecraft.util.text.ITextComponent[] lines;
+
 	public GuiEditSign(TileEntitySign teSign) {
 		this.tileSign = teSign;
+		this.lines = teSign instanceof net.minecraft.tileentity.TileEntityHangingSign
+				? ((net.minecraft.tileentity.TileEntityHangingSign) teSign)
+						.getText(((net.minecraft.tileentity.TileEntityHangingSign) teSign).editingBack)
+				: teSign.signText;
 	}
 
 	/**
@@ -55,7 +65,7 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 		NetHandlerPlayClient nethandlerplayclient = this.mc.getConnection();
 
 		if (nethandlerplayclient != null) {
-			nethandlerplayclient.sendPacket(new CPacketUpdateSign(this.tileSign.getPos(), this.tileSign.signText));
+			nethandlerplayclient.sendPacket(new CPacketUpdateSign(this.tileSign.getPos(), this.lines));
 		}
 
 		this.tileSign.setEditable(true);
@@ -95,7 +105,7 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 			this.editLine = this.editLine + 1 & 3;
 		}
 
-		String s = this.tileSign.signText[this.editLine].getUnformattedText();
+		String s = this.lines[this.editLine].getUnformattedText();
 
 		if (keyCode == 14 && !s.isEmpty()) {
 			s = s.substring(0, s.length() - 1);
@@ -107,7 +117,7 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 			s = s + typedChar;
 		}
 
-		this.tileSign.signText[this.editLine] = new TextComponentString(s);
+		this.lines[this.editLine] = new TextComponentString(s);
 
 		if (keyCode == 1) {
 			this.actionPerformed(this.doneBtn);
@@ -146,8 +156,8 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 		int half = 4 * lineHeight / 2;
 		boolean blink = this.updateCounter / 6 % 2 == 0;
 
-		for (int j = 0; j < this.tileSign.signText.length; ++j) {
-			String s = this.tileSign.signText[j] == null ? "" : this.tileSign.signText[j].getUnformattedText();
+		for (int j = 0; j < this.lines.length; ++j) {
+			String s = this.lines[j] == null ? "" : this.lines[j].getUnformattedText();
 
 			if (j == this.editLine && blink) {
 				s = "> " + s + " <";

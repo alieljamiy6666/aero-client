@@ -1,18 +1,18 @@
 {
     "type": "crafting_shaped",
     "pattern": [
-        "N N",
+        "C C",
         "###",
         "###"
     ],
     "key": {
-        "N": {
-            "item": "minecraft:iron_nugget",
+        "C": {
+            "item": "minecraft:chain",
             "data": 0
         },
         "#": {
-            "item": "minecraft:log",
-            "data": 3
+            "item": "minecraft:stripped_jungle_log",
+            "data": 0
         }
     },
     "result": {

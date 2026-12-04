@@ -96,6 +96,10 @@ public class TileEntityBrushable extends TileEntity {
 		this.item = ItemStack.field_190927_a;
 		// break particles, then the block turns back into plain sand / gravel
 		this.world.playEvent(2001, this.pos, Block.getStateId(state));
+		this.world.playSound((net.minecraft.entity.player.EntityPlayer) null, this.pos,
+				((BlockSuspicious) state.getBlock()).isGravel() ? net.minecraft.init.AeroSounds.BRUSH_GRAVEL_COMPLETE
+						: net.minecraft.init.AeroSounds.BRUSH_SAND_COMPLETE,
+				net.minecraft.util.SoundCategory.BLOCKS, 1.0F, 1.0F);
 		this.world.setBlockState(this.pos, ((BlockSuspicious) state.getBlock()).isGravel()
 				? Blocks.GRAVEL.getDefaultState() : Blocks.SAND.getDefaultState(), 3);
 	}

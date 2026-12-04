@@ -17,9 +17,16 @@ import net.minecraft.world.World;
 /**
  * Aero Client (Minecraft 1.20): a hanging sign under a block. Under a full
  * block face it hangs from two V-shaped chains and faces one of the 4
- * directions; under something thinner (fence, wall, bars), or when placed while
- * sneaking, it is ATTACHED: one straight chain and it can turn in 45 degree steps.
- * (1.20 allows 22.5 degree steps there; 1.12 block data has room for 45.)
+ * directions; under something thinner (fence, wall, bars, chain), or when
+ * placed while sneaking, it is ATTACHED: one straight chain and it turns in
+ * 22.5 degree steps like 1.20.
+ *
+ * Block data has 16 values, too few for 4 + 16 states, so an attached sign is
+ * a second block of the same class ({@link #attachedOnly}, "WOOD_attached_hanging_sign")
+ * that stores all 16 rotations. The first block keeps its old data layout
+ * (0-3: the 4 directions; 8-15: attached signs placed by older versions, 45
+ * degree steps), so existing worlds load unchanged. Both share the same
+ * blockstate file, item and drops.
  */
 public class BlockHangingSign extends BlockHangingSignBase {
 	public static final PropertyBool ATTACHED = PropertyBool.create("attached");
@@ -29,11 +36,30 @@ public class BlockHangingSign extends BlockHangingSignBase {
 	private static final AxisAlignedBB ALONG_Z = new AxisAlignedBB(0.4375D, 0.0D, 0.0625D, 0.5625D, 1.0D, 0.9375D);
 	private static final AxisAlignedBB ROUND = new AxisAlignedBB(0.1875D, 0.0D, 0.1875D, 0.8125D, 1.0D, 0.8125D);
 
+	/** true for the block that holds attached signs in all 16 rotations. */
+	public final boolean attachedOnly;
+
+	/** The attached-sign block of the same wood (set on the ceiling block). */
+	private BlockHangingSign attachedVariant;
+
 	public BlockHangingSign(String wood) {
+		this(wood, false);
+	}
+
+	public BlockHangingSign(String wood, boolean attachedOnly) {
 		super(wood);
-		this.setDefaultState(this.blockState.getBaseState().withProperty(ATTACHED, Boolean.FALSE)
+		this.attachedOnly = attachedOnly;
+		this.setDefaultState(this.blockState.getBaseState().withProperty(ATTACHED, Boolean.valueOf(attachedOnly))
 				.withProperty(ROTATION, Integer.valueOf(0)));
-		this.setCreativeTab(net.minecraft.creativetab.CreativeTabs.DECORATIONS);
+
+		if (!attachedOnly) {
+			this.setCreativeTab(net.minecraft.creativetab.CreativeTabs.DECORATIONS);
+		}
+	}
+
+	public BlockHangingSign setAttachedVariant(BlockHangingSign attached) {
+		this.attachedVariant = attached;
+		return this;
 	}
 
 	/** The state for a player placing it at {@code pos} (null if nothing above can hold it). */
@@ -48,12 +74,15 @@ public class BlockHangingSign extends BlockHangingSignBase {
 		int rotation;
 
 		if (attached) {
-			rotation = (MathHelper.floor((double) ((player.rotationYaw + 180.0F) * 8.0F / 360.0F) + 0.5D) & 7) * 2;
-		} else {
-			rotation = player.getHorizontalFacing().getOpposite().getHorizontalIndex() * 4;
+			// 1.20's RotationSegment: 16 steps of 22.5 degrees
+			rotation = MathHelper.floor((double) ((player.rotationYaw + 180.0F) * 16.0F / 360.0F) + 0.5D) & 15;
+			BlockHangingSign block = this.attachedVariant != null ? this.attachedVariant : this;
+			return block.getDefaultState().withProperty(ATTACHED, Boolean.TRUE).withProperty(ROTATION,
+					Integer.valueOf(rotation));
 		}
 
-		return this.getDefaultState().withProperty(ATTACHED, Boolean.valueOf(attached)).withProperty(ROTATION,
+		rotation = player.getHorizontalFacing().getOpposite().getHorizontalIndex() * 4;
+		return this.getDefaultState().withProperty(ATTACHED, Boolean.FALSE).withProperty(ROTATION,
 				Integer.valueOf(rotation));
 	}
 
@@ -78,6 +107,11 @@ public class BlockHangingSign extends BlockHangingSignBase {
 	}
 
 	public IBlockState getStateFromMeta(int meta) {
+		if (this.attachedOnly) {
+			return this.getDefaultState().withProperty(ATTACHED, Boolean.TRUE).withProperty(ROTATION,
+					Integer.valueOf(meta & 15));
+		}
+
 		boolean attached = (meta & 8) != 0;
 		int rotation = attached ? (meta & 7) * 2 : (meta & 3) * 4;
 		return this.getDefaultState().withProperty(ATTACHED, Boolean.valueOf(attached)).withProperty(ROTATION,
@@ -86,6 +120,11 @@ public class BlockHangingSign extends BlockHangingSignBase {
 
 	public int getMetaFromState(IBlockState state) {
 		int rotation = ((Integer) state.getValue(ROTATION)).intValue();
+
+		if (this.attachedOnly) {
+			return rotation & 15;
+		}
+
 		return ((Boolean) state.getValue(ATTACHED)).booleanValue() ? 8 | (rotation / 2 & 7) : (rotation / 4 & 3);
 	}
 

@@ -4,16 +4,8 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.SoundEvents;
-import net.minecraft.item.ItemAxe;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumFacing;
-import net.minecraft.util.EnumHand;
-import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
-import net.minecraft.world.World;
 
 /**
  * Aero Client: a log (or wood / bamboo block) for the Poplar, Cherry and Bamboo
@@ -41,22 +33,8 @@ public class BlockAeroLog extends BlockLog {
 		return state.getValue(LOG_AXIS) == BlockLog.EnumAxis.Y ? this.topColor : this.sideColor;
 	}
 
-	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
-			EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
-		if (this.strippedVersion == null) {
-			return false;
-		}
-		ItemStack held = playerIn.getHeldItem(hand);
-		if (!(held.getItem() instanceof ItemAxe)) {
-			return false;
-		}
-		worldIn.playSound(playerIn, pos, SoundEvents.ITEM_SHOVEL_FLATTEN, SoundCategory.BLOCKS, 1.0F, 1.0F);
-		if (!worldIn.isRemote) {
-			worldIn.setBlockState(pos, this.strippedVersion.getDefaultState().withProperty(LOG_AXIS,
-					state.getValue(LOG_AXIS)), 11);
-			held.damageItem(1, playerIn);
-		}
-		return true;
+	public Block getStrippedBlock(IBlockState state) {
+		return this.strippedVersion;
 	}
 
 	public IBlockState getStateFromMeta(int meta) {

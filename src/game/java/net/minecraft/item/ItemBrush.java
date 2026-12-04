@@ -2,12 +2,10 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockSuspicious;
-import net.minecraft.block.SoundType;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.init.SoundEvents;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityBrushable;
 import net.minecraft.util.EnumActionResult;
@@ -105,10 +103,10 @@ public class ItemBrush extends Item {
 		SoundEvent sound;
 
 		if (block instanceof BlockSuspicious) {
-			sound = ((BlockSuspicious) block).isGravel() ? SoundEvents.BLOCK_GRAVEL_HIT : SoundEvents.BLOCK_SAND_HIT;
+			sound = ((BlockSuspicious) block).isGravel() ? net.minecraft.init.AeroSounds.BRUSH_GRAVEL
+					: net.minecraft.init.AeroSounds.BRUSH_SAND;
 		} else {
-			SoundType type = block.getSoundType();
-			sound = type.getHitSound();
+			sound = net.minecraft.init.AeroSounds.BRUSH_GENERIC;
 		}
 
 		world.playSound(player, pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);

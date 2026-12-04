@@ -31,6 +31,12 @@
         },
         {
             "predicate": {
+                "trim_type": 0.5
+            },
+            "model": "item/leather_leggings_copper_trim"
+        },
+        {
+            "predicate": {
                 "trim_type": 0.6
             },
             "model": "item/leather_leggings_gold_trim"
@@ -52,6 +58,12 @@
                 "trim_type": 0.9
             },
             "model": "item/leather_leggings_lapis_trim"
+        },
+        {
+            "predicate": {
+                "trim_type": 1.0
+            },
+            "model": "item/leather_leggings_amethyst_trim"
         }
     ]
 }

@@ -15,7 +15,7 @@ import net.minecraft.util.text.ITextComponent;
  * Aero Client (Minecraft 1.20): draws the text of a hanging sign (the sign
  * itself is a block model). Placement and size follow 1.20's
  * HangingSignRenderer: the board's middle, text scale 0.9, lines 9 pixels apart.
- * The same text is shown on both sides of the board.
+ * Each side of the board shows its own text (front and back, like 1.20).
  */
 public class TileEntityHangingSignRenderer extends TileEntitySpecialRenderer<TileEntityHangingSign> {
 
@@ -61,8 +61,10 @@ public class TileEntityHangingSignRenderer extends TileEntitySpecialRenderer<Til
 		GlStateManager.depthMask(false);
 		int half = 4 * TileEntityHangingSign.LINE_HEIGHT / 2;
 
-		for (int j = 0; j < te.signText.length; ++j) {
-			ITextComponent line = te.signText[j];
+		ITextComponent[] lines = te.getText(!front);
+
+		for (int j = 0; j < lines.length; ++j) {
+			ITextComponent line = lines[j];
 
 			if (line == null) {
 				continue;
@@ -72,7 +74,7 @@ public class TileEntityHangingSignRenderer extends TileEntitySpecialRenderer<Til
 					TileEntityHangingSign.MAX_LINE_WIDTH, font, false, true);
 			String s = parts != null && !parts.isEmpty() ? parts.get(0).getFormattedText() : "";
 
-			if (front && j == te.lineBeingEdited) {
+			if (front != te.editingBack && j == te.lineBeingEdited) {
 				s = "> " + s + " <";
 			}
 

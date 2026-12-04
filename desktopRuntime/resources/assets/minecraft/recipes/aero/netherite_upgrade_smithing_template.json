@@ -1,0 +1,27 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "DTD",
+        "DND",
+        "DDD"
+    ],
+    "key": {
+        "D": {
+            "item": "minecraft:diamond",
+            "data": 0
+        },
+        "T": {
+            "item": "minecraft:netherite_upgrade_smithing_template",
+            "data": 0
+        },
+        "N": {
+            "item": "minecraft:netherrack",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:netherite_upgrade_smithing_template",
+        "count": 2,
+        "data": 0
+    }
+}

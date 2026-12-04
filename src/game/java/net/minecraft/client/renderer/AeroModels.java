@@ -132,6 +132,7 @@ public final class AeroModels {
 		for (Block sign : AeroBlocks.HANGING_SIGNS) {
 			more.add(sign);
 		}
+		more.addAll(AeroBlocks.ITEM_BLOCKS_120B);
 		for (Block block : more) {
 			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
 		}
@@ -146,6 +147,10 @@ public final class AeroModels {
 		for (String pattern : net.minecraft.item.AeroTrims.PATTERNS) {
 			moreItems.add(Item.getByNameOrId(pattern + "_armor_trim_smithing_template"));
 		}
+		moreItems.add(net.minecraft.item.AeroItems.NETHERITE_UPGRADE_TEMPLATE);
+		moreItems.add(net.minecraft.item.AeroItems.RAW_COPPER);
+		moreItems.add(net.minecraft.item.AeroItems.COPPER_INGOT);
+		moreItems.add(net.minecraft.item.AeroItems.AMETHYST_SHARD);
 		for (Item item : moreItems) {
 			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());
 		}

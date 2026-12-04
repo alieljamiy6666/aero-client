@@ -110,7 +110,10 @@ public class BlockChiseledBookshelf extends BlockContainer {
 					playerIn.dropItem(book, false);
 				}
 
-				worldIn.playSound((EntityPlayer) null, pos, SoundEvents.ENTITY_ITEMFRAME_REMOVE_ITEM,
+				worldIn.playSound((EntityPlayer) null, pos,
+						book.getItem() == net.minecraft.init.Items.ENCHANTED_BOOK
+								? net.minecraft.init.AeroSounds.CHISELED_BOOKSHELF_PICKUP_ENCHANTED
+								: net.minecraft.init.AeroSounds.CHISELED_BOOKSHELF_PICKUP,
 						SoundCategory.BLOCKS, 1.0F, 1.0F);
 				worldIn.updateComparatorOutputLevel(pos, this);
 			}
@@ -128,7 +131,10 @@ public class BlockChiseledBookshelf extends BlockContainer {
 					held.func_190918_g(1);
 				}
 
-				worldIn.playSound((EntityPlayer) null, pos, SoundEvents.ENTITY_ITEMFRAME_ADD_ITEM,
+				worldIn.playSound((EntityPlayer) null, pos,
+						one.getItem() == net.minecraft.init.Items.ENCHANTED_BOOK
+								? net.minecraft.init.AeroSounds.CHISELED_BOOKSHELF_INSERT_ENCHANTED
+								: net.minecraft.init.AeroSounds.CHISELED_BOOKSHELF_INSERT,
 						SoundCategory.BLOCKS, 1.0F, 1.0F);
 				worldIn.updateComparatorOutputLevel(pos, this);
 			}

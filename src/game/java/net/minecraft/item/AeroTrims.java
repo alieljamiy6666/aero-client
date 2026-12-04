@@ -13,7 +13,7 @@ import net.minecraft.util.text.TextFormatting;
 
 /**
  * Aero Client (Minecraft 1.20): armor trims. An armor piece is trimmed in the
- * crafting table (template + armor + material, see RecipeArmorTrim) and keeps
+ * Smithing Table (template + armor + material, see AeroSmithing) and keeps
  * its trim in NBT exactly like 1.20: {Trim:{pattern:"minecraft:coast",
  * material:"minecraft:iron"}}.
  *
@@ -23,7 +23,7 @@ import net.minecraft.util.text.TextFormatting;
  * icon through the "trim_type" item property, like 1.20's item models.
  * Trim material on matching armor (iron on iron, gold on gold, diamond on
  * diamond, netherite on netherite) uses the darker palette, like 1.20.
- * 1.12 has no copper or amethyst, so those two materials are not available.
+ * All 10 materials of 1.20, copper and amethyst included.
  */
 public final class AeroTrims {
 
@@ -32,12 +32,12 @@ public final class AeroTrims {
 			"silence", "snout", "spire", "tide", "vex", "ward", "wayfinder", "wild" };
 
 	/** Trim materials: name, 1.20 item model index, tooltip color. */
-	public static final String[] MATERIALS = { "quartz", "iron", "netherite", "redstone", "gold", "emerald",
-			"diamond", "lapis" };
-	private static final float[] INDEX = { 0.1F, 0.2F, 0.3F, 0.4F, 0.6F, 0.7F, 0.8F, 0.9F };
+	public static final String[] MATERIALS = { "quartz", "iron", "netherite", "redstone", "copper", "gold",
+			"emerald", "diamond", "lapis", "amethyst" };
+	private static final float[] INDEX = { 0.1F, 0.2F, 0.3F, 0.4F, 0.5F, 0.6F, 0.7F, 0.8F, 0.9F, 1.0F };
 	private static final TextFormatting[] COLOR = { TextFormatting.WHITE, TextFormatting.GRAY,
-			TextFormatting.DARK_GRAY, TextFormatting.DARK_RED, TextFormatting.GOLD, TextFormatting.DARK_GREEN,
-			TextFormatting.AQUA, TextFormatting.BLUE };
+			TextFormatting.DARK_GRAY, TextFormatting.DARK_RED, TextFormatting.RED, TextFormatting.GOLD,
+			TextFormatting.DARK_GREEN, TextFormatting.AQUA, TextFormatting.BLUE, TextFormatting.DARK_PURPLE };
 
 	private static final Map<String, ResourceLocation> TEXTURES = new HashMap<String, ResourceLocation>();
 
@@ -87,6 +87,10 @@ public final class AeroTrims {
 			return "diamond";
 		} else if (item == Items.DYE && stack.getMetadata() == 4) {
 			return "lapis";
+		} else if (item == AeroItems.COPPER_INGOT) {
+			return "copper";
+		} else if (item == AeroItems.AMETHYST_SHARD) {
+			return "amethyst";
 		}
 
 		return null;
@@ -136,7 +140,7 @@ public final class AeroTrims {
 	public static ResourceLocation armorTexture(ItemStack stack, ItemArmor armor, boolean legs) {
 		String pattern = pattern(stack);
 
-		if (pattern == null) {
+		if (pattern == null || materialIndex(stack) < 0) {
 			return null;
 		}
 
@@ -166,8 +170,9 @@ public final class AeroTrims {
 	public static void addTooltip(ItemStack stack, List<String> tooltip) {
 		String pattern = pattern(stack);
 
-		if (pattern != null) {
-			int m = materialIndex(stack);
+		int m = materialIndex(stack);
+
+		if (pattern != null && m >= 0) {
 			tooltip.add(TextFormatting.GRAY + "Upgrade:");
 			tooltip.add(" " + COLOR[m] + title(pattern) + " Armor Trim");
 			tooltip.add(" " + COLOR[m] + title(MATERIALS[m]) + " Material");

@@ -122,6 +122,22 @@ public class FurnaceRecipes {
 		this.addSmeltingRecipeForBlock(Blocks.ANCIENT_DEBRIS, new ItemStack(Items.NETHERITE_SCRAP), 2.0F);
 		this.addSmeltingRecipeForBlock(Blocks.POPLAR_LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
 		this.addSmeltingRecipeForBlock(Blocks.STRIPPED_POPLAR_LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
+
+		// Aero Client (Minecraft 1.20): copper, and more logs to charcoal
+		this.addSmelting(net.minecraft.item.AeroItems.RAW_COPPER,
+				new ItemStack(net.minecraft.item.AeroItems.COPPER_INGOT), 0.7F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.COPPER_ORE,
+				new ItemStack(net.minecraft.item.AeroItems.COPPER_INGOT), 0.7F);
+
+		for (Block log : net.minecraft.block.AeroBlocks.STRIPPED_LOGS) {
+			this.addSmeltingRecipeForBlock(log, new ItemStack(Items.COAL, 1, 1), 0.15F);
+		}
+
+		net.minecraft.block.AeroBlocks.WoodSet cherry = net.minecraft.block.AeroBlocks.CHERRY;
+
+		for (Block log : new Block[] { cherry.log, cherry.strippedLog, cherry.wood, cherry.strippedWood }) {
+			this.addSmeltingRecipeForBlock(log, new ItemStack(Items.COAL, 1, 1), 0.15F);
+		}
 	}
 
 	/**

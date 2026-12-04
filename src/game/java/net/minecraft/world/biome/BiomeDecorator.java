@@ -171,6 +171,9 @@ public class BiomeDecorator {
 			this.lapisGen = new WorldGenMinable(Blocks.LAPIS_ORE.getDefaultState(),
 					this.chunkProviderSettings.lapisSize);
 			this.genDecorations(biome, worldIn, random);
+			// Aero Client (1.20): copper ore and amethyst geodes, with their own random
+			// numbers so the vanilla world for a seed doesn't change
+			net.minecraft.world.gen.feature.AeroUnderground.decorate(worldIn, pos);
 			this.decorating = false;
 		}
 	}

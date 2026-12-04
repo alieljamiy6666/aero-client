@@ -375,6 +375,23 @@ SHERDS = ["angler", "archer", "arms_up", "blade", "brewer", "burn", "danger", "e
 
 
 HANGING_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "poplar", "cherry", "bamboo"]
+VANILLA_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak"]
+COPPER_STAGES = ["", "exposed_", "weathered_", "oxidized_"]
+AMETHYST_BUDS = ["small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud", "amethyst_cluster"]
+BATCH2_BLOCK_TEXTURES = (
+    ["smithing_table_bottom", "smithing_table_front", "smithing_table_side", "smithing_table_top", "chain",
+     "copper_ore", "raw_copper_block", "copper_block", "exposed_copper", "weathered_copper", "oxidized_copper",
+     "amethyst_block", "budding_amethyst", "calcite", "smooth_basalt", "tinted_glass"]
+    + [st + "cut_copper" for st in COPPER_STAGES] + AMETHYST_BUDS
+    + ["stripped_%s_log_top" % w for w in VANILLA_WOODS])
+BATCH2_ITEM_TEXTURES = ["chain", "raw_copper", "copper_ingot", "amethyst_shard",
+                        "netherite_upgrade_smithing_template"]
+# the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
+SMITHING_SLOT_ICONS = ["empty_slot_smithing_template_armor_trim", "empty_slot_smithing_template_netherite_upgrade",
+                       "empty_slot_sword", "empty_slot_pickaxe", "empty_slot_axe", "empty_slot_hoe",
+                       "empty_slot_shovel", "empty_slot_ingot", "empty_slot_redstone_dust", "empty_slot_quartz",
+                       "empty_slot_emerald", "empty_slot_diamond", "empty_slot_lapis_lazuli",
+                       "empty_slot_amethyst_shard"]
 
 
 def c26(name):
@@ -437,6 +454,12 @@ def real_texture_map():
         m["items/%s_armor_trim_smithing_template" % p] = "item/%s_armor_trim_smithing_template" % p
     for t in ["decorated_pot_base", "decorated_pot_side"] + [s + "_pottery_pattern" for s in SHERDS]:
         m["entity/decorated_pot/" + t] = "entity/decorated_pot/" + t
+    # Minecraft 1.20: smithing table, chain, stripped logs, copper, amethyst
+    for b in BATCH2_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH2_ITEM_TEXTURES + SMITHING_SLOT_ICONS:
+        m["items/" + i] = "item/" + i
+    m["gui/container/smithing"] = "gui/container/smithing"
     return m
 
 
@@ -1112,9 +1135,9 @@ def make_bookshelf_and_signs():
 
 TRIM_PATTERNS = ["coast", "dune", "eye", "host", "raiser", "rib", "sentry", "shaper", "silence", "snout", "spire",
                  "tide", "vex", "ward", "wayfinder", "wild"]
-# (material, 1.20 item model index); 1.12 has no copper or amethyst
-TRIM_MATERIALS = [("quartz", 0.1), ("iron", 0.2), ("netherite", 0.3), ("redstone", 0.4), ("gold", 0.6),
-                  ("emerald", 0.7), ("diamond", 0.8), ("lapis", 0.9)]
+# (material, 1.20 item model index)
+TRIM_MATERIALS = [("quartz", 0.1), ("iron", 0.2), ("netherite", 0.3), ("redstone", 0.4), ("copper", 0.5),
+                  ("gold", 0.6), ("emerald", 0.7), ("diamond", 0.8), ("lapis", 0.9), ("amethyst", 1.0)]
 TRIM_PALETTES = [m for m, _ in TRIM_MATERIALS] + ["iron_darker", "gold_darker", "diamond_darker", "netherite_darker"]
 ARMOR_SETS = [("leather", None), ("chainmail", None), ("iron", "iron"), ("golden", "gold"), ("diamond", "diamond"),
               ("netherite", "netherite")]
@@ -1186,6 +1209,134 @@ def make_trims():
             item_model(name, js)
 
 
+def import_modern_item_model(name, dst=None):
+    """A Mojang 1.20.1 item model (and its item-model parents) converted to 1.12."""
+    cp = os.path.join(MODEL_CACHE, "modern_items", name + ".json")
+    if REAL120_DIR:
+        with open(os.path.join(REAL120_DIR, "models", "item", name + ".json")) as f:
+            js = convert_modern_model(json.load(f))
+        os.makedirs(os.path.dirname(cp), exist_ok=True)
+        with open(cp, "w") as f:
+            json.dump(js, f, indent=2)
+            f.write("\n")
+    with open(cp) as f:
+        js = json.load(f)
+    parent = js.get("parent", "")
+    if parent.startswith("item/") and parent[5:] not in ("generated", "handheld", "handheld_rod"):
+        if not os.path.exists(path("models/%s.json" % parent)) or parent[5:] in ("amethyst_bud",):
+            import_modern_item_model(parent[5:])
+    elif parent.startswith("block/"):
+        # point at the 1.12 name the block model was imported as
+        pn = parent[len("block/"):]
+        if pn in vanilla_models():
+            js["parent"] = "block/aero_modern/" + pn
+    item_model(dst or name, js)
+
+
+def make_smithing_copper_amethyst():
+    """Minecraft 1.20: Smithing Table, Chain, stripped vanilla logs, the attached
+    hanging sign blocks, copper and amethyst (Mojang's 1.20.1 models)."""
+    import_modern_blockstate("smithing_table")
+    import_modern_item_model("smithing_table")
+    import_modern_blockstate("chain")
+    import_modern_item_model("chain")
+    # stripped oak..dark oak logs; 1.12 logs also have axis=none (stripped wood look)
+    for w in VANILLA_WOODS:
+        log_with_none("stripped_%s_log" % w, "stripped_%s_wood" % w)
+        item_from_block("stripped_%s_log" % w)
+    # attached hanging signs: a second block per wood, same blockstate as the hanging sign
+    for w in HANGING_WOODS:
+        blockstate(w + "_attached_hanging_sign", read_json("blockstates/%s_hanging_sign.json" % w))
+    # copper
+    for b in ["copper_ore", "raw_copper_block"] + [st + "copper" if st else "copper_block" for st in COPPER_STAGES]:
+        import_modern_blockstate(b)
+        import_modern_item_model(b)
+    for st in COPPER_STAGES:
+        import_modern_blockstate(st + "cut_copper")
+        import_modern_item_model(st + "cut_copper")
+        import_modern_blockstate(st + "cut_copper_stairs")
+        import_modern_item_model(st + "cut_copper_stairs")
+        half = import_modern_model(st + "cut_copper_slab")
+        top = import_modern_model(st + "cut_copper_slab_top")
+        slab_blockstates(st + "cut_copper", half, top, st + "cut_copper")
+    # amethyst
+    for b in ("amethyst_block", "budding_amethyst", "calcite", "smooth_basalt", "tinted_glass"):
+        import_modern_blockstate(b)
+        import_modern_item_model(b)
+    for b in AMETHYST_BUDS:
+        import_modern_blockstate(b)
+        import_modern_item_model(b)
+    for i in ("raw_copper", "copper_ingot", "amethyst_shard", "netherite_upgrade_smithing_template"):
+        import_modern_item_model(i)
+
+
+def aero_sound_names():
+    """Every sound event AeroSounds.java registers."""
+    import re
+    with open(os.path.join(HERE, "..", "src", "game", "java", "net", "minecraft", "init", "AeroSounds.java")) as f:
+        src = f.read()
+    names = [n for n in re.findall(r'sound\("([^"]+)"\)', src) if "..." not in n]
+    for t in re.findall(r'type\("([^"]+)"\)', src):
+        if "..." not in t:
+            names += ["block.%s.%s" % (t, k) for k in ("break", "step", "place", "hit", "fall")]
+    return names
+
+
+SOUND_SUBTITLES = {}
+MAX_SOUND_VARIANTS = 6  # keeps the download small; 1.20 has up to 14 of some
+
+
+def make_sounds():
+    """1.20.1's sound files and sounds.json entries for the AeroSounds events (+ subtitles)."""
+    import shutil
+    from collections import OrderedDict
+    names = aero_sound_names()
+    cache = os.path.join(HERE, "aero_sounds.json")
+    if REAL120_DIR:
+        with open(os.path.join(REAL120_DIR, "sounds.json")) as f:
+            sj = json.load(f)
+        with open(os.path.join(REAL120_DIR, "lang", "en_us.json"), encoding="utf-8") as f:
+            lang120 = json.load(f)
+        entries = OrderedDict()
+        for n in names:
+            e = sj[n]
+            out = {"sounds": []}
+            for snd in e["sounds"][:MAX_SOUND_VARIANTS]:
+                if isinstance(snd, str):
+                    snd = {"name": snd}
+                if snd.get("type") == "event":
+                    raise SystemExit("sound event %s refers to another event" % n)
+                out["sounds"].append({k: snd[k] for k in ("name", "volume", "pitch", "weight", "stream") if k in snd})
+                src = os.path.join(REAL120_DIR, "sounds", snd["name"] + ".ogg")
+                dst = path("sounds/%s.ogg" % snd["name"])
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(src, dst)
+            if "subtitle" in e:
+                out["subtitle"] = e["subtitle"]
+                out["subtitle_text"] = lang120.get(e["subtitle"], "")
+            entries[n] = out
+        with open(cache, "w") as f:
+            json.dump(entries, f, indent=2)
+            f.write("\n")
+    with open(cache) as f:
+        entries = json.load(f, object_pairs_hook=OrderedDict)
+    with open(path("sounds.json")) as f:
+        ours = json.load(f, object_pairs_hook=OrderedDict)
+    subtitles = {}
+    for n, e in entries.items():
+        e = OrderedDict(e)
+        if "subtitle_text" in e:
+            subtitles[e["subtitle"]] = e.pop("subtitle_text")
+        for snd in e["sounds"]:
+            if not os.path.exists(path("sounds/%s.ogg" % snd["name"])):
+                raise SystemExit("missing sound file sounds/%s.ogg" % snd["name"])
+        ours[n] = e
+    with open(path("sounds.json"), "w") as f:
+        json.dump(ours, f, indent=2)
+        f.write("\n")
+    return len(entries), subtitles
+
+
 def add_loot(table, item, weight):
     """An extra loot pool (1 roll: the item with weight/100, otherwise nothing). Added
     after the vanilla pools, so what vanilla puts in the chest stays the same."""
@@ -1211,6 +1362,8 @@ def patch_trim_loot():
             ("chests/end_city_treasure", "spire", 7), ("chests/simple_dungeon", "sentry", 10),
             ("chests/village_blacksmith", "coast", 15), ("entities/elder_guardian", "tide", 20)):
         add_loot(table, pattern + "_armor_trim_smithing_template", weight)
+    # 1.20 hides the Netherite Upgrade in bastions, which 1.12 doesn't have: nether fortresses
+    add_loot("chests/nether_bridge", "netherite_upgrade_smithing_template", 25)
 
 
 def make_bamboo_plant():
@@ -1352,15 +1505,38 @@ def make_recipes():
     planks_any = [it("planks", d) for d in range(6)] + [it(w + "_planks") for w in ("poplar", "cherry", "bamboo")]
     slabs_any = [it("wooden_slab", d) for d in range(6)] + [it(w + "_slab") for w in ("poplar", "cherry", "bamboo")]
     shaped("chiseled_bookshelf", ["###", "XXX", "###"], {"#": planks_any, "X": slabs_any}, "chiseled_bookshelf")
-    # Hanging signs: 1.12 has no chains or stripped vanilla logs, so iron nuggets + logs
-    logs = {"oak": it("log", 0), "spruce": it("log", 1), "birch": it("log", 2), "jungle": it("log", 3),
-            "acacia": it("log2", 0), "dark_oak": it("log2", 1), "poplar": it("stripped_poplar_log"),
-            "cherry": it("stripped_cherry_log"), "bamboo": it("stripped_bamboo_block")}
+    # Hanging signs: 2 chains + 6 stripped logs, like 1.20
+    logs = {w: it("stripped_%s_log" % w) for w in VANILLA_WOODS}
+    logs.update({"poplar": it("stripped_poplar_log"), "cherry": it("stripped_cherry_log"),
+                 "bamboo": it("stripped_bamboo_block")})
     for w in HANGING_WOODS:
-        shaped(w + "_hanging_sign", ["N N", "###", "###"], {"N": it("iron_nugget"), "#": logs[w]},
+        shaped(w + "_hanging_sign", ["C C", "###", "###"], {"C": it("chain"), "#": logs[w]},
                w + "_hanging_sign", 6, group="hanging_sign")
-    # Archaeology (Minecraft 1.20). 1.12 has no copper, so the brush takes an iron ingot.
-    shaped("brush", ["F", "I", "S"], {"F": it("feather"), "I": it("iron_ingot"), "S": it("stick")}, "brush")
+    # Archaeology (Minecraft 1.20)
+    shaped("brush", ["F", "C", "S"], {"F": it("feather"), "C": it("copper_ingot"), "S": it("stick")}, "brush")
+    # Smithing table, chain, stripped logs (Minecraft 1.20)
+    shaped("smithing_table", ["@@", "##", "##"], {"@": it("iron_ingot"), "#": planks_any}, "smithing_table")
+    shaped("chain", ["N", "I", "N"], {"N": it("iron_nugget"), "I": it("iron_ingot")}, "chain")
+    for i, w in enumerate(VANILLA_WOODS):
+        shapeless("%s_planks_from_stripped_log" % w, [it("stripped_%s_log" % w)], "planks", 4, data=i,
+                  group="planks")
+    shaped("netherite_upgrade_smithing_template", ["DTD", "DND", "DDD"],
+           {"D": it("diamond"), "T": it("netherite_upgrade_smithing_template"), "N": it("netherrack")},
+           "netherite_upgrade_smithing_template", 2)
+    # Copper (Minecraft 1.20; no stonecutter or waxing in 1.12)
+    shaped("copper_block", ["###", "###", "###"], {"#": it("copper_ingot")}, "copper_block")
+    shapeless("copper_ingot_from_copper_block", [it("copper_block")], "copper_ingot", 9)
+    shaped("raw_copper_block", ["###", "###", "###"], {"#": it("raw_copper")}, "raw_copper_block")
+    shapeless("raw_copper", [it("raw_copper_block")], "raw_copper", 9)
+    for st in COPPER_STAGES:
+        full = st + "copper" if st else "copper_block"
+        cut = st + "cut_copper"
+        shaped(cut, ["##", "##"], {"#": it(full)}, cut, 4)
+        shaped(cut + "_stairs", ["#  ", "## ", "###"], {"#": it(cut)}, cut + "_stairs", 4)
+        shaped(cut + "_slab", ["###"], {"#": it(cut)}, cut + "_slab", 6)
+    # Amethyst (Minecraft 1.20)
+    shaped("amethyst_block", ["##", "##"], {"#": it("amethyst_shard")}, "amethyst_block")
+    shaped("tinted_glass", [" A ", "AGA", " A "], {"A": it("amethyst_shard"), "G": it("glass")}, "tinted_glass", 2)
     shaped("decorated_pot_simple", [" # ", "# #", " # "], {"#": it("brick")}, "decorated_pot")
     shapeless("orange_dye_from_torchflower", [it("torchflower")], "dye", 1, data=14, group="orange_dye")
     shapeless("cyan_dye_from_pitcher_plant", [it("pitcher_plant")], "dye", 2, data=6, group="cyan_dye")
@@ -1471,6 +1647,36 @@ def make_lang():
           "tile.cherryWood.name=Cherry Wood", "tile.strippedCherryWood.name=Stripped Cherry Wood",
           "tile.cherrySapling.name=Cherry Sapling", "tile.cherryLeaves.name=Cherry Leaves"]
     L += ["item.smithingTemplate.name=Smithing Template"]
+    # Minecraft 1.20: smithing table, chain, stripped logs, copper, amethyst
+    L += ["tile.smithingTable.name=Smithing Table", "tile.chain.name=Chain",
+          "container.upgrade=Upgrade Gear", "container.upgrade.error_tooltip=Item can't be upgraded this way",
+          "container.upgrade.missing_template_tooltip=Add Smithing Template",
+          "tile.copperOre.name=Copper Ore", "tile.rawCopperBlock.name=Block of Raw Copper",
+          "item.rawCopper.name=Raw Copper", "item.copperIngot.name=Copper Ingot",
+          "tile.copper.block.name=Block of Copper", "tile.copper.exposed.name=Exposed Copper",
+          "tile.copper.weathered.name=Weathered Copper", "tile.copper.oxidized.name=Oxidized Copper",
+          "tile.amethystBlock.name=Block of Amethyst", "tile.buddingAmethyst.name=Budding Amethyst",
+          "tile.smallAmethystBud.name=Small Amethyst Bud", "tile.mediumAmethystBud.name=Medium Amethyst Bud",
+          "tile.largeAmethystBud.name=Large Amethyst Bud", "tile.amethystCluster.name=Amethyst Cluster",
+          "item.amethystShard.name=Amethyst Shard", "tile.calcite.name=Calcite",
+          "tile.smoothBasalt.name=Smooth Basalt", "tile.tintedGlass.name=Tinted Glass"]
+    for w in VANILLA_WOODS:
+        L.append("tile.strippedLog.%s.name=Stripped %s Log" % (w, " ".join(x.capitalize() for x in w.split("_"))))
+    for key, stage in (("unaffected", ""), ("exposed", "Exposed "), ("weathered", "Weathered "),
+                       ("oxidized", "Oxidized ")):
+        L += ["tile.cutCopper.%s.name=%sCut Copper" % (key, stage),
+              "tile.cutCopperStairs.%s.name=%sCut Copper Stairs" % (key, stage),
+              "tile.cutCopperSlab.%s.name=%sCut Copper Slab" % (key, stage)]
+    # subtitles of the 1.20 sounds that 1.12's language file doesn't have
+    with open(path("lang/en_us.lang"), encoding="utf-8") as f:
+        vanilla_text = f.read()
+    if BEGIN in vanilla_text:  # only vanilla's lines count, not the ones this script added
+        vanilla_text = vanilla_text[:vanilla_text.index(BEGIN)] + (
+            vanilla_text[vanilla_text.index(END) + len(END):] if END in vanilla_text else "")
+    have = set(l.split("=", 1)[0] for l in vanilla_text.splitlines() if "=" in l and not l.startswith("#"))
+    for k, v in sorted(SOUND_SUBTITLES.items()):
+        if k not in have and v:
+            L.append("%s=%s" % (k, v))
     L += ["tile.bamboo.name=Bamboo", "tile.bambooSapling.name=Bamboo Shoot",
           "tile.chiseledBookshelf.name=Chiseled Bookshelf"]
     for w in HANGING_WOODS:
@@ -1527,6 +1733,10 @@ def main():
     make_archaeology()
     make_bamboo_plant()
     make_bookshelf_and_signs()
+    make_smithing_copper_amethyst()
+    global SOUND_SUBTITLES
+    n_sounds, SOUND_SUBTITLES = make_sounds()
+    print("1.20 sound events: %d" % n_sounds)
     print("Armor trim textures colored: %d" % make_trim_textures())
     make_trims()
     patch_trim_loot()
