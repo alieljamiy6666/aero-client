@@ -323,8 +323,25 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 							.func_194038_a(this.searchField.getText().toLowerCase()));
 		}
 
+		hideSingleplayerOnly(guicontainercreative$containercreative.itemList);
 		this.currentScroll = 0.0F;
 		guicontainercreative$containercreative.scrollTo(0.0F);
+	}
+
+	/**
+	 * Aero Client: on a server, hide Netherite + 26.3 items (they only exist in
+	 * Aero Client singleplayer worlds; vanilla servers don't know them).
+	 */
+	private static void hideSingleplayerOnly(java.util.List<ItemStack> list) {
+		if (net.minecraft.init.AeroClientState.multiplayer) {
+			java.util.Iterator<ItemStack> it = list.iterator();
+			while (it.hasNext()) {
+				ItemStack stack = it.next();
+				if (!stack.func_190926_b() && net.minecraft.init.AeroClientState.hideCustom(stack.getItem())) {
+					it.remove();
+				}
+			}
+		}
 	}
 
 	/**
@@ -428,6 +445,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 			}
 		} else if (tab != CreativeTabs.SEARCH) {
 			tab.displayAllRelevantItems(guicontainercreative$containercreative.itemList);
+			hideSingleplayerOnly(guicontainercreative$containercreative.itemList); // Aero Client
 		}
 
 		if (tab == CreativeTabs.INVENTORY) {

@@ -1,0 +1,19 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "#  ",
+        "## ",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:concrete",
+            "data": 6
+        }
+    },
+    "result": {
+        "item": "minecraft:pink_concrete_stairs",
+        "count": 4
+    },
+    "group": "concrete_stairs"
+}

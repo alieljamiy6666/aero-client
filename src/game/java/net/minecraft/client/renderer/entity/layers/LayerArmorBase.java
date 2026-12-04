@@ -152,7 +152,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 
 	private ResourceLocation getArmorResource(ItemArmor armor, boolean p_177178_2_, String p_177178_3_) {
 		String s = HString.format("textures/models/armor/%s_layer_%d%s.png",
-				new Object[] { armor.getArmorMaterial().getName(),
+				new Object[] { net.minecraft.init.AeroClientState.drawnArmorMaterial(armor.getArmorMaterial().getName()),
 						p_177178_2_ ? Integer.valueOf(2) : Integer.valueOf(1),
 						p_177178_3_ == null ? "" : HString.format("_%s", new Object[] { p_177178_3_ }) });
 		ResourceLocation resourcelocation = ARMOR_TEXTURE_RES_MAP.get(s);

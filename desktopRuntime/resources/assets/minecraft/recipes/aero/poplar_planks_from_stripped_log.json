@@ -1,0 +1,13 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:stripped_poplar_log"
+        }
+    ],
+    "result": {
+        "item": "minecraft:poplar_planks",
+        "count": 4
+    },
+    "group": "planks"
+}

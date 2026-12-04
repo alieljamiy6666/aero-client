@@ -29,6 +29,9 @@
       {
         "item": "minecraft:planks",
         "data": 5
+      },
+      {
+        "item": "minecraft:poplar_planks"
       }
     ]
   },

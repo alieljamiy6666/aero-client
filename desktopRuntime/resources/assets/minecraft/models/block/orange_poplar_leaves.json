@@ -1,0 +1,6 @@
+{
+    "parent": "block/leaves",
+    "textures": {
+        "all": "blocks/orange_poplar_leaves"
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "#  ",
+        "## ",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:wool",
+            "data": 9
+        }
+    },
+    "result": {
+        "item": "minecraft:cyan_wool_stairs",
+        "count": 4
+    },
+    "group": "wool_stairs"
+}

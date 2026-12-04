@@ -294,6 +294,29 @@ public class Blocks {
 	public static final Block CONCRETE;
 	public static final Block CONCRETE_POWDER;
 	public static final Block STRUCTURE_BLOCK;
+	// Aero Client: Netherite + Minecraft 26.3 blocks
+	public static final Block ANCIENT_DEBRIS;
+	public static final Block NETHERITE_BLOCK;
+	public static final Block POPLAR_LOG;
+	public static final Block STRIPPED_POPLAR_LOG;
+	public static final Block POPLAR_PLANKS;
+	public static final Block POPLAR_STAIRS;
+	public static final BlockSlab POPLAR_SLAB;
+	public static final BlockSlab DOUBLE_POPLAR_SLAB;
+	public static final Block POPLAR_FENCE;
+	public static final Block POPLAR_FENCE_GATE;
+	public static final Block POPLAR_DOOR;
+	public static final Block POPLAR_TRAPDOOR;
+	public static final Block POPLAR_BUTTON;
+	public static final Block POPLAR_PRESSURE_PLATE;
+	public static final Block POPLAR_SAPLING;
+	public static final Block RED_POPLAR_LEAVES;
+	public static final Block ORANGE_POPLAR_LEAVES;
+	public static final Block YELLOW_POPLAR_LEAVES;
+	public static final Block RED_SHRUB;
+	public static final Block SHELF_MUSHROOM;
+	public static final Block STRAW_BED;
+	public static final Block CUSHION;
 
 	@Nullable
 
@@ -569,6 +592,28 @@ public class Blocks {
 			CONCRETE = getRegisteredBlock("concrete");
 			CONCRETE_POWDER = getRegisteredBlock("concrete_powder");
 			STRUCTURE_BLOCK = getRegisteredBlock("structure_block");
+			ANCIENT_DEBRIS = getRegisteredBlock("ancient_debris");
+			NETHERITE_BLOCK = getRegisteredBlock("netherite_block");
+			POPLAR_LOG = getRegisteredBlock("poplar_log");
+			STRIPPED_POPLAR_LOG = getRegisteredBlock("stripped_poplar_log");
+			POPLAR_PLANKS = getRegisteredBlock("poplar_planks");
+			POPLAR_STAIRS = getRegisteredBlock("poplar_stairs");
+			POPLAR_SLAB = (BlockSlab) getRegisteredBlock("poplar_slab");
+			DOUBLE_POPLAR_SLAB = (BlockSlab) getRegisteredBlock("double_poplar_slab");
+			POPLAR_FENCE = getRegisteredBlock("poplar_fence");
+			POPLAR_FENCE_GATE = getRegisteredBlock("poplar_fence_gate");
+			POPLAR_DOOR = getRegisteredBlock("poplar_door");
+			POPLAR_TRAPDOOR = getRegisteredBlock("poplar_trapdoor");
+			POPLAR_BUTTON = getRegisteredBlock("poplar_button");
+			POPLAR_PRESSURE_PLATE = getRegisteredBlock("poplar_pressure_plate");
+			POPLAR_SAPLING = getRegisteredBlock("poplar_sapling");
+			RED_POPLAR_LEAVES = getRegisteredBlock("red_poplar_leaves");
+			ORANGE_POPLAR_LEAVES = getRegisteredBlock("orange_poplar_leaves");
+			YELLOW_POPLAR_LEAVES = getRegisteredBlock("yellow_poplar_leaves");
+			RED_SHRUB = getRegisteredBlock("red_shrub");
+			SHELF_MUSHROOM = getRegisteredBlock("shelf_mushroom");
+			STRAW_BED = getRegisteredBlock("straw_bed");
+			CUSHION = getRegisteredBlock("cushion");
 			CACHE.clear();
 		}
 	}

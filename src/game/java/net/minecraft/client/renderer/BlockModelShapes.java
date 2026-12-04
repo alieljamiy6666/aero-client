@@ -175,7 +175,8 @@ public class BlockModelShapes {
 	}
 
 	public IBakedModel getModelForState(IBlockState state) {
-		IBakedModel ibakedmodel = this.bakedModelStore.get(state);
+		// Aero Client: "Netherite Skin" draws diamond blocks as netherite blocks in multiplayer
+		IBakedModel ibakedmodel = this.bakedModelStore.get(net.minecraft.init.AeroClientState.drawnState(state));
 
 		if (ibakedmodel == null) {
 			ibakedmodel = this.modelManager.getMissingModel();
@@ -400,5 +401,6 @@ public class BlockModelShapes {
 				return new ModelResourceLocation(s + "_double_slab", s1);
 			}
 		});
+		AeroModels.registerStateMappers(this); // Aero Client: Netherite + 26.3 blocks
 	}
 }

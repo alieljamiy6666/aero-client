@@ -95,6 +95,7 @@ public class BlockFire extends Block {
 		Blocks.FIRE.setFireInfo(Blocks.COAL_BLOCK, 5, 5);
 		Blocks.FIRE.setFireInfo(Blocks.HAY_BLOCK, 60, 20);
 		Blocks.FIRE.setFireInfo(Blocks.CARPET, 60, 20);
+		AeroBlocks.registerFireInfo(); // Aero Client
 	}
 
 	public void setFireInfo(Block blockIn, int encouragement, int flammability) {

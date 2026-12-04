@@ -86,7 +86,7 @@ public abstract class BlockLeaves extends Block {
 										.getBlockState(blockpos$mutableblockpos.setPos(k + i2, l + j2, i1 + k2));
 								Block block = iblockstate.getBlock();
 
-								if (block != Blocks.LOG && block != Blocks.LOG2) {
+								if (!(block instanceof BlockLog)) { // Aero Client: poplar logs count too
 									if (iblockstate.getMaterial() == Material.LEAVES) {
 										this.surroundings[(i2 + 16) * 1024 + (j2 + 16) * 32 + k2 + 16] = -2;
 									} else {

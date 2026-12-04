@@ -1,0 +1,181 @@
+package net.minecraft.item;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import net.minecraft.block.AeroBlocks;
+import net.minecraft.block.Block;
+import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.inventory.EntityEquipmentSlot;
+
+/**
+ * Aero Client: registers the Netherite items and the item forms of the
+ * Minecraft 26.3 blocks. New plain items use IDs 454-466 (right after
+ * vanilla's last item, 453). Block items share their block's ID (512+).
+ */
+public final class AeroItems {
+
+	public static final int FIRST_ITEM_ID = 454;
+	public static final int LAST_ITEM_ID = 466;
+
+	private static final Set<Item> FIREPROOF = new HashSet<Item>();
+	private static final Map<Item, Item> DIAMOND_TO_NETHERITE = new HashMap<Item, Item>();
+	private static final Set<Item> CUSTOM = new HashSet<Item>();
+
+	private AeroItems() {
+	}
+
+	/** Called at the end of {@link Item#registerItems()}. */
+	static void registerItems() {
+		// ---- Block items ----
+		Item.registerItemBlock(AeroBlocks.ANCIENT_DEBRIS);
+		Item.registerItemBlock(AeroBlocks.NETHERITE_BLOCK);
+		Item.registerItemBlock(AeroBlocks.POPLAR_LOG);
+		Item.registerItemBlock(AeroBlocks.STRIPPED_POPLAR_LOG);
+		Item.registerItemBlock(AeroBlocks.POPLAR_PLANKS);
+		Item.registerItemBlock(AeroBlocks.POPLAR_STAIRS);
+		Item.registerItemBlock(AeroBlocks.POPLAR_SLAB, (new ItemSlab(AeroBlocks.POPLAR_SLAB, AeroBlocks.POPLAR_SLAB,
+				AeroBlocks.DOUBLE_POPLAR_SLAB)).setUnlocalizedName("poplarSlab"));
+		Item.registerItemBlock(AeroBlocks.POPLAR_FENCE);
+		Item.registerItemBlock(AeroBlocks.POPLAR_FENCE_GATE);
+		Item.registerItemBlock(AeroBlocks.POPLAR_TRAPDOOR);
+		Item.registerItemBlock(AeroBlocks.POPLAR_BUTTON);
+		Item.registerItemBlock(AeroBlocks.POPLAR_PRESSURE_PLATE);
+		Item.registerItemBlock(AeroBlocks.POPLAR_SAPLING);
+		Item.registerItemBlock(AeroBlocks.RED_POPLAR_LEAVES);
+		Item.registerItemBlock(AeroBlocks.ORANGE_POPLAR_LEAVES);
+		Item.registerItemBlock(AeroBlocks.YELLOW_POPLAR_LEAVES);
+		Item.registerItemBlock(AeroBlocks.RED_SHRUB);
+		Item.registerItemBlock(AeroBlocks.SHELF_MUSHROOM);
+		Item.registerItemBlock(AeroBlocks.CUSHION, (new ItemCloth(AeroBlocks.CUSHION)).setUnlocalizedName("cushion"));
+
+		for (int i = 0; i < 16; ++i) {
+			Item.registerItemBlock(AeroBlocks.WOOL_STAIRS[i]);
+		}
+
+		for (int i = 0; i < 16; ++i) {
+			Item.registerItemBlock(AeroBlocks.CONCRETE_STAIRS[i]);
+		}
+
+		Item.registerItemBlock(AeroBlocks.WOOL_SLAB, (new ItemSlab(AeroBlocks.WOOL_SLAB, AeroBlocks.WOOL_SLAB,
+				AeroBlocks.DOUBLE_WOOL_SLAB)).setUnlocalizedName("woolSlab"));
+		Item.registerItemBlock(AeroBlocks.WOOL_SLAB2, (new ItemSlab(AeroBlocks.WOOL_SLAB2, AeroBlocks.WOOL_SLAB2,
+				AeroBlocks.DOUBLE_WOOL_SLAB2)).setUnlocalizedName("woolSlab"));
+		Item.registerItemBlock(AeroBlocks.CONCRETE_SLAB, (new ItemSlab(AeroBlocks.CONCRETE_SLAB,
+				AeroBlocks.CONCRETE_SLAB, AeroBlocks.DOUBLE_CONCRETE_SLAB)).setUnlocalizedName("concreteSlab"));
+		Item.registerItemBlock(AeroBlocks.CONCRETE_SLAB2, (new ItemSlab(AeroBlocks.CONCRETE_SLAB2,
+				AeroBlocks.CONCRETE_SLAB2, AeroBlocks.DOUBLE_CONCRETE_SLAB2)).setUnlocalizedName("concreteSlab"));
+
+		// ---- Netherite (IDs 454-464) ----
+		Item.registerItem(454, "netherite_ingot",
+				(new Item()).setUnlocalizedName("netheriteIngot").setCreativeTab(CreativeTabs.MATERIALS));
+		Item.registerItem(455, "netherite_scrap",
+				(new Item()).setUnlocalizedName("netheriteScrap").setCreativeTab(CreativeTabs.MATERIALS));
+		Item.registerItem(456, "netherite_sword",
+				(new ItemSword(Item.ToolMaterial.NETHERITE)).setUnlocalizedName("swordNetherite"));
+		Item.registerItem(457, "netherite_shovel",
+				(new ItemSpade(Item.ToolMaterial.NETHERITE)).setUnlocalizedName("shovelNetherite"));
+		Item.registerItem(458, "netherite_pickaxe",
+				(new ItemPickaxe(Item.ToolMaterial.NETHERITE)).setUnlocalizedName("pickaxeNetherite"));
+		Item.registerItem(459, "netherite_axe",
+				(new ItemAxe(Item.ToolMaterial.NETHERITE)).setUnlocalizedName("hatchetNetherite"));
+		Item.registerItem(460, "netherite_hoe",
+				(new ItemHoe(Item.ToolMaterial.NETHERITE)).setUnlocalizedName("hoeNetherite"));
+		Item.registerItem(461, "netherite_helmet",
+				(new ItemArmor(ItemArmor.ArmorMaterial.NETHERITE, 3, EntityEquipmentSlot.HEAD))
+						.setUnlocalizedName("helmetNetherite"));
+		Item.registerItem(462, "netherite_chestplate",
+				(new ItemArmor(ItemArmor.ArmorMaterial.NETHERITE, 3, EntityEquipmentSlot.CHEST))
+						.setUnlocalizedName("chestplateNetherite"));
+		Item.registerItem(463, "netherite_leggings",
+				(new ItemArmor(ItemArmor.ArmorMaterial.NETHERITE, 3, EntityEquipmentSlot.LEGS))
+						.setUnlocalizedName("leggingsNetherite"));
+		Item.registerItem(464, "netherite_boots",
+				(new ItemArmor(ItemArmor.ArmorMaterial.NETHERITE, 3, EntityEquipmentSlot.FEET))
+						.setUnlocalizedName("bootsNetherite"));
+
+		// ---- 26.3 items (IDs 465-466) ----
+		ItemDoor poplarDoor = (ItemDoor) (new ItemDoor(AeroBlocks.POPLAR_DOOR)).setUnlocalizedName("doorPoplar");
+		Item.registerItem(465, "poplar_door", poplarDoor);
+		AeroBlocks.POPLAR_DOOR.setDoorItem(poplarDoor);
+		Item.registerItem(466, "straw_bed", (new ItemStrawBed()).setUnlocalizedName("strawBed"));
+	}
+
+	/** Called once {@link Items} is ready (end of Bootstrap). */
+	public static void init() {
+		FIREPROOF.clear();
+		DIAMOND_TO_NETHERITE.clear();
+		CUSTOM.clear();
+
+		Item[] netherite = { Items.NETHERITE_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_SWORD,
+				Items.NETHERITE_SHOVEL, Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_HOE,
+				Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS,
+				Item.getItemFromBlock(Blocks.NETHERITE_BLOCK), Item.getItemFromBlock(Blocks.ANCIENT_DEBRIS) };
+
+		for (Item item : netherite) {
+			FIREPROOF.add(item);
+		}
+
+		DIAMOND_TO_NETHERITE.put(Items.DIAMOND_SWORD, Items.NETHERITE_SWORD);
+		DIAMOND_TO_NETHERITE.put(Items.DIAMOND_SHOVEL, Items.NETHERITE_SHOVEL);
+		DIAMOND_TO_NETHERITE.put(Items.DIAMOND_PICKAXE, Items.NETHERITE_PICKAXE);
+		DIAMOND_TO_NETHERITE.put(Items.DIAMOND_AXE, Items.NETHERITE_AXE);
+		DIAMOND_TO_NETHERITE.put(Items.DIAMOND_HOE, Items.NETHERITE_HOE);
+		DIAMOND_TO_NETHERITE.put(Items.DIAMOND_HELMET, Items.NETHERITE_HELMET);
+		DIAMOND_TO_NETHERITE.put(Items.DIAMOND_CHESTPLATE, Items.NETHERITE_CHESTPLATE);
+		DIAMOND_TO_NETHERITE.put(Items.DIAMOND_LEGGINGS, Items.NETHERITE_LEGGINGS);
+		DIAMOND_TO_NETHERITE.put(Items.DIAMOND_BOOTS, Items.NETHERITE_BOOTS);
+
+		for (Item item : Item.REGISTRY) {
+			int id = Item.getIdFromItem(item);
+
+			if ((id >= FIRST_ITEM_ID && id <= LAST_ITEM_ID) || id >= AeroBlocks.FIRST_ID && id < 2256
+					|| (item instanceof ItemBlock && AeroBlocks.isCustom(((ItemBlock) item).getBlock()))) {
+				CUSTOM.add(item);
+			}
+		}
+	}
+
+	/** Netherite items (and ancient debris) don't burn in fire or lava. */
+	public static boolean isFireproof(Item item) {
+		return FIREPROOF.contains(item);
+	}
+
+	/** true for every item added by Aero Client (singleplayer-only content). */
+	public static boolean isCustom(Item item) {
+		return CUSTOM.contains(item);
+	}
+
+	/** The Netherite version of a diamond tool/armor piece, or null. */
+	public static Item netheriteUpgradeOf(Item diamond) {
+		return DIAMOND_TO_NETHERITE.get(diamond);
+	}
+
+	/**
+	 * Cosmetic "Netherite Skin" for multiplayer: which item to DRAW instead of a
+	 * diamond item. Covers tools, armor, the diamond itself and diamond blocks.
+	 * Returns the same item when there is no swap.
+	 */
+	public static Item netheriteSkinOf(Item item) {
+		Item swap = DIAMOND_TO_NETHERITE.get(item);
+
+		if (swap != null) {
+			return swap;
+		} else if (item == Items.DIAMOND) {
+			return Items.NETHERITE_INGOT;
+		} else if (item == Item.getItemFromBlock(Blocks.DIAMOND_BLOCK)) {
+			return Item.getItemFromBlock(Blocks.NETHERITE_BLOCK);
+		}
+
+		return item;
+	}
+
+	/** Lets other code use the same "is this new content?" rule for blocks. */
+	public static boolean isCustom(Block block) {
+		return AeroBlocks.isCustom(block);
+	}
+}

@@ -222,6 +222,20 @@ public class Items {
 	public static final Item SHULKER_SHELL;
 	public static final Item IRON_NUGGET;
 	public static final Item KNOWLEDGE_BOOK;
+	// Aero Client: Netherite + Minecraft 26.3 items
+	public static final Item NETHERITE_INGOT;
+	public static final Item NETHERITE_SCRAP;
+	public static final Item NETHERITE_SWORD;
+	public static final Item NETHERITE_SHOVEL;
+	public static final Item NETHERITE_PICKAXE;
+	public static final Item NETHERITE_AXE;
+	public static final Item NETHERITE_HOE;
+	public static final Item NETHERITE_HELMET;
+	public static final Item NETHERITE_CHESTPLATE;
+	public static final Item NETHERITE_LEGGINGS;
+	public static final Item NETHERITE_BOOTS;
+	public static final Item POPLAR_DOOR;
+	public static final Item STRAW_BED;
 
 	private static Item getRegisteredItem(String name) {
 		Item item = Item.REGISTRY.getObject(new ResourceLocation(name));
@@ -447,6 +461,19 @@ public class Items {
 			SHULKER_SHELL = getRegisteredItem("shulker_shell");
 			IRON_NUGGET = getRegisteredItem("iron_nugget");
 			KNOWLEDGE_BOOK = getRegisteredItem("knowledge_book");
+			NETHERITE_INGOT = getRegisteredItem("netherite_ingot");
+			NETHERITE_SCRAP = getRegisteredItem("netherite_scrap");
+			NETHERITE_SWORD = getRegisteredItem("netherite_sword");
+			NETHERITE_SHOVEL = getRegisteredItem("netherite_shovel");
+			NETHERITE_PICKAXE = getRegisteredItem("netherite_pickaxe");
+			NETHERITE_AXE = getRegisteredItem("netherite_axe");
+			NETHERITE_HOE = getRegisteredItem("netherite_hoe");
+			NETHERITE_HELMET = getRegisteredItem("netherite_helmet");
+			NETHERITE_CHESTPLATE = getRegisteredItem("netherite_chestplate");
+			NETHERITE_LEGGINGS = getRegisteredItem("netherite_leggings");
+			NETHERITE_BOOTS = getRegisteredItem("netherite_boots");
+			POPLAR_DOOR = getRegisteredItem("poplar_door");
+			STRAW_BED = getRegisteredItem("straw_bed");
 		}
 	}
 }

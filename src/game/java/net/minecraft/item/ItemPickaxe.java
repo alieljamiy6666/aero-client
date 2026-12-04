@@ -26,8 +26,9 @@ public class ItemPickaxe extends ItemTool {
 	public boolean canHarvestBlock(IBlockState blockIn) {
 		Block block = blockIn.getBlock();
 
-		if (block == Blocks.OBSIDIAN) {
-			return this.toolMaterial.getHarvestLevel() == 3;
+		if (block == Blocks.OBSIDIAN || block == Blocks.ANCIENT_DEBRIS) {
+			// Aero Client: ">= 3" so Netherite (level 4) can mine obsidian too
+			return this.toolMaterial.getHarvestLevel() >= 3;
 		} else if (block != Blocks.DIAMOND_BLOCK && block != Blocks.DIAMOND_ORE) {
 			if (block != Blocks.EMERALD_ORE && block != Blocks.EMERALD_BLOCK) {
 				if (block != Blocks.GOLD_BLOCK && block != Blocks.GOLD_ORE) {

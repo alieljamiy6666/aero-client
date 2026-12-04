@@ -579,7 +579,8 @@ public final class ItemStack {
 			}
 		}
 
-		return this.getItem().getItemStackDisplayName(this);
+		// Aero Client: "Netherite Skin" shows Netherite names for diamond gear (multiplayer, visual only)
+		return net.minecraft.init.AeroClientState.drawnItem(this.getItem()).getItemStackDisplayName(this);
 	}
 
 	public ItemStack func_190924_f(String p_190924_1_) {

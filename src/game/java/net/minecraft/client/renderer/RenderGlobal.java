@@ -460,6 +460,7 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 			this.displayListEntitiesDirty = true;
 			Blocks.LEAVES.setGraphicsLevel(this.mc.gameSettings.fancyGraphics);
 			Blocks.LEAVES2.setGraphicsLevel(this.mc.gameSettings.fancyGraphics);
+			net.minecraft.block.AeroBlocks.setLeavesGraphics(this.mc.gameSettings.fancyGraphics);
 			this.renderDistanceChunks = this.mc.gameSettings.renderDistanceChunks;
 			this.renderDistance = this.renderDistanceChunks * 16;
             this.renderDistanceSq = this.renderDistance * this.renderDistance;

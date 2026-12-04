@@ -448,6 +448,7 @@ public class ModelBakery {
 		this.variantNames.put(Items.OAK_DOOR, Lists.newArrayList("oak_door"));
 		this.variantNames.put(Items.BOAT, Lists.newArrayList("oak_boat"));
 		this.variantNames.put(Items.TOTEM_OF_UNDYING, Lists.newArrayList("totem"));
+		net.minecraft.client.renderer.AeroModels.addVariantNames(this.variantNames); // Aero Client
 	}
 
 	private List<String> getVariantNames(Item stack) {

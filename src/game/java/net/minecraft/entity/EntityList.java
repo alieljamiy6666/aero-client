@@ -335,6 +335,9 @@ public class EntityList {
 		func_191303_a(105, "parrot", EntityParrot.class, EntityParrot::new, "Parrot");
 		func_191303_a(120, "villager", EntityVillager.class, EntityVillager::new, "Villager");
 		func_191303_a(200, "ender_crystal", EntityEnderCrystal.class, EntityEnderCrystal::new, "EnderCrystal");
+		// Aero Client: invisible seat for 26.3 cushions (singleplayer only)
+		func_191303_a(210, "cushion_seat", net.minecraft.entity.item.EntityCushionSeat.class,
+				net.minecraft.entity.item.EntityCushionSeat::new, "CushionSeat");
 		func_191305_a("bat", 4996656, 986895);
 		func_191305_a("blaze", 16167425, 16775294);
 		func_191305_a("cave_spider", 803406, 11013646);

@@ -1,0 +1,18 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "#  ",
+        "## ",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:poplar_planks"
+        }
+    },
+    "result": {
+        "item": "minecraft:poplar_stairs",
+        "count": 4
+    },
+    "group": "wooden_stairs"
+}

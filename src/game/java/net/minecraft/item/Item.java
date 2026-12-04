@@ -1133,12 +1133,14 @@ public class Item {
 		registerItem(2266, "record_11", (new ItemRecord("11", SoundEvents.RECORD_11)).setUnlocalizedName("record"));
 		registerItem(2267, "record_wait",
 				(new ItemRecord("wait", SoundEvents.RECORD_WAIT)).setUnlocalizedName("record"));
+		// Aero Client: Netherite + Minecraft 26.3 items (see AeroItems)
+		AeroItems.registerItems();
 	}
 
 	/**
 	 * Register a default ItemBlock for the given Block.
 	 */
-	private static void registerItemBlock(Block blockIn) {
+	static void registerItemBlock(Block blockIn) { // Aero Client: package access for AeroItems
 		registerItemBlock(blockIn, new ItemBlock(blockIn));
 	}
 
@@ -1150,7 +1152,7 @@ public class Item {
 		BLOCK_TO_ITEM.put(blockIn, itemIn);
 	}
 
-	private static void registerItem(int id, String textualID, Item itemIn) {
+	static void registerItem(int id, String textualID, Item itemIn) { // Aero Client: package access
 		registerItem(id, new ResourceLocation(textualID), itemIn);
 	}
 
@@ -1164,7 +1166,9 @@ public class Item {
 
 	public static enum ToolMaterial {
 		WOOD(0, 59, 2.0F, 0.0F, 15), STONE(1, 131, 4.0F, 1.0F, 5), IRON(2, 250, 6.0F, 2.0F, 14),
-		DIAMOND(3, 1561, 8.0F, 3.0F, 10), GOLD(0, 32, 12.0F, 0.0F, 22);
+		DIAMOND(3, 1561, 8.0F, 3.0F, 10), GOLD(0, 32, 12.0F, 0.0F, 22),
+		// Aero Client: Netherite (added last so existing ordinals never change)
+		NETHERITE(4, 2031, 9.0F, 4.0F, 15);
 
 		private final int harvestLevel;
 		private final int maxUses;
@@ -1210,6 +1214,8 @@ public class Item {
 				return Items.GOLD_INGOT;
 			} else if (this == IRON) {
 				return Items.IRON_INGOT;
+			} else if (this == NETHERITE) {
+				return Items.NETHERITE_INGOT;
 			} else {
 				return this == DIAMOND ? Items.DIAMOND : null;
 			}

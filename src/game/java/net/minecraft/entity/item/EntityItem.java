@@ -86,6 +86,10 @@ public class EntityItem extends Entity {
 	 * Called to update the entity's position/logic.
 	 */
 	public void onUpdate() {
+		// Aero Client: Netherite items and ancient debris don't burn in fire or lava
+		this.isImmuneToFire = !this.getEntityItem().func_190926_b()
+				&& net.minecraft.item.AeroItems.isFireproof(this.getEntityItem().getItem());
+
 		if (this.getEntityItem().func_190926_b()) {
 			this.setDead();
 		} else {
@@ -273,6 +277,9 @@ public class EntityItem extends Entity {
 		} else if (!this.getEntityItem().func_190926_b() && this.getEntityItem().getItem() == Items.NETHER_STAR
 				&& source.isExplosion()) {
 			return false;
+		} else if (source.isFireDamage() && !this.getEntityItem().func_190926_b()
+				&& net.minecraft.item.AeroItems.isFireproof(this.getEntityItem().getItem())) {
+			return false; // Aero Client: fireproof Netherite
 		} else {
 			this.setBeenAttacked();
 			this.health = (int) ((float) this.health - amount);
