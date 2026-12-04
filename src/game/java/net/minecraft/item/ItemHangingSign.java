@@ -61,7 +61,11 @@ public class ItemHangingSign extends ItemBlock {
 				(sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
 		TileEntity te = worldIn.getTileEntity(place);
 
-		if (te instanceof TileEntitySign && !ItemBlock.setTileEntityNBT(worldIn, player, place, stack)) {
+		// Only the server opens the editor (it sends the client a "sign editor open" packet).
+		// Opening it on the client right away would pause singleplayer before the server
+		// has even placed the sign, and the editor would then open a second time.
+		if (!worldIn.isRemote && te instanceof TileEntitySign
+				&& !ItemBlock.setTileEntityNBT(worldIn, player, place, stack)) {
 			player.openEditSign((TileEntitySign) te);
 		}
 
