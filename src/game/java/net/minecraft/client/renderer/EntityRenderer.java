@@ -470,7 +470,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				IBlockState iblockstate = this.mc.world.getBlockState(blockpos);
 				Block block = iblockstate.getBlock();
 
-				if (block == Blocks.BED) {
+				if (block == Blocks.BED || block == Blocks.STRAW_BED) { // Aero Client: straw bed
 					int j = ((EnumFacing) iblockstate.getValue(BlockBed.FACING)).getHorizontalIndex();
 					GlStateManager.rotate((float) (j * 90), 0.0F, 1.0F, 0.0F);
 				}

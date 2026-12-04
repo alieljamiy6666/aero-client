@@ -20,7 +20,10 @@ public abstract class WorldGenAbstractTree extends WorldGenerator {
 		Material material = blockType.getDefaultState().getMaterial();
 		return material == Material.AIR || material == Material.LEAVES || blockType == Blocks.GRASS
 				|| blockType == Blocks.DIRT || blockType == Blocks.LOG || blockType == Blocks.LOG2
-				|| blockType == Blocks.SAPLING || blockType == Blocks.VINE;
+				|| blockType == Blocks.SAPLING || blockType == Blocks.VINE
+				// Aero Client: poplar logs and saplings
+				|| blockType instanceof net.minecraft.block.BlockLog
+				|| blockType == Blocks.POPLAR_SAPLING;
 	}
 
 	public void generateSaplings(World worldIn, EaglercraftRandom random, BlockPos pos) {

@@ -23,7 +23,39 @@ public class BlockStateContainer implements IBlockStatePaletteResizer {
 		return y << 8 | z << 4 | x;
 	}
 
+	/**
+	 * Aero Client: bits used by the global ("registry") palette for chunks made
+	 * on this side. Vanilla used log2(number of states) = 13. Aero Client blocks
+	 * have IDs 512+, whose state IDs (id << 4 | meta) need more bits, so this
+	 * takes the larger of vanilla's value and what the highest state ID needs.
+	 */
+	private static int registryBits = -1;
+
+	private static int getRegistryBits() {
+		if (registryBits < 0) {
+			int maxId = 0;
+
+			for (IBlockState state : Block.BLOCK_STATE_IDS) {
+				maxId = Math.max(maxId, Block.BLOCK_STATE_IDS.get(state));
+			}
+
+			registryBits = Math.max(MathHelper.log2DeBruijn(Block.BLOCK_STATE_IDS.size()),
+					MathHelper.log2DeBruijn(maxId + 1));
+		}
+
+		return registryBits;
+	}
+
 	private void setBits(int bitsIn) {
+		this.setBits(bitsIn, false);
+	}
+
+	/**
+	 * @param exact true when reading a chunk packet: use exactly the bit count
+	 *              the server sent (13 for vanilla servers), so multiplayer
+	 *              chunks are read correctly whatever this client has added.
+	 */
+	private void setBits(int bitsIn, boolean exact) {
 		if (bitsIn != this.bits) {
 			this.bits = bitsIn;
 
@@ -34,7 +66,7 @@ public class BlockStateContainer implements IBlockStatePaletteResizer {
 				this.palette = new BlockStatePaletteHashMap(this.bits, this);
 			} else {
 				this.palette = REGISTRY_BASED_PALETTE;
-				this.bits = MathHelper.log2DeBruijn(Block.BLOCK_STATE_IDS.size());
+				this.bits = exact ? bitsIn : getRegistryBits();
 			}
 
 			this.palette.idFor(AIR_BLOCK_STATE);
@@ -80,7 +112,7 @@ public class BlockStateContainer implements IBlockStatePaletteResizer {
 		int i = buf.readByte();
 
 		if (this.bits != i) {
-			this.setBits(i);
+			this.setBits(i, true);
 		}
 
 		this.palette.read(buf);

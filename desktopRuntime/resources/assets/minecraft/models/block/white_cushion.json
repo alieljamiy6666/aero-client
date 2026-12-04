@@ -1,0 +1,137 @@
+{
+    "parent": "block/block",
+    "textures": {
+        "particle": "blocks/wool_colored_white",
+        "wool": "blocks/wool_colored_white"
+    },
+    "elements": [
+        {
+            "from": [
+                1,
+                0,
+                1
+            ],
+            "to": [
+                15,
+                4,
+                15
+            ],
+            "faces": {
+                "up": {
+                    "texture": "#wool",
+                    "uv": [
+                        1,
+                        1,
+                        15,
+                        15
+                    ]
+                },
+                "down": {
+                    "texture": "#wool",
+                    "uv": [
+                        1,
+                        1,
+                        15,
+                        15
+                    ],
+                    "cullface": "down"
+                },
+                "north": {
+                    "texture": "#wool",
+                    "uv": [
+                        1,
+                        12,
+                        15,
+                        16
+                    ]
+                },
+                "south": {
+                    "texture": "#wool",
+                    "uv": [
+                        1,
+                        12,
+                        15,
+                        16
+                    ]
+                },
+                "east": {
+                    "texture": "#wool",
+                    "uv": [
+                        1,
+                        12,
+                        15,
+                        16
+                    ]
+                },
+                "west": {
+                    "texture": "#wool",
+                    "uv": [
+                        1,
+                        12,
+                        15,
+                        16
+                    ]
+                }
+            }
+        },
+        {
+            "from": [
+                3,
+                4,
+                3
+            ],
+            "to": [
+                13,
+                5,
+                13
+            ],
+            "faces": {
+                "up": {
+                    "texture": "#wool",
+                    "uv": [
+                        3,
+                        3,
+                        13,
+                        13
+                    ]
+                },
+                "north": {
+                    "texture": "#wool",
+                    "uv": [
+                        3,
+                        11,
+                        13,
+                        12
+                    ]
+                },
+                "south": {
+                    "texture": "#wool",
+                    "uv": [
+                        3,
+                        11,
+                        13,
+                        12
+                    ]
+                },
+                "east": {
+                    "texture": "#wool",
+                    "uv": [
+                        3,
+                        11,
+                        13,
+                        12
+                    ]
+                },
+                "west": {
+                    "texture": "#wool",
+                    "uv": [
+                        3,
+                        11,
+                        13,
+                        12
+                    ]
+                }
+            }
+        }
+    ]
+}

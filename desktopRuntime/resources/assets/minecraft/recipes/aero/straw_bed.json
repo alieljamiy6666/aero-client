@@ -1,0 +1,17 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:hay_block",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:straw_bed",
+        "count": 4,
+        "data": 0
+    }
+}

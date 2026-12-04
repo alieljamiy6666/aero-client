@@ -1,0 +1,7 @@
+{
+    "parent": "block/door_top_rh",
+    "textures": {
+        "bottom": "blocks/poplar_door_bottom",
+        "top": "blocks/poplar_door_top"
+    }
+}

@@ -79,6 +79,12 @@ public class BiomeForest extends Biome {
 
 		this.addDoublePlants(worldIn, rand, pos, i);
 		super.decorate(worldIn, rand, pos);
+
+		// Aero Client (26.3): Poplar trees + Red Shrubs, added after vanilla decoration
+		// so vanilla forests still generate exactly the same for the same seed.
+		int poplars = this.type == BiomeForest.Type.ROOFED ? 0
+				: (this.type == BiomeForest.Type.BIRCH ? rand.nextInt(2) : rand.nextInt(3));
+		net.minecraft.world.gen.feature.WorldGenPoplarTree.decorateForest(worldIn, rand, pos, poplars, 3);
 	}
 
 	protected void addMushrooms(World p_185379_1_, EaglercraftRandom p_185379_2_, BlockPos p_185379_3_) {

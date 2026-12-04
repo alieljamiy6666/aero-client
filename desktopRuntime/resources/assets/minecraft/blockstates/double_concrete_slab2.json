@@ -1,0 +1,28 @@
+{
+    "variants": {
+        "color=silver": {
+            "model": "silver_concrete"
+        },
+        "color=cyan": {
+            "model": "cyan_concrete"
+        },
+        "color=purple": {
+            "model": "purple_concrete"
+        },
+        "color=blue": {
+            "model": "blue_concrete"
+        },
+        "color=brown": {
+            "model": "brown_concrete"
+        },
+        "color=green": {
+            "model": "green_concrete"
+        },
+        "color=red": {
+            "model": "red_concrete"
+        },
+        "color=black": {
+            "model": "black_concrete"
+        }
+    }
+}

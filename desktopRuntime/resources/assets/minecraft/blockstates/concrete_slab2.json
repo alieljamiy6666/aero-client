@@ -1,0 +1,52 @@
+{
+    "variants": {
+        "color=silver,half=bottom": {
+            "model": "silver_concrete_slab"
+        },
+        "color=silver,half=top": {
+            "model": "silver_concrete_upper_slab"
+        },
+        "color=cyan,half=bottom": {
+            "model": "cyan_concrete_slab"
+        },
+        "color=cyan,half=top": {
+            "model": "cyan_concrete_upper_slab"
+        },
+        "color=purple,half=bottom": {
+            "model": "purple_concrete_slab"
+        },
+        "color=purple,half=top": {
+            "model": "purple_concrete_upper_slab"
+        },
+        "color=blue,half=bottom": {
+            "model": "blue_concrete_slab"
+        },
+        "color=blue,half=top": {
+            "model": "blue_concrete_upper_slab"
+        },
+        "color=brown,half=bottom": {
+            "model": "brown_concrete_slab"
+        },
+        "color=brown,half=top": {
+            "model": "brown_concrete_upper_slab"
+        },
+        "color=green,half=bottom": {
+            "model": "green_concrete_slab"
+        },
+        "color=green,half=top": {
+            "model": "green_concrete_upper_slab"
+        },
+        "color=red,half=bottom": {
+            "model": "red_concrete_slab"
+        },
+        "color=red,half=top": {
+            "model": "red_concrete_upper_slab"
+        },
+        "color=black,half=bottom": {
+            "model": "black_concrete_slab"
+        },
+        "color=black,half=top": {
+            "model": "black_concrete_upper_slab"
+        }
+    }
+}

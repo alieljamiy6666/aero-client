@@ -1,0 +1,18 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:wool",
+            "data": 15
+        }
+    },
+    "result": {
+        "item": "minecraft:wool_slab2",
+        "count": 6,
+        "data": 7
+    },
+    "group": "wool_slab"
+}

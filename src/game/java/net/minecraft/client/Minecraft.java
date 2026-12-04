@@ -1229,6 +1229,7 @@ public class Minecraft implements IThreadListener {
 	 */
 	public void runTick() throws IOException {
 		net.aeroclient.AeroClient.EVENTS.post(net.aeroclient.event.TickEvent.INSTANCE); // Aero Client: tick event
+		this.updateAeroContentState();
 		if (this.rightClickDelayTimer > 0) {
 			--this.rightClickDelayTimer;
 		}
@@ -2157,6 +2158,24 @@ public class Minecraft implements IThreadListener {
 	 * + Returns true if there is only one player playing, and the current server is
 	 * the integrated one.
 	 */
+	/**
+	 * Aero Client: on a server, hide singleplayer-only items, and apply the
+	 * cosmetic "Netherite Skin" (redraws chunks once when it turns on/off).
+	 */
+	private void updateAeroContentState() {
+		boolean mp = this.world != null && !this.isSingleplayer();
+		net.minecraft.init.AeroClientState.multiplayer = mp;
+		boolean skin = mp && net.aeroclient.module.render.NetheriteSkinModule.isActive();
+
+		if (skin != net.minecraft.init.AeroClientState.netheriteSkin) {
+			net.minecraft.init.AeroClientState.netheriteSkin = skin;
+
+			if (this.renderGlobal != null && this.world != null) {
+				this.renderGlobal.loadRenderers();
+			}
+		}
+	}
+
 	public boolean isSingleplayer() {
 		return SingleplayerServerController.isWorldRunning();
 	}

@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "W#W",
+        "W#W"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:stick",
+            "data": 0
+        },
+        "W": {
+            "item": "minecraft:poplar_planks",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:poplar_fence",
+        "count": 3,
+        "data": 0
+    },
+    "group": "wooden_fence"
+}

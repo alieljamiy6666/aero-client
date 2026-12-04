@@ -65,6 +65,11 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 			BlockMatcher.forBlock(Blocks.NETHERRACK));
 	private final WorldGenerator magmaGen = new WorldGenMinable(Blocks.MAGMA.getDefaultState(), 33,
 			BlockMatcher.forBlock(Blocks.NETHERRACK));
+	// Aero Client: ancient debris veins (3 and 2 blocks) that replace netherrack
+	private final WorldGenerator ancientDebrisLargeGen = new WorldGenMinable(Blocks.ANCIENT_DEBRIS.getDefaultState(), 3,
+			BlockMatcher.forBlock(Blocks.NETHERRACK));
+	private final WorldGenerator ancientDebrisSmallGen = new WorldGenMinable(Blocks.ANCIENT_DEBRIS.getDefaultState(), 2,
+			BlockMatcher.forBlock(Blocks.NETHERRACK));
 	private final WorldGenHellLava lavaTrapGen = new WorldGenHellLava(Blocks.FLOWING_LAVA, true);
 	private final WorldGenHellLava hellSpringGen = new WorldGenHellLava(Blocks.FLOWING_LAVA, false);
 	private final WorldGenBush brownMushroomFeature = new WorldGenBush(Blocks.BROWN_MUSHROOM);
@@ -386,6 +391,13 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		}
 
 		biome.decorate(this.world, this.rand, new BlockPos(i, 0, j));
+
+		// Aero Client: ancient debris between Y=8 and Y=22. Generated last, so every
+		// vanilla Nether feature still generates exactly as before for the same seed.
+		this.ancientDebrisLargeGen.generate(this.world, this.rand,
+				blockpos.add(this.rand.nextInt(16), 8 + this.rand.nextInt(15), this.rand.nextInt(16)));
+		this.ancientDebrisSmallGen.generate(this.world, this.rand,
+				blockpos.add(this.rand.nextInt(16), 8 + this.rand.nextInt(15), this.rand.nextInt(16)));
 		BlockFalling.fallInstantly = false;
 	}
 

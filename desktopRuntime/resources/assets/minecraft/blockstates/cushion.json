@@ -1,0 +1,52 @@
+{
+    "variants": {
+        "color=white": {
+            "model": "white_cushion"
+        },
+        "color=orange": {
+            "model": "orange_cushion"
+        },
+        "color=magenta": {
+            "model": "magenta_cushion"
+        },
+        "color=light_blue": {
+            "model": "light_blue_cushion"
+        },
+        "color=yellow": {
+            "model": "yellow_cushion"
+        },
+        "color=lime": {
+            "model": "lime_cushion"
+        },
+        "color=pink": {
+            "model": "pink_cushion"
+        },
+        "color=gray": {
+            "model": "gray_cushion"
+        },
+        "color=silver": {
+            "model": "silver_cushion"
+        },
+        "color=cyan": {
+            "model": "cyan_cushion"
+        },
+        "color=purple": {
+            "model": "purple_cushion"
+        },
+        "color=blue": {
+            "model": "blue_cushion"
+        },
+        "color=brown": {
+            "model": "brown_cushion"
+        },
+        "color=green": {
+            "model": "green_cushion"
+        },
+        "color=red": {
+            "model": "red_cushion"
+        },
+        "color=black": {
+            "model": "black_cushion"
+        }
+    }
+}

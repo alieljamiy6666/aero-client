@@ -1,0 +1,49 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "W",
+        "S"
+    ],
+    "key": {
+        "W": {
+            "item": "minecraft:wool",
+            "data": 6
+        },
+        "S": [
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 1
+            },
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 2
+            },
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 3
+            },
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 4
+            },
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 5
+            },
+            {
+                "item": "minecraft:poplar_slab",
+                "data": 0
+            }
+        ]
+    },
+    "result": {
+        "item": "minecraft:cushion",
+        "count": 1,
+        "data": 6
+    },
+    "group": "cushion"
+}

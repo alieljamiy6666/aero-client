@@ -1,0 +1,115 @@
+package net.minecraft.client.renderer;
+
+import java.util.List;
+import java.util.Map;
+
+import com.google.common.collect.Lists;
+
+import net.minecraft.block.AeroBlocks;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockBed;
+import net.minecraft.block.BlockDoor;
+import net.minecraft.block.BlockFenceGate;
+import net.minecraft.block.BlockLeaves;
+import net.minecraft.block.BlockPoplarSapling;
+import net.minecraft.client.renderer.block.statemap.StateMap;
+import net.minecraft.init.Items;
+import net.minecraft.item.EnumDyeColor;
+import net.minecraft.item.Item;
+
+/**
+ * Aero Client: tells the 1.12 renderer which JSON model every Netherite and
+ * Minecraft 26.3 block/item uses. The JSON files themselves are made by
+ * tools/generate_aero_assets.py, and the names here must match it.
+ *
+ * Three places have to agree or an item shows up purple-and-black:
+ * 1. {@link #registerStateMappers}  - block state -> blockstates/*.json variant
+ * 2. {@link #addVariantNames}       - which item models ModelBakery loads
+ * 3. {@link #registerItemModels}    - item + metadata -> the loaded item model
+ */
+public final class AeroModels {
+
+	private AeroModels() {
+	}
+
+	/** Called at the end of {@link BlockModelShapes#registerAllBlocks()}. */
+	static void registerStateMappers(BlockModelShapes shapes) {
+		StateMap leaves = (new StateMap.Builder()).ignore(BlockLeaves.CHECK_DECAY, BlockLeaves.DECAYABLE).build();
+		shapes.registerBlockWithStateMapper(AeroBlocks.RED_POPLAR_LEAVES, leaves);
+		shapes.registerBlockWithStateMapper(AeroBlocks.ORANGE_POPLAR_LEAVES, leaves);
+		shapes.registerBlockWithStateMapper(AeroBlocks.YELLOW_POPLAR_LEAVES, leaves);
+		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_SAPLING,
+				(new StateMap.Builder()).ignore(BlockPoplarSapling.STAGE).build());
+		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_FENCE_GATE,
+				(new StateMap.Builder()).ignore(BlockFenceGate.POWERED).build());
+		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_DOOR,
+				(new StateMap.Builder()).ignore(BlockDoor.POWERED).build());
+		shapes.registerBlockWithStateMapper(AeroBlocks.STRAW_BED,
+				(new StateMap.Builder()).ignore(BlockBed.OCCUPIED).build());
+	}
+
+	private static String colorName(int meta) {
+		return EnumDyeColor.byMetadata(meta).getName();
+	}
+
+	/** Called from ModelBakery: item models for items that use metadata. */
+	public static void addVariantNames(Map<Item, List<String>> variantNames) {
+		List<String> cushions = Lists.newArrayList();
+
+		for (int i = 0; i < 16; ++i) {
+			cushions.add(colorName(i) + "_cushion");
+		}
+
+		variantNames.put(Item.getItemFromBlock(AeroBlocks.CUSHION), cushions);
+		variantNames.put(Item.getItemFromBlock(AeroBlocks.WOOL_SLAB), slabNames("wool", 0));
+		variantNames.put(Item.getItemFromBlock(AeroBlocks.WOOL_SLAB2), slabNames("wool", 8));
+		variantNames.put(Item.getItemFromBlock(AeroBlocks.CONCRETE_SLAB), slabNames("concrete", 0));
+		variantNames.put(Item.getItemFromBlock(AeroBlocks.CONCRETE_SLAB2), slabNames("concrete", 8));
+	}
+
+	private static List<String> slabNames(String material, int firstColor) {
+		List<String> list = Lists.newArrayList();
+
+		for (int i = 0; i < 8; ++i) {
+			list.add(colorName(firstColor + i) + "_" + material + "_slab");
+		}
+
+		return list;
+	}
+
+	/** Called at the end of {@link RenderItem#registerItems()}. */
+	static void registerItemModels(RenderItem r) {
+		Block[] simple = { AeroBlocks.ANCIENT_DEBRIS, AeroBlocks.NETHERITE_BLOCK, AeroBlocks.POPLAR_LOG,
+				AeroBlocks.STRIPPED_POPLAR_LOG, AeroBlocks.POPLAR_PLANKS, AeroBlocks.POPLAR_STAIRS,
+				AeroBlocks.POPLAR_SLAB, AeroBlocks.POPLAR_FENCE, AeroBlocks.POPLAR_FENCE_GATE,
+				AeroBlocks.POPLAR_TRAPDOOR, AeroBlocks.POPLAR_BUTTON, AeroBlocks.POPLAR_PRESSURE_PLATE,
+				AeroBlocks.POPLAR_SAPLING, AeroBlocks.RED_POPLAR_LEAVES, AeroBlocks.ORANGE_POPLAR_LEAVES,
+				AeroBlocks.YELLOW_POPLAR_LEAVES, AeroBlocks.RED_SHRUB, AeroBlocks.SHELF_MUSHROOM };
+
+		for (Block block : simple) {
+			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
+		}
+
+		for (int i = 0; i < 16; ++i) {
+			r.registerBlock(AeroBlocks.WOOL_STAIRS[i], 0, colorName(i) + "_wool_stairs");
+			r.registerBlock(AeroBlocks.CONCRETE_STAIRS[i], 0, colorName(i) + "_concrete_stairs");
+			r.registerBlock(AeroBlocks.CUSHION, i, colorName(i) + "_cushion");
+		}
+
+		for (int i = 0; i < 8; ++i) {
+			r.registerBlock(AeroBlocks.WOOL_SLAB, i, colorName(i) + "_wool_slab");
+			r.registerBlock(AeroBlocks.WOOL_SLAB2, i, colorName(8 + i) + "_wool_slab");
+			r.registerBlock(AeroBlocks.CONCRETE_SLAB, i, colorName(i) + "_concrete_slab");
+			r.registerBlock(AeroBlocks.CONCRETE_SLAB2, i, colorName(8 + i) + "_concrete_slab");
+		}
+
+		Item[] items = { Items.NETHERITE_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_SWORD, Items.NETHERITE_SHOVEL,
+				Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_HOE, Items.NETHERITE_HELMET,
+				Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS, Items.POPLAR_DOOR,
+				Items.STRAW_BED };
+
+		for (Item item : items) {
+			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());
+		}
+	}
+}

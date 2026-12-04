@@ -30,7 +30,8 @@ public class ItemModelMesher {
 	}
 
 	public IBakedModel getItemModel(ItemStack stack) {
-		Item item = stack.getItem();
+		// Aero Client: "Netherite Skin" draws diamond gear as netherite in multiplayer
+		Item item = net.minecraft.init.AeroClientState.drawnItem(stack.getItem());
 		IBakedModel ibakedmodel = this.getItemModel(item, this.getMetadata(stack));
 
 		if (ibakedmodel == null) {

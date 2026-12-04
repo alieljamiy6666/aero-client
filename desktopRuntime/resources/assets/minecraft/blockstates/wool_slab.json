@@ -1,0 +1,52 @@
+{
+    "variants": {
+        "color=white,half=bottom": {
+            "model": "white_wool_slab"
+        },
+        "color=white,half=top": {
+            "model": "white_wool_upper_slab"
+        },
+        "color=orange,half=bottom": {
+            "model": "orange_wool_slab"
+        },
+        "color=orange,half=top": {
+            "model": "orange_wool_upper_slab"
+        },
+        "color=magenta,half=bottom": {
+            "model": "magenta_wool_slab"
+        },
+        "color=magenta,half=top": {
+            "model": "magenta_wool_upper_slab"
+        },
+        "color=light_blue,half=bottom": {
+            "model": "light_blue_wool_slab"
+        },
+        "color=light_blue,half=top": {
+            "model": "light_blue_wool_upper_slab"
+        },
+        "color=yellow,half=bottom": {
+            "model": "yellow_wool_slab"
+        },
+        "color=yellow,half=top": {
+            "model": "yellow_wool_upper_slab"
+        },
+        "color=lime,half=bottom": {
+            "model": "lime_wool_slab"
+        },
+        "color=lime,half=top": {
+            "model": "lime_wool_upper_slab"
+        },
+        "color=pink,half=bottom": {
+            "model": "pink_wool_slab"
+        },
+        "color=pink,half=top": {
+            "model": "pink_wool_upper_slab"
+        },
+        "color=gray,half=bottom": {
+            "model": "gray_wool_slab"
+        },
+        "color=gray,half=top": {
+            "model": "gray_wool_upper_slab"
+        }
+    }
+}

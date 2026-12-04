@@ -1,0 +1,14 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:poplar_planks",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:poplar_button",
+        "count": 1,
+        "data": 0
+    }
+}

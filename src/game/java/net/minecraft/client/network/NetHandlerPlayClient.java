@@ -520,6 +520,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			b = true;
 		} else if (packetIn.getType() == 3) {
 			entity = new EntityAreaEffectCloud(this.clientWorldController, d0, d1, d2);
+		} else if (packetIn.getType() == 120) {
+			// Aero Client: cushion seat (only sent by an Aero Client singleplayer/LAN world)
+			entity = new net.minecraft.entity.item.EntityCushionSeat(this.clientWorldController, d0, d1, d2);
 		}
 		
 		if(b) {

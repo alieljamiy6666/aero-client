@@ -41,15 +41,27 @@ public class CraftingManager {
 			func_193379_a("banneraddpattern", new RecipesBanners.RecipeAddPattern());
 			func_193379_a("shielddecoration", new ShieldRecipes.Decoration());
 			func_193379_a("shulkerboxcoloring", new ShulkerBoxRecipes.ShulkerBoxColoring());
-			return func_192420_c();
+			if (!func_192420_c()) {
+				return false;
+			}
+			// Aero Client: Netherite + 26.3 recipes. They are added AFTER every vanilla
+			// recipe so vanilla recipe IDs (used by servers for the recipe book) never move.
+			if (!loadRecipeFiles(RecipeLoader.loadAeroRecipes())) {
+				return false;
+			}
+			func_193379_a("aero_netherite_upgrade", new RecipeNetheriteUpgrade());
+			return true;
 		} catch (Throwable var1) {
 			return false;
 		}
 	}
 
 	private static boolean func_192420_c() {
+		return loadRecipeFiles(RecipeLoader.loadRecipes());
+	}
+
+	private static boolean loadRecipeFiles(List<String> recipes) {
 		try {
-			List<String> recipes = RecipeLoader.loadRecipes();
 			Iterator<String> iterator = recipes.iterator();
 
 			while (iterator.hasNext()) {

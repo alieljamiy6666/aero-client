@@ -41,6 +41,7 @@ import net.aeroclient.module.pvp.ToggleSprintModule;
 import net.aeroclient.module.render.BlockOutlineModule;
 import net.aeroclient.module.render.FullbrightModule;
 import net.aeroclient.module.render.NametagsModule;
+import net.aeroclient.module.render.NetheriteSkinModule;
 import net.aeroclient.module.render.ParticleMultiplierModule;
 import net.aeroclient.module.render.TimeChangerModule;
 import net.aeroclient.module.render.WeatherToggleModule;
@@ -86,6 +87,7 @@ public final class ModuleManager {
 		register(new WeatherToggleModule());
 		register(new ParticleMultiplierModule());
 		register(new NametagsModule());
+		register(new NetheriteSkinModule());
 		// Performance modules (on by default; the Low-end preset in Aero Settings turns them all on)
 		register(new EntityCullingModule());
 		register(new ParticleLimitModule());

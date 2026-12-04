@@ -117,6 +117,11 @@ public class FurnaceRecipes {
 				new ItemStack(Blocks.RED_GLAZED_TERRACOTTA), 0.1F);
 		this.addSmeltingRecipe(new ItemStack(Blocks.STAINED_HARDENED_CLAY, 1, EnumDyeColor.BLACK.getMetadata()),
 				new ItemStack(Blocks.BLACK_GLAZED_TERRACOTTA), 0.1F);
+
+		// Aero Client: Netherite + Poplar
+		this.addSmeltingRecipeForBlock(Blocks.ANCIENT_DEBRIS, new ItemStack(Items.NETHERITE_SCRAP), 2.0F);
+		this.addSmeltingRecipeForBlock(Blocks.POPLAR_LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
+		this.addSmeltingRecipeForBlock(Blocks.STRIPPED_POPLAR_LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
 	}
 
 	/**

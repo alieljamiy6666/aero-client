@@ -458,6 +458,7 @@ public class Bootstrap {
 			EntityList.init();
 			Biome.registerBiomes();
 			registerDispenserBehaviors();
+			net.minecraft.item.AeroItems.init(); // Aero Client
 		}
 	}
 

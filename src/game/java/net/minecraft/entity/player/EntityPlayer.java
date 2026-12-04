@@ -1469,10 +1469,14 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	public void wakeUpPlayer(boolean immediately, boolean updateWorldFlag, boolean setSpawn) {
 		this.setSize(0.6F, 1.8F);
 		IBlockState iblockstate = this.world.getBlockState(this.bedLocation);
+		// Aero Client: a Straw Bed is used up when you wake up and never sets your spawn
+		boolean strawBed = this.bedLocation != null && iblockstate.getBlock() == Blocks.STRAW_BED;
 
-		if (this.bedLocation != null && iblockstate.getBlock() == Blocks.BED) {
-			this.world.setBlockState(this.bedLocation,
-					iblockstate.withProperty(BlockBed.OCCUPIED, Boolean.valueOf(false)), 4);
+		if (this.bedLocation != null && (iblockstate.getBlock() == Blocks.BED || strawBed)) {
+			if (!strawBed) {
+				this.world.setBlockState(this.bedLocation,
+						iblockstate.withProperty(BlockBed.OCCUPIED, Boolean.valueOf(false)), 4);
+			}
 			BlockPos blockpos = BlockBed.getSafeExitLocation(this.world, this.bedLocation, 0);
 
 			if (blockpos == null) {
@@ -1481,6 +1485,14 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
 			this.setPosition((double) ((float) blockpos.getX() + 0.5F), (double) ((float) blockpos.getY() + 0.1F),
 					(double) ((float) blockpos.getZ() + 0.5F));
+
+			if (strawBed && !this.world.isRemote) {
+				net.minecraft.block.BlockStrawBed.consume(this.world, this.bedLocation);
+			}
+		}
+
+		if (strawBed) {
+			setSpawn = false;
 		}
 
 		this.sleeping = false;
@@ -1497,7 +1509,8 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	}
 
 	private boolean isInBed() {
-		return this.world.getBlockState(this.bedLocation).getBlock() == Blocks.BED;
+		Block bed = this.world.getBlockState(this.bedLocation).getBlock();
+		return bed == Blocks.BED || bed == Blocks.STRAW_BED; // Aero Client: straw bed
 	}
 
 	@Nullable

@@ -1,0 +1,28 @@
+{
+    "variants": {
+        "color=white": {
+            "model": "white_concrete"
+        },
+        "color=orange": {
+            "model": "orange_concrete"
+        },
+        "color=magenta": {
+            "model": "magenta_concrete"
+        },
+        "color=light_blue": {
+            "model": "light_blue_concrete"
+        },
+        "color=yellow": {
+            "model": "yellow_concrete"
+        },
+        "color=lime": {
+            "model": "lime_concrete"
+        },
+        "color=pink": {
+            "model": "pink_concrete"
+        },
+        "color=gray": {
+            "model": "gray_concrete"
+        }
+    }
+}

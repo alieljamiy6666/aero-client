@@ -573,6 +573,8 @@ public class EntityTrackerEntry {
 			return new SPacketSpawnObject(this.trackedEntity, 77, 0, entityleashknot.getHangingPosition());
 		} else if (this.trackedEntity instanceof EntityAreaEffectCloud) {
 			return new SPacketSpawnObject(this.trackedEntity, 3);
+		} else if (this.trackedEntity instanceof net.minecraft.entity.item.EntityCushionSeat) {
+			return new SPacketSpawnObject(this.trackedEntity, 120); // Aero Client: cushion seat
 		} else {
 			throw new IllegalArgumentException("Don't know how to add " + this.trackedEntity.getClass() + "!");
 		}

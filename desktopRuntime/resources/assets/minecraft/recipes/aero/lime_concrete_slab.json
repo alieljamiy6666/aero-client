@@ -1,0 +1,18 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:concrete",
+            "data": 5
+        }
+    },
+    "result": {
+        "item": "minecraft:concrete_slab",
+        "count": 6,
+        "data": 5
+    },
+    "group": "concrete_slab"
+}

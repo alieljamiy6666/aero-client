@@ -1580,6 +1580,8 @@ public class Block {
 				.setUnlocalizedName("concretePowder"));
 		registerBlock(255, "structure_block", (new BlockStructure()).setBlockUnbreakable().setResistance(6000000.0F)
 				.setUnlocalizedName("structureBlock"));
+		// Aero Client: Netherite + Minecraft 26.3 blocks (IDs 512+, see AeroBlocks)
+		AeroBlocks.registerBlocks();
 		REGISTRY.validateKey();
 
 		for (Block block15 : REGISTRY) {

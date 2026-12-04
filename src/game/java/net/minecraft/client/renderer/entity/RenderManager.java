@@ -227,6 +227,7 @@ public class RenderManager {
 		this.entityRenderMap.put(EntityBoat.class, new RenderBoat(this));
 		this.entityRenderMap.put(EntityFishHook.class, new RenderFish(this));
 		this.entityRenderMap.put(EntityAreaEffectCloud.class, new RenderAreaEffectCloud(this));
+		this.entityRenderMap.put(net.minecraft.entity.item.EntityCushionSeat.class, new RenderCushionSeat(this));
 		this.entityRenderMap.put(EntityHorse.class, new RenderHorse(this));
 		this.entityRenderMap.put(EntitySkeletonHorse.class, new RenderAbstractHorse(this));
 		this.entityRenderMap.put(EntityZombieHorse.class, new RenderAbstractHorse(this));
@@ -292,7 +293,7 @@ public class RenderManager {
 			IBlockState iblockstate = worldIn.getBlockState(new BlockPos(livingPlayerIn));
 			Block block = iblockstate.getBlock();
 
-			if (block == Blocks.BED) {
+			if (block == Blocks.BED || block == Blocks.STRAW_BED) { // Aero Client: straw bed
 				int i = ((EnumFacing) iblockstate.getValue(BlockBed.FACING)).getHorizontalIndex();
 				this.playerViewY = (float) (i * 90 + 180);
 				this.playerViewX = 0.0F;

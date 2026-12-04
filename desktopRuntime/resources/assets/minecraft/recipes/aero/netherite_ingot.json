@@ -1,0 +1,42 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:netherite_scrap",
+            "data": 0
+        },
+        {
+            "item": "minecraft:netherite_scrap",
+            "data": 0
+        },
+        {
+            "item": "minecraft:netherite_scrap",
+            "data": 0
+        },
+        {
+            "item": "minecraft:netherite_scrap",
+            "data": 0
+        },
+        {
+            "item": "minecraft:gold_ingot",
+            "data": 0
+        },
+        {
+            "item": "minecraft:gold_ingot",
+            "data": 0
+        },
+        {
+            "item": "minecraft:gold_ingot",
+            "data": 0
+        },
+        {
+            "item": "minecraft:gold_ingot",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:netherite_ingot",
+        "count": 1,
+        "data": 0
+    }
+}

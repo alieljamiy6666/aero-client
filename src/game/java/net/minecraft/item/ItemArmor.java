@@ -226,6 +226,12 @@ public class ItemArmor extends Item {
 					ARMOR_MODIFIERS[equipmentSlot.getIndex()], "Armor modifier", (double) this.damageReduceAmount, 0));
 			multimap.put(SharedMonsterAttributes.ARMOR_TOUGHNESS.getAttributeUnlocalizedName(), new AttributeModifier(
 					ARMOR_MODIFIERS[equipmentSlot.getIndex()], "Armor toughness", (double) this.toughness, 0));
+
+			if (this.material.getKnockbackResistance() > 0.0F) {
+				multimap.put(SharedMonsterAttributes.KNOCKBACK_RESISTANCE.getAttributeUnlocalizedName(),
+						new AttributeModifier(ARMOR_MODIFIERS[equipmentSlot.getIndex()], "Armor knockback resistance",
+								(double) this.material.getKnockbackResistance(), 0));
+			}
 		}
 
 		return multimap;
@@ -236,7 +242,10 @@ public class ItemArmor extends Item {
 		CHAIN("chainmail", 15, new int[] { 1, 4, 5, 2 }, 12, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, 0.0F),
 		IRON("iron", 15, new int[] { 2, 5, 6, 2 }, 9, SoundEvents.ITEM_ARMOR_EQUIP_IRON, 0.0F),
 		GOLD("gold", 7, new int[] { 1, 3, 5, 2 }, 25, SoundEvents.ITEM_ARMOR_EQUIP_GOLD, 0.0F),
-		DIAMOND("diamond", 33, new int[] { 3, 6, 8, 3 }, 10, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, 2.0F);
+		DIAMOND("diamond", 33, new int[] { 3, 6, 8, 3 }, 10, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, 2.0F),
+		// Aero Client: Netherite (added last so existing ordinals never change).
+		// 0.1 knockback resistance per piece, like modern Minecraft.
+		NETHERITE("netherite", 37, new int[] { 3, 6, 8, 3 }, 15, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, 3.0F, 0.1F);
 
 		private final String name;
 		private final int maxDamageFactor;
@@ -244,9 +253,17 @@ public class ItemArmor extends Item {
 		private final int enchantability;
 		private final SoundEvent soundEvent;
 		private final float toughness;
+		private final float knockbackResistance;
 
 		private ArmorMaterial(String nameIn, int maxDamageFactorIn, int[] damageReductionAmountArrayIn,
 				int enchantabilityIn, SoundEvent soundEventIn, float toughnessIn) {
+			this(nameIn, maxDamageFactorIn, damageReductionAmountArrayIn, enchantabilityIn, soundEventIn, toughnessIn,
+					0.0F);
+		}
+
+		private ArmorMaterial(String nameIn, int maxDamageFactorIn, int[] damageReductionAmountArrayIn,
+				int enchantabilityIn, SoundEvent soundEventIn, float toughnessIn, float knockbackResistanceIn) {
+			this.knockbackResistance = knockbackResistanceIn;
 			this.name = nameIn;
 			this.maxDamageFactor = maxDamageFactorIn;
 			this.damageReductionAmountArray = damageReductionAmountArrayIn;
@@ -280,9 +297,15 @@ public class ItemArmor extends Item {
 				return Items.GOLD_INGOT;
 			} else if (this == IRON) {
 				return Items.IRON_INGOT;
+			} else if (this == NETHERITE) {
+				return Items.NETHERITE_INGOT;
 			} else {
 				return this == DIAMOND ? Items.DIAMOND : null;
 			}
+		}
+
+		public float getKnockbackResistance() {
+			return this.knockbackResistance;
 		}
 
 		public String getName() {
