@@ -77,6 +77,31 @@ public class PlatformInput {
 	private static EventListener<?> gamepadconnected = null;
 	private static EventListener<?> gamepaddisconnected = null;
 	private static EventListener<?> keydown = null;
+	private static EventListener<?> aeroPaste = null; // Aero Client
+
+	/** Aero Client: the text from the last Ctrl+V, and when it came (see takePastedText). */
+	private static String aeroPastedText = null;
+	private static long aeroPastedAt = 0l;
+
+	/**
+	 * Aero Client: the text the browser handed over for the Ctrl+V the game is
+	 * handling now, or null if there wasn't one in the last 2 seconds. It can
+	 * only be used once.
+	 */
+	static String takePastedText() {
+		String text = aeroPastedText;
+		aeroPastedText = null;
+		if(text != null && PlatformRuntime.steadyTimeMillis() - aeroPastedAt < 2000l) {
+			return text;
+		}
+		return null;
+	}
+
+	@JSBody(params = { "evt" }, script = "return !!((evt.ctrlKey || evt.metaKey) && !evt.altKey && (evt.code === \"KeyV\" || (typeof evt.key === \"string\" && evt.key.toLowerCase() === \"v\")));")
+	private static native boolean isPasteShortcut(KeyboardEvent evt);
+
+	@JSBody(params = { "evt" }, script = "var d = evt.clipboardData || window.clipboardData; if (!d) return null; var t = d.getData(\"text/plain\") || d.getData(\"text\"); return (typeof t === \"string\") ? t : null;")
+	private static native String getPastedText(Event evt);
 	private static EventListener<?> keyup = null;
 	private static EventListener<?> wheel = null;
 	private static EventListener<?> focus = null;
@@ -350,7 +375,11 @@ public class PlatformInput {
 			@Override
 			public void handleEvent(KeyboardEvent evt) {
 				if(!ClientMain.integratedServerCrashPanelShowing) {
-					evt.preventDefault();
+					// Aero Client: let Ctrl+V (Cmd+V on a Mac) through, so the browser sends a
+					// "paste" event with the text, with no permission popup
+					if(!isPasteShortcut(evt)) {
+						evt.preventDefault();
+					}
 					evt.stopPropagation();
 				}
 				if(!enableRepeatEvents && evt.isRepeat()) return;
@@ -399,6 +428,18 @@ public class PlatformInput {
 						keyEvents.remove(0);
 					}
 				}
+			}
+		});
+		// Aero Client: the text from Ctrl+V arrives here; PlatformApplication.getClipboard() uses it
+		win.addEventListener("paste", aeroPaste = new EventListener<Event>() {
+			@Override
+			public void handleEvent(Event evt) {
+				String text = getPastedText(evt);
+				if(text != null) {
+					aeroPastedText = text;
+					aeroPastedAt = PlatformRuntime.steadyTimeMillis();
+				}
+				evt.preventDefault();
 			}
 		});
 		win.addEventListener("keyup", keyup = new EventListener<KeyboardEvent>() {
@@ -1308,6 +1349,10 @@ public class PlatformInput {
 		if(keydown != null) {
 			win.removeEventListener("keydown", keydown);
 			keydown = null;
+		}
+		if(aeroPaste != null) {
+			win.removeEventListener("paste", aeroPaste);
+			aeroPaste = null;
 		}
 		if(keyup != null) {
 			win.removeEventListener("keyup", keyup);

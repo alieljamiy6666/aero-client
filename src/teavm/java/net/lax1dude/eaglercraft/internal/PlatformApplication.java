@@ -67,33 +67,26 @@ public class PlatformApplication {
 		}
 	}
 
+	// Aero Client: copy and paste work without the white "Please enter the text to paste" /
+	// "Here is the text you're trying to copy" pop-ups.
 	public static void setClipboard(String text) {
-		boolean b = false;
 		try {
-			b = setClipboard0(text);
+			setClipboard0(text);
 		}catch(Throwable t) {
 			PlatformRuntime.logger.error("Exception setting clipboard data");
-		}
-		if(!b) {
-			try {
-				Window.prompt("Here is the text you're trying to copy:", text);
-			}catch(Throwable t2) {
-			}
 		}
 	}
 
 	public static String getClipboard() {
-		String ret = null;
+		// the browser already handed over the text with Ctrl+V (see PlatformInput)
+		String ret = PlatformInput.takePastedText();
+		if(ret != null) {
+			return ret;
+		}
 		try {
 			ret = getClipboard0();
 		}catch(Throwable t) {
 			PlatformRuntime.logger.error("Exception getting clipboard data");
-		}
-		if(ret == null) {
-			try {
-				ret = Window.prompt("Please enter the text to paste:");
-			}catch(Throwable t2) {
-			}
 		}
 		return ret != null ? ret : "";
 	}
@@ -122,7 +115,14 @@ public class PlatformApplication {
 	@JSBody(params = { "cb" }, script = "if(!navigator.clipboard) { cb(null); } else if (!navigator.clipboard.readText) cb(null); else navigator.clipboard.readText().then(function(s) { cb((typeof s === \"string\") ? s : null); }, function(err) { cb(null); });")
 	private static native void getClipboard1(StupidFunctionResolveString cb);
 	
-	@JSBody(params = { "str" }, script = "if(navigator.clipboard) { navigator.clipboard.writeText(str); return true; } else { return false; }")
+	// Aero Client: writes with the Clipboard API, and if that isn't there or is refused (pages
+	// that aren't https, some school Chromebooks), copies through a hidden text box instead
+	@JSBody(params = { "str" }, script = "function old(s) { try { var a = document.createElement(\"textarea\"); a.value = s;"
+			+ " a.setAttribute(\"readonly\", \"\"); a.style.position = \"fixed\"; a.style.left = \"-9999px\"; a.style.top = \"0\"; a.style.opacity = \"0\";"
+			+ " var f = document.activeElement; document.body.appendChild(a); a.select(); var ok = document.execCommand(\"copy\");"
+			+ " document.body.removeChild(a); if (f && f.focus) f.focus(); return ok; } catch (e) { return false; } }"
+			+ " if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(str).then(function() {}, function() { old(str); }); return true; }"
+			+ " return old(str);")
 	private static native boolean setClipboard0(String str);
 	
 	public static void setLocalStorage(String name, byte[] data) {

@@ -16,7 +16,8 @@ import net.minecraft.util.math.MathHelper;
  * for the idea, drawn our own way):
  * <ul>
  * <li><b>Saturation</b>: the hidden "fullness" that has to run out before your
- * hunger bar starts dropping. Saturated shanks glow gold.</li>
+ * hunger bar starts dropping. Saturated shanks get a gold outline, filling
+ * from the right in quarters, like AppleSkin's.</li>
  * <li><b>Food preview</b>: while you hold food, the shanks it would fill (and
  * the saturation it would add) blink, so you can see if it's worth eating.</li>
  * </ul>
@@ -27,7 +28,7 @@ public class HungerSaturationModule extends Module {
 	private static HungerSaturationModule instance;
 
 	private final BooleanSetting saturation = add(new BooleanSetting("Show Saturation",
-			"Saturated hunger shanks glow gold.", true));
+			"Saturated hunger shanks get a gold outline.", true));
 	private final BooleanSetting preview = add(new BooleanSetting("Food Preview",
 			"While you hold food, blink what it would fill.", true));
 
@@ -80,32 +81,57 @@ public class HungerSaturationModule extends Module {
 			}
 		}
 
-		// saturation: a gold glow added on top of the shanks
-		if (m.saturation.isOn() || newSat > sat) {
-			GlStateManager.blendFunc(770, 1);
-			if (m.saturation.isOn()) {
-				glow(gui, right, y, 0.0F, sat, 0.55F);
-			}
-			if (newSat > sat) {
-				glow(gui, right, y, sat, newSat, 0.55F * blink * 2.0F);
-			}
+		// saturation: a gold outline around the shanks
+		if (m.saturation.isOn()) {
+			outlines(right, y, 0.0F, sat, GOLD, 1.0F);
+		}
+		if (newSat > sat) {
+			outlines(right, y, sat, newSat, GOLD_LIGHT, Math.min(1.0F, blink * 2.0F));
 		}
 
+		GlStateManager.enableBlend();
 		GlStateManager.blendFunc(770, 771);
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		Minecraft.getMinecraft().getTextureManager().bindTexture(Gui.ICONS);
 	}
 
-	/** Gold glow over the shanks covering saturation from "from" to "to" (each shank is 2). */
-	private static void glow(Gui gui, int right, int y, float from, float to, float alpha) {
-		GlStateManager.color(1.0F, 0.75F, 0.1F, Math.max(0.0F, Math.min(1.0F, alpha)));
+	private static final int GOLD = 0xFFF2B33D, GOLD_LIGHT = 0xFFFFE08A;
+
+	/**
+	 * The outline of a hunger shank, pixel by pixel (x, y), worked out from the
+	 * shank in Minecraft's icons picture: the border around the meat and bone.
+	 */
+	private static final int[][] OUTLINE = { { 2, 0 }, { 3, 0 }, { 1, 1 }, { 4, 1 }, { 0, 2 }, { 5, 2 }, { 0, 3 },
+			{ 6, 3 }, { 1, 4 }, { 6, 4 }, { 2, 5 }, { 6, 5 }, { 3, 6 }, { 4, 6 }, { 5, 6 }, { 7, 6 }, { 8, 6 },
+			{ 6, 7 }, { 8, 7 }, { 6, 8 }, { 7, 8 } };
+
+	/**
+	 * Gold outlines over the shanks for saturation from "from" to "to" (each
+	 * shank holds 2). A partly saturated shank gets part of its outline, from the
+	 * right, in quarters.
+	 */
+	private static void outlines(int right, int y, float from, float to, int color, float alpha) {
+		if (alpha <= 0.0F) {
+			return;
+		}
+		int c = ((int) (alpha * 255.0F) << 24) | (color & 0xFFFFFF);
 		for (int i = 0; i < 10; i++) {
-			float lo = i * 2.0F, hi = lo + 2.0F;
-			if (to <= lo || from >= hi) {
+			float lo = i * 2.0F;
+			float start = Math.max(0.0F, Math.min(2.0F, from - lo)) / 2.0F;
+			float end = Math.max(0.0F, Math.min(2.0F, to - lo)) / 2.0F;
+			if (end <= start) {
 				continue;
 			}
+			// round to quarters so a little saturation still shows a little outline
+			float q = (float) Math.ceil(end * 4.0F) / 4.0F;
+			float qs = (float) Math.ceil(start * 4.0F) / 4.0F;
+			int minX = 9 - Math.round(9 * q), maxX = 9 - Math.round(9 * qs);
 			int x = right - i * 8 - 9;
-			boolean wholeShank = to >= hi || to - lo > 1.0F;
-			gui.drawTexturedModalRect(x, y, wholeShank ? 52 : 61, 27, 9, 9);
+			for (int[] p : OUTLINE) {
+				if (p[0] >= minX && p[0] < maxX) {
+					Gui.drawRect(x + p[0], y + p[1], x + p[0] + 1, y + p[1] + 1, c);
+				}
+			}
 		}
 	}
 

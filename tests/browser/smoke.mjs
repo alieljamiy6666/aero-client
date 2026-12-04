@@ -81,6 +81,31 @@ async function measureFps(page, seconds) {
 }
 
 /**
+ * Copy and paste: puts a word on the clipboard, then types "/say " in chat and
+ * presses Ctrl+V. The game should get the word from the browser's paste event,
+ * with no pop-up, and say it in chat.
+ */
+async function pasteTest(page, logs) {
+  const word = 'aero-paste-' + Math.floor(Math.random() * 100000);
+  try {
+    await page.context().grantPermissions(['clipboard-write']);
+    await page.evaluate((w) => navigator.clipboard.writeText(w), word);
+  } catch (e) {
+    return 'paste test: could not set the clipboard (' + e.message.split('\n')[0] + ')';
+  }
+  const before = logs.length;
+  await page.keyboard.press('t');
+  await sleep(700);
+  await page.keyboard.type('/say ', { delay: 30 });
+  await page.keyboard.press('Control+V');
+  await sleep(600);
+  await shot(page, 'Chrome paste test');
+  await page.keyboard.press('Enter');
+  await sleep(2500);
+  return logs.slice(before).some((l) => l.includes(word)) ? 'paste works (no pop-up)' : 'PASTE FAILED';
+}
+
+/**
  * Runs Aero Client's own FPS Benchmark (Aero menu -> gauge -> Start): 20
  * seconds with the camera turning once around, timed by the game itself. That
  * counts the game's frames exactly, where counting the browser's animation
@@ -156,8 +181,12 @@ async function waitForLog(logs, pattern, ms) {
 async function openTab(browser, result) {
   const context = await browser.newContext({ viewport: { width: W, height: H } });
   const page = await context.newPage();
-  // Eaglercraft asks "leave this page?" when a tab closes; always say yes
-  page.on('dialog', (d) => d.accept().catch(() => {}));
+  // Eaglercraft asks "leave this page?" when a tab closes; always say yes. Any
+  // other pop-up (like the old "Please enter the text to paste") is a problem.
+  page.on('dialog', (d) => {
+    if (d.type() !== 'beforeunload') result.notes.push(`pop-up shown: ${d.type()} "${d.message().slice(0, 60)}"`);
+    d.accept().catch(() => {});
+  });
   // count frames: the game asks for one animation frame per frame it draws
   await page.addInitScript(() => {
     window.__aeroFrames = 0;
@@ -293,6 +322,9 @@ async function testBrowser(b) {
     await click(page, AT.settingsDone, 1200);
 
     result.world = await makeWorld(page, logs);
+    if (b.name === 'Chrome' && result.world) {
+      result.notes.push(await pasteTest(page, logs));
+    }
     await sleep(25000); // let the chunks around the player load
     await faceForward(page, logs);
     await shot(page, `${b.name} 6 in world`);
