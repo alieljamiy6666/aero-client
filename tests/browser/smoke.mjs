@@ -81,17 +81,12 @@ async function waitForLog(logs, pattern, ms) {
   return false;
 }
 
-async function testBrowser(b) {
-  const result = { browser: b.name, started: false, world: false, errors: [], fpsOff: '-', fpsOn: '-', notes: [] };
-  let browser;
-  try {
-    browser = await b.type.launch({ ...b.opts, headless: false,
-      args: b.type === chromium ? ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] : [] });
-  } catch (e) {
-    result.notes.push('could not start: ' + e.message.split('\n')[0]);
-    return result;
-  }
-  const page = await browser.newPage({ viewport: { width: W, height: H } });
+/** A fresh tab with its own storage, like a brand-new player. */
+async function openTab(browser, result) {
+  const context = await browser.newContext({ viewport: { width: W, height: H } });
+  const page = await context.newPage();
+  // Eaglercraft asks "leave this page?" when a tab closes; always say yes
+  page.on('dialog', (d) => d.accept().catch(() => {}));
   // count frames: the game asks for one animation frame per frame it draws
   await page.addInitScript(() => {
     window.__aeroFrames = 0;
@@ -107,57 +102,58 @@ async function testBrowser(b) {
     }
   });
   page.on('pageerror', (e) => result.errors.push('page error: ' + String(e.message || e).slice(0, 300)));
+  return { context, page, logs };
+}
+
+/** Opens the game and clicks through everything a new player sees, up to the title screen. */
+async function firstStart(page, logs, name, result) {
+  await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
+  // browsers only allow sound after a key press or click, and the game waits for one
+  await sleep(4000);
+  await page.mouse.click(W / 2, H / 2);
+  await page.keyboard.press('Enter');
+  const started = await waitForLog(logs, /Aero Client .* loaded/, 150000);
+  await sleep(6000);
+  await shot(page, `${name} 1 start`);
+  if (!started) return false;
+  await click(page, AT.profileDone, 2000);
+  await shot(page, `${name} 2 username check`);
+  await click(page, AT.keepUsername, 2500);
+  await shot(page, `${name} 2b first-start notice`);
+  await click(page, AT.understand, 2500);
+  await shot(page, `${name} 2c welcome`);
+  await click(page, AT.welcomeNext, 900);
+  await click(page, AT.welcomeNext, 900);
+  await shot(page, `${name} 3 welcome page 3`);
+  await click(page, AT.welcomeNext, 2000);
+  await sleep(4000); // time for the server status (players online) to come in
+  await shot(page, `${name} 4 title screen`);
+  return true;
+}
+
+async function testBrowser(b) {
+  const result = { browser: b.name, started: false, world: false, errors: [], fpsOff: '-', fpsOn: '-', notes: [] };
+  let browser;
+  try {
+    browser = await b.type.launch({ ...b.opts, headless: false,
+      args: b.type === chromium ? ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] : [] });
+  } catch (e) {
+    result.notes.push('could not start: ' + e.message.split('\n')[0]);
+    return result;
+  }
+  const { context, page, logs } = await openTab(browser, result);
 
   try {
-    await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
-    // browsers only allow sound after a key press or click, and the game waits for one
-    await sleep(4000);
-    await page.mouse.click(W / 2, H / 2);
-    await page.keyboard.press('Enter');
-    result.started = await waitForLog(logs, /Aero Client .* loaded/, 150000);
-    await sleep(6000);
+    result.started = await firstStart(page, logs, b.name, result);
     const gl = await page.evaluate(() => {
       const c = document.createElement('canvas');
       return c.getContext('webgl2') ? 'WebGL 2' : (c.getContext('webgl') ? 'WebGL 1 only' : 'no WebGL');
     });
     result.notes.push(gl);
-    await shot(page, `${b.name} 1 start`);
     if (!result.started) {
       const text = await page.evaluate(() => document.body.innerText.slice(0, 400));
       result.notes.push('page says: ' + text.replace(/\s+/g, ' '));
       return result;
-    }
-    await click(page, AT.profileDone, 2000);
-    await shot(page, `${b.name} 2 username check`);
-    await click(page, AT.keepUsername, 2500);
-    await shot(page, `${b.name} 2b first-start notice`);
-    await click(page, AT.understand, 2500);
-    await shot(page, `${b.name} 2c welcome`);
-    await click(page, AT.welcomeNext, 900);
-    await click(page, AT.welcomeNext, 900);
-    await shot(page, `${b.name} 3 welcome page 3`);
-    await click(page, AT.welcomeNext, 2000);
-    await sleep(4000); // time for the server status (players online) to come in
-    await shot(page, `${b.name} 4 title screen`);
-    if (JOIN_FEATURED && b.name === 'Chrome') {
-      // one click on Join should put us on Youth Center SMP
-      await click(page, AT.joinFeatured, 1000);
-      result.joined = await waitForLog(logs, /logged in with entity id|Connecting to/i, 30000);
-      await sleep(20000);
-      await shot(page, `${b.name} 4b on Youth Center SMP`);
-      result.fpsServer = await measureFps(page, 10);
-      const reason = logs.filter((l) => /disconnect|kicked|lost connection/i.test(l)).slice(-3);
-      if (reason.length) result.notes.push('server: ' + reason.join(' | ').slice(0, 300));
-      await page.keyboard.press('Escape');
-      await sleep(1000);
-      await shot(page, `${b.name} 4c pause menu on server`);
-      await page.reload({ waitUntil: 'load' }); // back to a fresh start for the rest of the test
-      await sleep(4000);
-      await page.mouse.click(W / 2, H / 2);
-      await page.keyboard.press('Enter');
-      await sleep(40000);
-      await click(page, AT.profileDone, 2000);
-      await click(page, AT.keepUsername, 2500);
     }
     await click(page, AT.aeroSettings, 1200);
     await shot(page, `${b.name} 5 aero settings`);
@@ -186,7 +182,9 @@ async function testBrowser(b) {
     await shot(page, `${b.name} 7 low-end applied`);
     await click(page, AT.settingsDone, 1000);
     await page.keyboard.press('Escape');
-    await sleep(8000);
+    // the preset changes render distance and other options, so the chunks are
+    // rebuilt; wait for that to finish before counting frames
+    await sleep(25000);
     result.fpsOn = await measureFps(page, 15);
     await shot(page, `${b.name} 8 in world low-end`);
 
@@ -200,8 +198,32 @@ async function testBrowser(b) {
     if (!result.started) console.log(`--- ${b.name}: first console lines ---\n${logs.slice(0, 25).join('\n')}`);
     const javaErrors = logs.filter((l) => /Exception|Error:|ERROR\]/.test(l) && !/WebSocket|UnknownHost|ERR_NAME|eagler\.host/i.test(l));
     if (javaErrors.length) console.log(`--- ${b.name}: errors in the game log ---\n${javaErrors.slice(0, 30).join('\n')}`);
-    await browser.close().catch(() => {});
+    await context.close().catch(() => {});
   }
+
+  if (JOIN_FEATURED && b.name === 'Chrome' && result.started) {
+    // one click on Join, from a brand-new tab, should put us on Youth Center SMP
+    const tab = await openTab(browser, result);
+    try {
+      if (await firstStart(tab.page, tab.logs, `${b.name} join`, result)) {
+        await click(tab.page, AT.joinFeatured, 1000);
+        result.joined = await waitForLog(tab.logs, /logged in with entity id|Connecting to/i, 30000);
+        await sleep(20000);
+        await shot(tab.page, `${b.name} 9 on Youth Center SMP`);
+        result.fpsServer = await measureFps(tab.page, 10);
+        const reason = tab.logs.filter((l) => /disconnect|kicked|lost connection/i.test(l)).slice(-3);
+        if (reason.length) result.notes.push('server: ' + reason.join(' | ').slice(0, 300));
+        await tab.page.keyboard.press('Escape');
+        await sleep(1000);
+        await shot(tab.page, `${b.name} 9b pause menu on server`);
+      }
+    } catch (e) {
+      result.notes.push('join test stopped: ' + e.message.split('\n')[0]);
+    } finally {
+      await tab.context.close().catch(() => {});
+    }
+  }
+  await browser.close().catch(() => {});
   return result;
 }
 

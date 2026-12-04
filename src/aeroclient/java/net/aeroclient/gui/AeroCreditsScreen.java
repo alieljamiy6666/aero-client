@@ -15,8 +15,8 @@ import net.peyton.eagler.gui.GuiCredits;
 
 /**
  * Everyone who made Aero Client possible. The full list of open-source code
- * and licenses that Eaglercraft uses is one click away ("Eaglercraft
- * Credits"), exactly as Eaglercraft ships it, and so is "What's New".
+ * and licenses that Eaglercraft uses is one click away ("Full Credits"),
+ * exactly as Eaglercraft ships it, and so is "What's New".
  * Opens from the Credits button and from the version text on the title
  * screen (Eaglercraft's first-start notice points players there).
  */
@@ -32,7 +32,7 @@ public class AeroCreditsScreen extends GuiScreen {
 			{ "EaglercraftX", "lax1dude and ayunami2000", "Made the Eaglercraft engine that runs Minecraft in a browser." },
 			{ "TeaVM", "Alexey Andreev", "Made TeaVM, which turns the Java code into the web version." },
 			{ "Open source", "LWJGL, ANGLE, Guava, JSON-java, Netty and more",
-					"Libraries Eaglercraft uses. The full list and licenses are under Eaglercraft Credits." },
+					"Libraries Eaglercraft uses. The full list and licenses are under Full Credits." },
 			{ "Youth Center SMP", "The players and staff", "Aero Client's featured server." },
 			{ "Minecraft", "Mojang Studios",
 					"Made Minecraft. Aero Client is a fan-made project, not made by or connected to Mojang or Microsoft." },
@@ -66,7 +66,7 @@ public class AeroCreditsScreen extends GuiScreen {
 		this.scroll.setContentHeight(h);
 		int by = (int) (this.panelY + this.panelH) + 6;
 		this.buttonList.add(new GuiButton(ID_NEWS, this.width / 2 - 154, by, 100, 20, "What's New"));
-		this.buttonList.add(new GuiButton(ID_FULL, this.width / 2 - 50, by, 100, 20, "Eaglercraft Credits"));
+		this.buttonList.add(new GuiButton(ID_FULL, this.width / 2 - 50, by, 100, 20, "Full Credits"));
 		this.buttonList.add(new GuiButton(ID_BACK, this.width / 2 + 54, by, 100, 20, "Back"));
 	}
 

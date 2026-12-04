@@ -1158,7 +1158,7 @@ public class PlatformInput {
 		switch(pointerLockSupported) {
 		case POINTER_LOCK_CORE:
 			try {
-				el.requestPointerLock();
+				requestPointerLockQuietly(el); // Aero Client
 			}catch(Throwable t) {
 			}
 			break;
@@ -1173,6 +1173,11 @@ public class PlatformInput {
 			break;
 		}
 	}
+
+	// Aero Client: newer browsers answer with a promise that is refused when the
+	// game asks before the player clicks; catch it so it doesn't show up as an error
+	@JSBody(params = { "el" }, script = "var p = el.requestPointerLock(); if (p && p.catch) p.catch(function() {});")
+	private static native void requestPointerLockQuietly(HTMLElement el);
 
 	@JSBody(params = { "el" }, script = "el.mozRequestPointerLock();")
 	private static native void mozRequestPointerLock(HTMLElement el);

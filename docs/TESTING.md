@@ -26,21 +26,45 @@ device or the real server.
 
 ### Browsers
 
-| Browser | Starts | WebGL | Errors | Title screen & menus | Live server status |
-| --- | --- | --- | --- | --- | --- |
-| Chrome | yes | 2 | 0 | OK | OK (real icon, players, message) |
-| Edge | yes | 2 | 0 | OK | OK |
-| Firefox | yes | 2 | 0 | OK | OK |
-| WebKit (Safari's engine) | yes | 2 | 0 | OK | OK |
+| Browser | Starts | WebGL | Game errors | Menus | Live server status | Singleplayer world |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chrome | yes | 2 | 0 | OK | OK (real icon, players, message) | OK |
+| Edge | yes | 2 | 0 | OK | OK | OK |
+| Firefox | yes | 2 | 0 | OK | OK | OK |
+| WebKit (Safari's engine) | yes | 2 | 0 | OK | OK | OK |
 
 All four load Aero Client with no errors, show the welcome guide and title
-screen correctly, and get Youth Center SMP's real icon, player count and
-message of the day from the server.
+screen correctly, get Youth Center SMP's real icon, player count and
+message of the day from the server, and make and run a singleplayer world.
 
-Browser-only behavior found: after the name screen, the browser version also
-shows Eaglercraft's **"Default Username Detected"** screen when you keep the
-random name. That's Eaglercraft's own screen (it warns that random names may
-be taken on big servers). It's one extra click for a brand-new player.
+The only thing the browsers complained about was "pointer lock needs a
+click": when a world opens, Eaglercraft tries to capture the mouse before
+the player has clicked. The browser says no, and the next click captures
+it, which is normal. Aero Client now catches that answer quietly so it
+doesn't show up as an error.
+
+**Joining Youth Center SMP for real (Chrome):** one click on the Join card
+connected to `wss://YouthCenterSmp.eagler.host`. The player spawned, the
+server's scoreboard and "Welcome to the Youth Center SMP" message showed,
+AuthMe asked the new player to `/register`, and the Playing Status card
+showed the server and the time played. 35.8 FPS on GitHub's computer, which
+has no graphics card.
+
+What a brand-new player sees in a browser, in order:
+
+1. **Edit Profile** (pick a name and skin), then Done.
+2. **Default Username Detected**, only if they kept the random name.
+   Eaglercraft warns that random names may be taken on big servers.
+3. **Important!** Eaglercraft's one-time notice that this client wasn't made
+   by lax1dude, and that the version text on the title screen shows the
+   credits.
+4. Aero Client's **welcome guide** (3 pages, or Skip).
+5. The title screen, where **Join Youth Center SMP** is one click.
+
+Steps 2 and 3 are Eaglercraft's own screens and stay. Testing showed that
+step 3's promise was broken since Step 18 (the version text opened "What's
+New" instead of the credits). That's fixed: it opens the credits again, and
+"What's New" is a button on the credits screen.
 
 ### Frame rate, Low-end preset off and on
 
@@ -52,8 +76,20 @@ Desktop version, busy test spawn (from Step 14), normal settings:
 | Aero Client defaults | 12 | 792 |
 | Aero Client, Low-end preset | 41 | 449 |
 
-Browser numbers from GitHub's computers (software graphics) are in the
-`browser-tests` log of each build.
+In browsers, on GitHub's computers (no graphics card, so everything is drawn
+by the processor; a real Chromebook does better), a fresh world:
+
+| Browser | Default settings | Low-end preset |
+| --- | --- | --- |
+| Edge | 34.1 | 36.3 |
+| Firefox | 31.4 | 36.3 |
+| WebKit (Safari's engine) | 23.7 | 15.8 * |
+
+\* Measured while the world was still being rebuilt for the new settings
+(the preset changes the render distance). The test now waits 25 seconds
+before counting; the new numbers are in the `browser-tests` log of each
+build. Chrome's world numbers come from the same log; in this run Chrome
+spent its time on the real server instead (35.8 FPS there).
 
 ### 30-minute run
 
@@ -63,8 +99,9 @@ walking, turning, opening and closing the Aero menu and the HUD editor,
 pressing module keys (pop-ups), chat messages, day/night changes and F2
 screenshots.
 
-- **Memory:** after each clean-up it stayed between 165 and 223 MB, and was
-  at 190 MB at both minute 16 and minute 30. No leak.
+- **Memory:** measured every 2 minutes right after a clean-up, it stayed
+  between 161 and 218 MB, and was 186 MB at minute 16 and 184 MB at
+  minute 30. No leak.
 - **Frame rate:** the same at the end as at the start (6-7 FPS on the test
   computer, which has no graphics card). It dropped for a while in the
   middle only because other test games were left running on the same
@@ -122,6 +159,15 @@ menu, HUD editor, in-game HUD) was checked at:
 9. **Keybinds list:** Zoom (C) showed as a red clash with Minecraft's
    Creative "Save Toolbar" key, which is harmless. It's now a grey note, not
    a clash.
+10. **Title screen:** the version text opened "What's New", but Eaglercraft's
+    first-start notice tells players it opens the credits. It opens the
+    credits again, with a What's New button there.
+11. **Browsers:** opening a world showed a "pointer lock needs a click"
+    error in Edge, Firefox and Safari's engine. It was harmless (the next
+    click captures the mouse), but it's now caught quietly.
+
+Retested after the fixes: every screen size again, the settings tests, and
+the browser tests on every build.
 
 ## Checklist for a real person
 
