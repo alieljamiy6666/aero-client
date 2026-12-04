@@ -26,6 +26,7 @@ const BROWSERS = [
 const AT = {
   profileDone: [581, 441],
   keepUsername: [580, 388], // "Continue Anyway" on the browser's "Default Username Detected" screen
+  understand: [580, 336], // "I Understand" on Eaglercraft's first-start notice
   joinFeatured: [580, 413],
   welcomeNext: [817, 447],
   singleplayer: [580, 244],
@@ -129,7 +130,9 @@ async function testBrowser(b) {
     await click(page, AT.profileDone, 2000);
     await shot(page, `${b.name} 2 username check`);
     await click(page, AT.keepUsername, 2500);
-    await shot(page, `${b.name} 2b welcome`);
+    await shot(page, `${b.name} 2b first-start notice`);
+    await click(page, AT.understand, 2500);
+    await shot(page, `${b.name} 2c welcome`);
     await click(page, AT.welcomeNext, 900);
     await click(page, AT.welcomeNext, 900);
     await shot(page, `${b.name} 3 welcome page 3`);

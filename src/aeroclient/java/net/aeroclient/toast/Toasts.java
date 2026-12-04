@@ -205,6 +205,15 @@ public final class Toasts {
 		GlStateManager.disableDepth();
 		try {
 			float stack = MARGIN;
+			if (bottom && mc.world != null && mc.currentScreen == null) {
+				float widest = 0.0F;
+				for (Toast t : toasts) {
+					widest = Math.max(widest, t.width);
+				}
+				if (widest + MARGIN > screenW / 2.0F - 92.0F) {
+					stack += 24.0F; // narrow screens: stay above the hotbar
+				}
+			}
 			for (Toast t : toasts) {
 				float target = bottom ? screenH - stack - t.height : stack;
 				if (Float.isNaN(t.y)) {

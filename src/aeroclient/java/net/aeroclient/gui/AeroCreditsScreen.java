@@ -16,11 +16,13 @@ import net.peyton.eagler.gui.GuiCredits;
 /**
  * Everyone who made Aero Client possible. The full list of open-source code
  * and licenses that Eaglercraft uses is one click away ("Eaglercraft
- * Credits"), exactly as Eaglercraft ships it.
+ * Credits"), exactly as Eaglercraft ships it, and so is "What's New".
+ * Opens from the Credits button and from the version text on the title
+ * screen (Eaglercraft's first-start notice points players there).
  */
 public class AeroCreditsScreen extends GuiScreen {
 
-	private static final int ID_BACK = 0, ID_FULL = 1;
+	private static final int ID_BACK = 0, ID_FULL = 1, ID_NEWS = 2;
 
 	/** {section title, name, what they did} */
 	private static final String[][] CREDITS = {
@@ -63,14 +65,17 @@ public class AeroCreditsScreen extends GuiScreen {
 		}
 		this.scroll.setContentHeight(h);
 		int by = (int) (this.panelY + this.panelH) + 6;
-		this.buttonList.add(new GuiButton(ID_FULL, this.width / 2 - 124, by, 120, 20, "Eaglercraft Credits"));
-		this.buttonList.add(new GuiButton(ID_BACK, this.width / 2 + 4, by, 120, 20, "Back"));
+		this.buttonList.add(new GuiButton(ID_NEWS, this.width / 2 - 154, by, 100, 20, "What's New"));
+		this.buttonList.add(new GuiButton(ID_FULL, this.width / 2 - 50, by, 100, 20, "Eaglercraft Credits"));
+		this.buttonList.add(new GuiButton(ID_BACK, this.width / 2 + 54, by, 100, 20, "Back"));
 	}
 
 	@Override
 	protected void actionPerformed(GuiButton button) {
 		if (button.id == ID_FULL) {
 			this.mc.displayGuiScreen(new GuiCredits(this, "/assets/eagler/credits.txt"));
+		} else if (button.id == ID_NEWS) {
+			this.mc.displayGuiScreen(new AeroChangelogScreen(this, false));
 		} else {
 			this.mc.displayGuiScreen(this.parent);
 		}

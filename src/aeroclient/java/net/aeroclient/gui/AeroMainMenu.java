@@ -177,10 +177,11 @@ public class AeroMainMenu extends GuiMainMenu {
 			this.mc.displayGuiScreen(new GuiWinGame(false, null));
 			return;
 		}
-		if (mouseButton == 0 && isOverVersion(mouseX, mouseY)) { // the version text opens "what's new"
+		if (mouseButton == 0 && isOverVersion(mouseX, mouseY)) {
+			// the version text opens the credits, like Eaglercraft's first-start notice says (and "What's New" from there)
 			this.mc.getSoundHandler().playSound(net.minecraft.client.audio.PositionedSoundRecord
 					.getMasterRecord(net.minecraft.init.SoundEvents.UI_BUTTON_CLICK, 1.0F));
-			this.mc.displayGuiScreen(new AeroChangelogScreen(this, false));
+			this.mc.displayGuiScreen(new AeroCreditsScreen(this));
 			return;
 		}
 		if (mouseButton == 0 && isOverCard(mouseX, mouseY)) {
@@ -208,7 +209,7 @@ public class AeroMainMenu extends GuiMainMenu {
 		if (isOverVersion(mouseX, mouseY)) { // underline it and say what a click does
 			int w = versionTextWidth();
 			Gui.drawRect(2, this.height - 11, 2 + w, this.height - 10, Theme.accentLight);
-			this.fontRendererObj.drawStringWithShadow("What's new?", 2 + w + 6, this.height - 20, Theme.textFaded);
+			this.fontRendererObj.drawStringWithShadow("Credits & what's new", 2 + w + 6, this.height - 20, Theme.textFaded);
 			net.aeroclient.gui.clickgui.Widgets.handCursor();
 		}
 		this.fontRendererObj.drawStringWithShadow(this.mojangText, this.mojangTextX,

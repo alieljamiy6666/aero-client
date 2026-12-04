@@ -25,7 +25,7 @@ public class ServerInfoModule extends TextHudModule {
 	private String playersText = "";
 
 	public ServerInfoModule() {
-		super("Server Info", "Shows the server name and how many players are online.", 0, Anchor.TOP_RIGHT, 0.008F,
+		super("Server Info", "Shows the server name and how many players are online (in singleplayer, the TPS).", 0, Anchor.TOP_RIGHT, 0.008F,
 				0.065F);
 		instance = this;
 	}
@@ -78,18 +78,20 @@ public class ServerInfoModule extends TextHudModule {
 	@Override
 	protected void refresh() {
 		setLine(0, "Server: ", serverText());
-		if (this.showPlayers.isOn()) {
+		if (!isPreview() && replacesTpsText()) {
+			// singleplayer: you're the only player, so the server's speed is more useful
+			setLine(1, "TPS: ", tpsText());
+			setLineCount(2);
+		} else if (this.showPlayers.isOn()) {
 			int players = playerCount();
 			if (players != this.shownPlayers) {
 				this.shownPlayers = players;
 				this.playersText = Integer.toString(players);
 			}
 			setLine(1, "Players: ", this.playersText);
+			setLineCount(2);
+		} else {
+			setLineCount(1);
 		}
-		int lines = this.showPlayers.isOn() ? 2 : 1;
-		if (!isPreview() && replacesTpsText()) {
-			setLine(lines++, "TPS: ", tpsText());
-		}
-		setLineCount(lines);
 	}
 }
