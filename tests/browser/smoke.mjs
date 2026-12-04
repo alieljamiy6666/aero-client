@@ -72,6 +72,19 @@ async function measureFps(page, seconds) {
   return Math.round(((end - start) / seconds) * 10) / 10;
 }
 
+/**
+ * Points the camera the same way before each measurement (the world has cheats
+ * on), so "default" and "Low-end" are measured looking at the same thing.
+ * Clicks can turn the camera, and looking at the empty sky draws nothing.
+ */
+async function faceForward(page) {
+  await page.keyboard.press('t');
+  await sleep(700);
+  await page.keyboard.type('/tp @p ~ ~ ~ 0 10', { delay: 30 });
+  await page.keyboard.press('Enter');
+  await sleep(3000);
+}
+
 async function waitForLog(logs, pattern, ms) {
   const until = Date.now() + ms;
   while (Date.now() < until) {
@@ -170,6 +183,7 @@ async function testBrowser(b) {
     await click(page, AT.createWorld, 1000);
     result.world = await waitForLog(logs, /NetHandlerSingleplayerLogin|Server is using protocol|joined the game/i, 180000);
     await sleep(25000); // let the chunks around the player load
+    await faceForward(page);
     await shot(page, `${b.name} 6 in world`);
     result.fpsOff = await measureFps(page, 15);
 
@@ -185,8 +199,9 @@ async function testBrowser(b) {
     // the preset changes render distance and other options, so the chunks are
     // rebuilt; wait for that to finish before counting frames
     await sleep(25000);
-    result.fpsOn = await measureFps(page, 15);
+    await faceForward(page);
     await shot(page, `${b.name} 8 in world low-end`);
+    result.fpsOn = await measureFps(page, 15);
 
     const crashed = await page.evaluate(() => /crash/i.test(document.body.innerText || ''));
     if (crashed) result.notes.push('CRASH SCREEN SHOWN');
