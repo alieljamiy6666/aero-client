@@ -43,6 +43,15 @@ the player has clicked. The browser says no, and the next click captures
 it, which is normal. Aero Client now catches that answer quietly so it
 doesn't show up as an error.
 
+**The offline file (Step 20):** every build, Chrome opens
+`Aero_Client_Offline.html` straight from the disk with all internet blocked.
+It starts with no errors, the title screen correctly shows Youth Center SMP as
+"Offline", a new world runs (40 FPS on GitHub's computer), and after Save and
+Quit the world is still in the list.
+
+**The live site (Step 20):** after every deploy, the `deploy-site` job checks
+that https://alieljamiy6666.github.io/aero-client/ serves every file.
+
 **Joining Youth Center SMP for real (Chrome):** one click on the Join card
 connected to `wss://YouthCenterSmp.eagler.host`. The player spawned, the
 server's scoreboard and "Welcome to the Youth Center SMP" message showed,
