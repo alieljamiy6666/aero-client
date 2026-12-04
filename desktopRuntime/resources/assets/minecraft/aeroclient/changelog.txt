@@ -2,6 +2,10 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 1.1.1 | Copy, paste and saturation
+x Copy and paste work without the white pop-ups
+* Saturation shows as a gold outline around the hunger shanks
+
 # 1.1.0 | FPS boost
 + New Performance category in the Aero menu (Right Shift)
 + Render Scale: the world is drawn with fewer pixels for more FPS, while menus stay sharp

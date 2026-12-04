@@ -7,6 +7,18 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [1.1.1] - 2026-12-04
+
+### Changed
+- **Hunger & Saturation:** saturation is now shown as a gold outline around
+  the hunger shanks, filling from the right in quarters (like AppleSkin).
+
+### Fixed
+- **Copy and paste** no longer show white browser pop-ups ("Please enter the
+  text to paste" / "Here is the text you're trying to copy"). Ctrl+V takes the
+  text straight from the browser's paste, without asking for clipboard
+  permission, and copying works on pages that aren't https too.
+
 ## [1.1.0] - 2026-12-04
 
 FPS boost, AppleSkin-style hunger info, an FPS Benchmark and a Password Hider.
@@ -116,5 +128,6 @@ for the browser, made by AliEljamiy6666.
 - The bugs found while testing for this release are listed in
   [docs/TESTING.md](docs/TESTING.md).
 
+[1.1.1]: https://github.com/alieljamiy6666/aero-client/releases/tag/v1.1.1
 [1.1.0]: https://github.com/alieljamiy6666/aero-client/releases/tag/v1.1.0
 [1.0.0]: https://github.com/alieljamiy6666/aero-client/releases/tag/v1.0.0
