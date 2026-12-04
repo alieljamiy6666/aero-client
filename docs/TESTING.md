@@ -77,19 +77,22 @@ Desktop version, busy test spawn (from Step 14), normal settings:
 | Aero Client, Low-end preset | 41 | 449 |
 
 In browsers, on GitHub's computers (no graphics card, so everything is drawn
-by the processor; a real Chromebook does better), a fresh world:
+by the processor; a real Chromebook does better), a fresh world, looking at
+the same spot for both numbers:
 
 | Browser | Default settings | Low-end preset |
 | --- | --- | --- |
-| Edge | 34.1 | 36.3 |
-| Firefox | 31.4 | 36.3 |
-| WebKit (Safari's engine) | 23.7 | 15.8 * |
+| Chrome | 48.9 | 50.0 |
+| Edge | 46.9 | 48.1 |
+| Firefox | 52.5 | 56.9 |
+| WebKit (Safari's engine) | 22.9 | 33.9 |
 
-\* Measured while the world was still being rebuilt for the new settings
-(the preset changes the render distance). The test now waits 25 seconds
-before counting; the new numbers are in the `browser-tests` log of each
-build. Chrome's world numbers come from the same log; in this run Chrome
-spent its time on the real server instead (35.8 FPS there).
+The gain is small in Chrome, Edge and Firefox because a fresh world with
+nothing going on is already easy to draw; the preset matters most in busy
+places (see the table above). An earlier run seemed to show the preset
+making WebKit slower. That was the test's fault: the first measurement was
+looking at the empty sky, which draws nothing. The test now points the
+camera the same way (`/tp`) before each measurement.
 
 ### 30-minute run
 
