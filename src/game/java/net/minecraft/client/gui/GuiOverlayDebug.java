@@ -58,7 +58,9 @@ public class GuiOverlayDebug extends Gui {
 					drawFPS(2, i);
 					i += 9;
 				}
-				drawSingleplayerStats(scaledResolutionIn);
+				if (!net.aeroclient.module.hud.ServerInfoModule.replacesTpsText()) { // Aero Client: Server Info shows TPS instead
+					drawSingleplayerStats(scaledResolutionIn);
+				}
 			}
 
 			if (this.mc.gameSettings.hudCoords && !net.aeroclient.module.hud.CoordinatesModule.hidesVanilla()

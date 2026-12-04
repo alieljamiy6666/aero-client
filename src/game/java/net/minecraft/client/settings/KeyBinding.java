@@ -46,6 +46,9 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
 	public static void updateKeyBindState() {
 		for (KeyBinding keybinding : KEYBIND_ARRAY.values()) {
+			if (keybinding.keyCode == 0) {
+				continue; // Aero Client: no key set, nothing to check (asking about key 0 logs an error on desktop)
+			}
 			try {
 				setKeyBindState(keybinding.keyCode, keybinding.keyCode < 256 && Keyboard.isKeyDown(keybinding.keyCode));
 			} catch (IndexOutOfBoundsException var3) {

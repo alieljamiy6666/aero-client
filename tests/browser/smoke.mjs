@@ -10,6 +10,8 @@
 import { chromium, firefox, webkit } from 'playwright';
 
 const URL = process.argv[2] || 'http://localhost:8080/index.html';
+// Set JOIN_FEATURED=1 to also join Youth Center SMP once in Chrome (only when started by hand, never on every push).
+const JOIN_FEATURED = process.env.JOIN_FEATURED === '1';
 const ONLY = process.argv.slice(3);
 const W = 1166, H = 518; // same size as the desktop tests, so the GUI scale is 2
 
@@ -23,6 +25,8 @@ const BROWSERS = [
 // Where things are on screen at 1166x518 (game pixels = screen pixels).
 const AT = {
   profileDone: [581, 441],
+  keepUsername: [580, 388], // "Continue Anyway" on the browser's "Default Username Detected" screen
+  joinFeatured: [580, 413],
   welcomeNext: [817, 447],
   singleplayer: [580, 244],
   aeroSettings: [480, 339],
@@ -122,13 +126,36 @@ async function testBrowser(b) {
       result.notes.push('page says: ' + text.replace(/\s+/g, ' '));
       return result;
     }
-    await click(page, AT.profileDone, 2500);
-    await shot(page, `${b.name} 2 welcome`);
+    await click(page, AT.profileDone, 2000);
+    await shot(page, `${b.name} 2 username check`);
+    await click(page, AT.keepUsername, 2500);
+    await shot(page, `${b.name} 2b welcome`);
     await click(page, AT.welcomeNext, 900);
     await click(page, AT.welcomeNext, 900);
     await shot(page, `${b.name} 3 welcome page 3`);
     await click(page, AT.welcomeNext, 2000);
+    await sleep(4000); // time for the server status (players online) to come in
     await shot(page, `${b.name} 4 title screen`);
+    if (JOIN_FEATURED && b.name === 'Chrome') {
+      // one click on Join should put us on Youth Center SMP
+      await click(page, AT.joinFeatured, 1000);
+      result.joined = await waitForLog(logs, /logged in with entity id|Connecting to/i, 30000);
+      await sleep(20000);
+      await shot(page, `${b.name} 4b on Youth Center SMP`);
+      result.fpsServer = await measureFps(page, 10);
+      const reason = logs.filter((l) => /disconnect|kicked|lost connection/i.test(l)).slice(-3);
+      if (reason.length) result.notes.push('server: ' + reason.join(' | ').slice(0, 300));
+      await page.keyboard.press('Escape');
+      await sleep(1000);
+      await shot(page, `${b.name} 4c pause menu on server`);
+      await page.reload({ waitUntil: 'load' }); // back to a fresh start for the rest of the test
+      await sleep(4000);
+      await page.mouse.click(W / 2, H / 2);
+      await page.keyboard.press('Enter');
+      await sleep(40000);
+      await click(page, AT.profileDone, 2000);
+      await click(page, AT.keepUsername, 2500);
+    }
     await click(page, AT.aeroSettings, 1200);
     await shot(page, `${b.name} 5 aero settings`);
     await click(page, AT.settingsDone, 1200);
@@ -142,8 +169,8 @@ async function testBrowser(b) {
     await click(page, AT.moreOptions, 800);
     await click(page, AT.allowCheats, 500);
     await click(page, AT.createWorld, 1000);
-    result.world = await waitForLog(logs, /joined the game|logged in with entity id/i, 180000);
-    await sleep(15000); // let the chunks around the player load
+    result.world = await waitForLog(logs, /NetHandlerSingleplayerLogin|Server is using protocol|joined the game/i, 180000);
+    await sleep(25000); // let the chunks around the player load
     await shot(page, `${b.name} 6 in world`);
     result.fpsOff = await measureFps(page, 15);
 
@@ -187,5 +214,6 @@ console.log('\nRESULTS');
 console.log('Browser | Started | World | FPS (default) | FPS (Low-end) | Errors | Notes');
 for (const r of results) {
   console.log(`${r.browser} | ${r.started ? 'yes' : 'NO'} | ${r.world ? 'yes' : 'no'} | ${r.fpsOff} | ${r.fpsOn} | ${r.errors.length} | ${r.notes.join('; ')}`);
+  if (r.joined !== undefined) console.log(`   Youth Center SMP: joined=${r.joined} fps=${r.fpsServer}`);
   for (const e of r.errors.slice(0, 10)) console.log(`   error: ${e}`);
 }

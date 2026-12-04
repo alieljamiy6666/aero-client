@@ -1,8 +1,11 @@
 package net.aeroclient.module.hud;
 
+import java.util.List;
+
 import net.aeroclient.hud.Anchor;
 import net.aeroclient.hud.TextHudModule;
 import net.aeroclient.module.setting.BooleanSetting;
+import net.lax1dude.eaglercraft.sp.SingleplayerServerController;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.network.NetHandlerPlayClient;
 
@@ -17,12 +20,34 @@ public class ServerInfoModule extends TextHudModule {
 	private final BooleanSetting showPlayers = add(
 			new BooleanSetting("Show Players", "Show how many players are online.", true));
 
+	private static ServerInfoModule instance;
 	private int shownPlayers = -1;
 	private String playersText = "";
 
 	public ServerInfoModule() {
 		super("Server Info", "Shows the server name and how many players are online.", 0, Anchor.TOP_RIGHT, 0.008F,
 				0.065F);
+		instance = this;
+	}
+
+	/**
+	 * True while this module shows the singleplayer TPS. The game's own small
+	 * TPS text in the top-right corner is hidden then, because it would sit
+	 * right under this box.
+	 */
+	public static boolean replacesTpsText() {
+		return instance != null && instance.isEnabled() && instance.mc.getCurrentServerData() == null
+				&& SingleplayerServerController.isWorldRunning();
+	}
+
+	/** "20/20" from the singleplayer server, or "-" if it hasn't said lately. */
+	private static String tpsText() {
+		List<String> lines = SingleplayerServerController.getTPS();
+		if (lines == null || lines.isEmpty() || SingleplayerServerController.getTPSAge() > 20000L) {
+			return "-";
+		}
+		String first = lines.get(0);
+		return first.startsWith("TPS: ") ? first.substring(5) : first;
 	}
 
 	@Override
@@ -60,9 +85,11 @@ public class ServerInfoModule extends TextHudModule {
 				this.playersText = Integer.toString(players);
 			}
 			setLine(1, "Players: ", this.playersText);
-			setLineCount(2);
-		} else {
-			setLineCount(1);
 		}
+		int lines = this.showPlayers.isOn() ? 2 : 1;
+		if (!isPreview() && replacesTpsText()) {
+			setLine(lines++, "TPS: ", tpsText());
+		}
+		setLineCount(lines);
 	}
 }

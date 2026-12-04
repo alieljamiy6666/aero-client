@@ -61,14 +61,19 @@ public class ScreenshotManagerModule extends Module {
 		if (name == null) {
 			return false;
 		}
+		boolean popup = NotificationsModule.showsGeneral(); // a pop-up instead of chat lines
 		if (instance.download.isOn()) {
-			instance.mc.ingameGUI.getChatGUI().printChatMessage(ScreenShotHelper.saveScreenshot());
+			ITextComponent saved = ScreenShotHelper.saveScreenshot();
+			if (!popup) {
+				instance.mc.ingameGUI.getChatGUI().printChatMessage(saved);
+			}
 		}
 		int key = instance.galleryKey.getKey();
 		String keyName = key == 0 ? null : Keyboard.getKeyName(key);
-		if (NotificationsModule.showsGeneral()) { // a pop-up instead of a chat line
+		if (popup) {
+			String where = instance.download.isOn() ? "Downloaded too. " : "";
 			net.aeroclient.toast.Toasts.success("Screenshot saved",
-					keyName == null ? "It's in your Aero gallery." : "Press " + keyName + " to see your gallery.");
+					where + (keyName == null ? "It's in your Aero gallery." : "Press " + keyName + " to see your gallery."));
 			return true;
 		}
 		ITextComponent msg = new TextComponentString("Screenshot saved to your Aero gallery"
