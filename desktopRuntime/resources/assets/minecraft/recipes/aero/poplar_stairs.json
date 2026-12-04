@@ -7,12 +7,14 @@
     ],
     "key": {
         "#": {
-            "item": "minecraft:poplar_planks"
+            "item": "minecraft:poplar_planks",
+            "data": 0
         }
     },
     "result": {
         "item": "minecraft:poplar_stairs",
-        "count": 4
+        "count": 4,
+        "data": 0
     },
     "group": "wooden_stairs"
 }

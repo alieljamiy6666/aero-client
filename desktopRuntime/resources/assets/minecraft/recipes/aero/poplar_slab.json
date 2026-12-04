@@ -5,12 +5,14 @@
     ],
     "key": {
         "#": {
-            "item": "minecraft:poplar_planks"
+            "item": "minecraft:poplar_planks",
+            "data": 0
         }
     },
     "result": {
         "item": "minecraft:poplar_slab",
-        "count": 6
+        "count": 6,
+        "data": 0
     },
     "group": "wooden_slab"
 }

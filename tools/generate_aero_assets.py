@@ -171,7 +171,7 @@ DEBRIS = stops_of("#2a1714", "#43241f", "#5e342d", "#76453c", "#8f5a4f", "#a7776
 SCRAP = stops_of("#2e1a13", "#4b2a1f", "#68392a", "#86503b", "#a56b52", "#c08a6e")
 HANDLE = stops_of("#170f0e", "#2a1b18", "#3d2822", "#52372e")
 POPLAR_PLANK = stops_of("#5c5346", "#857a68", "#a89c86", "#c4b8a0", "#d9cfb9")
-POPLAR_BARK = stops_of("#3b3832", "#5f5b52", "#8b877c", "#b4b0a4", "#d6d3c9")
+POPLAR_BARK = stops_of("#363528", "#5a5a47", "#868870", "#adb094", "#cdd0b6")
 POPLAR_RING = stops_of("#6b604f", "#958870", "#b9ac92", "#d2c6ad")
 STRIPPED = stops_of("#8c7e64", "#ad9f83", "#c7baa0", "#ddd2bb")
 STRAW = stops_of("#6e5a1c", "#a68b2c", "#cdb246", "#e8d36a", "#f5e69a")
@@ -564,9 +564,7 @@ RECIPES = {}
 
 def shaped(name, pattern, key, result, count=1, data=None, group=None):
     r = {"type": "crafting_shaped", "pattern": pattern, "key": key,
-         "result": {"item": "minecraft:" + result, "count": count}}
-    if data is not None:
-        r["result"]["data"] = data
+         "result": {"item": "minecraft:" + result, "count": count, "data": data or 0}}
     if group:
         r["group"] = group
     RECIPES[name] = r
@@ -574,19 +572,16 @@ def shaped(name, pattern, key, result, count=1, data=None, group=None):
 
 def shapeless(name, ingredients, result, count=1, data=None, group=None):
     r = {"type": "crafting_shapeless", "ingredients": ingredients,
-         "result": {"item": "minecraft:" + result, "count": count}}
-    if data is not None:
-        r["result"]["data"] = data
+         "result": {"item": "minecraft:" + result, "count": count, "data": data or 0}}
     if group:
         r["group"] = group
     RECIPES[name] = r
 
 
-def it(name, data=None):
-    d = {"item": "minecraft:" + name}
-    if data is not None:
-        d["data"] = data
-    return d
+def it(name, data=0):
+    # Always give "data": 1.12 refuses a recipe that leaves it out for an item
+    # with variants (e.g. any slab item), and one bad recipe stops all of them loading.
+    return {"item": "minecraft:" + name, "data": data}
 
 
 def make_recipes():

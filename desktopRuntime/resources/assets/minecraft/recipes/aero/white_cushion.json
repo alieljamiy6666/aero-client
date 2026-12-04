@@ -35,7 +35,8 @@
                 "data": 5
             },
             {
-                "item": "minecraft:poplar_slab"
+                "item": "minecraft:poplar_slab",
+                "data": 0
             }
         ]
     },

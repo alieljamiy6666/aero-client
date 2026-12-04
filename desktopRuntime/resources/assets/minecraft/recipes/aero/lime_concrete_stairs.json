@@ -13,7 +13,8 @@
     },
     "result": {
         "item": "minecraft:lime_concrete_stairs",
-        "count": 4
+        "count": 4,
+        "data": 0
     },
     "group": "concrete_stairs"
 }

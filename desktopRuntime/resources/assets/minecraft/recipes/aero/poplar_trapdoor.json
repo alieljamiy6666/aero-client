@@ -6,11 +6,13 @@
     ],
     "key": {
         "#": {
-            "item": "minecraft:poplar_planks"
+            "item": "minecraft:poplar_planks",
+            "data": 0
         }
     },
     "result": {
         "item": "minecraft:poplar_trapdoor",
-        "count": 2
+        "count": 2,
+        "data": 0
     }
 }

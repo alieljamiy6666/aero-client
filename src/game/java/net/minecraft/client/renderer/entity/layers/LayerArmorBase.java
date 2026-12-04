@@ -87,6 +87,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 				case IRON:
 				case GOLD:
 				case DIAMOND:
+				case NETHERITE: // Aero Client: without this, Netherite armor was invisible
 					GlStateManager.color(this.colorR, this.colorG, this.colorB, this.alpha);
 					t.render(entityLivingBaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
 
