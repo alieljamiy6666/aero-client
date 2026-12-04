@@ -1,44 +1,57 @@
 {
-    "ambientocclusion": false,
-    "textures": {
-        "particle": "blocks/repeater_off",
-        "slab": "blocks/stone_slab_top",
-        "top": "blocks/repeater_off",
-        "unlit": "blocks/redstone_torch_off"
-    },
-    "elements": [
-        {   "from": [ 0, 0, 0 ],
-            "to": [ 16, 2, 16 ],
-            "faces": {
-                "down":  { "uv": [ 0,  0, 16, 16 ], "texture": "#slab", "cullface": "down" },
-                "up":    { "uv": [ 0,  0, 16, 16 ], "texture": "#top" },
-                "north": { "uv": [ 0, 14, 16, 16 ], "texture": "#slab", "cullface": "north" },
-                "south": { "uv": [ 0, 14, 16, 16 ], "texture": "#slab", "cullface": "south" },
-                "west":  { "uv": [ 0, 14, 16, 16 ], "texture": "#slab", "cullface": "west" },
-                "east":  { "uv": [ 0, 14, 16, 16 ], "texture": "#slab", "cullface": "east" }
-            }
-        },
-        {   "from": [ 7, 2, 6 ],
-            "to": [ 9, 7, 8 ],
-            "faces": {
-                "down":  { "uv": [ 7, 13, 9, 15 ], "texture": "#unlit" },
-                "up":    { "uv": [ 7,  6, 9,  8 ], "texture": "#unlit" },
-                "north": { "uv": [ 7,  6, 9, 11 ], "texture": "#unlit" },
-                "south": { "uv": [ 7,  6, 9, 11 ], "texture": "#unlit" },
-                "west":  { "uv": [ 7,  6, 9, 11 ], "texture": "#unlit" },
-                "east":  { "uv": [ 7,  6, 9, 11 ], "texture": "#unlit" }
-            }
-        },
-        {   "from": [ 7, 2, 2 ],
-            "to": [ 9, 7, 4 ],
-            "faces": {
-                "down":  { "uv": [ 7, 13, 9, 15 ], "texture": "#unlit" },
-                "up":    { "uv": [ 7,  6, 9,  8 ], "texture": "#unlit" },
-                "north": { "uv": [ 7,  6, 9, 11 ], "texture": "#unlit" },
-                "south": { "uv": [ 7,  6, 9, 11 ], "texture": "#unlit" },
-                "west":  { "uv": [ 7,  6, 9, 11 ], "texture": "#unlit" },
-                "east":  { "uv": [ 7,  6, 9, 11 ], "texture": "#unlit" }
-            }
-        }
-    ]
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "blocks/redstone_torch_off",
+		"1": "blocks/repeater_off",
+		"2": "blocks/stone_slab_top",
+		"particle": "blocks/redstone_torch_off"
+	},
+	"elements": [
+		{
+			"name": "repeater_base",
+			"from": [0, 0, 0],
+			"to": [16, 2, 16],
+			"faces": {
+				"north": {"uv": [0, 14, 16, 16], "texture": "#2", "cullface": "north"},
+				"east": {"uv": [0, 14, 16, 16], "texture": "#2", "cullface": "east"},
+				"south": {"uv": [0, 14, 16, 16], "texture": "#2", "cullface": "south"},
+				"west": {"uv": [0, 14, 16, 16], "texture": "#2", "cullface": "west"},
+				"up": {"uv": [0, 0, 16, 16], "texture": "#1"},
+				"down": {"uv": [0, 0, 16, 16], "texture": "#2", "cullface": "down"}
+			}
+		},
+		{
+			"name": "redstone_torch_off_0",
+			"from": [7, 2, 6],
+			"to": [9, 7, 8],
+			"faces": {
+				"north": {"uv": [7, 6, 9, 11], "texture": "#0"},
+				"east": {"uv": [7, 6, 9, 11], "texture": "#0"},
+				"south": {"uv": [7, 6, 9, 11], "texture": "#0"},
+				"west": {"uv": [7, 6, 9, 11], "texture": "#0"},
+				"up": {"uv": [7, 6, 9, 8], "texture": "#0"}
+			}
+		},
+		{
+			"name": "redstone_torch_off_1",
+			"from": [7, 2, 2],
+			"to": [9, 7, 4],
+			"faces": {
+				"north": {"uv": [7, 6, 9, 11], "texture": "#0"},
+				"east": {"uv": [7, 6, 9, 11], "texture": "#0"},
+				"south": {"uv": [7, 6, 9, 11], "texture": "#0"},
+				"west": {"uv": [7, 6, 9, 11], "texture": "#0"},
+				"up": {"uv": [7, 6, 9, 8], "texture": "#0"}
+			}
+		}
+	],
+	"groups": [
+		{
+			"name": "repeater_1tick",
+			"origin": [0, 0, 0],
+			"color": 0,
+			"children": [0, 1, 2]
+		}
+	]
 }
