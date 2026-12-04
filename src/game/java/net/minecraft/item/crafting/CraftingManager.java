@@ -50,6 +50,7 @@ public class CraftingManager {
 				return false;
 			}
 			func_193379_a("aero_netherite_upgrade", new RecipeNetheriteUpgrade());
+			func_193379_a("aero_decorated_pot", new RecipeDecoratedPot());
 			return true;
 		} catch (Throwable var1) {
 			return false;

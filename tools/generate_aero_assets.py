@@ -352,6 +352,11 @@ def make_textures():
 # real (official) textures + models from a modern assets folder (--real)
 # ----------------------------------------------------------------------------
 
+# The 20 pottery sherds of Minecraft 1.20 (same order as AeroItems.SHERDS)
+SHERDS = ["angler", "archer", "arms_up", "blade", "brewer", "burn", "danger", "explorer", "friend", "heart",
+          "heartbreak", "howl", "miner", "mourner", "plenty", "prize", "sheaf", "shelter", "skull", "snort"]
+
+
 def c26(name):
     """1.12 color name -> modern color name."""
     return "light_gray" if name == "silver" else name
@@ -383,6 +388,19 @@ def real_texture_map():
     for meta, name, unloc, english in COLORS:
         m["blocks/cushion_" + name] = "entity/cushion/%s_cushion" % c26(name)
         m["items/%s_cushion" % name] = "item/%s_cushion" % c26(name)
+    # Minecraft 1.20 archaeology
+    for i in range(4):
+        m["blocks/suspicious_sand_%d" % i] = "block/suspicious_sand_%d" % i
+        m["blocks/suspicious_gravel_%d" % i] = "block/suspicious_gravel_%d" % i
+    for b in ("torchflower", "torchflower_crop_stage0", "torchflower_crop_stage1", "pitcher_crop_bottom",
+              "pitcher_crop_side", "pitcher_crop_top", "pitcher_crop_bottom_stage_1", "pitcher_crop_bottom_stage_2",
+              "pitcher_crop_bottom_stage_3", "pitcher_crop_bottom_stage_4", "pitcher_crop_top_stage_3",
+              "pitcher_crop_top_stage_4"):
+        m["blocks/" + b] = "block/" + b
+    for i in ["brush", "torchflower_seeds", "pitcher_pod", "pitcher_plant"] + [s + "_pottery_sherd" for s in SHERDS]:
+        m["items/" + i] = "item/" + i
+    for t in ["decorated_pot_base", "decorated_pot_side"] + [s + "_pottery_pattern" for s in SHERDS]:
+        m["entity/decorated_pot/" + t] = "entity/decorated_pot/" + t
     return m
 
 
@@ -467,6 +485,8 @@ def convert_modern_model(js):
                     ne["rotation"] = {k: r[k] for k in ("origin", "axis", "angle", "rescale") if k in r}
             if "shade" in e:
                 ne["shade"] = e["shade"]
+            if e.get("shade_direction_override") == "up":
+                ne["shade"] = False  # lit as if facing up = full brightness, which is 1.12's "shade": false
             for fname, fc in e["faces"].items():
                 ne["faces"][fname] = {k: fc[k] for k in ("uv", "texture", "cullface", "rotation", "tintindex")
                                       if k in fc}
@@ -510,6 +530,12 @@ def modern_name(ref):
     return ref[len("block/"):] if ref.startswith("block/") else ref
 
 
+# Modern "draw nothing" block models have no elements. 1.12 would call that a
+# missing model (purple/black), so they get one zero-size element instead.
+INVISIBLE_ELEMENT = {"from": [8, 8, 8], "to": [8, 8, 8],
+                     "faces": {"up": {"uv": [0, 0, 0, 0], "texture": "#particle"}}}
+
+
 def import_modern_model(name, is_parent=False, done=None):
     """Import a modern block model and its whole parent chain. Returns the 1.12 model
     name to use. Templates (parents) live in aero_modern/ so they can never replace
@@ -535,6 +561,8 @@ def import_modern_model(name, is_parent=False, done=None):
     if "parent" in js:
         p = modern_name(js["parent"])
         js["parent"] = "block/" + import_modern_model(p, True, done)
+    elif not is_parent and not js.get("elements"):
+        js["elements"] = [INVISIBLE_ELEMENT]
     model(out, js)
     return out
 
@@ -911,6 +939,41 @@ def make_flora_and_functional():
     blockstate("cushion", {"variants": cv})
 
 
+def make_archaeology():
+    # Suspicious sand / gravel: DUSTED 0-3, Mojang's models
+    for b in ("suspicious_sand", "suspicious_gravel"):
+        import_modern_blockstate(b)
+        item_from_block(b, b + "_0")
+    # Decorated pot: drawn by its block entity renderer; the block model only gives the
+    # breaking particles (terracotta, like 1.20). The item is drawn by the same renderer.
+    model("decorated_pot", {"textures": {"particle": "blocks/hardened_clay"}, "elements": [INVISIBLE_ELEMENT]})
+    blockstate("decorated_pot", {"variants": {"facing=" + f: {"model": "decorated_pot"}
+                                              for f in ("north", "south", "east", "west")}})
+    item_model("decorated_pot", {
+        "parent": "builtin/entity",
+        "display": {
+            "thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [0, 2, 0.5], "scale": [0.375] * 3},
+            "thirdperson_lefthand": {"rotation": [0, 90, 0], "translation": [0, 2, 0.5], "scale": [0.375] * 3},
+            "firstperson_righthand": {"rotation": [0, 90, 0], "translation": [0, 0, 0], "scale": [0.375] * 3},
+            "firstperson_lefthand": {"rotation": [0, 90, 0], "translation": [0, 0, 0], "scale": [0.375] * 3},
+            "gui": {"rotation": [30, 45, 0], "translation": [0, 0, 0], "scale": [0.6] * 3},
+            "ground": {"rotation": [0, 0, 0], "translation": [0, 1, 0], "scale": [0.25] * 3},
+            "head": {"rotation": [0, 180, 0], "translation": [0, 16, 0], "scale": [1.5] * 3},
+            "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.5] * 3}}})
+    # Torchflower + its crop, pitcher plant + its crop: Mojang's models
+    for b in ("torchflower", "torchflower_crop", "pitcher_crop", "pitcher_plant"):
+        import_modern_blockstate(b)
+    item_generated("torchflower", "blocks/torchflower")
+    item_generated("pitcher_plant", "items/pitcher_plant")
+    # Items
+    item_model("brush", {"parent": "item/generated", "textures": {"layer0": "items/brush"}, "display": {
+        "firstperson_lefthand": {"rotation": [55, -85, 0], "translation": [8.0, 0.5, -5.5], "scale": [1, 1, 1]},
+        "thirdperson_righthand": {"rotation": [0, 0, 45], "translation": [0, 4, 0], "scale": [0.9] * 3},
+        "thirdperson_lefthand": {"rotation": [0, 0, -45], "translation": [0, 4, 0], "scale": [0.9] * 3}}})
+    for i in ["torchflower_seeds", "pitcher_pod"] + [sh + "_pottery_sherd" for sh in SHERDS]:
+        item_generated(i, "items/" + i)
+
+
 def make_colored_stairs_and_slabs():
     stairs_bs = read_json("blockstates/oak_stairs.json")
     for material, tex_prefix, full_model in (("wool", "blocks/wool_colored_", "%s_wool"),
@@ -1028,6 +1091,12 @@ def make_recipes():
     shaped("bamboo_mosaic_stairs", ["#  ", "## ", "###"], {"#": it("bamboo_mosaic")}, "bamboo_mosaic_stairs", 4)
     shaped("bamboo_mosaic_slab", ["###"], {"#": it("bamboo_mosaic")}, "bamboo_mosaic_slab", 6)
 
+    # Archaeology (Minecraft 1.20). 1.12 has no copper, so the brush takes an iron ingot.
+    shaped("brush", ["F", "I", "S"], {"F": it("feather"), "I": it("iron_ingot"), "S": it("stick")}, "brush")
+    shaped("decorated_pot_simple", [" # ", "# #", " # "], {"#": it("brick")}, "decorated_pot")
+    shapeless("orange_dye_from_torchflower", [it("torchflower")], "dye", 1, data=14, group="orange_dye")
+    shapeless("cyan_dye_from_pitcher_plant", [it("pitcher_plant")], "dye", 2, data=6, group="cyan_dye")
+
     any_slab = [it("wooden_slab", d) for d in range(6)] + [it("poplar_slab"), it("cherry_slab"),
                                                            it("bamboo_slab")]
     for meta, name, unloc, english in COLORS:
@@ -1133,6 +1202,13 @@ def make_lang():
     L += ["tile.cherryLog.name=Cherry Log", "tile.strippedCherryLog.name=Stripped Cherry Log",
           "tile.cherryWood.name=Cherry Wood", "tile.strippedCherryWood.name=Stripped Cherry Wood",
           "tile.cherrySapling.name=Cherry Sapling", "tile.cherryLeaves.name=Cherry Leaves"]
+    L += ["tile.suspiciousSand.name=Suspicious Sand", "tile.suspiciousGravel.name=Suspicious Gravel",
+          "tile.decoratedPot.name=Decorated Pot", "tile.torchflower.name=Torchflower",
+          "tile.torchflowerCrop.name=Torchflower Crop", "tile.pitcherPlant.name=Pitcher Plant",
+          "tile.pitcherCrop.name=Pitcher Crop", "item.brush.name=Brush",
+          "item.torchflowerSeeds.name=Torchflower Seeds", "item.pitcherPod.name=Pitcher Pod"]
+    for sh in SHERDS:
+        L.append("item.potterySherd.%s.name=%s Pottery Sherd" % (sh, " ".join(w.capitalize() for w in sh.split("_"))))
     for meta, name, unloc, english in COLORS:
         L += ["tile.cushion.%s.name=%s Cushion" % (unloc, english),
               "tile.woolStairs.%s.name=%s Wool Stairs" % (unloc, english),
@@ -1172,6 +1248,7 @@ def main():
     make_poplar()
     make_1_20_wood()
     make_flora_and_functional()
+    make_archaeology()
     make_colored_stairs_and_slabs()
     make_recipes()
     patched = patch_vanilla_plank_recipes()

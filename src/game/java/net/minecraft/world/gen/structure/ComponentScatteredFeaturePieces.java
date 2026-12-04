@@ -444,6 +444,27 @@ public class ComponentScatteredFeaturePieces {
 				}
 			}
 
+			// Aero Client (Minecraft 1.20): a few blocks of suspicious sand in the floor
+			// of the main hall. Own random numbers, so vanilla loot is unchanged.
+			EaglercraftRandom sus = new EaglercraftRandom(
+					this.boundingBox.minX * 341873128712L ^ this.boundingBox.minZ * 132897987541L ^ 0x5A2DL);
+
+			for (int n = 0; n < 8; ++n) {
+				int sx = 5 + sus.nextInt(11);
+				int sz = 5 + sus.nextInt(11);
+
+				if (sx >= 8 && sx <= 12 && sz >= 8 && sz <= 12) {
+					continue; // keep the middle pattern and the trap shaft
+				}
+
+				if (this.getBlockStateFromPos(worldIn, sx, 0, sz, structureBoundingBoxIn).getBlock() == Blocks.SANDSTONE
+						&& this.getBlockStateFromPos(worldIn, sx, 1, sz, structureBoundingBoxIn)
+								.getMaterial() == net.minecraft.block.material.Material.AIR) {
+					this.setBlockState(worldIn, net.minecraft.block.AeroBlocks.SUSPICIOUS_SAND.getDefaultState(), sx, 0,
+							sz, structureBoundingBoxIn);
+				}
+			}
+
 			return true;
 		}
 	}

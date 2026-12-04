@@ -20,7 +20,14 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 public final class AeroItems {
 
 	public static final int FIRST_ITEM_ID = 454;
-	public static final int LAST_ITEM_ID = 468;
+	public static final int LAST_ITEM_ID = 491;
+
+	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
+	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
+			"explorer", "friend", "heart", "heartbreak", "howl", "miner", "mourner", "plenty", "prize", "sheaf",
+			"shelter", "skull", "snort" };
+	private static final Map<String, Item> SHERD_ITEMS = new HashMap<String, Item>();
+	private static final Map<Item, String> SHERD_NAMES = new HashMap<Item, String>();
 
 	private static final Set<Item> FIREPROOF = new HashSet<Item>();
 	private static final Map<Item, Item> DIAMOND_TO_NETHERITE = new HashMap<Item, Item>();
@@ -125,6 +132,49 @@ public final class AeroItems {
 			Item.registerItem(doorId++, door, item);
 			set.door.setDoorItem(item);
 		}
+
+		// ---- Minecraft 1.20 archaeology (items 469-491) ----
+		Item.registerItemBlock(AeroBlocks.SUSPICIOUS_SAND);
+		Item.registerItemBlock(AeroBlocks.SUSPICIOUS_GRAVEL);
+		Item.registerItemBlock(AeroBlocks.DECORATED_POT,
+				(new ItemDecoratedPot(AeroBlocks.DECORATED_POT)).setUnlocalizedName("decoratedPot"));
+		Item.registerItemBlock(AeroBlocks.TORCHFLOWER);
+		Item.registerItemBlock(AeroBlocks.PITCHER_PLANT);
+		Item.registerItem(469, "brush", (new ItemBrush()).setUnlocalizedName("brush"));
+		SHERD_ITEMS.clear();
+		for (int i = 0; i < SHERDS.length; ++i) {
+			Item sherd = (new Item()).setUnlocalizedName("potterySherd." + SHERDS[i])
+					.setCreativeTab(CreativeTabs.MATERIALS);
+			Item.registerItem(470 + i, SHERDS[i] + "_pottery_sherd", sherd);
+			SHERD_ITEMS.put(SHERDS[i], sherd);
+		}
+		Item.registerItem(490, "torchflower_seeds", (new ItemSeeds(AeroBlocks.TORCHFLOWER_CROP, Blocks.FARMLAND))
+				.setUnlocalizedName("torchflowerSeeds"));
+		Item.registerItem(491, "pitcher_pod",
+				(new ItemSeeds(AeroBlocks.PITCHER_CROP, Blocks.FARMLAND)).setUnlocalizedName("pitcherPod"));
+	}
+
+	/** A pottery sherd by its short name ("angler"), or null. */
+	public static Item sherd(String name) {
+		return SHERD_ITEMS.get(name);
+	}
+
+	/**
+	 * What a Decorated Pot side made of {@code item} shows: "brick" for a brick,
+	 * the sherd's short name ("angler") for a sherd, or null if it can't be a side.
+	 */
+	public static String sherdName(Item item) {
+		if (item == Items.BRICK) {
+			return "brick";
+		}
+
+		if (SHERD_NAMES.isEmpty()) {
+			for (Map.Entry<String, Item> e : SHERD_ITEMS.entrySet()) {
+				SHERD_NAMES.put(e.getValue(), e.getKey());
+			}
+		}
+
+		return SHERD_NAMES.get(item);
 	}
 
 	/** Called once {@link Items} is ready (end of Bootstrap). */

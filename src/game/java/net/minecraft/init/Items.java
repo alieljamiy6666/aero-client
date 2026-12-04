@@ -238,6 +238,9 @@ public class Items {
 	public static final Item STRAW_BED;
 	public static final Item CHERRY_DOOR;
 	public static final Item BAMBOO_DOOR;
+	public static final Item BRUSH;
+	public static final Item TORCHFLOWER_SEEDS;
+	public static final Item PITCHER_POD;
 
 	private static Item getRegisteredItem(String name) {
 		Item item = Item.REGISTRY.getObject(new ResourceLocation(name));
@@ -478,6 +481,9 @@ public class Items {
 			STRAW_BED = getRegisteredItem("straw_bed");
 			CHERRY_DOOR = getRegisteredItem("cherry_door");
 			BAMBOO_DOOR = getRegisteredItem("bamboo_door");
+			BRUSH = getRegisteredItem("brush");
+			TORCHFLOWER_SEEDS = getRegisteredItem("torchflower_seeds");
+			PITCHER_POD = getRegisteredItem("pitcher_pod");
 		}
 	}
 }

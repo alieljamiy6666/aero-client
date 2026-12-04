@@ -122,8 +122,24 @@ public final class AeroModels {
 				more.add(set.mosaicSlab);
 			}
 		}
+		more.add(AeroBlocks.SUSPICIOUS_SAND);
+		more.add(AeroBlocks.SUSPICIOUS_GRAVEL);
+		more.add(AeroBlocks.DECORATED_POT);
+		more.add(AeroBlocks.TORCHFLOWER);
+		more.add(AeroBlocks.PITCHER_PLANT);
 		for (Block block : more) {
 			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
+		}
+
+		java.util.List<Item> moreItems = new java.util.ArrayList<Item>();
+		moreItems.add(Items.BRUSH);
+		moreItems.add(Items.TORCHFLOWER_SEEDS);
+		moreItems.add(Items.PITCHER_POD);
+		for (String sherd : net.minecraft.item.AeroItems.SHERDS) {
+			moreItems.add(net.minecraft.item.AeroItems.sherd(sherd));
+		}
+		for (Item item : moreItems) {
+			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());
 		}
 
 		Item[] items = { Items.CHERRY_DOOR, Items.BAMBOO_DOOR, Items.NETHERITE_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_SWORD, Items.NETHERITE_SHOVEL,

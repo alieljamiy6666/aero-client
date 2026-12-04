@@ -510,13 +510,57 @@ def _tex_ok(view, textures, value, depth=0):
     return view.exists("textures/" + norm_tex(value) + ".png")
 
 
-def model_chain(view, model, textures=None, chain=None, seen=None):
-    """Returns (ok, files) for a model: files = every model file in its parent chain."""
+FACES = {"north", "south", "east", "west", "up", "down"}
+
+
+def elements_problem(elements):
+    """Why 1.12 would refuse these model elements (None if they're fine)."""
+    if not isinstance(elements, list):
+        return "elements is not a list"
+    for e in elements:
+        if not isinstance(e, dict):
+            return "bad element"
+        for key in ("from", "to"):
+            v = e.get(key)
+            if not (isinstance(v, list) and len(v) == 3 and all(-16 <= c <= 32 for c in v)):
+                return "element %s %r is outside -16..32" % (key, v)
+        r = e.get("rotation")
+        if r is not None:
+            if r.get("axis") not in ("x", "y", "z") or r.get("angle") not in (0, 22.5, -22.5, 45, -45, 0.0):
+                return "element rotation %r (1.12 allows 0, 22.5, 45 on x/y/z)" % (r,)
+            if not (isinstance(r.get("origin"), list) and len(r["origin"]) == 3):
+                return "element rotation without origin"
+        faces = e.get("faces")
+        if not isinstance(faces, dict) or not faces:
+            return "element without faces"
+        for fname, f in faces.items():
+            if fname not in FACES:
+                return "unknown face %r" % fname
+            if not isinstance(f, dict) or not isinstance(f.get("texture"), str):
+                return "face without texture"
+            if f.get("rotation", 0) not in (0, 90, 180, 270):
+                return "face rotation %r" % f.get("rotation")
+            if "cullface" in f and f["cullface"] not in FACES:
+                return "bad cullface %r" % f["cullface"]
+    return None
+
+
+def model_chain(view, model, textures=None, chain=None, seen=None, elements=None, need_particle=False):
+    """Returns (ok, files) for a model: files = every model file in its parent chain.
+
+    Besides "does every file and texture exist", this checks what 1.12 would
+    draw as the purple/black missing texture: an element face whose "#name"
+    doesn't resolve, a "#name" pointing at the same model ("upward reference"),
+    element coordinates or rotations 1.12 refuses, and (for block models used
+    by a blockstate) a missing "particle" texture, which shows when breaking."""
     textures = dict(textures or {})
     chain = chain if chain is not None else []
     seen = seen if seen is not None else set()
     if model.startswith("builtin/") or model in BUILTIN_MODELS:
-        return all(_tex_ok(view, textures, v) for v in textures.values()), chain
+        if need_particle and not elements:
+            chain.append("(no elements: 1.12 draws a block model without elements as missing)")
+            return False, chain
+        return _final_ok(view, textures, elements, need_particle), chain
     rel = "models/" + model + ".json"
     chain.append(rel)
     if model in seen:
@@ -532,9 +576,35 @@ def model_chain(view, model, textures=None, chain=None, seen=None):
             return False, chain
     merged = dict(own)
     merged.update(textures)
+    if elements is None and js.get("elements"):
+        elements = js["elements"]
+        if elements_problem(elements):
+            chain.append("(%s)" % elements_problem(elements))
+            return False, chain
     if js.get("parent"):
-        return model_chain(view, norm_model(js["parent"]), merged, chain, seen)
-    return all(_tex_ok(view, merged, v) for v in merged.values()), chain
+        return model_chain(view, norm_model(js["parent"]), merged, chain, seen, elements, need_particle)
+    if need_particle and not elements:
+        # 1.12's ModelBakery logs "Missing elements" and uses the missing model
+        chain.append("(no elements: 1.12 draws a block model without elements as missing)")
+        return False, chain
+    ok = _final_ok(view, merged, elements, need_particle)
+    if not ok:
+        chain.append("(a texture or element face texture doesn't resolve%s)" %
+                     (", or no particle texture" if need_particle else ""))
+    return ok, chain
+
+
+def _final_ok(view, textures, elements, need_particle):
+    if not all(_tex_ok(view, textures, v) for v in textures.values()):
+        return False
+    for e in elements or []:
+        for f in e["faces"].values():
+            t = f["texture"]
+            if not _tex_ok(view, textures, t if t.startswith("#") else "#" + t if t in textures else t):
+                return False
+    if need_particle and elements and not ("particle" in textures and _tex_ok(view, textures, textures["particle"])):
+        return False
+    return True
 
 
 def find_broken(assets, writes):
@@ -567,7 +637,7 @@ def find_broken(assets, writes):
             if not isinstance(e, dict) or "model" not in e:
                 bad.append(([rel], "bad blockstate entry"))
                 continue
-            ok, chain = model_chain(view, norm_model(e["model"]))
+            ok, chain = model_chain(view, norm_model(e["model"]), need_particle=True)
             if not ok:
                 bad.append(([rel] + chain, "model %s can't find all its parts" % e["model"]))
     return bad

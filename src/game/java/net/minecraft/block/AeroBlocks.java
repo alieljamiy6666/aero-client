@@ -53,6 +53,14 @@ public final class AeroBlocks {
 	public static final WoodSet CHERRY = new WoodSet("cherry");
 	public static final WoodSet BAMBOO = new WoodSet("bamboo");
 	public static BlockPinkPetals PINK_PETALS;
+	/** Minecraft 1.20 archaeology. */
+	public static BlockSuspicious SUSPICIOUS_SAND;
+	public static BlockSuspicious SUSPICIOUS_GRAVEL;
+	public static BlockDecoratedPot DECORATED_POT;
+	public static BlockAeroFlower TORCHFLOWER;
+	public static BlockTorchflowerCrop TORCHFLOWER_CROP;
+	public static BlockPitcherPlant PITCHER_PLANT;
+	public static BlockPitcherCrop PITCHER_CROP;
 	public static BlockRedShrub RED_SHRUB;
 	public static BlockShelfMushroom SHELF_MUSHROOM;
 	public static BlockStrawBed STRAW_BED;
@@ -254,6 +262,27 @@ public final class AeroBlocks {
 		b.trapdoor = trapdoor(613, "bamboo_trapdoor", "bambooTrapdoor");
 		b.button = button(614, "bamboo_button", "bambooButton");
 		b.pressurePlate = plate(615, "bamboo_pressure_plate", "bambooPressurePlate");
+
+		// ---------------- Minecraft 1.20: archaeology ----------------
+		SUSPICIOUS_SAND = (BlockSuspicious) new BlockSuspicious(false).setHardness(0.25F)
+				.setSoundType(SoundType.SAND).setUnlocalizedName("suspiciousSand");
+		register(616, "suspicious_sand", SUSPICIOUS_SAND);
+		SUSPICIOUS_GRAVEL = (BlockSuspicious) new BlockSuspicious(true).setHardness(0.25F)
+				.setSoundType(SoundType.GROUND).setUnlocalizedName("suspiciousGravel");
+		register(617, "suspicious_gravel", SUSPICIOUS_GRAVEL);
+		DECORATED_POT = (BlockDecoratedPot) new BlockDecoratedPot().setHardness(0.0F).setSoundType(SoundType.STONE)
+				.setUnlocalizedName("decoratedPot");
+		register(618, "decorated_pot", DECORATED_POT);
+		TORCHFLOWER = (BlockAeroFlower) new BlockAeroFlower().setHardness(0.0F).setSoundType(SoundType.PLANT)
+				.setUnlocalizedName("torchflower");
+		register(619, "torchflower", TORCHFLOWER);
+		TORCHFLOWER_CROP = (BlockTorchflowerCrop) new BlockTorchflowerCrop().setUnlocalizedName("torchflowerCrop");
+		register(620, "torchflower_crop", TORCHFLOWER_CROP);
+		PITCHER_PLANT = (BlockPitcherPlant) new BlockPitcherPlant().setHardness(0.0F).setSoundType(SoundType.PLANT)
+				.setUnlocalizedName("pitcherPlant");
+		register(621, "pitcher_plant", PITCHER_PLANT);
+		PITCHER_CROP = (BlockPitcherCrop) new BlockPitcherCrop().setUnlocalizedName("pitcherCrop");
+		register(622, "pitcher_crop", PITCHER_CROP);
 	}
 
 	/** One wood type's blocks (Minecraft 1.20 Cherry and Bamboo). */
@@ -417,6 +446,8 @@ public final class AeroBlocks {
 		fire.setFireInfo(POPLAR_WOOD, 5, 5);
 		fire.setFireInfo(STRIPPED_POPLAR_WOOD, 5, 5);
 		fire.setFireInfo(PINK_PETALS, 60, 100);
+		fire.setFireInfo(TORCHFLOWER, 60, 100);
+		fire.setFireInfo(PITCHER_PLANT, 60, 100);
 
 		for (WoodSet set : new WoodSet[] { CHERRY, BAMBOO }) {
 			for (Block bl : new Block[] { set.planks, set.mosaic, set.stairs, set.mosaicStairs, set.slab,

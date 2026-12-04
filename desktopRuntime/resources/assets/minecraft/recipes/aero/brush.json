@@ -1,0 +1,27 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "F",
+        "I",
+        "S"
+    ],
+    "key": {
+        "F": {
+            "item": "minecraft:feather",
+            "data": 0
+        },
+        "I": {
+            "item": "minecraft:iron_ingot",
+            "data": 0
+        },
+        "S": {
+            "item": "minecraft:stick",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:brush",
+        "count": 1,
+        "data": 0
+    }
+}
