@@ -244,6 +244,10 @@ public abstract class BlockLeaves extends Block {
 
 	public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos,
 			EnumFacing side) {
+		if (this.leavesFancy && net.aeroclient.module.performance.SmartLeavesModule.active()
+				&& blockAccess.getBlockState(pos.offset(side)).getBlock() instanceof BlockLeaves) {
+			return false; // Aero Client: Smart Leaves hides the sides between two leaf blocks
+		}
 		return !this.leavesFancy && blockAccess.getBlockState(pos.offset(side)).getBlock() == this ? false
 				: super.shouldSideBeRendered(blockState, blockAccess, pos, side);
 	}

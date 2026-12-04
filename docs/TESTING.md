@@ -148,6 +148,33 @@ menu, HUD editor, in-game HUD) was checked at:
 - 480x270 and 683x325 (laptops and Chromebooks)
 - 960x540 and 1920x1080 (a big screen with a small GUI scale)
 
+## Version 1.1.0 (Step 21): the speed modules
+
+Tested in the desktop runtime on the same test computer (no graphics card,
+1166x518), in a new world with the seed `aero21`, looking out over the Roofed
+Forest at 1500, 1500 with render distance 8. On this computer the slowest part
+is handing the many separate drawings to the (software) graphics, not drawing
+pixels, so modules that save pixels or triangles gain less here than on a real
+Chromebook or laptop graphics chip.
+
+| Module | What was measured | Result |
+| --- | --- | --- |
+| Faster Chunk Loading | Time for the whole visible world to be rebuilt | **9.3 s → 4.8 s** (half of it showing after 1.7 s instead of 3.6 s) |
+| Render Scale | Frame rate at 100% / 75% / 50% | 14.4 / 15.3 / 16.5 FPS; the HUD and menus stay sharp (checked on screenshots, smooth and sharp) |
+| Dynamic FPS | Frame rate with the inventory open, Menu FPS set to 15 | 31 → **15.0** FPS; chat is not slowed down; after 3 minutes without input, **10.0** FPS |
+| Auto Render Distance | Render distance with a 30 FPS target | 8 → 7 → 6 → 5 chunks over 72 s as the frame rate rose to 24; back to 8 when turned off |
+| Entity Distance | Mobs drawn, set to 32 blocks | 2 → 0 (pigs placed 40-100 blocks away) |
+| Food Preview, Hunger & Saturation | Tooltip and hunger bar, holding a steak | "Hunger +8  Saturation +12.8"; saturated shanks glow gold, the 4 shanks a steak would fill blink |
+| Password Hider | Typing `/login MySecret123`, then pressing ↑ | Shows `/login ***********`; ↑ gives the command typed before it, not the password |
+| FPS Benchmark | A full run | 20 s, camera turns once around, result screen with average and 1% low; the result is kept after restarting |
+| Smart Leaves, Fast Biome Colors | Frame rate and rebuild time | Both work (fewer leaf faces; 1 biome lookup instead of 9), but the difference was within the noise on this computer |
+| All new modules on together | Errors in the log | None |
+
+Two planned modules were dropped after testing because Eaglercraft already
+does what they would have done: skipping chunks hidden behind hills, and
+skipping chunks hidden in the fog (its OptiFine-based code limits the
+visible-chunk search to a circle when fog is on).
+
 ## Bugs found and fixed
 
 1. **Title screen, small screens:** the logo overlapped the player card. The

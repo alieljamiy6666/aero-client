@@ -339,7 +339,7 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 	}
 
 	public void sendChatMessage(String msg, boolean addToChat) {
-		if (addToChat) {
+		if (addToChat && net.aeroclient.module.misc.PasswordHiderModule.shouldRemember(msg)) { // Aero Client: Password Hider
 			this.mc.ingameGUI.getChatGUI().addToSentMessages(msg);
 		}
 

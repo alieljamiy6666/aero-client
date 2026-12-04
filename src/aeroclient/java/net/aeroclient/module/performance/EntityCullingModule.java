@@ -73,7 +73,7 @@ public class EntityCullingModule extends Module {
 
 	public EntityCullingModule() {
 		super("Entity Culling", "Skips drawing mobs, players and chests you can't see because they're behind blocks.",
-				Category.RENDER, 0);
+				Category.PERFORMANCE, 0);
 		instance = this;
 		enabledByDefault();
 	}

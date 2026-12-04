@@ -7,6 +7,55 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [1.1.0] - 2026-12-04
+
+FPS boost, AppleSkin-style hunger info, an FPS Benchmark and a Password Hider.
+51 modules now (was 38).
+
+### Added
+
+**A new Performance category in the Aero menu**, with the speed modules in one place.
+
+- **Render Scale:** draws the world with fewer pixels (25-100%) and stretches
+  it to fill the screen, while the hotbar, chat and menus stay sharp. "Auto"
+  picks the scale by itself to stay near a target FPS.
+- **Faster Chunk Loading:** gives chunk building extra time while lots of
+  chunks are waiting, nearest and in front of you first. On the test computer
+  the world came back about **twice as fast** (9.3 s → 4.8 s).
+- **Dynamic FPS:** fewer frames while a menu is open in a world, and while
+  you're AFK. The game itself keeps running at full speed.
+- **Auto Render Distance:** lowers the render distance when the frame rate
+  stays under your target and raises it again when there's room.
+- **Entity Distance:** doesn't draw mobs and items that are far away.
+- **Block Entity Distance:** doesn't draw far-away chests, signs, banners and
+  heads (Minecraft draws them up to 64 blocks away).
+- **Smart Leaves:** Fancy trees without drawing the hidden leaves inside them.
+- **Fast Biome Colors:** less work per chunk; biome colors change in a step
+  instead of a fade.
+- **Animated Textures:** freeze lava, fire, portals and other animated blocks.
+  The compass and clock always keep working.
+- **Sky & Clouds:** turn off clouds, stars, the sun and moon, or sunset colors.
+
+**Hunger (ideas from the AppleSkin mod):**
+- **Hunger & Saturation:** saturated hunger shanks glow gold, and while you
+  hold food, the shanks it would fill blink.
+- **Food Preview:** food tooltips show how much hunger and saturation they give.
+
+**Password Hider** (on by default): `/login`, `/register`, `/changepassword`
+and similar commands show your password as stars while you type, and they're
+kept out of your chat history.
+
+**FPS Benchmark:** the new gauge button in the Aero menu runs a 20-second test
+(your camera turns once around) and shows the average FPS and the 1% low, with
+your last results to compare settings.
+
+### Changed
+- The Low-end Preset also turns on Render Scale (75%), Entity Distance,
+  Block Entity Distance, Fast Biome Colors, Faster Chunk Loading, Animated
+  Textures and Dynamic FPS.
+- Entity Culling, Particle Limit, Smart Chunk Updates, Fast Text and Background
+  FPS Limit moved from Render to the new Performance category.
+
 ## [1.0.0] - 2026-12-04
 
 The first version of Aero Client: a fast, fair-play Eaglercraft 1.12.2 client
@@ -67,4 +116,5 @@ for the browser, made by AliEljamiy6666.
 - The bugs found while testing for this release are listed in
   [docs/TESTING.md](docs/TESTING.md).
 
+[1.1.0]: https://github.com/alieljamiy6666/aero-client/releases/tag/v1.1.0
 [1.0.0]: https://github.com/alieljamiy6666/aero-client/releases/tag/v1.0.0

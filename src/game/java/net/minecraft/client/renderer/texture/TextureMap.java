@@ -261,8 +261,16 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 	}
 
 	public void updateAnimations() {
+		boolean anyMoving = false;
 		for (int j = 0, l = this.listAnimatedSprites.size(); j < l; ++j) {
-			this.listAnimatedSprites.get(j).updateAnimation();
+			TextureAtlasSprite sprite = this.listAnimatedSprites.get(j);
+			if (!net.aeroclient.module.performance.AnimatedTexturesModule.isFrozen(sprite)) { // Aero Client
+				sprite.updateAnimation();
+				anyMoving = true;
+			}
+		}
+		if (!anyMoving) {
+			return; // Aero Client: Animated Textures froze them all
 		}
 
 		for (int i = 0; i < copyColorFramebuffer.length; ++i) {
@@ -271,7 +279,10 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 			PlatformOpenGL._wglBindFramebuffer(_GL_FRAMEBUFFER, copyColorFramebuffer[i]);
 			GlStateManager.viewport(0, 0, w, h);
 			for (int j = 0, l = this.listAnimatedSprites.size(); j < l; ++j) {
-				this.listAnimatedSprites.get(j).copyAnimationFrame(w, h, i);
+				TextureAtlasSprite sprite = this.listAnimatedSprites.get(j);
+				if (!net.aeroclient.module.performance.AnimatedTexturesModule.isFrozen(sprite)) { // Aero Client
+					sprite.copyAnimationFrame(w, h, i);
+				}
 			}
 		}
 

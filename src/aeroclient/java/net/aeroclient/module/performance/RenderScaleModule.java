@@ -1,0 +1,170 @@
+package net.aeroclient.module.performance;
+
+import net.aeroclient.module.Category;
+import net.aeroclient.module.Module;
+import net.aeroclient.module.setting.BooleanSetting;
+import net.aeroclient.module.setting.NumberSetting;
+import net.lax1dude.eaglercraft.opengl.GlStateManager;
+import net.lax1dude.eaglercraft.opengl.WorldRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+
+/**
+ * Draws the world with fewer pixels and stretches it to fill the screen, while
+ * the hotbar, chat, menus and HUD stay sharp. Drawing pixels is the slowest
+ * part on most Chromebooks and laptops (and on screens with lots of tiny
+ * pixels), so 75% scale draws only about half as many and is often much
+ * faster. "Auto" picks the scale by itself to stay near your target FPS.
+ */
+public class RenderScaleModule extends Module {
+
+	private static RenderScaleModule instance;
+
+	private final NumberSetting scale = add(new NumberSetting("Scale (%)",
+			"How much of the full resolution the world is drawn at.", 75, 25, 100, 5));
+	private final BooleanSetting smooth = add(new BooleanSetting("Smooth",
+			"On: blended, softer picture. Off: sharp, blocky pixels.", true));
+	private final BooleanSetting auto = add(new BooleanSetting("Auto",
+			"Lower the scale by itself when FPS drops below the target, and raise it again when there's room.",
+			false));
+	private final NumberSetting target = add(new NumberSetting("Target FPS",
+			"With Auto on: the frame rate to aim for.", 30, 20, 60, 5));
+	{
+		this.target.visibleWhen(() -> this.auto.isOn());
+	}
+
+	private final ScaledWorldFramebuffer framebuffer = new ScaledWorldFramebuffer();
+	/** The scale in use, 0.25 to 1. With Auto, it moves between 50% and the Scale setting. */
+	private float current = 1.0F;
+	private long lastAutoCheck;
+	private boolean drawing;
+	private int realWidth, realHeight;
+
+	public RenderScaleModule() {
+		super("Render Scale", "Draws the world with fewer pixels for more FPS. Menus stay sharp.",
+				Category.PERFORMANCE, 0);
+		instance = this;
+	}
+
+	@Override
+	protected void onEnable() {
+		this.current = (float) (this.scale.get() / 100.0D);
+		this.lastAutoCheck = System.currentTimeMillis();
+	}
+
+	@Override
+	protected void onDisable() {
+		this.framebuffer.destroy();
+	}
+
+	/** Used by the Low-end preset: 75%, smooth. */
+	void applyLowEnd() {
+		this.scale.set(75.0D);
+		this.smooth.set(true);
+		this.current = 0.75F;
+	}
+
+	/** The scale the world is drawn at right now, as a percentage (100 when off). */
+	public static int currentPercent() {
+		return instance == null || !instance.isEnabled() ? 100 : Math.round(instance.current * 100.0F);
+	}
+
+	/**
+	 * Called just before the world is drawn. If the world should be drawn
+	 * smaller, starts drawing into the smaller picture and returns true;
+	 * {@link #endWorld} must then be called after the world is drawn.
+	 */
+	public static boolean beginWorld(Minecraft mc) {
+		RenderScaleModule m = instance;
+		if (m == null || !m.isEnabled()) {
+			return false;
+		}
+		m.updateScale();
+		if (m.current >= 0.999F) {
+			return false;
+		}
+		m.realWidth = mc.displayWidth;
+		m.realHeight = mc.displayHeight;
+		int w = Math.max(1, Math.round(m.realWidth * m.current));
+		int h = Math.max(1, Math.round(m.realHeight * m.current));
+		m.framebuffer.begin(w, h);
+		GlStateManager.viewport(0, 0, w, h);
+		// the world reads the screen size for its viewport and shape, so it sees the smaller size
+		mc.displayWidth = w;
+		mc.displayHeight = h;
+		m.drawing = true;
+		return true;
+	}
+
+	/** Called after the world is drawn: puts the real size back and stretches the picture over the screen. */
+	public static void endWorld(Minecraft mc) {
+		RenderScaleModule m = instance;
+		if (m == null || !m.drawing) {
+			return;
+		}
+		m.drawing = false;
+		mc.displayWidth = m.realWidth;
+		mc.displayHeight = m.realHeight;
+		m.framebuffer.end();
+		GlStateManager.viewport(0, 0, m.realWidth, m.realHeight);
+
+		GlStateManager.matrixMode(5889); // projection
+		GlStateManager.pushMatrix();
+		GlStateManager.loadIdentity();
+		GlStateManager.ortho(0.0D, 1.0D, 0.0D, 1.0D, -1.0D, 1.0D);
+		GlStateManager.matrixMode(5888); // model view
+		GlStateManager.pushMatrix();
+		GlStateManager.loadIdentity();
+		GlStateManager.disableDepth();
+		GlStateManager.depthMask(false);
+		GlStateManager.disableBlend();
+		GlStateManager.disableAlpha();
+		GlStateManager.disableFog();
+		GlStateManager.disableLighting();
+		GlStateManager.enableTexture2D();
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		m.framebuffer.setSmooth(m.smooth.isOn());
+
+		Tessellator tessellator = Tessellator.getInstance();
+		WorldRenderer buffer = tessellator.getBuffer();
+		buffer.begin(7, DefaultVertexFormats.POSITION_TEX);
+		buffer.pos(0.0D, 0.0D, 0.0D).tex(0.0D, 0.0D).endVertex();
+		buffer.pos(1.0D, 0.0D, 0.0D).tex(1.0D, 0.0D).endVertex();
+		buffer.pos(1.0D, 1.0D, 0.0D).tex(1.0D, 1.0D).endVertex();
+		buffer.pos(0.0D, 1.0D, 0.0D).tex(0.0D, 1.0D).endVertex();
+		tessellator.draw();
+
+		GlStateManager.depthMask(true);
+		GlStateManager.enableDepth();
+		GlStateManager.enableAlpha();
+		GlStateManager.matrixMode(5889);
+		GlStateManager.popMatrix();
+		GlStateManager.matrixMode(5888);
+		GlStateManager.popMatrix();
+	}
+
+	/** Without Auto: the Scale setting. With Auto: every 2 seconds, a step down or up toward the target FPS. */
+	private void updateScale() {
+		float max = (float) (this.scale.get() / 100.0D);
+		if (!this.auto.isOn()) {
+			this.current = max;
+			return;
+		}
+		long now = System.currentTimeMillis();
+		if (now - this.lastAutoCheck < 2000L) {
+			this.current = Math.min(this.current, max);
+			return;
+		}
+		this.lastAutoCheck = now;
+		int fps = Minecraft.getDebugFPS();
+		double goal = this.target.get();
+		float min = Math.min(0.5F, max);
+		if (fps < goal * 0.9D) {
+			this.current = Math.max(min, this.current - 0.1F);
+		} else if (fps > goal * 1.3D) {
+			this.current = Math.min(max, this.current + 0.05F);
+		}
+		this.current = Math.max(min, Math.min(max, this.current));
+	}
+}

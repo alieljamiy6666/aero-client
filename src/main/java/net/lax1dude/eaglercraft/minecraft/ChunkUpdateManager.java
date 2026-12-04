@@ -204,6 +204,11 @@ public class ChunkUpdateManager {
 		WorldVertexBufferUploader.uploadDisplayList(parInt1, chunkRenderer);
 	}
 
+	/** Aero Client: how many chunks are waiting to be built (Faster Chunk Loading keeps this topped up). */
+	public int aeroQueueSize() {
+		return queue.size();
+	}
+
 	public boolean isAlreadyQueued(RenderChunk update) {
 		for (int i = 0, l = queue.size(); i < l; ++i) {
 			if (queue.get(i).getRenderChunk() == update) {

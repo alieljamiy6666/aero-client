@@ -59,14 +59,14 @@ public class ClickGuiScreen extends GuiScreen {
 
 	private static final Category[] CATEGORIES = Category.values();
 	private static final PixelIcons.Icon[] CATEGORY_ICONS = { PixelIcons.ALL, PixelIcons.RENDER, PixelIcons.HUD,
-			PixelIcons.MISC, PixelIcons.PVP };
+			PixelIcons.MISC, PixelIcons.PVP, PixelIcons.PERFORMANCE };
 
-	private static final int BTN_HUD = 0, BTN_COSMETICS = 1, BTN_PROFILES = 2, BTN_KEYBINDS = 3, BTN_SETTINGS = 4,
-			BTN_CLOSE = 5;
-	private static final PixelIcons.Icon[] BUTTON_ICONS = { PixelIcons.MOVE, PixelIcons.CAPE, PixelIcons.PROFILE,
-			PixelIcons.KEYBOARD, PixelIcons.GEAR, PixelIcons.CLOSE };
-	private static final String[] BUTTON_TIPS = { "HUD Editor", "Cosmetics (Capes)", "Profiles", "Keybinds",
-			"Client Settings", "Close (Right Shift)" };
+	private static final int BTN_HUD = 0, BTN_BENCHMARK = 1, BTN_COSMETICS = 2, BTN_PROFILES = 3, BTN_KEYBINDS = 4,
+			BTN_SETTINGS = 5, BTN_CLOSE = 6;
+	private static final PixelIcons.Icon[] BUTTON_ICONS = { PixelIcons.MOVE, PixelIcons.GAUGE, PixelIcons.CAPE,
+			PixelIcons.PROFILE, PixelIcons.KEYBOARD, PixelIcons.GEAR, PixelIcons.CLOSE };
+	private static final String[] BUTTON_TIPS = { "HUD Editor", "FPS Benchmark", "Cosmetics (Capes)", "Profiles",
+			"Keybinds", "Client Settings", "Close (Right Shift)" };
 
 	private static final String VERSION_TEXT = "v" + AeroClient.VERSION;
 	private static final String CREDIT_TEXT = AeroClient.getDisplayName() + " - Made by " + AeroClient.AUTHOR;
@@ -169,7 +169,7 @@ public class ClickGuiScreen extends GuiScreen {
 		this.winX = Math.round((this.width - this.winW) / 2.0F);
 		this.winY = Math.round((this.height - this.winH) / 2.0F);
 		this.narrow = this.winW < 380;
-		this.sideW = this.narrow ? 28 : 88;
+		this.sideW = this.narrow ? 28 : 96;
 		this.contentX = this.winX + this.sideW;
 		this.contentY = this.winY + HEADER_H;
 		this.contentW = this.winW - this.sideW;
@@ -510,9 +510,14 @@ public class ClickGuiScreen extends GuiScreen {
 			icon.draw(Math.round(iconX + (8 - icon.getWidth()) / 2.0F), Math.round(y + 6 + (8 - icon.getHeight()) / 2.0F),
 					1.0F, Widgets.fade(color, a));
 			if (!this.narrow) {
-				Widgets.text(this.fontRendererObj, CATEGORIES[i].getDisplayName(), this.winX + 27, y + 6, color, a);
-				Widgets.textRight(this.fontRendererObj, this.categoryCounts[i], this.contentX - 10, y + 6,
-						sel ? Theme.withAlpha(Theme.accentLight, 0.8F) : 0xFF4B5563, a);
+				String name = CATEGORIES[i].getDisplayName();
+				Widgets.text(this.fontRendererObj, name, this.winX + 27, y + 6, color, a);
+				// the count goes on the right, when there's room next to the name
+				int countW = this.fontRendererObj.getStringWidth(this.categoryCounts[i]);
+				if (this.winX + 27 + this.fontRendererObj.getStringWidth(name) + 4 <= this.contentX - 10 - countW) {
+					Widgets.textRight(this.fontRendererObj, this.categoryCounts[i], this.contentX - 10, y + 6,
+							sel ? Theme.withAlpha(Theme.accentLight, 0.8F) : 0xFF4B5563, a);
+				}
 			}
 		}
 
@@ -728,6 +733,9 @@ public class ClickGuiScreen extends GuiScreen {
 		switch (index) {
 		case BTN_HUD:
 			this.mc.displayGuiScreen(new HudEditorScreen(this));
+			break;
+		case BTN_BENCHMARK:
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroBenchmarkScreen(this, false));
 			break;
 		case BTN_COSMETICS:
 			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroCosmeticsScreen(this));

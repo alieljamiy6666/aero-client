@@ -22,6 +22,10 @@ public class BiomeColorHelper {
 
 	private static int getColorAtPos(IBlockAccess blockAccess, BlockPos pos,
 			BiomeColorHelper.ColorResolver colorResolver) {
+		if (net.aeroclient.module.performance.FastBiomeColorsModule.active()) {
+			// Aero Client: Fast Biome Colors uses this block's own biome instead of blending 9
+			return colorResolver.getColorAtPos(blockAccess.getBiome(pos), pos);
+		}
 		int i = 0;
 		int j = 0;
 		int k = 0;

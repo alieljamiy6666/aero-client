@@ -19,7 +19,7 @@ public class ParticleLimitModule extends Module {
 
 	public ParticleLimitModule() {
 		super("Particle Limit", "Caps how many particles can exist so effects can't freeze the game.",
-				Category.RENDER, 0);
+				Category.PERFORMANCE, 0);
 		instance = this;
 		enabledByDefault();
 	}

@@ -922,7 +922,15 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				i = Math.max(i, 60);
 				long j = EagRuntime.nanoTime() - nanoTime;
 				long k = Math.max((long) (1000000000 / i / 4) - j, 0L);
-				this.renderWorld(partialTicks, EagRuntime.nanoTime() + k);
+				// Aero Client: Render Scale draws the world into a smaller picture, then stretches it
+				boolean aeroScaled = net.aeroclient.module.performance.RenderScaleModule.beginWorld(this.mc);
+				try {
+					this.renderWorld(partialTicks, EagRuntime.nanoTime() + k);
+				} finally {
+					if (aeroScaled) {
+						net.aeroclient.module.performance.RenderScaleModule.endWorld(this.mc);
+					}
+				}
 
 				if (this.mc.isSingleplayer() && this.timeWorldIcon < Minecraft.getSystemTime() - 1000L) {
 					this.timeWorldIcon = Minecraft.getSystemTime();
@@ -1259,7 +1267,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
 	private void renderCloudsCheck(RenderGlobal renderGlobalIn, float partialTicks, int pass, double p_180437_4_,
 			double p_180437_6_, double p_180437_8_) {
-		if (this.mc.gameSettings.shouldRenderClouds() != 0) {
+		if (this.mc.gameSettings.shouldRenderClouds() != 0
+				&& !net.aeroclient.module.performance.SkyCloudsModule.hideClouds()) { // Aero Client: Sky & Clouds
 			GlStateManager.matrixMode(5889);
 			GlStateManager.loadIdentity();
 			GlStateManager.gluPerspective(this.getFOVModifier(partialTicks, true), (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, this.farPlaneDistance * 4.0F);

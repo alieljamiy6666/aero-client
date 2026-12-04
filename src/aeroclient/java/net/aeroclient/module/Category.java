@@ -12,7 +12,8 @@ public enum Category {
 	RENDER("Render"),
 	HUD("HUD"),
 	MISC("Misc"),
-	PVP("PvP");
+	PVP("PvP"),
+	PERFORMANCE("Performance");
 
 	private final String displayName;
 

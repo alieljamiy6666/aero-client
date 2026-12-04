@@ -2,6 +2,17 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 1.1.0 | FPS boost
++ New Performance category in the Aero menu (Right Shift)
++ Render Scale: the world is drawn with fewer pixels for more FPS, while menus stay sharp
++ Faster Chunk Loading: the world loads about twice as fast, starting in front of you
++ Dynamic FPS, Auto Render Distance, Entity Distance and Block Entity Distance
++ Smart Leaves, Fast Biome Colors, Animated Textures and Sky & Clouds
++ Hunger & Saturation and Food Preview: see saturation and what food will fill
++ Password Hider: /login and /register passwords show as stars
++ FPS Benchmark: the gauge button in the Aero menu tests your FPS in 20 seconds
+* The Low-end Preset turns on the new speed modules too
+
 # 1.0.0 | The first version
 + A fresh rounded look for every menu, with 6 accent colors to pick from
 + Right Shift opens the Aero menu: 38 modules in Render, HUD, Misc and PvP, with search

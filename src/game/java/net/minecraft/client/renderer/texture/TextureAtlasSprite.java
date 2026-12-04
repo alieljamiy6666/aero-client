@@ -20,6 +20,9 @@ import net.minecraft.util.ReportedException;
 import net.minecraft.util.ResourceLocation;
 
 public class TextureAtlasSprite {
+
+	/** Aero Client: what kind of animation this is (Animated Textures), -1 until first checked. */
+	public int aeroAnimKind = -1;
 	private final String iconName;
 	protected List<int[][]> framesTextureData = Lists.<int[][]>newArrayList();
 	private AnimationMetadataSection animationMetadata;

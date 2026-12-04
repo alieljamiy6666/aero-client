@@ -15,8 +15,9 @@ public final class LowEndPreset {
 
 	/** What the button changes, shown as its tooltip. */
 	public static final String[] CHANGES = {
-			"Turns on every performance option: Entity Culling, Particle Limit (400), Smart Chunk Updates,"
-					+ " Fast Text and Background FPS Limit (5 FPS).",
+			"Turns on the performance modules: Render Scale (75%), Entity Culling, Entity Distance (40),"
+					+ " Block Entity Distance (24), Fast Biome Colors, Faster Chunk Loading, Smart Chunk Updates,"
+					+ " Particle Limit (400), Animated Textures, Fast Text, Dynamic FPS and Background FPS Limit (5 FPS).",
 			"Render distance: 4 chunks at most",
 			"Graphics: Fast",
 			"Smooth Lighting: Off",
@@ -40,6 +41,18 @@ public final class LowEndPreset {
 				m.setEnabled(true);
 			} else if (m instanceof BackgroundFpsModule) {
 				((BackgroundFpsModule) m).applyLowEnd();
+				m.setEnabled(true);
+			} else if (m instanceof FastBiomeColorsModule || m instanceof FasterChunkLoadingModule
+					|| m instanceof DynamicFpsModule || m instanceof AnimatedTexturesModule) {
+				m.setEnabled(true);
+			} else if (m instanceof EntityDistanceModule) {
+				((EntityDistanceModule) m).applyLowEnd();
+				m.setEnabled(true);
+			} else if (m instanceof BlockEntityDistanceModule) {
+				((BlockEntityDistanceModule) m).applyLowEnd();
+				m.setEnabled(true);
+			} else if (m instanceof RenderScaleModule) {
+				((RenderScaleModule) m).applyLowEnd();
 				m.setEnabled(true);
 			}
 		}

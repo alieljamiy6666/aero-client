@@ -23,7 +23,7 @@ public class FastTextModule extends Module {
 	private static FastTextModule instance;
 
 	public FastTextModule() {
-		super("Fast Text", "Draws text in far fewer steps. Looks the same, runs faster.", Category.RENDER, 0);
+		super("Fast Text", "Draws text in far fewer steps. Looks the same, runs faster.", Category.PERFORMANCE, 0);
 		instance = this;
 		enabledByDefault();
 	}

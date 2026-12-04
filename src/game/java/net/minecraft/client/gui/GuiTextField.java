@@ -48,6 +48,8 @@ public class GuiTextField extends Gui {
 	 * text.
 	 */
 	private int lineScrollOffset;
+	/** Aero Client: set on the chat box, so Password Hider can hide passwords in it. */
+	public boolean aeroHidePasswords;
 	private int cursorPosition;
 
 	/** other selection position, maybe the same as the cursor */
@@ -459,7 +461,9 @@ public class GuiTextField extends Gui {
 			int i = this.isEnabled ? this.enabledColor : this.disabledColor;
 			int j = this.cursorPosition - this.lineScrollOffset;
 			int k = this.selectionEnd - this.lineScrollOffset;
-			String s = this.fontRendererInstance.trimStringToWidth(this.text.substring(this.lineScrollOffset),
+			String aeroShown = this.aeroHidePasswords ? net.aeroclient.module.misc.PasswordHiderModule.mask(this.text)
+					: this.text; // Aero Client: Password Hider shows passwords as stars (same length)
+			String s = this.fontRendererInstance.trimStringToWidth(aeroShown.substring(this.lineScrollOffset),
 					this.getWidth());
 			boolean flag = j >= 0 && j <= s.length();
 			boolean flag1 = this.isFocused && this.cursorCounter / 6 % 2 == 0 && flag;

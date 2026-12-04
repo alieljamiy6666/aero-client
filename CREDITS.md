@@ -14,6 +14,20 @@ Aero Client exists because of a lot of other people's work. Thank you!
 | **Mojang Studios** | Made Minecraft. |
 | **The Youth Center SMP players and staff** | Aero Client's featured server. |
 
+### Ideas from other mods
+
+Some Aero Client modules do the same job as well-known mods for other versions
+of Minecraft. No code or pictures were copied; Aero Client has its own versions
+written for Eaglercraft, and these mods get the credit for the ideas:
+
+| Mod | By | Idea used in |
+| --- | --- | --- |
+| [Sodium](https://github.com/CaffeineMC/sodium) | JellySquid and the CaffeineMC team | Faster Chunk Loading, Fast Biome Colors |
+| [AppleSkin](https://github.com/squeek502/AppleSkin) | squeek502 | Hunger & Saturation, Food Preview |
+| [OptiFine](https://optifine.net/) | sp614x | Smart Leaves, Fast Biome Colors ("Smooth Biomes"), Animated Textures, Sky & Clouds |
+| [Dynamic FPS](https://github.com/juliand665/Dynamic-FPS) | juliand665 | Dynamic FPS |
+| Minecraft 1.16 and newer | Mojang Studios | Entity Distance (newer versions have an "Entity Distance" video setting) |
+
 ## Licenses
 
 **Aero Client and Eaglercraft 1.12** are licensed under the

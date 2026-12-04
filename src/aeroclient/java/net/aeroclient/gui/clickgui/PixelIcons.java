@@ -61,6 +61,27 @@ public final class PixelIcons {
 			".#.##...",
 			"#...#...");
 
+	public static final Icon PERFORMANCE = new Icon(
+			"....###.",
+			"...###..",
+			"..###...",
+			".######.",
+			"...###..",
+			"..###...",
+			".##.....",
+			"#.......");
+
+	/** A speedometer, for the FPS Benchmark. */
+	public static final Icon GAUGE = new Icon(
+			"..####..",
+			".#....#.",
+			"#....#.#",
+			"#...#..#",
+			"#..##..#",
+			"#......#",
+			".######.",
+			"........");
+
 	public static final Icon CAPE = new Icon(
 			"..####..",
 			".######.",

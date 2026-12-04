@@ -574,6 +574,10 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 									}
 									continue;
 								}
+								if (!entity2.isRidingOrBeingRiddenBy(this.mc.player)
+										&& net.aeroclient.module.performance.EntityDistanceModule.isTooFar(entity2, d0, d1, d2)) {
+									continue; // Aero Client: Entity Distance
+								}
 								++this.countEntitiesRendered;
 								this.renderManager.renderEntityStatic(entity2, partialTicks, false);
 								if (this.isOutlineActive(entity2, entity, camera)) {
@@ -606,8 +610,9 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 				if (!list3.isEmpty()) {
 					for (int m = 0, n = list3.size(); m < n; ++m) {
 						TileEntity te = (TileEntity) list3.get(m);
-						if (net.aeroclient.module.performance.EntityCullingModule.isHidden(te)) {
-							continue; // Aero Client: Entity Culling
+						if (net.aeroclient.module.performance.EntityCullingModule.isHidden(te)
+								|| net.aeroclient.module.performance.BlockEntityDistanceModule.isTooFar(te)) {
+							continue; // Aero Client: Entity Culling, Block Entity Distance
 						}
 						TileEntityRendererDispatcher.instance.renderTileEntity(te, partialTicks, -1);
 					}
@@ -1147,7 +1152,7 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 			float[] afloat = this.theWorld.provider
 					.calcSunriseSunsetColors(this.theWorld.getCelestialAngle(partialTicks), partialTicks);
 
-			if (afloat != null) {
+			if (afloat != null && !net.aeroclient.module.performance.SkyCloudsModule.hideSunrise()) { // Aero Client: Sky & Clouds
 				GlStateManager.disableTexture2D();
 				GlStateManager.shadeModel(7425);
 				GlStateManager.pushMatrix();
@@ -1195,14 +1200,16 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 			GlStateManager.color(1.0F, 1.0F, 1.0F, f16);
 			GlStateManager.rotate(-90.0F, 0.0F, 1.0F, 0.0F);
 			GlStateManager.rotate(this.theWorld.getCelestialAngle(partialTicks) * 360.0F, 1.0F, 0.0F, 0.0F);
-			this.renderEngine.bindTexture(SUN_TEXTURES);
-			GlStateManager.callList(glSunList);
-			this.renderEngine.bindTexture(MOON_PHASES_TEXTURES);
-			GlStateManager.callList(getMoonList(this.theWorld.getMoonPhase()));
+			if (!net.aeroclient.module.performance.SkyCloudsModule.hideSunMoon()) { // Aero Client: Sky & Clouds
+				this.renderEngine.bindTexture(SUN_TEXTURES);
+				GlStateManager.callList(glSunList);
+				this.renderEngine.bindTexture(MOON_PHASES_TEXTURES);
+				GlStateManager.callList(getMoonList(this.theWorld.getMoonPhase()));
+			}
 			GlStateManager.disableTexture2D();
 			float f15 = this.theWorld.getStarBrightness(partialTicks) * f16;
 
-			if (f15 > 0.0F) {
+			if (f15 > 0.0F && !net.aeroclient.module.performance.SkyCloudsModule.hideStars()) { // Aero Client: Sky & Clouds
 				GlStateManager.color(f15, f15, f15, f15);
 
 				GlStateManager.callList(this.starGLCallList);
@@ -1258,9 +1265,14 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 	public void updateChunks(long finishTimeNano) {
 		if (net.aeroclient.module.performance.SmartChunkUpdatesModule.active()) {
 			// Aero Client: Smart Chunk Updates gives chunk building a small budget instead of 100 ms extra
+			// Aero Client: Faster Chunk Loading adds time while lots of chunks are waiting
+			long aeroNow = System.nanoTime();
+			int aeroWaiting = this.chunksToUpdate.size() + this.renderDispatcher.aeroQueueSize();
 			this.displayListEntitiesDirty |= this.renderDispatcher.updateChunks(
-					net.aeroclient.module.performance.SmartChunkUpdatesModule.deadline(System.nanoTime()),
-					net.aeroclient.module.performance.SmartChunkUpdatesModule.maxPerFrame());
+					net.aeroclient.module.performance.FasterChunkLoadingModule.deadline(aeroNow,
+							net.aeroclient.module.performance.SmartChunkUpdatesModule.deadline(aeroNow), aeroWaiting),
+					net.aeroclient.module.performance.FasterChunkLoadingModule.maxPerFrame(
+							net.aeroclient.module.performance.SmartChunkUpdatesModule.maxPerFrame(), aeroWaiting));
 		} else {
 		finishTimeNano = (long)((double)finishTimeNano + 1.0E8D);
         this.displayListEntitiesDirty |= this.renderDispatcher.updateChunks(finishTimeNano);
@@ -1299,7 +1311,24 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
         int k = Config.getUpdatesPerFrame();
         int i = k * 2;
 
-        if (!this.chunksToUpdate.isEmpty()) {
+        if (net.aeroclient.module.performance.FasterChunkLoadingModule.active() && !this.chunksToUpdate.isEmpty()
+                && this.mc.getRenderViewEntity() != null) {
+            // Aero Client: Faster Chunk Loading keeps the builder busy, nearest and in front first
+            RenderChunk[] best = net.aeroclient.module.performance.FasterChunkLoadingModule.pickBest(this.chunksToUpdate,
+                    net.aeroclient.module.performance.FasterChunkLoadingModule.room(this.renderDispatcher.aeroQueueSize(),
+                            this.chunksToUpdate.size() + this.renderDispatcher.aeroQueueSize()),
+                    this.mc.getRenderViewEntity(), this.mc.getRenderPartialTicks());
+            for (int b = 0; b < best.length && best[b] != null; ++b) {
+                RenderChunk renderchunk3 = best[b];
+                boolean flag3 = renderchunk3.isNeedsUpdateCustom() ? this.renderDispatcher.updateChunkNow(renderchunk3)
+                        : this.renderDispatcher.updateChunkLater(renderchunk3);
+                if (!flag3) {
+                    break;
+                }
+                renderchunk3.clearNeedsUpdate();
+                this.chunksToUpdate.remove(renderchunk3);
+            }
+        } else if (!this.chunksToUpdate.isEmpty()) {
             Iterator<RenderChunk> iterator1 = this.chunksToUpdate.iterator();
 
             while (iterator1.hasNext()) {

@@ -20,7 +20,7 @@ public class BackgroundFpsModule extends Module {
 
 	public BackgroundFpsModule() {
 		super("Background FPS Limit", "Saves battery by drawing fewer frames while the game isn't focused.",
-				Category.RENDER, 0);
+				Category.PERFORMANCE, 0);
 		instance = this;
 		enabledByDefault();
 	}

@@ -29,7 +29,7 @@ public class SmartChunkUpdatesModule extends Module {
 
 	public SmartChunkUpdatesModule() {
 		super("Smart Chunk Updates", "Builds chunks a little at a time so turning around doesn't stutter.",
-				Category.RENDER, 0);
+				Category.PERFORMANCE, 0);
 		instance = this;
 		enabledByDefault();
 	}

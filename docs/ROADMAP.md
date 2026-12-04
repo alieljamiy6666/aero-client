@@ -12,62 +12,63 @@ Sodium and AppleSkin are mods for other versions of Minecraft, so they can't be
 added as they are. Aero Client gets its own versions of what they do, with
 credit to them for the idea.
 
-## Step 21: FPS boost and AppleSkin-style hunger (12) → 50 modules, v1.1.0
+## Step 21: FPS boost, AppleSkin-style hunger, Password Hider (13) → 51 modules, v1.1.0 ✅ done
 
-Inspired by Sodium: **Render Scale** (draws the world with fewer pixels; the
-biggest boost on Chromebooks), **Dynamic FPS** (slows down in menus and when
-you're away), **Faster Chunk Building**, **Smart Culling** (skips what's hidden
-behind hills), **Entity Distance**, **Block Entity Distance** (chests, signs,
-banners), **Animated Textures** (turn off water/lava/fire animation),
-**Fog Culling**, **Sky & Clouds Quality**, **Memory Saver**.
+A new **Performance** category, with **Render Scale**, **Faster Chunk
+Loading**, **Dynamic FPS**, **Auto Render Distance**, **Entity Distance**,
+**Block Entity Distance**, **Smart Leaves**, **Fast Biome Colors**,
+**Animated Textures** and **Sky & Clouds**; **Hunger & Saturation** and
+**Food Preview** (AppleSkin's ideas); **Password Hider**; and the **FPS
+Benchmark** (20 seconds, in the Aero menu).
 
-Inspired by AppleSkin: **Hunger & Saturation** (shows saturation and what
-food will restore on the hunger bar), **Food Preview** (food values in
-tooltips).
+Changed from the first plan, after testing: "Smart Culling" and "Fog Culling"
+were dropped because Eaglercraft already does both (its OptiFine-based code
+skips chunks hidden behind hills and in the fog). "Memory Saver" was dropped
+because there was nothing real for it to save in a browser. In their place:
+Smart Leaves, Fast Biome Colors and Auto Render Distance. Password Hider was
+added (asked for), and Language Quick Switch moved out of Step 28 so the total
+stays 150.
 
-New feature: **FPS Benchmark**, a 30-second test that gives your computer a
-score, to compare settings.
-
-## Step 22: HUD, part 1 (11) → 61, v1.2.0
+## Step 22: HUD, part 1 (11) → 62, v1.2.0
 
 Compass Bar, Day Counter, Session Stats, Item Counter (arrows, blocks,
 potions), Light Level, Memory Usage, Session Timer, Reach Display, Scoreboard
 Editor, Boss Bar Editor, Tab List Editor.
 
-## Step 23: HUD, part 2 (10) → 71, v1.3.0
+## Step 23: HUD, part 2 (10) → 72, v1.3.0
 
 FPS Graph, Ping Graph, Biome Display, World Time, Weather Display, Server
 Address, Player Counter, Held Item Info, Pack Display, Death Coordinates.
 
-## Step 24: Render, part 1 (14) → 85, v1.4.0
+## Step 24: Render, part 1 (14) → 86, v1.4.0
 
 Motion Blur, Item Physics, Glint Color, Custom Sky, Custom Fog, Clear Water,
 No Hurt Shake, Low Health Warning, Hand View, Hotbar Style, Damage Numbers,
 Hitbox Colors, Shiny Potions, Break Progress.
 
-## Step 25: Render, part 2 (13) → 98, v1.5.0
+## Step 25: Render, part 2 (13) → 99, v1.5.0
 
 Chunk Borders, Armor Hider, Hide My Potion Particles, Custom Clouds, Sun &
 Moon Size, Star Brightness, Hide Hand, Rain & Snow Density, No Pumpkin
 Overlay, No Portal Overlay, Better Grass, View Bobbing, Custom Water Color.
 
-## Step 26: Chat (14) → 112, v1.6.0
+## Step 26: Chat (14) → 113, v1.6.0
 
 Chat Filter, Chat Search, Chat Style, Private Message Alerts, Emote Picker,
 Chat Logger, Chat Heads, Clickable Coordinates, Join/Leave Filter, Spam
 Filter, Chat Colors, Chat Size, Chat Scroll Speed, Quick Replies.
 
-## Step 27: Utility, part 1 (12) → 124, v1.7.0
+## Step 27: Utility, part 1 (12) → 125, v1.7.0
 
 Command Hotkeys, Auto Reconnect, Waypoints, Durability Warning, AFK Timer,
 Compact F3, Fullscreen Key, Server Favorites, Quick Rejoin, Notepad, Parkour
 Stopwatch, Event Countdown.
 
-## Step 28: Utility, part 2 (12) → 136, v1.8.0
+## Step 28: Utility, part 2 (11) → 136, v1.8.0
 
 Friends List, Server Notes, Inventory Search, Recent Servers, Break Reminder,
 Music Player, Sound Filter, Screenshot to Clipboard, Copy Coordinates, Clock
-Alarm, Better Tooltips, Language Quick Switch.
+Alarm, Better Tooltips.
 
 ## Step 29: PvP visuals and cosmetics (14) → 150, v1.9.0
 

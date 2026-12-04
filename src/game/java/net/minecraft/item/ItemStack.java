@@ -811,6 +811,7 @@ public final class ItemStack {
 			}
 		}
 
+		net.aeroclient.module.hud.FoodPreviewModule.addLines(this, list); // Aero Client: Food Preview
 		return list;
 	}
 

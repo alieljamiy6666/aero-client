@@ -10,7 +10,9 @@ import net.aeroclient.module.hud.ArmorStatusModule;
 import net.aeroclient.module.hud.ClockModule;
 import net.aeroclient.module.hud.CoordinatesModule;
 import net.aeroclient.module.hud.CpsModule;
+import net.aeroclient.module.hud.FoodPreviewModule;
 import net.aeroclient.module.hud.FpsModule;
+import net.aeroclient.module.hud.HungerSaturationModule;
 import net.aeroclient.module.hud.KeystrokesModule;
 import net.aeroclient.module.hud.PingModule;
 import net.aeroclient.module.hud.PlayingStatusModule;
@@ -25,13 +27,24 @@ import net.aeroclient.module.misc.ChatTimestampsModule;
 import net.aeroclient.module.misc.CosmeticsModule;
 import net.aeroclient.module.misc.NameMentionModule;
 import net.aeroclient.module.misc.NotificationsModule;
+import net.aeroclient.module.misc.PasswordHiderModule;
 import net.aeroclient.module.misc.ScreenshotManagerModule;
 import net.aeroclient.module.misc.TestModule;
+import net.aeroclient.module.performance.AnimatedTexturesModule;
+import net.aeroclient.module.performance.AutoRenderDistanceModule;
 import net.aeroclient.module.performance.BackgroundFpsModule;
+import net.aeroclient.module.performance.BlockEntityDistanceModule;
+import net.aeroclient.module.performance.DynamicFpsModule;
 import net.aeroclient.module.performance.EntityCullingModule;
+import net.aeroclient.module.performance.EntityDistanceModule;
+import net.aeroclient.module.performance.FastBiomeColorsModule;
 import net.aeroclient.module.performance.FastTextModule;
+import net.aeroclient.module.performance.FasterChunkLoadingModule;
 import net.aeroclient.module.performance.ParticleLimitModule;
+import net.aeroclient.module.performance.RenderScaleModule;
+import net.aeroclient.module.performance.SkyCloudsModule;
 import net.aeroclient.module.performance.SmartChunkUpdatesModule;
+import net.aeroclient.module.performance.SmartLeavesModule;
 import net.aeroclient.module.pvp.ComboCounterModule;
 import net.aeroclient.module.pvp.CrosshairModule;
 import net.aeroclient.module.pvp.HitColorModule;
@@ -77,6 +90,8 @@ public final class ModuleManager {
 		register(new SpeedModule());
 		register(new KeystrokesModule());
 		register(new CpsModule());
+		register(new HungerSaturationModule());
+		register(new FoodPreviewModule());
 		// PvP modules (fair play: visuals and comfort only)
 		register(new ToggleSprintModule());
 		register(new CrosshairModule());
@@ -92,17 +107,29 @@ public final class ModuleManager {
 		register(new WeatherToggleModule());
 		register(new ParticleMultiplierModule());
 		register(new NametagsModule());
-		// Performance modules (on by default; the Low-end preset in Aero Settings turns them all on)
+		// Performance modules (the ones with no visible change are on by default; the Low-end
+		// preset in Aero Settings turns on the rest)
+		register(new RenderScaleModule());
 		register(new EntityCullingModule());
-		register(new ParticleLimitModule());
+		register(new EntityDistanceModule());
+		register(new BlockEntityDistanceModule());
+		register(new FastBiomeColorsModule());
+		register(new FasterChunkLoadingModule());
 		register(new SmartChunkUpdatesModule());
+		register(new SmartLeavesModule());
+		register(new ParticleLimitModule());
+		register(new AnimatedTexturesModule());
+		register(new SkyCloudsModule());
 		register(new FastTextModule());
+		register(new DynamicFpsModule());
 		register(new BackgroundFpsModule());
+		register(new AutoRenderDistanceModule());
 		// Misc modules (chat and screenshots)
 		register(new ChatTimestampsModule());
 		register(new NameMentionModule());
 		register(new ChatStackingModule());
 		register(new ChatCopyModule());
+		register(new PasswordHiderModule());
 		register(new BetterChatModule());
 		register(new AutoGGModule());
 		register(new ScreenshotManagerModule());

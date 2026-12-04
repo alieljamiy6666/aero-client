@@ -959,7 +959,7 @@ public class Minecraft implements IThreadListener {
 
 	public void updateDisplay() {
 		net.aeroclient.gui.AeroMenuBackground.nextFrame(); // Aero Client: count frames for the menu background
-		int aeroBackground = net.aeroclient.module.performance.BackgroundFpsModule.limit(); // Aero Client
+		int aeroBackground = net.aeroclient.module.performance.DynamicFpsModule.frameLimit(); // Aero Client: Background FPS Limit and Dynamic FPS
 		if (Display.isVSyncSupported()) {
 			// Aero Client: vsync ignores frame limits, so Background FPS Limit pauses it while unfocused
 			Display.setVSync(this.gameSettings.enableVsync && aeroBackground == 0);
@@ -1001,7 +1001,7 @@ public class Minecraft implements IThreadListener {
 	}
 
 	public int getLimitFramerate() {
-		int aeroBackground = net.aeroclient.module.performance.BackgroundFpsModule.limit(); // Aero Client
+		int aeroBackground = net.aeroclient.module.performance.DynamicFpsModule.limit(); // Aero Client
 		if (aeroBackground > 0) {
 			return aeroBackground;
 		}

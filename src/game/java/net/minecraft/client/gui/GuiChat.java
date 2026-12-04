@@ -64,6 +64,7 @@ public class GuiChat extends GuiScreenVisualViewport implements ITabCompleter {
 		this.sentHistoryCursor = this.mc.ingameGUI.getChatGUI().getSentMessages().size();
 		this.inputField = new GuiTextField(0, this.fontRendererObj, 4, this.height - 12, this.width - 4, 12);
 		this.inputField.setMaxStringLength(256);
+		this.inputField.aeroHidePasswords = true; // Aero Client: Password Hider
 		this.inputField.setEnableBackgroundDrawing(false);
 		this.inputField.setFocused(true);
 		this.inputField.setText(this.defaultInputFieldText);

@@ -860,6 +860,7 @@ public class GuiIngame extends Gui {
 						this.drawTexturedModalRect(l7, j6, l6 + 45, 27, 9, 9);
 					}
 				}
+				net.aeroclient.module.hud.HungerSaturationModule.draw(this, entityplayer, i1, j1); // Aero Client
 			}
 
 			if (entityplayer.isInsideOfMaterial(Material.WATER)) {
