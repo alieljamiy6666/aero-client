@@ -82,12 +82,21 @@ async function measureFps(page, seconds) {
  * on), so "default" and "Low-end" are measured looking at the same thing.
  * Clicks can turn the camera, and looking at the empty sky draws nothing.
  */
-async function faceForward(page) {
-  await page.keyboard.press('t');
-  await sleep(700);
-  await page.keyboard.type('/tp @p ~ ~ ~ 0 10', { delay: 30 });
-  await page.keyboard.press('Enter');
-  await sleep(3000);
+async function faceForward(page, logs) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const before = logs ? logs.length : 0;
+    await page.keyboard.press('t');
+    await sleep(700);
+    await page.keyboard.type('/tp @p ~ ~ ~ 0 10', { delay: 30 });
+    await page.keyboard.press('Enter');
+    await sleep(3000);
+    // the game prints "Teleported ..." when it worked; Safari's engine sometimes
+    // misses the first key press after a world opens, until the game is clicked
+    if (!logs || logs.slice(before).some((l) => /Teleported/.test(l))) return true;
+    await page.mouse.click(W / 2, H / 2); // Enter already closed the chat, so this clicks the game itself
+    await sleep(800);
+  }
+  return false;
 }
 
 async function waitForLog(logs, pattern, ms) {
@@ -151,8 +160,8 @@ async function firstStart(page, logs, name, result, url = URL) {
 
 /** From the title screen: makes a new singleplayer world (cheats on). True once the player is in it. */
 async function makeWorld(page, logs) {
-  await click(page, AT.singleplayer, 2500);
-  await click(page, AT.createNew, 1500);
+  await click(page, AT.singleplayer, 4000); // the world list takes a moment to load
+  await click(page, AT.createNew, 2000);
   await click(page, AT.worldName, 300);
   for (let i = 0; i < 12; i++) await page.keyboard.press('Backspace');
   await page.keyboard.type('Test', { delay: 50 });
@@ -181,7 +190,7 @@ async function testOfflineFile(file) {
     if (result.started) {
       result.world = await makeWorld(page, logs);
       await sleep(25000);
-      await faceForward(page);
+      await faceForward(page, logs);
       await shot(page, 'Offline 6 in world');
       result.fpsOff = await measureFps(page, 10);
       await page.keyboard.press('Escape');
@@ -235,7 +244,7 @@ async function testBrowser(b) {
 
     result.world = await makeWorld(page, logs);
     await sleep(25000); // let the chunks around the player load
-    await faceForward(page);
+    await faceForward(page, logs);
     await shot(page, `${b.name} 6 in world`);
     result.fpsOff = await measureFps(page, 15);
 
@@ -251,7 +260,7 @@ async function testBrowser(b) {
     // the preset changes render distance and other options, so the chunks are
     // rebuilt; wait for that to finish before counting frames
     await sleep(25000);
-    await faceForward(page);
+    await faceForward(page, logs);
     await shot(page, `${b.name} 8 in world low-end`);
     result.fpsOn = await measureFps(page, 15);
 
