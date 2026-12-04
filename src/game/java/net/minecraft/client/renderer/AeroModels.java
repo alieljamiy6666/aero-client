@@ -11,7 +11,7 @@ import net.minecraft.block.BlockBed;
 import net.minecraft.block.BlockDoor;
 import net.minecraft.block.BlockFenceGate;
 import net.minecraft.block.BlockLeaves;
-import net.minecraft.block.BlockPoplarSapling;
+import net.minecraft.block.BlockAeroSapling;
 import net.minecraft.client.renderer.block.statemap.StateMap;
 import net.minecraft.init.Items;
 import net.minecraft.item.EnumDyeColor;
@@ -39,7 +39,15 @@ public final class AeroModels {
 		shapes.registerBlockWithStateMapper(AeroBlocks.ORANGE_POPLAR_LEAVES, leaves);
 		shapes.registerBlockWithStateMapper(AeroBlocks.YELLOW_POPLAR_LEAVES, leaves);
 		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_SAPLING,
-				(new StateMap.Builder()).ignore(BlockPoplarSapling.STAGE).build());
+				(new StateMap.Builder()).ignore(BlockAeroSapling.STAGE).build());
+		shapes.registerBlockWithStateMapper(AeroBlocks.CHERRY.leaves, leaves);
+		shapes.registerBlockWithStateMapper(AeroBlocks.CHERRY.sapling,
+				(new StateMap.Builder()).ignore(BlockAeroSapling.STAGE).build());
+		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CHERRY, AeroBlocks.BAMBOO }) {
+			shapes.registerBlockWithStateMapper(set.fenceGate,
+					(new StateMap.Builder()).ignore(BlockFenceGate.POWERED).build());
+			shapes.registerBlockWithStateMapper(set.door, (new StateMap.Builder()).ignore(BlockDoor.POWERED).build());
+		}
 		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_FENCE_GATE,
 				(new StateMap.Builder()).ignore(BlockFenceGate.POWERED).build());
 		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_DOOR,
@@ -103,7 +111,22 @@ public final class AeroModels {
 			r.registerBlock(AeroBlocks.CONCRETE_SLAB2, i, colorName(8 + i) + "_concrete_slab");
 		}
 
-		Item[] items = { Items.NETHERITE_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_SWORD, Items.NETHERITE_SHOVEL,
+		java.util.List<Block> more = new java.util.ArrayList<Block>();
+		more.add(AeroBlocks.POPLAR_WOOD);
+		more.add(AeroBlocks.STRIPPED_POPLAR_WOOD);
+		more.add(AeroBlocks.PINK_PETALS);
+		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CHERRY, AeroBlocks.BAMBOO }) {
+			more.addAll(set.itemBlocks());
+			more.add(set.slab);
+			if (set.mosaicSlab != null) {
+				more.add(set.mosaicSlab);
+			}
+		}
+		for (Block block : more) {
+			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
+		}
+
+		Item[] items = { Items.CHERRY_DOOR, Items.BAMBOO_DOOR, Items.NETHERITE_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_SWORD, Items.NETHERITE_SHOVEL,
 				Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_HOE, Items.NETHERITE_HELMET,
 				Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS, Items.POPLAR_DOOR,
 				Items.STRAW_BED };

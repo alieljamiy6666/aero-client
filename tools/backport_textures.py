@@ -407,11 +407,17 @@ def frames_needed(meta_json):
     return hi
 
 
+def has_animation(meta_json):
+    return isinstance(meta_json, dict) and isinstance(meta_json.get("animation"), dict)
+
+
 def sprite_ok(w, h, meta_json):
-    """Mirrors TextureAtlasSprite.loadSprite in 1.12: True if this loads without becoming 'missing'."""
+    """Mirrors TextureAtlasSprite.loadSprite in 1.12: True if this loads without becoming 'missing'.
+    A .mcmeta without an "animation" section (modern packs add "texture" settings
+    1.12 doesn't use) counts as no animation."""
     if w <= 0 or h <= 0:
         return False
-    if meta_json is None:
+    if not has_animation(meta_json):
         return w == h
     hi = frames_needed(meta_json)
     if hi is None:
@@ -519,7 +525,12 @@ def model_chain(view, model, textures=None, chain=None, seen=None):
     js = view.read_json(rel)
     if not isinstance(js, dict):
         return False, chain
-    merged = dict(js.get("textures", {}) or {})
+    own = js.get("textures", {}) or {}
+    for k, v in own.items():
+        # 1.12 can't resolve "#x" when x is defined in the same model ("upward reference")
+        if isinstance(v, str) and v.startswith("#") and v[1:] in own and v[1:] != k:
+            return False, chain
+    merged = dict(own)
     merged.update(textures)
     if js.get("parent"):
         return model_chain(view, norm_model(js["parent"]), merged, chain, seen)
@@ -628,6 +639,8 @@ def plan(files, modern, assets):
             with open(old_meta_path, "rb") as f:
                 old_meta = _json(f.read())
         new_meta = cand_meta.get(tgt)
+        if new_meta is not None and not has_animation(new_meta):
+            new_meta = None  # only "texture" settings: nothing 1.12 needs
 
         if modern and tgt in ("textures/blocks/water_still.png", "textures/blocks/water_flow.png",
                               "textures/blocks/water_overlay.png"):

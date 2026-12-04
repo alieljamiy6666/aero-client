@@ -1,3 +1,6 @@
 {
-    "parent": "block/magenta_cushion"
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "items/magenta_cushion"
+    }
 }

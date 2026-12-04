@@ -55,6 +55,12 @@ public class BiomeHills extends Biome {
 			int i2 = rand.nextInt(16);
 			this.theWorldGenerator.generate(worldIn, rand, pos.add(k1, l1, i2));
 		}
+
+		// Aero Client (Minecraft 1.20): cherry groves, added after vanilla decoration
+		// so the same seed still gives the same vanilla mountains.
+		if (rand.nextInt(5) == 0) {
+			net.minecraft.world.gen.feature.WorldGenCherryTree.decorateGrove(worldIn, rand, pos);
+		}
 	}
 
 	public void genTerrainBlocks(World worldIn, EaglercraftRandom rand, ChunkPrimer chunkPrimerIn, int x, int z,

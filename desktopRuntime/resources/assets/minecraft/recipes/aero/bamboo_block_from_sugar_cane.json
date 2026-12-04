@@ -1,0 +1,19 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:reeds",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:bamboo_block",
+        "count": 1,
+        "data": 0
+    }
+}

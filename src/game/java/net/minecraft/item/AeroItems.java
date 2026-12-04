@@ -20,7 +20,7 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 public final class AeroItems {
 
 	public static final int FIRST_ITEM_ID = 454;
-	public static final int LAST_ITEM_ID = 466;
+	public static final int LAST_ITEM_ID = 468;
 
 	private static final Set<Item> FIREPROOF = new HashSet<Item>();
 	private static final Map<Item, Item> DIAMOND_TO_NETHERITE = new HashMap<Item, Item>();
@@ -103,6 +103,28 @@ public final class AeroItems {
 		Item.registerItem(465, "poplar_door", poplarDoor);
 		AeroBlocks.POPLAR_DOOR.setDoorItem(poplarDoor);
 		Item.registerItem(466, "straw_bed", (new ItemStrawBed()).setUnlocalizedName("strawBed"));
+
+		// ---- Poplar wood + Minecraft 1.20 Cherry and Bamboo ----
+		Item.registerItemBlock(AeroBlocks.POPLAR_WOOD);
+		Item.registerItemBlock(AeroBlocks.STRIPPED_POPLAR_WOOD);
+		Item.registerItemBlock(AeroBlocks.PINK_PETALS);
+		int doorId = 467;
+		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CHERRY, AeroBlocks.BAMBOO }) {
+			for (Block block : set.itemBlocks()) {
+				Item.registerItemBlock(block);
+			}
+			Item.registerItemBlock(set.slab, (new ItemSlab(set.slab, set.slab, set.doubleSlab))
+					.setUnlocalizedName(set.slab.getUnlocalizedName().substring(5)));
+			if (set.mosaicSlab != null) {
+				Item.registerItemBlock(set.mosaicSlab, (new ItemSlab(set.mosaicSlab, set.mosaicSlab,
+						set.doubleMosaicSlab)).setUnlocalizedName(set.mosaicSlab.getUnlocalizedName().substring(5)));
+			}
+			String door = set.name + "_door";
+			ItemDoor item = (ItemDoor) (new ItemDoor(set.door))
+					.setUnlocalizedName(set.door.getUnlocalizedName().substring(5));
+			Item.registerItem(doorId++, door, item);
+			set.door.setDoorItem(item);
+		}
 	}
 
 	/** Called once {@link Items} is ready (end of Bootstrap). */

@@ -30,8 +30,10 @@ public final class AeroBlocks {
 
 	public static Block ANCIENT_DEBRIS;
 	public static Block NETHERITE_BLOCK;
-	public static BlockPoplarLog POPLAR_LOG;
-	public static BlockPoplarLog STRIPPED_POPLAR_LOG;
+	public static BlockAeroLog POPLAR_LOG;
+	public static BlockAeroLog STRIPPED_POPLAR_LOG;
+	public static BlockAeroLog POPLAR_WOOD;
+	public static BlockAeroLog STRIPPED_POPLAR_WOOD;
 	public static Block POPLAR_PLANKS;
 	public static BlockStairs POPLAR_STAIRS;
 	public static BlockSlab POPLAR_SLAB;
@@ -42,10 +44,15 @@ public final class AeroBlocks {
 	public static BlockTrapDoor POPLAR_TRAPDOOR;
 	public static BlockButton POPLAR_BUTTON;
 	public static BlockPressurePlate POPLAR_PRESSURE_PLATE;
-	public static BlockPoplarSapling POPLAR_SAPLING;
-	public static BlockPoplarLeaves RED_POPLAR_LEAVES;
-	public static BlockPoplarLeaves ORANGE_POPLAR_LEAVES;
-	public static BlockPoplarLeaves YELLOW_POPLAR_LEAVES;
+	public static BlockAeroSapling POPLAR_SAPLING;
+	public static BlockAeroLeaves RED_POPLAR_LEAVES;
+	public static BlockAeroLeaves ORANGE_POPLAR_LEAVES;
+	public static BlockAeroLeaves YELLOW_POPLAR_LEAVES;
+
+	/** Minecraft 1.20 wood sets. */
+	public static final WoodSet CHERRY = new WoodSet("cherry");
+	public static final WoodSet BAMBOO = new WoodSet("bamboo");
+	public static BlockPinkPetals PINK_PETALS;
 	public static BlockRedShrub RED_SHRUB;
 	public static BlockShelfMushroom SHELF_MUSHROOM;
 	public static BlockStrawBed STRAW_BED;
@@ -89,10 +96,9 @@ public final class AeroBlocks {
 		register(513, "netherite_block", NETHERITE_BLOCK);
 
 		// ---------------- Poplar wood set ----------------
-		POPLAR_LOG = (BlockPoplarLog) new BlockPoplarLog(false).setUnlocalizedName("poplarLog");
-		register(514, "poplar_log", POPLAR_LOG);
-		STRIPPED_POPLAR_LOG = (BlockPoplarLog) new BlockPoplarLog(true).setUnlocalizedName("strippedPoplarLog");
-		register(515, "stripped_poplar_log", STRIPPED_POPLAR_LOG);
+		STRIPPED_POPLAR_LOG = log(515, "stripped_poplar_log", "strippedPoplarLog", MapColor.SAND, MapColor.SAND);
+		POPLAR_LOG = log(514, "poplar_log", "poplarLog", MapColor.SAND, MapColor.SILVER)
+				.setStrippedVersion(STRIPPED_POPLAR_LOG);
 
 		POPLAR_PLANKS = new Block(Material.WOOD, MapColor.SAND).setHardness(2.0F).setResistance(5.0F)
 				.setSoundType(SoundType.WOOD).setUnlocalizedName("poplarPlanks")
@@ -103,12 +109,9 @@ public final class AeroBlocks {
 				.setUnlocalizedName("stairsPoplar");
 		register(517, "poplar_stairs", POPLAR_STAIRS);
 
-		POPLAR_SLAB = (BlockSlab) new BlockPoplarSlab.Half().setHardness(2.0F).setResistance(5.0F)
-				.setSoundType(SoundType.WOOD).setUnlocalizedName("poplarSlab");
-		register(518, "poplar_slab", POPLAR_SLAB);
-		DOUBLE_POPLAR_SLAB = (BlockSlab) new BlockPoplarSlab.Double().setHardness(2.0F).setResistance(5.0F)
-				.setSoundType(SoundType.WOOD).setUnlocalizedName("poplarSlab");
-		register(519, "double_poplar_slab", DOUBLE_POPLAR_SLAB);
+		BlockAeroSlab[] poplarSlabs = slabs(518, "poplar", "poplarSlab", Material.WOOD, MapColor.SAND);
+		POPLAR_SLAB = poplarSlabs[0];
+		DOUBLE_POPLAR_SLAB = poplarSlabs[1];
 
 		POPLAR_FENCE = (BlockFence) new BlockFence(Material.WOOD, MapColor.SAND).setHardness(2.0F)
 				.setResistance(5.0F).setSoundType(SoundType.WOOD).setUnlocalizedName("poplarFence");
@@ -134,19 +137,12 @@ public final class AeroBlocks {
 				.setSoundType(SoundType.WOOD).setUnlocalizedName("poplarPressurePlate");
 		register(525, "poplar_pressure_plate", POPLAR_PRESSURE_PLATE);
 
-		POPLAR_SAPLING = (BlockPoplarSapling) new BlockPoplarSapling().setHardness(0.0F)
-				.setSoundType(SoundType.PLANT).setUnlocalizedName("poplarSapling");
-		register(526, "poplar_sapling", POPLAR_SAPLING);
-
-		RED_POPLAR_LEAVES = (BlockPoplarLeaves) new BlockPoplarLeaves(MapColor.RED)
-				.setUnlocalizedName("redPoplarLeaves");
-		register(527, "red_poplar_leaves", RED_POPLAR_LEAVES);
-		ORANGE_POPLAR_LEAVES = (BlockPoplarLeaves) new BlockPoplarLeaves(MapColor.ADOBE)
-				.setUnlocalizedName("orangePoplarLeaves");
-		register(528, "orange_poplar_leaves", ORANGE_POPLAR_LEAVES);
-		YELLOW_POPLAR_LEAVES = (BlockPoplarLeaves) new BlockPoplarLeaves(MapColor.YELLOW)
-				.setUnlocalizedName("yellowPoplarLeaves");
-		register(529, "yellow_poplar_leaves", YELLOW_POPLAR_LEAVES);
+		POPLAR_SAPLING = sapling(526, "poplar_sapling", "poplarSapling", BlockAeroSapling.Tree.POPLAR);
+		RED_POPLAR_LEAVES = leaves(527, "red_poplar_leaves", "redPoplarLeaves", MapColor.RED, POPLAR_SAPLING);
+		ORANGE_POPLAR_LEAVES = leaves(528, "orange_poplar_leaves", "orangePoplarLeaves", MapColor.ADOBE,
+				POPLAR_SAPLING);
+		YELLOW_POPLAR_LEAVES = leaves(529, "yellow_poplar_leaves", "yellowPoplarLeaves", MapColor.YELLOW,
+				POPLAR_SAPLING);
 
 		// ---------------- 26.3 flora + functional blocks ----------------
 		RED_SHRUB = (BlockRedShrub) new BlockRedShrub().setHardness(0.0F).setSoundType(SoundType.PLANT)
@@ -207,6 +203,179 @@ public final class AeroBlocks {
 		register(577, "concrete_slab2", CONCRETE_SLAB2);
 		register(578, "double_concrete_slab", DOUBLE_CONCRETE_SLAB);
 		register(579, "double_concrete_slab2", DOUBLE_CONCRETE_SLAB2);
+
+		// ---------------- Poplar wood (bark on all sides) ----------------
+		STRIPPED_POPLAR_WOOD = log(581, "stripped_poplar_wood", "strippedPoplarWood", MapColor.SAND, MapColor.SAND);
+		POPLAR_WOOD = log(580, "poplar_wood", "poplarWood", MapColor.SILVER, MapColor.SILVER)
+				.setStrippedVersion(STRIPPED_POPLAR_WOOD);
+
+		// ---------------- Minecraft 1.20: Cherry ----------------
+		WoodSet c = CHERRY;
+		c.strippedLog = log(583, "stripped_cherry_log", "strippedCherryLog", MapColor.PINK, MapColor.PINK);
+		c.log = log(582, "cherry_log", "cherryLog", MapColor.PINK, MapColor.GRAY).setStrippedVersion(c.strippedLog);
+		c.strippedWood = log(585, "stripped_cherry_wood", "strippedCherryWood", MapColor.PINK, MapColor.PINK);
+		c.wood = log(584, "cherry_wood", "cherryWood", MapColor.GRAY, MapColor.GRAY)
+				.setStrippedVersion(c.strippedWood);
+		c.planks = planks(586, "cherry_planks", "cherryPlanks", MapColor.PINK);
+		c.stairs = stairs(587, "cherry_stairs", "stairsCherry", c.planks);
+		BlockAeroSlab[] cs = slabs(588, "cherry", "cherrySlab", Material.WOOD, MapColor.PINK);
+		c.slab = cs[0];
+		c.doubleSlab = cs[1];
+		c.fence = fence(590, "cherry_fence", "cherryFence", MapColor.PINK);
+		c.fenceGate = gate(591, "cherry_fence_gate", "cherryFenceGate", BlockPlanks.EnumType.BIRCH);
+		c.door = door(592, "cherry_door", "doorCherry");
+		c.trapdoor = trapdoor(593, "cherry_trapdoor", "cherryTrapdoor");
+		c.button = button(594, "cherry_button", "cherryButton");
+		c.pressurePlate = plate(595, "cherry_pressure_plate", "cherryPressurePlate");
+		c.sapling = sapling(596, "cherry_sapling", "cherrySapling", BlockAeroSapling.Tree.CHERRY);
+		c.leaves = leaves(597, "cherry_leaves", "cherryLeaves", MapColor.PINK, c.sapling);
+		PINK_PETALS = (BlockPinkPetals) new BlockPinkPetals().setHardness(0.0F).setSoundType(SoundType.PLANT)
+				.setUnlocalizedName("pinkPetals");
+		register(598, "pink_petals", PINK_PETALS);
+
+		// ---------------- Minecraft 1.20: Bamboo ----------------
+		WoodSet b = BAMBOO;
+		b.strippedLog = log(601, "stripped_bamboo_block", "strippedBambooBlock", MapColor.YELLOW, MapColor.YELLOW);
+		b.log = log(600, "bamboo_block", "bambooBlock", MapColor.YELLOW, MapColor.GREEN)
+				.setStrippedVersion(b.strippedLog);
+		b.planks = planks(602, "bamboo_planks", "bambooPlanks", MapColor.YELLOW);
+		b.mosaic = planks(603, "bamboo_mosaic", "bambooMosaic", MapColor.YELLOW);
+		b.stairs = stairs(604, "bamboo_stairs", "stairsBamboo", b.planks);
+		b.mosaicStairs = stairs(605, "bamboo_mosaic_stairs", "stairsBambooMosaic", b.mosaic);
+		BlockAeroSlab[] bs = slabs(606, "bamboo", "bambooSlab", Material.WOOD, MapColor.YELLOW);
+		b.slab = bs[0];
+		b.doubleSlab = bs[1];
+		BlockAeroSlab[] ms = slabs(608, "bamboo_mosaic", "bambooMosaicSlab", Material.WOOD, MapColor.YELLOW);
+		b.mosaicSlab = ms[0];
+		b.doubleMosaicSlab = ms[1];
+		b.fence = fence(610, "bamboo_fence", "bambooFence", MapColor.YELLOW);
+		b.fenceGate = gate(611, "bamboo_fence_gate", "bambooFenceGate", BlockPlanks.EnumType.JUNGLE);
+		b.door = door(612, "bamboo_door", "doorBamboo");
+		b.trapdoor = trapdoor(613, "bamboo_trapdoor", "bambooTrapdoor");
+		b.button = button(614, "bamboo_button", "bambooButton");
+		b.pressurePlate = plate(615, "bamboo_pressure_plate", "bambooPressurePlate");
+	}
+
+	/** One wood type's blocks (Minecraft 1.20 Cherry and Bamboo). */
+	public static final class WoodSet {
+		public final String name;
+		public BlockAeroLog log, strippedLog, wood, strippedWood;
+		public Block planks, mosaic;
+		public BlockStairs stairs, mosaicStairs;
+		public BlockAeroSlab slab, doubleSlab, mosaicSlab, doubleMosaicSlab;
+		public BlockFence fence;
+		public BlockFenceGate fenceGate;
+		public BlockAeroWrappers.Door door;
+		public BlockTrapDoor trapdoor;
+		public BlockButton button;
+		public BlockPressurePlate pressurePlate;
+		public BlockAeroSapling sapling;
+		public BlockAeroLeaves leaves;
+
+		WoodSet(String name) {
+			this.name = name;
+		}
+
+		/** Every block of the set that has an item (not doors or double slabs). */
+		public java.util.List<Block> itemBlocks() {
+			java.util.List<Block> list = new java.util.ArrayList<Block>();
+			for (Block bl : new Block[] { log, strippedLog, wood, strippedWood, planks, mosaic, stairs, mosaicStairs,
+					fence, fenceGate, trapdoor, button, pressurePlate, sapling, leaves }) {
+				if (bl != null) {
+					list.add(bl);
+				}
+			}
+			return list;
+		}
+	}
+
+	// -------- small registration helpers (same settings as vanilla oak) --------
+
+	private static BlockAeroLog log(int id, String name, String unloc, MapColor top, MapColor side) {
+		BlockAeroLog l = (BlockAeroLog) new BlockAeroLog(top, side).setUnlocalizedName(unloc);
+		register(id, name, l);
+		return l;
+	}
+
+	private static Block planks(int id, String name, String unloc, MapColor color) {
+		Block p = new Block(Material.WOOD, color).setHardness(2.0F).setResistance(5.0F).setSoundType(SoundType.WOOD)
+				.setUnlocalizedName(unloc).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
+		register(id, name, p);
+		return p;
+	}
+
+	private static BlockStairs stairs(int id, String name, String unloc, Block model) {
+		BlockStairs st = (BlockStairs) new BlockAeroWrappers.Stairs(model.getDefaultState()).setUnlocalizedName(unloc);
+		register(id, name, st);
+		return st;
+	}
+
+	/** Registers "{prefix}_slab" at id and "double_{prefix}_slab" at id + 1. */
+	private static BlockAeroSlab[] slabs(int id, String prefix, String unloc, Material m, MapColor color) {
+		BlockAeroSlab half = (BlockAeroSlab) new BlockAeroSlab.Half(m, color).setHardness(2.0F).setResistance(5.0F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName(unloc);
+		BlockAeroSlab dbl = (BlockAeroSlab) new BlockAeroSlab.Double(m, color).setHardness(2.0F).setResistance(5.0F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName(unloc);
+		dbl.setHalfSlab(half);
+		register(id, prefix + "_slab", half);
+		register(id + 1, "double_" + prefix + "_slab", dbl);
+		return new BlockAeroSlab[] { half, dbl };
+	}
+
+	private static BlockFence fence(int id, String name, String unloc, MapColor color) {
+		BlockFence f = (BlockFence) new BlockFence(Material.WOOD, color).setHardness(2.0F).setResistance(5.0F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName(unloc);
+		register(id, name, f);
+		return f;
+	}
+
+	private static BlockFenceGate gate(int id, String name, String unloc, BlockPlanks.EnumType type) {
+		BlockFenceGate g = (BlockFenceGate) new BlockFenceGate(type).setHardness(2.0F).setResistance(5.0F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName(unloc);
+		register(id, name, g);
+		return g;
+	}
+
+	private static BlockAeroWrappers.Door door(int id, String name, String unloc) {
+		BlockAeroWrappers.Door d = (BlockAeroWrappers.Door) new BlockAeroWrappers.Door(Material.WOOD)
+				.setHardness(3.0F).setSoundType(SoundType.WOOD).setUnlocalizedName(unloc).disableStats();
+		register(id, name, d);
+		return d;
+	}
+
+	private static BlockTrapDoor trapdoor(int id, String name, String unloc) {
+		BlockTrapDoor t = (BlockTrapDoor) new BlockAeroWrappers.TrapDoor(Material.WOOD).setHardness(3.0F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName(unloc).disableStats();
+		register(id, name, t);
+		return t;
+	}
+
+	private static BlockButton button(int id, String name, String unloc) {
+		BlockButton bt = (BlockButton) new BlockAeroWrappers.Button().setHardness(0.5F).setSoundType(SoundType.WOOD)
+				.setUnlocalizedName(unloc);
+		register(id, name, bt);
+		return bt;
+	}
+
+	private static BlockPressurePlate plate(int id, String name, String unloc) {
+		BlockPressurePlate pp = (BlockPressurePlate) new BlockAeroWrappers.PressurePlate().setHardness(0.5F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName(unloc);
+		register(id, name, pp);
+		return pp;
+	}
+
+	private static BlockAeroSapling sapling(int id, String name, String unloc, BlockAeroSapling.Tree tree) {
+		BlockAeroSapling sp = (BlockAeroSapling) new BlockAeroSapling(tree).setHardness(0.0F)
+				.setSoundType(SoundType.PLANT).setUnlocalizedName(unloc);
+		register(id, name, sp);
+		return sp;
+	}
+
+	private static BlockAeroLeaves leaves(int id, String name, String unloc, MapColor color, Block sapling) {
+		BlockAeroLeaves lv = ((BlockAeroLeaves) new BlockAeroLeaves(color).setUnlocalizedName(unloc))
+				.setSapling(sapling);
+		register(id, name, lv);
+		return lv;
 	}
 
 	private static BlockColoredSlab woolSlab(BlockColoredSlab slab) {
@@ -244,6 +413,27 @@ public final class AeroBlocks {
 		for (BlockStairs stairs : WOOL_STAIRS) {
 			fire.setFireInfo(stairs, 30, 60);
 		}
+
+		fire.setFireInfo(POPLAR_WOOD, 5, 5);
+		fire.setFireInfo(STRIPPED_POPLAR_WOOD, 5, 5);
+		fire.setFireInfo(PINK_PETALS, 60, 100);
+
+		for (WoodSet set : new WoodSet[] { CHERRY, BAMBOO }) {
+			for (Block bl : new Block[] { set.planks, set.mosaic, set.stairs, set.mosaicStairs, set.slab,
+					set.doubleSlab, set.mosaicSlab, set.doubleMosaicSlab, set.fence, set.fenceGate }) {
+				if (bl != null) {
+					fire.setFireInfo(bl, 5, 20);
+				}
+			}
+			for (Block bl : new Block[] { set.log, set.strippedLog, set.wood, set.strippedWood }) {
+				if (bl != null) {
+					fire.setFireInfo(bl, 5, 5);
+				}
+			}
+			if (set.leaves != null) {
+				fire.setFireInfo(set.leaves, 30, 60);
+			}
+		}
 	}
 
 	/** Leaves follow the Fancy/Fast graphics setting, like vanilla leaves. */
@@ -252,6 +442,7 @@ public final class AeroBlocks {
 			RED_POPLAR_LEAVES.setGraphicsLevel(fancy);
 			ORANGE_POPLAR_LEAVES.setGraphicsLevel(fancy);
 			YELLOW_POPLAR_LEAVES.setGraphicsLevel(fancy);
+			CHERRY.leaves.setGraphicsLevel(fancy);
 		}
 	}
 

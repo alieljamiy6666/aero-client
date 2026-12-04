@@ -130,6 +130,14 @@ public class BlockColors {
 				}
 			}
 		}, Blocks.TALLGRASS);
+		// Aero Client (1.20): pink petals' stems are grass-colored (tintindex 0 in the model)
+		blockcolors.registerBlockColorHandler(new IBlockColor() {
+			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
+					int tintIndex) {
+				return worldIn != null && pos != null ? BiomeColorHelper.getGrassColorAtPos(worldIn, pos)
+						: ColorizerGrass.getGrassColor(0.5D, 1.0D);
+			}
+		}, net.minecraft.block.AeroBlocks.PINK_PETALS);
 		blockcolors.registerBlockColorHandler(new IBlockColor() {
 			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
 					int tintIndex) {

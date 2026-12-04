@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/door_top_right",
+    "textures": {
+        "bottom": "blocks/bamboo_door_bottom",
+        "top": "blocks/bamboo_door_top"
+    }
+}
