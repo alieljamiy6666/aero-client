@@ -44,6 +44,9 @@ const AT = {
   createWorld: [420, 480],
   saveAndQuit: [581, 356], // "Save and Quit to Title" in the pause menu
   menuGear: [982, 42],
+  menuGauge: [822, 42], // FPS Benchmark button in the Aero menu
+  benchStartFirst: [374, 340], // "Start" on the benchmark screen with no results yet
+  benchStartAgain: [374, 390], // "Run Again" once there's a result
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -75,6 +78,40 @@ async function measureFps(page, seconds) {
   await sleep(seconds * 1000);
   const end = await page.evaluate(() => window.__aeroFrames || 0);
   return Math.round(((end - start) / seconds) * 10) / 10;
+}
+
+/**
+ * Runs Aero Client's own FPS Benchmark (Aero menu -> gauge -> Start): 20
+ * seconds with the camera turning once around, timed by the game itself. That
+ * counts the game's frames exactly, where counting the browser's animation
+ * frames can be off when a frame limit is on. Returns "average (low N)" or
+ * null if it didn't run.
+ */
+async function runBenchmark(page, logs, name, runsBefore) {
+  const before = logs.length;
+  await page.keyboard.press('ShiftRight');
+  await sleep(1200);
+  await click(page, AT.menuGauge, 1200);
+  await shot(page, `${name} benchmark screen`);
+  await click(page, runsBefore === 0 ? AT.benchStartFirst : AT.benchStartAgain, 500);
+  const started = await waitForLog(logs, /FPS Benchmark started/, 5000);
+  if (!started) {
+    await page.keyboard.press('Escape');
+    await sleep(500);
+    await page.keyboard.press('Escape');
+    return null;
+  }
+  await sleep(10000);
+  await shot(page, `${name} benchmark running`);
+  const done = await waitForLog(logs, /FPS Benchmark: average/, 30000);
+  await sleep(800);
+  await shot(page, `${name} benchmark result`);
+  await page.keyboard.press('Escape'); // closes the result screen
+  await sleep(1000);
+  if (!done) return null;
+  const line = logs.slice(before).find((l) => /FPS Benchmark: average/.test(l)) || '';
+  const m = line.match(/average (\d+) FPS, 1% low (\d+)/);
+  return m ? `${m[1]} (low ${m[2]})` : null;
 }
 
 /**
@@ -260,6 +297,7 @@ async function testBrowser(b) {
     await faceForward(page, logs);
     await shot(page, `${b.name} 6 in world`);
     result.fpsOff = await measureFps(page, 15);
+    result.benchOff = await runBenchmark(page, logs, `${b.name} 6`, 0);
 
     // Low-end preset: Right Shift -> gear -> Low-end Preset (two clicks) -> Done -> close
     await page.keyboard.press('ShiftRight');
@@ -276,6 +314,7 @@ async function testBrowser(b) {
     await faceForward(page, logs);
     await shot(page, `${b.name} 8 in world low-end`);
     result.fpsOn = await measureFps(page, 15);
+    result.benchOn = await runBenchmark(page, logs, `${b.name} 8`, result.benchOff ? 1 : 0);
 
     const crashed = await page.evaluate(() => /crash/i.test(document.body.innerText || ''));
     if (crashed) result.notes.push('CRASH SCREEN SHOWN');
@@ -331,9 +370,9 @@ if (OFFLINE_FILE && (!ONLY.length || ONLY.some((n) => 'offline'.startsWith(n.toL
   console.log(JSON.stringify(r));
 }
 console.log('\nRESULTS');
-console.log('Browser | Started | World | FPS (default) | FPS (Low-end) | Errors | Notes');
+console.log('Browser | Started | World | FPS (default) | FPS (Low-end) | Benchmark (default) | Benchmark (Low-end) | Errors | Notes');
 for (const r of results) {
-  console.log(`${r.browser} | ${r.started ? 'yes' : 'NO'} | ${r.world ? 'yes' : 'no'} | ${r.fpsOff} | ${r.fpsOn} | ${r.errors.length} | ${r.notes.join('; ')}`);
+  console.log(`${r.browser} | ${r.started ? 'yes' : 'NO'} | ${r.world ? 'yes' : 'no'} | ${r.fpsOff} | ${r.fpsOn} | ${r.benchOff || '-'} | ${r.benchOn || '-'} | ${r.errors.length} | ${r.notes.join('; ')}`);
   if (r.joined !== undefined) console.log(`   Youth Center SMP: joined=${r.joined} fps=${r.fpsServer}`);
   for (const e of r.errors.slice(0, 10)) console.log(`   error: ${e}`);
 }
