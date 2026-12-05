@@ -9,17 +9,6 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [1.2.0] - 2026-12-05
 
-### Added
-- 
-
-### Changed
-- 
-
-### Fixed
-- 
-
-## [1.2.0] - 2026-12-05
-
 HUD, part 1: 11 new HUD modules, and HUD elements now arrange themselves so
 they don't land on top of each other. 62 modules now (was 51).
 

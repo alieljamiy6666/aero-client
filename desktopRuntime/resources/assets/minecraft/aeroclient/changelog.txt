@@ -2,12 +2,6 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
-// Fill this in for 1.2.0, then remove the // at the start of each line:
-// # 1.2.0 | A short title
-// + Something new
-// * Something better
-// x A fix
-
 # 1.2.0 | HUD, part 1
 + Compass Bar, Day Counter, Session Stats and Item Counter
 + Light Level (red where monsters can spawn), Memory Usage and Session Timer
