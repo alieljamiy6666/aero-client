@@ -46,6 +46,9 @@ public class BiomeHills extends Biome {
 
 			if (worldIn.getBlockState(blockpos).getBlock() == Blocks.STONE) {
 				worldIn.setBlockState(blockpos, Blocks.EMERALD_ORE.getDefaultState(), 2);
+			} else if (worldIn.getBlockState(blockpos).getBlock() == net.minecraft.block.AeroBlocks.DEEPSLATE) {
+				// Aero Client (1.20): emeralds in the deepslate layer
+				worldIn.setBlockState(blockpos, net.minecraft.block.AeroBlocks.DEEPSLATE_EMERALD_ORE.getDefaultState(), 2);
 			}
 		}
 

@@ -8,9 +8,14 @@
     "B": {
       "item": "minecraft:blaze_rod"
     },
-    "#": {
-      "item": "minecraft:cobblestone"
-    }
+    "#": [
+      {
+        "item": "minecraft:cobblestone"
+      },
+      {
+        "item": "minecraft:cobbled_deepslate"
+      }
+    ]
   },
   "result": {
     "item": "minecraft:brewing_stand"

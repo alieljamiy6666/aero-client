@@ -339,6 +339,10 @@ public class ItemRenderer {
 
 	public void renderItemInFirstPerson(AbstractClientPlayer p_187457_1_, float p_187457_2_, float p_187457_3_,
 			EnumHand p_187457_4_, float p_187457_5_, ItemStack p_187457_6_, float p_187457_7_) {
+		if (net.minecraft.item.ItemSpyglass.isScoping(p_187457_1_)) {
+			return; // Aero Client (1.20): looking through the spyglass, hands are out of view
+		}
+
 		boolean flag = p_187457_4_ == EnumHand.MAIN_HAND;
 		EnumHandSide enumhandside = flag ? p_187457_1_.getPrimaryHand() : p_187457_1_.getPrimaryHand().opposite();
 		GlStateManager.pushMatrix();

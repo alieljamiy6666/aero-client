@@ -138,6 +138,23 @@ public class FurnaceRecipes {
 		for (Block log : new Block[] { cherry.log, cherry.strippedLog, cherry.wood, cherry.strippedWood }) {
 			this.addSmeltingRecipeForBlock(log, new ItemStack(Items.COAL, 1, 1), 0.15F);
 		}
+
+		// Aero Client (Minecraft 1.20): deepslate and the deepslate ores
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.COBBLED_DEEPSLATE,
+				new ItemStack(net.minecraft.block.AeroBlocks.DEEPSLATE), 0.1F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.DEEPSLATE_BRICKS,
+				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_DEEPSLATE_BRICKS), 0.1F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.DEEPSLATE_TILES,
+				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_DEEPSLATE_TILES), 0.1F);
+
+		for (java.util.Map.Entry<Block, Block> e : net.minecraft.block.AeroBlocks.DEEPSLATE_ORES.entrySet()) {
+			ItemStack fromStone = this.getSmeltingResult(new ItemStack(e.getKey()));
+
+			if (!fromStone.func_190926_b()) {
+				this.addSmeltingRecipeForBlock(e.getValue(), fromStone.copy(),
+						this.getSmeltingExperience(fromStone));
+			}
+		}
 	}
 
 	/**

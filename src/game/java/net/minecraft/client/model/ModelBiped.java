@@ -191,6 +191,12 @@ public class ModelBiped extends ModelBase {
 			this.bipedLeftArm.rotateAngleY = 0.0F;
 			break;
 
+		case SPYGLASS:
+			this.bipedLeftArm.rotateAngleX = MathHelper.clamp(
+					this.bipedHead.rotateAngleX - 1.9198622F - (this.isSneak ? 0.2617994F : 0.0F), -2.4F, 3.3F);
+			this.bipedLeftArm.rotateAngleY = this.bipedHead.rotateAngleY + 0.2617994F;
+			break;
+
 		default:
 			break;
 		}
@@ -213,6 +219,12 @@ public class ModelBiped extends ModelBase {
 		case BRUSH:
 			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - ((float) Math.PI / 5F);
 			this.bipedRightArm.rotateAngleY = 0.0F;
+			break;
+
+		case SPYGLASS:
+			this.bipedRightArm.rotateAngleX = MathHelper.clamp(
+					this.bipedHead.rotateAngleX - 1.9198622F - (this.isSneak ? 0.2617994F : 0.0F), -2.4F, 3.3F);
+			this.bipedRightArm.rotateAngleY = this.bipedHead.rotateAngleY - 0.2617994F;
 			break;
 
 		default:
@@ -329,6 +341,8 @@ public class ModelBiped extends ModelBase {
 	public static enum ArmPose {
 		EMPTY, ITEM, BLOCK, BOW_AND_ARROW,
 		/** Aero Client (Minecraft 1.20): brushing */
-		BRUSH;
+		BRUSH,
+		/** Aero Client (Minecraft 1.20): a spyglass held up to the eye */
+		SPYGLASS;
 	}
 }

@@ -73,6 +73,8 @@ public final class AeroModels {
 		variantNames.put(Item.getItemFromBlock(AeroBlocks.WOOL_SLAB2), slabNames("wool", 8));
 		variantNames.put(Item.getItemFromBlock(AeroBlocks.CONCRETE_SLAB), slabNames("concrete", 0));
 		variantNames.put(Item.getItemFromBlock(AeroBlocks.CONCRETE_SLAB2), slabNames("concrete", 8));
+		// the spyglass: the flat icon, and the 3D one drawn in hands (see RenderItem)
+		variantNames.put(net.minecraft.item.AeroItems.SPYGLASS, Lists.newArrayList("spyglass", "spyglass_in_hand"));
 	}
 
 	private static List<String> slabNames(String material, int firstColor) {
@@ -151,6 +153,9 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.RAW_COPPER);
 		moreItems.add(net.minecraft.item.AeroItems.COPPER_INGOT);
 		moreItems.add(net.minecraft.item.AeroItems.AMETHYST_SHARD);
+		moreItems.add(net.minecraft.item.AeroItems.HONEYCOMB);
+		moreItems.add(net.minecraft.item.AeroItems.HONEY_BOTTLE);
+		moreItems.add(net.minecraft.item.AeroItems.SPYGLASS);
 		for (Item item : moreItems) {
 			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());
 		}

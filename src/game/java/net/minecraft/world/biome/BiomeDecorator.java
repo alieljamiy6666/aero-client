@@ -174,6 +174,7 @@ public class BiomeDecorator {
 			// Aero Client (1.20): copper ore and amethyst geodes, with their own random
 			// numbers so the vanilla world for a seed doesn't change
 			net.minecraft.world.gen.feature.AeroUnderground.decorate(worldIn, pos);
+			net.minecraft.world.gen.feature.AeroBees.decorate(worldIn, biome, pos);
 			this.decorating = false;
 		}
 	}
@@ -215,6 +216,8 @@ public class BiomeDecorator {
 
 			if (worldgenabstracttree.generate(worldIn, random, blockpos)) {
 				worldgenabstracttree.generateSaplings(worldIn, random, blockpos);
+				// Aero Client (1.20): bee nests on some oak and birch trees
+				net.minecraft.world.gen.feature.AeroBees.afterTree(worldIn, biomeIn, blockpos);
 			}
 		}
 

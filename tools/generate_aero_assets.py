@@ -386,6 +386,20 @@ BATCH2_BLOCK_TEXTURES = (
     + ["stripped_%s_log_top" % w for w in VANILLA_WOODS])
 BATCH2_ITEM_TEXTURES = ["chain", "raw_copper", "copper_ingot", "amethyst_shard",
                         "netherite_upgrade_smithing_template"]
+DEEPSLATE_ORE_NAMES = ["coal", "iron", "gold", "redstone", "lapis", "diamond", "emerald", "copper"]
+DEEPSLATE_SHAPED = [("cobbled_deepslate", "cobbled_deepslate"), ("polished_deepslate", "polished_deepslate"),
+                    ("deepslate_brick", "deepslate_bricks"), ("deepslate_tile", "deepslate_tiles")]
+BATCH3_BLOCK_TEXTURES = (
+    ["deepslate", "deepslate_top", "cobbled_deepslate", "polished_deepslate", "deepslate_bricks",
+     "cracked_deepslate_bricks", "deepslate_tiles", "cracked_deepslate_tiles", "chiseled_deepslate", "tuff",
+     "lightning_rod", "lightning_rod_on", "bee_nest_bottom", "bee_nest_front", "bee_nest_front_honey",
+     "bee_nest_side", "bee_nest_top", "beehive_end", "beehive_front", "beehive_front_honey", "beehive_side",
+     "honey_block_bottom", "honey_block_side", "honey_block_top", "honeycomb_block", "cornflower",
+     "lily_of_the_valley"]
+    + ["deepslate_%s_ore" % o for o in DEEPSLATE_ORE_NAMES])
+BATCH3_ITEM_TEXTURES = ["honeycomb", "honey_bottle", "spyglass", "spyglass_model"]
+BATCH3_OTHER_TEXTURES = ["entity/bee/bee", "entity/bee/bee_angry", "entity/bee/bee_nectar",
+                         "entity/bee/bee_angry_nectar", "misc/spyglass_scope"]
 # the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
 SMITHING_SLOT_ICONS = ["empty_slot_smithing_template_armor_trim", "empty_slot_smithing_template_netherite_upgrade",
                        "empty_slot_sword", "empty_slot_pickaxe", "empty_slot_axe", "empty_slot_hoe",
@@ -460,6 +474,13 @@ def real_texture_map():
     for i in BATCH2_ITEM_TEXTURES + SMITHING_SLOT_ICONS:
         m["items/" + i] = "item/" + i
     m["gui/container/smithing"] = "gui/container/smithing"
+    # Minecraft 1.20 batch 3: deepslate, lightning rod, bees, honey, spyglass
+    for b in BATCH3_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH3_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH3_OTHER_TEXTURES:
+        m[t] = t
     return m
 
 
@@ -1270,6 +1291,45 @@ def make_smithing_copper_amethyst():
         import_modern_item_model(i)
 
 
+def make_deepslate_bees():
+    """Minecraft 1.20 batch 3: the deepslate set and its ores, waxed copper (the
+    unwaxed models), the lightning rod, bee nest, beehive, honey and honeycomb
+    blocks, cornflower, lily of the valley, honeycomb, honey bottle, spyglass."""
+    simple = ["deepslate", "cobbled_deepslate", "polished_deepslate", "deepslate_bricks", "cracked_deepslate_bricks",
+              "deepslate_tiles", "cracked_deepslate_tiles", "chiseled_deepslate", "tuff",
+              "lightning_rod", "bee_nest", "beehive", "honeycomb_block", "honey_block", "cornflower",
+              "lily_of_the_valley"] + ["deepslate_%s_ore" % o for o in DEEPSLATE_ORE_NAMES]
+    for b in simple:
+        import_modern_blockstate(b)
+        import_modern_item_model(b)
+    # 1.20's redstone ore has lit=true/false; 1.12 has a separate lit block
+    lit = read_json("blockstates/deepslate_redstone_ore.json")
+    v = lit["variants"]
+    first = v.get("lit=false") or v.get("normal") or list(v.values())[0]
+    blockstate("deepslate_redstone_ore", {"variants": {"normal": first}})
+    blockstate("lit_deepslate_redstone_ore", {"variants": {"normal": first}})
+    for prefix, full in DEEPSLATE_SHAPED:
+        import_modern_blockstate(prefix + "_stairs")
+        import_modern_item_model(prefix + "_stairs")
+        half = import_modern_model(prefix + "_slab")
+        top = import_modern_model(prefix + "_slab_top")
+        slab_blockstates(prefix, half, top, full)
+    # waxed copper looks exactly like the unwaxed block (1.20 uses the same models)
+    for st in COPPER_STAGES:
+        full = st + "copper" if st else "copper_block"
+        waxed_full = "waxed_" + st + "copper" if st else "waxed_copper_block"
+        for src, dst in ((full, waxed_full), (st + "cut_copper", "waxed_" + st + "cut_copper"),
+                         (st + "cut_copper_stairs", "waxed_" + st + "cut_copper_stairs")):
+            blockstate(dst, read_json("blockstates/%s.json" % src))
+            item_model(dst, read_json("models/item/%s.json" % src))
+        for kind in ("", "double_"):
+            blockstate(kind + "waxed_" + st + "cut_copper_slab",
+                       read_json("blockstates/%s%scut_copper_slab.json" % (kind, st)))
+        item_model("waxed_" + st + "cut_copper_slab", read_json("models/item/%scut_copper_slab.json" % st))
+    for i in ("honeycomb", "honey_bottle", "spyglass", "spyglass_in_hand"):
+        import_modern_item_model(i)
+
+
 def aero_sound_names():
     """Every sound event AeroSounds.java registers."""
     import re
@@ -1495,9 +1555,9 @@ def make_recipes():
     # blackstone: stone bricks / nether bricks instead)
     dup = {"coast": it("cobblestone"), "dune": it("sandstone"), "eye": it("end_stone"), "host": it("hardened_clay"),
            "raiser": it("hardened_clay"), "rib": it("netherrack"), "sentry": it("cobblestone"),
-           "shaper": it("hardened_clay"), "silence": it("stonebrick"), "snout": it("nether_brick"),
+           "shaper": it("hardened_clay"), "silence": it("cobbled_deepslate"), "snout": it("nether_brick"),
            "spire": it("purpur_block"), "tide": it("prismarine"), "vex": it("cobblestone"),
-           "ward": it("stonebrick"), "wayfinder": it("hardened_clay"), "wild": it("mossy_cobblestone")}
+           "ward": it("cobbled_deepslate"), "wayfinder": it("hardened_clay"), "wild": it("mossy_cobblestone")}
     for p in TRIM_PATTERNS:
         t = p + "_armor_trim_smithing_template"
         shaped(t, ["DTD", "DMD", "DDD"], {"D": it("diamond"), "T": it(t), "M": dup[p]}, t, 2)
@@ -1557,6 +1617,34 @@ def make_recipes():
         shaped(name + "_wool_slab", ["###"], {"#": wool}, slab, 6, data=meta & 7, group="wool_slab")
         shaped(name + "_concrete_slab", ["###"], {"#": concrete}, cslab, 6, data=meta & 7, group="concrete_slab")
 
+    # Minecraft 1.20 batch 3: deepslate (no stonecutter in 1.12)
+    shaped("polished_deepslate", ["##", "##"], {"#": it("cobbled_deepslate")}, "polished_deepslate", 4)
+    shaped("deepslate_bricks", ["##", "##"], {"#": it("polished_deepslate")}, "deepslate_bricks", 4)
+    shaped("deepslate_tiles", ["##", "##"], {"#": it("deepslate_bricks")}, "deepslate_tiles", 4)
+    shaped("chiseled_deepslate", ["#", "#"], {"#": it("cobbled_deepslate_slab")}, "chiseled_deepslate")
+    for prefix, full in DEEPSLATE_SHAPED:
+        shaped(prefix + "_stairs", ["#  ", "## ", "###"], {"#": it(full)}, prefix + "_stairs", 4)
+        shaped(prefix + "_slab", ["###"], {"#": it(full)}, prefix + "_slab", 6)
+    # waxing: honeycomb + copper (1.20 also waxes by using honeycomb on a placed block)
+    for st in COPPER_STAGES:
+        full = st + "copper" if st else "copper_block"
+        waxed_full = "waxed_" + st + "copper" if st else "waxed_copper_block"
+        wcut = "waxed_" + st + "cut_copper"
+        for src, dst in ((full, waxed_full), (st + "cut_copper", wcut), (st + "cut_copper_stairs", wcut + "_stairs"),
+                         (st + "cut_copper_slab", wcut + "_slab")):
+            shapeless(dst + "_from_honeycomb", [it(src), it("honeycomb")], dst, group=dst)
+        shaped(wcut, ["##", "##"], {"#": it(waxed_full)}, wcut, 4)
+        shaped(wcut + "_stairs", ["#  ", "## ", "###"], {"#": it(wcut)}, wcut + "_stairs", 4)
+        shaped(wcut + "_slab", ["###"], {"#": it(wcut)}, wcut + "_slab", 6)
+    shaped("lightning_rod", ["#", "#", "#"], {"#": it("copper_ingot")}, "lightning_rod")
+    shaped("spyglass", ["#", "X", "X"], {"#": it("amethyst_shard"), "X": it("copper_ingot")}, "spyglass")
+    # bees and honey
+    shaped("beehive", ["PPP", "HHH", "PPP"], {"P": planks_any, "H": it("honeycomb")}, "beehive")
+    shaped("honeycomb_block", ["HH", "HH"], {"H": it("honeycomb")}, "honeycomb_block")
+    shaped("honey_block", ["HH", "HH"], {"H": it("honey_bottle")}, "honey_block")
+    shapeless("honey_bottle", [it("honey_block")] + [it("glass_bottle")] * 4, "honey_bottle", 4)
+    shapeless("sugar_from_honey_bottle", [it("honey_bottle")], "sugar", 3, group="sugar")
+
     vanilla = set(n[:-5] for n in os.listdir(path("recipes")) if n.endswith(".json"))
     for name, r in RECIPES.items():
         if name in vanilla:
@@ -1597,6 +1685,34 @@ def patch_vanilla_plank_recipes():
                 json.dump(js, f, indent=2)
                 f.write("\n")
             patched.append(fn[:-5])
+    return patched
+
+
+# Vanilla recipes that 1.20 lets use cobbled deepslate as well as cobblestone
+# (#stone_tool_materials and #stone_crafting_materials).
+COBBLED_DEEPSLATE_TOO = ("stone_axe", "stone_pickaxe", "stone_shovel", "stone_hoe", "stone_sword", "furnace",
+                         "brewing_stand")
+
+
+def patch_vanilla_cobblestone_recipes():
+    patched = []
+    for name in COBBLED_DEEPSLATE_TOO:
+        rel = "recipes/%s.json" % name
+        js = read_json(rel)
+        changed = False
+        for k, v in list((js.get("key") or {}).items()):
+            if isinstance(v, dict) and v.get("item") == "minecraft:cobblestone":
+                js["key"][k] = [v, {"item": "minecraft:cobbled_deepslate"}]
+                changed = True
+            elif isinstance(v, list) and {"item": "minecraft:cobbled_deepslate"} not in v and any(
+                    isinstance(e, dict) and e.get("item") == "minecraft:cobblestone" for e in v):
+                v.append({"item": "minecraft:cobbled_deepslate"})
+                changed = True
+        if changed:
+            with open(path(rel), "w") as f:
+                json.dump(js, f, indent=2)
+                f.write("\n")
+        patched.append(name)
     return patched
 
 
@@ -1688,6 +1804,33 @@ def make_lang():
           "item.torchflowerSeeds.name=Torchflower Seeds", "item.pitcherPod.name=Pitcher Pod"]
     for sh in SHERDS:
         L.append("item.potterySherd.%s.name=%s Pottery Sherd" % (sh, " ".join(w.capitalize() for w in sh.split("_"))))
+    # Minecraft 1.20 batch 3
+    L += ["tile.deepslate.name=Deepslate", "tile.cobbledDeepslate.name=Cobbled Deepslate",
+          "tile.polishedDeepslate.name=Polished Deepslate", "tile.deepslateBricks.name=Deepslate Bricks",
+          "tile.crackedDeepslateBricks.name=Cracked Deepslate Bricks", "tile.deepslateTiles.name=Deepslate Tiles",
+          "tile.crackedDeepslateTiles.name=Cracked Deepslate Tiles",
+          "tile.chiseledDeepslate.name=Chiseled Deepslate", "tile.tuff.name=Tuff",
+          "tile.cobbledDeepslateStairs.name=Cobbled Deepslate Stairs",
+          "tile.polishedDeepslateStairs.name=Polished Deepslate Stairs",
+          "tile.deepslateBrickStairs.name=Deepslate Brick Stairs",
+          "tile.deepslateTileStairs.name=Deepslate Tile Stairs",
+          "tile.cobbledDeepslateSlab.name=Cobbled Deepslate Slab",
+          "tile.polishedDeepslateSlab.name=Polished Deepslate Slab",
+          "tile.deepslateBrickSlab.name=Deepslate Brick Slab", "tile.deepslateTileSlab.name=Deepslate Tile Slab",
+          "tile.lightningRod.name=Lightning Rod", "tile.beeNest.name=Bee Nest", "tile.beehive.name=Beehive",
+          "tile.honeycombBlock.name=Honeycomb Block", "tile.honeyBlock.name=Honey Block",
+          "tile.cornflower.name=Cornflower", "tile.lilyOfTheValley.name=Lily of the Valley",
+          "item.honeycomb.name=Honeycomb", "item.honeyBottle.name=Honey Bottle", "item.spyglass.name=Spyglass",
+          "entity.Bee.name=Bee"]
+    for o, O in (("Coal", "Coal"), ("Iron", "Iron"), ("Gold", "Gold"), ("Redstone", "Redstone"),
+                 ("Lapis", "Lapis Lazuli"), ("Diamond", "Diamond"), ("Emerald", "Emerald"), ("Copper", "Copper")):
+        L.append("tile.deepslate%sOre.name=Deepslate %s Ore" % (o, O))
+    for key, stage in (("unaffected", ""), ("exposed", "Exposed "), ("weathered", "Weathered "),
+                       ("oxidized", "Oxidized ")):
+        L += ["tile.waxedCopper.%s.name=Waxed %s" % (key, (stage + "Copper") if stage else "Block of Copper"),
+              "tile.waxedCutCopper.%s.name=Waxed %sCut Copper" % (key, stage),
+              "tile.waxedCutCopperStairs.%s.name=Waxed %sCut Copper Stairs" % (key, stage),
+              "tile.waxedCutCopperSlab.%s.name=Waxed %sCut Copper Slab" % (key, stage)]
     for meta, name, unloc, english in COLORS:
         L += ["tile.cushion.%s.name=%s Cushion" % (unloc, english),
               "tile.woolStairs.%s.name=%s Wool Stairs" % (unloc, english),
@@ -1734,6 +1877,7 @@ def main():
     make_bamboo_plant()
     make_bookshelf_and_signs()
     make_smithing_copper_amethyst()
+    make_deepslate_bees()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)
@@ -1743,6 +1887,7 @@ def main():
     make_colored_stairs_and_slabs()
     make_recipes()
     patched = patch_vanilla_plank_recipes()
+    print("Vanilla recipes that now also take cobbled deepslate: %s" % ", ".join(patch_vanilla_cobblestone_recipes()))
     n = make_lang()
     print("Wrote %(blockstates)d blockstates, %(models)d models, %(recipes)d recipe files, "
           "%(textures)d stand-in textures." % written)

@@ -18,11 +18,15 @@ public final class AeroSounds {
 	public static SoundType AMETHYST, AMETHYST_CLUSTER, SMALL_AMETHYST_BUD, MEDIUM_AMETHYST_BUD, LARGE_AMETHYST_BUD,
 			CALCITE, COPPER, CHAIN, BASALT, BAMBOO, BAMBOO_SAPLING, BAMBOO_WOOD, CHERRY_WOOD, CHERRY_LEAVES,
 			CHERRY_SAPLING, PINK_PETALS, HANGING_SIGN, BAMBOO_WOOD_HANGING_SIGN, CHERRY_WOOD_HANGING_SIGN,
-			CHISELED_BOOKSHELF, DECORATED_POT, SUSPICIOUS_SAND, SUSPICIOUS_GRAVEL;
+			CHISELED_BOOKSHELF, DECORATED_POT, SUSPICIOUS_SAND, SUSPICIOUS_GRAVEL, DEEPSLATE, POLISHED_DEEPSLATE,
+			DEEPSLATE_BRICKS, DEEPSLATE_TILES, TUFF, HONEY_BLOCK, CORAL_BLOCK;
 
 	public static SoundEvent AMETHYST_BLOCK_CHIME, CHISELED_BOOKSHELF_INSERT, CHISELED_BOOKSHELF_INSERT_ENCHANTED,
 			CHISELED_BOOKSHELF_PICKUP, CHISELED_BOOKSHELF_PICKUP_ENCHANTED, DECORATED_POT_SHATTER, SMITHING_TABLE_USE,
-			AXE_STRIP, AXE_SCRAPE, BRUSH_GENERIC, BRUSH_SAND, BRUSH_GRAVEL, BRUSH_SAND_COMPLETE, BRUSH_GRAVEL_COMPLETE;
+			AXE_STRIP, AXE_SCRAPE, BRUSH_GENERIC, BRUSH_SAND, BRUSH_GRAVEL, BRUSH_SAND_COMPLETE, BRUSH_GRAVEL_COMPLETE,
+			HONEYCOMB_WAX_ON, AXE_WAX_OFF, SPYGLASS_USE, SPYGLASS_STOP_USING, HONEY_BOTTLE_DRINK, BEE_LOOP,
+			BEE_LOOP_AGGRESSIVE, BEE_HURT, BEE_DEATH, BEE_STING, BEE_POLLINATE, BEEHIVE_DRIP, BEEHIVE_ENTER,
+			BEEHIVE_EXIT, BEEHIVE_SHEAR, BEEHIVE_WORK, HONEY_BLOCK_SLIDE;
 
 	private AeroSounds() {
 	}
@@ -90,6 +94,32 @@ public final class AeroSounds {
 		BRUSH_GRAVEL = sound("item.brush.brushing.gravel");
 		BRUSH_SAND_COMPLETE = sound("item.brush.brushing.sand.complete");
 		BRUSH_GRAVEL_COMPLETE = sound("item.brush.brushing.gravel.complete");
+
+		// batch 3: deepslate, waxing, spyglass, bees and honey
+		DEEPSLATE = type("deepslate");
+		POLISHED_DEEPSLATE = type("polished_deepslate");
+		DEEPSLATE_BRICKS = type("deepslate_bricks");
+		DEEPSLATE_TILES = type("deepslate_tiles");
+		TUFF = type("tuff");
+		HONEY_BLOCK = type("honey_block");
+		CORAL_BLOCK = type("coral_block");
+		HONEYCOMB_WAX_ON = sound("item.honeycomb.wax_on");
+		AXE_WAX_OFF = sound("item.axe.wax_off");
+		SPYGLASS_USE = sound("item.spyglass.use");
+		SPYGLASS_STOP_USING = sound("item.spyglass.stop_using");
+		HONEY_BOTTLE_DRINK = sound("item.honey_bottle.drink");
+		BEE_LOOP = sound("entity.bee.loop");
+		BEE_LOOP_AGGRESSIVE = sound("entity.bee.loop_aggressive");
+		BEE_HURT = sound("entity.bee.hurt");
+		BEE_DEATH = sound("entity.bee.death");
+		BEE_STING = sound("entity.bee.sting");
+		BEE_POLLINATE = sound("entity.bee.pollinate");
+		BEEHIVE_DRIP = sound("block.beehive.drip");
+		BEEHIVE_ENTER = sound("block.beehive.enter");
+		BEEHIVE_EXIT = sound("block.beehive.exit");
+		BEEHIVE_SHEAR = sound("block.beehive.shear");
+		BEEHIVE_WORK = sound("block.beehive.work");
+		HONEY_BLOCK_SLIDE = sound("block.honey_block.slide");
 	}
 
 	/** The hanging sign sounds for a wood ("bamboo" and "cherry" have their own, like 1.20). */

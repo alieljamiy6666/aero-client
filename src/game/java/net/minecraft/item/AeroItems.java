@@ -25,6 +25,11 @@ public final class AeroItems {
 
 	/** Minecraft 1.20 batch 2 (items 508-511). */
 	public static Item NETHERITE_UPGRADE_TEMPLATE, RAW_COPPER, COPPER_INGOT, AMETHYST_SHARD;
+	/**
+	 * Minecraft 1.20 batch 3. Items 454-511 are all used, so these take 2000+
+	 * (below vanilla's records at 2256, and far above every block ID).
+	 */
+	public static Item HONEYCOMB, HONEY_BOTTLE, SPYGLASS;
 
 	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
 	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
@@ -187,15 +192,24 @@ public final class AeroItems {
 		Item.registerItem(511, "amethyst_shard", AMETHYST_SHARD);
 
 		for (Block block : AeroBlocks.ITEM_BLOCKS_120B) {
-			if (block instanceof net.minecraft.block.AeroCopper.HalfSlab) {
-				net.minecraft.block.AeroCopper.HalfSlab half = (net.minecraft.block.AeroCopper.HalfSlab) block;
-				int i = ((net.minecraft.block.AeroCopper.Weathering) half).weatherLevel();
-				Item.registerItemBlock(half, (new ItemSlab(half, half, AeroBlocks.DOUBLE_CUT_COPPER_SLABS[i]))
+			Block dbl = AeroBlocks.SLAB_DOUBLES.get(block);
+
+			if (dbl != null) {
+				net.minecraft.block.BlockSlab half = (net.minecraft.block.BlockSlab) block;
+				Item.registerItemBlock(half, (new ItemSlab(half, half, (net.minecraft.block.BlockSlab) dbl))
 						.setUnlocalizedName(half.getUnlocalizedName().substring(5)));
 			} else {
 				Item.registerItemBlock(block);
 			}
 		}
+
+		// ---- Minecraft 1.20 batch 3: honey and the spyglass (items 2000-2002) ----
+		HONEYCOMB = (new ItemHoneycomb()).setUnlocalizedName("honeycomb");
+		Item.registerItem(2000, "honeycomb", HONEYCOMB);
+		HONEY_BOTTLE = (new ItemHoneyBottle()).setUnlocalizedName("honeyBottle").setContainerItem(Items.GLASS_BOTTLE);
+		Item.registerItem(2001, "honey_bottle", HONEY_BOTTLE);
+		SPYGLASS = (new ItemSpyglass()).setUnlocalizedName("spyglass");
+		Item.registerItem(2002, "spyglass", SPYGLASS);
 	}
 
 	/** A pottery sherd by its short name ("angler"), or null. */

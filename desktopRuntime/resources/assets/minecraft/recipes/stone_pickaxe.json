@@ -9,9 +9,14 @@
     "#": {
       "item": "minecraft:stick"
     },
-    "X": {
-      "item": "minecraft:cobblestone"
-    }
+    "X": [
+      {
+        "item": "minecraft:cobblestone"
+      },
+      {
+        "item": "minecraft:cobbled_deepslate"
+      }
+    ]
   },
   "result": {
     "item": "minecraft:stone_pickaxe"

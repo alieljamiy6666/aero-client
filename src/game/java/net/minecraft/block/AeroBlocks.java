@@ -95,6 +95,33 @@ public final class AeroBlocks {
 	/** Every block added in this batch that has an item (for item models, creative tabs, lang). */
 	public static final java.util.List<Block> ITEM_BLOCKS_120B = new java.util.ArrayList<Block>();
 
+	// ---------------- Minecraft 1.20 batch 3: deepslate, waxed copper, lightning rod, bees (692-748) ----------------
+	public static BlockDeepslate DEEPSLATE;
+	public static Block COBBLED_DEEPSLATE, POLISHED_DEEPSLATE, DEEPSLATE_BRICKS, CRACKED_DEEPSLATE_BRICKS,
+			DEEPSLATE_TILES, CRACKED_DEEPSLATE_TILES, CHISELED_DEEPSLATE, TUFF;
+	public static BlockDeepslateOre DEEPSLATE_COAL_ORE, DEEPSLATE_IRON_ORE, DEEPSLATE_GOLD_ORE, DEEPSLATE_LAPIS_ORE,
+			DEEPSLATE_DIAMOND_ORE, DEEPSLATE_EMERALD_ORE, DEEPSLATE_COPPER_ORE;
+	public static BlockDeepslateOre.Redstone DEEPSLATE_REDSTONE_ORE, LIT_DEEPSLATE_REDSTONE_ORE;
+	public static BlockStairs COBBLED_DEEPSLATE_STAIRS, POLISHED_DEEPSLATE_STAIRS, DEEPSLATE_BRICK_STAIRS,
+			DEEPSLATE_TILE_STAIRS;
+	public static BlockAeroSlab COBBLED_DEEPSLATE_SLAB, POLISHED_DEEPSLATE_SLAB, DEEPSLATE_BRICK_SLAB,
+			DEEPSLATE_TILE_SLAB;
+	/** By weathering stage, like {@link #COPPER_BLOCKS}. */
+	public static final AeroCopper.WaxedFull[] WAXED_COPPER_BLOCKS = new AeroCopper.WaxedFull[4];
+	public static final AeroCopper.WaxedFull[] WAXED_CUT_COPPER = new AeroCopper.WaxedFull[4];
+	public static final AeroCopper.WaxedStairs[] WAXED_CUT_COPPER_STAIRS = new AeroCopper.WaxedStairs[4];
+	public static final AeroCopper.WaxedHalfSlab[] WAXED_CUT_COPPER_SLABS = new AeroCopper.WaxedHalfSlab[4];
+	public static final AeroCopper.WaxedDoubleSlab[] DOUBLE_WAXED_CUT_COPPER_SLABS = new AeroCopper.WaxedDoubleSlab[4];
+	public static BlockLightningRod LIGHTNING_ROD;
+	public static BlockBeehive BEE_NEST, BEEHIVE;
+	public static Block HONEYCOMB_BLOCK;
+	public static BlockHoney HONEY_BLOCK;
+	public static BlockAeroFlower CORNFLOWER, LILY_OF_THE_VALLEY;
+	/** Half slab -> its double slab, for the slab items. */
+	public static final java.util.Map<Block, Block> SLAB_DOUBLES = new java.util.HashMap<Block, Block>();
+	/** Stone ore -> its deepslate version (what ores turn into when they generate in deepslate). */
+	public static final java.util.Map<Block, Block> DEEPSLATE_ORES = new java.util.HashMap<Block, Block>();
+
 	public static BlockBamboo BAMBOO_STALK;
 	public static BlockBambooSapling BAMBOO_SAPLING;
 	public static BlockRedShrub RED_SHRUB;
@@ -345,6 +372,7 @@ public final class AeroBlocks {
 		register(643, "bamboo_sapling", BAMBOO_SAPLING);
 
 		registerSmithingCopperAmethyst();
+		registerDeepslateBees();
 		applySounds();
 	}
 
@@ -469,6 +497,173 @@ public final class AeroBlocks {
 				.setSoundType(SoundType.GLASS).setUnlocalizedName("tintedGlass"));
 	}
 
+	/**
+	 * Minecraft 1.20 batch 3: the deepslate layer, waxed copper, the lightning
+	 * rod, bee nests and beehives, honey and two flowers bees like. IDs 692-748.
+	 */
+	private static void registerDeepslateBees() {
+		DEEPSLATE = item120(692, "deepslate", (BlockDeepslate) new BlockDeepslate().setHardness(3.0F)
+				.setResistance(6.0F).setSoundType(AeroSounds.DEEPSLATE).setUnlocalizedName("deepslate"));
+		COBBLED_DEEPSLATE = item120(693, "cobbled_deepslate", stone(3.5F, AeroSounds.DEEPSLATE, "cobbledDeepslate"));
+		POLISHED_DEEPSLATE = item120(694, "polished_deepslate",
+				stone(3.5F, AeroSounds.POLISHED_DEEPSLATE, "polishedDeepslate"));
+		DEEPSLATE_BRICKS = item120(695, "deepslate_bricks", stone(3.5F, AeroSounds.DEEPSLATE_BRICKS, "deepslateBricks"));
+		CRACKED_DEEPSLATE_BRICKS = item120(696, "cracked_deepslate_bricks",
+				stone(3.5F, AeroSounds.DEEPSLATE_BRICKS, "crackedDeepslateBricks"));
+		DEEPSLATE_TILES = item120(697, "deepslate_tiles", stone(3.5F, AeroSounds.DEEPSLATE_TILES, "deepslateTiles"));
+		CRACKED_DEEPSLATE_TILES = item120(698, "cracked_deepslate_tiles",
+				stone(3.5F, AeroSounds.DEEPSLATE_TILES, "crackedDeepslateTiles"));
+		CHISELED_DEEPSLATE = item120(699, "chiseled_deepslate",
+				stone(3.5F, AeroSounds.DEEPSLATE_BRICKS, "chiseledDeepslate"));
+		TUFF = item120(700, "tuff", new Block(Material.ROCK, MapColor.field_193568_T).setHardness(1.5F)
+				.setResistance(6.0F).setSoundType(AeroSounds.TUFF).setUnlocalizedName("tuff")
+				.setCreativeTab(CreativeTabs.BUILDING_BLOCKS));
+
+		DEEPSLATE_COAL_ORE = item120(701, "deepslate_coal_ore", deepslateOre(Blocks.COAL_ORE, "deepslateCoalOre"));
+		DEEPSLATE_IRON_ORE = item120(702, "deepslate_iron_ore", deepslateOre(Blocks.IRON_ORE, "deepslateIronOre"));
+		DEEPSLATE_GOLD_ORE = item120(703, "deepslate_gold_ore", deepslateOre(Blocks.GOLD_ORE, "deepslateGoldOre"));
+		DEEPSLATE_REDSTONE_ORE = item120(704, "deepslate_redstone_ore", (BlockDeepslateOre.Redstone) new BlockDeepslateOre.Redstone(false)
+				.setHardness(4.5F).setResistance(3.0F).setSoundType(AeroSounds.DEEPSLATE)
+				.setUnlocalizedName("deepslateRedstoneOre"));
+		LIT_DEEPSLATE_REDSTONE_ORE = (BlockDeepslateOre.Redstone) new BlockDeepslateOre.Redstone(true)
+				.setLightLevel(0.625F).setHardness(4.5F).setResistance(3.0F).setSoundType(AeroSounds.DEEPSLATE)
+				.setUnlocalizedName("deepslateRedstoneOre");
+		register(705, "lit_deepslate_redstone_ore", LIT_DEEPSLATE_REDSTONE_ORE);
+		DEEPSLATE_LAPIS_ORE = item120(706, "deepslate_lapis_ore", deepslateOre(Blocks.LAPIS_ORE, "deepslateLapisOre"));
+		DEEPSLATE_DIAMOND_ORE = item120(707, "deepslate_diamond_ore",
+				deepslateOre(Blocks.DIAMOND_ORE, "deepslateDiamondOre"));
+		DEEPSLATE_EMERALD_ORE = item120(708, "deepslate_emerald_ore",
+				deepslateOre(Blocks.EMERALD_ORE, "deepslateEmeraldOre"));
+		DEEPSLATE_COPPER_ORE = item120(709, "deepslate_copper_ore", deepslateOre(COPPER_ORE, "deepslateCopperOre"));
+		DEEPSLATE_ORES.put(Blocks.COAL_ORE, DEEPSLATE_COAL_ORE);
+		DEEPSLATE_ORES.put(Blocks.IRON_ORE, DEEPSLATE_IRON_ORE);
+		DEEPSLATE_ORES.put(Blocks.GOLD_ORE, DEEPSLATE_GOLD_ORE);
+		DEEPSLATE_ORES.put(Blocks.REDSTONE_ORE, DEEPSLATE_REDSTONE_ORE);
+		DEEPSLATE_ORES.put(Blocks.LAPIS_ORE, DEEPSLATE_LAPIS_ORE);
+		DEEPSLATE_ORES.put(Blocks.DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE);
+		DEEPSLATE_ORES.put(Blocks.EMERALD_ORE, DEEPSLATE_EMERALD_ORE);
+		DEEPSLATE_ORES.put(COPPER_ORE, DEEPSLATE_COPPER_ORE);
+
+		COBBLED_DEEPSLATE_STAIRS = item120(710, "cobbled_deepslate_stairs",
+				(BlockStairs) new BlockAeroWrappers.Stairs(COBBLED_DEEPSLATE.getDefaultState())
+						.setUnlocalizedName("cobbledDeepslateStairs"));
+		POLISHED_DEEPSLATE_STAIRS = item120(711, "polished_deepslate_stairs",
+				(BlockStairs) new BlockAeroWrappers.Stairs(POLISHED_DEEPSLATE.getDefaultState())
+						.setUnlocalizedName("polishedDeepslateStairs"));
+		DEEPSLATE_BRICK_STAIRS = item120(712, "deepslate_brick_stairs",
+				(BlockStairs) new BlockAeroWrappers.Stairs(DEEPSLATE_BRICKS.getDefaultState())
+						.setUnlocalizedName("deepslateBrickStairs"));
+		DEEPSLATE_TILE_STAIRS = item120(713, "deepslate_tile_stairs",
+				(BlockStairs) new BlockAeroWrappers.Stairs(DEEPSLATE_TILES.getDefaultState())
+						.setUnlocalizedName("deepslateTileStairs"));
+		COBBLED_DEEPSLATE_SLAB = stoneSlab(714, "cobbled_deepslate", AeroSounds.DEEPSLATE, "cobbledDeepslateSlab");
+		POLISHED_DEEPSLATE_SLAB = stoneSlab(716, "polished_deepslate", AeroSounds.POLISHED_DEEPSLATE,
+				"polishedDeepslateSlab");
+		DEEPSLATE_BRICK_SLAB = stoneSlab(718, "deepslate_brick", AeroSounds.DEEPSLATE_BRICKS, "deepslateBrickSlab");
+		DEEPSLATE_TILE_SLAB = stoneSlab(720, "deepslate_tile", AeroSounds.DEEPSLATE_TILES, "deepslateTileSlab");
+
+		// ---- waxed copper: never weathers ----
+		for (int i = 0; i < 4; ++i) {
+			String p = AeroCopper.STAGES[i];
+			WAXED_COPPER_BLOCKS[i] = item120(722 + i, i == 0 ? "waxed_copper_block" : "waxed_" + p + "copper",
+					(AeroCopper.WaxedFull) new AeroCopper.WaxedFull(COPPER_BLOCKS[i]).setHardness(3.0F)
+							.setResistance(6.0F).setSoundType(AeroSounds.COPPER)
+							.setUnlocalizedName("waxedCopper." + stage(i)));
+			WAXED_CUT_COPPER[i] = item120(726 + i, "waxed_" + p + "cut_copper",
+					(AeroCopper.WaxedFull) new AeroCopper.WaxedFull(CUT_COPPER[i]).setHardness(3.0F)
+							.setResistance(6.0F).setSoundType(AeroSounds.COPPER)
+							.setUnlocalizedName("waxedCutCopper." + stage(i)));
+		}
+
+		for (int i = 0; i < 4; ++i) {
+			String p = AeroCopper.STAGES[i];
+			WAXED_CUT_COPPER_STAIRS[i] = item120(730 + i, "waxed_" + p + "cut_copper_stairs",
+					(AeroCopper.WaxedStairs) new AeroCopper.WaxedStairs(WAXED_CUT_COPPER[i].getDefaultState(),
+							CUT_COPPER_STAIRS[i]).setUnlocalizedName("waxedCutCopperStairs." + stage(i)));
+		}
+
+		for (int i = 0; i < 4; ++i) {
+			String p = AeroCopper.STAGES[i];
+			WAXED_CUT_COPPER_SLABS[i] = (AeroCopper.WaxedHalfSlab) new AeroCopper.WaxedHalfSlab(i).setHardness(3.0F)
+					.setResistance(6.0F).setSoundType(AeroSounds.COPPER)
+					.setUnlocalizedName("waxedCutCopperSlab." + stage(i));
+			DOUBLE_WAXED_CUT_COPPER_SLABS[i] = (AeroCopper.WaxedDoubleSlab) new AeroCopper.WaxedDoubleSlab(i)
+					.setHardness(3.0F).setResistance(6.0F).setSoundType(AeroSounds.COPPER)
+					.setUnlocalizedName("waxedCutCopperSlab." + stage(i));
+			DOUBLE_WAXED_CUT_COPPER_SLABS[i].setHalfSlab(WAXED_CUT_COPPER_SLABS[i]);
+			WAXED_CUT_COPPER_SLABS[i].unwaxed = CUT_COPPER_SLABS[i];
+			DOUBLE_WAXED_CUT_COPPER_SLABS[i].unwaxed = DOUBLE_CUT_COPPER_SLABS[i];
+			item120(734 + 2 * i, "waxed_" + p + "cut_copper_slab", WAXED_CUT_COPPER_SLABS[i]);
+			register(735 + 2 * i, "double_waxed_" + p + "cut_copper_slab", DOUBLE_WAXED_CUT_COPPER_SLABS[i]);
+			SLAB_DOUBLES.put(WAXED_CUT_COPPER_SLABS[i], DOUBLE_WAXED_CUT_COPPER_SLABS[i]);
+			SLAB_DOUBLES.put(CUT_COPPER_SLABS[i], DOUBLE_CUT_COPPER_SLABS[i]);
+		}
+
+		for (int i = 0; i < 4; ++i) {
+			AeroCopper.WAXED.put(COPPER_BLOCKS[i], WAXED_COPPER_BLOCKS[i]);
+			AeroCopper.WAXED.put(CUT_COPPER[i], WAXED_CUT_COPPER[i]);
+			AeroCopper.WAXED.put(CUT_COPPER_STAIRS[i], WAXED_CUT_COPPER_STAIRS[i]);
+			AeroCopper.WAXED.put(CUT_COPPER_SLABS[i], WAXED_CUT_COPPER_SLABS[i]);
+			AeroCopper.WAXED.put(DOUBLE_CUT_COPPER_SLABS[i], DOUBLE_WAXED_CUT_COPPER_SLABS[i]);
+		}
+
+		// ---- lightning rod, bees, honey ----
+		LIGHTNING_ROD = item120(742, "lightning_rod", (BlockLightningRod) new BlockLightningRod().setHardness(3.0F)
+				.setResistance(6.0F).setSoundType(AeroSounds.COPPER).setUnlocalizedName("lightningRod"));
+		BEE_NEST = item120(743, "bee_nest", (BlockBeehive) new BlockBeehive(true).setHardness(0.3F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName("beeNest"));
+		BEEHIVE = item120(744, "beehive", (BlockBeehive) new BlockBeehive(false).setHardness(0.6F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName("beehive"));
+		HONEYCOMB_BLOCK = item120(745, "honeycomb_block", new Block(Material.CLAY, MapColor.ADOBE).setHardness(0.6F)
+				.setSoundType(AeroSounds.CORAL_BLOCK).setUnlocalizedName("honeycombBlock")
+				.setCreativeTab(CreativeTabs.DECORATIONS));
+		HONEY_BLOCK = item120(746, "honey_block", (BlockHoney) new BlockHoney().setHardness(0.0F)
+				.setSoundType(AeroSounds.HONEY_BLOCK).setUnlocalizedName("honeyBlock"));
+		CORNFLOWER = item120(747, "cornflower", (BlockAeroFlower) new BlockAeroFlower().setHardness(0.0F)
+				.setSoundType(SoundType.PLANT).setUnlocalizedName("cornflower"));
+		LILY_OF_THE_VALLEY = item120(748, "lily_of_the_valley", (BlockAeroFlower) new BlockAeroFlower()
+				.setHardness(0.0F).setSoundType(SoundType.PLANT).setUnlocalizedName("lilyOfTheValley"));
+	}
+
+	private static Block stone(float hardness, SoundType sound, String unloc) {
+		return new Block(Material.ROCK, MapColor.GRAY).setHardness(hardness).setResistance(6.0F).setSoundType(sound)
+				.setUnlocalizedName(unloc).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
+	}
+
+	private static BlockDeepslateOre deepslateOre(Block stoneOre, String unloc) {
+		return (BlockDeepslateOre) new BlockDeepslateOre(stoneOre).setHardness(4.5F).setResistance(3.0F)
+				.setSoundType(AeroSounds.DEEPSLATE).setUnlocalizedName(unloc);
+	}
+
+	/** A deepslate slab: "{prefix}_slab" at id (with an item) and "double_{prefix}_slab" at id + 1. */
+	private static BlockAeroSlab stoneSlab(int id, String prefix, SoundType sound, String unloc) {
+		BlockAeroSlab half = (BlockAeroSlab) new BlockAeroSlab.Half(Material.ROCK, MapColor.GRAY).setHardness(3.5F)
+				.setResistance(6.0F).setSoundType(sound).setUnlocalizedName(unloc);
+		BlockAeroSlab dbl = (BlockAeroSlab) new BlockAeroSlab.Double(Material.ROCK, MapColor.GRAY).setHardness(3.5F)
+				.setResistance(6.0F).setSoundType(sound).setUnlocalizedName(unloc);
+		dbl.setHalfSlab(half);
+		item120(id, prefix + "_slab", half);
+		register(id + 1, "double_" + prefix + "_slab", dbl);
+		SLAB_DOUBLES.put(half, dbl);
+		return half;
+	}
+
+	/** 1.20's #flowers that exist here besides vanilla 1.12's (bees pollinate and breed with these). */
+	public static java.util.List<Block> beeFlowers() {
+		if (BEE_FLOWERS.isEmpty() && CORNFLOWER != null) {
+			BEE_FLOWERS.add(CORNFLOWER);
+			BEE_FLOWERS.add(LILY_OF_THE_VALLEY);
+			BEE_FLOWERS.add(TORCHFLOWER);
+			BEE_FLOWERS.add(PITCHER_PLANT);
+			BEE_FLOWERS.add(PINK_PETALS);
+			BEE_FLOWERS.add(CHERRY.leaves);
+		}
+
+		return BEE_FLOWERS;
+	}
+
+	private static final java.util.List<Block> BEE_FLOWERS = new java.util.ArrayList<Block>();
+
 	private static String stage(int i) {
 		return i == 0 ? "unaffected" : new String[] { "", "exposed", "weathered", "oxidized" }[i];
 	}
@@ -505,9 +700,34 @@ public final class AeroBlocks {
 		}
 	}
 
-	/** Aero Client (1.20): blocks that need a stone pickaxe or better (copper). */
-	public static boolean needsStoneTool(Block block) {
-		return block == COPPER_ORE || block == RAW_COPPER_BLOCK || block instanceof AeroCopper.Weathering;
+	/**
+	 * Aero Client (1.20): the pickaxe level a block needs (1 = stone, 2 = iron),
+	 * or -1 to use vanilla's rules. Copper needs stone; each deepslate ore needs
+	 * what its stone ore needs.
+	 */
+	public static int requiredHarvestLevel(Block block) {
+		if (block == COPPER_ORE || block == RAW_COPPER_BLOCK || block instanceof AeroCopper.Weathering
+				|| block instanceof AeroCopper.Waxed || block == LIGHTNING_ROD) {
+			return 1;
+		}
+
+		if (block instanceof BlockDeepslateOre.Redstone) {
+			return 2;
+		}
+
+		if (block instanceof BlockDeepslateOre) {
+			Block ore = ((BlockDeepslateOre) block).stoneOre;
+
+			if (ore == Blocks.COAL_ORE) {
+				return 0;
+			} else if (ore == Blocks.IRON_ORE || ore == Blocks.LAPIS_ORE || ore == COPPER_ORE) {
+				return 1;
+			}
+
+			return 2;
+		}
+
+		return -1;
 	}
 
 	/** Aero Client (1.20): blocks a pickaxe mines fast that aren't rock or metal (amethyst buds). */

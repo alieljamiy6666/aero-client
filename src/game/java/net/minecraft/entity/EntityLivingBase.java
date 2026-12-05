@@ -1732,7 +1732,8 @@ public abstract class EntityLivingBase extends Entity {
 	 * Causes this entity to do an upwards motion (jumping).
 	 */
 	protected void jump() {
-		this.motionY = (double) this.getJumpUpwardsMotion();
+		// Aero Client (1.20): honey blocks halve the jump
+		this.motionY = (double) this.getJumpUpwardsMotion() * net.minecraft.block.BlockHoney.jumpFactor(this);
 
 		if (this.isPotionActive(MobEffects.JUMP_BOOST)) {
 			this.motionY += (double) ((float) (this.getActivePotionEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1)
@@ -2544,7 +2545,9 @@ public abstract class EntityLivingBase extends Entity {
 	protected void updateItemUse(ItemStack stack, int eatingParticleCount) {
 		if (!stack.func_190926_b() && this.isHandActive()) {
 			if (stack.getItemUseAction() == EnumAction.DRINK) {
-				this.playSound(SoundEvents.ENTITY_GENERIC_DRINK, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
+				this.playSound(stack.getItem() instanceof net.minecraft.item.ItemHoneyBottle
+						? net.minecraft.init.AeroSounds.HONEY_BOTTLE_DRINK // Aero Client (1.20)
+						: SoundEvents.ENTITY_GENERIC_DRINK, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
 			}
 
 			if (stack.getItemUseAction() == EnumAction.EAT) {
