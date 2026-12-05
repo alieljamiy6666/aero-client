@@ -117,6 +117,9 @@ public final class AeroBlocks {
 	public static Block HONEYCOMB_BLOCK;
 	public static BlockHoney HONEY_BLOCK;
 	public static BlockAeroFlower CORNFLOWER, LILY_OF_THE_VALLEY;
+	public static BlockAeroWall COBBLED_DEEPSLATE_WALL, POLISHED_DEEPSLATE_WALL, DEEPSLATE_BRICK_WALL,
+			DEEPSLATE_TILE_WALL;
+	public static BlockCampfire CAMPFIRE, SOUL_CAMPFIRE;
 	/** Half slab -> its double slab, for the slab items. */
 	public static final java.util.Map<Block, Block> SLAB_DOUBLES = new java.util.HashMap<Block, Block>();
 	/** Stone ore -> its deepslate version (what ores turn into when they generate in deepslate). */
@@ -623,6 +626,20 @@ public final class AeroBlocks {
 				.setSoundType(SoundType.PLANT).setUnlocalizedName("cornflower"));
 		LILY_OF_THE_VALLEY = item120(748, "lily_of_the_valley", (BlockAeroFlower) new BlockAeroFlower()
 				.setHardness(0.0F).setSoundType(SoundType.PLANT).setUnlocalizedName("lilyOfTheValley"));
+
+		// ---- deepslate walls, campfires (749-754) ----
+		COBBLED_DEEPSLATE_WALL = item120(749, "cobbled_deepslate_wall",
+				(BlockAeroWall) new BlockAeroWall(COBBLED_DEEPSLATE).setUnlocalizedName("cobbledDeepslateWall"));
+		POLISHED_DEEPSLATE_WALL = item120(750, "polished_deepslate_wall",
+				(BlockAeroWall) new BlockAeroWall(POLISHED_DEEPSLATE).setUnlocalizedName("polishedDeepslateWall"));
+		DEEPSLATE_BRICK_WALL = item120(751, "deepslate_brick_wall",
+				(BlockAeroWall) new BlockAeroWall(DEEPSLATE_BRICKS).setUnlocalizedName("deepslateBrickWall"));
+		DEEPSLATE_TILE_WALL = item120(752, "deepslate_tile_wall",
+				(BlockAeroWall) new BlockAeroWall(DEEPSLATE_TILES).setUnlocalizedName("deepslateTileWall"));
+		CAMPFIRE = item120(753, "campfire", (BlockCampfire) new BlockCampfire(false).setHardness(2.0F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName("campfire"));
+		SOUL_CAMPFIRE = item120(754, "soul_campfire", (BlockCampfire) new BlockCampfire(true).setHardness(2.0F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName("soulCampfire"));
 	}
 
 	private static Block stone(float hardness, SoundType sound, String unloc) {

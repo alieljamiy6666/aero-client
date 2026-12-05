@@ -10,10 +10,16 @@
     "#": {
       "item": "minecraft:glass"
     },
-    "X": {
-      "item": "minecraft:dye",
-      "data": 3
-    }
+    "X": [
+      {
+        "item": "minecraft:dye",
+        "data": 3
+      },
+      {
+        "item": "minecraft:brown_dye",
+        "data": 0
+      }
+    ]
   },
   "result": {
     "item": "minecraft:stained_glass",

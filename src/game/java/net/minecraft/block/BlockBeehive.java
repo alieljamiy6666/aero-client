@@ -46,8 +46,8 @@ import net.minecraft.world.World;
  * Beehive (crafted). Bees live in them and fill them with honey; at honey
  * level 5 the front shows honey and drips. Shears take 3 honeycomb, a glass
  * bottle takes a honey bottle, and both make the bees inside come out angry
- * unless there's smoke: 1.12 has no campfire, so fire or a lit furnace up to 5
- * blocks below counts as smoke here. Breaking one without silk touch angers
+ * unless a lit campfire smokes the hive from up to 5 blocks below. Breaking one
+ * without silk touch angers
  * the bees too; a nest only drops itself with silk touch (and then keeps its
  * bees), a hive always drops itself.
  *
@@ -153,22 +153,27 @@ public class BlockBeehive extends BlockContainer {
 
 	// ---------------------------------------------------------------- smoke and anger
 
+	/** 1.20's CampfireBlock.VIRTUAL_FENCE_POST: the column smoke rises through. */
+	private static final AxisAlignedBB SMOKE_COLUMN = new AxisAlignedBB(0.375D, 0.0D, 0.375D, 0.625D, 1.0D, 0.625D);
+
 	/**
-	 * 1.20's CampfireBlock.isSmokeyPos, without campfires: fire or a lit furnace
-	 * up to 5 blocks below, with nothing solid in between.
+	 * 1.20's CampfireBlock.isSmokeyPos: a lit campfire up to 5 blocks below, and
+	 * nothing in the way of the smoke (a block in the way only counts when the
+	 * campfire is right under it).
 	 */
 	public static boolean isSedated(World world, BlockPos pos) {
 		for (int i = 1; i <= 5; ++i) {
 			BlockPos p = pos.down(i);
 			IBlockState s = world.getBlockState(p);
-			Block b = s.getBlock();
 
-			if (b == Blocks.FIRE || b == Blocks.LIT_FURNACE) {
+			if (BlockCampfire.isLitCampfire(s)) {
 				return true;
 			}
 
-			if (s.isFullCube() || s.getMaterial().blocksMovement() && s.isOpaqueCube()) {
-				return false;
+			AxisAlignedBB box = s.getCollisionBoundingBox(world, p);
+
+			if (box != null && box.intersectsWith(SMOKE_COLUMN)) {
+				return BlockCampfire.isLitCampfire(world.getBlockState(p.down()));
 			}
 		}
 
@@ -269,33 +274,21 @@ public class BlockBeehive extends BlockContainer {
 		return true;
 	}
 
-	/** 1.20's honey drips under a full hive. */
+	/** 1.20's honey drips under a full hive (they fall and land with the drip sound). */
 	public void randomDisplayTick(IBlockState stateIn, World worldIn, BlockPos pos, EaglercraftRandom rand) {
-		if (getHoneyLevel(worldIn, pos) < TileEntityBeehive.MAX_HONEY) {
+		if (getHoneyLevel(worldIn, pos) < TileEntityBeehive.MAX_HONEY || rand.nextFloat() < 0.3F) {
 			return;
 		}
 
-		BlockPos below = pos.down();
-		IBlockState under = worldIn.getBlockState(below);
+		IBlockState under = worldIn.getBlockState(pos.down());
 
-		if (under.isFullCube() || rand.nextFloat() >= 0.3F) {
+		if (under.isFullCube() || under.getMaterial().isLiquid()) {
 			return;
 		}
 
-		double x = pos.getX() + 0.15D + rand.nextDouble() * 0.7D;
-		double z = pos.getZ() + 0.15D + rand.nextDouble() * 0.7D;
-		worldIn.spawnParticle(EnumParticleTypes.DRIP_LAVA, x, pos.getY() - 0.05D, z, 0.0D, 0.0D, 0.0D, new int[0]);
-
-		// the drop lands with 1.20's drip sound
-		for (int i = 1; i <= 16; ++i) {
-			BlockPos p = pos.down(i);
-
-			if (worldIn.getBlockState(p).getCollisionBoundingBox(worldIn, p) != null) {
-				worldIn.playSound(x, p.getY() + 1.0D, z, AeroSounds.BEEHIVE_DRIP, SoundCategory.BLOCKS,
-						0.3F + rand.nextFloat() * 2.0F / 3.0F, 1.0F, false);
-				break;
-			}
-		}
+		double x = pos.getX() + rand.nextDouble();
+		double z = pos.getZ() + rand.nextDouble();
+		worldIn.spawnParticle(EnumParticleTypes.DRIPPING_HONEY, x, pos.getY() - 0.05D, z, 0.0D, 0.0D, 0.0D, new int[0]);
 	}
 
 	// ---------------------------------------------------------------- breaking

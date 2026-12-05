@@ -339,10 +339,9 @@ public class EntityBee extends EntityAnimal implements EntityFlying {
 				&& this.rand.nextFloat() < 0.05F) {
 			// pollen falling from a bee with nectar (1.20's falling_nectar particle)
 			for (int i = 0; i < this.rand.nextInt(2) + 1; ++i) {
-				this.world.spawnParticle(net.minecraft.util.EnumParticleTypes.FALLING_DUST,
-						this.posX + (this.rand.nextDouble() - 0.5D) * 0.6D, this.posY + this.height * 0.3D,
-						this.posZ + (this.rand.nextDouble() - 0.5D) * 0.6D, 0.0D, 0.0D, 0.0D,
-						new int[] { Block.getStateId(Blocks.SPONGE.getDefaultState()) });
+				this.world.spawnParticle(net.minecraft.util.EnumParticleTypes.FALLING_NECTAR,
+						this.posX + (this.rand.nextDouble() - 0.5D) * 0.6D, this.posY + this.height * 0.5D,
+						this.posZ + (this.rand.nextDouble() - 0.5D) * 0.6D, 0.0D, 0.0D, 0.0D, new int[0]);
 			}
 		}
 

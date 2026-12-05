@@ -26,7 +26,8 @@ public final class AeroSounds {
 			AXE_STRIP, AXE_SCRAPE, BRUSH_GENERIC, BRUSH_SAND, BRUSH_GRAVEL, BRUSH_SAND_COMPLETE, BRUSH_GRAVEL_COMPLETE,
 			HONEYCOMB_WAX_ON, AXE_WAX_OFF, SPYGLASS_USE, SPYGLASS_STOP_USING, HONEY_BOTTLE_DRINK, BEE_LOOP,
 			BEE_LOOP_AGGRESSIVE, BEE_HURT, BEE_DEATH, BEE_STING, BEE_POLLINATE, BEEHIVE_DRIP, BEEHIVE_ENTER,
-			BEEHIVE_EXIT, BEEHIVE_SHEAR, BEEHIVE_WORK, HONEY_BLOCK_SLIDE;
+			BEEHIVE_EXIT, BEEHIVE_SHEAR, BEEHIVE_WORK, HONEY_BLOCK_SLIDE, CAMPFIRE_CRACKLE, DYE_USE,
+			SIGN_WAXED_INTERACT_FAIL;
 
 	private AeroSounds() {
 	}
@@ -120,6 +121,9 @@ public final class AeroSounds {
 		BEEHIVE_SHEAR = sound("block.beehive.shear");
 		BEEHIVE_WORK = sound("block.beehive.work");
 		HONEY_BLOCK_SLIDE = sound("block.honey_block.slide");
+		CAMPFIRE_CRACKLE = sound("block.campfire.crackle");
+		DYE_USE = sound("item.dye.use");
+		SIGN_WAXED_INTERACT_FAIL = sound("block.sign.waxed_interact_fail");
 	}
 
 	/** The hanging sign sounds for a wood ("bamboo" and "cherry" have their own, like 1.20). */

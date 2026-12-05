@@ -22,7 +22,8 @@ Minecraft assets are © Mojang Studios / Microsoft.
   tinted glass, deepslate and tuff, deepslate ores, waxed copper, lightning
   rod, bee nest, beehive, honey and honeycomb blocks, cornflower, lily of the
   valley, honeycomb, honey bottle, spyglass and its scope, the bee model and
-  textures): Mojang's 1.20.1 textures and models. Hanging signs use the block models of Minecraft 26.3 (1.20.1
+  textures, campfire and soul campfire, campfire smoke, deepslate walls, blue,
+  white, black and brown dye): Mojang's 1.20.1 textures and models. Hanging signs use the block models of Minecraft 26.3 (1.20.1
   drew them with a block entity renderer; the look is the same). Armor trim
   textures are Mojang's 1.20.1 gray trim patterns colored with each
   material's 1.20.1 palette (what 1.20 does when it starts).
@@ -39,7 +40,7 @@ The block and item sounds of the 1.20 content (amethyst, copper, chain,
 calcite, basalt, bamboo, cherry wood, hanging signs, chiseled bookshelf,
 decorated pot, suspicious sand and gravel, brushing, the smithing table, axe
 stripping and scraping, deepslate, tuff, honey and honeycomb blocks, waxing,
-the spyglass, honey bottles, bees and beehives) are Mojang's **Minecraft 1.20.1** sound files and
+the spyglass, honey bottles, bees and beehives, the campfire crackle) are Mojang's **Minecraft 1.20.1** sound files and
 sounds.json entries (at most 6 variations per sound, to keep the download
 small), copied by the same script. © Mojang Studios / Microsoft.
 

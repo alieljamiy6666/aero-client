@@ -41,6 +41,12 @@ public final class AeroModels {
 		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_SAPLING,
 				(new StateMap.Builder()).ignore(BlockAeroSapling.STAGE).build());
 		shapes.registerBlockWithStateMapper(AeroBlocks.CHERRY.leaves, leaves);
+		// one-look walls (deepslate): no cobblestone/mossy variant in their blockstates
+		StateMap wall = (new StateMap.Builder()).ignore(net.minecraft.block.BlockWall.VARIANT).build();
+		shapes.registerBlockWithStateMapper(AeroBlocks.COBBLED_DEEPSLATE_WALL, wall);
+		shapes.registerBlockWithStateMapper(AeroBlocks.POLISHED_DEEPSLATE_WALL, wall);
+		shapes.registerBlockWithStateMapper(AeroBlocks.DEEPSLATE_BRICK_WALL, wall);
+		shapes.registerBlockWithStateMapper(AeroBlocks.DEEPSLATE_TILE_WALL, wall);
 		shapes.registerBlockWithStateMapper(AeroBlocks.CHERRY.sapling,
 				(new StateMap.Builder()).ignore(BlockAeroSapling.STAGE).build());
 		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CHERRY, AeroBlocks.BAMBOO }) {
@@ -156,6 +162,10 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.HONEYCOMB);
 		moreItems.add(net.minecraft.item.AeroItems.HONEY_BOTTLE);
 		moreItems.add(net.minecraft.item.AeroItems.SPYGLASS);
+		moreItems.add(net.minecraft.item.AeroItems.BLUE_DYE);
+		moreItems.add(net.minecraft.item.AeroItems.WHITE_DYE);
+		moreItems.add(net.minecraft.item.AeroItems.BLACK_DYE);
+		moreItems.add(net.minecraft.item.AeroItems.BROWN_DYE);
 		for (Item item : moreItems) {
 			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());
 		}

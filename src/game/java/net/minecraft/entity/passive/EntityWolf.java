@@ -378,8 +378,8 @@ public class EntityWolf extends EntityTameable {
 						this.heal((float) itemfood.getHealAmount(itemstack));
 						return true;
 					}
-				} else if (itemstack.getItem() == Items.DYE) {
-					EnumDyeColor enumdyecolor = EnumDyeColor.byDyeDamage(itemstack.getMetadata());
+				} else if (net.minecraft.item.AeroDyes.isDye(itemstack)) {
+					EnumDyeColor enumdyecolor = net.minecraft.item.AeroDyes.colorOf(itemstack);
 
 					if (enumdyecolor != this.getCollarColor()) {
 						this.setCollarColor(enumdyecolor);

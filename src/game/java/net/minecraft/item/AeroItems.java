@@ -30,6 +30,8 @@ public final class AeroItems {
 	 * (below vanilla's records at 2256, and far above every block ID).
 	 */
 	public static Item HONEYCOMB, HONEY_BOTTLE, SPYGLASS;
+	/** Minecraft 1.20's separate dyes (items 2003-2006). */
+	public static ItemAeroDye BLUE_DYE, WHITE_DYE, BLACK_DYE, BROWN_DYE;
 
 	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
 	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
@@ -210,6 +212,16 @@ public final class AeroItems {
 		Item.registerItem(2001, "honey_bottle", HONEY_BOTTLE);
 		SPYGLASS = (new ItemSpyglass()).setUnlocalizedName("spyglass");
 		Item.registerItem(2002, "spyglass", SPYGLASS);
+		BLUE_DYE = dye(2003, "blue_dye", EnumDyeColor.BLUE);
+		WHITE_DYE = dye(2004, "white_dye", EnumDyeColor.WHITE);
+		BLACK_DYE = dye(2005, "black_dye", EnumDyeColor.BLACK);
+		BROWN_DYE = dye(2006, "brown_dye", EnumDyeColor.BROWN);
+	}
+
+	private static ItemAeroDye dye(int id, String name, EnumDyeColor color) {
+		ItemAeroDye item = (ItemAeroDye) new ItemAeroDye(color).setUnlocalizedName("aeroDye." + color.getUnlocalizedName());
+		Item.registerItem(id, name, item);
+		return item;
 	}
 
 	/** A pottery sherd by its short name ("angler"), or null. */

@@ -6,7 +6,12 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockStone;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
+import net.minecraft.world.DimensionType;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldType;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkPrimer;
+import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 
 /**
  * Aero Client (Minecraft 1.20): the deepslate layer. 1.20 has deepslate below
@@ -20,7 +25,10 @@ import net.minecraft.world.chunk.ChunkPrimer;
  * 1.20); dirt and gravel blobs are the same in both. Caves, ravines, springs
  * and lava lakes treat deepslate like stone.
  *
- * New chunks only: the world you already explored keeps its stone.
+ * Chunks saved before this get the same layer when they're loaded (like
+ * 1.18 gave old worlds their new depths): the stone, and the stone ores, in
+ * the bottom 16 blocks turn into deepslate and deepslate ores. Only in the
+ * overworld of normal (not flat) worlds, once per chunk.
  */
 public final class AeroDeepslate {
 	/** Everything below this is deepslate. */
@@ -40,7 +48,7 @@ public final class AeroDeepslate {
 	 * Called right after the biome surface is placed, before caves are carved.
 	 */
 	public static void convertChunk(long seed, int chunkX, int chunkZ, ChunkPrimer primer) {
-		if (AeroBlocks.DEEPSLATE == null) {
+		if (AeroBlocks.DEEPSLATE == null || testMakeOldChunks) {
 			return;
 		}
 
@@ -60,6 +68,63 @@ public final class AeroDeepslate {
 				}
 			}
 		}
+	}
+
+	/** Testing only: make chunks like before this version (no deepslate, not marked). */
+	public static boolean testMakeOldChunks;
+
+	/**
+	 * Gives a chunk saved before the deepslate layer its deepslate: the same
+	 * layer (same random numbers) as a new chunk, made from its stone, and its
+	 * stone ores turned into deepslate ores. Marks it so it's done only once.
+	 */
+	public static void upgradeOldChunk(World world, Chunk chunk) {
+		if (testMakeOldChunks || AeroBlocks.DEEPSLATE == null) {
+			return;
+		}
+
+		chunk.aeroDeepslate = true;
+
+		if (world.provider.getDimensionType() != DimensionType.OVERWORLD || world.getWorldType() == WorldType.FLAT
+				|| world.getWorldType() == WorldType.DEBUG_WORLD) {
+			return;
+		}
+
+		ExtendedBlockStorage storage = chunk.getBlockStorageArray()[0];
+
+		if (storage == null) {
+			return;
+		}
+
+		IBlockState stone = Blocks.STONE.getDefaultState();
+		IBlockState deepslate = AeroBlocks.DEEPSLATE.getDefaultState();
+		EaglercraftRandom r = new EaglercraftRandom(
+				world.getSeed() ^ (chunk.xPosition * 341873128712L + chunk.zPosition * 132897987541L) ^ 0xDEE95L);
+
+		for (int x = 0; x < 16; ++x) {
+			for (int z = 0; z < 16; ++z) {
+				for (int y = 1; y < FADE_TO; ++y) {
+					boolean deep = y < SOLID_BELOW || r.nextInt(FADE_TO - SOLID_BELOW) < FADE_TO - y;
+
+					if (!deep) {
+						continue;
+					}
+
+					IBlockState here = storage.get(x, y, z);
+					Block b = here.getBlock();
+
+					if (here == stone) {
+						storage.set(x, y, z, deepslate);
+					} else if (b == Blocks.LIT_REDSTONE_ORE) {
+						storage.set(x, y, z, AeroBlocks.LIT_DEEPSLATE_REDSTONE_ORE.getDefaultState());
+					} else if (AeroBlocks.DEEPSLATE_ORES.containsKey(b)) {
+						storage.set(x, y, z, AeroBlocks.DEEPSLATE_ORES.get(b).getDefaultState());
+					}
+				}
+			}
+		}
+
+		chunk.setChunkModified();
 	}
 
 	/**

@@ -397,9 +397,14 @@ BATCH3_BLOCK_TEXTURES = (
      "honey_block_bottom", "honey_block_side", "honey_block_top", "honeycomb_block", "cornflower",
      "lily_of_the_valley"]
     + ["deepslate_%s_ore" % o for o in DEEPSLATE_ORE_NAMES])
-BATCH3_ITEM_TEXTURES = ["honeycomb", "honey_bottle", "spyglass", "spyglass_model"]
+BATCH3_BLOCK_TEXTURES += ["campfire_fire", "campfire_log", "campfire_log_lit", "soul_campfire_fire",
+                          "soul_campfire_log_lit"]
+BATCH3_ITEM_TEXTURES = ["honeycomb", "honey_bottle", "spyglass", "spyglass_model", "campfire", "soul_campfire",
+                        "blue_dye", "white_dye", "black_dye", "brown_dye"]
 BATCH3_OTHER_TEXTURES = ["entity/bee/bee", "entity/bee/bee_angry", "entity/bee/bee_nectar",
-                         "entity/bee/bee_angry_nectar", "misc/spyglass_scope"]
+                         "entity/bee/bee_angry_nectar", "misc/spyglass_scope"] + [
+                         "particle/big_smoke_%d" % i for i in range(12)]
+DEEPSLATE_WALLS = ["cobbled_deepslate", "polished_deepslate", "deepslate_brick", "deepslate_tile"]
 # the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
 SMITHING_SLOT_ICONS = ["empty_slot_smithing_template_armor_trim", "empty_slot_smithing_template_netherite_upgrade",
                        "empty_slot_sword", "empty_slot_pickaxe", "empty_slot_axe", "empty_slot_hoe",
@@ -1326,8 +1331,31 @@ def make_deepslate_bees():
             blockstate(kind + "waxed_" + st + "cut_copper_slab",
                        read_json("blockstates/%s%scut_copper_slab.json" % (kind, st)))
         item_model("waxed_" + st + "cut_copper_slab", read_json("models/item/%scut_copper_slab.json" % st))
-    for i in ("honeycomb", "honey_bottle", "spyglass", "spyglass_in_hand"):
+    for i in ("honeycomb", "honey_bottle", "spyglass", "spyglass_in_hand", "blue_dye", "white_dye", "black_dye",
+              "brown_dye"):
         import_modern_item_model(i)
+    # campfires: 1.20's blockstate has facing + lit; 1.12's block also has signal_fire (looks the same)
+    for c in ("campfire", "soul_campfire"):
+        js = import_modern_blockstate(c)
+        variants = {}
+        for key, v in js["variants"].items():
+            for sig in ("false", "true"):
+                variants[key + ",signal_fire=" + sig] = v
+        blockstate(c, {"variants": variants})
+        import_modern_item_model(c)
+    # deepslate walls: 1.20's sides are none/low/tall, 1.12's are false/true (no tall sides)
+    for w in DEEPSLATE_WALLS:
+        js = import_modern_blockstate(w + "_wall")
+        parts = []
+        for part in js["multipart"]:
+            when = part.get("when", {})
+            if any(v == "tall" for v in when.values()):
+                continue
+            part["when"] = {k: ("true" if v == "low" else v) for k, v in when.items()}
+            parts.append(part)
+        blockstate(w + "_wall", {"multipart": parts})
+        import_modern_model(w + "_wall_inventory")
+        import_modern_item_model(w + "_wall")
 
 
 def aero_sound_names():
@@ -1644,6 +1672,26 @@ def make_recipes():
     shaped("honey_block", ["HH", "HH"], {"H": it("honey_bottle")}, "honey_block")
     shapeless("honey_bottle", [it("honey_block")] + [it("glass_bottle")] * 4, "honey_bottle", 4)
     shapeless("sugar_from_honey_bottle", [it("honey_bottle")], "sugar", 3, group="sugar")
+    # campfires: 3 sticks, coal or charcoal (soul sand for the soul campfire) and 3 logs
+    logs = ([it("log", d) for d in range(4)] + [it("log2", d) for d in range(2)]
+            + [it(n) for n in ("poplar_log", "stripped_poplar_log", "poplar_wood", "stripped_poplar_wood",
+                               "cherry_log", "stripped_cherry_log", "cherry_wood", "stripped_cherry_wood")]
+            + [it("stripped_%s_log" % w) for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak")])
+    shaped("campfire", [" S ", "SCS", "LLL"], {"S": it("stick"), "C": [it("coal", 0), it("coal", 1)], "L": logs},
+           "campfire")
+    shaped("soul_campfire", [" S ", "SCS", "LLL"], {"S": it("stick"), "C": it("soul_sand"), "L": logs},
+           "soul_campfire")
+    for w in DEEPSLATE_WALLS:
+        full = "cobbled_deepslate" if w == "cobbled_deepslate" else (
+            "polished_deepslate" if w == "polished_deepslate" else w + "s")
+        shaped(w + "_wall", ["###", "###"], {"#": it(full)}, w + "_wall", 6)
+    # 1.20's separate dyes
+    shapeless("blue_dye", [it("dye", 4)], "blue_dye", group="blue_dye")
+    shapeless("blue_dye_from_cornflower", [it("cornflower")], "blue_dye", group="blue_dye")
+    shapeless("white_dye", [it("dye", 15)], "white_dye", group="white_dye")
+    shapeless("white_dye_from_lily_of_the_valley", [it("lily_of_the_valley")], "white_dye", group="white_dye")
+    shapeless("black_dye", [it("dye", 0)], "black_dye", group="black_dye")
+    shapeless("brown_dye", [it("dye", 3)], "brown_dye", group="brown_dye")
 
     vanilla = set(n[:-5] for n in os.listdir(path("recipes")) if n.endswith(".json"))
     for name, r in RECIPES.items():
@@ -1680,6 +1728,59 @@ def patch_vanilla_plank_recipes():
                         if extra not in lst:
                             lst.append(dict(extra))
                             changed = True
+        if changed:
+            with open(path(rel), "w") as f:
+                json.dump(js, f, indent=2)
+                f.write("\n")
+            patched.append(fn[:-5])
+    return patched
+
+
+# 1.20's separate dyes work where 1.12's ink sac, cocoa beans, lapis lazuli and
+# bone meal work as dyes (wool, glass, terracotta, concrete, beds, mixing...),
+# but not where those are used as themselves (blocks of lapis and bone,
+# cookies, book and quill), so they can't turn into lapis or bone meal.
+AERO_DYE_FOR = {0: "black_dye", 3: "brown_dye", 4: "blue_dye", 15: "white_dye"}
+NOT_A_DYE_RECIPE = ("lapis_block", "bone_block", "cookie", "writable_book")
+
+
+def patch_dye_recipes():
+    patched = []
+
+    def fix(ing):
+        if isinstance(ing, dict):
+            if ing.get("item") == "minecraft:dye" and ing.get("data") in AERO_DYE_FOR:
+                return [ing, {"item": "minecraft:" + AERO_DYE_FOR[ing["data"]], "data": 0}], True
+            return ing, False
+        if isinstance(ing, list):
+            out, changed = [], False
+            for e in ing:
+                out.append(e)
+                if isinstance(e, dict) and e.get("item") == "minecraft:dye" and e.get("data") in AERO_DYE_FOR:
+                    extra = {"item": "minecraft:" + AERO_DYE_FOR[e["data"]], "data": 0}
+                    if extra not in ing:
+                        out.append(extra)
+                        changed = True
+            return out, changed
+        return ing, False
+
+    for fn in sorted(os.listdir(path("recipes"))):
+        if not fn.endswith(".json") or fn[:-5] in NOT_A_DYE_RECIPE or fn[:-5] in AERO_DYE_FOR.values():
+            continue
+        rel = "recipes/" + fn
+        js = read_json(rel)
+        changed = False
+        if isinstance(js.get("key"), dict):
+            for k in list(js["key"]):
+                js["key"][k], c = fix(js["key"][k])
+                changed |= c
+        if isinstance(js.get("ingredients"), list):
+            new = []
+            for ing in js["ingredients"]:
+                ing, c = fix(ing)
+                new.append(ing)
+                changed |= c
+            js["ingredients"] = new
         if changed:
             with open(path(rel), "w") as f:
                 json.dump(js, f, indent=2)
@@ -1821,7 +1922,12 @@ def make_lang():
           "tile.honeycombBlock.name=Honeycomb Block", "tile.honeyBlock.name=Honey Block",
           "tile.cornflower.name=Cornflower", "tile.lilyOfTheValley.name=Lily of the Valley",
           "item.honeycomb.name=Honeycomb", "item.honeyBottle.name=Honey Bottle", "item.spyglass.name=Spyglass",
-          "entity.Bee.name=Bee"]
+          "entity.Bee.name=Bee", "tile.campfire.name=Campfire", "tile.soulCampfire.name=Soul Campfire",
+          "tile.cobbledDeepslateWall.name=Cobbled Deepslate Wall",
+          "tile.polishedDeepslateWall.name=Polished Deepslate Wall",
+          "tile.deepslateBrickWall.name=Deepslate Brick Wall", "tile.deepslateTileWall.name=Deepslate Tile Wall",
+          "item.aeroDye.blue.name=Blue Dye", "item.aeroDye.white.name=White Dye",
+          "item.aeroDye.black.name=Black Dye", "item.aeroDye.brown.name=Brown Dye"]
     for o, O in (("Coal", "Coal"), ("Iron", "Iron"), ("Gold", "Gold"), ("Redstone", "Redstone"),
                  ("Lapis", "Lapis Lazuli"), ("Diamond", "Diamond"), ("Emerald", "Emerald"), ("Copper", "Copper")):
         L.append("tile.deepslate%sOre.name=Deepslate %s Ore" % (o, O))
@@ -1888,6 +1994,8 @@ def main():
     make_recipes()
     patched = patch_vanilla_plank_recipes()
     print("Vanilla recipes that now also take cobbled deepslate: %s" % ", ".join(patch_vanilla_cobblestone_recipes()))
+    dyed = patch_dye_recipes()
+    print("Recipes that now also take 1.20's blue/white/black/brown dye: %d (%s)" % (len(dyed), ", ".join(dyed)))
     n = make_lang()
     print("Wrote %(blockstates)d blockstates, %(models)d models, %(recipes)d recipe files, "
           "%(textures)d stand-in textures." % written)

@@ -315,5 +315,6 @@ public abstract class TileEntity {
 		func_190560_a("hanging_sign", TileEntityHangingSign.class, TileEntityHangingSign::new);
 		func_190560_a("lightning_rod", TileEntityLightningRod.class, TileEntityLightningRod::new);
 		func_190560_a("beehive", TileEntityBeehive.class, TileEntityBeehive::new);
+		func_190560_a("campfire", TileEntityCampfire.class, TileEntityCampfire::new);
 	}
 }

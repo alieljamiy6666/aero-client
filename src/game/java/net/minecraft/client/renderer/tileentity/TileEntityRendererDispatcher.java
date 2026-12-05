@@ -77,6 +77,8 @@ public class TileEntityRendererDispatcher {
 				new TileEntityDecoratedPotRenderer());
 		this.mapSpecialRenderers.put(net.minecraft.tileentity.TileEntityHangingSign.class,
 				new TileEntityHangingSignRenderer());
+		this.mapSpecialRenderers.put(net.minecraft.tileentity.TileEntityCampfire.class,
+				new TileEntityCampfireRenderer());
 
 		for (TileEntitySpecialRenderer<?> tileentityspecialrenderer : this.mapSpecialRenderers.values()) {
 			tileentityspecialrenderer.setRendererDispatcher(this);

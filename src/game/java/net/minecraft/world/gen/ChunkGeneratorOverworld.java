@@ -215,6 +215,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		}
 
 		Chunk chunk = new Chunk(this.worldObj, chunkprimer, x, z);
+		// Aero Client: made with the deepslate layer
+		chunk.aeroDeepslate = !net.minecraft.world.gen.feature.AeroDeepslate.testMakeOldChunks;
 		byte[] abyte = chunk.getBiomeArray();
 
 		for (int i = 0; i < abyte.length; ++i) {

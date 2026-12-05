@@ -7,6 +7,8 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.AeroSounds;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -120,7 +122,24 @@ public abstract class BlockHangingSignBase extends BlockContainer {
 		return new ItemStack(this.getCeiling());
 	}
 
-	private static boolean hasCommand(TileEntityHangingSign sign) {
+	/**
+	 * The color a dye item puts on a sign, or null. Like 1.20, only real dyes:
+	 * not the ink sac, cocoa beans, lapis lazuli or bone meal that 1.12 also
+	 * counts as dyes.
+	 */
+	private static net.minecraft.item.EnumDyeColor signDye(ItemStack stack) {
+		if (stack.getItem() == net.minecraft.init.Items.DYE) {
+			int m = stack.getMetadata();
+
+			if (m == 0 || m == 3 || m == 4 || m == 15) {
+				return null;
+			}
+		}
+
+		return net.minecraft.item.AeroDyes.colorOf(stack);
+	}
+
+		private static boolean hasCommand(TileEntityHangingSign sign) {
 		for (ITextComponent line : sign.signText) {
 			Style style = line == null ? null : line.getStyle();
 
@@ -141,19 +160,57 @@ public abstract class BlockHangingSignBase extends BlockContainer {
 			return false;
 		}
 
+		TileEntityHangingSign sign = (TileEntityHangingSign) te;
+		ItemStack held = playerIn.getHeldItem(hand);
+		net.minecraft.item.EnumDyeColor dye = signDye(held);
+		boolean honeycomb = held.getItem() == net.minecraft.item.AeroItems.HONEYCOMB;
+
 		if (worldIn.isRemote) {
+			if (honeycomb && !sign.waxed) {
+				AeroCopper.waxParticles(worldIn, pos, 0.97D, 0.63D, 0.1D);
+			}
+
 			return true;
 		}
-
-		TileEntityHangingSign sign = (TileEntityHangingSign) te;
 
 		// 1.20: right-click a sign to edit the side you are standing on. The side is
 		// sent with the sign before the edit screen opens (same connection, in order).
 		boolean back = !TileEntityHangingSign.isFacingFront(playerIn, this.rotationDegrees(state),
 				(double) pos.getX() + 0.5D, (double) pos.getZ() + 0.5D);
+		boolean command = !back && hasCommand(sign);
 
-		if (!back && hasCommand(sign)) {
-			return sign.executeCommand(playerIn);
+		if (command) {
+			sign.executeCommand(playerIn);
+		}
+
+		// 1.20's SignBlock.use: a waxed sign can't be changed; dye colors the text of
+		// the side you face; honeycomb waxes it
+		if (sign.waxed) {
+			worldIn.playSound((EntityPlayer) null, pos, AeroSounds.SIGN_WAXED_INTERACT_FAIL, SoundCategory.BLOCKS, 1.0F,
+					1.0F);
+			return true;
+		}
+
+		if (honeycomb || dye != null && sign.hasText(back) && sign.getColor(back) != dye) {
+			if (honeycomb) {
+				sign.waxed = true;
+				worldIn.playSound((EntityPlayer) null, pos, AeroSounds.HONEYCOMB_WAX_ON, SoundCategory.BLOCKS, 1.0F, 1.0F);
+			} else {
+				sign.setColor(back, dye);
+				worldIn.playSound((EntityPlayer) null, pos, AeroSounds.DYE_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+			}
+
+			if (!playerIn.capabilities.isCreativeMode) {
+				held.func_190918_g(1);
+			}
+
+			sign.markDirty();
+			worldIn.notifyBlockUpdate(pos, state, state, 3);
+			return true;
+		}
+
+		if (command) {
+			return true;
 		}
 
 		sign.editingBack = back;

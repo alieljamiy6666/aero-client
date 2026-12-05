@@ -78,7 +78,8 @@ public class TileEntityHangingSignRenderer extends TileEntitySpecialRenderer<Til
 				s = "> " + s + " <";
 			}
 
-			font.drawString(s, -font.getStringWidth(s) / 2, j * TileEntityHangingSign.LINE_HEIGHT - half, 0);
+			font.drawString(s, -font.getStringWidth(s) / 2, j * TileEntityHangingSign.LINE_HEIGHT - half,
+					TileEntityHangingSign.darkTextColor(te.getColor(!front)));
 		}
 
 		GlStateManager.depthMask(true);

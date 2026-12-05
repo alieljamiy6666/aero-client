@@ -163,7 +163,9 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 				s = "> " + s + " <";
 			}
 
-			this.fontRendererObj.drawString(s, -this.fontRendererObj.getStringWidth(s) / 2, j * lineHeight - half, 0);
+			net.minecraft.tileentity.TileEntityHangingSign hs = (net.minecraft.tileentity.TileEntityHangingSign) this.tileSign;
+			this.fontRendererObj.drawString(s, -this.fontRendererObj.getStringWidth(s) / 2, j * lineHeight - half,
+					net.minecraft.tileentity.TileEntityHangingSign.textColor(hs.getColor(hs.editingBack)));
 		}
 
 		GlStateManager.popMatrix();

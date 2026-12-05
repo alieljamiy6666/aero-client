@@ -203,6 +203,7 @@ public class AnvilChunkLoader implements IChunkLoader {
 		compound.setLong("LastUpdate", worldIn.getTotalWorldTime());
 		compound.setIntArray("HeightMap", chunkIn.getHeightMap());
 		compound.setBoolean("TerrainPopulated", chunkIn.isTerrainPopulated());
+		compound.setBoolean("AeroDeepslate", chunkIn.aeroDeepslate);
 		compound.setBoolean("LightPopulated", chunkIn.alfheim$isLightInitialized());
 		compound.setLong("InhabitedTime", chunkIn.getInhabitedTime());
 		ExtendedBlockStorage[] aextendedblockstorage = chunkIn.getBlockStorageArray();
@@ -367,6 +368,12 @@ public class AnvilChunkLoader implements IChunkLoader {
 		
 		alfheim$readNeighborLightChecksFromNBT(chunk, compound);
 		chunk.alfheim$setLightInitialized(compound.getBoolean("LightPopulated"));
+		// Aero Client (Minecraft 1.20): chunks saved before the deepslate layer get it now
+		chunk.aeroDeepslate = compound.getBoolean("AeroDeepslate");
+
+		if (!chunk.aeroDeepslate) {
+			net.minecraft.world.gen.feature.AeroDeepslate.upgradeOldChunk(worldIn, chunk);
+		}
 
 		return chunk;
 	}

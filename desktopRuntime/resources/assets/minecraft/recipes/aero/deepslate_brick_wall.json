@@ -1,0 +1,18 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:deepslate_bricks",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:deepslate_brick_wall",
+        "count": 6,
+        "data": 0
+    }
+}

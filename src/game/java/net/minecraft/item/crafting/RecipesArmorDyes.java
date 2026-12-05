@@ -31,7 +31,7 @@ public class RecipesArmorDyes implements IRecipe {
 
 					itemstack = itemstack1;
 				} else {
-					if (itemstack1.getItem() != Items.DYE) {
+					if (!net.minecraft.item.AeroDyes.isDye(itemstack1)) {
 						return false;
 					}
 
@@ -79,11 +79,11 @@ public class RecipesArmorDyes implements IRecipe {
 						++j;
 					}
 				} else {
-					if (itemstack1.getItem() != Items.DYE) {
+					if (!net.minecraft.item.AeroDyes.isDye(itemstack1)) {
 						return ItemStack.field_190927_a;
 					}
 
-					float[] afloat = EnumDyeColor.byDyeDamage(itemstack1.getMetadata()).func_193349_f();
+					float[] afloat = net.minecraft.item.AeroDyes.colorOf(itemstack1).func_193349_f();
 					int l1 = (int) (afloat[0] * 255.0F);
 					int i2 = (int) (afloat[1] * 255.0F);
 					int j2 = (int) (afloat[2] * 255.0F);

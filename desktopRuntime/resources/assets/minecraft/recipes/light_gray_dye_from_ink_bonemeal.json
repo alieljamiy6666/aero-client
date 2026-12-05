@@ -2,18 +2,36 @@
   "type": "crafting_shapeless",
   "group": "light_gray_dye",
   "ingredients": [
-    {
-      "item": "minecraft:dye",
-      "data": 0
-    },
-    {
-      "item": "minecraft:dye",
-      "data": 15
-    },
-    {
-      "item": "minecraft:dye",
-      "data": 15
-    }
+    [
+      {
+        "item": "minecraft:dye",
+        "data": 0
+      },
+      {
+        "item": "minecraft:black_dye",
+        "data": 0
+      }
+    ],
+    [
+      {
+        "item": "minecraft:dye",
+        "data": 15
+      },
+      {
+        "item": "minecraft:white_dye",
+        "data": 0
+      }
+    ],
+    [
+      {
+        "item": "minecraft:dye",
+        "data": 15
+      },
+      {
+        "item": "minecraft:white_dye",
+        "data": 0
+      }
+    ]
   ],
   "result": {
     "item": "minecraft:dye",
