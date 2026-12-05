@@ -2,6 +2,15 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 1.3.0 | Chunk Batching and HUD, part 2
++ Chunk Batching (on by default): the world is drawn in big batches, like Sodium
++ FPS Graph and Ping Graph: see stutters and lag spikes
++ Biome Display, World Time and Weather Display
++ Nether Coordinates: where you'd be in the other dimension
++ Server TPS: how fast the server is running, on any server
++ Held Item Info, Pack Display and Death Coordinates
+* Auto Arrange finds better spots on small screens
+
 # 1.2.0 | HUD, part 1
 + Compass Bar, Day Counter, Session Stats and Item Counter
 + Light Level (red where monsters can spawn), Memory Usage and Session Timer

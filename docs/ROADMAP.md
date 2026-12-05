@@ -40,21 +40,27 @@ new ones landed on top of the old ones. Light Level uses the light Minecraft
 1.12 checks before a monster spawns (torches or daylight, whichever is
 brighter), not only torch light.
 
-## Step 23: HUD, part 2 (10) → 72, v1.3.0
+## Step 23: HUD, part 2 (10) and Chunk Batching → 73, v1.3.0 ✅ done
 
-FPS Graph, Ping Graph, Biome Display, World Time, Weather Display, Server
-Address, Player Counter, Held Item Info, Pack Display, Death Coordinates.
+FPS Graph, Ping Graph, Biome Display, World Time, Weather Display, Nether
+Coordinates, Server TPS, Held Item Info, Pack Display, Death Coordinates.
 
-## Step 24: Render, part 1 (14) → 86, v1.4.0
+Changed from the first plan: "Server Address" and "Player Counter" became
+**Nether Coordinates** and **Server TPS**, because Server Info already shows
+the address and the player count. **Chunk Batching** was added (asked for:
+"make the FPS like Sodium"), the main idea of Sodium written for browsers. To
+keep the total at 150, Step 25 drops Star Brightness.
+
+## Step 24: Render, part 1 (14) → 87, v1.4.0
 
 Motion Blur, Item Physics, Glint Color, Custom Sky, Custom Fog, Clear Water,
 No Hurt Shake, Low Health Warning, Hand View, Hotbar Style, Damage Numbers,
 Hitbox Colors, Shiny Potions, Break Progress.
 
-## Step 25: Render, part 2 (13) → 99, v1.5.0
+## Step 25: Render, part 2 (12) → 99, v1.5.0
 
 Chunk Borders, Armor Hider, Hide My Potion Particles, Custom Clouds, Sun &
-Moon Size, Star Brightness, Hide Hand, Rain & Snow Density, No Pumpkin
+Moon Size, Hide Hand, Rain & Snow Density, No Pumpkin
 Overlay, No Portal Overlay, Better Grass, View Bobbing, Custom Water Color.
 
 ## Step 26: Chat (14) → 113, v1.6.0

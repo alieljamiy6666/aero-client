@@ -7,6 +7,50 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [1.3.0] - 2026-12-05
+
+Sodium-style Chunk Batching, and HUD, part 2: 10 new HUD modules. 73 modules
+now (was 62).
+
+### Added
+- **Chunk Batching** (Performance, on by default): draws the world in big
+  batches instead of one 16x16x16 piece at a time, the main idea behind
+  Sodium, written from scratch for browsers (Sodium itself can't run in a
+  browser or in Minecraft 1.12). Each 64x64x64 region's pieces are copied into
+  one buffer on the graphics chip, so the pieces you can see are drawn in one
+  or two calls per region instead of one call each. On the test scene that's
+  about **500 → 130 drawings per frame**, with an identical picture.
+  The test machines have no graphics chip (pixels are drawn by the main
+  processor), and there the frame rate stays the same; the saving is for real
+  computers and Chromebooks, where every drawing costs the browser time.
+  Compare it yourself with the FPS Benchmark, on and off.
+- **FPS Graph:** how long each recent frame took, so stutters show up as
+  red spikes, with lines at 60 and 30 FPS.
+- **Ping Graph:** your ping over the last 3 minutes, with lines at 80 and
+  150 ms.
+- **Biome Display:** the biome in the color of its grass, and its climate
+  (warm or cold, and whether it rains, snows or stays dry).
+- **World Time:** the time of day in the world as a clock, and how long until
+  night or morning in real minutes.
+- **Weather Display:** clear (sun or moon), rain, snow or thunderstorm, with a
+  small picture, for where you are.
+- **Nether Coordinates:** where you'd be in the Nether (or in the Overworld,
+  from the Nether), for building portals in the right place.
+- **Server TPS:** how fast the server is running (20 is full speed), worked
+  out on any server; it says so when the server stops answering.
+- **Held Item Info:** the name, durability and enchantments of what you're
+  holding.
+- **Pack Display:** which resource pack you're using, and whether the server
+  sent one.
+- **Death Coordinates:** says in chat where you died and shows the spot and
+  how far away it is, remembered for each world and server.
+
+### Changed
+- **Auto Arrange:** when there's no free spot at all (a small screen with lots
+  of HUD on), an element goes where it covers the least of the others.
+- Day Counter and World Time show the world's real time even while Time
+  Changer shows a different one.
+
 ## [1.2.0] - 2026-12-05
 
 HUD, part 1: 11 new HUD modules, and HUD elements now arrange themselves so

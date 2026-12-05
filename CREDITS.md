@@ -22,7 +22,7 @@ written for Eaglercraft, and these mods get the credit for the ideas:
 
 | Mod | By | Idea used in |
 | --- | --- | --- |
-| [Sodium](https://github.com/CaffeineMC/sodium) | JellySquid and the CaffeineMC team | Faster Chunk Loading, Fast Biome Colors |
+| [Sodium](https://github.com/CaffeineMC/sodium) | JellySquid and the CaffeineMC team | Chunk Batching (drawing the world region by region), Faster Chunk Loading, Fast Biome Colors |
 | [AppleSkin](https://github.com/squeek502/AppleSkin) | squeek502 | Hunger & Saturation, Food Preview |
 | [OptiFine](https://optifine.net/) | sp614x | Smart Leaves, Fast Biome Colors ("Smooth Biomes"), Animated Textures, Sky & Clouds |
 | [Dynamic FPS](https://github.com/juliand665/Dynamic-FPS) | juliand665 | Dynamic FPS |

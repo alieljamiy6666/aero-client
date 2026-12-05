@@ -215,6 +215,53 @@ On a small screen with nearly every HUD element on, the HUD editor's example
 content (three potion effects, full armor) is bigger than the real thing, so a
 few examples can overlap there; in the game itself they don't.
 
+## Version 1.3.0 (Step 23): Chunk Batching and HUD, part 2
+
+**Chunk Batching**, desktop runtime, same Roofed Forest view (render distance
+8), turned off and on in the same session:
+
+| | Off | On |
+| --- | --- | --- |
+| Drawings per frame | 500 | 130 (the world itself: about 440 → 70) |
+| Picture | | the same (compared pixel by pixel; only the clock and ping text differ) |
+| Frame rate on this computer | 14 | 14 |
+
+This test computer has no graphics chip: every pixel is drawn by the main
+processor, so drawing pixels is what limits it, not the number of drawings.
+Browsers on real computers and Chromebooks pay for every drawing, which is
+what batching saves; the browser test now measures the FPS Benchmark with
+batching on and off (see below).
+
+FPS Benchmark in the browser test (GitHub's machines, also without a
+graphics chip), batching on (the default) then off, same run:
+
+| Browser | Batching on | Batching off |
+| --- | --- | --- |
+| Chrome | 42 (1% low 16) | 44 (1% low 15) |
+| Edge | 50 (1% low 17) | 50 (1% low 17) |
+| Firefox | 41 (1% low 14) | 45 (1% low 21) |
+| WebKit (Safari) | 25 (1% low 11) | 27 (1% low 15) |
+
+So on software drawing it makes no real difference (the second run is
+usually a little faster anyway, because the game has warmed up). It needs
+testing on a real Chromebook, where each drawing is more expensive: run the
+FPS Benchmark with Chunk Batching on, then off (Performance tab).
+
+**HUD, part 2**, with all 10 new modules on (and Auto Arrange):
+
+| Module | What was done | Result |
+| --- | --- | --- |
+| FPS Graph | Played at 14-20 FPS | Red bars (slower than 25 FPS), "17 FPS slowest 244 ms" |
+| Ping Graph | Singleplayer | "50 ms avg 39 ms", green bars |
+| Biome Display | Roofed Forest | Name in green, "Temperate, rains" |
+| World Time | `/time set 12000`, `/time set 14000`, daylight cycle off | "6:00 PM", "8:00 PM", "time is stopped" |
+| Weather Display | `/weather rain`, `/weather thunder` | Cloud with rain, then "Thunderstorm" with a lightning bolt |
+| Nether Coordinates | At 1500, 1500 | "Nether: 187 / 187" |
+| Server TPS | Singleplayer | "TPS: 20.0" in green |
+| Held Item Info | Sharpness V, Unbreaking III diamond sword | Name in aqua, "Durability: 1561 / 1561", both enchantments |
+| Pack Display | No pack | "Pack: Default" |
+| Death Coordinates | `/kill` | Chat: "You died at 1500, 94, 1501 in the Overworld."; HUD: the spot and "0 blocks away"; hidden in a new world |
+
 ## Bugs found and fixed
 
 1. **Title screen, small screens:** the logo overlapped the player card. The
