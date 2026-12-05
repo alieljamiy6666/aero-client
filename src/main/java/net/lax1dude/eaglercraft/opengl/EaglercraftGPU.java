@@ -169,7 +169,9 @@ public class EaglercraftGPU {
 			throw new IllegalStateException("No list is currently being compiled!");
 		}
 		
+		++dp.version; // Aero Client: Chunk Batching
 		if(dp.attribs == -1) {
+			dp.bytes = 0;
 			if(dp.vertexArray != null) {
 				destroyGLVertexArray(dp.vertexArray);
 				dp.vertexArray = null;
@@ -193,6 +195,7 @@ public class EaglercraftGPU {
 		
 		bindVAOGLArrayBufferNow(dp.vertexBuffer);
 		displayListBuffer.flip();
+		dp.bytes = displayListBuffer.remaining(); // Aero Client
 		_wglBufferData(GL_ARRAY_BUFFER, displayListBuffer, GL_STATIC_DRAW);
 		displayListBuffer.clear();
 		
@@ -233,6 +236,8 @@ public class EaglercraftGPU {
 		}
 		
 		bindVAOGLArrayBufferNow(dp.vertexBuffer);
+		++dp.version; // Aero Client: Chunk Batching
+		dp.bytes = buffer.remaining();
 		_wglBufferData(GL_ARRAY_BUFFER, buffer, GL_STATIC_DRAW);
 		
 		dp.attribs = attrib;
@@ -282,6 +287,8 @@ public class EaglercraftGPU {
 		if(dp == null) {
 			throw new NullPointerException("Tried to flush a display list that does not exist: " + displayList);
 		}
+		++dp.version; // Aero Client: Chunk Batching
+		dp.bytes = 0;
 		dp.attribs = -1;
 		if(dp.vertexArray != null) {
 			EaglercraftGPU.destroyGLVertexArray(dp.vertexArray);
@@ -413,6 +420,8 @@ public class EaglercraftGPU {
 	public static void glDeleteLists(int id) {
 		DisplayList d = mapDisplayListsGL.free(id);
 		if(d != null) {
+			++d.version; // Aero Client: Chunk Batching
+			d.aeroBatch = null;
 			if(d.vertexArray != null) {
 				destroyGLVertexArray(d.vertexArray);
 			}

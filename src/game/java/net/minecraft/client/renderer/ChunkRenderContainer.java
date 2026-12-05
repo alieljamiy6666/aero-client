@@ -25,9 +25,23 @@ public abstract class ChunkRenderContainer {
 
 	public void preRenderChunk(RenderChunk renderChunkIn) {
 		BlockPos blockpos = renderChunkIn.getPosition();
-		GlStateManager.translate((float) ((double) blockpos.getX() - this.viewEntityX),
-				(float) ((double) blockpos.getY() - this.viewEntityY),
-				(float) ((double) blockpos.getZ() - this.viewEntityZ));
+		// Aero Client: chunk vertices are relative to their 64-block region (see RenderChunk.preRenderBlocks)
+		GlStateManager.translate((float) ((double) RenderChunk.aeroRegionOrigin(blockpos.getX()) - this.viewEntityX),
+				(float) ((double) RenderChunk.aeroRegionOrigin(blockpos.getY()) - this.viewEntityY),
+				(float) ((double) RenderChunk.aeroRegionOrigin(blockpos.getZ()) - this.viewEntityZ));
+	}
+
+	// Aero Client: where the camera is, for Chunk Batching
+	public double aeroViewX() {
+		return this.viewEntityX;
+	}
+
+	public double aeroViewY() {
+		return this.viewEntityY;
+	}
+
+	public double aeroViewZ() {
+		return this.viewEntityZ;
 	}
 
 	public void addRenderChunk(RenderChunk renderChunkIn, BlockRenderLayer layer) {

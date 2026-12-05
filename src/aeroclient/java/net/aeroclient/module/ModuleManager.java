@@ -44,6 +44,7 @@ import net.aeroclient.module.misc.TestModule;
 import net.aeroclient.module.performance.AnimatedTexturesModule;
 import net.aeroclient.module.performance.AutoRenderDistanceModule;
 import net.aeroclient.module.performance.BackgroundFpsModule;
+import net.aeroclient.module.performance.ChunkBatchingModule;
 import net.aeroclient.module.performance.BlockEntityDistanceModule;
 import net.aeroclient.module.performance.DynamicFpsModule;
 import net.aeroclient.module.performance.EntityCullingModule;
@@ -137,6 +138,7 @@ public final class ModuleManager {
 		register(new BlockEntityDistanceModule());
 		register(new FastBiomeColorsModule());
 		register(new FasterChunkLoadingModule());
+		register(new ChunkBatchingModule());
 		register(new SmartChunkUpdatesModule());
 		register(new SmartLeavesModule());
 		register(new ParticleLimitModule());

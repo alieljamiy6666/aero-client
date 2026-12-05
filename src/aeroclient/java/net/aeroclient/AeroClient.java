@@ -38,6 +38,9 @@ public final class AeroClient {
 
 	private static boolean initialized = false;
 
+	/** The folder of the singleplayer world being played (set when it starts), or null. */
+	public static String singleplayerWorld = null;
+
 	private AeroClient() {
 		// Everything here is static, so nobody needs to create an AeroClient object.
 	}

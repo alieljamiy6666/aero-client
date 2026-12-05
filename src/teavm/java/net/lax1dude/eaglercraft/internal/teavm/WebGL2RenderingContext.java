@@ -56,6 +56,8 @@ public interface WebGL2RenderingContext extends WebGLRenderingContext {
 	void deleteVertexArray(WebGLVertexArray obj);  
 
 	void bindVertexArray(WebGLVertexArray obj); 
+
+	void copyBufferSubData(int readTarget, int writeTarget, int readOffset, int writeOffset, int size); // Aero Client
 	
 	void renderbufferStorageMultisample(int p1, int p2, int p3, int p4, int p5);
 	

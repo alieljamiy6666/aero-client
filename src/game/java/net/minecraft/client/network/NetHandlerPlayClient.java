@@ -1010,6 +1010,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 
 	public void handleTimeUpdate(SPacketTimeUpdate packetIn) {
 		this.gameController.world.setTotalWorldTime(packetIn.getTotalWorldTime());
+		net.aeroclient.module.hud.ServerTpsModule.onTimeUpdate(packetIn.getTotalWorldTime()); // Aero Client: Server TPS
 		if (net.aeroclient.module.render.TimeChangerModule.receiveServerTime(packetIn.getWorldTime())) { // Aero Client: Time Changer
 			this.gameController.world.setWorldTime(packetIn.getWorldTime());
 		}

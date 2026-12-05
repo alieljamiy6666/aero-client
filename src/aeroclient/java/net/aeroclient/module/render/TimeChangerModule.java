@@ -24,6 +24,7 @@ public class TimeChangerModule extends Module {
 			new NumberSetting("Custom Hour", "The hour to show, from 0 to 24 (13.5 = 1:30 PM).", 12, 0, 24, 0.5));
 
 	private long serverTime = -1L; // the real time from the server, kept for when this turns off
+	private long serverTimeAt = 0L; // when it came
 
 	public TimeChangerModule() {
 		super("Time Changer", "Pick a time of day just for yourself.", Category.RENDER, 0);
@@ -54,6 +55,7 @@ public class TimeChangerModule extends Module {
 		if (this.mc.world != null) {
 			if (this.serverTime < 0L) {
 				this.serverTime = this.mc.world.getWorldTime();
+				this.serverTimeAt = net.minecraft.client.Minecraft.getSystemTime();
 			}
 			this.mc.world.setWorldTime(chosenTime());
 		}
@@ -82,6 +84,24 @@ public class TimeChangerModule extends Module {
 			return true;
 		}
 		instance.serverTime = worldTime;
+		instance.serverTimeAt = net.minecraft.client.Minecraft.getSystemTime();
 		return false;
+	}
+
+	/**
+	 * The world's real time of day, even while this module shows a different
+	 * one (for Day Counter and World Time). Negative while the daylight cycle
+	 * is stopped, like the server sends it.
+	 */
+	public static long realWorldTime(net.minecraft.world.World world) {
+		if (instance != null && instance.isEnabled() && instance.serverTime >= 0L) {
+			long time = instance.serverTime;
+			if (world.getGameRules().getBoolean("doDaylightCycle")) {
+				// the server sends its time once a second; add the ticks since then
+				time += (net.minecraft.client.Minecraft.getSystemTime() - instance.serverTimeAt) / 50L;
+			}
+			return time;
+		}
+		return world.getWorldTime();
 	}
 }

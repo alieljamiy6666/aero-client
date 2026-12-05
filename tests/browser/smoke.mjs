@@ -47,6 +47,8 @@ const AT = {
   menuGauge: [822, 42], // FPS Benchmark button in the Aero menu
   benchStartFirst: [374, 340], // "Start" on the benchmark screen with no results yet
   benchStartAgain: [374, 390], // "Run Again" once there's a result
+  menuSearchClear: [735, 42], // the x in the Aero menu's search box (also just focuses it when empty)
+  firstResultToggle: [350, 221], // on/off switch of the first module card in the Aero menu
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -149,6 +151,19 @@ async function runBenchmark(page, logs, name, runsBefore) {
   const line = logs.slice(before).find((l) => /FPS Benchmark: average/.test(l)) || '';
   const m = line.match(/average (\d+) FPS, 1% low (\d+)/);
   return m ? `${m[1]} (low ${m[2]})` : null;
+}
+
+/** Turns a module on or off from the Aero menu: Right Shift, search, click its switch, close. */
+async function toggleModule(page, search, label) {
+  await page.keyboard.press('ShiftRight');
+  await sleep(1200);
+  await click(page, AT.menuSearchClear, 400);
+  await page.keyboard.type(search, { delay: 40 });
+  await sleep(700);
+  await click(page, AT.firstResultToggle, 800);
+  await shot(page, label);
+  await page.keyboard.press('Escape');
+  await sleep(1200);
 }
 
 /**
@@ -344,6 +359,12 @@ async function testBrowser(b) {
     result.fpsOff = await measureFps(page, 15);
     result.benchOff = await runBenchmark(page, logs, `${b.name} 6`, 0);
 
+    // the same again with Chunk Batching (on by default) turned off, to see what batching gives
+    await toggleModule(page, 'chunk batching', `${b.name} 6b batching off`);
+    await faceForward(page, logs);
+    result.benchNoBatch = await runBenchmark(page, logs, `${b.name} 6b`, result.benchOff ? 1 : 0);
+    await toggleModule(page, 'chunk batching', `${b.name} 6c batching on`);
+
     // Low-end preset: Right Shift -> gear -> Low-end Preset (two clicks) -> Done -> close
     await page.keyboard.press('ShiftRight');
     await sleep(1200);
@@ -359,7 +380,7 @@ async function testBrowser(b) {
     await faceForward(page, logs);
     await shot(page, `${b.name} 8 in world low-end`);
     result.fpsOn = await measureFps(page, 15);
-    result.benchOn = await runBenchmark(page, logs, `${b.name} 8`, result.benchOff ? 1 : 0);
+    result.benchOn = await runBenchmark(page, logs, `${b.name} 8`, result.benchOff || result.benchNoBatch ? 1 : 0);
 
     const crashed = await page.evaluate(() => /crash/i.test(document.body.innerText || ''));
     if (crashed) result.notes.push('CRASH SCREEN SHOWN');
@@ -415,9 +436,9 @@ if (OFFLINE_FILE && (!ONLY.length || ONLY.some((n) => 'offline'.startsWith(n.toL
   console.log(JSON.stringify(r));
 }
 console.log('\nRESULTS');
-console.log('Browser | Started | World | FPS (default) | FPS (Low-end) | Benchmark (default) | Benchmark (Low-end) | Errors | Notes');
+console.log('Browser | Started | World | FPS (default) | FPS (Low-end) | Benchmark (default) | Benchmark (no Chunk Batching) | Benchmark (Low-end) | Errors | Notes');
 for (const r of results) {
-  console.log(`${r.browser} | ${r.started ? 'yes' : 'NO'} | ${r.world ? 'yes' : 'no'} | ${r.fpsOff} | ${r.fpsOn} | ${r.benchOff || '-'} | ${r.benchOn || '-'} | ${r.errors.length} | ${r.notes.join('; ')}`);
+  console.log(`${r.browser} | ${r.started ? 'yes' : 'NO'} | ${r.world ? 'yes' : 'no'} | ${r.fpsOff} | ${r.fpsOn} | ${r.benchOff || '-'} | ${r.benchNoBatch || '-'} | ${r.benchOn || '-'} | ${r.errors.length} | ${r.notes.join('; ')}`);
   if (r.joined !== undefined) console.log(`   Youth Center SMP: joined=${r.joined} fps=${r.fpsServer}`);
   for (const e of r.errors.slice(0, 10)) console.log(`   error: ${e}`);
 }

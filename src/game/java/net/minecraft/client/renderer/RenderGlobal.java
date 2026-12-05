@@ -118,6 +118,12 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 			69696);
 	private final Set<TileEntity> setTileEntities = Sets.<TileEntity>newHashSet();
 	private ViewFrustum viewFrustum;
+
+	/** Aero Client: the grid of world pieces around the camera (Chunk Batching looks pieces up in it). */
+	public ViewFrustum aeroViewFrustum() {
+		return this.viewFrustum;
+	}
+
 	private int glSunList = -1;
 	private int moonPhase = -1;
 	private int glMoonList = -1;
@@ -425,6 +431,7 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 	 * set null to clear
 	 */
 	public void setWorldAndLoadRenderers(@Nullable WorldClient worldClientIn) {
+		net.lax1dude.eaglercraft.opengl.AeroChunkBatcher.clear(); // Aero Client: Chunk Batching
 		if (this.theWorld != null) {
 			this.theWorld.removeEventListener(this);
 		}
@@ -456,6 +463,7 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 	 * Loads all the renderers and sets up the basic settings usage
 	 */
 	public void loadRenderers() {
+		net.lax1dude.eaglercraft.opengl.AeroChunkBatcher.clear(); // Aero Client: the pieces are about to be rebuilt
 		if (this.theWorld != null) {
 			this.displayListEntitiesDirty = true;
 			Blocks.LEAVES.setGraphicsLevel(this.mc.gameSettings.fancyGraphics);

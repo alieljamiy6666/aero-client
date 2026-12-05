@@ -209,7 +209,15 @@ public class RenderChunk {
 
 	private void preRenderBlocks(WorldRenderer worldRendererIn, BlockPos pos) {
 		worldRendererIn.begin(7, DefaultVertexFormats.BLOCK);
-		worldRendererIn.setTranslation((double) (-pos.x), (double) (-pos.y), (double) (-pos.z));
+		// Aero Client: positions are kept relative to the 64x64x64 region (not this 16x16x16 piece), so
+		// Chunk Batching can draw a region's pieces together without moving each one
+		worldRendererIn.setTranslation((double) (-aeroRegionOrigin(pos.x)), (double) (-aeroRegionOrigin(pos.y)),
+				(double) (-aeroRegionOrigin(pos.z)));
+	}
+
+	/** Aero Client: the corner of the 64x64x64 region (4x4x4 pieces) that a block coordinate is in. */
+	public static int aeroRegionOrigin(int coord) {
+		return coord & ~63;
 	}
 
 	private void postRenderBlocks(BlockRenderLayer layer, float x, float y, float z, WorldRenderer worldRendererIn,

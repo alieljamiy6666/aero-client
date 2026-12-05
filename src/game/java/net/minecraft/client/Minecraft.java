@@ -1758,6 +1758,7 @@ public class Minecraft implements IThreadListener {
 	 * Arguments: World foldername, World ingame name, WorldSettings
 	 */
 	public void launchIntegratedServer(String folderName, String worldName, WorldSettings worldSettingsIn) {
+		net.aeroclient.AeroClient.singleplayerWorld = folderName; // Aero Client: for per-world things like Death Coordinates
 		this.loadWorld((WorldClient) null);
 		SingleplayerServerController.launchEaglercraftServer(this.mcDataDir, folderName, worldName,
 				Math.max(gameSettings.renderDistanceChunks, 2), worldSettingsIn);

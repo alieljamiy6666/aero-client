@@ -29,7 +29,8 @@ public class DayCounterModule extends TextHudModule {
 
 	@Override
 	protected void refresh() {
-		long time = isPreview() || this.mc.world == null ? 24000L * 33 + 6000L : this.mc.world.getWorldTime();
+		long time = isPreview() || this.mc.world == null ? 24000L * 33 + 6000L
+				: Math.abs(net.aeroclient.module.render.TimeChangerModule.realWorldTime(this.mc.world)); // not Time Changer's
 		long day = time / 24000L + 1L;
 		int part = partOfDay(time % 24000L);
 		if (day != this.shownDay || part != this.shownPart) {

@@ -308,6 +308,15 @@ public class PlatformOpenGL {
 	static native void _wglBindBufferN(int target, WebGLBuffer bufObj);
 
 	@Import(module = "platformOpenGL", name = "glBufferData")
+	// Aero Client: Chunk Batching isn't available in this build (it needs a buffer copy this build doesn't have)
+	public static boolean _wglAeroCanCopyBuffers() {
+		return false;
+	}
+
+	public static void _wglCopyBufferSubData(int readTarget, int writeTarget, int readOffset, int writeOffset, int size) {
+		throw new UnsupportedOperationException("copyBufferSubData");
+	}
+
 	public static native void _wglBufferData(int target, int size, int usage);
 
 	public static void _wglBufferData(int target, ByteBuffer buffer, int usage) {

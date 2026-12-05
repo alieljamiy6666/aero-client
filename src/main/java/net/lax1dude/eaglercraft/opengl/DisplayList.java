@@ -29,4 +29,11 @@ class DisplayList {
 	boolean bindQuad16 = false;
 	boolean bindQuad32 = false;
 
+	// Aero Client: Chunk Batching
+	int version = 0; // goes up every time this list gets new contents
+	int bytes = 0; // size of the vertex data on the graphics chip
+	AeroChunkBatcher.Batch aeroBatch = null; // the batch this list was copied into
+	int aeroVersion = -1; // this list's version when it was copied
+	int aeroFirst = 0; // where it starts in the batch, in vertices
+
 }

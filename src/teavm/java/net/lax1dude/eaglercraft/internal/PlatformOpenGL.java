@@ -351,6 +351,15 @@ public class PlatformOpenGL {
 		ctx.deleteQuery(((OpenGLObjects.QueryGL)obj).ptr);
 	}
 	
+	// Aero Client: Chunk Batching copies chunk geometry into bigger buffers on the graphics chip (WebGL 2)
+	public static final boolean _wglAeroCanCopyBuffers() {
+		return glesVers >= 300;
+	}
+
+	public static final void _wglCopyBufferSubData(int readTarget, int writeTarget, int readOffset, int writeOffset, int size) {
+		ctx.copyBufferSubData(readTarget, writeTarget, readOffset, writeOffset, size);
+	}
+
 	public static final void _wglBindBuffer(int target, IBufferGL obj) {
 		ctx.bindBuffer(target, obj != null ? ((OpenGLObjects.BufferGL)obj).ptr : null);
 	}
