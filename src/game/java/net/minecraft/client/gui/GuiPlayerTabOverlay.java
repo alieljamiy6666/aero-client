@@ -110,13 +110,14 @@ public class GuiPlayerTabOverlay extends Gui {
 			l = 0;
 		}
 
-		int i1 = Math.min(j4 * ((flag ? 9 : 0) + i + l + 13), width - 50) / j4;
+		int i1 = Math.min(j4 * ((flag ? 9 : 0) + i + l + net.aeroclient.module.hud.TabListModule.pingWidth(13)), width - 50)
+				/ j4; // Aero Client: Tab List Editor makes room for ping numbers
 		int j1 = width / 2 - (i1 * j4 + (j4 - 1) * 5) / 2;
 		int k1 = 10;
 		int l1 = i1 * j4 + (j4 - 1) * 5;
 		List<String> list1 = null;
 
-		if (this.header != null) {
+		if (this.header != null && !net.aeroclient.module.hud.TabListModule.hideHeaderFooter()) { // Aero Client
 			list1 = this.mc.fontRendererObj.listFormattedStringToWidth(this.header.getFormattedText(), width - 50);
 
 			for (String s : list1) {
@@ -126,7 +127,7 @@ public class GuiPlayerTabOverlay extends Gui {
 
 		List<String> list2 = null;
 
-		if (this.footer != null) {
+		if (this.footer != null && !net.aeroclient.module.hud.TabListModule.hideHeaderFooter()) { // Aero Client
 			list2 = this.mc.fontRendererObj.listFormattedStringToWidth(this.footer.getFormattedText(), width - 50);
 
 			for (String s1 : list2) {
@@ -220,6 +221,10 @@ public class GuiPlayerTabOverlay extends Gui {
 	}
 
 	protected void drawPing(int p_175245_1_, int p_175245_2_, int p_175245_3_, NetworkPlayerInfo networkPlayerInfoIn) {
+		if (net.aeroclient.module.hud.TabListModule.drawPingNumber(p_175245_2_ + p_175245_1_, p_175245_3_,
+				networkPlayerInfoIn.getResponseTime())) {
+			return; // Aero Client: Tab List Editor shows the ping as a number
+		}
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		this.mc.getTextureManager().bindTexture(ICONS);
 		int i = 0;

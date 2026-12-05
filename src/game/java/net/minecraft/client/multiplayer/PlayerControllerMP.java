@@ -162,6 +162,9 @@ public class PlayerControllerMP {
 				world.playEvent(2001, pos, Block.getStateId(iblockstate));
 				block.onBlockHarvested(world, pos, iblockstate, this.mc.player);
 				boolean flag = world.setBlockState(pos, Blocks.AIR.getDefaultState(), 11);
+				if (flag) {
+					net.aeroclient.module.hud.SessionStatsModule.broken(); // Aero Client: Session Stats
+				}
 
 				if (flag) {
 					block.onBlockDestroyedByPlayer(world, pos, iblockstate);
@@ -425,6 +428,7 @@ public class PlayerControllerMP {
 						}
 					}
 
+					net.minecraft.item.Item aeroItem = itemstack.getItem(); // Aero Client: Session Stats counts blocks placed
 					if (this.currentGameType.isCreative()) {
 						int i = itemstack.getMetadata();
 						int j = itemstack.func_190916_E();
@@ -432,9 +436,10 @@ public class PlayerControllerMP {
 								f2);
 						itemstack.setItemDamage(i);
 						itemstack.func_190920_e(j);
-						return enumactionresult;
+						return net.aeroclient.module.hud.SessionStatsModule.placed(aeroItem, enumactionresult);
 					} else {
-						return itemstack.onItemUse(player, worldIn, stack, vec, pos, f, f1, f2);
+						return net.aeroclient.module.hud.SessionStatsModule.placed(aeroItem,
+								itemstack.onItemUse(player, worldIn, stack, vec, pos, f, f1, f2));
 					}
 				}
 			} else {

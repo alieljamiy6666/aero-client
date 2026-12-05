@@ -20,6 +20,7 @@ public final class Render2DEvent extends Event {
 		this.partialTicks = partialTicks;
 		this.width = width;
 		this.height = height;
+		net.aeroclient.hud.HudLayout.nextFrame(width, height); // sizes may have changed since last frame
 		return this;
 	}
 

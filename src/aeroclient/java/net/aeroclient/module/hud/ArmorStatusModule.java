@@ -124,6 +124,11 @@ public class ArmorStatusModule extends HudModule {
 	private float lastScreenW = 10000.0F; // the screen width from getX, for getY
 
 	@Override
+	protected boolean canAutoArrange() {
+		return !attached(); // next to the hotbar it places itself, and others make room
+	}
+
+	@Override
 	public float getX(float screenW) {
 		this.lastScreenW = screenW;
 		if (!attached()) {

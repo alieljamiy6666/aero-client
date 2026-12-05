@@ -416,6 +416,15 @@ public class PlatformRuntime {
 		currentThreadName = string;
 	}
 
+	// Aero Client: not measured in this build (the Memory Usage module shows "not available")
+	public static long aeroUsedMemory() {
+		return -1l;
+	}
+
+	public static long aeroMemoryLimit() {
+		return -1l;
+	}
+
 	public static long maxMemory() {
 		return 1073741824l;
 	}

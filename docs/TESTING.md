@@ -191,6 +191,30 @@ does what they would have done: skipping chunks hidden behind hills, and
 skipping chunks hidden in the fog (its OptiFine-based code limits the
 visible-chunk search to a circle when fog is on).
 
+## Version 1.2.0 (Step 22): HUD, part 1
+
+Tested in the desktop runtime (1166x518, the smallest common size), seed
+`aero21`, with all 11 new modules and most of the older HUD on at once:
+
+| Module | What was done | Result |
+| --- | --- | --- |
+| Compass Bar | Turned around | Letters slide past, heading shows 0-359° |
+| Day Counter | New world | "Day 1 (Daytime)" |
+| Session Stats | Drowned once, hit a pig, placed and broke blocks | Deaths 1, Placed 1, Broken goes up by one per block |
+| Item Counter | 32 arrows, 64 stone, 3 golden apples, 8 pearls | Each shows with its picture; potions (0) hidden |
+| Light Level | Outdoors at noon | 15, green |
+| Memory Usage | Desktop runtime | About 160-340 MB, going up and down as Java cleans up |
+| Session Timer | Played a few minutes | Counts up; starts again on a new world |
+| Reach Display | Hit a pig | "2.36" blocks |
+| Scoreboard Editor | `/scoreboard` with 3 players | Moves with the HUD editor, no red numbers; with it off, Minecraft's own scoreboard shows |
+| Boss Bar Editor | `/summon wither` | Bar and name under the compass |
+| Tab List Editor | Held Tab | Ping "52" in green instead of bars, list on top of the HUD |
+| Auto Arrange | Everything on, then Reset Layout | One tidy column on the left, nothing on top of anything; the Item Counter moves beside Minecraft's scoreboard; a dragged element stays put and the rest move around it |
+
+On a small screen with nearly every HUD element on, the HUD editor's example
+content (three potion effects, full armor) is bigger than the real thing, so a
+few examples can overlap there; in the game itself they don't.
+
 ## Bugs found and fixed
 
 1. **Title screen, small screens:** the logo overlapped the player card. The

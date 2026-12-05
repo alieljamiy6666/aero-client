@@ -19,6 +19,11 @@ public class GuiBossOverlay extends Gui {
 		this.client = clientIn;
 	}
 
+	/** Aero Client: the boss bars showing now, for the Boss Bar Editor. */
+	public java.util.Collection<BossInfoClient> aeroBossInfos() {
+		return this.mapBossInfos.values();
+	}
+
 	public void renderBossHealth() {
 		if (!this.mapBossInfos.isEmpty()) {
 			ScaledResolution scaledresolution = client.scaledResolution;

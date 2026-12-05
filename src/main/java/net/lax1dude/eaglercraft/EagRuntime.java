@@ -268,6 +268,20 @@ public class EagRuntime {
 	/**
 	 * Note to skids: This doesn't do anything in javascript runtime!
 	 */
+	/**
+	 * Aero Client: memory the game is really using, in bytes, or -1 where the
+	 * browser doesn't say (only Chrome-based browsers do). Unlike totalMemory()
+	 * and freeMemory(), which are made-up numbers in the browser.
+	 */
+	public static long aeroUsedMemory() {
+		return PlatformRuntime.aeroUsedMemory();
+	}
+
+	/** Aero Client: the most memory the game may use, in bytes, or -1 if unknown. */
+	public static long aeroMemoryLimit() {
+		return PlatformRuntime.aeroMemoryLimit();
+	}
+
 	public static long maxMemory() {
 		return PlatformRuntime.maxMemory();
 	}

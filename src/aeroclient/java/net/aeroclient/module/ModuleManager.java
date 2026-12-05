@@ -7,6 +7,17 @@ import java.util.List;
 import net.aeroclient.AeroClient;
 import net.aeroclient.event.KeyEvent;
 import net.aeroclient.module.hud.ArmorStatusModule;
+import net.aeroclient.module.hud.BossBarModule;
+import net.aeroclient.module.hud.CompassBarModule;
+import net.aeroclient.module.hud.DayCounterModule;
+import net.aeroclient.module.hud.ItemCounterModule;
+import net.aeroclient.module.hud.LightLevelModule;
+import net.aeroclient.module.hud.MemoryUsageModule;
+import net.aeroclient.module.hud.ReachDisplayModule;
+import net.aeroclient.module.hud.ScoreboardModule;
+import net.aeroclient.module.hud.SessionStatsModule;
+import net.aeroclient.module.hud.SessionTimerModule;
+import net.aeroclient.module.hud.TabListModule;
 import net.aeroclient.module.hud.ClockModule;
 import net.aeroclient.module.hud.CoordinatesModule;
 import net.aeroclient.module.hud.CpsModule;
@@ -92,6 +103,17 @@ public final class ModuleManager {
 		register(new CpsModule());
 		register(new HungerSaturationModule());
 		register(new FoodPreviewModule());
+		register(new CompassBarModule());
+		register(new ScoreboardModule()); // before Item Counter, so the scoreboard keeps its usual spot
+		register(new DayCounterModule());
+		register(new SessionStatsModule());
+		register(new ItemCounterModule());
+		register(new LightLevelModule());
+		register(new MemoryUsageModule());
+		register(new SessionTimerModule());
+		register(new ReachDisplayModule());
+		register(new BossBarModule());
+		register(new TabListModule());
 		// PvP modules (fair play: visuals and comfort only)
 		register(new ToggleSprintModule());
 		register(new CrosshairModule());

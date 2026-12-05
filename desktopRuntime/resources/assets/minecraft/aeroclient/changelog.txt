@@ -2,6 +2,21 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+// Fill this in for 1.2.0, then remove the // at the start of each line:
+// # 1.2.0 | A short title
+// + Something new
+// * Something better
+// x A fix
+
+# 1.2.0 | HUD, part 1
++ Compass Bar, Day Counter, Session Stats and Item Counter
++ Light Level (red where monsters can spawn), Memory Usage and Session Timer
++ Reach Display: how far away your last hit landed
++ Scoreboard, Boss Bar and Tab List Editors: move, resize and restyle them
++ Tab list ping as a colored number instead of bars
++ Auto Arrange: new HUD elements find a free spot instead of piling up
+* Chat and the Tab list now show on top of HUD elements
+
 # 1.1.1 | Copy, paste and saturation
 x Copy and paste work without the white pop-ups
 * Saturation shows as a gold outline around the hunger shanks

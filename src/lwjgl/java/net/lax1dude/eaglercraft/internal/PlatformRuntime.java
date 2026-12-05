@@ -571,6 +571,16 @@ public class PlatformRuntime {
 		Thread.currentThread().setName(string);
 	}
 
+	// Aero Client: memory in use and the limit, for the Memory Usage module
+	public static long aeroUsedMemory() {
+		Runtime r = Runtime.getRuntime();
+		return r.totalMemory() - r.freeMemory();
+	}
+
+	public static long aeroMemoryLimit() {
+		return Runtime.getRuntime().maxMemory();
+	}
+
 	public static long maxMemory() {
 		return Runtime.getRuntime().maxMemory();
 	}

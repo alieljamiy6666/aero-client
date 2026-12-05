@@ -413,7 +413,9 @@ public class PlatformInput {
 				String s = getCharOrNull(evt);
 				int l = s.length();
 				char c;
-				if(l == 1) {
+				if(isPasteShortcut(evt)) {
+					c = '\0'; // Aero Client: Ctrl+V pastes, it never types a "v"
+				}else if(l == 1) {
 					c = s.charAt(0);
 				}else if(l == 0) {
 					c = keyToAsciiLegacy(w, evt.isShiftKey());

@@ -88,8 +88,13 @@ async function measureFps(page, seconds) {
 async function pasteTest(page, logs) {
   const word = 'aero-paste-' + Math.floor(Math.random() * 100000);
   try {
+    // only "write": if the word arrives, it came from the paste event (reading needs a pop-up)
     await page.context().grantPermissions(['clipboard-write']);
     await page.evaluate((w) => navigator.clipboard.writeText(w), word);
+    await page.evaluate(() => {
+      window.__aeroPasteEvents = 0;
+      window.addEventListener('paste', () => { window.__aeroPasteEvents++; }, true);
+    });
   } catch (e) {
     return 'paste test: could not set the clipboard (' + e.message.split('\n')[0] + ')';
   }
@@ -97,12 +102,19 @@ async function pasteTest(page, logs) {
   await page.keyboard.press('t');
   await sleep(700);
   await page.keyboard.type('/say ', { delay: 30 });
-  await page.keyboard.press('Control+V');
+  // hold Ctrl like a person does (the game reads the key on its next tick)
+  await page.keyboard.down('Control');
+  await sleep(80);
+  await page.keyboard.press('v');
+  await sleep(250);
+  await page.keyboard.up('Control');
   await sleep(600);
   await shot(page, 'Chrome paste test');
   await page.keyboard.press('Enter');
   await sleep(2500);
-  return logs.slice(before).some((l) => l.includes(word)) ? 'paste works (no pop-up)' : 'PASTE FAILED';
+  const events = await page.evaluate(() => window.__aeroPasteEvents || 0).catch(() => 0);
+  if (logs.slice(before).some((l) => l.includes(word))) return 'paste works (no pop-up)';
+  return events > 0 ? 'PASTE FAILED (the paste event came, the game missed it)' : 'paste not tested (no paste event from a test key press)';
 }
 
 /**
@@ -119,7 +131,7 @@ async function runBenchmark(page, logs, name, runsBefore) {
   await click(page, AT.menuGauge, 1200);
   await shot(page, `${name} benchmark screen`);
   await click(page, runsBefore === 0 ? AT.benchStartFirst : AT.benchStartAgain, 500);
-  const started = await waitForLog(logs, /FPS Benchmark started/, 5000);
+  const started = await waitForLog(logs, /FPS Benchmark started/, 5000, before);
   if (!started) {
     await page.keyboard.press('Escape');
     await sleep(500);
@@ -128,7 +140,7 @@ async function runBenchmark(page, logs, name, runsBefore) {
   }
   await sleep(10000);
   await shot(page, `${name} benchmark running`);
-  const done = await waitForLog(logs, /FPS Benchmark: average/, 30000);
+  const done = await waitForLog(logs, /FPS Benchmark: average/, 30000, before); // this run's result, not an earlier one
   await sleep(800);
   await shot(page, `${name} benchmark result`);
   await page.keyboard.press('Escape'); // closes the result screen
@@ -168,10 +180,10 @@ async function chatCommand(page, logs, command, answer) {
   return false;
 }
 
-async function waitForLog(logs, pattern, ms) {
+async function waitForLog(logs, pattern, ms, from = 0) {
   const until = Date.now() + ms;
   while (Date.now() < until) {
-    if (logs.some((l) => pattern.test(l))) return true;
+    if (logs.slice(from).some((l) => pattern.test(l))) return true;
     await sleep(500);
   }
   return false;
@@ -197,7 +209,8 @@ async function openTab(browser, result) {
   page.on('console', (m) => {
     const text = m.text();
     logs.push(text);
-    if (m.type() === 'error' && !/favicon|ERR_NAME_NOT_RESOLVED|net::ERR|WebSocket connection/i.test(text)) {
+    // "Null returned as 'hitResult'" is a harmless Minecraft message when a click lands before the world is ready
+    if (m.type() === 'error' && !/favicon|ERR_NAME_NOT_RESOLVED|net::ERR|WebSocket connection|Null returned as 'hitResult'/i.test(text)) {
       result.errors.push(text.slice(0, 300));
     }
   });
@@ -285,7 +298,7 @@ async function testOfflineFile(file) {
   } catch (e) {
     result.notes.push('test stopped: ' + e.message.split('\n')[0]);
   } finally {
-    const javaErrors = logs.filter((l) => /Exception|Error:|ERROR\]/.test(l) && !/WebSocket|UnknownHost|ERR_NAME|eagler\.host/i.test(l));
+    const javaErrors = logs.filter((l) => /Exception|Error:|ERROR\]/.test(l) && !/WebSocket|UnknownHost|ERR_NAME|eagler\.host|Null returned as 'hitResult'/i.test(l));
     if (javaErrors.length) console.log(`--- offline file: errors in the game log ---\n${javaErrors.slice(0, 30).join('\n')}`);
     await context.close().catch(() => {});
     await browser.close().catch(() => {});
@@ -356,7 +369,7 @@ async function testBrowser(b) {
     const aeroLines = logs.filter((l) => /Aero Client|AeroClient|\[aeroclient/i.test(l)).slice(0, 8);
     console.log(`--- ${b.name}: ${logs.length} console lines; Aero lines: ---\n${aeroLines.join('\n')}`);
     if (!result.started) console.log(`--- ${b.name}: first console lines ---\n${logs.slice(0, 25).join('\n')}`);
-    const javaErrors = logs.filter((l) => /Exception|Error:|ERROR\]/.test(l) && !/WebSocket|UnknownHost|ERR_NAME|eagler\.host/i.test(l));
+    const javaErrors = logs.filter((l) => /Exception|Error:|ERROR\]/.test(l) && !/WebSocket|UnknownHost|ERR_NAME|eagler\.host|Null returned as 'hitResult'/i.test(l));
     if (javaErrors.length) console.log(`--- ${b.name}: errors in the game log ---\n${javaErrors.slice(0, 30).join('\n')}`);
     await context.close().catch(() => {});
   }

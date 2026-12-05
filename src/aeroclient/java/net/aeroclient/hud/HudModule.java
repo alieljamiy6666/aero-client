@@ -44,6 +44,7 @@ public abstract class HudModule extends Module {
 	private final float defaultX, defaultY;
 	private Anchor anchor;
 	private float offsetX, offsetY; // distance from the anchor, as a fraction of the screen size
+	private boolean moved = false; // the player put it somewhere; Auto Arrange leaves it alone
 	private boolean reportedProblem = false;
 
 	/**
@@ -157,8 +158,33 @@ public abstract class HudModule extends Module {
 		return this.anchor;
 	}
 
-	/** Left edge on a screen this wide, kept fully on screen. */
+	/**
+	 * Whether Auto Arrange may slide this element to a free spot: true until
+	 * the player moves it. Elements that place themselves (like Armor Status
+	 * next to the hotbar) say no.
+	 */
+	protected boolean canAutoArrange() {
+		return true;
+	}
+
+	/** True when this element is still at its starting spot and Auto Arrange places it. */
+	public final boolean isAutoArranged() {
+		return !this.moved && canAutoArrange();
+	}
+
+	/** Left edge on a screen this wide, kept fully on screen (after Auto Arrange). */
 	public float getX(float screenW) {
+		if (isAutoArranged()) {
+			float[] spot = HudLayout.spot(this, screenW, -1.0F);
+			if (spot != null) {
+				return spot[0];
+			}
+		}
+		return naturalX(screenW);
+	}
+
+	/** Left edge from the anchor alone, ignoring Auto Arrange. */
+	final float naturalX(float screenW) {
 		float w = getWidth();
 		float x;
 		if (this.anchor.column == 0) {
@@ -171,8 +197,19 @@ public abstract class HudModule extends Module {
 		return Math.max(0.0F, Math.min(x, screenW - w));
 	}
 
-	/** Top edge on a screen this tall, kept fully on screen. */
+	/** Top edge on a screen this tall, kept fully on screen (after Auto Arrange). */
 	public float getY(float screenH) {
+		if (isAutoArranged()) {
+			float[] spot = HudLayout.spot(this, -1.0F, screenH);
+			if (spot != null) {
+				return spot[1];
+			}
+		}
+		return naturalY(screenH);
+	}
+
+	/** Top edge from the anchor alone, ignoring Auto Arrange. */
+	final float naturalY(float screenH) {
 		float h = getHeight();
 		float y;
 		if (this.anchor.row == 0) {
@@ -211,6 +248,7 @@ public abstract class HudModule extends Module {
 		} else {
 			this.offsetY = (screenH - y - h) / screenH;
 		}
+		this.moved = true;
 		ConfigManager.markDirty();
 	}
 
@@ -219,6 +257,7 @@ public abstract class HudModule extends Module {
 		this.anchor = this.defaultAnchor;
 		this.offsetX = this.defaultX;
 		this.offsetY = this.defaultY;
+		this.moved = false;
 	}
 
 	/** "Reset Layout" in the HUD editor: back to the starting spot and size. */
@@ -288,6 +327,7 @@ public abstract class HudModule extends Module {
 		json.put("anchor", this.anchor.name());
 		json.put("x", Math.round(this.offsetX * 100000.0D) / 100000.0D);
 		json.put("y", Math.round(this.offsetY * 100000.0D) / 100000.0D);
+		json.put("moved", this.moved);
 	}
 
 	@Override
@@ -295,6 +335,12 @@ public abstract class HudModule extends Module {
 		this.anchor = Anchor.fromName(json.optString("anchor", ""), this.defaultAnchor);
 		this.offsetX = cleanOffset(json.optDouble("x", this.defaultX), this.defaultX);
 		this.offsetY = cleanOffset(json.optDouble("y", this.defaultY), this.defaultY);
+		if (json.has("moved")) {
+			this.moved = json.optBoolean("moved", false);
+		} else { // saved before Auto Arrange: moved if it isn't at the starting spot
+			this.moved = this.anchor != this.defaultAnchor || Math.abs(this.offsetX - this.defaultX) > 0.0001F
+					|| Math.abs(this.offsetY - this.defaultY) > 0.0001F;
+		}
 	}
 
 	/** Keeps a saved offset sane: a number between -1 and 1 (broken values use the default). */

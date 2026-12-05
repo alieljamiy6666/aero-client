@@ -189,7 +189,9 @@ public class GuiIngame extends Gui {
 		this.mc.getTextureManager().bindTexture(ICONS);
 		GlStateManager.enableBlend();
 		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
-		this.overlayBoss.renderBossHealth();
+		if (!net.aeroclient.module.hud.BossBarModule.replacesVanilla()) { // Aero Client: Boss Bar Editor draws them itself
+			this.overlayBoss.renderBossHealth();
+		}
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		this.mc.getTextureManager().bindTexture(ICONS);
 
@@ -320,9 +322,15 @@ public class GuiIngame extends Gui {
 		ScoreObjective scoreobjective1 = scoreobjective != null ? scoreobjective
 				: scoreboard.getObjectiveInDisplaySlot(1);
 
-		if (scoreobjective1 != null) {
+		if (scoreobjective1 != null && !net.aeroclient.module.hud.ScoreboardModule.replacesVanilla()) { // Aero Client
 			this.renderScoreboard(scoreobjective1, scaledresolution);
 		}
+
+		// Aero Client: let modules draw on the HUD (scaledresolution is this frame's screen size).
+		// Drawn before chat and the Tab list, so those stay on top and readable.
+		net.aeroclient.AeroClient.EVENTS.post(net.aeroclient.event.Render2DEvent.INSTANCE.set(partialTicks,
+				scaledresolution.getScaledWidth(), scaledresolution.getScaledHeight()));
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 
 		GlStateManager.enableBlend();
 		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
@@ -339,12 +347,13 @@ public class GuiIngame extends Gui {
 			this.overlayPlayerList.updatePlayerList(false);
 		} else {
 			this.overlayPlayerList.updatePlayerList(true);
-			this.overlayPlayerList.renderPlayerlist(i, scoreboard, scoreobjective1);
+			// Aero Client: Tab List Editor can make the list bigger or smaller
+			float aeroTabScale = net.aeroclient.module.hud.TabListModule.scale();
+			GlStateManager.pushMatrix();
+			GlStateManager.scale(aeroTabScale, aeroTabScale, 1.0F);
+			this.overlayPlayerList.renderPlayerlist((int) (i / aeroTabScale), scoreboard, scoreobjective1);
+			GlStateManager.popMatrix();
 		}
-
-		// Aero Client: let modules draw on the HUD (scaledresolution is this frame's screen size)
-		net.aeroclient.AeroClient.EVENTS.post(net.aeroclient.event.Render2DEvent.INSTANCE.set(partialTicks,
-				scaledresolution.getScaledWidth(), scaledresolution.getScaledHeight()));
 
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		GlStateManager.disableLighting();

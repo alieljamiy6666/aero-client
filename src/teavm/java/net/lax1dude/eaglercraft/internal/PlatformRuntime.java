@@ -1043,6 +1043,29 @@ public class PlatformRuntime {
 		currentThreadName = string;
 	}
 
+	// Aero Client: real memory numbers where the browser has them (Chrome, Edge, Chromebooks)
+	@JSBody(params = {}, script = "var m = self.performance && self.performance.memory; return (m && m.usedJSHeapSize) ? m.usedJSHeapSize : -1;")
+	public static native double aeroUsedMemory0();
+
+	@JSBody(params = {}, script = "var m = self.performance && self.performance.memory; return (m && m.jsHeapSizeLimit) ? m.jsHeapSizeLimit : -1;")
+	public static native double aeroMemoryLimit0();
+
+	public static long aeroUsedMemory() {
+		try {
+			return (long) aeroUsedMemory0();
+		} catch (Throwable t) {
+			return -1l;
+		}
+	}
+
+	public static long aeroMemoryLimit() {
+		try {
+			return (long) aeroMemoryLimit0();
+		} catch (Throwable t) {
+			return -1l;
+		}
+	}
+
 	public static long maxMemory() {
 		return 1073741824l;
 	}

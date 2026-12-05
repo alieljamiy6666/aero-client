@@ -7,6 +7,61 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [1.2.0] - 2026-12-05
+
+### Added
+- 
+
+### Changed
+- 
+
+### Fixed
+- 
+
+## [1.2.0] - 2026-12-05
+
+HUD, part 1: 11 new HUD modules, and HUD elements now arrange themselves so
+they don't land on top of each other. 62 modules now (was 51).
+
+### Added
+- **Compass Bar:** a strip at the top with N, E, S, W, the in-between
+  directions and your exact heading in degrees.
+- **Day Counter:** which Minecraft day it is, and whether it's daytime,
+  sunset, night or sunrise.
+- **Session Stats:** kills, deaths, blocks broken and blocks placed since you
+  joined.
+- **Item Counter:** how many arrows, blocks, potions, golden apples and ender
+  pearls you have, with each item's picture (totems and food can be turned
+  on). "Hide Zero" hides what you have none of.
+- **Light Level:** the light where you're standing. Red at 7 or less (where
+  monsters can spawn), yellow when it's close.
+- **Memory Usage:** how much memory the game is using (in browsers that tell
+  it, like Chrome and Edge).
+- **Session Timer:** how long you've been in this world or server, or since
+  the game started.
+- **Reach Display:** how far away your last hit landed, in blocks. It only
+  shows the distance; it doesn't change your reach.
+- **Scoreboard Editor:** move and resize the side scoreboard, with the red
+  numbers hidden (you can turn them back on), and choose the text shadow and
+  title background.
+- **Boss Bar Editor:** move and resize boss bars, show only the bar or only
+  the name, and choose how many show at once.
+- **Tab List Editor:** ping as a number in color (green, yellow, red) instead
+  of bars, make the list bigger or smaller, and hide the server's header and
+  footer.
+- **Auto Arrange:** HUD elements you haven't moved find a free spot by
+  themselves, so turning on lots of them gives a tidy stack instead of a pile.
+  They also keep clear of Minecraft's own scoreboard. Drag one in the HUD
+  editor and it stays exactly where you put it; Reset Layout makes them all
+  arrange themselves again.
+
+### Changed
+- Chat and the Tab player list now draw on top of HUD elements, so they're
+  always readable.
+
+### Fixed
+- Pressing Ctrl+V can no longer type a "v" when the paste is missed.
+
 ## [1.1.1] - 2026-12-04
 
 ### Changed

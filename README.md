@@ -22,7 +22,7 @@
 ## What is Aero Client?
 
 Aero Client is Minecraft 1.12.2 in a web browser, with a fresh rounded look
-and 51 modules: a HUD you can arrange, zoom, custom crosshairs, chat tools,
+and 62 modules: a HUD that arranges itself (or you arrange it), zoom, custom crosshairs, chat tools,
 capes, profiles and lots of performance boosts. It runs on Chromebooks, cheap laptops
 and anything else with Chrome, Edge, Firefox or Safari. Nothing to install.
 
@@ -57,7 +57,7 @@ on a USB stick and share it.
 | --- | --- |
 | **Look** | Rounded menus, an animated night-sky background, 6 accent colors, an Aero title screen (or the Classic Menu if you prefer) |
 | **Aero menu** | Right Shift opens every module, with search and settings for each one |
-| **HUD** | FPS, Ping, Coordinates, Armor Status, Potion Effects, Clock, Server Info, Speed, Keystrokes, CPS Counter, Playing Status, Hunger & Saturation, Food Preview. Drag, snap and resize them in the HUD editor |
+| **HUD** | FPS, Ping, Coordinates, Armor Status, Potion Effects, Clock, Server Info, Speed, Keystrokes, CPS Counter, Playing Status, Hunger & Saturation, Food Preview, Compass Bar, Day Counter, Session Stats, Item Counter, Light Level, Memory Usage, Session Timer, Reach Display, and editors for the Scoreboard, Boss Bar and Tab List. New elements find a free spot by themselves; drag, snap and resize them in the HUD editor |
 | **PvP** (visual only) | Toggle Sprint, Custom Crosshair, Hit Color, Combo Counter, Old Animations, Low Fire & Shield |
 | **Render** | Zoom, Fullbright, Block Outline, Time Changer, Weather Toggle, Particle Multiplier, Nametags |
 | **Performance** | Render Scale, Faster Chunk Loading, Dynamic FPS, Auto Render Distance, Entity Culling, Entity Distance, Block Entity Distance, Smart Leaves, Fast Biome Colors, Smart Chunk Updates, Particle Limit, Animated Textures, Sky & Clouds, Fast Text, Background FPS Limit, a one-click Low-end Preset and an **FPS Benchmark** |

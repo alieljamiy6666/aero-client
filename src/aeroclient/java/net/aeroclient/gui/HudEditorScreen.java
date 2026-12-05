@@ -163,6 +163,7 @@ public class HudEditorScreen extends GuiScreen {
 
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+		net.aeroclient.hud.HudLayout.nextFrame(this.width, this.height);
 		float a = this.appear.update(true);
 		if (this.mc.world == null) {
 			AeroMenuBackground.drawForScreen(this.mc, this.width, this.height);

@@ -29,11 +29,16 @@ Smart Leaves, Fast Biome Colors and Auto Render Distance. Password Hider was
 added (asked for), and Language Quick Switch moved out of Step 28 so the total
 stays 150.
 
-## Step 22: HUD, part 1 (11) → 62, v1.2.0
+## Step 22: HUD, part 1 (11) → 62, v1.2.0 ✅ done
 
 Compass Bar, Day Counter, Session Stats, Item Counter (arrows, blocks,
 potions), Light Level, Memory Usage, Session Timer, Reach Display, Scoreboard
 Editor, Boss Bar Editor, Tab List Editor.
+
+Added after testing: **Auto Arrange**, because with many HUD elements on, the
+new ones landed on top of the old ones. Light Level uses the light Minecraft
+1.12 checks before a monster spawns (torches or daylight, whichever is
+brighter), not only torch light.
 
 ## Step 23: HUD, part 2 (10) → 72, v1.3.0
 
