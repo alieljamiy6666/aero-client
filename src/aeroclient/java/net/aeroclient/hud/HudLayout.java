@@ -141,7 +141,41 @@ public final class HudLayout {
 			}
 			x = edge;
 		}
-		return new float[] { startX, startY }; // no free room anywhere: use the normal spot
+		// no free room anywhere (a small screen with lots on): the spot in its own column that covers the least
+		return new float[] { startX, leastCoveredY(startX, startY, w, h) };
+	}
+
+	/** Of the heights next to other elements in this column, the one where this covers the least of them. */
+	private static float leastCoveredY(float x, float startY, float w, float h) {
+		float best = startY, bestArea = coveredArea(x, startY, w, h);
+		for (int i = 0, n = taken.size(); i < n && bestArea > 0.0F; i++) {
+			float[] r = taken.get(i);
+			for (int side = 0; side < 2; side++) {
+				float y = side == 1 ? r[1] - GAP - h : r[1] + r[3] + GAP;
+				if (y < 0.0F || y + h > screenH) {
+					continue;
+				}
+				float area = coveredArea(x, y, w, h);
+				if (area < bestArea - 0.5F) {
+					bestArea = area;
+					best = y;
+				}
+			}
+		}
+		return best;
+	}
+
+	private static float coveredArea(float x, float y, float w, float h) {
+		float sum = 0.0F;
+		for (int i = 0, n = taken.size(); i < n; i++) {
+			float[] r = taken.get(i);
+			float ow = Math.min(x + w, r[0] + r[2]) - Math.max(x, r[0]);
+			float oh = Math.min(y + h, r[1] + r[3]) - Math.max(y, r[1]);
+			if (ow > 0.0F && oh > 0.0F) {
+				sum += ow * oh;
+			}
+		}
+		return sum;
 	}
 
 	/**

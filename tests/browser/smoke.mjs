@@ -49,6 +49,7 @@ const AT = {
   benchStartAgain: [374, 390], // "Run Again" once there's a result
   menuSearchClear: [735, 42], // the x in the Aero menu's search box (also just focuses it when empty)
   firstResultToggle: [350, 221], // on/off switch of the first module card in the Aero menu
+  menuClose: [1034, 42], // the x at the top right of the Aero menu
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -162,8 +163,8 @@ async function toggleModule(page, search, label) {
   await sleep(700);
   await click(page, AT.firstResultToggle, 800);
   await shot(page, label);
-  await page.keyboard.press('Escape');
-  await sleep(1200);
+  // the x closes the menu for sure (Escape would first just clear the search box)
+  await click(page, AT.menuClose, 1200);
 }
 
 /**

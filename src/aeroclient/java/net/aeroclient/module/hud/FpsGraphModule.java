@@ -48,7 +48,11 @@ public class FpsGraphModule extends HudModule {
 
 	@Override
 	protected float getContentWidth() {
-		return this.width.get().floatValue();
+		float w = this.width.get().floatValue();
+		if (this.numbers.isOn() && !this.text.isEmpty()) {
+			w = Math.max(w, this.mc.fontRendererObj.getStringWidth(this.text) + 1.0F); // the numbers never stick out
+		}
+		return w;
 	}
 
 	@Override
