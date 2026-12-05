@@ -51,11 +51,16 @@ the address and the player count. **Chunk Batching** was added (asked for:
 "make the FPS like Sodium"), the main idea of Sodium written for browsers. To
 keep the total at 150, Step 25 drops Star Brightness.
 
-## Step 24: Render, part 1 (14) → 87, v1.4.0
+## Step 24: Render, part 1 (14) → 87, v1.4.0 ✅ done
 
 Motion Blur, Item Physics, Glint Color, Custom Sky, Custom Fog, Clear Water,
 No Hurt Shake, Low Health Warning, Hand View, Hotbar Style, Damage Numbers,
-Hitbox Colors, Shiny Potions, Break Progress.
+Hitbox Colors, Color Filter, Break Progress.
+
+Changed from the first plan: "Shiny Potions" became **Color Filter**,
+because potions already shine in Minecraft 1.12 (they only stopped in later
+versions). Damage Numbers show for mobs only, never for players, so it stays
+fair.
 
 ## Step 25: Render, part 2 (12) → 99, v1.5.0
 

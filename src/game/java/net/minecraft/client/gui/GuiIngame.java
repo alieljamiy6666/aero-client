@@ -170,6 +170,8 @@ public class GuiIngame extends Gui {
 			this.renderPumpkinOverlay(scaledresolution);
 		}
 
+		net.aeroclient.module.render.LowHealthWarningModule.drawOverlay(i, j); // Aero Client: under the hotbar and HUD
+
 		if (!this.mc.player.isPotionActive(MobEffects.NAUSEA)) {
 			float f = this.mc.player.prevTimeInPortal
 					+ (this.mc.player.timeInPortal - this.mc.player.prevTimeInPortal) * partialTicks;
@@ -513,6 +515,10 @@ public class GuiIngame extends Gui {
 			int j = 182;
 			int k = 91;
 			this.zLevel = -90.0F;
+			// Aero Client: Hotbar Style draws its own background
+			if (!net.aeroclient.module.render.HotbarStyleModule.drawBackground(i, sr.getScaledHeight(),
+					entityplayer.inventory.currentItem,
+					itemstack.func_190926_b() ? 0 : (enumhandside == EnumHandSide.LEFT ? -1 : 1))) {
 			this.drawTexturedModalRect(i - 91, sr.getScaledHeight() - 22, 0, 0, 182, 22);
 			this.drawTexturedModalRect(i - 91 - 1 + entityplayer.inventory.currentItem * 20,
 					sr.getScaledHeight() - 22 - 1, 0, 22, 24, 22);
@@ -524,6 +530,7 @@ public class GuiIngame extends Gui {
 					this.drawTexturedModalRect(i + 91, sr.getScaledHeight() - 23, 53, 22, 29, 24);
 				}
 			}
+			} // Aero Client: end of Minecraft's own hotbar background
 
 			this.zLevel = f;
 			GlStateManager.enableRescaleNormal();

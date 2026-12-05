@@ -262,6 +262,30 @@ FPS Benchmark with Chunk Batching on, then off (Performance tab).
 | Pack Display | No pack | "Pack: Default" |
 | Death Coordinates | `/kill` | Chat: "You died at 1500, 94, 1501 in the Overworld."; HUD: the spot and "0 blocks away"; hidden in a new world |
 
+## Version 1.4.0 (Step 24): Render, part 1
+
+Desktop runtime, survival and creative, with most of the new modules on:
+
+| Module | What was done | Result |
+| --- | --- | --- |
+| Motion Blur | Turned the camera fast | Trees leave a soft trail; the HUD stays sharp |
+| Color Filter | Vivid | Stronger greens and blues; HUD and menus unchanged |
+| Item Physics | Dropped a diamond chestplate | Lies flat on the ground instead of floating |
+| Glint Color | Sharpness V sword | Blue shine instead of purple |
+| Custom Sky | Defaults, then sunset colors | Sky and horizon recolored; night still darkens it |
+| Custom Fog | Light | Fog starts further away |
+| Clear Water | Swam in a deep ocean, on and off | Water is clearer and you see further when on |
+| No Hurt Shake | Took damage with it on, then off | On: the view stays level; off: the usual tilt |
+| Low Health Warning | Below the set number of hearts | Red glow at the edges, under the hotbar and HUD |
+| Hand View | Size 70%, down 10 | Smaller sword, lower |
+| Hotbar Style | Switched slots | Rounded dark bar; the blue highlight slides |
+| Damage Numbers | `/effect @e[type=pig] instant_damage` | "-6" floats up over the pig and fades |
+| Hitbox Colors | F3+B | White boxes for mobs, red eye line, blue look line |
+| Break Progress | Mined a block in survival | "78%" and a bar under the crosshair |
+
+The shader for Color Filter and Motion Blur compiled with no errors, and the
+log had no graphics errors.
+
 ## Bugs found and fixed
 
 1. **Title screen, small screens:** the logo overlapped the player card. The

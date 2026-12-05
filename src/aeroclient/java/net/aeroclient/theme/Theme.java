@@ -68,4 +68,22 @@ public final class Theme {
 		return (Math.round(aa + (ba - aa) * t) << 24) | (Math.round(ar + (br - ar) * t) << 16)
 				| (Math.round(ag + (bg - ag) * t) << 8) | Math.round(ab + (bb - ab) * t);
 	}
+
+	/** A color from hue (0-1, wraps around), saturation and brightness (0-1), fully opaque. */
+	public static int hsv(float h, float s, float v) {
+		float hh = (h - (float) Math.floor(h)) * 6.0F;
+		int i = (int) hh;
+		float f = hh - i;
+		float p = v * (1.0F - s), q = v * (1.0F - s * f), t = v * (1.0F - s * (1.0F - f));
+		float r, g, b;
+		switch (i) {
+		case 0: r = v; g = t; b = p; break;
+		case 1: r = q; g = v; b = p; break;
+		case 2: r = p; g = v; b = t; break;
+		case 3: r = p; g = q; b = v; break;
+		case 4: r = t; g = p; b = v; break;
+		default: r = v; g = p; b = q; break;
+		}
+		return 0xFF000000 | (Math.round(r * 255.0F) << 16) | (Math.round(g * 255.0F) << 8) | Math.round(b * 255.0F);
+	}
 }

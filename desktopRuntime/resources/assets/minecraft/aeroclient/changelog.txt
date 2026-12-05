@@ -2,6 +2,14 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 1.4.0 | Render, part 1
++ Motion Blur and Color Filter (Vivid, Warm, Cool, Black & White, Sepia)
++ Item Physics: dropped items lie flat on the ground
++ Custom Sky, Custom Fog and Clear Water
++ Glint Color, Hand View and a new Hotbar Style
++ Damage Numbers over mobs, and Break Progress under the crosshair
++ Low Health Warning, No Hurt Shake and Hitbox Colors
+
 # 1.3.0 | Chunk Batching and HUD, part 2
 + Chunk Batching (on by default): the world is drawn in big batches, like Sodium
 + FPS Graph and Ping Graph: see stutters and lag spikes

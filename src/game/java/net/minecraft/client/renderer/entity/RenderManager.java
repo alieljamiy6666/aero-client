@@ -470,6 +470,10 @@ public class RenderManager {
 	 */
 	private void renderDebugBoundingBox(Entity entityIn, double x, double y, double z, float entityYaw,
 			float partialTicks) {
+		if (net.aeroclient.module.render.HitboxColorsModule.hide(entityIn)) { // Aero Client: Hitbox Colors
+			return;
+		}
+		int aeroBox = net.aeroclient.module.render.HitboxColorsModule.color(entityIn);
 		GlStateManager.depthMask(false);
 		GlStateManager.disableTexture2D();
 		GlStateManager.disableLighting();
@@ -479,7 +483,8 @@ public class RenderManager {
 		AxisAlignedBB axisalignedbb = entityIn.getEntityBoundingBox();
 		RenderGlobal.drawBoundingBox(axisalignedbb.minX - entityIn.posX + x, axisalignedbb.minY - entityIn.posY + y,
 				axisalignedbb.minZ - entityIn.posZ + z, axisalignedbb.maxX - entityIn.posX + x,
-				axisalignedbb.maxY - entityIn.posY + y, axisalignedbb.maxZ - entityIn.posZ + z, 1.0F, 1.0F, 1.0F, 1.0F);
+				axisalignedbb.maxY - entityIn.posY + y, axisalignedbb.maxZ - entityIn.posZ + z,
+				((aeroBox >> 16) & 255) / 255.0F, ((aeroBox >> 8) & 255) / 255.0F, (aeroBox & 255) / 255.0F, 1.0F);
 		Entity[] aentity = entityIn.getParts();
 
 		if (aentity != null) {
@@ -495,13 +500,14 @@ public class RenderManager {
 			}
 		}
 
-		if (entityIn instanceof EntityLivingBase) {
+		if (entityIn instanceof EntityLivingBase && net.aeroclient.module.render.HitboxColorsModule.showEyes()) {
 			float f1 = 0.01F;
 			RenderGlobal.drawBoundingBox(x - (double) f, y + (double) entityIn.getEyeHeight() - 0.009999999776482582D,
 					z - (double) f, x + (double) f, y + (double) entityIn.getEyeHeight() + 0.009999999776482582D,
 					z + (double) f, 1.0F, 0.0F, 0.0F, 1.0F);
 		}
 
+		if (net.aeroclient.module.render.HitboxColorsModule.showLook()) {
 		Tessellator tessellator = Tessellator.getInstance();
 		WorldRenderer bufferbuilder = tessellator.getBuffer();
 		Vec3d vec3d = entityIn.getLook(partialTicks);
@@ -510,6 +516,7 @@ public class RenderManager {
 		bufferbuilder.pos(x + vec3d.xCoord * 2.0D, y + (double) entityIn.getEyeHeight() + vec3d.yCoord * 2.0D,
 				z + vec3d.zCoord * 2.0D).color(0, 0, 255, 255).endVertex();
 		tessellator.draw();
+		} // Aero Client: Hitbox Colors (look line)
 		GlStateManager.enableTexture2D();
 		GlStateManager.enableLighting();
 		GlStateManager.enableCull();

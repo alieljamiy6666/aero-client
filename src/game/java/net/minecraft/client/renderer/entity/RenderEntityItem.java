@@ -33,6 +33,10 @@ public class RenderEntityItem extends Render<EntityItem> {
 
 		if (item == null) {
 			return 0;
+		} else if (net.aeroclient.module.render.ItemPhysicsModule.isActive()) { // Aero Client: Item Physics
+			net.aeroclient.module.render.ItemPhysicsModule.place(itemIn, p_177077_2_, p_177077_4_, p_177077_6_,
+					p_177077_8_, p_177077_9_);
+			return this.getModelCount(itemstack);
 		} else {
 			boolean flag = p_177077_9_.isGui3d();
 			int i = this.getModelCount(itemstack);

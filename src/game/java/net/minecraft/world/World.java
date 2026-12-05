@@ -1227,7 +1227,7 @@ public abstract class World implements IBlockAccess {
 		BlockPos blockpos = new BlockPos(i, j, k);
 		Biome biome = this.getBiome(blockpos);
 		float f2 = biome.getFloatTemperature(blockpos);
-		int l = biome.getSkyColorByTemp(f2);
+		int l = net.aeroclient.module.render.CustomSkyModule.skyColor(biome.getSkyColorByTemp(f2)); // Aero Client: Custom Sky
 		float f3 = (float) (l >> 16 & 255) / 255.0F;
 		float f4 = (float) (l >> 8 & 255) / 255.0F;
 		float f5 = (float) (l & 255) / 255.0F;

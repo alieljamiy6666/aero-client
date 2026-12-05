@@ -62,6 +62,11 @@ public class PlayerControllerMP {
 	/** Current block damage (MP) */
 	private float curBlockDamageMP;
 
+	/** Aero Client: how far along breaking the current block is (0 to 1), for Break Progress. */
+	public float aeroBlockDamage() {
+		return this.curBlockDamageMP;
+	}
+
 	/**
 	 * Tick counter, when it hits 4 it resets back to 0 and plays the step sound
 	 */

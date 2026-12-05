@@ -184,6 +184,11 @@ public abstract class WorldProvider {
 		float f1 = 0.7529412F;
 		float f2 = 0.84705883F;
 		float f3 = 1.0F;
+		if (net.aeroclient.module.render.CustomSkyModule.customHorizon()) { // Aero Client: Custom Sky
+			f1 = net.aeroclient.module.render.CustomSkyModule.horizonRed();
+			f2 = net.aeroclient.module.render.CustomSkyModule.horizonGreen();
+			f3 = net.aeroclient.module.render.CustomSkyModule.horizonBlue();
+		}
 		f1 = f1 * (f * 0.94F + 0.06F);
 		f2 = f2 * (f * 0.94F + 0.06F);
 		f3 = f3 * (f * 0.91F + 0.09F);

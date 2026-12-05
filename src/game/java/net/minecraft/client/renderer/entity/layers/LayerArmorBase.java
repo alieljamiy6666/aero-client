@@ -124,7 +124,13 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 			GlStateManager.disableLighting();
 			GlStateManager.blendFunc(RealOpenGLEnums.GL_SRC_COLOR, RealOpenGLEnums.GL_ONE);
 			float f2 = 0.76F;
-			GlStateManager.color(0.38F, 0.19F, 0.608F, 1.0F);
+			if (net.aeroclient.module.render.GlintColorModule.active()) { // Aero Client: Glint Color
+				GlStateManager.color(net.aeroclient.module.render.GlintColorModule.armorRed(),
+						net.aeroclient.module.render.GlintColorModule.armorGreen(),
+						net.aeroclient.module.render.GlintColorModule.armorBlue(), 1.0F);
+			} else {
+				GlStateManager.color(0.38F, 0.19F, 0.608F, 1.0F);
+			}
 			GlStateManager.matrixMode(5890);
 			GlStateManager.loadIdentity();
 			float f3 = 0.33333334F;

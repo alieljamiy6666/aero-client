@@ -342,6 +342,7 @@ public class ItemRenderer {
 		boolean flag = p_187457_4_ == EnumHand.MAIN_HAND;
 		EnumHandSide enumhandside = flag ? p_187457_1_.getPrimaryHand() : p_187457_1_.getPrimaryHand().opposite();
 		GlStateManager.pushMatrix();
+		net.aeroclient.module.render.HandViewModule.apply(enumhandside); // Aero Client: Hand View
 
 		if (p_187457_6_.func_190926_b()) {
 			if (flag && !p_187457_1_.isInvisible()) {

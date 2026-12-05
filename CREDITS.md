@@ -24,7 +24,9 @@ written for Eaglercraft, and these mods get the credit for the ideas:
 | --- | --- | --- |
 | [Sodium](https://github.com/CaffeineMC/sodium) | JellySquid and the CaffeineMC team | Chunk Batching (drawing the world region by region), Faster Chunk Loading, Fast Biome Colors |
 | [AppleSkin](https://github.com/squeek502/AppleSkin) | squeek502 | Hunger & Saturation, Food Preview |
-| [OptiFine](https://optifine.net/) | sp614x | Smart Leaves, Fast Biome Colors ("Smooth Biomes"), Animated Textures, Sky & Clouds |
+| [OptiFine](https://optifine.net/) | sp614x | Smart Leaves, Fast Biome Colors ("Smooth Biomes"), Animated Textures, Sky & Clouds, Clear Water, Custom Fog |
+| [ItemPhysic](https://www.curseforge.com/minecraft/mc-mods/itemphysic) | CreativeMD | Item Physics |
+| [ToroHealth Damage Indicators](https://www.curseforge.com/minecraft/mc-mods/torohealth-damage-indicators) | ToroCraft | Damage Numbers |
 | [Dynamic FPS](https://github.com/juliand665/Dynamic-FPS) | juliand665 | Dynamic FPS |
 | Minecraft 1.16 and newer | Mojang Studios | Entity Distance (newer versions have an "Entity Distance" video setting) |
 

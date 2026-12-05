@@ -40,6 +40,8 @@ public class RenderScaleModule extends Module {
 	private long lastAutoCheck;
 	private boolean drawing;
 	private int realWidth, realHeight;
+	private int drawnWidth, drawnHeight; // the size the world was drawn at this frame
+	private boolean effects; // Color Filter or Motion Blur wants the picture this frame
 
 	public RenderScaleModule() {
 		super("Render Scale", "Draws the world with fewer pixels for more FPS. Menus stay sharp.",
@@ -77,17 +79,32 @@ public class RenderScaleModule extends Module {
 	 */
 	public static boolean beginWorld(Minecraft mc) {
 		RenderScaleModule m = instance;
-		if (m == null || !m.isEnabled()) {
+		if (m == null) {
 			return false;
 		}
-		m.updateScale();
-		if (m.current >= 0.999F) {
+		float scale = 1.0F;
+		if (m.isEnabled()) {
+			m.updateScale();
+			scale = m.current;
+		}
+		// Color Filter and Motion Blur also need the world as a picture (at full size if Render Scale is off)
+		m.effects = net.aeroclient.module.render.ScreenEffects.wanted();
+		if (scale >= 0.999F && !m.effects) {
+			net.aeroclient.module.render.ScreenEffects.skipped();
+			if (!m.isEnabled()) {
+				m.framebuffer.destroy(); // nothing needs the picture now: free it (does nothing if it's gone already)
+			}
 			return false;
+		}
+		if (scale >= 0.999F) {
+			scale = 1.0F;
 		}
 		m.realWidth = mc.displayWidth;
 		m.realHeight = mc.displayHeight;
-		int w = Math.max(1, Math.round(m.realWidth * m.current));
-		int h = Math.max(1, Math.round(m.realHeight * m.current));
+		int w = Math.max(1, Math.round(m.realWidth * scale));
+		int h = Math.max(1, Math.round(m.realHeight * scale));
+		m.drawnWidth = w;
+		m.drawnHeight = h;
 		m.framebuffer.begin(w, h);
 		GlStateManager.viewport(0, 0, w, h);
 		// the world reads the screen size for its viewport and shape, so it sees the smaller size
@@ -108,6 +125,12 @@ public class RenderScaleModule extends Module {
 		mc.displayHeight = m.realHeight;
 		m.framebuffer.end();
 		GlStateManager.viewport(0, 0, m.realWidth, m.realHeight);
+		m.framebuffer.setSmooth(!m.isEnabled() || m.smooth.isOn());
+		if (m.effects) {
+			net.aeroclient.module.render.ScreenEffects.present(m.framebuffer.getTexture(), m.drawnWidth, m.drawnHeight,
+					m.realWidth, m.realHeight);
+			return;
+		}
 
 		GlStateManager.matrixMode(5889); // projection
 		GlStateManager.pushMatrix();
@@ -124,7 +147,6 @@ public class RenderScaleModule extends Module {
 		GlStateManager.disableLighting();
 		GlStateManager.enableTexture2D();
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-		m.framebuffer.setSmooth(m.smooth.isOn());
 
 		Tessellator tessellator = Tessellator.getInstance();
 		WorldRenderer buffer = tessellator.getBuffer();

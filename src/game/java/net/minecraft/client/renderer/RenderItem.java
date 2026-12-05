@@ -169,14 +169,14 @@ public class RenderItem implements IResourceManagerReloadListener {
 			float f = (float) (Minecraft.getSystemTime() % 3000L) / 3000.0F / 8.0F;
 			GlStateManager.translate(f, 0.0F, 0.0F);
 			GlStateManager.rotate(-50.0F, 0.0F, 0.0F, 1.0F);
-			this.func_191965_a(p_191966_1_, -8372020);
+			this.func_191965_a(p_191966_1_, net.aeroclient.module.render.GlintColorModule.itemColor(-8372020)); // Aero Client: Glint Color
 			GlStateManager.popMatrix();
 			GlStateManager.pushMatrix();
 			GlStateManager.scale(8.0F, 8.0F, 8.0F);
 			float f1 = (float) (Minecraft.getSystemTime() % 4873L) / 4873.0F / 8.0F;
 			GlStateManager.translate(-f1, 0.0F, 0.0F);
 			GlStateManager.rotate(10.0F, 0.0F, 0.0F, 1.0F);
-			this.func_191965_a(p_191966_1_, -8372020);
+			this.func_191965_a(p_191966_1_, net.aeroclient.module.render.GlintColorModule.itemColor(-8372020)); // Aero Client: Glint Color
 			GlStateManager.popMatrix();
 			GlStateManager.matrixMode(5888);
 			GlStateManager.blendFunc(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA);

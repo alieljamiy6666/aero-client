@@ -424,6 +424,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
 			f = f / (float) entitylivingbase.maxHurtTime;
 			f = MathHelper.sin(f * f * f * f * (float) Math.PI);
+			f *= net.aeroclient.module.render.NoHurtShakeModule.shakeScale(); // Aero Client: No Hurt Shake
 			float f2 = entitylivingbase.attackedAtYaw;
 			GlStateManager.rotate(-f2, 0.0F, 1.0F, 0.0F);
 			GlStateManager.rotate(-f * 14.0F, 0.0F, 0.0F, 1.0F);
@@ -1724,12 +1725,12 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             
             if (entity instanceof EntityLivingBase) {
                 if (((EntityLivingBase)entity).isPotionActive(MobEffects.WATER_BREATHING)) {
-                    GlStateManager.setFogDensity(0.01F);
+                    GlStateManager.setFogDensity(net.aeroclient.module.render.ClearWaterModule.waterFogDensity(0.01F)); // Aero Client: Clear Water
                 } else {
-                    GlStateManager.setFogDensity(0.1F - (float)EnchantmentHelper.getRespirationModifier((EntityLivingBase)entity) * 0.03F);
+                    GlStateManager.setFogDensity(net.aeroclient.module.render.ClearWaterModule.waterFogDensity(0.1F - (float)EnchantmentHelper.getRespirationModifier((EntityLivingBase)entity) * 0.03F));
                 }
             } else {
-                GlStateManager.setFogDensity(0.1F);
+                GlStateManager.setFogDensity(net.aeroclient.module.render.ClearWaterModule.waterFogDensity(0.1F));
             }
         } else if (iblockstate.getMaterial() == Material.LAVA) {
             GlStateManager.setFog(RealOpenGLEnums.GL_EXP);
@@ -1743,7 +1744,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 GlStateManager.setFogStart(0.0F);
                 GlStateManager.setFogEnd(f);
             } else {
-                GlStateManager.setFogStart(f * 0.75F);
+                GlStateManager.setFogStart(f * net.aeroclient.module.render.CustomFogModule.startShare(0.75F)); // Aero Client: Custom Fog
                 GlStateManager.setFogEnd(f);
             }
 

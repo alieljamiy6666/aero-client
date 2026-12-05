@@ -7,6 +7,36 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [1.4.0] - 2026-12-05
+
+Render, part 1: 14 new modules for how the game looks. 87 modules now (was 73).
+
+### Added
+- **Motion Blur:** a smooth blur when you move or turn, mixing each frame with
+  the ones before; the HUD stays sharp.
+- **Color Filter:** Vivid, Warm, Cool, Black & White, Sepia, or your own
+  saturation, brightness and contrast, for the world only (not the HUD).
+- **Item Physics:** dropped items lie flat on the ground and blocks sit on
+  it, instead of floating and spinning; they tumble while falling.
+- **Glint Color:** any color for the enchantment shine on items and armor, or
+  a rainbow.
+- **Custom Sky:** your own colors for the sky and the horizon; night, sunsets
+  and rain still change them.
+- **Custom Fog:** less fog (Light), more fog (Heavy), or your own fog start.
+- **Clear Water:** thinner fog underwater, to see further when swimming.
+- **No Hurt Shake:** no (or less) camera shake when you get hurt.
+- **Low Health Warning:** a red glow at the screen's edges when your health is
+  low, pulsing faster the lower it gets.
+- **Hand View:** move and resize the item in your hand.
+- **Hotbar Style:** a rounded, see-through hotbar with a blue highlight that
+  slides when you switch slots.
+- **Damage Numbers:** numbers pop up over animals and monsters when they take
+  damage (not players, on purpose).
+- **Hitbox Colors:** colors for F3+B hitboxes (players, mobs, items), and
+  options to hide the eye line, the look line and item boxes.
+- **Break Progress:** how far along breaking a block is, as a percentage and a
+  bar under the crosshair.
+
 ## [1.3.0] - 2026-12-05
 
 Sodium-style Chunk Batching, and HUD, part 2: 10 new HUD modules. 73 modules
