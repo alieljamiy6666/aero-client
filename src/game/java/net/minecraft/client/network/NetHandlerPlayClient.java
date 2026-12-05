@@ -1275,8 +1275,15 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 					|| i == 8 && tileentity instanceof TileEntityEndGateway
 					|| i == 9 && tileentity instanceof TileEntitySign
 					|| i == 10 && tileentity instanceof TileEntityShulkerBox
-					|| i == 11 && tileentity instanceof TileEntityBed) {
+					|| i == 11 && tileentity instanceof TileEntityBed
+					|| i == net.minecraft.tileentity.TileEntityAero.UPDATE_TYPE
+							&& tileentity instanceof net.minecraft.tileentity.TileEntityAero) {
 				tileentity.readFromNBT(packetIn.getNbtCompound());
+
+				if (tileentity instanceof net.minecraft.tileentity.TileEntityAero) {
+					// Aero Client: e.g. a chiseled bookshelf's model depends on this data, redraw it
+					this.clientWorldController.markBlockRangeForRenderUpdate(packetIn.getPos(), packetIn.getPos());
+				}
 			}
 
 			if (flag && this.gameController.currentScreen instanceof GuiCommandBlock) {

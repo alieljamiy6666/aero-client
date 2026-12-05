@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/fence_post",
+    "textures": {
+        "texture": "blocks/cherry_planks"
+    }
+}

@@ -1,0 +1,111 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        " S ",
+        "SCS",
+        "LLL"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:stick",
+            "data": 0
+        },
+        "C": [
+            {
+                "item": "minecraft:coal",
+                "data": 0
+            },
+            {
+                "item": "minecraft:coal",
+                "data": 1
+            }
+        ],
+        "L": [
+            {
+                "item": "minecraft:log",
+                "data": 0
+            },
+            {
+                "item": "minecraft:log",
+                "data": 1
+            },
+            {
+                "item": "minecraft:log",
+                "data": 2
+            },
+            {
+                "item": "minecraft:log",
+                "data": 3
+            },
+            {
+                "item": "minecraft:log2",
+                "data": 0
+            },
+            {
+                "item": "minecraft:log2",
+                "data": 1
+            },
+            {
+                "item": "minecraft:poplar_log",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_poplar_log",
+                "data": 0
+            },
+            {
+                "item": "minecraft:poplar_wood",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_poplar_wood",
+                "data": 0
+            },
+            {
+                "item": "minecraft:cherry_log",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_cherry_log",
+                "data": 0
+            },
+            {
+                "item": "minecraft:cherry_wood",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_cherry_wood",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_oak_log",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_spruce_log",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_birch_log",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_jungle_log",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_acacia_log",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_dark_oak_log",
+                "data": 0
+            }
+        ]
+    },
+    "result": {
+        "item": "minecraft:campfire",
+        "count": 1,
+        "data": 0
+    }
+}

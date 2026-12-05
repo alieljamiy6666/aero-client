@@ -1,0 +1,24 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "C C",
+        "###",
+        "###"
+    ],
+    "key": {
+        "C": {
+            "item": "minecraft:chain",
+            "data": 0
+        },
+        "#": {
+            "item": "minecraft:stripped_spruce_log",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:spruce_hanging_sign",
+        "count": 6,
+        "data": 0
+    },
+    "group": "hanging_sign"
+}

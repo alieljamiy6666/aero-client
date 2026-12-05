@@ -169,7 +169,10 @@ public class EntityFallingBlock extends Entity {
 					if (iblockstate.getBlock() != Blocks.PISTON_EXTENSION) {
 						this.setDead();
 
-						if (!this.canSetAsBlock) {
+						if (block instanceof net.minecraft.block.BlockSuspicious) {
+							// Aero Client (Minecraft 1.20): falling suspicious sand/gravel breaks on landing
+							this.world.playEvent(2001, blockpos1, Block.getStateId(this.fallTile));
+						} else if (!this.canSetAsBlock) {
 							if (this.world.func_190527_a(block, blockpos1, true, EnumFacing.UP, (Entity) null)
 									&& (flag1
 											|| !BlockFalling.canFallThrough(this.world.getBlockState(blockpos1.down())))

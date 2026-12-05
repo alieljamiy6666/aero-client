@@ -119,6 +119,36 @@ def rename_models_in_blockstate(src, dst, swap_names):
 # ----------------------------------------------------------------------------
 
 FORCE = False
+REAL_DIR = None  # modern assets/minecraft folder given with --real (26.3: Netherite + 26.3 blocks)
+REAL120_DIR = None  # Minecraft 1.20.1 assets/minecraft folder given with --real120
+# Things 1.20.1 draws with a block entity renderer that 26.3 turned into block models:
+# their models/blockstates always come from 26.3.
+ALWAYS_263 = ("_hanging_sign", "template_hanging_sign", "template_attached_hanging_sign",
+              "template_wall_hanging_sign")
+
+
+def real_src(sub, rel, force_263=False):
+    """Where an official file comes from: Minecraft 1.20.1 if it has it (so 1.20 content
+    looks exactly like 1.20), otherwise 26.3 (Netherite is identical in both; the
+    26.3 blocks only exist there)."""
+    name = os.path.basename(rel)
+    if REAL120_DIR and not force_263 and not any(k in name for k in ALWAYS_263):
+        p = os.path.join(REAL120_DIR, sub, rel)
+        if os.path.exists(p):
+            return p
+    return os.path.join(REAL_DIR, sub, rel)
+REAL_MANIFEST = os.path.join(HERE, "aero_real_textures.json")
+MODEL_CACHE = os.path.join(HERE, "aero_models")  # Mojang models converted to 1.12, kept in the repo
+
+
+def load_manifest():
+    if os.path.exists(REAL_MANIFEST):
+        with open(REAL_MANIFEST) as f:
+            return json.load(f)
+    return {}
+
+
+REAL = {}
 
 
 def tex_exists(rel):
@@ -127,6 +157,8 @@ def tex_exists(rel):
 
 def save_tex(rel, img):
     p = path("textures/%s.png" % rel)
+    if rel in REAL:
+        return  # a real (official) texture lives here: never replace it with a stand-in
     if os.path.exists(p) and not FORCE:
         return
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -308,9 +340,12 @@ def make_textures():
 
     # Flora + functional blocks
     save_tex("blocks/red_shrub", colorize(load_tex("blocks/tallgrass"), (196, 42, 34)))
-    save_tex("blocks/shelf_mushroom_top", remap(load_tex("blocks/mushroom_block_skin_brown"), SHELF))
-    save_tex("blocks/shelf_mushroom_bottom", remap(load_tex("blocks/mushroom_block_inside"),
-                                                   stops_of("#a08f72", "#cfbf9f", "#e8dcc2")))
+    if "blocks/shelf_mushroom_stage1" not in REAL:
+        save_tex("blocks/shelf_mushroom_top", remap(load_tex("blocks/mushroom_block_skin_brown"), SHELF))
+        save_tex("blocks/shelf_mushroom_bottom", remap(load_tex("blocks/mushroom_block_inside"),
+                                                       stops_of("#a08f72", "#cfbf9f", "#e8dcc2")))
+    if "blocks/straw_bed" in REAL:
+        return  # the real straw bed model + item model need no stand-ins
     save_tex("blocks/straw_bed_top", remap(load_tex("blocks/hay_block_top"), STRAW))
     save_tex("blocks/straw_bed_side", remap(load_tex("blocks/hay_block_side"), STRAW))
 
@@ -328,6 +363,441 @@ def make_textures():
         r, g, b, a = sp[x, 11]
         ip[x, 11] = (r * 3 // 4, g * 3 // 4, b * 3 // 4, 255)
     save_tex("items/straw_bed", icon)
+
+
+# ----------------------------------------------------------------------------
+# real (official) textures + models from a modern assets folder (--real)
+# ----------------------------------------------------------------------------
+
+# The 20 pottery sherds of Minecraft 1.20 (same order as AeroItems.SHERDS)
+SHERDS = ["angler", "archer", "arms_up", "blade", "brewer", "burn", "danger", "explorer", "friend", "heart",
+          "heartbreak", "howl", "miner", "mourner", "plenty", "prize", "sheaf", "shelter", "skull", "snort"]
+
+
+HANGING_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "poplar", "cherry", "bamboo"]
+VANILLA_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak"]
+COPPER_STAGES = ["", "exposed_", "weathered_", "oxidized_"]
+AMETHYST_BUDS = ["small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud", "amethyst_cluster"]
+BATCH2_BLOCK_TEXTURES = (
+    ["smithing_table_bottom", "smithing_table_front", "smithing_table_side", "smithing_table_top", "chain",
+     "copper_ore", "raw_copper_block", "copper_block", "exposed_copper", "weathered_copper", "oxidized_copper",
+     "amethyst_block", "budding_amethyst", "calcite", "smooth_basalt", "tinted_glass"]
+    + [st + "cut_copper" for st in COPPER_STAGES] + AMETHYST_BUDS
+    + ["stripped_%s_log_top" % w for w in VANILLA_WOODS])
+BATCH2_ITEM_TEXTURES = ["chain", "raw_copper", "copper_ingot", "amethyst_shard",
+                        "netherite_upgrade_smithing_template"]
+DEEPSLATE_ORE_NAMES = ["coal", "iron", "gold", "redstone", "lapis", "diamond", "emerald", "copper"]
+DEEPSLATE_SHAPED = [("cobbled_deepslate", "cobbled_deepslate"), ("polished_deepslate", "polished_deepslate"),
+                    ("deepslate_brick", "deepslate_bricks"), ("deepslate_tile", "deepslate_tiles")]
+BATCH3_BLOCK_TEXTURES = (
+    ["deepslate", "deepslate_top", "cobbled_deepslate", "polished_deepslate", "deepslate_bricks",
+     "cracked_deepslate_bricks", "deepslate_tiles", "cracked_deepslate_tiles", "chiseled_deepslate", "tuff",
+     "lightning_rod", "lightning_rod_on", "bee_nest_bottom", "bee_nest_front", "bee_nest_front_honey",
+     "bee_nest_side", "bee_nest_top", "beehive_end", "beehive_front", "beehive_front_honey", "beehive_side",
+     "honey_block_bottom", "honey_block_side", "honey_block_top", "honeycomb_block", "cornflower",
+     "lily_of_the_valley"]
+    + ["deepslate_%s_ore" % o for o in DEEPSLATE_ORE_NAMES])
+BATCH3_BLOCK_TEXTURES += ["campfire_fire", "campfire_log", "campfire_log_lit", "soul_campfire_fire",
+                          "soul_campfire_log_lit"]
+BATCH3_ITEM_TEXTURES = ["honeycomb", "honey_bottle", "spyglass", "spyglass_model", "campfire", "soul_campfire",
+                        "blue_dye", "white_dye", "black_dye", "brown_dye"]
+BATCH3_OTHER_TEXTURES = ["entity/bee/bee", "entity/bee/bee_angry", "entity/bee/bee_nectar",
+                         "entity/bee/bee_angry_nectar", "misc/spyglass_scope"] + [
+                         "particle/big_smoke_%d" % i for i in range(12)]
+DEEPSLATE_WALLS = ["cobbled_deepslate", "polished_deepslate", "deepslate_brick", "deepslate_tile"]
+# the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
+SMITHING_SLOT_ICONS = ["empty_slot_smithing_template_armor_trim", "empty_slot_smithing_template_netherite_upgrade",
+                       "empty_slot_sword", "empty_slot_pickaxe", "empty_slot_axe", "empty_slot_hoe",
+                       "empty_slot_shovel", "empty_slot_ingot", "empty_slot_redstone_dust", "empty_slot_quartz",
+                       "empty_slot_emerald", "empty_slot_diamond", "empty_slot_lapis_lazuli",
+                       "empty_slot_amethyst_shard"]
+
+
+def c26(name):
+    """1.12 color name -> modern color name."""
+    return "light_gray" if name == "silver" else name
+
+
+def real_texture_map():
+    m = {}
+    for t in ("ingot", "scrap", "sword", "shovel", "pickaxe", "axe", "hoe", "helmet", "chestplate", "leggings",
+              "boots"):
+        m["items/netherite_" + t] = "item/netherite_" + t
+    m["models/armor/netherite_layer_1"] = "entity/equipment/humanoid/netherite"
+    m["models/armor/netherite_layer_2"] = "entity/equipment/humanoid_leggings/netherite"
+    for b in ("ancient_debris_side", "ancient_debris_top", "netherite_block", "poplar_planks", "poplar_log",
+              "poplar_log_top", "stripped_poplar_log", "stripped_poplar_log_top", "poplar_door_bottom",
+              "poplar_door_top", "poplar_trapdoor", "poplar_sapling", "red_poplar_leaves", "orange_poplar_leaves",
+              "yellow_poplar_leaves", "red_shrub", "shelf_mushroom_stage0", "shelf_mushroom_stage1",
+              "shelf_mushroom_particle", "straw_bed", "straw_bed_particle"):
+        m["blocks/" + b] = "block/" + b
+    m["items/poplar_door"] = "item/poplar_door"
+    for b in ("cherry_log", "cherry_log_top", "stripped_cherry_log", "stripped_cherry_log_top", "cherry_planks",
+              "cherry_door_bottom", "cherry_door_top", "cherry_trapdoor", "cherry_sapling", "cherry_leaves",
+              "pink_petals", "pink_petals_stem", "bamboo_block", "bamboo_block_top", "stripped_bamboo_block",
+              "stripped_bamboo_block_top", "bamboo_planks", "bamboo_mosaic", "bamboo_door_bottom", "bamboo_door_top",
+              "bamboo_trapdoor", "bamboo_fence", "bamboo_fence_gate", "bamboo_fence_particle",
+              "bamboo_fence_gate_particle"):
+        m["blocks/" + b] = "block/" + b
+    for i in ("cherry_door", "bamboo_door", "pink_petals"):
+        m["items/" + i] = "item/" + i
+    for meta, name, unloc, english in COLORS:
+        m["blocks/cushion_" + name] = "entity/cushion/%s_cushion" % c26(name)
+        m["items/%s_cushion" % name] = "item/%s_cushion" % c26(name)
+    # chiseled bookshelf, hanging signs (+ the stripped logs 1.20 uses for their particles)
+    for b in ("chiseled_bookshelf_empty", "chiseled_bookshelf_occupied", "chiseled_bookshelf_side",
+              "chiseled_bookshelf_top"):
+        m["blocks/" + b] = "block/" + b
+    for w in HANGING_WOODS:
+        m["blocks/%s_hanging_sign" % w] = "block/%s_hanging_sign" % w
+        m["items/%s_hanging_sign" % w] = "item/%s_hanging_sign" % w
+        m["gui/hanging_signs/" + w] = "gui/hanging_signs/" + w
+    for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak"):
+        m["blocks/stripped_%s_log" % w] = "block/stripped_%s_log" % w
+    # the bamboo plant
+    for b in ("bamboo_stalk", "bamboo_small_leaves", "bamboo_large_leaves", "bamboo_stage0"):
+        m["blocks/" + b] = "block/" + b
+    m["items/bamboo"] = "item/bamboo"
+    # Minecraft 1.20 archaeology
+    for i in range(4):
+        m["blocks/suspicious_sand_%d" % i] = "block/suspicious_sand_%d" % i
+        m["blocks/suspicious_gravel_%d" % i] = "block/suspicious_gravel_%d" % i
+    for b in ("torchflower", "torchflower_crop_stage0", "torchflower_crop_stage1", "pitcher_crop_bottom",
+              "pitcher_crop_side", "pitcher_crop_top", "pitcher_crop_bottom_stage_1", "pitcher_crop_bottom_stage_2",
+              "pitcher_crop_bottom_stage_3", "pitcher_crop_bottom_stage_4", "pitcher_crop_top_stage_3",
+              "pitcher_crop_top_stage_4"):
+        m["blocks/" + b] = "block/" + b
+    for i in ["brush", "torchflower_seeds", "pitcher_pod", "pitcher_plant"] + [s + "_pottery_sherd" for s in SHERDS]:
+        m["items/" + i] = "item/" + i
+    for p in TRIM_PATTERNS:
+        m["items/%s_armor_trim_smithing_template" % p] = "item/%s_armor_trim_smithing_template" % p
+    for t in ["decorated_pot_base", "decorated_pot_side"] + [s + "_pottery_pattern" for s in SHERDS]:
+        m["entity/decorated_pot/" + t] = "entity/decorated_pot/" + t
+    # Minecraft 1.20: smithing table, chain, stripped logs, copper, amethyst
+    for b in BATCH2_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH2_ITEM_TEXTURES + SMITHING_SLOT_ICONS:
+        m["items/" + i] = "item/" + i
+    m["gui/container/smithing"] = "gui/container/smithing"
+    # Minecraft 1.20 batch 3: deepslate, lightning rod, bees, honey, spyglass
+    for b in BATCH3_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH3_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH3_OTHER_TEXTURES:
+        m[t] = t
+    return m
+
+
+def import_real_textures():
+    """Copy official textures, checked the way 1.12 loads them (square, or a valid animation strip)."""
+    sys.path.insert(0, HERE)
+    import backport_textures as bt
+    done, missing = {}, []
+    for dest, src in sorted(real_texture_map().items()):
+        sp = real_src("textures", src + ".png")
+        if not os.path.exists(sp):
+            missing.append(src)
+            continue
+        img = Image.open(sp).convert("RGBA")
+        w, h = img.size
+        meta = None
+        if os.path.exists(sp + ".mcmeta"):
+            with open(sp + ".mcmeta") as f:
+                meta = json.load(f)
+        atlas = dest.startswith("blocks/") or dest.startswith("items/")
+        dp = path("textures/%s.png" % dest)
+        if atlas and not bt.sprite_ok(w, h, meta):
+            if h > w and h % w == 0:
+                img = img.crop((0, 0, w, w))  # animation we can't use: first frame only
+                meta = None
+            else:
+                missing.append(src + " (bad size %dx%d)" % (w, h))
+                continue
+        os.makedirs(os.path.dirname(dp), exist_ok=True)
+        img.save(dp, optimize=True)
+        if atlas and bt.has_animation(meta):
+            with open(dp + ".mcmeta", "w") as f:
+                json.dump({"animation": meta["animation"]}, f, indent=2)
+        elif os.path.exists(dp + ".mcmeta"):
+            os.remove(dp + ".mcmeta")
+        done[dest] = src
+        written["textures"] += 1
+    with open(REAL_MANIFEST, "w") as f:
+        json.dump(done, f, indent=2, sort_keys=True)
+        f.write("\n")
+    return done, missing
+
+
+ROTATIONS_112 = (0, 22.5, -22.5, 45, -45)
+TURN_Y = {90: {"north": "west", "west": "south", "south": "east", "east": "north"},
+          -90: {"north": "east", "east": "south", "south": "west", "west": "north"},
+          180: {"north": "south", "south": "north", "east": "west", "west": "east"}}
+
+
+def fit_rotation(e):
+    """1.12 only allows element rotations of 0, +-22.5 and +-45 degrees. Newer
+    models use others (e.g. -67.5 for hanging sign chains). A Y rotation like that
+    is the same as first turning the element a quarter turn (which just moves its
+    corners and renames its side faces) and then rotating by an allowed angle."""
+    r = e.get("rotation")
+    if not r or r["angle"] in ROTATIONS_112:
+        return
+    if r["axis"] != "y":
+        raise SystemExit("can't convert a %r rotation on axis %s" % (r["angle"], r["axis"]))
+    for turn in (90, -90, 180):
+        rest = r["angle"] - turn
+        if rest in ROTATIONS_112:
+            break
+    else:
+        raise SystemExit("can't convert rotation %r" % r["angle"])
+    ox, oz = r["origin"][0], r["origin"][2]
+    import math
+    c, sn = round(math.cos(math.radians(turn))), round(math.sin(math.radians(turn)))
+
+    def rot(x, z):  # same direction as 1.12's FaceBakery rotation about +Y
+        dx, dz = x - ox, z - oz
+        return ox + dx * c + dz * sn, oz - dx * sn + dz * c
+    x1, z1 = rot(e["from"][0], e["from"][2])
+    x2, z2 = rot(e["to"][0], e["to"][2])
+    e["from"] = [round(min(x1, x2), 5), e["from"][1], round(min(z1, z2), 5)]
+    e["to"] = [round(max(x1, x2), 5), e["to"][1], round(max(z1, z2), 5)]
+    names = TURN_Y[turn]
+    faces = {}
+    # top/bottom faces stay put but their picture must turn with the element
+    # (worked out from FaceBakery's vertex order for UP and DOWN faces)
+    turn_uv = {"up": {-90: 90, 90: 270, 180: 180}, "down": {-90: 270, 90: 90, 180: 180}}
+    for fname, fc in e["faces"].items():
+        fc = dict(fc)
+        if fc.get("cullface") in names:
+            fc["cullface"] = names[fc["cullface"]]
+        if fname in turn_uv:
+            rot = (fc.get("rotation", 0) + turn_uv[fname][turn]) % 360
+            if rot:
+                fc["rotation"] = rot
+            else:
+                fc.pop("rotation", None)
+            faces[fname] = fc
+        else:
+            faces[names[fname]] = fc
+    e["faces"] = faces
+    if rest == 0:
+        e.pop("rotation")
+    else:
+        r["angle"] = rest
+
+
+def convert_modern_model(js):
+    """A modern block model JSON -> 1.12 format (texture paths, parent, unsupported keys)."""
+    def tex(v):
+        if not isinstance(v, str) or v.startswith("#"):
+            return v
+        v = v.replace("minecraft:", "")
+        if v.startswith("block/"):
+            return "blocks/" + v[len("block/"):]
+        if v.startswith("item/"):
+            return "items/" + v[len("item/"):]
+        return v
+    out = {}
+    if "parent" in js:
+        out["parent"] = js["parent"].replace("minecraft:", "")
+    if "ambientocclusion" in js:
+        out["ambientocclusion"] = js["ambientocclusion"]
+    if "textures" in js:
+        tx = {k: tex(v) for k, v in js["textures"].items()}
+        # 1.12 can't follow a "#name" that points at another texture of the SAME model
+        # (it calls that an "upward reference" and uses the missing texture), so
+        # replace those with the real texture name here.
+        for _ in range(8):
+            for k, v in list(tx.items()):
+                if isinstance(v, str) and v.startswith("#") and v[1:] in tx and v[1:] != k:
+                    tx[k] = tx[v[1:]]
+        # "particle": "#particle" just means "the child model sets this": drop it
+        tx = {k: v for k, v in tx.items() if v != "#" + k}
+        out["textures"] = tx
+    if "display" in js:
+        out["display"] = js["display"]
+    if "elements" in js:
+        els = []
+        for e in js["elements"]:
+            ne = {"from": e["from"], "to": e["to"], "faces": {}}
+            if "rotation" in e:
+                r = dict(e["rotation"])
+                r.pop("x", None), r.pop("y", None), r.pop("z", None)
+                if "angle" in r and "axis" in r and "origin" in r:
+                    ne["rotation"] = {k: r[k] for k in ("origin", "axis", "angle", "rescale") if k in r}
+            if "shade" in e:
+                ne["shade"] = e["shade"]
+            if e.get("shade_direction_override") == "up":
+                ne["shade"] = False  # lit as if facing up = full brightness, which is 1.12's "shade": false
+            for fname, fc in e["faces"].items():
+                ne["faces"][fname] = {k: fc[k] for k in ("uv", "texture", "cullface", "rotation", "tintindex")
+                                      if k in fc}
+            fit_rotation(ne)
+            els.append(ne)
+        out["elements"] = els
+    return out
+
+
+def cached_model(name):
+    """A Mojang model (already converted to 1.12). Refreshed from --real, otherwise read from tools/aero_models."""
+    cp = os.path.join(MODEL_CACHE, name + ".json")
+    if REAL_DIR:
+        src = real_src("models/block", name + ".json")
+        if os.path.exists(src):
+            with open(src) as f:
+                js = convert_modern_model(json.load(f))
+            os.makedirs(MODEL_CACHE, exist_ok=True)
+            with open(cp, "w") as f:
+                json.dump(js, f, indent=2)
+                f.write("\n")
+    if os.path.exists(cp):
+        with open(cp) as f:
+            return json.load(f)
+    return None
+
+
+VANILLA_MODELS = None
+
+
+def vanilla_models():
+    global VANILLA_MODELS
+    if VANILLA_MODELS is None:
+        with open(os.path.join(HERE, "vanilla_1.12_block_models.txt")) as f:
+            VANILLA_MODELS = set(l.strip() for l in f if l.strip())
+    return VANILLA_MODELS
+
+
+def modern_name(ref):
+    """'minecraft:block/cherry_planks' -> 'cherry_planks'."""
+    ref = ref.replace("minecraft:", "")
+    return ref[len("block/"):] if ref.startswith("block/") else ref
+
+
+# Modern "draw nothing" block models have no elements. 1.12 would call that a
+# missing model (purple/black), so they get one zero-size element instead.
+INVISIBLE_ELEMENT = {"from": [8, 8, 8], "to": [8, 8, 8],
+                     "faces": {"up": {"uv": [0, 0, 0, 0], "texture": "#particle"}}}
+
+
+def import_modern_model(name, is_parent=False, done=None, force_263=False):
+    """Import a modern block model and its whole parent chain. Returns the 1.12 model
+    name to use. Templates (parents) live in aero_modern/ so they can never replace
+    a vanilla 1.12 model of the same name; so does any model whose name 1.12 already uses."""
+    done = done if done is not None else {}
+    if name in done:
+        return done[name]
+    if name == "block" or name.startswith("builtin/"):
+        return name
+    out = ("aero_modern/" + name) if (is_parent or name in vanilla_models()) else name
+    done[name] = out
+    cp = os.path.join(MODEL_CACHE, "modern", name + ".json")
+    if REAL_DIR:
+        src = real_src("models/block", name + ".json", force_263)
+        with open(src) as f:
+            js = convert_modern_model(json.load(f))
+        os.makedirs(os.path.dirname(cp), exist_ok=True)
+        with open(cp, "w") as f:
+            json.dump(js, f, indent=2)
+            f.write("\n")
+    with open(cp) as f:
+        js = json.load(f)
+    if "parent" in js:
+        p = modern_name(js["parent"])
+        js["parent"] = "block/" + import_modern_model(p, True, done, force_263)
+    elif not is_parent and not js.get("elements"):
+        js["elements"] = [INVISIBLE_ELEMENT]
+    model(out, js)
+    return out
+
+
+def import_modern_blockstate(block, dst=None, extra=None, force_263=False):
+    """Import a modern blockstate (+ models) for a block whose 1.12 properties match."""
+    cp = os.path.join(MODEL_CACHE, "modern_blockstates", block + ".json")
+    if REAL_DIR:
+        with open(real_src("blockstates", block + ".json", force_263)) as f:
+            js = json.load(f)
+        os.makedirs(os.path.dirname(cp), exist_ok=True)
+        with open(cp, "w") as f:
+            json.dump(js, f, indent=2)
+            f.write("\n")
+    with open(cp) as f:
+        js = json.load(f)
+    done = {}
+
+    def fix(entry):
+        for e in (entry if isinstance(entry, list) else [entry]):
+            e["model"] = import_modern_model(modern_name(e["model"]), False, done, force_263)
+
+    if "variants" in js and "" in js["variants"]:
+        js["variants"]["normal"] = js["variants"].pop("")
+    for v in (js.get("variants") or {}).values():
+        fix(v)
+    for part in js.get("multipart") or []:
+        fix(part["apply"])
+        if "when" in part:
+            part["when"] = fix_when(part["when"])
+    if extra:
+        js.setdefault("variants", {}).update(extra)
+    blockstate(dst or block, js)
+    return js
+
+
+def fix_when(w):
+    """1.12 multipart conditions: several keys in one object are ANDed, and "OR" works,
+    but there is no "AND" key (added later), so {"AND": [{a}, {b}]} becomes {a, b}."""
+    if isinstance(w, dict) and "AND" in w:
+        merged = {}
+        for part in w["AND"]:
+            part = fix_when(part)
+            if "OR" in part or "AND" in part:
+                raise SystemExit("can't convert nested multipart condition %r" % (w,))
+            merged.update(part)
+        return merged
+    if isinstance(w, dict) and "OR" in w:
+        return {"OR": [fix_when(x) for x in w["OR"]]}
+    return w
+
+
+FACE_ROT180 = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "up", "down": "down"}
+
+
+def straw_bed_item_model(head, foot):
+    """26.3 draws the straw bed item as both halves; 1.12 needs one model, so the
+    halves are turned 180 degrees, put one after the other, and shrunk to fit."""
+    els = []
+
+    def add(model, dz):
+        for e in model["elements"]:
+            f, t = e["from"], e["to"]
+            # 180 deg about Y, then move by (16, 0, dz), then scale by 0.5 around (8, 0, 16) -> (8, 0, 8)
+            pts = []
+            for p in (f, t):
+                x, y, z = 16 - p[0], p[1], dz - p[2]
+                pts.append([8 + (x - 8) * 0.5, y * 0.5, 8 + (z - 16) * 0.5])
+            nf = [min(pts[0][i], pts[1][i]) for i in range(3)]
+            nt = [max(pts[0][i], pts[1][i]) for i in range(3)]
+            faces = {}
+            for fn, fc in e["faces"].items():
+                fc = dict(fc)
+                fc.pop("cullface", None)
+                if fn in ("up", "down"):
+                    fc["rotation"] = (fc.get("rotation", 0) + 180) % 360
+                faces[FACE_ROT180[fn]] = fc
+            els.append({"from": nf, "to": nt, "faces": faces})
+
+    add(head, 16)
+    add(foot, 32)
+    return {"parent": "block/block", "textures": head["textures"], "elements": els,
+            "display": {"gui": {"rotation": [30, 160, 0], "translation": [0, 2, 0], "scale": [0.9, 0.9, 0.9]},
+                        "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]},
+                        "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]},
+                        "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0],
+                                                  "scale": [0.5, 0.5, 0.5]},
+                        "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0],
+                                                  "scale": [0.6, 0.6, 0.6]},
+                        "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 0, 0],
+                                                 "scale": [0.6, 0.6, 0.6]}}}
 
 
 # ----------------------------------------------------------------------------
@@ -461,39 +931,139 @@ def face(tex, uv=None, cull=None):
     return f
 
 
+def button_models(prefix, planks_tex):
+    for m in ("wooden_button", "wooden_button_pressed", "wooden_button_inventory"):
+        retexture(m, m.replace("wooden", prefix), {"blocks/planks_oak": planks_tex})
+    rename_models_in_blockstate("wooden_button", prefix + "_button",
+                                {"wooden_button": prefix + "_button",
+                                 "wooden_button_pressed": prefix + "_button_pressed"})
+    item_from_block(prefix + "_button", prefix + "_button_inventory")
+
+
+def log_with_none(block, none_model, none_side_tex=None):
+    """Modern log blockstates have axis x/y/z; 1.12 logs also have axis=none (bark on all sides)."""
+    if none_side_tex:
+        model(none_model, {"parent": "block/cube_all", "textures": {"all": none_side_tex}})
+    else:
+        import_modern_model(none_model)
+    import_modern_blockstate(block, extra={"axis=none": {"model": none_model}})
+
+
+def slab_blockstates(prefix, half_model, top_model, full_model):
+    blockstate(prefix + "_slab", {"variants": {"half=bottom,variant=default": {"model": half_model},
+                                               "half=top,variant=default": {"model": top_model}}})
+    blockstate("double_" + prefix + "_slab", {"variants": {"variant=default": {"model": full_model}}})
+    item_from_block(prefix + "_slab", half_model)
+
+
+def make_1_20_wood():
+    # Poplar wood (26.3)
+    for b in ("poplar_wood", "stripped_poplar_wood"):
+        log_with_none(b, b)
+        item_from_block(b)
+
+    # ---- Cherry ----
+    for b in ("cherry_log", "stripped_cherry_log", "cherry_wood", "stripped_cherry_wood"):
+        none = b.replace("_log", "_wood")
+        log_with_none(b, none)
+        item_from_block(b, b if "wood" in b else b + "_y")  # cherry logs use per-axis models
+    for b in ("cherry_planks", "cherry_stairs", "cherry_fence", "cherry_fence_gate", "cherry_door",
+              "cherry_trapdoor", "cherry_pressure_plate", "pink_petals"):
+        import_modern_blockstate(b)
+    import_modern_model("cherry_slab")
+    import_modern_model("cherry_slab_top")
+    slab_blockstates("cherry", "cherry_slab", "cherry_slab_top", "cherry_planks")
+    button_models("cherry", "blocks/cherry_planks")
+    import_modern_model("cherry_fence_inventory")
+    item_from_block("cherry_planks")
+    item_from_block("cherry_stairs")
+    item_from_block("cherry_fence", "cherry_fence_inventory")
+    item_from_block("cherry_fence_gate")
+    item_from_block("cherry_trapdoor", "cherry_trapdoor_bottom")
+    item_from_block("cherry_pressure_plate")
+    item_generated("cherry_door", "items/cherry_door")
+    item_generated("pink_petals", "items/pink_petals")
+    blockstate("cherry_sapling", {"variants": {"normal": {"model": "cherry_sapling"}}})
+    model("cherry_sapling", {"parent": "block/cross", "textures": {"cross": "blocks/cherry_sapling"}})
+    item_generated("cherry_sapling", "blocks/cherry_sapling")
+    simple_block("cherry_leaves", {"parent": "block/leaves", "textures": {"all": "blocks/cherry_leaves"}})
+
+    # ---- Bamboo ----
+    log_with_none("bamboo_block", "bamboo_block_bark", "blocks/bamboo_block")
+    log_with_none("stripped_bamboo_block", "stripped_bamboo_block_bark", "blocks/stripped_bamboo_block")
+    item_from_block("bamboo_block", "bamboo_block_y")
+    item_from_block("stripped_bamboo_block", "stripped_bamboo_block_y")
+    for b in ("bamboo_planks", "bamboo_mosaic", "bamboo_stairs", "bamboo_mosaic_stairs", "bamboo_fence",
+              "bamboo_fence_gate", "bamboo_door", "bamboo_trapdoor", "bamboo_pressure_plate"):
+        import_modern_blockstate(b)
+    for m in ("bamboo_slab", "bamboo_slab_top", "bamboo_mosaic_slab", "bamboo_mosaic_slab_top",
+              "bamboo_fence_inventory"):
+        import_modern_model(m)
+    slab_blockstates("bamboo", "bamboo_slab", "bamboo_slab_top", "bamboo_planks")
+    slab_blockstates("bamboo_mosaic", "bamboo_mosaic_slab", "bamboo_mosaic_slab_top", "bamboo_mosaic")
+    button_models("bamboo", "blocks/bamboo_planks")
+    for b in ("bamboo_planks", "bamboo_mosaic", "bamboo_stairs", "bamboo_mosaic_stairs", "bamboo_fence_gate",
+              "bamboo_pressure_plate"):
+        item_from_block(b)
+    item_from_block("bamboo_fence", "bamboo_fence_inventory")
+    item_from_block("bamboo_trapdoor", "bamboo_trapdoor_bottom")
+    item_generated("bamboo_door", "items/bamboo_door")
+
+
 def make_flora_and_functional():
     # Red shrub: plain (untinted) cross
     blockstate("red_shrub", {"variants": {"normal": {"model": "red_shrub"}}})
     model("red_shrub", {"parent": "block/cross", "textures": {"cross": "blocks/red_shrub"}})
     item_generated("red_shrub", "blocks/red_shrub")
 
-    # Shelf mushroom: modelled sticking out to the south (+Z), log behind it (north)
-    model("shelf_mushroom", {
-        "parent": "block/block", "ambientocclusion": False,
-        "textures": {"particle": "blocks/shelf_mushroom_top", "top": "blocks/shelf_mushroom_top",
-                     "bottom": "blocks/shelf_mushroom_bottom"},
-        "elements": [box([1, 7, 0], [15, 10, 7], {
-            "up": face("#top", [1, 0, 15, 7]), "down": face("#bottom", [1, 9, 15, 16]),
-            "south": face("#top", [1, 6, 15, 9]), "east": face("#top", [9, 6, 16, 9]),
-            "west": face("#top", [0, 6, 7, 9]), "north": face("#bottom", [1, 6, 15, 9])})]})
-    blockstate("shelf_mushroom", {"variants": {"facing=south": {"model": "shelf_mushroom"},
-                                               "facing=west": {"model": "shelf_mushroom", "y": 90},
-                                               "facing=north": {"model": "shelf_mushroom", "y": 180},
-                                               "facing=east": {"model": "shelf_mushroom", "y": 270}}})
-    item_from_block("shelf_mushroom")
+    # Shelf mushroom: two growth stages (age 0 small, age 1 large). FACING = the way it sticks out.
+    st0, st1 = cached_model("shelf_mushroom_stage0"), cached_model("shelf_mushroom_stage1")
+    if st0 and st1 and tex_exists("blocks/shelf_mushroom_stage1"):
+        model("shelf_mushroom_stage0", st0)
+        model("shelf_mushroom_stage1", st1)
+        rot = {"north": 0, "east": 90, "south": 180, "west": 270}  # Mojang's models stick out to the north
+        names = ("shelf_mushroom_stage0", "shelf_mushroom_stage1")
+        item_from_block("shelf_mushroom", "shelf_mushroom_stage1")
+    else:
+        model("shelf_mushroom", {
+            "parent": "block/block", "ambientocclusion": False,
+            "textures": {"particle": "blocks/shelf_mushroom_top", "top": "blocks/shelf_mushroom_top",
+                         "bottom": "blocks/shelf_mushroom_bottom"},
+            "elements": [box([1, 7, 0], [15, 10, 7], {
+                "up": face("#top", [1, 0, 15, 7]), "down": face("#bottom", [1, 9, 15, 16]),
+                "south": face("#top", [1, 6, 15, 9]), "east": face("#top", [9, 6, 16, 9]),
+                "west": face("#top", [0, 6, 7, 9]), "north": face("#bottom", [1, 6, 15, 9])})]})
+        rot = {"south": 0, "west": 90, "north": 180, "east": 270}  # stand-in sticks out to the south
+        names = ("shelf_mushroom", "shelf_mushroom")
+        item_from_block("shelf_mushroom")
+    sv = {}
+    for age in (0, 1):
+        for facing, y in rot.items():
+            v = {"model": names[age]}
+            if y:
+                v["y"] = y
+            sv["age=%d,facing=%s" % (age, facing)] = v
+    blockstate("shelf_mushroom", {"variants": sv})
 
-    # Straw bed: flat 3px mattress; head part has a small straw pillow. Modelled facing south.
-    tex = {"particle": "blocks/straw_bed_top", "top": "blocks/straw_bed_top", "side": "blocks/straw_bed_side"}
-    mattress = box([0, 0, 0], [16, 3, 16], {
-        "up": face("#top"), "down": face("#side", cull="down"),
-        "north": face("#side", [0, 13, 16, 16]), "south": face("#side", [0, 13, 16, 16]),
-        "east": face("#side", [0, 13, 16, 16]), "west": face("#side", [0, 13, 16, 16])})
-    pillow = box([2, 3, 9], [14, 5, 15], {
-        "up": face("#top", [2, 9, 14, 15]), "north": face("#side", [2, 11, 14, 13]),
-        "south": face("#side", [2, 11, 14, 13]), "east": face("#side", [9, 11, 15, 13]),
-        "west": face("#side", [1, 11, 7, 13])})
-    model("straw_bed_foot", {"parent": "block/block", "textures": tex, "elements": [mattress]})
-    model("straw_bed_head", {"parent": "block/block", "textures": tex, "elements": [mattress, pillow]})
+    # Straw bed: Mojang's 26.3 models (head + foot); item = both halves, shrunk
+    head, foot = cached_model("straw_bed_head"), cached_model("straw_bed_foot")
+    if head and foot and tex_exists("blocks/straw_bed"):
+        model("straw_bed_head", head)
+        model("straw_bed_foot", foot)
+        item_model("straw_bed", straw_bed_item_model(head, foot))
+    else:
+        tex = {"particle": "blocks/straw_bed_top", "top": "blocks/straw_bed_top", "side": "blocks/straw_bed_side"}
+        mattress = box([0, 0, 0], [16, 3, 16], {
+            "up": face("#top"), "down": face("#side", cull="down"),
+            "north": face("#side", [0, 13, 16, 16]), "south": face("#side", [0, 13, 16, 16]),
+            "east": face("#side", [0, 13, 16, 16]), "west": face("#side", [0, 13, 16, 16])})
+        pillow = box([2, 3, 9], [14, 5, 15], {
+            "up": face("#top", [2, 9, 14, 15]), "north": face("#side", [2, 11, 14, 13]),
+            "south": face("#side", [2, 11, 14, 13]), "east": face("#side", [9, 11, 15, 13]),
+            "west": face("#side", [1, 11, 7, 13])})
+        model("straw_bed_foot", {"parent": "block/block", "textures": tex, "elements": [mattress]})
+        model("straw_bed_head", {"parent": "block/block", "textures": tex, "elements": [mattress, pillow]})
+        item_generated("straw_bed", "items/straw_bed")
     variants = {}
     for facing, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270)):
         for part in ("foot", "head"):
@@ -502,26 +1072,393 @@ def make_flora_and_functional():
                 v["y"] = y
             variants["facing=%s,part=%s" % (facing, part)] = v
     blockstate("straw_bed", {"variants": variants})
-    item_generated("straw_bed", "items/straw_bed")
 
-    # Cushions: a soft 5px pad in each wool color, with a slightly raised middle
+    # Cushions: the real 26.3 cushion is a 16x4x16 pad (texture laid out like a mob's box)
     cv = {}
     for meta, name, unloc, english in COLORS:
         n = name + "_cushion"
-        t = "blocks/wool_colored_" + name
-        model(n, {"parent": "block/block", "textures": {"particle": t, "wool": t},
-                  "elements": [
-                      box([1, 0, 1], [15, 4, 15], {
-                          "up": face("#wool", [1, 1, 15, 15]), "down": face("#wool", [1, 1, 15, 15], "down"),
-                          "north": face("#wool", [1, 12, 15, 16]), "south": face("#wool", [1, 12, 15, 16]),
-                          "east": face("#wool", [1, 12, 15, 16]), "west": face("#wool", [1, 12, 15, 16])}),
-                      box([3, 4, 3], [13, 5, 13], {
-                          "up": face("#wool", [3, 3, 13, 13]), "north": face("#wool", [3, 11, 13, 12]),
-                          "south": face("#wool", [3, 11, 13, 12]), "east": face("#wool", [3, 11, 13, 12]),
-                          "west": face("#wool", [3, 11, 13, 12])})]})
+        real = "blocks/cushion_" + name
+        if tex_exists(real):
+            t = real
+            u = {"up": [4, 0, 8, 4], "down": [8, 0, 12, 4], "north": [4, 4, 8, 5], "south": [12, 4, 16, 5],
+                 "west": [0, 4, 4, 5], "east": [8, 4, 12, 5]}
+            model(n, {"parent": "block/block", "textures": {"particle": t, "pad": t},
+                      "elements": [box([0, 0, 0], [16, 4, 16], {
+                          k: face("#pad", uv, "down" if k == "down" else None) for k, uv in u.items()})]})
+        else:
+            t = "blocks/wool_colored_" + name
+            model(n, {"parent": "block/block", "textures": {"particle": t, "wool": t},
+                      "elements": [
+                          box([0, 0, 0], [16, 4, 16], {
+                              "up": face("#wool"), "down": face("#wool", cull="down"),
+                              "north": face("#wool", [0, 12, 16, 16]), "south": face("#wool", [0, 12, 16, 16]),
+                              "east": face("#wool", [0, 12, 16, 16]), "west": face("#wool", [0, 12, 16, 16])})]})
         cv["color=" + name] = {"model": n}
-        item_from_block(n)
+        if tex_exists("items/" + n):
+            item_generated(n, "items/" + n)
+        else:
+            item_from_block(n)
     blockstate("cushion", {"variants": cv})
+
+
+def make_archaeology():
+    # Suspicious sand / gravel: DUSTED 0-3, Mojang's models
+    for b in ("suspicious_sand", "suspicious_gravel"):
+        import_modern_blockstate(b)
+        item_from_block(b, b + "_0")
+    # Decorated pot: drawn by its block entity renderer; the block model only gives the
+    # breaking particles (terracotta, like 1.20). The item is drawn by the same renderer.
+    model("decorated_pot", {"textures": {"particle": "blocks/hardened_clay"}, "elements": [INVISIBLE_ELEMENT]})
+    blockstate("decorated_pot", {"variants": {"facing=" + f: {"model": "decorated_pot"}
+                                              for f in ("north", "south", "east", "west")}})
+    item_model("decorated_pot", {
+        "parent": "builtin/entity",
+        "display": {
+            "thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [0, 2, 0.5], "scale": [0.375] * 3},
+            "thirdperson_lefthand": {"rotation": [0, 90, 0], "translation": [0, 2, 0.5], "scale": [0.375] * 3},
+            "firstperson_righthand": {"rotation": [0, 90, 0], "translation": [0, 0, 0], "scale": [0.375] * 3},
+            "firstperson_lefthand": {"rotation": [0, 90, 0], "translation": [0, 0, 0], "scale": [0.375] * 3},
+            "gui": {"rotation": [30, 45, 0], "translation": [0, 0, 0], "scale": [0.6] * 3},
+            "ground": {"rotation": [0, 0, 0], "translation": [0, 1, 0], "scale": [0.25] * 3},
+            "head": {"rotation": [0, 180, 0], "translation": [0, 16, 0], "scale": [1.5] * 3},
+            "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.5] * 3}}})
+    # Torchflower + its crop, pitcher plant + its crop: Mojang's models
+    for b in ("torchflower", "torchflower_crop", "pitcher_crop", "pitcher_plant"):
+        import_modern_blockstate(b)
+    item_generated("torchflower", "blocks/torchflower")
+    item_generated("pitcher_plant", "items/pitcher_plant")
+    # Items
+    # Brush: Mojang's models; the "brushing" item property picks one of three poses
+    # while brushing (the third-person wiggle), like 1.20
+    def brush_display(tp_rot, tp_tr):
+        return {"firstperson_lefthand": {"rotation": [55, -85, 0], "translation": [8.0, 0.5, -5.5], "scale": [1, 1, 1]},
+                "thirdperson_righthand": {"rotation": [0, 0, tp_rot], "translation": tp_tr, "scale": [0.9] * 3},
+                "thirdperson_lefthand": {"rotation": [0, 0, -tp_rot], "translation": [-tp_tr[0], tp_tr[1], 0],
+                                         "scale": [0.9] * 3}}
+    poses = [(0, [4, 2, 0]), (45, [0, 4, 0]), (90, [-4, 2, 0])]
+    for i, (rot, tr) in enumerate(poses):
+        item_model("brush_brushing_%d" % i, {"parent": "item/generated", "textures": {"layer0": "items/brush"},
+                                             "display": brush_display(rot, tr)})
+    item_model("brush", {"parent": "item/generated", "textures": {"layer0": "items/brush"},
+                         "display": brush_display(45, [0, 4, 0]),
+                         "overrides": [{"predicate": {"brushing": v}, "model": "item/brush_brushing_%d" % i}
+                                       for i, v in enumerate((0.25, 0.5, 0.75))]})
+    for i in ["torchflower_seeds", "pitcher_pod"] + [sh + "_pottery_sherd" for sh in SHERDS]:
+        item_generated(i, "items/" + i)
+
+
+def make_bookshelf_and_signs():
+    # Chiseled bookshelf: Mojang's multipart model (6 slots x 4 directions)
+    import_modern_blockstate("chiseled_bookshelf")
+    item_from_block("chiseled_bookshelf", import_modern_model("chiseled_bookshelf_inventory"))
+    # Hanging signs: 26.3 made them block models (1.20.1 drew them with a renderer);
+    # the look is the same. Their -67.5 degree chains are converted by fit_rotation().
+    for w in HANGING_WOODS:
+        import_modern_blockstate(w + "_hanging_sign", force_263=True)
+        import_modern_blockstate(w + "_wall_hanging_sign", force_263=True)
+        item_generated(w + "_hanging_sign", "items/%s_hanging_sign" % w)
+
+
+TRIM_PATTERNS = ["coast", "dune", "eye", "host", "raiser", "rib", "sentry", "shaper", "silence", "snout", "spire",
+                 "tide", "vex", "ward", "wayfinder", "wild"]
+# (material, 1.20 item model index)
+TRIM_MATERIALS = [("quartz", 0.1), ("iron", 0.2), ("netherite", 0.3), ("redstone", 0.4), ("copper", 0.5),
+                  ("gold", 0.6), ("emerald", 0.7), ("diamond", 0.8), ("lapis", 0.9), ("amethyst", 1.0)]
+TRIM_PALETTES = [m for m, _ in TRIM_MATERIALS] + ["iron_darker", "gold_darker", "diamond_darker", "netherite_darker"]
+ARMOR_SETS = [("leather", None), ("chainmail", None), ("iron", "iron"), ("golden", "gold"), ("diamond", "diamond"),
+              ("netherite", "netherite")]
+ARMOR_PIECES = ["helmet", "chestplate", "leggings", "boots"]
+
+
+def make_trim_textures():
+    """1.20 colors its gray trim patterns with a material palette when the game
+    starts (paletted_permutations). 1.12 can't, so do the same here once: every
+    pattern x palette for worn armor, every armor piece x palette for item icons."""
+    if not REAL120_DIR:
+        return 0
+    base = os.path.join(REAL120_DIR, "textures", "trims")
+    key = Image.open(os.path.join(base, "color_palettes", "trim_palette.png")).convert("RGBA")
+    keyc = [key.getpixel((x, 0))[:3] for x in range(key.size[0])]
+    maps = {}
+    for pal in TRIM_PALETTES:
+        im = Image.open(os.path.join(base, "color_palettes", pal + ".png")).convert("RGBA")
+        maps[pal] = {keyc[i]: im.getpixel((i, 0))[:3] for i in range(len(keyc))}
+
+    def recolor(src, pal, dst):
+        im = Image.open(src).convert("RGBA")
+        px = im.load()
+        for y in range(im.size[1]):
+            for x in range(im.size[0]):
+                r, g, b, a = px[x, y]
+                if a:
+                    c = maps[pal].get((r, g, b))
+                    if c is None:
+                        raise SystemExit("%s has a color %r that is not in the trim palette" % (src, (r, g, b)))
+                    px[x, y] = c + (a,)
+        dp = path(dst)
+        os.makedirs(os.path.dirname(dp), exist_ok=True)
+        im.save(dp, optimize=True)
+
+    n = 0
+    for pattern in TRIM_PATTERNS:
+        for layer in ("", "_leggings"):
+            src = os.path.join(base, "models", "armor", pattern + layer + ".png")
+            for pal in TRIM_PALETTES:
+                recolor(src, pal, "textures/trims/models/armor/%s%s_%s.png" % (pattern, layer, pal))
+                n += 1
+    for piece in ARMOR_PIECES:
+        src = os.path.join(base, "items", piece + "_trim.png")
+        for pal in TRIM_PALETTES:
+            recolor(src, pal, "textures/items/trim_%s_%s.png" % (piece, pal))
+            n += 1
+    return n
+
+
+def make_trims():
+    for p in TRIM_PATTERNS:
+        item_generated(p + "_armor_trim_smithing_template", "items/%s_armor_trim_smithing_template" % p)
+    # trimmed armor icons: the armor's own layers + the colored trim on top, chosen
+    # by the "trim_type" item property (same values as 1.20's item models)
+    for armor, own in ARMOR_SETS:
+        for piece in ARMOR_PIECES:
+            name = "%s_%s" % (armor, piece)
+            js = read_json("models/item/%s.json" % name)
+            layers = [js["textures"][k] for k in ("layer0", "layer1", "layer2") if k in js.get("textures", {})]
+            overrides = []
+            for mat, index in TRIM_MATERIALS:
+                pal = mat + "_darker" if mat == own else mat
+                tex = {"layer%d" % i: t for i, t in enumerate(layers)}
+                tex["layer%d" % len(layers)] = "items/trim_%s_%s" % (piece, pal)
+                item_model("%s_%s_trim" % (name, mat), {"parent": "item/generated", "textures": tex})
+                overrides.append({"predicate": {"trim_type": index}, "model": "item/%s_%s_trim" % (name, mat)})
+            js["overrides"] = overrides
+            item_model(name, js)
+
+
+def import_modern_item_model(name, dst=None):
+    """A Mojang 1.20.1 item model (and its item-model parents) converted to 1.12."""
+    cp = os.path.join(MODEL_CACHE, "modern_items", name + ".json")
+    if REAL120_DIR:
+        with open(os.path.join(REAL120_DIR, "models", "item", name + ".json")) as f:
+            js = convert_modern_model(json.load(f))
+        os.makedirs(os.path.dirname(cp), exist_ok=True)
+        with open(cp, "w") as f:
+            json.dump(js, f, indent=2)
+            f.write("\n")
+    with open(cp) as f:
+        js = json.load(f)
+    parent = js.get("parent", "")
+    if parent.startswith("item/") and parent[5:] not in ("generated", "handheld", "handheld_rod"):
+        if not os.path.exists(path("models/%s.json" % parent)) or parent[5:] in ("amethyst_bud",):
+            import_modern_item_model(parent[5:])
+    elif parent.startswith("block/"):
+        # point at the 1.12 name the block model was imported as
+        pn = parent[len("block/"):]
+        if pn in vanilla_models():
+            js["parent"] = "block/aero_modern/" + pn
+    item_model(dst or name, js)
+
+
+def make_smithing_copper_amethyst():
+    """Minecraft 1.20: Smithing Table, Chain, stripped vanilla logs, the attached
+    hanging sign blocks, copper and amethyst (Mojang's 1.20.1 models)."""
+    import_modern_blockstate("smithing_table")
+    import_modern_item_model("smithing_table")
+    import_modern_blockstate("chain")
+    import_modern_item_model("chain")
+    # stripped oak..dark oak logs; 1.12 logs also have axis=none (stripped wood look)
+    for w in VANILLA_WOODS:
+        log_with_none("stripped_%s_log" % w, "stripped_%s_wood" % w)
+        item_from_block("stripped_%s_log" % w)
+    # attached hanging signs: a second block per wood, same blockstate as the hanging sign
+    for w in HANGING_WOODS:
+        blockstate(w + "_attached_hanging_sign", read_json("blockstates/%s_hanging_sign.json" % w))
+    # copper
+    for b in ["copper_ore", "raw_copper_block"] + [st + "copper" if st else "copper_block" for st in COPPER_STAGES]:
+        import_modern_blockstate(b)
+        import_modern_item_model(b)
+    for st in COPPER_STAGES:
+        import_modern_blockstate(st + "cut_copper")
+        import_modern_item_model(st + "cut_copper")
+        import_modern_blockstate(st + "cut_copper_stairs")
+        import_modern_item_model(st + "cut_copper_stairs")
+        half = import_modern_model(st + "cut_copper_slab")
+        top = import_modern_model(st + "cut_copper_slab_top")
+        slab_blockstates(st + "cut_copper", half, top, st + "cut_copper")
+    # amethyst
+    for b in ("amethyst_block", "budding_amethyst", "calcite", "smooth_basalt", "tinted_glass"):
+        import_modern_blockstate(b)
+        import_modern_item_model(b)
+    for b in AMETHYST_BUDS:
+        import_modern_blockstate(b)
+        import_modern_item_model(b)
+    for i in ("raw_copper", "copper_ingot", "amethyst_shard", "netherite_upgrade_smithing_template"):
+        import_modern_item_model(i)
+
+
+def make_deepslate_bees():
+    """Minecraft 1.20 batch 3: the deepslate set and its ores, waxed copper (the
+    unwaxed models), the lightning rod, bee nest, beehive, honey and honeycomb
+    blocks, cornflower, lily of the valley, honeycomb, honey bottle, spyglass."""
+    simple = ["deepslate", "cobbled_deepslate", "polished_deepslate", "deepslate_bricks", "cracked_deepslate_bricks",
+              "deepslate_tiles", "cracked_deepslate_tiles", "chiseled_deepslate", "tuff",
+              "lightning_rod", "bee_nest", "beehive", "honeycomb_block", "honey_block", "cornflower",
+              "lily_of_the_valley"] + ["deepslate_%s_ore" % o for o in DEEPSLATE_ORE_NAMES]
+    for b in simple:
+        import_modern_blockstate(b)
+        import_modern_item_model(b)
+    # 1.20's redstone ore has lit=true/false; 1.12 has a separate lit block
+    lit = read_json("blockstates/deepslate_redstone_ore.json")
+    v = lit["variants"]
+    first = v.get("lit=false") or v.get("normal") or list(v.values())[0]
+    blockstate("deepslate_redstone_ore", {"variants": {"normal": first}})
+    blockstate("lit_deepslate_redstone_ore", {"variants": {"normal": first}})
+    for prefix, full in DEEPSLATE_SHAPED:
+        import_modern_blockstate(prefix + "_stairs")
+        import_modern_item_model(prefix + "_stairs")
+        half = import_modern_model(prefix + "_slab")
+        top = import_modern_model(prefix + "_slab_top")
+        slab_blockstates(prefix, half, top, full)
+    # waxed copper looks exactly like the unwaxed block (1.20 uses the same models)
+    for st in COPPER_STAGES:
+        full = st + "copper" if st else "copper_block"
+        waxed_full = "waxed_" + st + "copper" if st else "waxed_copper_block"
+        for src, dst in ((full, waxed_full), (st + "cut_copper", "waxed_" + st + "cut_copper"),
+                         (st + "cut_copper_stairs", "waxed_" + st + "cut_copper_stairs")):
+            blockstate(dst, read_json("blockstates/%s.json" % src))
+            item_model(dst, read_json("models/item/%s.json" % src))
+        for kind in ("", "double_"):
+            blockstate(kind + "waxed_" + st + "cut_copper_slab",
+                       read_json("blockstates/%s%scut_copper_slab.json" % (kind, st)))
+        item_model("waxed_" + st + "cut_copper_slab", read_json("models/item/%scut_copper_slab.json" % st))
+    for i in ("honeycomb", "honey_bottle", "spyglass", "spyglass_in_hand", "blue_dye", "white_dye", "black_dye",
+              "brown_dye"):
+        import_modern_item_model(i)
+    # campfires: 1.20's blockstate has facing + lit; 1.12's block also has signal_fire (looks the same)
+    for c in ("campfire", "soul_campfire"):
+        js = import_modern_blockstate(c)
+        variants = {}
+        for key, v in js["variants"].items():
+            for sig in ("false", "true"):
+                variants[key + ",signal_fire=" + sig] = v
+        blockstate(c, {"variants": variants})
+        import_modern_item_model(c)
+    # deepslate walls: 1.20's sides are none/low/tall, 1.12's are false/true (no tall sides)
+    for w in DEEPSLATE_WALLS:
+        js = import_modern_blockstate(w + "_wall")
+        parts = []
+        for part in js["multipart"]:
+            when = part.get("when", {})
+            if any(v == "tall" for v in when.values()):
+                continue
+            part["when"] = {k: ("true" if v == "low" else v) for k, v in when.items()}
+            parts.append(part)
+        blockstate(w + "_wall", {"multipart": parts})
+        import_modern_model(w + "_wall_inventory")
+        import_modern_item_model(w + "_wall")
+
+
+def aero_sound_names():
+    """Every sound event AeroSounds.java registers."""
+    import re
+    with open(os.path.join(HERE, "..", "src", "game", "java", "net", "minecraft", "init", "AeroSounds.java")) as f:
+        src = f.read()
+    names = [n for n in re.findall(r'sound\("([^"]+)"\)', src) if "..." not in n]
+    for t in re.findall(r'type\("([^"]+)"\)', src):
+        if "..." not in t:
+            names += ["block.%s.%s" % (t, k) for k in ("break", "step", "place", "hit", "fall")]
+    return names
+
+
+SOUND_SUBTITLES = {}
+MAX_SOUND_VARIANTS = 6  # keeps the download small; 1.20 has up to 14 of some
+
+
+def make_sounds():
+    """1.20.1's sound files and sounds.json entries for the AeroSounds events (+ subtitles)."""
+    import shutil
+    from collections import OrderedDict
+    names = aero_sound_names()
+    cache = os.path.join(HERE, "aero_sounds.json")
+    if REAL120_DIR:
+        with open(os.path.join(REAL120_DIR, "sounds.json")) as f:
+            sj = json.load(f)
+        with open(os.path.join(REAL120_DIR, "lang", "en_us.json"), encoding="utf-8") as f:
+            lang120 = json.load(f)
+        entries = OrderedDict()
+        for n in names:
+            e = sj[n]
+            out = {"sounds": []}
+            for snd in e["sounds"][:MAX_SOUND_VARIANTS]:
+                if isinstance(snd, str):
+                    snd = {"name": snd}
+                if snd.get("type") == "event":
+                    raise SystemExit("sound event %s refers to another event" % n)
+                out["sounds"].append({k: snd[k] for k in ("name", "volume", "pitch", "weight", "stream") if k in snd})
+                src = os.path.join(REAL120_DIR, "sounds", snd["name"] + ".ogg")
+                dst = path("sounds/%s.ogg" % snd["name"])
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(src, dst)
+            if "subtitle" in e:
+                out["subtitle"] = e["subtitle"]
+                out["subtitle_text"] = lang120.get(e["subtitle"], "")
+            entries[n] = out
+        with open(cache, "w") as f:
+            json.dump(entries, f, indent=2)
+            f.write("\n")
+    with open(cache) as f:
+        entries = json.load(f, object_pairs_hook=OrderedDict)
+    with open(path("sounds.json")) as f:
+        ours = json.load(f, object_pairs_hook=OrderedDict)
+    subtitles = {}
+    for n, e in entries.items():
+        e = OrderedDict(e)
+        if "subtitle_text" in e:
+            subtitles[e["subtitle"]] = e.pop("subtitle_text")
+        for snd in e["sounds"]:
+            if not os.path.exists(path("sounds/%s.ogg" % snd["name"])):
+                raise SystemExit("missing sound file sounds/%s.ogg" % snd["name"])
+        ours[n] = e
+    with open(path("sounds.json"), "w") as f:
+        json.dump(ours, f, indent=2)
+        f.write("\n")
+    return len(entries), subtitles
+
+
+def add_loot(table, item, weight):
+    """An extra loot pool (1 roll: the item with weight/100, otherwise nothing). Added
+    after the vanilla pools, so what vanilla puts in the chest stays the same."""
+    rel = "loot_tables/%s.json" % table
+    js = read_json(rel)
+    name = "minecraft:" + item
+    pools = [p for p in js.get("pools", []) if not any(e.get("name") == name for e in p.get("entries", []))]
+    pools.append({"rolls": 1, "entries": [{"type": "item", "name": name, "weight": weight},
+                                          {"type": "empty", "weight": 100 - weight}]})
+    js["pools"] = pools
+    write_json(rel, js, "recipes")
+
+
+def patch_trim_loot():
+    # where 1.20 hides each template, mapped onto 1.12 structures (the four trail
+    # ruins templates come from suspicious gravel instead, see TileEntityBrushable)
+    for table, pattern, weight in (
+            ("chests/desert_pyramid", "dune", 14), ("chests/jungle_temple", "wild", 33),
+            ("chests/woodland_mansion", "vex", 50), ("chests/stronghold_corridor", "eye", 10),
+            ("chests/stronghold_crossing", "eye", 10), ("chests/stronghold_library", "eye", 50),
+            ("chests/stronghold_library", "ward", 10), ("chests/stronghold_library", "silence", 3),
+            ("chests/nether_bridge", "rib", 7), ("chests/nether_bridge", "snout", 8),
+            ("chests/end_city_treasure", "spire", 7), ("chests/simple_dungeon", "sentry", 10),
+            ("chests/village_blacksmith", "coast", 15), ("entities/elder_guardian", "tide", 20)):
+        add_loot(table, pattern + "_armor_trim_smithing_template", weight)
+    # 1.20 hides the Netherite Upgrade in bastions, which 1.12 doesn't have: nether fortresses
+    add_loot("chests/nether_bridge", "netherite_upgrade_smithing_template", 25)
+
+
+def make_bamboo_plant():
+    # Mojang's models: 4 random stalk shapes per thickness + leaves, and the shoot
+    import_modern_blockstate("bamboo")
+    import_modern_blockstate("bamboo_sapling")
+    item_model("bamboo", {"parent": "item/handheld", "textures": {"layer0": "items/bamboo"}})
 
 
 def make_colored_stairs_and_slabs():
@@ -608,7 +1545,92 @@ def make_recipes():
     shapeless("mushroom_stew_from_shelf_mushroom", [it("shelf_mushroom"), it("shelf_mushroom"), it("bowl")],
               "mushroom_stew")
 
-    any_slab = [it("wooden_slab", d) for d in range(6)] + [it("poplar_slab")]
+    # Poplar wood
+    shaped("poplar_wood", ["##", "##"], {"#": it("poplar_log")}, "poplar_wood", 3, group="bark")
+    shaped("stripped_poplar_wood", ["##", "##"], {"#": it("stripped_poplar_log")}, "stripped_poplar_wood", 3,
+           group="bark")
+    shapeless("poplar_planks_from_wood", [it("poplar_wood")], "poplar_planks", 4, group="planks")
+    shapeless("poplar_planks_from_stripped_wood", [it("stripped_poplar_wood")], "poplar_planks", 4, group="planks")
+
+    # Cherry + Bamboo (Minecraft 1.20)
+    for w in ("cherry", "bamboo"):
+        Pw = it(w + "_planks")
+        shaped(w + "_stairs", ["#  ", "## ", "###"], {"#": Pw}, w + "_stairs", 4, group="wooden_stairs")
+        shaped(w + "_slab", ["###"], {"#": Pw}, w + "_slab", 6, group="wooden_slab")
+        shaped(w + "_fence", ["W#W", "W#W"], {"#": it("stick"), "W": Pw}, w + "_fence", 3, group="wooden_fence")
+        shaped(w + "_fence_gate", ["#W#", "#W#"], {"#": it("stick"), "W": Pw}, w + "_fence_gate", 1,
+               group="wooden_fence_gate")
+        shaped(w + "_door", ["##", "##", "##"], {"#": Pw}, w + "_door", 3, group="wooden_door")
+        shaped(w + "_trapdoor", ["###", "###"], {"#": Pw}, w + "_trapdoor", 2, group="wooden_trapdoor")
+        shapeless(w + "_button", [Pw], w + "_button", group="wooden_button")
+        shaped(w + "_pressure_plate", ["##"], {"#": Pw}, w + "_pressure_plate", group="wooden_pressure_plate")
+    for src in ("cherry_log", "stripped_cherry_log", "cherry_wood", "stripped_cherry_wood"):
+        shapeless("cherry_planks_from_" + src, [it(src)], "cherry_planks", 4, group="planks")
+    shaped("cherry_wood", ["##", "##"], {"#": it("cherry_log")}, "cherry_wood", 3, group="bark")
+    shaped("stripped_cherry_wood", ["##", "##"], {"#": it("stripped_cherry_log")}, "stripped_cherry_wood", 3,
+           group="bark")
+    # 1.12 has no bamboo plant: a bamboo block is made from 9 sugar cane instead of 9 bamboo
+    shaped("bamboo_block", ["###", "###", "###"], {"#": it("bamboo")}, "bamboo_block", 1)
+    shaped("stick_from_bamboo_item", ["#", "#"], {"#": it("bamboo")}, "stick", 1, group="sticks")
+    shapeless("bamboo_planks_from_block", [it("bamboo_block")], "bamboo_planks", 2, group="planks")
+    shapeless("bamboo_planks_from_stripped_block", [it("stripped_bamboo_block")], "bamboo_planks", 2,
+              group="planks")
+    shaped("bamboo_mosaic", ["#", "#"], {"#": it("bamboo_slab")}, "bamboo_mosaic", 1)
+    shaped("bamboo_mosaic_stairs", ["#  ", "## ", "###"], {"#": it("bamboo_mosaic")}, "bamboo_mosaic_stairs", 4)
+    shaped("bamboo_mosaic_slab", ["###"], {"#": it("bamboo_mosaic")}, "bamboo_mosaic_slab", 6)
+
+    # Armor trim templates: copy one with 7 diamonds + its block (1.12 has no deepslate or
+    # blackstone: stone bricks / nether bricks instead)
+    dup = {"coast": it("cobblestone"), "dune": it("sandstone"), "eye": it("end_stone"), "host": it("hardened_clay"),
+           "raiser": it("hardened_clay"), "rib": it("netherrack"), "sentry": it("cobblestone"),
+           "shaper": it("hardened_clay"), "silence": it("cobbled_deepslate"), "snout": it("nether_brick"),
+           "spire": it("purpur_block"), "tide": it("prismarine"), "vex": it("cobblestone"),
+           "ward": it("cobbled_deepslate"), "wayfinder": it("hardened_clay"), "wild": it("mossy_cobblestone")}
+    for p in TRIM_PATTERNS:
+        t = p + "_armor_trim_smithing_template"
+        shaped(t, ["DTD", "DMD", "DDD"], {"D": it("diamond"), "T": it(t), "M": dup[p]}, t, 2)
+    # Chiseled bookshelf: 6 planks + 3 wooden slabs (any wood)
+    planks_any = [it("planks", d) for d in range(6)] + [it(w + "_planks") for w in ("poplar", "cherry", "bamboo")]
+    slabs_any = [it("wooden_slab", d) for d in range(6)] + [it(w + "_slab") for w in ("poplar", "cherry", "bamboo")]
+    shaped("chiseled_bookshelf", ["###", "XXX", "###"], {"#": planks_any, "X": slabs_any}, "chiseled_bookshelf")
+    # Hanging signs: 2 chains + 6 stripped logs, like 1.20
+    logs = {w: it("stripped_%s_log" % w) for w in VANILLA_WOODS}
+    logs.update({"poplar": it("stripped_poplar_log"), "cherry": it("stripped_cherry_log"),
+                 "bamboo": it("stripped_bamboo_block")})
+    for w in HANGING_WOODS:
+        shaped(w + "_hanging_sign", ["C C", "###", "###"], {"C": it("chain"), "#": logs[w]},
+               w + "_hanging_sign", 6, group="hanging_sign")
+    # Archaeology (Minecraft 1.20)
+    shaped("brush", ["F", "C", "S"], {"F": it("feather"), "C": it("copper_ingot"), "S": it("stick")}, "brush")
+    # Smithing table, chain, stripped logs (Minecraft 1.20)
+    shaped("smithing_table", ["@@", "##", "##"], {"@": it("iron_ingot"), "#": planks_any}, "smithing_table")
+    shaped("chain", ["N", "I", "N"], {"N": it("iron_nugget"), "I": it("iron_ingot")}, "chain")
+    for i, w in enumerate(VANILLA_WOODS):
+        shapeless("%s_planks_from_stripped_log" % w, [it("stripped_%s_log" % w)], "planks", 4, data=i,
+                  group="planks")
+    shaped("netherite_upgrade_smithing_template", ["DTD", "DND", "DDD"],
+           {"D": it("diamond"), "T": it("netherite_upgrade_smithing_template"), "N": it("netherrack")},
+           "netherite_upgrade_smithing_template", 2)
+    # Copper (Minecraft 1.20; no stonecutter or waxing in 1.12)
+    shaped("copper_block", ["###", "###", "###"], {"#": it("copper_ingot")}, "copper_block")
+    shapeless("copper_ingot_from_copper_block", [it("copper_block")], "copper_ingot", 9)
+    shaped("raw_copper_block", ["###", "###", "###"], {"#": it("raw_copper")}, "raw_copper_block")
+    shapeless("raw_copper", [it("raw_copper_block")], "raw_copper", 9)
+    for st in COPPER_STAGES:
+        full = st + "copper" if st else "copper_block"
+        cut = st + "cut_copper"
+        shaped(cut, ["##", "##"], {"#": it(full)}, cut, 4)
+        shaped(cut + "_stairs", ["#  ", "## ", "###"], {"#": it(cut)}, cut + "_stairs", 4)
+        shaped(cut + "_slab", ["###"], {"#": it(cut)}, cut + "_slab", 6)
+    # Amethyst (Minecraft 1.20)
+    shaped("amethyst_block", ["##", "##"], {"#": it("amethyst_shard")}, "amethyst_block")
+    shaped("tinted_glass", [" A ", "AGA", " A "], {"A": it("amethyst_shard"), "G": it("glass")}, "tinted_glass", 2)
+    shaped("decorated_pot_simple", [" # ", "# #", " # "], {"#": it("brick")}, "decorated_pot")
+    shapeless("orange_dye_from_torchflower", [it("torchflower")], "dye", 1, data=14, group="orange_dye")
+    shapeless("cyan_dye_from_pitcher_plant", [it("pitcher_plant")], "dye", 2, data=6, group="cyan_dye")
+
+    any_slab = [it("wooden_slab", d) for d in range(6)] + [it("poplar_slab"), it("cherry_slab"),
+                                                           it("bamboo_slab")]
     for meta, name, unloc, english in COLORS:
         wool = it("wool", meta)
         concrete = it("concrete", meta)
@@ -623,6 +1645,54 @@ def make_recipes():
         shaped(name + "_wool_slab", ["###"], {"#": wool}, slab, 6, data=meta & 7, group="wool_slab")
         shaped(name + "_concrete_slab", ["###"], {"#": concrete}, cslab, 6, data=meta & 7, group="concrete_slab")
 
+    # Minecraft 1.20 batch 3: deepslate (no stonecutter in 1.12)
+    shaped("polished_deepslate", ["##", "##"], {"#": it("cobbled_deepslate")}, "polished_deepslate", 4)
+    shaped("deepslate_bricks", ["##", "##"], {"#": it("polished_deepslate")}, "deepslate_bricks", 4)
+    shaped("deepslate_tiles", ["##", "##"], {"#": it("deepslate_bricks")}, "deepslate_tiles", 4)
+    shaped("chiseled_deepslate", ["#", "#"], {"#": it("cobbled_deepslate_slab")}, "chiseled_deepslate")
+    for prefix, full in DEEPSLATE_SHAPED:
+        shaped(prefix + "_stairs", ["#  ", "## ", "###"], {"#": it(full)}, prefix + "_stairs", 4)
+        shaped(prefix + "_slab", ["###"], {"#": it(full)}, prefix + "_slab", 6)
+    # waxing: honeycomb + copper (1.20 also waxes by using honeycomb on a placed block)
+    for st in COPPER_STAGES:
+        full = st + "copper" if st else "copper_block"
+        waxed_full = "waxed_" + st + "copper" if st else "waxed_copper_block"
+        wcut = "waxed_" + st + "cut_copper"
+        for src, dst in ((full, waxed_full), (st + "cut_copper", wcut), (st + "cut_copper_stairs", wcut + "_stairs"),
+                         (st + "cut_copper_slab", wcut + "_slab")):
+            shapeless(dst + "_from_honeycomb", [it(src), it("honeycomb")], dst, group=dst)
+        shaped(wcut, ["##", "##"], {"#": it(waxed_full)}, wcut, 4)
+        shaped(wcut + "_stairs", ["#  ", "## ", "###"], {"#": it(wcut)}, wcut + "_stairs", 4)
+        shaped(wcut + "_slab", ["###"], {"#": it(wcut)}, wcut + "_slab", 6)
+    shaped("lightning_rod", ["#", "#", "#"], {"#": it("copper_ingot")}, "lightning_rod")
+    shaped("spyglass", ["#", "X", "X"], {"#": it("amethyst_shard"), "X": it("copper_ingot")}, "spyglass")
+    # bees and honey
+    shaped("beehive", ["PPP", "HHH", "PPP"], {"P": planks_any, "H": it("honeycomb")}, "beehive")
+    shaped("honeycomb_block", ["HH", "HH"], {"H": it("honeycomb")}, "honeycomb_block")
+    shaped("honey_block", ["HH", "HH"], {"H": it("honey_bottle")}, "honey_block")
+    shapeless("honey_bottle", [it("honey_block")] + [it("glass_bottle")] * 4, "honey_bottle", 4)
+    shapeless("sugar_from_honey_bottle", [it("honey_bottle")], "sugar", 3, group="sugar")
+    # campfires: 3 sticks, coal or charcoal (soul sand for the soul campfire) and 3 logs
+    logs = ([it("log", d) for d in range(4)] + [it("log2", d) for d in range(2)]
+            + [it(n) for n in ("poplar_log", "stripped_poplar_log", "poplar_wood", "stripped_poplar_wood",
+                               "cherry_log", "stripped_cherry_log", "cherry_wood", "stripped_cherry_wood")]
+            + [it("stripped_%s_log" % w) for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak")])
+    shaped("campfire", [" S ", "SCS", "LLL"], {"S": it("stick"), "C": [it("coal", 0), it("coal", 1)], "L": logs},
+           "campfire")
+    shaped("soul_campfire", [" S ", "SCS", "LLL"], {"S": it("stick"), "C": it("soul_sand"), "L": logs},
+           "soul_campfire")
+    for w in DEEPSLATE_WALLS:
+        full = "cobbled_deepslate" if w == "cobbled_deepslate" else (
+            "polished_deepslate" if w == "polished_deepslate" else w + "s")
+        shaped(w + "_wall", ["###", "###"], {"#": it(full)}, w + "_wall", 6)
+    # 1.20's separate dyes
+    shapeless("blue_dye", [it("dye", 4)], "blue_dye", group="blue_dye")
+    shapeless("blue_dye_from_cornflower", [it("cornflower")], "blue_dye", group="blue_dye")
+    shapeless("white_dye", [it("dye", 15)], "white_dye", group="white_dye")
+    shapeless("white_dye_from_lily_of_the_valley", [it("lily_of_the_valley")], "white_dye", group="white_dye")
+    shapeless("black_dye", [it("dye", 0)], "black_dye", group="black_dye")
+    shapeless("brown_dye", [it("dye", 3)], "brown_dye", group="brown_dye")
+
     vanilla = set(n[:-5] for n in os.listdir(path("recipes")) if n.endswith(".json"))
     for name, r in RECIPES.items():
         if name in vanilla:
@@ -634,11 +1704,11 @@ def make_recipes():
 
 # Vanilla recipes whose "any planks" list should also accept poplar planks.
 # NOT the trapdoor/button/pressure plate: poplar has its own, and vanilla's would win.
-NO_POPLAR = {"trapdoor", "wooden_button", "wooden_pressure_plate"}
+NO_POPLAR = {"trapdoor", "wooden_button", "wooden_pressure_plate", "wooden_door", "wooden_slab"}
 
 
 def patch_vanilla_plank_recipes():
-    poplar = {"item": "minecraft:poplar_planks"}
+    extra_planks = [{"item": "minecraft:%s_planks" % w} for w in ("poplar", "cherry", "bamboo")]
     patched = []
     for fn in sorted(os.listdir(path("recipes"))):
         if not fn.endswith(".json") or fn[:-5] in NO_POPLAR:
@@ -653,14 +1723,97 @@ def patch_vanilla_plank_recipes():
         for lst in lists:
             if isinstance(lst, list):
                 datas = {e.get("data") for e in lst if isinstance(e, dict) and e.get("item") == "minecraft:planks"}
-                if datas >= {0, 1, 2, 3, 4, 5} and poplar not in lst:
-                    lst.append(dict(poplar))
-                    changed = True
+                if datas >= {0, 1, 2, 3, 4, 5}:
+                    for extra in extra_planks:
+                        if extra not in lst:
+                            lst.append(dict(extra))
+                            changed = True
         if changed:
             with open(path(rel), "w") as f:
                 json.dump(js, f, indent=2)
                 f.write("\n")
             patched.append(fn[:-5])
+    return patched
+
+
+# 1.20's separate dyes work where 1.12's ink sac, cocoa beans, lapis lazuli and
+# bone meal work as dyes (wool, glass, terracotta, concrete, beds, mixing...),
+# but not where those are used as themselves (blocks of lapis and bone,
+# cookies, book and quill), so they can't turn into lapis or bone meal.
+AERO_DYE_FOR = {0: "black_dye", 3: "brown_dye", 4: "blue_dye", 15: "white_dye"}
+NOT_A_DYE_RECIPE = ("lapis_block", "bone_block", "cookie", "writable_book")
+
+
+def patch_dye_recipes():
+    patched = []
+
+    def fix(ing):
+        if isinstance(ing, dict):
+            if ing.get("item") == "minecraft:dye" and ing.get("data") in AERO_DYE_FOR:
+                return [ing, {"item": "minecraft:" + AERO_DYE_FOR[ing["data"]], "data": 0}], True
+            return ing, False
+        if isinstance(ing, list):
+            out, changed = [], False
+            for e in ing:
+                out.append(e)
+                if isinstance(e, dict) and e.get("item") == "minecraft:dye" and e.get("data") in AERO_DYE_FOR:
+                    extra = {"item": "minecraft:" + AERO_DYE_FOR[e["data"]], "data": 0}
+                    if extra not in ing:
+                        out.append(extra)
+                        changed = True
+            return out, changed
+        return ing, False
+
+    for fn in sorted(os.listdir(path("recipes"))):
+        if not fn.endswith(".json") or fn[:-5] in NOT_A_DYE_RECIPE or fn[:-5] in AERO_DYE_FOR.values():
+            continue
+        rel = "recipes/" + fn
+        js = read_json(rel)
+        changed = False
+        if isinstance(js.get("key"), dict):
+            for k in list(js["key"]):
+                js["key"][k], c = fix(js["key"][k])
+                changed |= c
+        if isinstance(js.get("ingredients"), list):
+            new = []
+            for ing in js["ingredients"]:
+                ing, c = fix(ing)
+                new.append(ing)
+                changed |= c
+            js["ingredients"] = new
+        if changed:
+            with open(path(rel), "w") as f:
+                json.dump(js, f, indent=2)
+                f.write("\n")
+            patched.append(fn[:-5])
+    return patched
+
+
+# Vanilla recipes that 1.20 lets use cobbled deepslate as well as cobblestone
+# (#stone_tool_materials and #stone_crafting_materials).
+COBBLED_DEEPSLATE_TOO = ("stone_axe", "stone_pickaxe", "stone_shovel", "stone_hoe", "stone_sword", "furnace",
+                         "brewing_stand")
+
+
+def patch_vanilla_cobblestone_recipes():
+    patched = []
+    for name in COBBLED_DEEPSLATE_TOO:
+        rel = "recipes/%s.json" % name
+        js = read_json(rel)
+        changed = False
+        for k, v in list((js.get("key") or {}).items()):
+            if isinstance(v, dict) and v.get("item") == "minecraft:cobblestone":
+                js["key"][k] = [v, {"item": "minecraft:cobbled_deepslate"}]
+                changed = True
+            elif isinstance(v, list) and {"item": "minecraft:cobbled_deepslate"} not in v and any(
+                    isinstance(e, dict) and e.get("item") == "minecraft:cobblestone" for e in v):
+                v.append({"item": "minecraft:cobbled_deepslate"})
+                changed = True
+        if changed:
+            with open(path(rel), "w") as f:
+                json.dump(js, f, indent=2)
+                f.write("\n")
+        patched.append(name)
     return patched
 
 
@@ -693,7 +1846,97 @@ def make_lang():
         "tile.strawBed.name=Straw Bed", "item.strawBed.name=Straw Bed",
         "tile.strawBed.noSleepHere=You can't sleep here",
         "entity.CushionSeat.name=Cushion",
+        "tile.poplarWood.name=Poplar Wood", "tile.strippedPoplarWood.name=Stripped Poplar Wood",
+        "tile.pinkPetals.name=Pink Petals",
+        "tile.bambooBlock.name=Block of Bamboo", "tile.strippedBambooBlock.name=Block of Stripped Bamboo",
+        "tile.bambooMosaic.name=Bamboo Mosaic", "tile.stairsBambooMosaic.name=Bamboo Mosaic Stairs",
+        "tile.bambooMosaicSlab.name=Bamboo Mosaic Slab",
     ]
+    for w, W in (("cherry", "Cherry"), ("bamboo", "Bamboo")):
+        for key, name in (("%sPlanks", "%s Planks"), ("stairs%s", "%s Stairs"), ("%sSlab", "%s Slab"),
+                          ("%sFence", "%s Fence"), ("%sFenceGate", "%s Fence Gate"), ("door%s", "%s Door"),
+                          ("%sTrapdoor", "%s Trapdoor"), ("%sButton", "%s Button"),
+                          ("%sPressurePlate", "%s Pressure Plate")):
+            k = key % (W if key.startswith(("stairs", "door")) else w)
+            L.append("tile.%s.name=%s" % (k, name % W))
+        L.append("item.door%s.name=%s Door" % (W, W))
+    L += ["tile.cherryLog.name=Cherry Log", "tile.strippedCherryLog.name=Stripped Cherry Log",
+          "tile.cherryWood.name=Cherry Wood", "tile.strippedCherryWood.name=Stripped Cherry Wood",
+          "tile.cherrySapling.name=Cherry Sapling", "tile.cherryLeaves.name=Cherry Leaves"]
+    L += ["item.smithingTemplate.name=Smithing Template"]
+    # Minecraft 1.20: smithing table, chain, stripped logs, copper, amethyst
+    L += ["tile.smithingTable.name=Smithing Table", "tile.chain.name=Chain",
+          "container.upgrade=Upgrade Gear", "container.upgrade.error_tooltip=Item can't be upgraded this way",
+          "container.upgrade.missing_template_tooltip=Add Smithing Template",
+          "tile.copperOre.name=Copper Ore", "tile.rawCopperBlock.name=Block of Raw Copper",
+          "item.rawCopper.name=Raw Copper", "item.copperIngot.name=Copper Ingot",
+          "tile.copper.block.name=Block of Copper", "tile.copper.exposed.name=Exposed Copper",
+          "tile.copper.weathered.name=Weathered Copper", "tile.copper.oxidized.name=Oxidized Copper",
+          "tile.amethystBlock.name=Block of Amethyst", "tile.buddingAmethyst.name=Budding Amethyst",
+          "tile.smallAmethystBud.name=Small Amethyst Bud", "tile.mediumAmethystBud.name=Medium Amethyst Bud",
+          "tile.largeAmethystBud.name=Large Amethyst Bud", "tile.amethystCluster.name=Amethyst Cluster",
+          "item.amethystShard.name=Amethyst Shard", "tile.calcite.name=Calcite",
+          "tile.smoothBasalt.name=Smooth Basalt", "tile.tintedGlass.name=Tinted Glass"]
+    for w in VANILLA_WOODS:
+        L.append("tile.strippedLog.%s.name=Stripped %s Log" % (w, " ".join(x.capitalize() for x in w.split("_"))))
+    for key, stage in (("unaffected", ""), ("exposed", "Exposed "), ("weathered", "Weathered "),
+                       ("oxidized", "Oxidized ")):
+        L += ["tile.cutCopper.%s.name=%sCut Copper" % (key, stage),
+              "tile.cutCopperStairs.%s.name=%sCut Copper Stairs" % (key, stage),
+              "tile.cutCopperSlab.%s.name=%sCut Copper Slab" % (key, stage)]
+    # subtitles of the 1.20 sounds that 1.12's language file doesn't have
+    with open(path("lang/en_us.lang"), encoding="utf-8") as f:
+        vanilla_text = f.read()
+    if BEGIN in vanilla_text:  # only vanilla's lines count, not the ones this script added
+        vanilla_text = vanilla_text[:vanilla_text.index(BEGIN)] + (
+            vanilla_text[vanilla_text.index(END) + len(END):] if END in vanilla_text else "")
+    have = set(l.split("=", 1)[0] for l in vanilla_text.splitlines() if "=" in l and not l.startswith("#"))
+    for k, v in sorted(SOUND_SUBTITLES.items()):
+        if k not in have and v:
+            L.append("%s=%s" % (k, v))
+    L += ["tile.bamboo.name=Bamboo", "tile.bambooSapling.name=Bamboo Shoot",
+          "tile.chiseledBookshelf.name=Chiseled Bookshelf"]
+    for w in HANGING_WOODS:
+        L.append("tile.hangingSign.%s.name=%s Hanging Sign" % (w, " ".join(x.capitalize() for x in w.split("_"))))
+    L += ["tile.suspiciousSand.name=Suspicious Sand", "tile.suspiciousGravel.name=Suspicious Gravel",
+          "tile.decoratedPot.name=Decorated Pot", "tile.torchflower.name=Torchflower",
+          "tile.torchflowerCrop.name=Torchflower Crop", "tile.pitcherPlant.name=Pitcher Plant",
+          "tile.pitcherCrop.name=Pitcher Crop", "item.brush.name=Brush",
+          "item.torchflowerSeeds.name=Torchflower Seeds", "item.pitcherPod.name=Pitcher Pod"]
+    for sh in SHERDS:
+        L.append("item.potterySherd.%s.name=%s Pottery Sherd" % (sh, " ".join(w.capitalize() for w in sh.split("_"))))
+    # Minecraft 1.20 batch 3
+    L += ["tile.deepslate.name=Deepslate", "tile.cobbledDeepslate.name=Cobbled Deepslate",
+          "tile.polishedDeepslate.name=Polished Deepslate", "tile.deepslateBricks.name=Deepslate Bricks",
+          "tile.crackedDeepslateBricks.name=Cracked Deepslate Bricks", "tile.deepslateTiles.name=Deepslate Tiles",
+          "tile.crackedDeepslateTiles.name=Cracked Deepslate Tiles",
+          "tile.chiseledDeepslate.name=Chiseled Deepslate", "tile.tuff.name=Tuff",
+          "tile.cobbledDeepslateStairs.name=Cobbled Deepslate Stairs",
+          "tile.polishedDeepslateStairs.name=Polished Deepslate Stairs",
+          "tile.deepslateBrickStairs.name=Deepslate Brick Stairs",
+          "tile.deepslateTileStairs.name=Deepslate Tile Stairs",
+          "tile.cobbledDeepslateSlab.name=Cobbled Deepslate Slab",
+          "tile.polishedDeepslateSlab.name=Polished Deepslate Slab",
+          "tile.deepslateBrickSlab.name=Deepslate Brick Slab", "tile.deepslateTileSlab.name=Deepslate Tile Slab",
+          "tile.lightningRod.name=Lightning Rod", "tile.beeNest.name=Bee Nest", "tile.beehive.name=Beehive",
+          "tile.honeycombBlock.name=Honeycomb Block", "tile.honeyBlock.name=Honey Block",
+          "tile.cornflower.name=Cornflower", "tile.lilyOfTheValley.name=Lily of the Valley",
+          "item.honeycomb.name=Honeycomb", "item.honeyBottle.name=Honey Bottle", "item.spyglass.name=Spyglass",
+          "entity.Bee.name=Bee", "tile.campfire.name=Campfire", "tile.soulCampfire.name=Soul Campfire",
+          "tile.cobbledDeepslateWall.name=Cobbled Deepslate Wall",
+          "tile.polishedDeepslateWall.name=Polished Deepslate Wall",
+          "tile.deepslateBrickWall.name=Deepslate Brick Wall", "tile.deepslateTileWall.name=Deepslate Tile Wall",
+          "item.aeroDye.blue.name=Blue Dye", "item.aeroDye.white.name=White Dye",
+          "item.aeroDye.black.name=Black Dye", "item.aeroDye.brown.name=Brown Dye"]
+    for o, O in (("Coal", "Coal"), ("Iron", "Iron"), ("Gold", "Gold"), ("Redstone", "Redstone"),
+                 ("Lapis", "Lapis Lazuli"), ("Diamond", "Diamond"), ("Emerald", "Emerald"), ("Copper", "Copper")):
+        L.append("tile.deepslate%sOre.name=Deepslate %s Ore" % (o, O))
+    for key, stage in (("unaffected", ""), ("exposed", "Exposed "), ("weathered", "Weathered "),
+                       ("oxidized", "Oxidized ")):
+        L += ["tile.waxedCopper.%s.name=Waxed %s" % (key, (stage + "Copper") if stage else "Block of Copper"),
+              "tile.waxedCutCopper.%s.name=Waxed %sCut Copper" % (key, stage),
+              "tile.waxedCutCopperStairs.%s.name=Waxed %sCut Copper Stairs" % (key, stage),
+              "tile.waxedCutCopperSlab.%s.name=Waxed %sCut Copper Slab" % (key, stage)]
     for meta, name, unloc, english in COLORS:
         L += ["tile.cushion.%s.name=%s Cushion" % (unloc, english),
               "tile.woolStairs.%s.name=%s Wool Stairs" % (unloc, english),
@@ -717,16 +1960,42 @@ def main():
     global FORCE
     ap = argparse.ArgumentParser(description="Generate Aero Client Netherite + 26.3 assets")
     ap.add_argument("--force-textures", action="store_true", help="remake stand-in textures even if they exist")
+    ap.add_argument("--real120", help="Minecraft 1.20.1 assets/minecraft folder: 1.20 content uses its files")
+    ap.add_argument("--real", help="a modern Minecraft assets/minecraft folder (e.g. 26.3) to take the official "
+                                   "textures and models from")
     args = ap.parse_args()
     FORCE = args.force_textures
+    global REAL_DIR, REAL
+    REAL_DIR = os.path.abspath(args.real) if args.real else None
+    global REAL120_DIR
+    REAL120_DIR = os.path.abspath(args.real120) if args.real120 else None
+    REAL = load_manifest()
+    if REAL_DIR:
+        REAL, missing = import_real_textures()
+        print("Official textures copied: %d%s" % (len(REAL), (" (not found: %s)" % ", ".join(missing)) if missing else ""))
 
     make_textures()
     make_netherite()
     make_poplar()
+    make_1_20_wood()
     make_flora_and_functional()
+    make_archaeology()
+    make_bamboo_plant()
+    make_bookshelf_and_signs()
+    make_smithing_copper_amethyst()
+    make_deepslate_bees()
+    global SOUND_SUBTITLES
+    n_sounds, SOUND_SUBTITLES = make_sounds()
+    print("1.20 sound events: %d" % n_sounds)
+    print("Armor trim textures colored: %d" % make_trim_textures())
+    make_trims()
+    patch_trim_loot()
     make_colored_stairs_and_slabs()
     make_recipes()
     patched = patch_vanilla_plank_recipes()
+    print("Vanilla recipes that now also take cobbled deepslate: %s" % ", ".join(patch_vanilla_cobblestone_recipes()))
+    dyed = patch_dye_recipes()
+    print("Recipes that now also take 1.20's blue/white/black/brown dye: %d (%s)" % (len(dyed), ", ".join(dyed)))
     n = make_lang()
     print("Wrote %(blockstates)d blockstates, %(models)d models, %(recipes)d recipe files, "
           "%(textures)d stand-in textures." % written)

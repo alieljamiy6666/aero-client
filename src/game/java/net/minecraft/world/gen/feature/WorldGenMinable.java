@@ -24,9 +24,25 @@ public class WorldGenMinable extends WorldGenerator {
 		this.oreBlock = state;
 		this.numberOfBlocks = blockCount;
 		this.predicate = p_i45631_3_;
+		this.deepslateOre = p_i45631_3_ instanceof WorldGenMinable.StonePredicate
+				? net.minecraft.world.gen.feature.AeroDeepslate.inDeepslate(state)
+				: null;
 	}
 
+	/** What this places where it meets deepslate (null: it skips deepslate). */
+	private final IBlockState deepslateOre;
+
 	public boolean generate(World worldIn, EaglercraftRandom rand, BlockPos position) {
+		// Aero Client (1.20): only 1 andesite vein in 4 turns into tuff in deepslate,
+		// so there's about as much tuff as in 1.20 (picked from the position, so the
+		// vanilla random numbers - and the rest of the world - stay the same)
+		IBlockState deepslateOre = this.deepslateOre;
+
+		if (deepslateOre != null && deepslateOre.getBlock() == net.minecraft.block.AeroBlocks.TUFF
+				&& ((position.getX() * 31 + position.getZ() * 17 + position.getY() * 7) & 3) != 0) {
+			deepslateOre = null;
+		}
+
 		float f = rand.nextFloat() * (float) Math.PI;
 		double d0 = (double) ((float) (position.getX() + 8) + MathHelper.sin(f) * (float) this.numberOfBlocks / 8.0F);
 		double d1 = (double) ((float) (position.getX() + 8) - MathHelper.sin(f) * (float) this.numberOfBlocks / 8.0F);
@@ -64,8 +80,14 @@ public class WorldGenMinable extends WorldGenerator {
 								if (d12 * d12 + d13 * d13 + d14 * d14 < 1.0D) {
 									BlockPos blockpos = new BlockPos(l1, i2, j2);
 
-									if (this.predicate.apply(worldIn.getBlockState(blockpos))) {
+									IBlockState here = worldIn.getBlockState(blockpos);
+
+									if (this.predicate.apply(here)) {
 										worldIn.setBlockState(blockpos, this.oreBlock, 2);
+									} else if (deepslateOre != null
+											&& here.getBlock() == net.minecraft.block.AeroBlocks.DEEPSLATE) {
+										// Aero Client (1.20): the deepslate version in the deepslate layer
+										worldIn.setBlockState(blockpos, deepslateOre, 2);
 									}
 								}
 							}

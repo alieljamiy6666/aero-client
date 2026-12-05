@@ -228,6 +228,7 @@ public class RenderManager {
 		this.entityRenderMap.put(EntityFishHook.class, new RenderFish(this));
 		this.entityRenderMap.put(EntityAreaEffectCloud.class, new RenderAreaEffectCloud(this));
 		this.entityRenderMap.put(net.minecraft.entity.item.EntityCushionSeat.class, new RenderCushionSeat(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntityBee.class, new RenderBee(this));
 		this.entityRenderMap.put(EntityHorse.class, new RenderHorse(this));
 		this.entityRenderMap.put(EntitySkeletonHorse.class, new RenderAbstractHorse(this));
 		this.entityRenderMap.put(EntityZombieHorse.class, new RenderAbstractHorse(this));

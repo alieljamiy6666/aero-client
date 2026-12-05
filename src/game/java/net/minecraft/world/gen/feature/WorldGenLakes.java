@@ -126,7 +126,13 @@ public class WorldGenLakes extends WorldGenerator {
 
 							if (flag1 && (k4 < 4 || rand.nextInt(2) != 0)
 									&& worldIn.getBlockState(position.add(j2, k4, k3)).getMaterial().isSolid()) {
-								worldIn.setBlockState(position.add(j2, k4, k3), Blocks.STONE.getDefaultState(), 2);
+								// Aero Client (1.20): deepslate around lava lakes in the deepslate layer
+								worldIn.setBlockState(position.add(j2, k4, k3),
+										worldIn.getBlockState(position.add(j2, k4, k3))
+												.getBlock() == net.minecraft.block.AeroBlocks.DEEPSLATE
+														? net.minecraft.block.AeroBlocks.DEEPSLATE.getDefaultState()
+														: Blocks.STONE.getDefaultState(),
+										2);
 							}
 						}
 					}

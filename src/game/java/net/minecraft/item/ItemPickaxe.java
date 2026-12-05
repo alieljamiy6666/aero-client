@@ -26,7 +26,12 @@ public class ItemPickaxe extends ItemTool {
 	public boolean canHarvestBlock(IBlockState blockIn) {
 		Block block = blockIn.getBlock();
 
-		if (block == Blocks.OBSIDIAN || block == Blocks.ANCIENT_DEBRIS) {
+		int aeroLevel = net.minecraft.block.AeroBlocks.requiredHarvestLevel(block);
+
+		if (aeroLevel >= 0) {
+			// Aero Client (1.20): copper needs stone; deepslate ores need what their stone ores need
+			return this.toolMaterial.getHarvestLevel() >= aeroLevel;
+		} else if (block == Blocks.OBSIDIAN || block == Blocks.ANCIENT_DEBRIS) {
 			// Aero Client: ">= 3" so Netherite (level 4) can mine obsidian too
 			return this.toolMaterial.getHarvestLevel() >= 3;
 		} else if (block != Blocks.DIAMOND_BLOCK && block != Blocks.DIAMOND_ORE) {
@@ -67,7 +72,8 @@ public class ItemPickaxe extends ItemTool {
 	public float getStrVsBlock(ItemStack stack, IBlockState state) {
 		Material material = state.getMaterial();
 		return material != Material.IRON && material != Material.ANVIL && material != Material.ROCK
-				? super.getStrVsBlock(stack, state)
+				&& !net.minecraft.block.AeroBlocks.isPickaxeBlock(state.getBlock())
+						? super.getStrVsBlock(stack, state)
 				: this.efficiencyOnProperMaterial;
 	}
 }

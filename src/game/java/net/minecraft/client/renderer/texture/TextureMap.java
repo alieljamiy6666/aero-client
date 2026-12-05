@@ -83,6 +83,14 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 		destroyAnimationCaches();
 		this.mapRegisteredSprites.clear();
 		iconCreatorIn.registerSprites(this);
+
+		if ("textures".equals(this.basePath)) {
+			// Aero Client (Minecraft 1.20): the campfire smoke sprites
+			for (int i = 0; i < net.minecraft.client.particle.ParticleCampfireSmoke.SPRITES; ++i) {
+				this.registerSprite(net.minecraft.client.particle.ParticleCampfireSmoke.sprite(i));
+			}
+		}
+
 		this.initMissingImage();
 		this.deleteGlTexture();
 		this.loadTextureAtlas(resourceManager);

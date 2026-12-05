@@ -62,8 +62,8 @@ public class RecipesBanners {
 				for (int j = 0; j < inv.getSizeInventory(); ++j) {
 					ItemStack itemstack2 = inv.getStackInSlot(j);
 
-					if (itemstack2.getItem() == Items.DYE) {
-						k = itemstack2.getMetadata();
+					if (net.minecraft.item.AeroDyes.isDye(itemstack2)) {
+						k = net.minecraft.item.AeroDyes.dyeDamage(itemstack2);
 						break;
 					}
 				}
@@ -120,7 +120,7 @@ public class RecipesBanners {
 							ItemStack itemstack = p_190933_1_.getStackInSlot(i);
 
 							if (!itemstack.func_190926_b() && itemstack.getItem() != Items.BANNER) {
-								if (itemstack.getItem() == Items.DYE) {
+								if (net.minecraft.item.AeroDyes.isDye(itemstack)) {
 									if (flag2) {
 										flag = false;
 										break;
@@ -151,12 +151,12 @@ public class RecipesBanners {
 							ItemStack itemstack1 = p_190933_1_.getStackInSlot(k);
 
 							if (!itemstack1.func_190926_b() && itemstack1.getItem() != Items.BANNER) {
-								if (itemstack1.getItem() != Items.DYE) {
+								if (!net.minecraft.item.AeroDyes.isDye(itemstack1)) {
 									flag = false;
 									break;
 								}
 
-								if (j != -1 && j != itemstack1.getMetadata()) {
+								if (j != -1 && j != net.minecraft.item.AeroDyes.dyeDamage(itemstack1)) {
 									flag = false;
 									break;
 								}
@@ -166,7 +166,7 @@ public class RecipesBanners {
 									break;
 								}
 
-								j = itemstack1.getMetadata();
+								j = net.minecraft.item.AeroDyes.dyeDamage(itemstack1);
 							} else if (bannerpattern.func_190996_c()[l].charAt(i1) != ' ') {
 								flag = false;
 								break;

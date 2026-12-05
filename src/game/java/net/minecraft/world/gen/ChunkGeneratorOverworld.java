@@ -177,6 +177,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		this.biomesForGeneration = this.worldObj.getBiomeProvider().getBiomes(this.biomesForGeneration, x * 16, z * 16,
 				16, 16);
 		this.replaceBiomeBlocks(x, z, chunkprimer, this.biomesForGeneration);
+		// Aero Client (1.20): the deepslate layer at the bottom of the world
+		net.minecraft.world.gen.feature.AeroDeepslate.convertChunk(this.worldObj.getSeed(), x, z, chunkprimer);
 
 		if (this.settings.useCaves) {
 			this.caveGenerator.generate(this.worldObj, x, z, chunkprimer);
@@ -213,6 +215,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		}
 
 		Chunk chunk = new Chunk(this.worldObj, chunkprimer, x, z);
+		// Aero Client: made with the deepslate layer
+		chunk.aeroDeepslate = !net.minecraft.world.gen.feature.AeroDeepslate.testMakeOldChunks;
 		byte[] abyte = chunk.getBiomeArray();
 
 		for (int i = 0; i < abyte.length; ++i) {

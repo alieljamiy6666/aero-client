@@ -51,8 +51,7 @@ public class BlockPistonStructureHelper {
 			for (int i = 0; i < this.toMove.size(); ++i) {
 				BlockPos blockpos = this.toMove.get(i);
 
-				if (this.world.getBlockState(blockpos).getBlock() == Blocks.SLIME_BLOCK
-						&& !this.addBranchingBlocks(blockpos)) {
+				if (isSticky(this.world.getBlockState(blockpos).getBlock()) && !this.addBranchingBlocks(blockpos)) {
 					return false;
 				}
 			}
@@ -79,12 +78,14 @@ public class BlockPistonStructureHelper {
 			if (i + this.toMove.size() > 12) {
 				return false;
 			} else {
-				while (block == Blocks.SLIME_BLOCK) {
+				while (isSticky(block)) {
 					BlockPos blockpos = origin.offset(this.moveDirection.getOpposite(), i);
+					Block oldBlock = block;
 					iblockstate = this.world.getBlockState(blockpos);
 					block = iblockstate.getBlock();
 
-					if (iblockstate.getMaterial() == Material.AIR || !BlockPistonBase.canPush(iblockstate, this.world,
+					if (iblockstate.getMaterial() == Material.AIR || !canStickToEachOther(oldBlock, block)
+							|| !BlockPistonBase.canPush(iblockstate, this.world,
 							blockpos, this.moveDirection, false, this.moveDirection.getOpposite())
 							|| blockpos.equals(this.pistonPos)) {
 						break;
@@ -116,7 +117,7 @@ public class BlockPistonStructureHelper {
 						for (int l = 0; l <= k + i1; ++l) {
 							BlockPos blockpos2 = this.toMove.get(l);
 
-							if (this.world.getBlockState(blockpos2).getBlock() == Blocks.SLIME_BLOCK
+							if (isSticky(this.world.getBlockState(blockpos2).getBlock())
 									&& !this.addBranchingBlocks(blockpos2)) {
 								return false;
 							}
@@ -153,6 +154,22 @@ public class BlockPistonStructureHelper {
 		}
 	}
 
+	/** Aero Client (1.20): honey blocks pull blocks along like slime blocks. */
+	private static boolean isSticky(Block block) {
+		return block == Blocks.SLIME_BLOCK || block == net.minecraft.block.AeroBlocks.HONEY_BLOCK;
+	}
+
+	/** 1.20: honey and slime stick to everything except each other. */
+	private static boolean canStickToEachOther(Block a, Block b) {
+		Block honey = net.minecraft.block.AeroBlocks.HONEY_BLOCK;
+
+		if (a == honey && b == Blocks.SLIME_BLOCK || a == Blocks.SLIME_BLOCK && b == honey) {
+			return false;
+		}
+
+		return isSticky(a) || isSticky(b);
+	}
+
 	private void reorderListAtCollision(int p_177255_1_, int p_177255_2_) {
 		List<BlockPos> list = Lists.<BlockPos>newArrayList();
 		List<BlockPos> list1 = Lists.<BlockPos>newArrayList();
@@ -171,6 +188,8 @@ public class BlockPistonStructureHelper {
 		for (int i = 0; i < values.length; i++) {
 			EnumFacing enumfacing = values[i];
 			if (enumfacing.getAxis() != this.moveDirection.getAxis()
+					&& canStickToEachOther(this.world.getBlockState(p_177250_1_.offset(enumfacing)).getBlock(),
+							this.world.getBlockState(p_177250_1_).getBlock())
 					&& !this.addBlockLine(p_177250_1_.offset(enumfacing), enumfacing)) {
 				return false;
 			}
