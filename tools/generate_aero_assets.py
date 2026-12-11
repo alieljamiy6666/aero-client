@@ -405,6 +405,25 @@ BATCH3_OTHER_TEXTURES = ["entity/bee/bee", "entity/bee/bee_angry", "entity/bee/b
                          "entity/bee/bee_angry_nectar", "misc/spyglass_scope"] + [
                          "particle/big_smoke_%d" % i for i in range(12)]
 DEEPSLATE_WALLS = ["cobbled_deepslate", "polished_deepslate", "deepslate_brick", "deepslate_tile"]
+# Minecraft 1.20 batch 5: candles, scaffolding, blackstone, basalt, lantern, sniffer egg, glow squid, camel, rafts
+CANDLE_COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan",
+                 "purple", "blue", "brown", "green", "red", "black"]
+CANDLES = ["candle"] + [c + "_candle" for c in CANDLE_COLORS]
+BLACKSTONE_SHAPED = [("blackstone", "blackstone"), ("polished_blackstone", "polished_blackstone"),
+                     ("polished_blackstone_brick", "polished_blackstone_bricks")]
+BATCH5_BLOCK_TEXTURES = (
+    CANDLES + [c + "_lit" for c in CANDLES]
+    + ["scaffolding_bottom", "scaffolding_side", "scaffolding_top", "blackstone", "blackstone_top",
+       "polished_blackstone", "polished_blackstone_bricks", "cracked_polished_blackstone_bricks",
+       "chiseled_polished_blackstone", "gilded_blackstone", "basalt_side", "basalt_top", "polished_basalt_side",
+       "polished_basalt_top", "lantern", "glow_item_frame"]
+    + ["sniffer_egg_%s_%s" % (st, f) for st in ("not_cracked", "slightly_cracked", "very_cracked")
+       for f in ("bottom", "east", "north", "south", "top", "west")])
+BATCH5_ITEM_TEXTURES = CANDLES + ["glow_ink_sac", "glow_item_frame", "bamboo_raft", "bamboo_chest_raft", "lantern",
+                                  "sniffer_egg"]
+BATCH5_OTHER_TEXTURES = ["entity/squid/glow_squid", "entity/camel/camel", "entity/sniffer/sniffer",
+                         "entity/boat/bamboo", "entity/chest_boat/bamboo", "particle/glow", "entity/piglin/piglin",
+                         "entity/piglin/piglin_brute", "entity/hoglin/hoglin"]
 # the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
 SMITHING_SLOT_ICONS = ["empty_slot_smithing_template_armor_trim", "empty_slot_smithing_template_netherite_upgrade",
                        "empty_slot_sword", "empty_slot_pickaxe", "empty_slot_axe", "empty_slot_hoe",
@@ -485,6 +504,13 @@ def real_texture_map():
     for i in BATCH3_ITEM_TEXTURES:
         m["items/" + i] = "item/" + i
     for t in BATCH3_OTHER_TEXTURES:
+        m[t] = t
+    # Minecraft 1.20 batch 5
+    for b in BATCH5_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH5_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH5_OTHER_TEXTURES:
         m[t] = t
     return m
 
@@ -633,6 +659,10 @@ def convert_modern_model(js):
             for fname, fc in e["faces"].items():
                 ne["faces"][fname] = {k: fc[k] for k in ("uv", "texture", "cullface", "rotation", "tintindex")
                                       if k in fc}
+                # 1.20's scaffolding says "bottom"/"top"; 1.12 only knows "down"/"up"
+                cf = ne["faces"][fname].get("cullface")
+                if cf in ("bottom", "top"):
+                    ne["faces"][fname]["cullface"] = "down" if cf == "bottom" else "up"
             fit_rotation(ne)
             els.append(ne)
         out["elements"] = els
@@ -1343,19 +1373,49 @@ def make_deepslate_bees():
                 variants[key + ",signal_fire=" + sig] = v
         blockstate(c, {"variants": variants})
         import_modern_item_model(c)
-    # deepslate walls: 1.20's sides are none/low/tall, 1.12's are false/true (no tall sides)
+    # deepslate walls: BlockAeroWall has 1.20's none/low/tall sides, so 1.20's blockstate fits as it is
     for w in DEEPSLATE_WALLS:
-        js = import_modern_blockstate(w + "_wall")
-        parts = []
-        for part in js["multipart"]:
-            when = part.get("when", {})
-            if any(v == "tall" for v in when.values()):
-                continue
-            part["when"] = {k: ("true" if v == "low" else v) for k, v in when.items()}
-            parts.append(part)
-        blockstate(w + "_wall", {"multipart": parts})
+        import_modern_blockstate(w + "_wall")
         import_modern_model(w + "_wall_inventory")
         import_modern_item_model(w + "_wall")
+
+
+def make_batch5():
+    """Minecraft 1.20 batch 5: candles and candle cakes, scaffolding, the blackstone
+    family, basalt, the lantern, the sniffer egg, the glow item frame, glow ink sac,
+    bamboo rafts."""
+    for c in CANDLES:
+        import_modern_blockstate(c)
+        import_modern_item_model(c)
+        import_modern_blockstate(c + "_cake")
+    for b in ("scaffolding", "blackstone", "polished_blackstone", "polished_blackstone_bricks",
+              "cracked_polished_blackstone_bricks", "chiseled_polished_blackstone", "gilded_blackstone", "basalt",
+              "polished_basalt", "lantern", "sniffer_egg", "polished_blackstone_pressure_plate"):
+        import_modern_blockstate(b)
+        import_modern_item_model(b)
+    for prefix, full in BLACKSTONE_SHAPED:
+        import_modern_blockstate(prefix + "_stairs")
+        import_modern_item_model(prefix + "_stairs")
+        half = import_modern_model(prefix + "_slab")
+        top = import_modern_model(prefix + "_slab_top")
+        slab_blockstates(prefix, half, top, full)
+        import_modern_blockstate(prefix + "_wall")
+        import_modern_model(prefix + "_wall_inventory")
+        import_modern_item_model(prefix + "_wall")
+    # the button: 1.12's stone button blockstate (facing up/down/sides) with 1.20's texture
+    for m in ("stone_button", "stone_button_pressed", "stone_button_inventory"):
+        retexture(m, m.replace("stone", "polished_blackstone"), {"blocks/stone": "blocks/polished_blackstone"})
+    rename_models_in_blockstate("stone_button", "polished_blackstone_button",
+                                {"stone_button": "polished_blackstone_button",
+                                 "stone_button_pressed": "polished_blackstone_button_pressed"})
+    item_from_block("polished_blackstone_button", "polished_blackstone_button_inventory")
+    # the glow item frame: 1.12's item frame models with 1.20's glowing back (RenderItemFrame draws them)
+    for m in ("item_frame", "item_frame_map"):
+        retexture(m, "glow_" + m, {"blocks/itemframe_background": "blocks/glow_item_frame"})
+    blockstate("glow_item_frame", {"variants": {"normal": {"model": "glow_item_frame"},
+                                                "map": {"model": "glow_item_frame_map"}}})
+    for i in ("glow_ink_sac", "glow_item_frame", "bamboo_raft", "bamboo_chest_raft"):
+        import_modern_item_model(i)
 
 
 def aero_sound_names():
@@ -1446,12 +1506,23 @@ def patch_trim_loot():
             ("chests/woodland_mansion", "vex", 50), ("chests/stronghold_corridor", "eye", 10),
             ("chests/stronghold_crossing", "eye", 10), ("chests/stronghold_library", "eye", 50),
             ("chests/stronghold_library", "ward", 10), ("chests/stronghold_library", "silence", 3),
-            ("chests/nether_bridge", "rib", 7), ("chests/nether_bridge", "snout", 8),
+            ("chests/nether_bridge", "rib", 7),
             ("chests/end_city_treasure", "spire", 7), ("chests/simple_dungeon", "sentry", 10),
             ("chests/village_blacksmith", "coast", 15), ("entities/elder_guardian", "tide", 20)):
         add_loot(table, pattern + "_armor_trim_smithing_template", weight)
-    # 1.20 hides the Netherite Upgrade in bastions, which 1.12 doesn't have: nether fortresses
-    add_loot("chests/nether_bridge", "netherite_upgrade_smithing_template", 25)
+    # the Netherite Upgrade and the snout template come from bastions now, like 1.20
+    # (loot_tables/chests/bastion_*.json, made by convert_bastions.py)
+    remove_loot("chests/nether_bridge", "netherite_upgrade_smithing_template")
+    remove_loot("chests/nether_bridge", "snout_armor_trim_smithing_template")
+
+
+def remove_loot(table, item):
+    """Takes out the extra pool add_loot once added for this item."""
+    rel = "loot_tables/%s.json" % table
+    js = read_json(rel)
+    name = "minecraft:" + item
+    js["pools"] = [p for p in js.get("pools", []) if not any(e.get("name") == name for e in p.get("entries", []))]
+    write_json(rel, js, "recipes")
 
 
 def make_bamboo_plant():
@@ -1579,11 +1650,10 @@ def make_recipes():
     shaped("bamboo_mosaic_stairs", ["#  ", "## ", "###"], {"#": it("bamboo_mosaic")}, "bamboo_mosaic_stairs", 4)
     shaped("bamboo_mosaic_slab", ["###"], {"#": it("bamboo_mosaic")}, "bamboo_mosaic_slab", 6)
 
-    # Armor trim templates: copy one with 7 diamonds + its block (1.12 has no deepslate or
-    # blackstone: stone bricks / nether bricks instead)
+    # Armor trim templates: copy one with 7 diamonds + its block (as in 1.20)
     dup = {"coast": it("cobblestone"), "dune": it("sandstone"), "eye": it("end_stone"), "host": it("hardened_clay"),
            "raiser": it("hardened_clay"), "rib": it("netherrack"), "sentry": it("cobblestone"),
-           "shaper": it("hardened_clay"), "silence": it("cobbled_deepslate"), "snout": it("nether_brick"),
+           "shaper": it("hardened_clay"), "silence": it("cobbled_deepslate"), "snout": it("blackstone"),
            "spire": it("purpur_block"), "tide": it("prismarine"), "vex": it("cobblestone"),
            "ward": it("cobbled_deepslate"), "wayfinder": it("hardened_clay"), "wild": it("mossy_cobblestone")}
     for p in TRIM_PATTERNS:
@@ -1693,6 +1763,32 @@ def make_recipes():
     shapeless("black_dye", [it("dye", 0)], "black_dye", group="black_dye")
     shapeless("brown_dye", [it("dye", 3)], "brown_dye", group="brown_dye")
 
+    # Minecraft 1.20 batch 5
+    shaped("candle", ["S", "H"], {"S": it("string"), "H": it("honeycomb")}, "candle")
+    for meta, color in enumerate(CANDLE_COLORS):
+        dye = it("dye", 15 - meta)
+        if 15 - meta in AERO_DYE_FOR:
+            dye = [dye, it(AERO_DYE_FOR[15 - meta])]
+        shapeless(color + "_candle", [it("candle"), dye], color + "_candle", group="dyed_candle")
+    shaped("scaffolding", ["I~I", "I I", "I I"], {"I": it("bamboo"), "~": it("string")}, "scaffolding", 6)
+    shaped("polished_blackstone", ["##", "##"], {"#": it("blackstone")}, "polished_blackstone", 4)
+    shaped("polished_blackstone_bricks", ["##", "##"], {"#": it("polished_blackstone")},
+           "polished_blackstone_bricks", 4)
+    shaped("chiseled_polished_blackstone", ["#", "#"], {"#": it("polished_blackstone_slab")},
+           "chiseled_polished_blackstone")
+    for prefix, full in BLACKSTONE_SHAPED:
+        shaped(prefix + "_stairs", ["#  ", "## ", "###"], {"#": it(full)}, prefix + "_stairs", 4)
+        shaped(prefix + "_slab", ["###"], {"#": it(full)}, prefix + "_slab", 6)
+        shaped(prefix + "_wall", ["###", "###"], {"#": it(full)}, prefix + "_wall", 6)
+    shaped("polished_blackstone_pressure_plate", ["##"], {"#": it("polished_blackstone")},
+           "polished_blackstone_pressure_plate")
+    shapeless("polished_blackstone_button", [it("polished_blackstone")], "polished_blackstone_button")
+    shaped("polished_basalt", ["##", "##"], {"#": it("basalt")}, "polished_basalt", 4)
+    shaped("lantern", ["NNN", "NTN", "NNN"], {"N": it("iron_nugget"), "T": it("torch")}, "lantern")
+    shapeless("glow_item_frame", [it("item_frame"), it("glow_ink_sac")], "glow_item_frame")
+    shaped("bamboo_raft", ["# #", "###"], {"#": it("bamboo_planks")}, "bamboo_raft")
+    shapeless("bamboo_chest_raft", [it("chest"), it("bamboo_raft")], "bamboo_chest_raft")
+
     vanilla = set(n[:-5] for n in os.listdir(path("recipes")) if n.endswith(".json"))
     for name, r in RECIPES.items():
         if name in vanilla:
@@ -1796,19 +1892,23 @@ COBBLED_DEEPSLATE_TOO = ("stone_axe", "stone_pickaxe", "stone_shovel", "stone_ho
 
 
 def patch_vanilla_cobblestone_recipes():
+    """1.20's stone_tool_materials / stone_crafting_materials tags: cobbled deepslate
+    and blackstone work wherever cobblestone does in these recipes."""
     patched = []
     for name in COBBLED_DEEPSLATE_TOO:
         rel = "recipes/%s.json" % name
         js = read_json(rel)
         changed = False
-        for k, v in list((js.get("key") or {}).items()):
-            if isinstance(v, dict) and v.get("item") == "minecraft:cobblestone":
-                js["key"][k] = [v, {"item": "minecraft:cobbled_deepslate"}]
-                changed = True
-            elif isinstance(v, list) and {"item": "minecraft:cobbled_deepslate"} not in v and any(
-                    isinstance(e, dict) and e.get("item") == "minecraft:cobblestone" for e in v):
-                v.append({"item": "minecraft:cobbled_deepslate"})
-                changed = True
+        for alt in ("cobbled_deepslate", "blackstone"):
+            other = {"item": "minecraft:" + alt}
+            for k, v in list((js.get("key") or {}).items()):
+                if isinstance(v, dict) and v.get("item") == "minecraft:cobblestone":
+                    js["key"][k] = [v, other]
+                    changed = True
+                elif isinstance(v, list) and other not in v and any(
+                        isinstance(e, dict) and e.get("item") == "minecraft:cobblestone" for e in v):
+                    v.append(other)
+                    changed = True
         if changed:
             with open(path(rel), "w") as f:
                 json.dump(js, f, indent=2)
@@ -1928,6 +2028,33 @@ def make_lang():
           "tile.deepslateBrickWall.name=Deepslate Brick Wall", "tile.deepslateTileWall.name=Deepslate Tile Wall",
           "item.aeroDye.blue.name=Blue Dye", "item.aeroDye.white.name=White Dye",
           "item.aeroDye.black.name=Black Dye", "item.aeroDye.brown.name=Brown Dye"]
+    # Minecraft 1.20 batch 5
+    L += ["tile.candle.name=Candle", "tile.candleCake.name=Cake with Candle", "tile.scaffolding.name=Scaffolding",
+          "tile.blackstone.name=Blackstone", "tile.polishedBlackstone.name=Polished Blackstone",
+          "tile.polishedBlackstoneBricks.name=Polished Blackstone Bricks",
+          "tile.crackedPolishedBlackstoneBricks.name=Cracked Polished Blackstone Bricks",
+          "tile.chiseledPolishedBlackstone.name=Chiseled Polished Blackstone",
+          "tile.gildedBlackstone.name=Gilded Blackstone", "tile.blackstoneStairs.name=Blackstone Stairs",
+          "tile.polishedBlackstoneStairs.name=Polished Blackstone Stairs",
+          "tile.polishedBlackstoneBrickStairs.name=Polished Blackstone Brick Stairs",
+          "tile.blackstoneSlab.name=Blackstone Slab", "tile.polishedBlackstoneSlab.name=Polished Blackstone Slab",
+          "tile.polishedBlackstoneBrickSlab.name=Polished Blackstone Brick Slab",
+          "tile.blackstoneWall.name=Blackstone Wall", "tile.polishedBlackstoneWall.name=Polished Blackstone Wall",
+          "tile.polishedBlackstoneBrickWall.name=Polished Blackstone Brick Wall",
+          "tile.polishedBlackstonePressurePlate.name=Polished Blackstone Pressure Plate",
+          "tile.polishedBlackstoneButton.name=Polished Blackstone Button", "tile.basalt.name=Basalt",
+          "tile.polishedBasalt.name=Polished Basalt", "tile.lantern.name=Lantern",
+          "tile.snifferEgg.name=Sniffer Egg", "item.glowInkSac.name=Glow Ink Sac",
+          "item.glowItemFrame.name=Glow Item Frame", "item.bambooRaft.name=Bamboo Raft",
+          "item.bambooChestRaft.name=Bamboo Raft with Chest", "entity.GlowSquid.name=Glow Squid",
+          "entity.GlowItemFrame.name=Glow Item Frame", "entity.Camel.name=Camel", "entity.Sniffer.name=Sniffer",
+          "entity.BambooRaft.name=Bamboo Raft", "entity.Piglin.name=Piglin", "entity.PiglinBrute.name=Piglin Brute",
+          "entity.Hoglin.name=Hoglin"]
+    for color, english in zip(CANDLE_COLORS, ["White", "Orange", "Magenta", "Light Blue", "Yellow", "Lime", "Pink",
+                                              "Gray", "Light Gray", "Cyan", "Purple", "Blue", "Brown", "Green",
+                                              "Red", "Black"]):
+        unloc = {"light_blue": "lightBlue", "light_gray": "silver"}.get(color, color)
+        L.append("tile.candle.%s.name=%s Candle" % (unloc, english))
     for o, O in (("Coal", "Coal"), ("Iron", "Iron"), ("Gold", "Gold"), ("Redstone", "Redstone"),
                  ("Lapis", "Lapis Lazuli"), ("Diamond", "Diamond"), ("Emerald", "Emerald"), ("Copper", "Copper")):
         L.append("tile.deepslate%sOre.name=Deepslate %s Ore" % (o, O))
@@ -1984,6 +2111,7 @@ def main():
     make_bookshelf_and_signs()
     make_smithing_copper_amethyst()
     make_deepslate_bees()
+    make_batch5()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

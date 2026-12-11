@@ -16,6 +16,9 @@ public class BiomeHell extends Biome {
 		this.spawnableMonsterList.add(new Biome.SpawnListEntry(EntityPigZombie.class, 100, 4, 4));
 		this.spawnableMonsterList.add(new Biome.SpawnListEntry(EntityMagmaCube.class, 2, 4, 4));
 		this.spawnableMonsterList.add(new Biome.SpawnListEntry(EntityEnderman.class, 1, 4, 4));
+		// Aero Client (Minecraft 1.20): piglins roam the Nether wastes
+		this.spawnableMonsterList
+				.add(new Biome.SpawnListEntry(net.minecraft.entity.monster.EntityPiglin.class, 15, 4, 4));
 		this.theBiomeDecorator = new BiomeHellDecorator();
 	}
 }

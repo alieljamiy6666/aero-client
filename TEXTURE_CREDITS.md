@@ -23,10 +23,19 @@ Minecraft assets are © Mojang Studios / Microsoft.
   rod, bee nest, beehive, honey and honeycomb blocks, cornflower, lily of the
   valley, honeycomb, honey bottle, spyglass and its scope, the bee model and
   textures, campfire and soul campfire, campfire smoke, deepslate walls, blue,
-  white, black and brown dye): Mojang's 1.20.1 textures and models. Hanging signs use the block models of Minecraft 26.3 (1.20.1
+  white, black and brown dye, candles and candle cakes, scaffolding, the
+  blackstone family, basalt, lanterns, the glow squid, glow ink sac, glow item
+  frame, camel, sniffer and sniffer egg, piglins, piglin brutes, hoglins,
+  bamboo rafts, the glow and ink particles): Mojang's 1.20.1 textures and models. Hanging signs use the block models of Minecraft 26.3 (1.20.1
   drew them with a block entity renderer; the look is the same). Armor trim
   textures are Mojang's 1.20.1 gray trim patterns colored with each
   material's 1.20.1 palette (what 1.20 does when it starts).
+- **Mob shapes** of the camel, sniffer and hoglin: the geometry
+  in Mojang's public Bedrock samples (https://github.com/Mojang/bedrock-samples),
+  which match Java 1.20's models, drawn with the 1.20.1 textures.
+- **Bastion remnants**: Mojang's 1.20.1 structure pieces, jigsaw pools and
+  chest loot tables (https://github.com/misode/mcmeta, tag `1.20.1-data`),
+  converted to 1.12 blocks and items by `tools/convert_bastions.py`.
 - **Netherite and Minecraft 26.3 content** (poplar set, red shrub, shelf
   mushroom, straw bed, cushions): Mojang's 26.3 textures and models
   (https://github.com/misode/mcmeta, tag `26.3-assets`).
@@ -40,7 +49,9 @@ The block and item sounds of the 1.20 content (amethyst, copper, chain,
 calcite, basalt, bamboo, cherry wood, hanging signs, chiseled bookshelf,
 decorated pot, suspicious sand and gravel, brushing, the smithing table, axe
 stripping and scraping, deepslate, tuff, honey and honeycomb blocks, waxing,
-the spyglass, honey bottles, bees and beehives, the campfire crackle) are Mojang's **Minecraft 1.20.1** sound files and
+the spyglass, honey bottles, bees and beehives, the campfire crackle, candles,
+scaffolding, gilded blackstone, lanterns, glow squids, glow item frames, the
+camel, sniffer and sniffer egg, piglins, piglin brutes and hoglins) are Mojang's **Minecraft 1.20.1** sound files and
 sounds.json entries (at most 6 variations per sound, to keep the download
 small), copied by the same script. © Mojang Studios / Microsoft.
 

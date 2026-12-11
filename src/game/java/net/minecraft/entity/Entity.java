@@ -937,7 +937,7 @@ public abstract class Entity implements ICommandSender {
 				IBlockState iblockstate1 = this.world.getBlockState(blockpos1);
 				Block block1 = iblockstate1.getBlock();
 
-				if (block1 instanceof BlockFence || block1 instanceof BlockWall || block1 instanceof BlockFenceGate) {
+				if (block1 instanceof BlockFence || block1 instanceof BlockWall || block1 instanceof net.minecraft.block.BlockAeroWall || block1 instanceof BlockFenceGate) {
 					iblockstate = iblockstate1;
 					blockpos = blockpos1;
 				}

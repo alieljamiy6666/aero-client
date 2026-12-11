@@ -71,8 +71,17 @@ public class BlockPinkPetals extends BlockBush implements IGrowable {
 		return true;
 	}
 
-	public int quantityDropped(IBlockState state, int fortune, EaglercraftRandom random) {
-		return ((Integer) state.getValue(FLOWER_AMOUNT)).intValue();
+	/** One item per flower in the block, like 1.20's loot table (1.12 has no state-aware drop count). */
+	public void dropBlockAsItemWithChance(World worldIn, BlockPos pos, IBlockState state, float chance, int fortune) {
+		if (!worldIn.isRemote) {
+			int n = ((Integer) state.getValue(FLOWER_AMOUNT)).intValue();
+
+			for (int i = 0; i < n; ++i) {
+				if (worldIn.rand.nextFloat() <= chance) {
+					spawnAsEntity(worldIn, pos, new ItemStack(this));
+				}
+			}
+		}
 	}
 
 	public boolean canGrow(World worldIn, BlockPos pos, IBlockState state, boolean isClient) {

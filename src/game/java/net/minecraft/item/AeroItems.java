@@ -32,6 +32,10 @@ public final class AeroItems {
 	public static Item HONEYCOMB, HONEY_BOTTLE, SPYGLASS;
 	/** Minecraft 1.20's separate dyes (items 2003-2006). */
 	public static ItemAeroDye BLUE_DYE, WHITE_DYE, BLACK_DYE, BROWN_DYE;
+	/** Minecraft 1.20: the glow squid's glow ink sac (item 2007): makes sign text glow. */
+	public static Item GLOW_INK_SAC;
+	/** Minecraft 1.20 batch 5: the glow item frame (2008) and the bamboo rafts (2009, 2010). */
+	public static Item GLOW_ITEM_FRAME, BAMBOO_RAFT, BAMBOO_CHEST_RAFT;
 
 	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
 	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
@@ -216,6 +220,22 @@ public final class AeroItems {
 		WHITE_DYE = dye(2004, "white_dye", EnumDyeColor.WHITE);
 		BLACK_DYE = dye(2005, "black_dye", EnumDyeColor.BLACK);
 		BROWN_DYE = dye(2006, "brown_dye", EnumDyeColor.BROWN);
+		GLOW_INK_SAC = (new Item()).setUnlocalizedName("glowInkSac").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(2007, "glow_ink_sac", GLOW_INK_SAC);
+		GLOW_ITEM_FRAME = new ItemHangingEntity(net.minecraft.entity.item.EntityGlowItemFrame.class)
+				.setUnlocalizedName("glowItemFrame");
+		Item.registerItem(2008, "glow_item_frame", GLOW_ITEM_FRAME);
+		BAMBOO_RAFT = new ItemBambooRaft(false);
+		Item.registerItem(2009, "bamboo_raft", BAMBOO_RAFT);
+		BAMBOO_CHEST_RAFT = new ItemBambooRaft(true);
+		Item.registerItem(2010, "bamboo_chest_raft", BAMBOO_CHEST_RAFT);
+
+		// ---- batch 5: candles and scaffolding have their own placing rules ----
+		for (net.minecraft.block.BlockCandle candle : AeroBlocks.CANDLES) {
+			Item.registerItemBlock(candle, new ItemCandle(candle));
+		}
+
+		Item.registerItemBlock(AeroBlocks.SCAFFOLDING, new ItemScaffolding(AeroBlocks.SCAFFOLDING));
 	}
 
 	private static ItemAeroDye dye(int id, String name, EnumDyeColor color) {

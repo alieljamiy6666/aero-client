@@ -459,6 +459,11 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			entity = new EntityItemFrame(this.clientWorldController, new BlockPos(d0, d1, d2),
 					EnumFacing.getHorizontal(packetIn.getData()));
 			b = true;
+		} else if (packetIn.getType() == 123) {
+			// Aero Client (1.20): glow item frame
+			entity = new net.minecraft.entity.item.EntityGlowItemFrame(this.clientWorldController,
+					new BlockPos(d0, d1, d2), EnumFacing.getHorizontal(packetIn.getData()));
+			b = true;
 		} else if (packetIn.getType() == 77) {
 			entity = new EntityLeashKnot(this.clientWorldController,
 					new BlockPos(MathHelper.floor(d0), MathHelper.floor(d1), MathHelper.floor(d2)));
@@ -504,6 +509,10 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		} else if (packetIn.getType() == 75) {
 			entity = new EntityExpBottle(this.clientWorldController, d0, d1, d2);
 			b = true;
+		} else if (packetIn.getType() == 121 || packetIn.getType() == 122) {
+			// Aero Client (1.20): bamboo raft / bamboo chest raft
+			entity = new net.minecraft.entity.item.EntityBambooRaft(this.clientWorldController, d0, d1, d2,
+					packetIn.getType() == 122);
 		} else if (packetIn.getType() == 1) {
 			entity = new EntityBoat(this.clientWorldController, d0, d1, d2);
 		} else if (packetIn.getType() == 50) {

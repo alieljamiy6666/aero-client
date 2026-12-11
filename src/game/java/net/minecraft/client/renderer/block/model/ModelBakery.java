@@ -191,6 +191,11 @@ public class ModelBakery {
 		ModelBlockDefinition modelblockdefinition = this.getModelBlockDefinition(resourcelocation);
 		this.registerVariant(modelblockdefinition, new ModelResourceLocation(resourcelocation, "normal"));
 		this.registerVariant(modelblockdefinition, new ModelResourceLocation(resourcelocation, "map"));
+		// Aero Client (Minecraft 1.20): the glow item frame
+		ResourceLocation glow = new ResourceLocation("glow_item_frame");
+		ModelBlockDefinition glowDefinition = this.getModelBlockDefinition(glow);
+		this.registerVariant(glowDefinition, new ModelResourceLocation(glow, "normal"));
+		this.registerVariant(glowDefinition, new ModelResourceLocation(glow, "map"));
 	}
 
 	private void registerVariant(ModelBlockDefinition blockstateDefinition, ModelResourceLocation location) {

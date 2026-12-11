@@ -19,7 +19,8 @@ public final class AeroSounds {
 			CALCITE, COPPER, CHAIN, BASALT, BAMBOO, BAMBOO_SAPLING, BAMBOO_WOOD, CHERRY_WOOD, CHERRY_LEAVES,
 			CHERRY_SAPLING, PINK_PETALS, HANGING_SIGN, BAMBOO_WOOD_HANGING_SIGN, CHERRY_WOOD_HANGING_SIGN,
 			CHISELED_BOOKSHELF, DECORATED_POT, SUSPICIOUS_SAND, SUSPICIOUS_GRAVEL, DEEPSLATE, POLISHED_DEEPSLATE,
-			DEEPSLATE_BRICKS, DEEPSLATE_TILES, TUFF, HONEY_BLOCK, CORAL_BLOCK;
+			DEEPSLATE_BRICKS, DEEPSLATE_TILES, TUFF, HONEY_BLOCK, CORAL_BLOCK, CANDLE, SCAFFOLDING, GILDED_BLACKSTONE,
+			LANTERN;
 
 	public static SoundEvent AMETHYST_BLOCK_CHIME, CHISELED_BOOKSHELF_INSERT, CHISELED_BOOKSHELF_INSERT_ENCHANTED,
 			CHISELED_BOOKSHELF_PICKUP, CHISELED_BOOKSHELF_PICKUP_ENCHANTED, DECORATED_POT_SHATTER, SMITHING_TABLE_USE,
@@ -27,7 +28,17 @@ public final class AeroSounds {
 			HONEYCOMB_WAX_ON, AXE_WAX_OFF, SPYGLASS_USE, SPYGLASS_STOP_USING, HONEY_BOTTLE_DRINK, BEE_LOOP,
 			BEE_LOOP_AGGRESSIVE, BEE_HURT, BEE_DEATH, BEE_STING, BEE_POLLINATE, BEEHIVE_DRIP, BEEHIVE_ENTER,
 			BEEHIVE_EXIT, BEEHIVE_SHEAR, BEEHIVE_WORK, HONEY_BLOCK_SLIDE, CAMPFIRE_CRACKLE, DYE_USE,
-			SIGN_WAXED_INTERACT_FAIL;
+			SIGN_WAXED_INTERACT_FAIL, GLOW_INK_SAC_USE, INK_SAC_USE, CANDLE_AMBIENT, CANDLE_EXTINGUISH,
+			CAKE_ADD_CANDLE, SNIFFER_EGG_CRACK, SNIFFER_EGG_HATCH, SNIFFER_EGG_PLOP, GLOW_SQUID_AMBIENT,
+			GLOW_SQUID_HURT, GLOW_SQUID_DEATH, GLOW_SQUID_SQUIRT, GLOW_ITEM_FRAME_ADD_ITEM, GLOW_ITEM_FRAME_BREAK,
+			GLOW_ITEM_FRAME_PLACE, GLOW_ITEM_FRAME_REMOVE_ITEM, GLOW_ITEM_FRAME_ROTATE_ITEM, CAMEL_AMBIENT,
+			CAMEL_DASH, CAMEL_DASH_READY, CAMEL_DEATH, CAMEL_EAT, CAMEL_HURT, CAMEL_SADDLE, CAMEL_SIT, CAMEL_STAND,
+			CAMEL_STEP, CAMEL_STEP_SAND, SNIFFER_DEATH, SNIFFER_DIGGING, SNIFFER_DIGGING_STOP, SNIFFER_DROP_SEED,
+			SNIFFER_EAT, SNIFFER_HAPPY, SNIFFER_HURT, SNIFFER_IDLE, SNIFFER_SCENTING, SNIFFER_SEARCHING,
+			SNIFFER_SNIFFING, SNIFFER_STEP, SQUID_SQUIRT, PIGLIN_ADMIRING_ITEM, PIGLIN_AMBIENT, PIGLIN_ANGRY,
+			PIGLIN_CONVERTED_TO_ZOMBIFIED, PIGLIN_DEATH, PIGLIN_HURT, PIGLIN_STEP, PIGLIN_BRUTE_AMBIENT,
+			PIGLIN_BRUTE_ANGRY, PIGLIN_BRUTE_CONVERTED_TO_ZOMBIFIED, PIGLIN_BRUTE_DEATH, PIGLIN_BRUTE_HURT,
+			PIGLIN_BRUTE_STEP, HOGLIN_AMBIENT, HOGLIN_ANGRY, HOGLIN_ATTACK, HOGLIN_DEATH, HOGLIN_HURT, HOGLIN_STEP;
 
 	private AeroSounds() {
 	}
@@ -124,6 +135,72 @@ public final class AeroSounds {
 		CAMPFIRE_CRACKLE = sound("block.campfire.crackle");
 		DYE_USE = sound("item.dye.use");
 		SIGN_WAXED_INTERACT_FAIL = sound("block.sign.waxed_interact_fail");
+		GLOW_INK_SAC_USE = sound("item.glow_ink_sac.use");
+		INK_SAC_USE = sound("item.ink_sac.use");
+
+		// ---- batch 5: candles, scaffolding, blackstone, lanterns, glow squid, camel, sniffer ----
+		CANDLE = type("candle");
+		SCAFFOLDING = type("scaffolding");
+		GILDED_BLACKSTONE = type("gilded_blackstone");
+		LANTERN = type("lantern");
+		CANDLE_AMBIENT = sound("block.candle.ambient");
+		CANDLE_EXTINGUISH = sound("block.candle.extinguish");
+		CAKE_ADD_CANDLE = sound("block.cake.add_candle");
+		SNIFFER_EGG_CRACK = sound("block.sniffer_egg.crack");
+		SNIFFER_EGG_HATCH = sound("block.sniffer_egg.hatch");
+		SNIFFER_EGG_PLOP = sound("block.sniffer_egg.plop");
+		GLOW_SQUID_AMBIENT = sound("entity.glow_squid.ambient");
+		GLOW_SQUID_HURT = sound("entity.glow_squid.hurt");
+		GLOW_SQUID_DEATH = sound("entity.glow_squid.death");
+		GLOW_SQUID_SQUIRT = sound("entity.glow_squid.squirt");
+		GLOW_ITEM_FRAME_ADD_ITEM = sound("entity.glow_item_frame.add_item");
+		GLOW_ITEM_FRAME_BREAK = sound("entity.glow_item_frame.break");
+		GLOW_ITEM_FRAME_PLACE = sound("entity.glow_item_frame.place");
+		GLOW_ITEM_FRAME_REMOVE_ITEM = sound("entity.glow_item_frame.remove_item");
+		GLOW_ITEM_FRAME_ROTATE_ITEM = sound("entity.glow_item_frame.rotate_item");
+		CAMEL_AMBIENT = sound("entity.camel.ambient");
+		CAMEL_DASH = sound("entity.camel.dash");
+		CAMEL_DASH_READY = sound("entity.camel.dash_ready");
+		CAMEL_DEATH = sound("entity.camel.death");
+		CAMEL_EAT = sound("entity.camel.eat");
+		CAMEL_HURT = sound("entity.camel.hurt");
+		CAMEL_SADDLE = SoundEvents.ENTITY_HORSE_SADDLE; // 1.20's entity.camel.saddle plays the horse's sound
+		CAMEL_SIT = sound("entity.camel.sit");
+		CAMEL_STAND = sound("entity.camel.stand");
+		CAMEL_STEP = sound("entity.camel.step");
+		CAMEL_STEP_SAND = sound("entity.camel.step_sand");
+		SNIFFER_DEATH = sound("entity.sniffer.death");
+		SNIFFER_DIGGING = sound("entity.sniffer.digging");
+		SNIFFER_DIGGING_STOP = sound("entity.sniffer.digging_stop");
+		SNIFFER_DROP_SEED = sound("entity.sniffer.drop_seed");
+		SNIFFER_EAT = sound("entity.sniffer.eat");
+		SNIFFER_HAPPY = sound("entity.sniffer.happy");
+		SNIFFER_HURT = sound("entity.sniffer.hurt");
+		SNIFFER_IDLE = sound("entity.sniffer.idle");
+		SNIFFER_SCENTING = sound("entity.sniffer.scenting");
+		SNIFFER_SEARCHING = sound("entity.sniffer.searching");
+		SNIFFER_SNIFFING = sound("entity.sniffer.sniffing");
+		SNIFFER_STEP = sound("entity.sniffer.step");
+		SQUID_SQUIRT = sound("entity.squid.squirt");
+		PIGLIN_ADMIRING_ITEM = sound("entity.piglin.admiring_item");
+		PIGLIN_AMBIENT = sound("entity.piglin.ambient");
+		PIGLIN_ANGRY = sound("entity.piglin.angry");
+		PIGLIN_CONVERTED_TO_ZOMBIFIED = sound("entity.piglin.converted_to_zombified");
+		PIGLIN_DEATH = sound("entity.piglin.death");
+		PIGLIN_HURT = sound("entity.piglin.hurt");
+		PIGLIN_STEP = sound("entity.piglin.step");
+		PIGLIN_BRUTE_AMBIENT = sound("entity.piglin_brute.ambient");
+		PIGLIN_BRUTE_ANGRY = sound("entity.piglin_brute.angry");
+		PIGLIN_BRUTE_CONVERTED_TO_ZOMBIFIED = sound("entity.piglin_brute.converted_to_zombified");
+		PIGLIN_BRUTE_DEATH = sound("entity.piglin_brute.death");
+		PIGLIN_BRUTE_HURT = sound("entity.piglin_brute.hurt");
+		PIGLIN_BRUTE_STEP = sound("entity.piglin_brute.step");
+		HOGLIN_AMBIENT = sound("entity.hoglin.ambient");
+		HOGLIN_ANGRY = sound("entity.hoglin.angry");
+		HOGLIN_ATTACK = sound("entity.hoglin.attack");
+		HOGLIN_DEATH = sound("entity.hoglin.death");
+		HOGLIN_HURT = sound("entity.hoglin.hurt");
+		HOGLIN_STEP = sound("entity.hoglin.step");
 	}
 
 	/** The hanging sign sounds for a wood ("bamboo" and "cherry" have their own, like 1.20). */

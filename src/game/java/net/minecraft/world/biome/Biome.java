@@ -155,6 +155,9 @@ public abstract class Biome {
 		this.spawnableMonsterList.add(new Biome.SpawnListEntry(EntityEnderman.class, 10, 1, 4));
 		this.spawnableMonsterList.add(new Biome.SpawnListEntry(EntityWitch.class, 5, 1, 1));
 		this.spawnableWaterCreatureList.add(new Biome.SpawnListEntry(EntitySquid.class, 10, 4, 4));
+		// Aero Client (Minecraft 1.20): glow squids in pitch-dark water at y 30 and below
+		this.spawnableWaterCreatureList
+				.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityGlowSquid.class, 10, 2, 4));
 		this.spawnableCaveCreatureList.add(new Biome.SpawnListEntry(EntityBat.class, 10, 8, 8));
 	}
 

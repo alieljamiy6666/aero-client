@@ -125,6 +125,10 @@ public class ParticleManager {
 		this.registerParticle(EnumParticleTypes.CAMPFIRE_SIGNAL_SMOKE.getParticleID(), new ParticleCampfireSmoke.SignalFactory());
 		this.registerParticle(EnumParticleTypes.DRIPPING_HONEY.getParticleID(), new ParticleAeroDrip.HoneyFactory());
 		this.registerParticle(EnumParticleTypes.FALLING_NECTAR.getParticleID(), new ParticleAeroDrip.NectarFactory());
+		this.registerParticle(EnumParticleTypes.SMALL_FLAME.getParticleID(), new ParticleAero120.SmallFlameFactory());
+		this.registerParticle(EnumParticleTypes.GLOW.getParticleID(), new ParticleAero120.GlowFactory());
+		this.registerParticle(EnumParticleTypes.GLOW_SQUID_INK.getParticleID(), new ParticleAero120.GlowInkFactory());
+		this.registerParticle(EnumParticleTypes.SQUID_INK.getParticleID(), new ParticleAero120.InkFactory());
 	}
 
 	public void registerParticle(int id, IParticleFactory particleFactory) {

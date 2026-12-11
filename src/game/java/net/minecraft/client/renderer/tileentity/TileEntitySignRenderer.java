@@ -1,17 +1,13 @@
 package net.minecraft.client.renderer.tileentity;
 
-import java.util.List;
-
 import net.lax1dude.eaglercraft.opengl.EaglercraftGPU;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.gui.GuiUtilRenderComponents;
 import net.minecraft.client.model.ModelSign;
 import net.minecraft.init.Blocks;
 import net.minecraft.tileentity.TileEntitySign;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.text.ITextComponent;
 
 public class TileEntitySignRenderer extends TileEntitySpecialRenderer<TileEntitySign> {
 	private static final ResourceLocation SIGN_TEXTURE = new ResourceLocation("textures/entity/sign.png");
@@ -71,30 +67,23 @@ public class TileEntitySignRenderer extends TileEntitySpecialRenderer<TileEntity
 		this.model.renderSign();
 		GlStateManager.popMatrix();
 		FontRenderer fontrenderer = this.getFontRenderer();
-		float f3 = 0.010416667F;
-		GlStateManager.translate(0.0F, 0.33333334F, 0.046666667F);
-		GlStateManager.scale(0.010416667F, -0.010416667F, 0.010416667F);
-		EaglercraftGPU.glNormal3f(0.0F, 0.0F, -0.010416667F);
-		GlStateManager.depthMask(false);
-		int i = 0;
 
 		if (p_192841_9_ < 0) {
-			for (int j = 0; j < p_192841_1_.signText.length; ++j) {
-				if (p_192841_1_.signText[j] != null) {
-					ITextComponent itextcomponent = p_192841_1_.signText[j];
-					List<ITextComponent> list = GuiUtilRenderComponents.splitText(itextcomponent, 90, fontrenderer,
-							false, true);
-					String s = list != null && !list.isEmpty() ? ((ITextComponent) list.get(0)).getFormattedText() : "";
+			// Aero Client (1.20): both sides of the board have text, each with its own dye and glow
+			for (int side = 0; side < 2; ++side) {
+				GlStateManager.pushMatrix();
 
-					if (j == p_192841_1_.lineBeingEdited) {
-						s = "> " + s + " <";
-						fontrenderer.drawString(s, -fontrenderer.getStringWidth(s) / 2,
-								j * 10 - p_192841_1_.signText.length * 5, 0);
-					} else {
-						fontrenderer.drawString(s, -fontrenderer.getStringWidth(s) / 2,
-								j * 10 - p_192841_1_.signText.length * 5, 0);
-					}
+				if (side == 1) {
+					GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
 				}
+
+				GlStateManager.translate(0.0F, 0.33333334F, 0.046666667F);
+				GlStateManager.scale(0.010416667F, -0.010416667F, 0.010416667F);
+				EaglercraftGPU.glNormal3f(0.0F, 0.0F, -0.010416667F);
+				GlStateManager.depthMask(false);
+				AeroSignText.draw(fontrenderer, p_192841_1_, side == 1, 10, 90);
+				GlStateManager.depthMask(true);
+				GlStateManager.popMatrix();
 			}
 		}
 

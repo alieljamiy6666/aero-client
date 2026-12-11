@@ -229,6 +229,15 @@ public class RenderManager {
 		this.entityRenderMap.put(EntityAreaEffectCloud.class, new RenderAreaEffectCloud(this));
 		this.entityRenderMap.put(net.minecraft.entity.item.EntityCushionSeat.class, new RenderCushionSeat(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityBee.class, new RenderBee(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntityGlowSquid.class, new RenderGlowSquid(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntityCamel.class, new RenderCamel(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntitySniffer.class, new RenderSniffer(this));
+		this.entityRenderMap.put(net.minecraft.entity.item.EntityBambooRaft.class, new RenderBambooRaft(this));
+		this.entityRenderMap.put(net.minecraft.entity.monster.EntityPiglin.class, new RenderPiglin(this));
+		this.entityRenderMap.put(net.minecraft.entity.monster.EntityPiglinBrute.class, new RenderPiglin(this));
+		this.entityRenderMap.put(net.minecraft.entity.monster.EntityHoglin.class, new RenderHoglin(this));
+		this.entityRenderMap.put(net.minecraft.entity.item.EntityGlowItemFrame.class,
+				this.entityRenderMap.get(EntityItemFrame.class));
 		this.entityRenderMap.put(EntityHorse.class, new RenderHorse(this));
 		this.entityRenderMap.put(EntitySkeletonHorse.class, new RenderAbstractHorse(this));
 		this.entityRenderMap.put(EntityZombieHorse.class, new RenderAbstractHorse(this));

@@ -1249,12 +1249,23 @@ public abstract class EntityLivingBase extends Entity {
 			IBlockState iblockstate = this.world.getBlockState(blockpos);
 			Block block = iblockstate.getBlock();
 
+			if (block instanceof net.minecraft.block.BlockScaffolding) {
+				return true; // Aero Client (1.20): scaffolding is climbable
+			}
+
 			if (block != Blocks.LADDER && block != Blocks.VINE) {
 				return block instanceof BlockTrapDoor && this.canGoThroughtTrapDoorOnLadder(blockpos, iblockstate);
 			} else {
 				return true;
 			}
 		}
+	}
+
+	/** Aero Client (1.20): the feet are in scaffolding (jump climbs it, sneaking doesn't hold you). */
+	public boolean inScaffolding() {
+		return this.world.getBlockState(new BlockPos(MathHelper.floor(this.posX),
+				MathHelper.floor(this.getEntityBoundingBox().minY), MathHelper.floor(this.posZ)))
+				.getBlock() instanceof net.minecraft.block.BlockScaffolding;
 	}
 
 	private boolean canGoThroughtTrapDoorOnLadder(BlockPos pos, IBlockState state) {
@@ -1858,7 +1869,8 @@ public abstract class EntityLivingBase extends Entity {
 								this.motionY = -0.15D;
 							}
 
-							boolean flag = this.isSneaking() && this instanceof EntityPlayer;
+							// Aero Client (1.20): sneaking holds you on a ladder, but not in scaffolding
+							boolean flag = this.isSneaking() && this instanceof EntityPlayer && !this.inScaffolding();
 
 							if (flag && this.motionY < 0.0D) {
 								this.motionY = 0.0D;
@@ -1867,7 +1879,7 @@ public abstract class EntityLivingBase extends Entity {
 
 						this.moveEntity(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
 
-						if (this.isCollidedHorizontally && this.isOnLadder()) {
+						if ((this.isCollidedHorizontally || this.isJumping && this.inScaffolding()) && this.isOnLadder()) {
 							this.motionY = 0.2D;
 						}
 

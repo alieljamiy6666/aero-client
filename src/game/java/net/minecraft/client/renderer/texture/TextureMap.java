@@ -89,6 +89,8 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 			for (int i = 0; i < net.minecraft.client.particle.ParticleCampfireSmoke.SPRITES; ++i) {
 				this.registerSprite(net.minecraft.client.particle.ParticleCampfireSmoke.sprite(i));
 			}
+
+			this.registerSprite(net.minecraft.client.particle.ParticleAero120.GLOW_SPRITE);
 		}
 
 		this.initMissingImage();

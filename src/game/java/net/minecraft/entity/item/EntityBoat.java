@@ -767,8 +767,7 @@ public class EntityBoat extends Entity {
 
 						if (this.world.getGameRules().getBoolean("doEntityDrops")) {
 							for (int i = 0; i < 3; ++i) {
-								this.entityDropItem(new ItemStack(Item.getItemFromBlock(Blocks.PLANKS), 1,
-										this.getBoatType().getMetadata()), 0.0F);
+								this.entityDropItem(this.crashPlanks(), 0.0F);
 							}
 
 							for (int j = 0; j < 2; ++j) {
@@ -784,6 +783,11 @@ public class EntityBoat extends Entity {
 				this.fallDistance = (float) ((double) this.fallDistance - y);
 			}
 		}
+	}
+
+	/** Aero Client: the planks a boat breaks into when it falls (the bamboo raft: bamboo planks). */
+	protected ItemStack crashPlanks() {
+		return new ItemStack(Item.getItemFromBlock(Blocks.PLANKS), 1, this.getBoatType().getMetadata());
 	}
 
 	public boolean getPaddleState(int p_184457_1_) {

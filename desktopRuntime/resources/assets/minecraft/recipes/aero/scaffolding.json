@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "I~I",
+        "I I",
+        "I I"
+    ],
+    "key": {
+        "I": {
+            "item": "minecraft:bamboo",
+            "data": 0
+        },
+        "~": {
+            "item": "minecraft:string",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:scaffolding",
+        "count": 6,
+        "data": 0
+    }
+}

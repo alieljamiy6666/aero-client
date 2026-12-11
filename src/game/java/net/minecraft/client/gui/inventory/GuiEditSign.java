@@ -38,10 +38,7 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 
 	public GuiEditSign(TileEntitySign teSign) {
 		this.tileSign = teSign;
-		this.lines = teSign instanceof net.minecraft.tileentity.TileEntityHangingSign
-				? ((net.minecraft.tileentity.TileEntityHangingSign) teSign)
-						.getText(((net.minecraft.tileentity.TileEntityHangingSign) teSign).editingBack)
-				: teSign.signText;
+		this.lines = teSign.getText(teSign.editingBack);
 	}
 
 	/**
@@ -163,9 +160,8 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 				s = "> " + s + " <";
 			}
 
-			net.minecraft.tileentity.TileEntityHangingSign hs = (net.minecraft.tileentity.TileEntityHangingSign) this.tileSign;
 			this.fontRendererObj.drawString(s, -this.fontRendererObj.getStringWidth(s) / 2, j * lineHeight - half,
-					net.minecraft.tileentity.TileEntityHangingSign.textColor(hs.getColor(hs.editingBack)));
+					TileEntitySign.textColor(this.tileSign.getColor(this.tileSign.editingBack)));
 		}
 
 		GlStateManager.popMatrix();
@@ -217,7 +213,14 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 			this.tileSign.lineBeingEdited = this.editLine;
 		}
 
+		// Aero Client (1.20): show the side being edited, at its full text color
+		if (this.tileSign.editingBack) {
+			GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
+		}
+
+		net.minecraft.client.renderer.tileentity.AeroSignText.guiPreview = true;
 		TileEntityRendererDispatcher.instance.renderTileEntityAt(this.tileSign, -0.5D, -0.75D, -0.5D, 0.0F);
+		net.minecraft.client.renderer.tileentity.AeroSignText.guiPreview = false;
 		this.tileSign.lineBeingEdited = -1;
 		GlStateManager.popMatrix();
 		super.drawScreen0(mouseX, mouseY, partialTicks);

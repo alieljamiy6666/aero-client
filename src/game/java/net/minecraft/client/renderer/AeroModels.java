@@ -41,12 +41,6 @@ public final class AeroModels {
 		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_SAPLING,
 				(new StateMap.Builder()).ignore(BlockAeroSapling.STAGE).build());
 		shapes.registerBlockWithStateMapper(AeroBlocks.CHERRY.leaves, leaves);
-		// one-look walls (deepslate): no cobblestone/mossy variant in their blockstates
-		StateMap wall = (new StateMap.Builder()).ignore(net.minecraft.block.BlockWall.VARIANT).build();
-		shapes.registerBlockWithStateMapper(AeroBlocks.COBBLED_DEEPSLATE_WALL, wall);
-		shapes.registerBlockWithStateMapper(AeroBlocks.POLISHED_DEEPSLATE_WALL, wall);
-		shapes.registerBlockWithStateMapper(AeroBlocks.DEEPSLATE_BRICK_WALL, wall);
-		shapes.registerBlockWithStateMapper(AeroBlocks.DEEPSLATE_TILE_WALL, wall);
 		shapes.registerBlockWithStateMapper(AeroBlocks.CHERRY.sapling,
 				(new StateMap.Builder()).ignore(BlockAeroSapling.STAGE).build());
 		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CHERRY, AeroBlocks.BAMBOO }) {
@@ -60,6 +54,9 @@ public final class AeroModels {
 				(new StateMap.Builder()).ignore(BlockDoor.POWERED).build());
 		shapes.registerBlockWithStateMapper(AeroBlocks.STRAW_BED,
 				(new StateMap.Builder()).ignore(BlockBed.OCCUPIED).build());
+		// Minecraft 1.20: scaffolding looks the same at every distance (only "bottom" changes it)
+		shapes.registerBlockWithStateMapper(AeroBlocks.SCAFFOLDING,
+				(new StateMap.Builder()).ignore(net.minecraft.block.BlockScaffolding.DISTANCE).build());
 	}
 
 	private static String colorName(int meta) {
@@ -141,6 +138,11 @@ public final class AeroModels {
 			more.add(sign);
 		}
 		more.addAll(AeroBlocks.ITEM_BLOCKS_120B);
+		// Minecraft 1.20 batch 5: blocks with their own item class
+		for (Block candle : AeroBlocks.CANDLES) {
+			more.add(candle);
+		}
+		more.add(AeroBlocks.SCAFFOLDING);
 		for (Block block : more) {
 			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
 		}
@@ -166,6 +168,10 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.WHITE_DYE);
 		moreItems.add(net.minecraft.item.AeroItems.BLACK_DYE);
 		moreItems.add(net.minecraft.item.AeroItems.BROWN_DYE);
+		moreItems.add(net.minecraft.item.AeroItems.GLOW_INK_SAC);
+		moreItems.add(net.minecraft.item.AeroItems.GLOW_ITEM_FRAME);
+		moreItems.add(net.minecraft.item.AeroItems.BAMBOO_RAFT);
+		moreItems.add(net.minecraft.item.AeroItems.BAMBOO_CHEST_RAFT);
 		for (Item item : moreItems) {
 			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());
 		}

@@ -130,14 +130,19 @@ public class TileEntityBrushable extends TileEntity {
 		}
 	}
 
-	/** Loot close to 1.20's desert / ocean archaeology tables (plus the sniffer's seeds). */
+	/**
+	 * Loot close to 1.20's desert / ocean archaeology tables. The sniffer egg
+	 * comes from 1.20's warm ocean ruins (1.12 has no ocean ruins, so ocean
+	 * floor gravel has it); torchflower seeds and pitcher pods come only from
+	 * sniffers now, like 1.20.
+	 */
 	public static ItemStack pickLoot(boolean gravel, EaglercraftRandom rand) {
 		Object[][] table = gravel
 				? new Object[][] { { "angler", 2 }, { "shelter", 2 }, { "snort", 2 }, { "blade", 2 },
 						{ "explorer", 2 }, { "mourner", 2 }, { "plenty", 2 }, { "burn", 1 }, { "danger", 1 },
 						{ "friend", 1 }, { "heart", 1 }, { "heartbreak", 1 }, { "howl", 1 }, { "sheaf", 1 },
 						{ Items.EMERALD, 2 }, { Items.WHEAT, 2 }, { Items.COAL, 2 }, { Items.GOLD_NUGGET, 2 },
-						{ Items.IRON_AXE, 1 }, { Items.TORCHFLOWER_SEEDS, 2 }, { Items.PITCHER_POD, 2 },
+						{ Items.IRON_AXE, 1 }, { Item.getItemFromBlock(AeroBlocks.SNIFFER_EGG), 1 },
 						// 1.20's trail ruins templates (1.12 has no trail ruins)
 						{ Item.getByNameOrId("wayfinder_armor_trim_smithing_template"), 1 },
 						{ Item.getByNameOrId("raiser_armor_trim_smithing_template"), 1 },
@@ -145,8 +150,7 @@ public class TileEntityBrushable extends TileEntity {
 						{ Item.getByNameOrId("host_armor_trim_smithing_template"), 1 } }
 				: new Object[][] { { "archer", 3 }, { "miner", 3 }, { "prize", 3 }, { "skull", 3 }, { "arms_up", 2 },
 						{ "brewer", 2 }, { Items.DIAMOND, 1 }, { Items.EMERALD, 2 }, { Items.GUNPOWDER, 2 },
-						{ Item.getItemFromBlock(Blocks.TNT), 1 }, { Items.BRICK, 2 }, { Items.STICK, 2 },
-						{ Items.TORCHFLOWER_SEEDS, 2 }, { Items.PITCHER_POD, 2 } };
+						{ Item.getItemFromBlock(Blocks.TNT), 1 }, { Items.BRICK, 2 }, { Items.STICK, 2 } };
 		int total = 0;
 
 		for (Object[] e : table) {

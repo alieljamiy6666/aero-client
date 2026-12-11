@@ -1056,6 +1056,1241 @@
     "subtitle": "subtitles.block.sign.waxed_interact_fail",
     "subtitle_text": "Sign wobbles"
   },
+  "item.glow_ink_sac.use": {
+    "sounds": [
+      {
+        "name": "item/ink_sac/ink_sac1"
+      },
+      {
+        "name": "item/ink_sac/ink_sac1",
+        "pitch": 0.95
+      },
+      {
+        "name": "item/ink_sac/ink_sac1",
+        "pitch": 1.05
+      },
+      {
+        "name": "item/ink_sac/ink_sac2"
+      },
+      {
+        "name": "item/ink_sac/ink_sac2",
+        "pitch": 0.95
+      },
+      {
+        "name": "item/ink_sac/ink_sac2",
+        "pitch": 1.05
+      }
+    ],
+    "subtitle": "subtitles.item.glow_ink_sac.use",
+    "subtitle_text": "Glow Ink Sac splotches"
+  },
+  "item.ink_sac.use": {
+    "sounds": [
+      {
+        "name": "item/ink_sac/ink_sac1",
+        "pitch": 0.85
+      },
+      {
+        "name": "item/ink_sac/ink_sac1",
+        "pitch": 0.88
+      },
+      {
+        "name": "item/ink_sac/ink_sac1",
+        "pitch": 0.9
+      },
+      {
+        "name": "item/ink_sac/ink_sac2",
+        "pitch": 0.85
+      },
+      {
+        "name": "item/ink_sac/ink_sac2",
+        "pitch": 0.88
+      },
+      {
+        "name": "item/ink_sac/ink_sac2",
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.item.ink_sac.use",
+    "subtitle_text": "Ink Sac splotches"
+  },
+  "block.candle.ambient": {
+    "sounds": [
+      {
+        "name": "block/candle/ambient1"
+      },
+      {
+        "name": "block/candle/ambient1",
+        "volume": 0.7,
+        "pitch": 0.8
+      },
+      {
+        "name": "block/candle/ambient1",
+        "volume": 0.8,
+        "pitch": 0.9
+      },
+      {
+        "name": "block/candle/ambient2"
+      },
+      {
+        "name": "block/candle/ambient2",
+        "volume": 0.7,
+        "pitch": 0.8
+      },
+      {
+        "name": "block/candle/ambient2",
+        "volume": 0.8,
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.candle.crackle",
+    "subtitle_text": "Candle crackles"
+  },
+  "block.candle.extinguish": {
+    "sounds": [
+      {
+        "name": "block/candle/extinguish1"
+      },
+      {
+        "name": "block/candle/extinguish1",
+        "volume": 0.9
+      },
+      {
+        "name": "block/candle/extinguish1",
+        "pitch": 0.9
+      },
+      {
+        "name": "block/candle/extinguish1",
+        "volume": 0.9,
+        "pitch": 0.9
+      },
+      {
+        "name": "block/candle/extinguish1",
+        "pitch": 1.1
+      },
+      {
+        "name": "block/candle/extinguish1",
+        "volume": 0.9,
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.block.fire.extinguish",
+    "subtitle_text": "Fire extinguished"
+  },
+  "block.cake.add_candle": {
+    "sounds": [
+      {
+        "name": "block/cake/add_candle1"
+      },
+      {
+        "name": "block/cake/add_candle2"
+      },
+      {
+        "name": "block/cake/add_candle3"
+      }
+    ],
+    "subtitle": "subtitles.block.cake.add_candle",
+    "subtitle_text": "Cake squishes"
+  },
+  "block.sniffer_egg.crack": {
+    "sounds": [
+      {
+        "name": "mob/turtle/egg/egg_crack1",
+        "pitch": 0.8
+      },
+      {
+        "name": "mob/turtle/egg/egg_crack2",
+        "pitch": 0.8
+      },
+      {
+        "name": "mob/turtle/egg/egg_crack3",
+        "pitch": 0.8
+      },
+      {
+        "name": "mob/turtle/egg/egg_crack4",
+        "pitch": 0.8
+      },
+      {
+        "name": "mob/turtle/egg/egg_crack5",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.sniffer_egg.crack",
+    "subtitle_text": "Sniffer Egg cracks"
+  },
+  "block.sniffer_egg.hatch": {
+    "sounds": [
+      {
+        "name": "mob/turtle/egg/egg_break1",
+        "pitch": 0.8
+      },
+      {
+        "name": "mob/turtle/egg/egg_break2",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.sniffer_egg.hatch",
+    "subtitle_text": "Sniffer Egg hatches"
+  },
+  "block.sniffer_egg.plop": {
+    "sounds": [
+      {
+        "name": "mob/chicken/plop",
+        "pitch": 0.6
+      },
+      {
+        "name": "mob/chicken/plop",
+        "pitch": 0.7
+      },
+      {
+        "name": "mob/chicken/plop",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.sniffer_egg.plop",
+    "subtitle_text": "Sniffer plops"
+  },
+  "entity.glow_squid.ambient": {
+    "sounds": [
+      {
+        "name": "entity/glow_squid/ambient1"
+      },
+      {
+        "name": "entity/glow_squid/ambient2"
+      },
+      {
+        "name": "entity/glow_squid/ambient3"
+      },
+      {
+        "name": "entity/glow_squid/ambient4"
+      },
+      {
+        "name": "entity/glow_squid/ambient5"
+      }
+    ],
+    "subtitle": "subtitles.entity.glow_squid.ambient",
+    "subtitle_text": "Glow Squid swims"
+  },
+  "entity.glow_squid.hurt": {
+    "sounds": [
+      {
+        "name": "entity/glow_squid/hurt1"
+      },
+      {
+        "name": "entity/glow_squid/hurt2"
+      },
+      {
+        "name": "entity/glow_squid/hurt3"
+      },
+      {
+        "name": "entity/glow_squid/hurt4"
+      }
+    ],
+    "subtitle": "subtitles.entity.glow_squid.hurt",
+    "subtitle_text": "Glow Squid hurts"
+  },
+  "entity.glow_squid.death": {
+    "sounds": [
+      {
+        "name": "entity/glow_squid/death1"
+      },
+      {
+        "name": "entity/glow_squid/death2"
+      },
+      {
+        "name": "entity/glow_squid/death3"
+      }
+    ],
+    "subtitle": "subtitles.entity.glow_squid.death",
+    "subtitle_text": "Glow Squid dies"
+  },
+  "entity.glow_squid.squirt": {
+    "sounds": [
+      {
+        "name": "entity/glow_squid/squirt1"
+      },
+      {
+        "name": "entity/glow_squid/squirt2"
+      },
+      {
+        "name": "entity/glow_squid/squirt3"
+      }
+    ],
+    "subtitle": "subtitles.entity.glow_squid.squirt",
+    "subtitle_text": "Glow Squid shoots ink"
+  },
+  "entity.glow_item_frame.add_item": {
+    "sounds": [
+      {
+        "name": "entity/itemframe/add_item1"
+      },
+      {
+        "name": "entity/itemframe/add_item2"
+      },
+      {
+        "name": "entity/itemframe/add_item3"
+      },
+      {
+        "name": "entity/itemframe/add_item4"
+      }
+    ],
+    "subtitle": "subtitles.entity.glow_item_frame.add_item",
+    "subtitle_text": "Glow Item Frame fills"
+  },
+  "entity.glow_item_frame.break": {
+    "sounds": [
+      {
+        "name": "entity/itemframe/break1"
+      },
+      {
+        "name": "entity/itemframe/break2"
+      },
+      {
+        "name": "entity/itemframe/break3"
+      }
+    ],
+    "subtitle": "subtitles.entity.glow_item_frame.break",
+    "subtitle_text": "Glow Item Frame breaks"
+  },
+  "entity.glow_item_frame.place": {
+    "sounds": [
+      {
+        "name": "entity/itemframe/place1"
+      },
+      {
+        "name": "entity/itemframe/place2"
+      },
+      {
+        "name": "entity/itemframe/place3"
+      },
+      {
+        "name": "entity/itemframe/place4"
+      }
+    ],
+    "subtitle": "subtitles.entity.glow_item_frame.place",
+    "subtitle_text": "Glow Item Frame placed"
+  },
+  "entity.glow_item_frame.remove_item": {
+    "sounds": [
+      {
+        "name": "entity/itemframe/remove_item1"
+      },
+      {
+        "name": "entity/itemframe/remove_item2"
+      },
+      {
+        "name": "entity/itemframe/remove_item3"
+      },
+      {
+        "name": "entity/itemframe/remove_item4"
+      }
+    ],
+    "subtitle": "subtitles.entity.glow_item_frame.remove_item",
+    "subtitle_text": "Glow Item Frame empties"
+  },
+  "entity.glow_item_frame.rotate_item": {
+    "sounds": [
+      {
+        "name": "entity/itemframe/rotate_item1"
+      },
+      {
+        "name": "entity/itemframe/rotate_item2"
+      },
+      {
+        "name": "entity/itemframe/rotate_item3"
+      },
+      {
+        "name": "entity/itemframe/rotate_item4"
+      }
+    ],
+    "subtitle": "subtitles.entity.glow_item_frame.rotate_item",
+    "subtitle_text": "Glow Item Frame clicks"
+  },
+  "entity.camel.ambient": {
+    "sounds": [
+      {
+        "name": "mob/camel/ambient1",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/camel/ambient2",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/camel/ambient3",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/camel/ambient4",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/camel/ambient5",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/camel/ambient6",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.entity.camel.ambient",
+    "subtitle_text": "Camel grunts"
+  },
+  "entity.camel.dash": {
+    "sounds": [
+      {
+        "name": "mob/camel/dash1"
+      },
+      {
+        "name": "mob/camel/dash2"
+      },
+      {
+        "name": "mob/camel/dash3"
+      },
+      {
+        "name": "mob/camel/dash4"
+      },
+      {
+        "name": "mob/camel/dash5"
+      },
+      {
+        "name": "mob/camel/dash6"
+      }
+    ],
+    "subtitle": "subtitles.entity.camel.dash",
+    "subtitle_text": "Camel yeets"
+  },
+  "entity.camel.dash_ready": {
+    "sounds": [
+      {
+        "name": "mob/camel/dash_ready1",
+        "volume": 0.25
+      }
+    ],
+    "subtitle": "subtitles.entity.camel.dash_ready",
+    "subtitle_text": "Camel recovers"
+  },
+  "entity.camel.death": {
+    "sounds": [
+      {
+        "name": "mob/camel/death1"
+      },
+      {
+        "name": "mob/camel/death2"
+      }
+    ],
+    "subtitle": "subtitles.entity.camel.death",
+    "subtitle_text": "Camel dies"
+  },
+  "entity.camel.eat": {
+    "sounds": [
+      {
+        "name": "mob/camel/eat1",
+        "volume": 0.2
+      },
+      {
+        "name": "mob/camel/eat2",
+        "volume": 0.2
+      },
+      {
+        "name": "mob/camel/eat3",
+        "volume": 0.2
+      },
+      {
+        "name": "mob/camel/eat4",
+        "volume": 0.2
+      },
+      {
+        "name": "mob/camel/eat5",
+        "volume": 0.2
+      }
+    ],
+    "subtitle": "subtitles.entity.camel.eat",
+    "subtitle_text": "Camel eats"
+  },
+  "entity.camel.hurt": {
+    "sounds": [
+      {
+        "name": "mob/camel/hurt1"
+      },
+      {
+        "name": "mob/camel/hurt2"
+      },
+      {
+        "name": "mob/camel/hurt3"
+      },
+      {
+        "name": "mob/camel/hurt4"
+      }
+    ],
+    "subtitle": "subtitles.entity.camel.hurt",
+    "subtitle_text": "Camel hurts"
+  },
+  "entity.camel.sit": {
+    "sounds": [
+      {
+        "name": "mob/camel/sit1",
+        "volume": 0.3
+      },
+      {
+        "name": "mob/camel/sit2",
+        "volume": 0.3
+      },
+      {
+        "name": "mob/camel/sit3",
+        "volume": 0.3
+      },
+      {
+        "name": "mob/camel/sit4",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.entity.camel.sit",
+    "subtitle_text": "Camel sits down"
+  },
+  "entity.camel.stand": {
+    "sounds": [
+      {
+        "name": "mob/camel/stand1",
+        "volume": 0.3
+      },
+      {
+        "name": "mob/camel/stand2",
+        "volume": 0.3
+      },
+      {
+        "name": "mob/camel/stand3",
+        "volume": 0.3
+      },
+      {
+        "name": "mob/camel/stand4",
+        "volume": 0.3
+      },
+      {
+        "name": "mob/camel/stand5",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.entity.camel.stand",
+    "subtitle_text": "Camel stands up"
+  },
+  "entity.camel.step": {
+    "sounds": [
+      {
+        "name": "mob/camel/step1",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/camel/step2",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/camel/step3",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/camel/step4",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/camel/step5",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/camel/step6",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.entity.camel.step",
+    "subtitle_text": "Camel steps"
+  },
+  "entity.camel.step_sand": {
+    "sounds": [
+      {
+        "name": "mob/camel/step_sand1",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/camel/step_sand2",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/camel/step_sand3",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/camel/step_sand4",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/camel/step_sand5",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/camel/step_sand6",
+        "volume": 0.45
+      }
+    ],
+    "subtitle": "subtitles.entity.camel.step_sand",
+    "subtitle_text": "Camel sands"
+  },
+  "entity.sniffer.death": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/death1"
+      },
+      {
+        "name": "mob/sniffer/death2"
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.death",
+    "subtitle_text": "Sniffer dies"
+  },
+  "entity.sniffer.digging": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/longdig1"
+      },
+      {
+        "name": "mob/sniffer/longdig2"
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.digging",
+    "subtitle_text": "Sniffer digs"
+  },
+  "entity.sniffer.digging_stop": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/digging_stop1"
+      },
+      {
+        "name": "mob/sniffer/digging_stop2"
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.digging_stop",
+    "subtitle_text": "Sniffer stands up"
+  },
+  "entity.sniffer.drop_seed": {
+    "sounds": [
+      {
+        "name": "random/pop",
+        "volume": 0.8,
+        "pitch": 0.6
+      },
+      {
+        "name": "random/pop",
+        "volume": 0.8,
+        "pitch": 0.7
+      },
+      {
+        "name": "random/pop",
+        "volume": 0.8,
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.drop_seed",
+    "subtitle_text": "Sniffer drops seed"
+  },
+  "entity.sniffer.eat": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/eat1",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/sniffer/eat2",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/sniffer/eat3",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.eat",
+    "subtitle_text": "Sniffer eats"
+  },
+  "entity.sniffer.happy": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/happy1"
+      },
+      {
+        "name": "mob/sniffer/happy2"
+      },
+      {
+        "name": "mob/sniffer/happy3"
+      },
+      {
+        "name": "mob/sniffer/happy4"
+      },
+      {
+        "name": "mob/sniffer/happy5"
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.happy",
+    "subtitle_text": "Sniffer delights"
+  },
+  "entity.sniffer.hurt": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/hurt1"
+      },
+      {
+        "name": "mob/sniffer/hurt2"
+      },
+      {
+        "name": "mob/sniffer/hurt3"
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.hurt",
+    "subtitle_text": "Sniffer hurts"
+  },
+  "entity.sniffer.idle": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/idle1"
+      },
+      {
+        "name": "mob/sniffer/idle2"
+      },
+      {
+        "name": "mob/sniffer/idle3"
+      },
+      {
+        "name": "mob/sniffer/idle4"
+      },
+      {
+        "name": "mob/sniffer/idle5"
+      },
+      {
+        "name": "mob/sniffer/idle6"
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.idle",
+    "subtitle_text": "Sniffer grunts"
+  },
+  "entity.sniffer.scenting": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/scenting1"
+      },
+      {
+        "name": "mob/sniffer/scenting2"
+      },
+      {
+        "name": "mob/sniffer/scenting3"
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.scenting",
+    "subtitle_text": "Sniffer scents"
+  },
+  "entity.sniffer.searching": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/searching1"
+      },
+      {
+        "name": "mob/sniffer/searching1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/sniffer/searching2"
+      },
+      {
+        "name": "mob/sniffer/searching2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/sniffer/searching3"
+      },
+      {
+        "name": "mob/sniffer/searching3",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.searching",
+    "subtitle_text": "Sniffer searches"
+  },
+  "entity.sniffer.sniffing": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/sniffing1"
+      },
+      {
+        "name": "mob/sniffer/sniffing2"
+      },
+      {
+        "name": "mob/sniffer/sniffing3"
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.sniffing",
+    "subtitle_text": "Sniffer sniffs"
+  },
+  "entity.sniffer.step": {
+    "sounds": [
+      {
+        "name": "mob/sniffer/step1"
+      },
+      {
+        "name": "mob/sniffer/step2"
+      },
+      {
+        "name": "mob/sniffer/step3"
+      },
+      {
+        "name": "mob/sniffer/step4"
+      },
+      {
+        "name": "mob/sniffer/step5"
+      },
+      {
+        "name": "mob/sniffer/step6"
+      }
+    ],
+    "subtitle": "subtitles.entity.sniffer.step",
+    "subtitle_text": "Sniffer steps"
+  },
+  "entity.squid.squirt": {
+    "sounds": [
+      {
+        "name": "entity/squid/squirt1"
+      },
+      {
+        "name": "entity/squid/squirt2"
+      },
+      {
+        "name": "entity/squid/squirt3"
+      }
+    ],
+    "subtitle": "subtitles.entity.squid.squirt",
+    "subtitle_text": "Squid shoots ink"
+  },
+  "entity.piglin.admiring_item": {
+    "sounds": [
+      {
+        "name": "mob/piglin/admire1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/piglin/admire2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/piglin/celebrate2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/piglin/celebrate4",
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin.admiring_item",
+    "subtitle_text": "Piglin admires item"
+  },
+  "entity.piglin.ambient": {
+    "sounds": [
+      {
+        "name": "mob/piglin/idle1",
+        "volume": 0.66
+      },
+      {
+        "name": "mob/piglin/idle2",
+        "volume": 0.66
+      },
+      {
+        "name": "mob/piglin/idle3",
+        "volume": 0.66
+      },
+      {
+        "name": "mob/piglin/idle4",
+        "volume": 0.66
+      },
+      {
+        "name": "mob/piglin/idle5",
+        "volume": 0.66
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin.ambient",
+    "subtitle_text": "Piglin snorts"
+  },
+  "entity.piglin.angry": {
+    "sounds": [
+      {
+        "name": "mob/piglin/angry1",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/piglin/angry2",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/piglin/angry3",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/piglin/angry4",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin.angry",
+    "subtitle_text": "Piglin snorts angrily"
+  },
+  "entity.piglin.converted_to_zombified": {
+    "sounds": [
+      {
+        "name": "mob/piglin/converted1"
+      },
+      {
+        "name": "mob/piglin/converted2"
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin.converted_to_zombified",
+    "subtitle_text": "Piglin converts to Zombified Piglin"
+  },
+  "entity.piglin.death": {
+    "sounds": [
+      {
+        "name": "mob/piglin/death1",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/piglin/death2",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/piglin/death3",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/piglin/death4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin.death",
+    "subtitle_text": "Piglin dies"
+  },
+  "entity.piglin.hurt": {
+    "sounds": [
+      {
+        "name": "mob/piglin/hurt1",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/piglin/hurt2",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/piglin/hurt3",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin.hurt",
+    "subtitle_text": "Piglin hurts"
+  },
+  "entity.piglin.step": {
+    "sounds": [
+      {
+        "name": "mob/piglin/step1",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/piglin/step2",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/piglin/step3",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/piglin/step4",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/piglin/step5",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin.step",
+    "subtitle_text": "Piglin steps"
+  },
+  "entity.piglin_brute.ambient": {
+    "sounds": [
+      {
+        "name": "mob/piglin_brute/idle1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/piglin_brute/idle2",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/piglin_brute/idle3",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/piglin_brute/idle4",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/piglin_brute/idle5",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/piglin_brute/idle6",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin_brute.ambient",
+    "subtitle_text": "Piglin Brute snorts"
+  },
+  "entity.piglin_brute.angry": {
+    "sounds": [
+      {
+        "name": "mob/piglin_brute/angry1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/piglin_brute/angry2",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/piglin_brute/angry3",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/piglin_brute/angry4",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/piglin_brute/angry5",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin_brute.angry",
+    "subtitle_text": "Piglin Brute snorts angrily"
+  },
+  "entity.piglin_brute.converted_to_zombified": {
+    "sounds": [
+      {
+        "name": "mob/piglin/converted1",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/piglin/converted2",
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin_brute.converted_to_zombified",
+    "subtitle_text": "Piglin Brute converts to Zombified Piglin"
+  },
+  "entity.piglin_brute.death": {
+    "sounds": [
+      {
+        "name": "mob/piglin_brute/death1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/piglin_brute/death2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/piglin_brute/death3",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin_brute.death",
+    "subtitle_text": "Piglin Brute dies"
+  },
+  "entity.piglin_brute.hurt": {
+    "sounds": [
+      {
+        "name": "mob/piglin_brute/hurt1",
+        "volume": 0.64
+      },
+      {
+        "name": "mob/piglin_brute/hurt2",
+        "volume": 0.64
+      },
+      {
+        "name": "mob/piglin_brute/hurt3",
+        "volume": 0.64
+      },
+      {
+        "name": "mob/piglin_brute/hurt4",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin_brute.hurt",
+    "subtitle_text": "Piglin Brute hurts"
+  },
+  "entity.piglin_brute.step": {
+    "sounds": [
+      {
+        "name": "mob/piglin_brute/step1",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/piglin_brute/step2",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/piglin_brute/step3",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/piglin_brute/step4",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/piglin_brute/step5",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin_brute.step",
+    "subtitle_text": "Piglin Brute steps"
+  },
+  "entity.hoglin.ambient": {
+    "sounds": [
+      {
+        "name": "mob/hoglin/idle1",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/hoglin/idle2",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/hoglin/idle3",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/hoglin/idle4",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/hoglin/idle5",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/hoglin/idle6",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.hoglin.ambient",
+    "subtitle_text": "Hoglin growls"
+  },
+  "entity.hoglin.angry": {
+    "sounds": [
+      {
+        "name": "mob/hoglin/angry1"
+      },
+      {
+        "name": "mob/hoglin/angry2"
+      },
+      {
+        "name": "mob/hoglin/angry3"
+      },
+      {
+        "name": "mob/hoglin/angry4"
+      },
+      {
+        "name": "mob/hoglin/angry5"
+      },
+      {
+        "name": "mob/hoglin/angry6"
+      }
+    ],
+    "subtitle": "subtitles.entity.hoglin.angry",
+    "subtitle_text": "Hoglin growls angrily"
+  },
+  "entity.hoglin.attack": {
+    "sounds": [
+      {
+        "name": "mob/hoglin/attack1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/hoglin/attack1",
+        "volume": 0.8,
+        "pitch": 0.8
+      },
+      {
+        "name": "mob/hoglin/attack2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/hoglin/attack2",
+        "volume": 0.8,
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.hoglin.attack",
+    "subtitle_text": "Hoglin attacks"
+  },
+  "entity.hoglin.death": {
+    "sounds": [
+      {
+        "name": "mob/hoglin/death1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/hoglin/death2",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/hoglin/death3",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.hoglin.death",
+    "subtitle_text": "Hoglin dies"
+  },
+  "entity.hoglin.hurt": {
+    "sounds": [
+      {
+        "name": "mob/hoglin/hurt1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/hoglin/hurt2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/hoglin/hurt3",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/hoglin/hurt4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.hoglin.hurt",
+    "subtitle_text": "Hoglin hurts"
+  },
+  "entity.hoglin.step": {
+    "sounds": [
+      {
+        "name": "mob/hoglin/step1"
+      },
+      {
+        "name": "mob/hoglin/step2"
+      },
+      {
+        "name": "mob/hoglin/step3"
+      },
+      {
+        "name": "mob/hoglin/step4"
+      },
+      {
+        "name": "mob/hoglin/step5"
+      },
+      {
+        "name": "mob/hoglin/step6"
+      }
+    ],
+    "subtitle": "subtitles.entity.hoglin.step",
+    "subtitle_text": "Hoglin steps"
+  },
   "block.amethyst_block.break": {
     "sounds": [
       {
@@ -3974,6 +5209,448 @@
       },
       {
         "name": "step/coral6"
+      }
+    ]
+  },
+  "block.candle.break": {
+    "sounds": [
+      {
+        "name": "block/candle/break1"
+      },
+      {
+        "name": "block/candle/break2"
+      },
+      {
+        "name": "block/candle/break3"
+      },
+      {
+        "name": "block/candle/break4"
+      },
+      {
+        "name": "block/candle/break5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break",
+    "subtitle_text": "Block broken"
+  },
+  "block.candle.step": {
+    "sounds": [
+      {
+        "name": "block/candle/step1"
+      },
+      {
+        "name": "block/candle/step2"
+      },
+      {
+        "name": "block/candle/step3"
+      },
+      {
+        "name": "block/candle/step4"
+      },
+      {
+        "name": "block/candle/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps",
+    "subtitle_text": "Footsteps"
+  },
+  "block.candle.place": {
+    "sounds": [
+      {
+        "name": "block/candle/break1"
+      },
+      {
+        "name": "block/candle/break2"
+      },
+      {
+        "name": "block/candle/break3"
+      },
+      {
+        "name": "block/candle/break4"
+      },
+      {
+        "name": "block/candle/break5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place",
+    "subtitle_text": "Block placed"
+  },
+  "block.candle.hit": {
+    "sounds": [
+      {
+        "name": "block/candle/step1"
+      },
+      {
+        "name": "block/candle/step2"
+      },
+      {
+        "name": "block/candle/step3"
+      },
+      {
+        "name": "block/candle/step4"
+      },
+      {
+        "name": "block/candle/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit",
+    "subtitle_text": "Block breaking"
+  },
+  "block.candle.fall": {
+    "sounds": [
+      {
+        "name": "block/candle/step1"
+      },
+      {
+        "name": "block/candle/step2"
+      },
+      {
+        "name": "block/candle/step3"
+      },
+      {
+        "name": "block/candle/step4"
+      },
+      {
+        "name": "block/candle/step5"
+      }
+    ]
+  },
+  "block.scaffolding.break": {
+    "sounds": [
+      {
+        "name": "block/scaffold/place1",
+        "volume": 0.8,
+        "pitch": 1.4
+      },
+      {
+        "name": "block/scaffold/place2",
+        "volume": 0.8,
+        "pitch": 1.4
+      },
+      {
+        "name": "block/scaffold/place3",
+        "volume": 0.8,
+        "pitch": 1.4
+      },
+      {
+        "name": "block/scaffold/place4",
+        "volume": 0.8,
+        "pitch": 1.4
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break",
+    "subtitle_text": "Block broken"
+  },
+  "block.scaffolding.step": {
+    "sounds": [
+      {
+        "name": "step/scaffold1"
+      },
+      {
+        "name": "step/scaffold2"
+      },
+      {
+        "name": "step/scaffold3"
+      },
+      {
+        "name": "step/scaffold4"
+      },
+      {
+        "name": "step/scaffold5"
+      },
+      {
+        "name": "step/scaffold6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps",
+    "subtitle_text": "Footsteps"
+  },
+  "block.scaffolding.place": {
+    "sounds": [
+      {
+        "name": "block/scaffold/place1",
+        "volume": 0.9
+      },
+      {
+        "name": "block/scaffold/place2",
+        "volume": 0.9
+      },
+      {
+        "name": "block/scaffold/place3",
+        "volume": 0.9
+      },
+      {
+        "name": "block/scaffold/place4",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place",
+    "subtitle_text": "Block placed"
+  },
+  "block.scaffolding.hit": {
+    "sounds": [
+      {
+        "name": "step/scaffold1"
+      },
+      {
+        "name": "step/scaffold2"
+      },
+      {
+        "name": "step/scaffold3"
+      },
+      {
+        "name": "step/scaffold4"
+      },
+      {
+        "name": "step/scaffold5"
+      },
+      {
+        "name": "step/scaffold6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit",
+    "subtitle_text": "Block breaking"
+  },
+  "block.scaffolding.fall": {
+    "sounds": [
+      {
+        "name": "step/scaffold1"
+      },
+      {
+        "name": "step/scaffold2"
+      },
+      {
+        "name": "step/scaffold3"
+      },
+      {
+        "name": "step/scaffold4"
+      },
+      {
+        "name": "step/scaffold5"
+      },
+      {
+        "name": "step/scaffold6"
+      }
+    ]
+  },
+  "block.gilded_blackstone.break": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/break1"
+      },
+      {
+        "name": "block/nether_ore/break2"
+      },
+      {
+        "name": "block/nether_ore/break3"
+      },
+      {
+        "name": "block/nether_ore/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break",
+    "subtitle_text": "Block broken"
+  },
+  "block.gilded_blackstone.step": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/step1"
+      },
+      {
+        "name": "block/nether_ore/step2"
+      },
+      {
+        "name": "block/nether_ore/step3"
+      },
+      {
+        "name": "block/nether_ore/step4"
+      },
+      {
+        "name": "block/nether_ore/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps",
+    "subtitle_text": "Footsteps"
+  },
+  "block.gilded_blackstone.place": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/break1"
+      },
+      {
+        "name": "block/nether_ore/break2"
+      },
+      {
+        "name": "block/nether_ore/break3"
+      },
+      {
+        "name": "block/nether_ore/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place",
+    "subtitle_text": "Block placed"
+  },
+  "block.gilded_blackstone.hit": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/step1"
+      },
+      {
+        "name": "block/nether_ore/step2"
+      },
+      {
+        "name": "block/nether_ore/step3"
+      },
+      {
+        "name": "block/nether_ore/step4"
+      },
+      {
+        "name": "block/nether_ore/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit",
+    "subtitle_text": "Block breaking"
+  },
+  "block.gilded_blackstone.fall": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/step1"
+      },
+      {
+        "name": "block/nether_ore/step2"
+      },
+      {
+        "name": "block/nether_ore/step3"
+      },
+      {
+        "name": "block/nether_ore/step4"
+      },
+      {
+        "name": "block/nether_ore/step5"
+      }
+    ]
+  },
+  "block.lantern.break": {
+    "sounds": [
+      {
+        "name": "block/lantern/break1"
+      },
+      {
+        "name": "block/lantern/break2"
+      },
+      {
+        "name": "block/lantern/break3"
+      },
+      {
+        "name": "block/lantern/break4"
+      },
+      {
+        "name": "block/lantern/break5"
+      },
+      {
+        "name": "block/lantern/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break",
+    "subtitle_text": "Block broken"
+  },
+  "block.lantern.step": {
+    "sounds": [
+      {
+        "name": "block/lantern/break1"
+      },
+      {
+        "name": "block/lantern/break2"
+      },
+      {
+        "name": "block/lantern/break3"
+      },
+      {
+        "name": "block/lantern/break4"
+      },
+      {
+        "name": "block/lantern/break5"
+      },
+      {
+        "name": "block/lantern/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps",
+    "subtitle_text": "Footsteps"
+  },
+  "block.lantern.place": {
+    "sounds": [
+      {
+        "name": "block/lantern/place1",
+        "pitch": 1.1
+      },
+      {
+        "name": "block/lantern/place2",
+        "pitch": 1.1
+      },
+      {
+        "name": "block/lantern/place3",
+        "pitch": 1.1
+      },
+      {
+        "name": "block/lantern/place4",
+        "pitch": 1.1
+      },
+      {
+        "name": "block/lantern/place5",
+        "pitch": 1.1
+      },
+      {
+        "name": "block/lantern/place6",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place",
+    "subtitle_text": "Block placed"
+  },
+  "block.lantern.hit": {
+    "sounds": [
+      {
+        "name": "block/lantern/place1"
+      },
+      {
+        "name": "block/lantern/place2"
+      },
+      {
+        "name": "block/lantern/place3"
+      },
+      {
+        "name": "block/lantern/place4"
+      },
+      {
+        "name": "block/lantern/place5"
+      },
+      {
+        "name": "block/lantern/place6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit",
+    "subtitle_text": "Block breaking"
+  },
+  "block.lantern.fall": {
+    "sounds": [
+      {
+        "name": "block/lantern/break1"
+      },
+      {
+        "name": "block/lantern/break2"
+      },
+      {
+        "name": "block/lantern/break3"
+      },
+      {
+        "name": "block/lantern/break4"
+      },
+      {
+        "name": "block/lantern/break5"
+      },
+      {
+        "name": "block/lantern/break6"
       }
     ]
   }

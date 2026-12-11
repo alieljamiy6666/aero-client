@@ -59,7 +59,7 @@ public class EntityItemFrame extends EntityHanging {
 		} else if (!source.isExplosion() && !this.getDisplayedItem().func_190926_b()) {
 			if (!this.world.isRemote) {
 				this.dropItemOrSelf(source.getEntity(), false);
-				this.playSound(SoundEvents.ENTITY_ITEMFRAME_REMOVE_ITEM, 1.0F, 1.0F);
+				this.playSound(this.removeItemSound(), 1.0F, 1.0F);
 				this.setDisplayedItem(ItemStack.field_190927_a);
 			}
 
@@ -90,12 +90,12 @@ public class EntityItemFrame extends EntityHanging {
 	 * Called when this entity is broken. Entity parameter may be null.
 	 */
 	public void onBroken(@Nullable Entity brokenEntity) {
-		this.playSound(SoundEvents.ENTITY_ITEMFRAME_BREAK, 1.0F, 1.0F);
+		this.playSound(this.breakSound(), 1.0F, 1.0F);
 		this.dropItemOrSelf(brokenEntity, true);
 	}
 
 	public void playPlaceSound() {
-		this.playSound(SoundEvents.ENTITY_ITEMFRAME_PLACE, 1.0F, 1.0F);
+		this.playSound(this.placeSound(), 1.0F, 1.0F);
 	}
 
 	public void dropItemOrSelf(@Nullable Entity entityIn, boolean p_146065_2_) {
@@ -112,7 +112,7 @@ public class EntityItemFrame extends EntityHanging {
 			}
 
 			if (p_146065_2_) {
-				this.entityDropItem(new ItemStack(Items.ITEM_FRAME), 0.0F);
+				this.entityDropItem(new ItemStack(this.getFrameItem()), 0.0F);
 			}
 
 			if (!itemstack.func_190926_b() && this.rand.nextFloat() < this.itemDropChance) {
@@ -157,7 +157,7 @@ public class EntityItemFrame extends EntityHanging {
 		this.getDataManager().setDirty(ITEM);
 
 		if (!stack.func_190926_b()) {
-			this.playSound(SoundEvents.ENTITY_ITEMFRAME_ADD_ITEM, 1.0F, 1.0F);
+			this.playSound(this.addItemSound(), 1.0F, 1.0F);
 		}
 
 		if (p_174864_2_ && this.hangingPosition != null) {
@@ -242,12 +242,38 @@ public class EntityItemFrame extends EntityHanging {
 					}
 				}
 			} else {
-				this.playSound(SoundEvents.ENTITY_ITEMFRAME_ROTATE_ITEM, 1.0F, 1.0F);
+				this.playSound(this.rotateItemSound(), 1.0F, 1.0F);
 				this.setItemRotation(this.getRotation() + 1);
 			}
 		}
 
 		return true;
+	}
+
+	// Aero Client (Minecraft 1.20): the glow item frame has its own sounds and item
+
+	protected net.minecraft.util.SoundEvent removeItemSound() {
+		return SoundEvents.ENTITY_ITEMFRAME_REMOVE_ITEM;
+	}
+
+	protected net.minecraft.util.SoundEvent breakSound() {
+		return SoundEvents.ENTITY_ITEMFRAME_BREAK;
+	}
+
+	protected net.minecraft.util.SoundEvent placeSound() {
+		return SoundEvents.ENTITY_ITEMFRAME_PLACE;
+	}
+
+	protected net.minecraft.util.SoundEvent addItemSound() {
+		return SoundEvents.ENTITY_ITEMFRAME_ADD_ITEM;
+	}
+
+	protected net.minecraft.util.SoundEvent rotateItemSound() {
+		return SoundEvents.ENTITY_ITEMFRAME_ROTATE_ITEM;
+	}
+
+	protected net.minecraft.item.Item getFrameItem() {
+		return Items.ITEM_FRAME;
 	}
 
 	public int getAnalogOutput() {

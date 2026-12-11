@@ -120,6 +120,21 @@ public final class AeroBlocks {
 	public static BlockAeroWall COBBLED_DEEPSLATE_WALL, POLISHED_DEEPSLATE_WALL, DEEPSLATE_BRICK_WALL,
 			DEEPSLATE_TILE_WALL;
 	public static BlockCampfire CAMPFIRE, SOUL_CAMPFIRE;
+
+	// ---- Minecraft 1.20 batch 5 (IDs 755-815) ----
+	/** The plain candle first, then the 16 colors in dye order (white ... black). */
+	public static final BlockCandle[] CANDLES = new BlockCandle[17];
+	public static final BlockCandleCake[] CANDLE_CAKES = new BlockCandleCake[17];
+	public static BlockScaffolding SCAFFOLDING;
+	public static Block BLACKSTONE, POLISHED_BLACKSTONE, POLISHED_BLACKSTONE_BRICKS, CRACKED_POLISHED_BLACKSTONE_BRICKS,
+			CHISELED_POLISHED_BLACKSTONE, GILDED_BLACKSTONE;
+	public static BlockStairs BLACKSTONE_STAIRS, POLISHED_BLACKSTONE_STAIRS, POLISHED_BLACKSTONE_BRICK_STAIRS;
+	public static BlockAeroSlab BLACKSTONE_SLAB, POLISHED_BLACKSTONE_SLAB, POLISHED_BLACKSTONE_BRICK_SLAB;
+	public static BlockAeroWall BLACKSTONE_WALL, POLISHED_BLACKSTONE_WALL, POLISHED_BLACKSTONE_BRICK_WALL;
+	public static Block POLISHED_BLACKSTONE_PRESSURE_PLATE, POLISHED_BLACKSTONE_BUTTON;
+	public static Block BASALT, POLISHED_BASALT;
+	public static BlockLantern LANTERN;
+	public static BlockSnifferEgg SNIFFER_EGG;
 	/** Half slab -> its double slab, for the slab items. */
 	public static final java.util.Map<Block, Block> SLAB_DOUBLES = new java.util.HashMap<Block, Block>();
 	/** Stone ore -> its deepslate version (what ores turn into when they generate in deepslate). */
@@ -376,6 +391,7 @@ public final class AeroBlocks {
 
 		registerSmithingCopperAmethyst();
 		registerDeepslateBees();
+		registerBatch5();
 		applySounds();
 	}
 
@@ -642,6 +658,91 @@ public final class AeroBlocks {
 				.setSoundType(SoundType.WOOD).setUnlocalizedName("soulCampfire"));
 	}
 
+	/**
+	 * Minecraft 1.20 batch 5: candles and candle cakes, scaffolding, the
+	 * blackstone family, basalt, lanterns, the sniffer egg. IDs 755-815.
+	 */
+	private static void registerBatch5() {
+		for (int i = 0; i < 17; ++i) {
+			net.minecraft.item.EnumDyeColor color = i == 0 ? null : net.minecraft.item.EnumDyeColor.byMetadata(i - 1);
+			// 1.12 calls light gray "silver"; 1.20's name is light_gray_candle
+			String name = color == null ? "candle"
+					: (color == net.minecraft.item.EnumDyeColor.SILVER ? "light_gray" : color.getName()) + "_candle";
+			String unloc = color == null ? "candle" : "candle." + color.getUnlocalizedName();
+			CANDLES[i] = (BlockCandle) new BlockCandle(color).setSoundType(AeroSounds.CANDLE).setUnlocalizedName(unloc);
+			register(755 + i, name, CANDLES[i]);
+			CANDLE_CAKES[i] = (BlockCandleCake) new BlockCandleCake(CANDLES[i]).setUnlocalizedName("candleCake");
+			register(772 + i, name + "_cake", CANDLE_CAKES[i]);
+		}
+
+		SCAFFOLDING = (BlockScaffolding) new BlockScaffolding().setSoundType(AeroSounds.SCAFFOLDING)
+				.setUnlocalizedName("scaffolding");
+		register(789, "scaffolding", SCAFFOLDING);
+
+		// ---- blackstone (1.20 sounds: plain stone, gilded has its own) ----
+		BLACKSTONE = item120(790, "blackstone", blackstone(1.5F, "blackstone"));
+		POLISHED_BLACKSTONE = item120(791, "polished_blackstone", blackstone(2.0F, "polishedBlackstone"));
+		POLISHED_BLACKSTONE_BRICKS = item120(792, "polished_blackstone_bricks",
+				blackstone(1.5F, "polishedBlackstoneBricks"));
+		CRACKED_POLISHED_BLACKSTONE_BRICKS = item120(793, "cracked_polished_blackstone_bricks",
+				blackstone(1.5F, "crackedPolishedBlackstoneBricks"));
+		CHISELED_POLISHED_BLACKSTONE = item120(794, "chiseled_polished_blackstone",
+				blackstone(1.5F, "chiseledPolishedBlackstone"));
+		GILDED_BLACKSTONE = item120(795, "gilded_blackstone", new BlockGildedBlackstone().setHardness(1.5F)
+				.setResistance(6.0F).setSoundType(AeroSounds.GILDED_BLACKSTONE).setUnlocalizedName("gildedBlackstone"));
+		BLACKSTONE_STAIRS = item120(796, "blackstone_stairs",
+				(BlockStairs) new BlockAeroWrappers.Stairs(BLACKSTONE.getDefaultState())
+						.setUnlocalizedName("blackstoneStairs"));
+		POLISHED_BLACKSTONE_STAIRS = item120(797, "polished_blackstone_stairs",
+				(BlockStairs) new BlockAeroWrappers.Stairs(POLISHED_BLACKSTONE.getDefaultState())
+						.setUnlocalizedName("polishedBlackstoneStairs"));
+		POLISHED_BLACKSTONE_BRICK_STAIRS = item120(798, "polished_blackstone_brick_stairs",
+				(BlockStairs) new BlockAeroWrappers.Stairs(POLISHED_BLACKSTONE_BRICKS.getDefaultState())
+						.setUnlocalizedName("polishedBlackstoneBrickStairs"));
+		BLACKSTONE_SLAB = stoneSlab(799, "blackstone", SoundType.STONE, "blackstoneSlab");
+		POLISHED_BLACKSTONE_SLAB = stoneSlab(801, "polished_blackstone", SoundType.STONE, "polishedBlackstoneSlab");
+		POLISHED_BLACKSTONE_BRICK_SLAB = stoneSlab(803, "polished_blackstone_brick", SoundType.STONE,
+				"polishedBlackstoneBrickSlab");
+
+		for (BlockAeroSlab slab : new BlockAeroSlab[] { BLACKSTONE_SLAB, POLISHED_BLACKSTONE_SLAB,
+				POLISHED_BLACKSTONE_BRICK_SLAB }) {
+			slab.setHardness(2.0F);
+			SLAB_DOUBLES.get(slab).setHardness(2.0F);
+		}
+
+		BLACKSTONE_WALL = item120(805, "blackstone_wall",
+				(BlockAeroWall) new BlockAeroWall(BLACKSTONE).setUnlocalizedName("blackstoneWall"));
+		POLISHED_BLACKSTONE_WALL = item120(806, "polished_blackstone_wall",
+				(BlockAeroWall) new BlockAeroWall(POLISHED_BLACKSTONE).setUnlocalizedName("polishedBlackstoneWall"));
+		POLISHED_BLACKSTONE_BRICK_WALL = item120(807, "polished_blackstone_brick_wall",
+				(BlockAeroWall) new BlockAeroWall(POLISHED_BLACKSTONE_BRICKS)
+						.setUnlocalizedName("polishedBlackstoneBrickWall"));
+		POLISHED_BLACKSTONE_PRESSURE_PLATE = item120(808, "polished_blackstone_pressure_plate",
+				new BlockAeroWrappers.StonePressurePlate().setHardness(0.5F).setSoundType(SoundType.STONE)
+						.setUnlocalizedName("polishedBlackstonePressurePlate"));
+		POLISHED_BLACKSTONE_BUTTON = item120(809, "polished_blackstone_button",
+				new BlockAeroWrappers.StoneButton().setHardness(0.5F).setSoundType(SoundType.STONE)
+						.setUnlocalizedName("polishedBlackstoneButton"));
+
+		// ---- what bastions are built from (813 is left free) ----
+		BASALT = item120(810, "basalt", new BlockAeroWrappers.Pillar(Material.ROCK, MapColor.BLACK).setHardness(1.25F)
+				.setResistance(4.2F).setSoundType(AeroSounds.BASALT).setUnlocalizedName("basalt"));
+		POLISHED_BASALT = item120(811, "polished_basalt", new BlockAeroWrappers.Pillar(Material.ROCK, MapColor.BLACK)
+				.setHardness(1.25F).setResistance(4.2F).setSoundType(AeroSounds.BASALT)
+				.setUnlocalizedName("polishedBasalt"));
+		LANTERN = item120(812, "lantern", (BlockLantern) new BlockLantern(false).setSoundType(AeroSounds.LANTERN)
+				.setUnlocalizedName("lantern"));
+
+		// ---- the sniffer's egg ----
+		SNIFFER_EGG = item120(814, "sniffer_egg", (BlockSnifferEgg) new BlockSnifferEgg().setHardness(0.5F)
+				.setSoundType(SoundType.METAL).setUnlocalizedName("snifferEgg"));
+	}
+
+	private static Block blackstone(float hardness, String unloc) {
+		return new Block(Material.ROCK, MapColor.BLACK).setHardness(hardness).setResistance(6.0F)
+				.setSoundType(SoundType.STONE).setUnlocalizedName(unloc).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
+	}
+
 	private static Block stone(float hardness, SoundType sound, String unloc) {
 		return new Block(Material.ROCK, MapColor.GRAY).setHardness(hardness).setResistance(6.0F).setSoundType(sound)
 				.setUnlocalizedName(unloc).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
@@ -899,6 +1000,7 @@ public final class AeroBlocks {
 		fire.setFireInfo(ORANGE_POPLAR_LEAVES, 30, 60);
 		fire.setFireInfo(YELLOW_POPLAR_LEAVES, 30, 60);
 		fire.setFireInfo(RED_SHRUB, 60, 100);
+		fire.setFireInfo(SCAFFOLDING, 60, 60);
 		fire.setFireInfo(STRAW_BED, 60, 20);
 		fire.setFireInfo(CUSHION, 30, 60);
 		fire.setFireInfo(WOOL_SLAB, 30, 60);

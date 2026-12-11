@@ -146,6 +146,9 @@ public class FurnaceRecipes {
 				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_DEEPSLATE_BRICKS), 0.1F);
 		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.DEEPSLATE_TILES,
 				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_DEEPSLATE_TILES), 0.1F);
+		// Aero Client (Minecraft 1.20) batch 5
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.POLISHED_BLACKSTONE_BRICKS,
+				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_POLISHED_BLACKSTONE_BRICKS), 0.1F);
 
 		for (java.util.Map.Entry<Block, Block> e : net.minecraft.block.AeroBlocks.DEEPSLATE_ORES.entrySet()) {
 			ItemStack fromStone = this.getSmeltingResult(new ItemStack(e.getKey()));

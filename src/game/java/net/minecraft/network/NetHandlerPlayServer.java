@@ -1250,20 +1250,20 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 			}
 
 			String[] astring = packetIn.getLines();
-			// Aero Client (1.20): a hanging sign's back side has its own lines
-			net.minecraft.util.text.ITextComponent[] lines = tileentitysign.signText;
-
-			if (tileentitysign instanceof net.minecraft.tileentity.TileEntityHangingSign) {
-				net.minecraft.tileentity.TileEntityHangingSign hanging = (net.minecraft.tileentity.TileEntityHangingSign) tileentitysign;
-				lines = hanging.getText(hanging.editingBack);
-				hanging.editingBack = false;
+			// Aero Client (1.20): a sign's back side has its own lines; a waxed sign can't change
+			if (tileentitysign.waxed) {
+				return;
 			}
+
+			net.minecraft.util.text.ITextComponent[] lines = tileentitysign.getText(tileentitysign.editingBack);
+			tileentitysign.editingBack = false;
 
 			for (int i = 0; i < astring.length; ++i) {
 				lines[i] = new TextComponentString(
 						TextFormatting.getTextWithoutFormattingCodes(astring[i]));
 			}
 
+			tileentitysign.setEditable(false);
 			tileentitysign.markDirty();
 			worldserver.notifyBlockUpdate(blockpos, iblockstate, iblockstate, 3);
 		}

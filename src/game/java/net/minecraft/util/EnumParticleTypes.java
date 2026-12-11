@@ -25,7 +25,9 @@ public enum EnumParticleTypes {
 	FALLING_DUST("fallingdust", 46, false, 1), TOTEM("totem", 47, false), SPIT("spit", 48, true),
 	// Aero Client (Minecraft 1.20); vanilla servers never send these
 	CAMPFIRE_COSY_SMOKE("campfire_cosy_smoke", 49, true), CAMPFIRE_SIGNAL_SMOKE("campfire_signal_smoke", 50, true),
-	DRIPPING_HONEY("dripping_honey", 51, false), FALLING_NECTAR("falling_nectar", 52, false);
+	DRIPPING_HONEY("dripping_honey", 51, false), FALLING_NECTAR("falling_nectar", 52, false),
+	SMALL_FLAME("small_flame", 53, false), GLOW("glow", 54, false), GLOW_SQUID_INK("glow_squid_ink", 55, false),
+	SQUID_INK("squid_ink", 56, false);
 
 	private final String particleName;
 	private final int particleID;

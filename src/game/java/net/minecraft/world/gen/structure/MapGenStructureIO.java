@@ -95,6 +95,8 @@ public class MapGenStructureIO {
 		registerStructure(StructureOceanMonument.StartMonument.class, StructureOceanMonument.StartMonument::new, "Monument");
 		registerStructure(MapGenEndCity.Start.class, MapGenEndCity.Start::new, "EndCity");
 		registerStructure(WoodlandMansion.Start.class, WoodlandMansion.Start::new, "Mansion");
+		registerStructure(MapGenBastion.Start.class, MapGenBastion.Start::new, "AeroBastion"); // Aero Client (1.20)
+		MapGenBastion.registerPieces();
 		StructureMineshaftPieces.registerStructurePieces();
 		StructureVillagePieces.registerVillagePieces();
 		StructureNetherBridgePieces.registerNetherFortressPieces();

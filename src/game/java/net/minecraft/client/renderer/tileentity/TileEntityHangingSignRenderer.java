@@ -59,29 +59,7 @@ public class TileEntityHangingSignRenderer extends TileEntitySpecialRenderer<Til
 		GlStateManager.scale(f, -f, f);
 		EaglercraftGPU.glNormal3f(0.0F, 0.0F, -f);
 		GlStateManager.depthMask(false);
-		int half = 4 * TileEntityHangingSign.LINE_HEIGHT / 2;
-
-		ITextComponent[] lines = te.getText(!front);
-
-		for (int j = 0; j < lines.length; ++j) {
-			ITextComponent line = lines[j];
-
-			if (line == null) {
-				continue;
-			}
-
-			List<ITextComponent> parts = GuiUtilRenderComponents.splitText(line,
-					TileEntityHangingSign.MAX_LINE_WIDTH, font, false, true);
-			String s = parts != null && !parts.isEmpty() ? parts.get(0).getFormattedText() : "";
-
-			if (front != te.editingBack && j == te.lineBeingEdited) {
-				s = "> " + s + " <";
-			}
-
-			font.drawString(s, -font.getStringWidth(s) / 2, j * TileEntityHangingSign.LINE_HEIGHT - half,
-					TileEntityHangingSign.darkTextColor(te.getColor(!front)));
-		}
-
+		AeroSignText.draw(font, te, !front, TileEntityHangingSign.LINE_HEIGHT, TileEntityHangingSign.MAX_LINE_WIDTH);
 		GlStateManager.depthMask(true);
 		GlStateManager.popMatrix();
 	}

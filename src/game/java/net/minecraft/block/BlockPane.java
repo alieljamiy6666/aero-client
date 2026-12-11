@@ -161,7 +161,7 @@ public class BlockPane extends Block {
 		Block block = p_193393_2_.getBlock();
 		BlockFaceShape blockfaceshape = p_193393_2_.func_193401_d(p_193393_1_, p_193393_3_, p_193393_4_);
 		return !func_193394_e(block) && blockfaceshape == BlockFaceShape.SOLID
-				|| blockfaceshape == BlockFaceShape.MIDDLE_POLE_THIN;
+				|| blockfaceshape == BlockFaceShape.MIDDLE_POLE_THIN || block instanceof BlockAeroWall;
 	}
 
 	protected static boolean func_193394_e(Block p_193394_0_) {
