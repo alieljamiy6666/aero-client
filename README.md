@@ -22,7 +22,7 @@
 ## What is Aero Client?
 
 Aero Client is Minecraft 1.12.2 in a web browser, with a fresh rounded look
-and 87 modules: a HUD that arranges itself (or you arrange it), zoom, custom crosshairs, chat tools,
+and 99 modules: a HUD that arranges itself (or you arrange it), zoom, custom crosshairs, chat tools,
 capes, profiles and lots of performance boosts. It runs on Chromebooks, cheap laptops
 and anything else with Chrome, Edge, Firefox or Safari. Nothing to install.
 
@@ -59,7 +59,7 @@ on a USB stick and share it.
 | **Aero menu** | Right Shift opens every module, with search and settings for each one |
 | **HUD** | FPS, Ping, Coordinates, Armor Status, Potion Effects, Clock, Server Info, Speed, Keystrokes, CPS Counter, Playing Status, Hunger & Saturation, Food Preview, Compass Bar, Day Counter, Session Stats, Item Counter, Light Level, Memory Usage, Session Timer, Reach Display, FPS Graph, Ping Graph, Biome Display, World Time, Weather Display, Nether Coordinates, Server TPS, Held Item Info, Pack Display, Death Coordinates, Break Progress, and editors for the Scoreboard, Boss Bar and Tab List. New elements find a free spot by themselves; drag, snap and resize them in the HUD editor |
 | **PvP** (visual only) | Toggle Sprint, Custom Crosshair, Hit Color, Combo Counter, Old Animations, Low Fire & Shield |
-| **Render** | Zoom, Fullbright, Block Outline, Time Changer, Weather Toggle, Particle Multiplier, Nametags, Motion Blur, Color Filter, Item Physics, Glint Color, Custom Sky, Custom Fog, Clear Water, No Hurt Shake, Low Health Warning, Hand View, Hotbar Style, Damage Numbers, Hitbox Colors |
+| **Render** | Zoom, Fullbright, Block Outline, Time Changer, Weather Toggle, Particle Multiplier, Nametags, Motion Blur, Color Filter, Item Physics, Glint Color, Custom Sky, Custom Fog, Clear Water, No Hurt Shake, Low Health Warning, Hand View, Hotbar Style, Damage Numbers, Hitbox Colors, Better Grass, Chunk Borders, Custom Clouds, Sun & Moon Size, Custom Water Color, Rain & Snow Density, View Bobbing, Hide Hand, Armor Hider, Hide My Potion Particles, No Pumpkin Overlay, No Portal Overlay |
 | **Performance** | **Chunk Batching** (draws the world in big batches, like Sodium), Render Scale, Faster Chunk Loading, Dynamic FPS, Auto Render Distance, Entity Culling, Entity Distance, Block Entity Distance, Smart Leaves, Fast Biome Colors, Smart Chunk Updates, Particle Limit, Animated Textures, Sky & Clouds, Fast Text, Background FPS Limit, a one-click Low-end Preset and an **FPS Benchmark** |
 | **Chat** | Timestamps, name mentions, stacking repeated messages, click to copy, smooth chat, Auto GG, **Password Hider** (hides `/login` passwords while you type) |
 | **Screenshots** | F2 screenshots go into an in-game gallery |

@@ -2,6 +2,15 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 1.5.0 | Render, part 2
++ Better Grass: green grass sides, like OptiFine (Fancy or Fast)
++ Chunk Borders: see the edges of your chunk
++ Custom Clouds, Sun & Moon Size and Custom Water Color
++ Rain & Snow Density: lighter rain that's easier to see through
++ View Bobbing: steady camera, bobbing hand (or your own amounts)
++ Hide Hand, Armor Hider and Hide My Potion Particles
++ No Pumpkin Overlay and No Portal Overlay
+
 # 1.4.0 | Render, part 1
 + Motion Blur and Color Filter (Vivid, Warm, Cool, Black & White, Sepia)
 + Item Physics: dropped items lie flat on the ground

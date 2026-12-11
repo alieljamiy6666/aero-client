@@ -286,6 +286,28 @@ Desktop runtime, survival and creative, with most of the new modules on:
 The shader for Color Filter and Motion Blur compiled with no errors, and the
 log had no graphics errors.
 
+## Version 1.5.0 (Step 25): Render, part 2
+
+Desktop runtime, creative and survival, turning each module on and off:
+
+| Module | What was done | Result |
+| --- | --- | --- |
+| Better Grass | Hill with dirt "steps", Off / Fancy / Fast | The dirt stripes on the hill turn green; Fancy keeps dirt where the slope ends |
+| Chunk Borders | Looked down from the glass platform | Blue corner posts and rings around the chunk, softer posts at the chunks around |
+| Sun & Moon Size | Sun Size 2 | The sun is twice as wide |
+| Custom Clouds | Purple tint, 20 blocks lower | Purple clouds just above the player, Fancy clouds still 3D |
+| Custom Water Color | A glass pool of water, default color | Water turns teal-blue; turning it off brings back the normal blue |
+| Rain & Snow Density | `/weather rain`, Amount 30% | Far fewer rain streaks, the same storm |
+| View Bobbing | Walked, Hand 0% | The hand stays still while walking (it moved up to 40 pixels before) |
+| Hide Hand | Empty hand | The arm is gone; holding items shows them again |
+| Armor Hider | Full armor, Boots unticked, third person | Helmet, chestplate and leggings hidden, boots shown |
+| Hide My Potion Particles | Speed potion, high in the sky | Particles 6-9 → 0 |
+| No Pumpkin Overlay | Wore a carved pumpkin | The screen is clear |
+| No Portal Overlay | Stood in a Nether portal (survival) | No purple swirls and no stretching |
+
+No errors in the log. Note for testing portals: Minecraft closes the chat
+while you stand in a portal, so commands typed then turn into key presses.
+
 ## Bugs found and fixed
 
 1. **Title screen, small screens:** the logo overlapped the player card. The

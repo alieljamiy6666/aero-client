@@ -72,7 +72,7 @@ public class EaglerCloudRenderer {
 		int newState;
 		Entity rve = this.mc.getRenderViewEntity();
 		float f = (float) (rve.lastTickPosY + (rve.posY - rve.lastTickPosY) * (double) partialTicks);
-		float f3 = this.mc.world.provider.getCloudHeight() - f + 0.33F;
+		float f3 = this.mc.world.provider.getCloudHeight() + net.aeroclient.module.render.CustomCloudsModule.heightOffset() - f + 0.33F; // Aero Client: Custom Clouds
 		if(c == 2) {
 			if (f3 > -5.0F) {
 				if (f3 <= 5.0F) {
@@ -101,6 +101,10 @@ public class EaglerCloudRenderer {
 		float _f1 = (float) vec3.xCoord;
 		float _f2 = (float) vec3.yCoord;
 		float _f3 = (float) vec3.zCoord;
+		_f1 *= net.aeroclient.module.render.CustomCloudsModule.red(); // Aero Client: Custom Clouds
+		_f2 *= net.aeroclient.module.render.CustomCloudsModule.green();
+		_f3 *= net.aeroclient.module.render.CustomCloudsModule.blue();
+		float aeroCloudAlpha = net.aeroclient.module.render.CustomCloudsModule.alpha(0.8f);
 		if (pass != 2) {
 			float _f4 = (_f1 * 30.0F + _f2 * 59.0F + _f3 * 11.0F) / 100.0F;
 			float _f5 = (_f1 * 30.0F + _f2 * 70.0F) / 100.0F;
@@ -112,7 +116,7 @@ public class EaglerCloudRenderer {
 		
 		if(newState != RENDER_STATE_FAST) {
 			GlStateManager.enableCull();
-			double d0 = this.mc.renderGlobal.getCloudCounter(partialTicks);
+			double d0 = net.aeroclient.module.render.CustomCloudsModule.counter(this.mc.renderGlobal.getCloudCounter(partialTicks)); // Aero Client: Custom Clouds
 			double d1 = (rve.prevPosX + (rve.posX - rve.prevPosX) * (double) partialTicks + d0 * 0.029999999329447746D) / 12.0D;
 			double d2 = (rve.prevPosZ + (rve.posZ - rve.prevPosZ) * (double) partialTicks) / 12.0D + 0.33000001311302185D;
 			int i = MathHelper.floor(d1 / 2048.0D);
@@ -172,7 +176,7 @@ public class EaglerCloudRenderer {
 						GlStateManager.pushMatrix();
 						GlStateManager.translate(f24, f3, f25);
 						if(k != 0) {
-							GlStateManager.color(_f1, _f2, _f3, 0.8f);
+							GlStateManager.color(_f1, _f2, _f3, aeroCloudAlpha); // Aero Client: Custom Clouds
 						}
 						GlStateManager.matrixMode(GL_TEXTURE);
 						GlStateManager.pushMatrix();
@@ -204,7 +208,7 @@ public class EaglerCloudRenderer {
 			GlStateManager.popMatrix();
 		}else {
 			GlStateManager.disableCull();
-			double d2 = this.mc.renderGlobal.getCloudCounter(partialTicks);
+			double d2 = net.aeroclient.module.render.CustomCloudsModule.counter(this.mc.renderGlobal.getCloudCounter(partialTicks)); // Aero Client: Custom Clouds
 			double d0 = rve.prevPosX + (rve.posX - rve.prevPosX) * (double) partialTicks + d2 * 0.029999999329447746D;
 			double d1 = rve.prevPosZ + (rve.posZ - rve.prevPosZ) * (double) partialTicks;
 			int i = MathHelper.floor(d0 / 2048.0D);
@@ -215,7 +219,7 @@ public class EaglerCloudRenderer {
 			float f9 = (float) (d1 * 4.8828125E-4D);
 			GlStateManager.pushMatrix();
 			GlStateManager.translate(0.0f, f3, 0.0f);
-			GlStateManager.color(_f1, _f2, _f3, 0.8f);
+			GlStateManager.color(_f1, _f2, _f3, aeroCloudAlpha); // Aero Client: Custom Clouds
 			GlStateManager.matrixMode(GL_TEXTURE);
 			GlStateManager.pushMatrix();
 			GlStateManager.translate(f8, f9, 0.0f);

@@ -452,6 +452,26 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		}
 	}
 
+	/** Aero Client: View Bobbing; the bobbing with the module's size for the camera or the hand. */
+	private void aeroViewBobbing(float partialTicks) {
+		float s = net.aeroclient.module.render.ViewBobbingModule.scale();
+		if (s >= 0.999F) {
+			this.setupViewBobbing(partialTicks);
+		} else if (s > 0.0F && this.mc.getRenderViewEntity() instanceof EntityPlayer) {
+			EntityPlayer p = (EntityPlayer) this.mc.getRenderViewEntity();
+			float yaw = p.cameraYaw, prevYaw = p.prevCameraYaw, pitch = p.cameraPitch, prevPitch = p.prevCameraPitch;
+			p.cameraYaw *= s;
+			p.prevCameraYaw *= s;
+			p.cameraPitch *= s;
+			p.prevCameraPitch *= s;
+			this.setupViewBobbing(partialTicks);
+			p.cameraYaw = yaw;
+			p.prevCameraYaw = prevYaw;
+			p.cameraPitch = pitch;
+			p.prevCameraPitch = prevPitch;
+		}
+	}
+
 	/**
 	 * sets up player's eye (or camera in third person mode)
 	 */
@@ -588,14 +608,15 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
 		this.hurtCameraEffect(partialTicks);
 
-		if (this.mc.gameSettings.viewBobbing) {
-			this.setupViewBobbing(partialTicks);
+		if (net.aeroclient.module.render.ViewBobbingModule.bob(this.mc.gameSettings.viewBobbing)) { // Aero Client: View Bobbing
+			this.aeroViewBobbing(partialTicks);
 		}
 
 		float f1 = this.mc.player.prevTimeInPortal
 				+ (this.mc.player.timeInPortal - this.mc.player.prevTimeInPortal) * partialTicks;
 
-		if (f1 > 0.0F) {
+		if (f1 > 0.0F && !net.aeroclient.module.render.NoPortalOverlayModule
+				.hideWarp(this.mc.player.isPotionActive(MobEffects.NAUSEA))) { // Aero Client: No Portal Overlay
 			int i = 20;
 
 			if (this.mc.player.isPotionActive(MobEffects.NAUSEA)) {
@@ -660,15 +681,18 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			GlStateManager.pushMatrix();
 			this.hurtCameraEffect(partialTicks);
 
-			if (this.mc.gameSettings.viewBobbing) {
-				this.setupViewBobbing(partialTicks);
+			net.aeroclient.module.render.ViewBobbingModule.handPass = true; // Aero Client: View Bobbing
+			if (net.aeroclient.module.render.ViewBobbingModule.bob(this.mc.gameSettings.viewBobbing)) {
+				this.aeroViewBobbing(partialTicks);
 			}
+			net.aeroclient.module.render.ViewBobbingModule.handPass = false;
 
 			boolean flag = this.mc.getRenderViewEntity() instanceof EntityLivingBase
 					&& ((EntityLivingBase) this.mc.getRenderViewEntity()).isPlayerSleeping();
 
 			if (this.mc.gameSettings.thirdPersonView == 0 && !flag && !this.mc.gameSettings.hideGUI
-					&& !this.mc.playerController.isSpectator()) {
+					&& !this.mc.playerController.isSpectator()
+					&& !net.aeroclient.module.render.HideHandModule.hide()) { // Aero Client: Hide Hand
 				this.enableLightmap();
 				this.itemRenderer.renderItemInFirstPerson(partialTicks);
 				this.disableLightmap();
@@ -1302,7 +1326,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			double d1 = 0.0D;
 			double d2 = 0.0D;
 			int j = 0;
-			int k = (int) (100.0F * f * f);
+			int k = net.aeroclient.module.render.RainSnowDensityModule.splashes((int) (100.0F * f * f)); // Aero Client: Rain & Snow Density
 
 			if (this.mc.gameSettings.particleSetting == 1) {
 				k >>= 1;
@@ -1400,6 +1424,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
 			for (int k1 = k - i1; k1 <= k + i1; ++k1) {
 				for (int l1 = i - i1; l1 <= i + i1; ++l1) {
+					if (net.aeroclient.module.render.RainSnowDensityModule.skipColumn(l1, k1)) {
+						continue; // Aero Client: Rain & Snow Density
+					}
 					int i2 = (k1 - k + 16) * 32 + l1 - i + 16;
 					double d3 = (double) this.rainXCoords[i2] * 0.5D;
 					double d4 = (double) this.rainYCoords[i2] * 0.5D;

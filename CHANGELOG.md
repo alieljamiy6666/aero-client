@@ -7,6 +7,39 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [1.5.0] - 2026-12-10
+
+Render, part 2: 12 new modules for how the game looks. 99 modules now (was 87).
+
+### Added
+- **Better Grass:** grass and mycelium are green on the sides too, so hills
+  look smooth instead of striped with dirt (like OptiFine's Better Grass).
+  Fancy only turns a side green where the grass carries on down the slope;
+  Fast turns every side green. It changes the block models while chunks are
+  built, so it costs nothing per frame.
+- **Chunk Borders:** the edges of the chunk you're in, with a grid on the
+  walls near your height and the corners of the chunks around you.
+- **Custom Clouds:** cloud height, see-through amount, speed and color.
+- **Sun & Moon Size:** a bigger or smaller sun and moon.
+- **Custom Water Color:** tints all water with a color you pick.
+- **Rain & Snow Density:** lighter rain and snow, with fewer splashes; easier
+  to see through and faster on slow computers.
+- **View Bobbing:** separate amounts for the camera and your hand; the
+  default holds the camera steady but keeps the hand bobbing.
+- **Hide Hand:** hides your hand when it's empty, or always (items too).
+- **Armor Hider:** hides helmets, chestplates, leggings or boots on you (or
+  every player) so skins show. Only you see it; the armor still protects.
+- **Hide My Potion Particles:** no potion swirls around you blocking your
+  view (other players still see them).
+- **No Pumpkin Overlay:** wear a carved pumpkin without it covering your
+  screen.
+- **No Portal Overlay:** no purple swirls or screen stretching while you
+  stand in a Nether portal (Nausea from potions still wobbles the screen).
+
+### Changed
+- The browser test runs the FPS Benchmark a third time with Chunk Batching
+  back on, so it's clear whether running second made "off" look faster.
+
 ## [1.4.0] - 2026-12-05
 
 Render, part 1: 14 new modules for how the game looks. 87 modules now (was 73).

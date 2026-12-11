@@ -55,6 +55,9 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 	private void renderArmorLayer(EntityLivingBase entityLivingBaseIn, float limbSwing, float limbSwingAmount,
 			float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale,
 			EntityEquipmentSlot slotIn) {
+		if (net.aeroclient.module.render.ArmorHiderModule.hide(entityLivingBaseIn, slotIn)) {
+			return; // Aero Client: Armor Hider
+		}
 		ItemStack itemstack = entityLivingBaseIn.getItemStackFromSlot(slotIn);
 
 		if (itemstack.getItem() instanceof ItemArmor) {

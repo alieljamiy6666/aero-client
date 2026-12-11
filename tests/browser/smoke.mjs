@@ -365,6 +365,9 @@ async function testBrowser(b) {
     await faceForward(page, logs);
     result.benchNoBatch = await runBenchmark(page, logs, `${b.name} 6b`, result.benchOff ? 1 : 0);
     await toggleModule(page, 'chunk batching', `${b.name} 6c batching on`);
+    // and on again, so both sides of the comparison come after a warm-up
+    await faceForward(page, logs);
+    result.benchBatchAgain = await runBenchmark(page, logs, `${b.name} 6d`, result.benchOff || result.benchNoBatch ? 1 : 0);
 
     // Low-end preset: Right Shift -> gear -> Low-end Preset (two clicks) -> Done -> close
     await page.keyboard.press('ShiftRight');
@@ -437,9 +440,9 @@ if (OFFLINE_FILE && (!ONLY.length || ONLY.some((n) => 'offline'.startsWith(n.toL
   console.log(JSON.stringify(r));
 }
 console.log('\nRESULTS');
-console.log('Browser | Started | World | FPS (default) | FPS (Low-end) | Benchmark (default) | Benchmark (no Chunk Batching) | Benchmark (Low-end) | Errors | Notes');
+console.log('Browser | Started | World | FPS (default) | FPS (Low-end) | Benchmark (default) | Benchmark (no Chunk Batching) | Benchmark (Chunk Batching again) | Benchmark (Low-end) | Errors | Notes');
 for (const r of results) {
-  console.log(`${r.browser} | ${r.started ? 'yes' : 'NO'} | ${r.world ? 'yes' : 'no'} | ${r.fpsOff} | ${r.fpsOn} | ${r.benchOff || '-'} | ${r.benchNoBatch || '-'} | ${r.benchOn || '-'} | ${r.errors.length} | ${r.notes.join('; ')}`);
+  console.log(`${r.browser} | ${r.started ? 'yes' : 'NO'} | ${r.world ? 'yes' : 'no'} | ${r.fpsOff} | ${r.fpsOn} | ${r.benchOff || '-'} | ${r.benchNoBatch || '-'} | ${r.benchBatchAgain || '-'} | ${r.benchOn || '-'} | ${r.errors.length} | ${r.notes.join('; ')}`);
   if (r.joined !== undefined) console.log(`   Youth Center SMP: joined=${r.joined} fps=${r.fpsServer}`);
   for (const e of r.errors.slice(0, 10)) console.log(`   error: ${e}`);
 }

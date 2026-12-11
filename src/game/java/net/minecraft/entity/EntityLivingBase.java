@@ -685,7 +685,8 @@ public abstract class EntityLivingBase extends Entity {
 				flag &= this.rand.nextInt(5) == 0;
 			}
 
-			if (flag && i > 0) {
+			if (flag && i > 0 && !(this.world.isRemote
+					&& net.aeroclient.module.render.HidePotionParticlesModule.hide(this))) { // Aero Client: Hide My Potion Particles
 				double d0 = (double) (i >> 16 & 255) / 255.0D;
 				double d1 = (double) (i >> 8 & 255) / 255.0D;
 				double d2 = (double) (i >> 0 & 255) / 255.0D;

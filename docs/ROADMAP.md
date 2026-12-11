@@ -62,11 +62,16 @@ because potions already shine in Minecraft 1.12 (they only stopped in later
 versions). Damage Numbers show for mobs only, never for players, so it stays
 fair.
 
-## Step 25: Render, part 2 (12) → 99, v1.5.0
+## Step 25: Render, part 2 (12) → 99, v1.5.0 ✅ done
 
 Chunk Borders, Armor Hider, Hide My Potion Particles, Custom Clouds, Sun &
 Moon Size, Hide Hand, Rain & Snow Density, No Pumpkin
 Overlay, No Portal Overlay, Better Grass, View Bobbing, Custom Water Color.
+
+Notes: Armor Hider and the potion particle option only change what you see
+(the armor still protects, and other players still see your swirls). No
+Portal Overlay leaves the Nausea wobble alone, since that comes from a potion
+effect, not from standing in a portal.
 
 ## Step 26: Chat (14) → 113, v1.6.0
 

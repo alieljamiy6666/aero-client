@@ -1210,9 +1210,17 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 			GlStateManager.rotate(this.theWorld.getCelestialAngle(partialTicks) * 360.0F, 1.0F, 0.0F, 0.0F);
 			if (!net.aeroclient.module.performance.SkyCloudsModule.hideSunMoon()) { // Aero Client: Sky & Clouds
 				this.renderEngine.bindTexture(SUN_TEXTURES);
+				float aeroSun = net.aeroclient.module.render.SunMoonSizeModule.sun(); // Aero Client: Sun & Moon Size
+				GlStateManager.pushMatrix();
+				GlStateManager.scale(aeroSun, 1.0F, aeroSun);
 				GlStateManager.callList(glSunList);
+				GlStateManager.popMatrix();
 				this.renderEngine.bindTexture(MOON_PHASES_TEXTURES);
+				float aeroMoon = net.aeroclient.module.render.SunMoonSizeModule.moon(); // Aero Client: Sun & Moon Size
+				GlStateManager.pushMatrix();
+				GlStateManager.scale(aeroMoon, 1.0F, aeroMoon);
 				GlStateManager.callList(getMoonList(this.theWorld.getMoonPhase()));
+				GlStateManager.popMatrix();
 			}
 			GlStateManager.disableTexture2D();
 			float f15 = this.theWorld.getStarBrightness(partialTicks) * f16;

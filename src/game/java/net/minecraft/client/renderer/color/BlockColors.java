@@ -93,7 +93,7 @@ public class BlockColors {
 		blockcolors.registerBlockColorHandler(new IBlockColor() {
 			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
 					int tintIndex) {
-				return worldIn != null && pos != null ? BiomeColorHelper.getWaterColorAtPos(worldIn, pos) : -1;
+				return worldIn != null && pos != null ? net.aeroclient.module.render.CustomWaterColorModule.apply(BiomeColorHelper.getWaterColorAtPos(worldIn, pos)) : -1; // Aero Client: Custom Water Color
 			}
 		}, Blocks.WATER, Blocks.FLOWING_WATER);
 		blockcolors.registerBlockColorHandler(new IBlockColor() {

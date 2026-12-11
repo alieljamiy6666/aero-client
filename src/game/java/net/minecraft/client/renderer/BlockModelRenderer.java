@@ -39,6 +39,7 @@ public class BlockModelRenderer {
 
 	public boolean renderModel(IBlockAccess worldIn, IBakedModel modelIn, IBlockState stateIn, BlockPos posIn,
 			WorldRenderer buffer, boolean checkSides, long rand) {
+		modelIn = net.aeroclient.module.render.BetterGrassModule.wrap(worldIn, modelIn, stateIn, posIn); // Aero Client: Better Grass
 		boolean flag = Minecraft.isAmbientOcclusionEnabled() && stateIn.getLightValue() == 0
 				&& modelIn.isAmbientOcclusion();
 

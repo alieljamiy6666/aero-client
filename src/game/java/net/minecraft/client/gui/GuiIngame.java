@@ -166,7 +166,8 @@ public class GuiIngame extends Gui {
 
 		ItemStack itemstack = this.mc.player.inventory.armorItemInSlot(3);
 
-		if (this.mc.gameSettings.thirdPersonView == 0 && itemstack.getItem() == Item.getItemFromBlock(Blocks.PUMPKIN)) {
+		if (this.mc.gameSettings.thirdPersonView == 0 && itemstack.getItem() == Item.getItemFromBlock(Blocks.PUMPKIN)
+				&& !net.aeroclient.module.render.NoPumpkinOverlayModule.hide()) { // Aero Client: No Pumpkin Overlay
 			this.renderPumpkinOverlay(scaledresolution);
 		}
 
@@ -176,7 +177,7 @@ public class GuiIngame extends Gui {
 			float f = this.mc.player.prevTimeInPortal
 					+ (this.mc.player.timeInPortal - this.mc.player.prevTimeInPortal) * partialTicks;
 
-			if (f > 0.0F) {
+			if (f > 0.0F && !net.aeroclient.module.render.NoPortalOverlayModule.hideOverlay()) { // Aero Client: No Portal Overlay
 				this.renderPortal(f, scaledresolution);
 			}
 		}
