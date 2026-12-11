@@ -369,11 +369,13 @@ public final class RenderUtil {
 	}
 
 	private static void vertex(WorldRenderer wr, float x, float y, float u, float v, int color) {
+		color = Theme.ui(color); // light mode and panel tints (no change normally)
 		wr.pos(x, y, 0.0D).tex(u, v).color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >>> 24) & 255)
 				.endVertex();
 	}
 
 	private static void colorVertex(WorldRenderer wr, float x, float y, int color) {
+		color = Theme.ui(color); // light mode and panel tints (no change normally)
 		wr.pos(x, y, 0.0D).color((color >> 16) & 255, (color >> 8) & 255, color & 255, (color >>> 24) & 255)
 				.endVertex();
 	}

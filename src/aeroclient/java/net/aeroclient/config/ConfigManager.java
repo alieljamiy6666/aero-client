@@ -11,11 +11,13 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import net.aeroclient.AeroClient;
+import net.aeroclient.event.ServerJoinEvent;
 import net.aeroclient.event.TickEvent;
 import net.aeroclient.gui.AeroButtonStyle;
 import net.aeroclient.gui.AeroMainMenu;
 import net.aeroclient.gui.AeroMenuBackground;
 import net.aeroclient.gui.HudEditorScreen;
+import net.aeroclient.module.Favorites;
 import net.aeroclient.module.Module;
 import net.aeroclient.module.setting.Setting;
 import net.aeroclient.onboarding.Onboarding;
@@ -55,6 +57,8 @@ public final class ConfigManager {
 	private static final long SAVE_MAX_WAIT_MS = 5000L; // ...but never longer than this after the first
 
 	private static final Map<String, JSONObject> profiles = new LinkedHashMap<>();
+	/** Auto profiles: profile name -> the server it switches on for. */
+	private static final Map<String, String> autoServers = new LinkedHashMap<>();
 	private static String activeProfile = STARTER_PROFILES[0];
 
 	private static boolean ready = false;
@@ -73,6 +77,11 @@ public final class ConfigManager {
 		load();
 		ready = true;
 		AeroClient.EVENTS.subscribe(TickEvent.class, e -> tick());
+		AeroClient.EVENTS.subscribe(ServerJoinEvent.class, e -> {
+			if (!e.isSingleplayer()) {
+				autoSwitch(e.getAddress());
+			}
+		});
 	}
 
 	/** Something changed: save soon. Safe to call any time, as often as you like. */
@@ -143,6 +152,14 @@ public final class ConfigManager {
 		client.put("hudSnapping", HudEditorScreen.snapping);
 		client.put("welcomeSeen", Onboarding.welcomeSeen);
 		client.put("lastSeenVersion", Onboarding.lastSeenVersion);
+		client.put("lightMode", Theme.lightMode);
+		client.put("panelTint", Theme.TINT_NAMES[Math.max(0, Math.min(Theme.TINT_NAMES.length - 1, Theme.tint))]);
+		client.put("favorites", new JSONArray(Favorites.names()));
+		JSONObject auto = new JSONObject();
+		for (Map.Entry<String, String> e : autoServers.entrySet()) {
+			auto.put(e.getKey(), e.getValue());
+		}
+		client.put("autoProfiles", auto);
 		return client;
 	}
 
@@ -310,6 +327,35 @@ public final class ConfigManager {
 			Onboarding.welcomeSeen = (Boolean) welcome;
 		}
 		Onboarding.lastSeenVersion = client.optString("lastSeenVersion", "");
+		Theme.lightMode = client.optBoolean("lightMode", false);
+		String tint = client.optString("panelTint", "");
+		Theme.tint = 0;
+		for (int i = 0; i < Theme.TINT_NAMES.length; i++) {
+			if (Theme.TINT_NAMES[i].equals(tint)) {
+				Theme.tint = i;
+			}
+		}
+		Theme.themeChanged();
+		JSONArray favs = client.optJSONArray("favorites");
+		List<String> favNames = new ArrayList<>();
+		if (favs != null) {
+			for (int i = 0; i < favs.length(); i++) {
+				favNames.add(favs.optString(i, ""));
+			}
+		}
+		Favorites.load(favNames);
+		autoServers.clear();
+		JSONObject auto = client.optJSONObject("autoProfiles");
+		if (auto != null) {
+			Iterator<String> keys = auto.keys();
+			while (keys.hasNext()) {
+				String name = keys.next();
+				String address = auto.optString(name, "").trim();
+				if (!address.isEmpty()) {
+					autoServers.put(name, address);
+				}
+			}
+		}
 	}
 
 	/** Puts every module back to default, then applies whatever this profile has saved. */
@@ -417,6 +463,7 @@ public final class ConfigManager {
 			}
 		}
 		profiles.remove(name);
+		autoServers.remove(name);
 		save();
 		return true;
 	}
@@ -444,6 +491,63 @@ public final class ConfigManager {
 	}
 
 	// ---------------- import and export ----------------
+
+	// ---------------- auto profiles ----------------
+
+	/** The server a profile switches on for by itself, or "" if none. */
+	public static String getAutoServer(String profile) {
+		String s = autoServers.get(profile);
+		return s == null ? "" : s;
+	}
+
+	/** Makes a profile switch on by itself when you join this server ("" turns it off). */
+	public static void setAutoServer(String profile, String address) {
+		String a = address == null ? "" : address.trim();
+		if (a.isEmpty()) {
+			autoServers.remove(profile);
+		} else {
+			// one profile per server: the newest choice wins
+			autoServers.values().removeIf(v -> sameServer(v, a));
+			autoServers.put(profile, a);
+		}
+		markDirty();
+	}
+
+	/** Server addresses written differently ("wss://Play.x.net/", "play.x.net") still match. */
+	public static boolean sameServer(String a, String b) {
+		return !a.isEmpty() && normalize(a).equals(normalize(b));
+	}
+
+	private static String normalize(String address) {
+		String s = address.trim().toLowerCase();
+		int scheme = s.indexOf("://");
+		if (scheme >= 0) {
+			s = s.substring(scheme + 3);
+		}
+		while (s.endsWith("/")) {
+			s = s.substring(0, s.length() - 1);
+		}
+		if (s.endsWith(":25565")) {
+			s = s.substring(0, s.length() - 6);
+		}
+		return s;
+	}
+
+	/** Called when you join a server: switches to the profile set up for it, if there is one. */
+	public static void autoSwitch(String address) {
+		if (address == null || address.isEmpty()) {
+			return;
+		}
+		for (Map.Entry<String, String> e : autoServers.entrySet()) {
+			if (sameServer(e.getValue(), address) && profiles.containsKey(e.getKey())) {
+				if (!e.getKey().equals(activeProfile)) {
+					switchProfile(e.getKey());
+					Toasts.info("Profile: " + e.getKey(), "Switched by itself for this server");
+				}
+				return;
+			}
+		}
+	}
 
 	/** The profile as one line of text that can be shared and imported elsewhere. */
 	public static String exportProfile(String name) {

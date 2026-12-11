@@ -1030,8 +1030,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				GlStateManager.clear(256);
 
 				try {
+					net.aeroclient.theme.Theme.beginScreen(this.mc.currentScreen); // Aero Client: light mode and tints
 					this.mc.currentScreen.drawScreen(j1, k1, this.mc.func_193989_ak());
+					net.aeroclient.theme.Theme.endScreen();
 				} catch (Throwable throwable) {
+					net.aeroclient.theme.Theme.endScreen(); // Aero Client
 					CrashReport crashreport = CrashReport.makeCrashReport(throwable, "Rendering screen");
 					CrashReportCategory crashreportcategory = crashreport.makeCategory("Screen render details");
 					crashreportcategory.setDetail("Screen name", new ICrashReportDetail<String>() {

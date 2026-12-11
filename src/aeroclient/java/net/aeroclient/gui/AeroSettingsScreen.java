@@ -52,7 +52,7 @@ public class AeroSettingsScreen extends GuiScreen {
 		this.buttonList.add(new GuiButton(ID_BUTTONS, cx - 100, y, 200, 20, buttonsLabel()));
 		this.buttonList.add(new GuiButton(ID_BACKGROUND, cx - 100, y + step, 200, 20, backgroundLabel()));
 		this.buttonList.add(new GuiButton(ID_PROFILES, cx - 100, y + step * 2, 98, 20, "Profiles..."));
-		this.buttonList.add(new GuiButton(ID_PREVIEW, cx + 2, y + step * 2, 98, 20, "Theme Preview..."));
+		this.buttonList.add(new GuiButton(ID_PREVIEW, cx + 2, y + step * 2, 98, 20, "Theme Maker..."));
 		this.buttonList.add(new GuiButton(ID_SCREENSHOTS, cx - 100, y + step * 3, 98, 20, "Screenshots..."));
 		this.lowEndButton = new GuiButton(ID_LOW_END, cx + 2, y + step * 3, 98, 20, "Low-end Preset...");
 		this.buttonList.add(this.lowEndButton);
@@ -88,7 +88,7 @@ public class AeroSettingsScreen extends GuiScreen {
 			this.mc.displayGuiScreen(new AeroProfilesScreen(this));
 			break;
 		case ID_PREVIEW:
-			this.mc.displayGuiScreen(new AeroThemeTestScreen(this));
+			this.mc.displayGuiScreen(new AeroThemeScreen(this));
 			break;
 		case ID_LOW_END:
 			// two clicks, because it also changes some normal video settings

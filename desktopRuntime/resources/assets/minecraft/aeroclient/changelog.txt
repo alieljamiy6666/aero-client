@@ -2,6 +2,14 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.0.0 | Aero Client 2.0
++ Favorites: star modules to keep them together
++ Module Packs: PvP, Builder, Low-end and Recording in one click
++ Search finds settings and screens too
++ Auto profiles: a profile can switch on by itself for a server
++ Theme Maker: light mode, panel colors and any accent
++ Crosshair Editor: draw your own pixel crosshair
+
 # 1.9.0 | PvP visuals and cosmetics
 + Wardrobe: try on hats, wings, pets, trails and name colors
 + Hats, Wings, Companion Pet, Name Color and Trails

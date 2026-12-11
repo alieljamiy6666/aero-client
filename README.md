@@ -55,17 +55,17 @@ on a USB stick and share it.
 
 | | |
 | --- | --- |
-| **Look** | Rounded menus, an animated night-sky background, 6 accent colors, an Aero title screen (or the Classic Menu if you prefer) |
-| **Aero menu** | Right Shift opens every module, with search and settings for each one |
+| **Look** | Rounded menus, an animated night-sky background, an Aero title screen (or the Classic Menu if you prefer), and a **Theme Maker**: a light mode, 6 panel colors and any accent color |
+| **Aero menu** | Right Shift opens every module, with settings for each one. **Search finds everything**: modules, settings and screens. Star your **Favorites**, and turn on **Module Packs** (PvP, Builder, Low-end, Recording) in one click |
 | **HUD** | FPS, Ping, Coordinates, Armor Status, Potion Effects, Clock, Server Info, Speed, Keystrokes, CPS Counter, Playing Status, Hunger & Saturation, Food Preview, Compass Bar, Day Counter, Session Stats, Item Counter, Light Level, Memory Usage, Session Timer, Reach Display, FPS Graph, Ping Graph, Biome Display, World Time, Weather Display, Nether Coordinates, Server TPS, Held Item Info, Pack Display, Death Coordinates, Break Progress, and editors for the Scoreboard, Boss Bar and Tab List. New elements find a free spot by themselves; drag, snap and resize them in the HUD editor |
-| **PvP** (visual only) | Toggle Sprint, Custom Crosshair, Hit Color, Combo Counter, Old Animations, Low Fire & Shield, Hit Sounds, Custom Hit Particles, Kill Effects, Kill Counter, Attack Cooldown Style, Bow Charge Indicator, Arrow Trails, Totem Pop Effect, 1.8 Sword Swing |
+| **PvP** (visual only) | Toggle Sprint, Custom Crosshair (with a **Crosshair Editor** to draw your own), Hit Color, Combo Counter, Old Animations, Low Fire & Shield, Hit Sounds, Custom Hit Particles, Kill Effects, Kill Counter, Attack Cooldown Style, Bow Charge Indicator, Arrow Trails, Totem Pop Effect, 1.8 Sword Swing |
 | **Render** | Zoom, Fullbright, Block Outline, Time Changer, Weather Toggle, Particle Multiplier, Nametags, Motion Blur, Color Filter, Item Physics, Glint Color, Custom Sky, Custom Fog, Clear Water, No Hurt Shake, Low Health Warning, Hand View, Hotbar Style, Damage Numbers, Hitbox Colors, Better Grass, Chunk Borders, Custom Clouds, Sun & Moon Size, Custom Water Color, Rain & Snow Density, View Bobbing, Hide Hand, Armor Hider, Hide My Potion Particles, No Pumpkin Overlay, No Portal Overlay |
 | **Performance** | **Chunk Batching** (draws the world in big batches, like Sodium), Render Scale, Faster Chunk Loading, Dynamic FPS, Auto Render Distance, Entity Culling, Entity Distance, Block Entity Distance, Smart Leaves, Fast Biome Colors, Smart Chunk Updates, Particle Limit, Animated Textures, Sky & Clouds, Fast Text, Background FPS Limit, a one-click Low-end Preset and an **FPS Benchmark** |
 | **Chat** | **Chat Search** (Ctrl+F), **Chat Heads**, **Clickable Coordinates**, Private Message Alerts, Emote Picker, Chat Filter, Spam Filter, Join/Leave Filter, Chat Colors, Chat Style, Chat Size, Chat Scroll Speed, Chat Logger, Quick Replies, timestamps, name mentions, stacking repeated messages, click to copy, smooth chat, Auto GG, **Password Hider** (hides `/login` passwords while you type) |
 | **Utility** | **Waypoints** (B), **Notepad** (N), **Friends List**, **Inventory Search** (Ctrl+F), **Music Player**, Better Tooltips, Server Notes, Recent Servers, Sound Filter, Screenshot to Clipboard, Copy Coordinates, Clock Alarm, Break Reminder, Auto Reconnect, Quick Rejoin, Server Favorites, Command Hotkeys, Durability Warning, AFK Timer, Parkour Stopwatch, Event Countdown, Compact F3, Fullscreen Key |
 | **Screenshots** | F2 screenshots go into an in-game gallery |
 | **Cosmetics** | A **Wardrobe** to try everything on: Hats, Wings, a Companion Pet, Name Color, Trails, and 18 animated capes or your own cape picture (only you see them) |
-| **Profiles** | Different setups for different servers; import and export them to share with friends. Everything saves by itself |
+| **Profiles** | Different setups for different servers, and **auto profiles** that switch by themselves when you join a server; import and export them to share with friends. Everything saves by itself |
 | **Help** | Pop-up notifications, a welcome guide, What's New, a keybinds list that shows clashes, credits |
 
 ## How to play
@@ -75,13 +75,15 @@ on a USB stick and share it.
 2. **Singleplayer** makes a world on your computer. **Multiplayer** joins a
    server. Eaglercraft servers have addresses that start with `wss://`.
 3. Press **Right Shift** in game to open the Aero menu. Click a module to turn
-   it on or off. Right-click it (or click its gear) for its settings.
+   it on or off. Right-click it (or click its gear) for its settings, and
+   click the star to add it to Favorites. **Packs** turns on a whole set at
+   once. Type in the search box to find any module, setting or screen.
 4. Click the **HUD Editor** button in the Aero menu to move things on your screen.
 5. Game running slowly? Open **Aero Settings → Low-end Preset**, or try the
    modules in the **Performance** category. The gauge button at the top of the
    Aero menu runs a 20-second **FPS Benchmark** so you can compare settings.
-6. **Aero Settings** also has your accent color, profiles, screenshots,
-   keybinds and the welcome guide.
+6. **Aero Settings** also has the **Theme Maker** (light mode and colors),
+   profiles, screenshots, keybinds and the welcome guide.
 
 ### Keybinds
 

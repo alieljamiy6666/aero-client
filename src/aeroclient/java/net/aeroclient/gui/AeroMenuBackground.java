@@ -76,6 +76,15 @@ public final class AeroMenuBackground {
 	}
 
 	private static void draw(Minecraft mc, int width, int height, int mouseX, int mouseY, boolean logoGlow) {
+		Theme.pause(); // the night sky keeps its own colors, even in light mode
+		try {
+			drawSky(mc, width, height, mouseX, mouseY, logoGlow);
+		} finally {
+			Theme.resume();
+		}
+	}
+
+	private static void drawSky(Minecraft mc, int width, int height, int mouseX, int mouseY, boolean logoGlow) {
 		if (stars == null) {
 			makeData();
 		}

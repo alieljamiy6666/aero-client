@@ -43,6 +43,9 @@ final class SettingsPanel {
 	private List<String> descLines = new ArrayList<>();
 	private float descWidth = -1.0F;
 
+	private SettingRow highlight; // a setting found by searching: it glows for a moment
+	private long highlightAt;
+
 	private SettingRow dragging;
 	private KeybindRow listening;
 	private TextRow editing;
@@ -73,6 +76,28 @@ final class SettingsPanel {
 		}
 		this.open = true;
 		cancelInput();
+	}
+
+	/** Opens a module's settings and points out one setting (from searching for it). */
+	void open(Module module, String settingName) {
+		open(module);
+		this.highlight = null;
+		if (settingName == null) {
+			return;
+		}
+		float offset = 0.0F;
+		for (SettingRow row : this.rows) {
+			if (!row.isVisible()) {
+				continue;
+			}
+			if (row.setting != null && row.setting.getName().equals(settingName)) {
+				this.highlight = row;
+				this.highlightAt = net.minecraft.client.Minecraft.getSystemTime();
+				this.scroll = this.scrollTarget = Math.max(0.0F, offset - 20.0F); // clamped when drawn
+				return;
+			}
+			offset += row.getHeight() + ROW_GAP;
+		}
 	}
 
 	void close() {
@@ -267,6 +292,16 @@ final class SettingsPanel {
 			row.w = rowW;
 			float rh = row.getHeight();
 			if (ry + rh > this.rowsTop - 2 && ry < this.rowsBottom + 2) {
+				if (row == this.highlight) {
+					long age = net.minecraft.client.Minecraft.getSystemTime() - this.highlightAt;
+					float glow = age < 600L ? 1.0F : Animation.clamp01(1.0F - (age - 600L) / 1400.0F);
+					if (glow > 0.0F) {
+						RenderUtil.roundedRect(rowX - 4, ry - 1, rowW + 8, rh + 2, 5.0F,
+								Widgets.fade(Theme.accent, 0.22F * glow * a));
+					} else {
+						this.highlight = null;
+					}
+				}
 				row.draw(font, rmx, rmy, a);
 				if (interactive && row.isOverLine(rmx, rmy)) {
 					this.gui.offerTooltip(row, row.getTooltip());

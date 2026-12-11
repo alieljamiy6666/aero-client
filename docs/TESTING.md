@@ -397,6 +397,27 @@ thunder).
 
 No errors in the log.
 
+## Version 2.0.0 (Step 30): new features and all 150 modules together
+
+Desktop runtime:
+
+| Feature | What was done | Result |
+| --- | --- | --- |
+| All 150 modules together | A world with every module turned on at once, then each one turned off and on 4 times | "150 on, 0 failed", "150 modules, 0 failed"; 30-40 FPS on the test machine; no errors. With about 50 HUD elements on, the screen is full, so a few boxes overlap (Auto Arrange runs out of free space) |
+| Favorites | Clicked the star on 1.8 Sword Swing, then the Favorites page | Gold star, "added to Favorites", the Favorites page shows it; the star is still there after a restart |
+| Module Packs | Builder Pack: Turn on, then Turn off | "12/12 on" with a blue edge and "Turn off"; Turn off goes back to how it was |
+| Search everything | Searched "own", "show own" and "theme" | Dynamic FPS shows "Setting: Slow Down When AFK"; clicking Nametags opens its settings at "Show Own", which glows; "theme" shows an "Open Theme Maker" button that opens it |
+| Theme Maker | Light, Dark, the Grape and Ember panel colors, the accent swatches | Every Aero screen changes right away (Aero menu, settings panel, Profiles, Crosshair Editor); text has no dark shadow in light mode; the night sky, the HUD and pop-ups keep their colors |
+| Auto profiles | Linked PvP to `wss://Play.Test.net/`, then joined "play.test.net:25565" (test command) | Switched to PvP with the pop-up "Switched by itself for this server"; a server with no profile changes nothing |
+| Crosshair Editor | Picked Circle, drew one more pixel (Mirror copied it), clicked Use It | The circle with the extra pixels, outlined, in the middle of the screen in game |
+
+Found and fixed: in light mode, Eaglercraft's own text renderer still drew
+dark shadows and white text (it doesn't use Minecraft's), so it gets the
+light-mode colors too. Dark colored backgrounds (like a picked option) now
+turn into light tints in light mode, so their text stays readable.
+
+No errors in the log.
+
 ## Bugs found and fixed
 
 1. **Title screen, small screens:** the logo overlapped the player card. The

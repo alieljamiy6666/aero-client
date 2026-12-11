@@ -48,6 +48,9 @@ public class EaglerFontRenderer extends FontRenderer {
 	@Override
 	public int drawString(String text, float x, float y, int color, boolean dropShadow) {
 		GlStateManager.enableAlpha();
+		if (dropShadow && net.aeroclient.theme.Theme.isLightNow()) {
+			dropShadow = false; // Aero Client: no dark shadows on light menus
+		}
 		if (text == null || text.length() == 0) {
 			this.posX = x + (dropShadow ? 1 : 0);
 			this.posY = y;
@@ -62,6 +65,7 @@ public class EaglerFontRenderer extends FontRenderer {
 			if ((color & 0xFC000000) == 0) {
 				color |= 0xFF000000;
 			}
+			color = net.aeroclient.theme.Theme.ui(color); // Aero Client: light mode and panel tints
 			this.red = (float) (color >>> 16 & 255) / 255.0F;
 			this.blue = (float) (color >>> 8 & 255) / 255.0F;
 			this.green = (float) (color & 255) / 255.0F;
@@ -91,6 +95,11 @@ public class EaglerFontRenderer extends FontRenderer {
 			}
 		}
 		return (int) this.posX;
+	}
+
+	/** Aero Client: a color code's color, changed for light mode and panel tints when they're on. */
+	private static int aeroCode(int rgb) {
+		return net.aeroclient.theme.Theme.isRemapping() ? net.aeroclient.theme.Theme.ui(rgb | 0xFF000000) & 0xFFFFFF : rgb;
 	}
 
 	// ---------------- Aero Client: Fast Text ----------------
@@ -153,7 +162,7 @@ public class EaglerFontRenderer extends FontRenderer {
 					if (i1 < 0 || i1 > 15) {
 						i1 = 15;
 					}
-					this.textColor = this.colorCode[i1] | (this.textColor & 0xFF000000);
+					this.textColor = aeroCode(this.colorCode[i1]) | (this.textColor & 0xFF000000);
 				} else if (i1 == 16) {
 					this.randomStyle = true;
 				} else if (i1 == 17) {
@@ -222,7 +231,7 @@ public class EaglerFontRenderer extends FontRenderer {
 					if (i1 < 0 || i1 > 15) {
 						i1 = 15;
 					}
-					int j1 = this.colorCode[i1];
+					int j1 = aeroCode(this.colorCode[i1]);
 					this.textColor = j1 | (this.textColor & 0xFF000000);
 				} else if (i1 == 16) {
 					this.randomStyle = true;

@@ -53,8 +53,8 @@ public abstract class Module {
 	 *                or 0 for no key
 	 */
 	protected Module(String name, String description, Category category, int keybind) {
-		if (category == Category.ALL) {
-			throw new IllegalArgumentException("ALL is a view, not a category: " + name);
+		if (category.isView()) {
+			throw new IllegalArgumentException(category + " is a view, not a category: " + name);
 		}
 		this.name = name;
 		this.description = description;

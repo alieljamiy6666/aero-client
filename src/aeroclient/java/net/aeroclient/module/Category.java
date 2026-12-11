@@ -3,12 +3,15 @@ package net.aeroclient.module;
 /**
  * The groups modules are sorted into in the Right Shift menu.
  *
- * {@link #ALL} isn't a real group: it's a view that shows every module. No
- * module should use ALL as its own category.
+ * {@link #ALL}, {@link #FAVORITES} and {@link #PACKS} aren't real groups:
+ * they're views (every module, the starred ones, and the module packs). No
+ * module should use them as its own category.
  */
 public enum Category {
 
 	ALL("All"),
+	FAVORITES("Favorites"),
+	PACKS("Packs"),
 	RENDER("Render"),
 	HUD("HUD"),
 	CHAT("Chat"),
@@ -29,8 +32,8 @@ public enum Category {
 		return displayName;
 	}
 
-	/** True for ALL, which shows every module instead of being a group itself. */
+	/** True for the views (All, Favorites, Packs), which aren't groups themselves. */
 	public boolean isView() {
-		return this == ALL;
+		return this == ALL || this == FAVORITES || this == PACKS;
 	}
 }

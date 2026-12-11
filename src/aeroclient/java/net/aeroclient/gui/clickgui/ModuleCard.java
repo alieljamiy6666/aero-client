@@ -2,6 +2,7 @@ package net.aeroclient.gui.clickgui;
 
 import java.util.List;
 
+import net.aeroclient.module.Favorites;
 import net.aeroclient.module.Module;
 import net.aeroclient.theme.Animation;
 import net.aeroclient.theme.Theme;
@@ -15,11 +16,13 @@ import net.minecraft.client.gui.FontRenderer;
  * on/off switch and a gear button for its settings.
  *
  * Click the card to turn the module on or off. Click the gear (or right-click
- * the card) to open its settings.
+ * the card) to open its settings. The star next to the gear adds it to
+ * Favorites.
  */
 final class ModuleCard {
 
 	static final float HEIGHT = 60.0F;
+	static final int STAR_GOLD = 0xFFFACC15;
 
 	final Module module;
 	float x, y, w; // y is the position before scrolling
@@ -27,6 +30,10 @@ final class ModuleCard {
 	private final Animation.Fader hover = new Animation.Fader(140.0F);
 	private final Animation.Fader on = new Animation.Fader(160.0F);
 	private final Animation.Fader gearHover = new Animation.Fader(120.0F);
+	private final Animation.Fader starHover = new Animation.Fader(120.0F);
+
+	/** When the search matched one of its settings (not its name): that setting's name. */
+	String matchedSetting;
 
 	private List<String> descLines;
 	private float descWidth = -1.0F;
@@ -53,6 +60,16 @@ final class ModuleCard {
 		return dx * dx + dy * dy <= 9.0F * 9.0F;
 	}
 
+	private float starX(float x) {
+		return gearX(x) - 17.0F;
+	}
+
+	boolean isOverStar(float mx, float my, float scroll) {
+		float sy = this.y - scroll + HEIGHT - 13.0F;
+		float dx = mx - starX(this.x), dy = my - sy;
+		return dx * dx + dy * dy <= 8.0F * 8.0F;
+	}
+
 	/** True if the description doesn't fit on the card, so the full text should be a tooltip. */
 	boolean isDescriptionCut() {
 		return this.descCut;
@@ -61,6 +78,7 @@ final class ModuleCard {
 	void draw(FontRenderer font, float scroll, float mx, float my, boolean interactive, float alpha) {
 		boolean over = interactive && isOver(mx, my, scroll);
 		boolean overGear = over && isOverGear(mx, my, scroll);
+		boolean overStar = over && !overGear && isOverStar(mx, my, scroll);
 		float h = this.hover.update(over);
 		float e = this.on.update(this.module.isEnabled());
 		float g = this.gearHover.update(overGear);
@@ -107,8 +125,16 @@ final class ModuleCard {
 				this.descLines.set(1, second);
 			}
 		}
-		for (int i = 0; i < this.descLines.size(); i++) {
-			Widgets.text(font, this.descLines.get(i), cx + 8, cy + 19 + i * 9, 0xFF8792A2, alpha);
+		if (this.matchedSetting != null) {
+			// found by one of its settings: say which, above the first line of the description
+			Widgets.text(font, TextUtil.trim(font, "Setting: " + this.matchedSetting, (int) textW), cx + 8, cy + 19,
+					Theme.accentLight, alpha);
+			Widgets.text(font, TextUtil.trim(font, this.descLines.get(0), (int) textW), cx + 8, cy + 28, 0xFF8792A2,
+					alpha);
+		} else {
+			for (int i = 0; i < this.descLines.size(); i++) {
+				Widgets.text(font, this.descLines.get(i), cx + 8, cy + 19 + i * 9, 0xFF8792A2, alpha);
+			}
 		}
 
 		// bottom row: switch with ON/OFF, and the gear
@@ -121,5 +147,19 @@ final class ModuleCard {
 			RenderUtil.circle(gx, by, 8.0F, Widgets.fade(0x24FFFFFF, g * alpha));
 		}
 		PixelIcons.GEAR.drawCentered(gx, by, 1.0F, Widgets.fade(Theme.mix(0xFF7D889A, 0xFFFFFFFF, g), alpha));
+
+		// the star: gold when it's a favorite, a faint outline on hover otherwise
+		float st = this.starHover.update(overStar);
+		float sx = starX(cx);
+		boolean fav = Favorites.has(this.module);
+		if (st > 0.01F) {
+			RenderUtil.circle(sx, by, 7.5F, Widgets.fade(0x24FFFFFF, st * alpha));
+		}
+		if (fav) {
+			PixelIcons.STAR.drawCentered(sx, by, 1.0F, Widgets.fade(STAR_GOLD, alpha));
+		} else if (h > 0.01F) {
+			PixelIcons.STAR_EMPTY.drawCentered(sx, by, 1.0F,
+					Widgets.fade(Theme.mix(0xFF5B6575, 0xFFFFFFFF, st), h * alpha));
+		}
 	}
 }

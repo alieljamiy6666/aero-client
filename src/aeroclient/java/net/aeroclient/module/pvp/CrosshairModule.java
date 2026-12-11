@@ -3,6 +3,7 @@ package net.aeroclient.module.pvp;
 import net.aeroclient.module.Category;
 import net.aeroclient.module.Module;
 import net.aeroclient.module.setting.BooleanSetting;
+import net.aeroclient.module.setting.ButtonSetting;
 import net.aeroclient.module.setting.ColorSetting;
 import net.aeroclient.module.setting.ModeSetting;
 import net.aeroclient.module.setting.NumberSetting;
@@ -12,7 +13,8 @@ import net.minecraft.client.Minecraft;
 /**
  * Replaces the crosshair with one you design: cross, T, dot, circle or
  * square, with your own size, gap, thickness, color and an outline so it's
- * easy to see on any background. Purely visual: it doesn't change where you
+ * easy to see on any background. Or draw your own, pixel by pixel, in the
+ * Crosshair Editor ("Pixel Art"). Purely visual: it doesn't change where you
  * aim or what you hit.
  *
  * The game calls {@link #drawCustom} where it would draw its own crosshair.
@@ -21,8 +23,16 @@ public class CrosshairModule extends Module {
 
 	private static CrosshairModule instance;
 
-	private final ModeSetting shape = add(new ModeSetting("Shape", "The crosshair's shape.", "Cross", "Cross", "T-Shape",
-			"Dot", "Circle", "Square"));
+	/** The pixel art grid is this many pixels wide and high (the middle one is where you aim). */
+	public static final int GRID = 15;
+
+	private final ModeSetting shape = add(new ModeSetting("Shape", "The crosshair's shape. Pixel Art is the one you draw.",
+			"Cross", "Cross", "T-Shape", "Dot", "Circle", "Square", "Pixel Art"));
+	private final ButtonSetting editor = add(new ButtonSetting("Open Crosshair Editor",
+			"Draw your own crosshair, pixel by pixel.", () -> this.mc.displayGuiScreen(
+					new net.aeroclient.gui.AeroCrosshairEditorScreen(this.mc.currentScreen))));
+	private final NumberSetting pixelSize = add(new NumberSetting("Pixel Size",
+			"How big each pixel of your drawing is, in screen pixels.", 2, 1, 4, 1));
 	private final NumberSetting size = add(new NumberSetting("Size", "How long the lines are (or how big the shape is).",
 			5, 1, 15, 0.5));
 	private final NumberSetting gap = add(new NumberSetting("Gap", "Empty space in the middle.", 2, 0, 8, 0.5));
@@ -43,6 +53,102 @@ public class CrosshairModule extends Module {
 		instance = this;
 		this.outlineColor.visibleWhen(this.outline::isOn);
 		this.gap.visibleWhen(() -> this.shape.is("Cross") || this.shape.is("T-Shape"));
+		this.pixelSize.visibleWhen(() -> this.shape.is("Pixel Art"));
+		this.size.visibleWhen(() -> !this.shape.is("Pixel Art"));
+		this.thickness.visibleWhen(() -> !this.shape.is("Pixel Art") && !this.shape.is("Dot"));
+		resetPixels();
+	}
+
+	// ---------------- pixel art ----------------
+
+	private final boolean[] pixels = new boolean[GRID * GRID];
+
+	/** A small plus, until you draw your own. */
+	private void resetPixels() {
+		java.util.Arrays.fill(this.pixels, false);
+		int c = GRID / 2;
+		for (int i = 2; i <= 4; i++) {
+			this.pixels[c * GRID + c - i] = true;
+			this.pixels[c * GRID + c + i] = true;
+			this.pixels[(c - i) * GRID + c] = true;
+			this.pixels[(c + i) * GRID + c] = true;
+		}
+	}
+
+	public static CrosshairModule get() {
+		return instance;
+	}
+
+	/** A copy of your drawing (GRID x GRID, row by row). */
+	public boolean[] getPixels() {
+		return this.pixels.clone();
+	}
+
+	public void setPixels(boolean[] drawing) {
+		System.arraycopy(drawing, 0, this.pixels, 0, Math.min(drawing.length, this.pixels.length));
+		net.aeroclient.config.ConfigManager.markDirty();
+	}
+
+	/** Switches to your drawing and turns the custom crosshair on. */
+	public void usePixelArt() {
+		this.shape.set("Pixel Art");
+		setEnabled(true);
+	}
+
+	public int getColor() {
+		return this.color.getColor();
+	}
+
+	public int getOutlineColor() {
+		return this.outline.isOn() ? this.outlineColor.getColor() : 0;
+	}
+
+	public float getPixelSize() {
+		return this.pixelSize.getFloat();
+	}
+
+	@Override
+	public void saveExtra(org.json.JSONObject json) {
+		StringBuilder b = new StringBuilder(GRID * GRID);
+		for (boolean p : this.pixels) {
+			b.append(p ? '#' : '.');
+		}
+		json.put("pixels", b.toString());
+	}
+
+	@Override
+	public void loadExtra(org.json.JSONObject json) {
+		String saved = json.optString("pixels", "");
+		if (saved.length() == GRID * GRID) {
+			for (int i = 0; i < saved.length(); i++) {
+				this.pixels[i] = saved.charAt(i) == '#';
+			}
+		} else {
+			resetPixels();
+		}
+	}
+
+	/**
+	 * Draws a pixel drawing centered on (cx, cy), each pixel {@code unit} GUI
+	 * units big, with an outline {@code o} thick around it (0 = none).
+	 */
+	public static void drawPixels(boolean[] px, float cx, float cy, float unit, float o, int color, int outlineColor) {
+		float half = GRID * unit / 2.0F;
+		float x0 = cx - half, y0 = cy - half;
+		for (int pass = o > 0.0F && (outlineColor >>> 24) != 0 ? 0 : 1; pass < 2; pass++) {
+			float g = pass == 0 ? o : 0.0F;
+			int c = pass == 0 ? outlineColor : color;
+			RenderUtil.beginBatch(false);
+			for (int y = 0; y < GRID; y++) {
+				for (int x = 0; x < GRID; x++) {
+					if (px[y * GRID + x]) {
+						float ax = x0 + x * unit, ay = y0 + y * unit;
+						RenderUtil.batchRect(ax - g, ay - g, ax + unit + g, ay + unit + g, c);
+					}
+				}
+			}
+			RenderUtil.endBatch();
+		}
 	}
 
 	/** True if the custom crosshair should also be drawn in third person. */
@@ -74,6 +180,14 @@ public class CrosshairModule extends Module {
 			cy += px / 2.0F;
 		}
 		float o = this.outline.isOn() ? Math.max(px, Math.round(0.5F / px) * px) : 0.0F;
+		if (this.shape.is("Pixel Art")) {
+			float unit = Math.max(1.0F, Math.round(this.pixelSize.getFloat())) * px;
+			// the middle pixel sits right on the middle of the screen
+			float mx = Math.round(mc.displayWidth / 2.0F) * px + px / 2.0F, my = Math.round(mc.displayHeight / 2.0F) * px
+					+ px / 2.0F;
+			drawPixels(this.pixels, mx, my, unit, o, this.color.getColor(), this.outlineColor.getColor());
+			return;
+		}
 		if (o > 0.0F) {
 			drawShape(cx, cy, t, o, this.outlineColor.getColor());
 		}

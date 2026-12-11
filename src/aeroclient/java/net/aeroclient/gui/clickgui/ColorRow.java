@@ -96,10 +96,12 @@ final class ColorRow extends SettingRow {
 		// the swatch on the right of the row
 		float sx = this.x + this.w - 24, sy = this.y + 4;
 		RenderUtil.roundedRect(sx, sy, 24, 12, 4.0F, Widgets.fade(this.expanded ? Theme.accent : 0xFF3A4658, alpha));
+		Theme.pause(); // colors show as they really are, even in light mode
 		if (this.setting.allowsAlpha()) {
 			drawChecker(sx + 1, sy + 1, 22, 10, alpha);
 		}
 		RenderUtil.roundedRect(sx + 1, sy + 1, 22, 10, 3.0F, Widgets.fade(this.setting.getColor(), alpha));
+		Theme.resume();
 
 		if (e <= 0.01F) {
 			return;
@@ -112,6 +114,7 @@ final class ColorRow extends SettingRow {
 		// saturation (left to right) and brightness (top to bottom)
 		int pure = hsvToRgb(this.hue, 1.0F, 1.0F);
 		RenderUtil.roundedRect(this.x - 1, top - 1, this.w + 2, SV_H + 2, 3.0F, Widgets.fade(0xFF3A4658, a));
+		Theme.pause(); // the picker shows real colors, even in light mode
 		RenderUtil.gradient(this.x, top, this.x + this.w, top + SV_H, Widgets.fade(0xFFFFFFFF, a), Widgets.fade(pure, a),
 				Widgets.fade(pure, a), Widgets.fade(0xFFFFFFFF, a), false);
 		RenderUtil.gradient(this.x, top, this.x + this.w, top + SV_H, 0, 0, Widgets.fade(0xFF000000, a),
@@ -139,6 +142,8 @@ final class ColorRow extends SettingRow {
 			drawMarker(this.x + this.alpha * this.w, ay, a);
 		}
 
+		Theme.resume();
+
 		// hex code and quick colors
 		float iy = infoY();
 		Widgets.text(font, this.hexText, this.x, iy + 1, Theme.textFaded, a);
@@ -150,7 +155,9 @@ final class ColorRow extends SettingRow {
 				Widgets.handCursor();
 			}
 			RenderUtil.circle(cx, cy, over ? 5.0F : 4.5F, Widgets.fade(over ? 0xFFFFFFFF : 0xFF3A4658, a));
+			Theme.pause();
 			RenderUtil.circle(cx, cy, 3.6F, Widgets.fade(QUICK_COLORS[i], a));
+			Theme.resume();
 		}
 		RenderUtil.popClip();
 	}

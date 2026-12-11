@@ -352,8 +352,17 @@ public final class ModuleManager {
 		return readOnly;
 	}
 
-	/** Every module in a category. {@link Category#ALL} gives every module. */
+	/** Every module in a category. {@link Category#ALL} gives every module, FAVORITES the starred ones. */
 	public List<Module> getModules(Category category) {
+		if (category == Category.FAVORITES) {
+			List<Module> starred = new ArrayList<>();
+			for (Module m : modules) {
+				if (Favorites.has(m)) {
+					starred.add(m);
+				}
+			}
+			return starred;
+		}
 		if (category.isView()) {
 			return readOnly;
 		}

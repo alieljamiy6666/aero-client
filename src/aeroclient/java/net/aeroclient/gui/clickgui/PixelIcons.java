@@ -227,6 +227,50 @@ public final class PixelIcons {
 			".###...",
 			"..#....");
 
+	/** A filled star, for Favorites (and a starred module). */
+	public static final Icon STAR = new Icon(
+			"...#...",
+			"...#...",
+			"..###..",
+			"#######",
+			".#####.",
+			"..###..",
+			".##.##.",
+			"##...##");
+
+	/** An empty star: a module you could star. */
+	public static final Icon STAR_EMPTY = new Icon(
+			"...#...",
+			"...#...",
+			"..#.#..",
+			"###.###",
+			".#...#.",
+			"..#.#..",
+			".#.#.#.",
+			"##...##");
+
+	/** A box, for module packs. */
+	public static final Icon PACKS = new Icon(
+			"..####..",
+			".#....#.",
+			"########",
+			"#......#",
+			"#..##..#",
+			"#......#",
+			"#......#",
+			"########");
+
+	/** A paint palette, for the Theme Maker. */
+	public static final Icon PALETTE = new Icon(
+			"..####..",
+			".#....#.",
+			"#.#..#.#",
+			"#......#",
+			"#.#...#.",
+			"#....#..",
+			".#..#...",
+			"..##....");
+
 	private PixelIcons() {
 	}
 

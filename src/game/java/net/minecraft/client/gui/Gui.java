@@ -45,6 +45,7 @@ public class Gui {
 	 * Draws a solid color rectangle with the specified coordinates and color.
 	 */
 	public static void drawRect(int left, int top, int right, int bottom, int color) {
+		color = net.aeroclient.theme.Theme.ui(color); // Aero Client: light mode and panel tints
 		if (left < right) {
 			int i = left;
 			left = right;
@@ -83,6 +84,8 @@ public class Gui {
 	 * format). Args : x1, y1, x2, y2, topColor, bottomColor
 	 */
 	protected void drawGradientRect(int left, int top, int right, int bottom, int startColor, int endColor) {
+		startColor = net.aeroclient.theme.Theme.ui(startColor); // Aero Client: light mode and panel tints
+		endColor = net.aeroclient.theme.Theme.ui(endColor);
 		float f = (float) (startColor >> 24 & 255) / 255.0F;
 		float f1 = (float) (startColor >> 16 & 255) / 255.0F;
 		float f2 = (float) (startColor >> 8 & 255) / 255.0F;

@@ -7,6 +7,38 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [2.0.0] - 2026-12-11
+
+Aero Client 2.0: the last step of the 150-module plan. A bigger Aero menu,
+search that finds everything, auto profiles, a Theme Maker with a light mode,
+and a Crosshair Editor. All 150 modules were tested on together.
+
+### Added
+- **Favorites:** a star on every module card. Starred modules have their own
+  Favorites page at the top of the Aero menu.
+- **Module Packs:** a new Packs page that turns on a set of modules in one
+  click: **PvP**, **Builder**, **Low-end** (also lowers render distance,
+  graphics and clouds) and **Recording** (hides passwords and shows your keys,
+  clicks and FPS). "Turn off" puts back what "Turn on" changed.
+- **Search everything:** the search box also finds settings (the card says
+  "Setting: ..." and clicking it opens the settings at that line, which
+  glows), and screens like the Wardrobe, Theme Maker, Keybinds or Video
+  Settings, as buttons above the results.
+- **Auto profiles:** give a profile a server in Profiles ("This Server" fills
+  it in), and it switches on by itself when you join that server.
+- **Theme Maker** (Aero Settings, or search "theme"): a **light mode** for
+  Aero Client's menus, 6 panel colors (Slate, Midnight, Grape, Forest, Ember,
+  Mono), and any accent color from a rainbow bar. The game, the HUD and the
+  title screen's sky keep their own colors.
+- **Crosshair Editor** (Custom Crosshair's settings, or search "crosshair"):
+  draw your own crosshair on a 15 by 15 grid, with Mirror, 5 starting shapes
+  and a preview on sky, grass and stone. It's the new "Pixel Art" shape.
+
+### Changed
+- The Aero menu's sidebar has Favorites and Packs, and fits all 11 items on
+  smaller windows.
+- Aero Settings' "Theme Preview" button is now "Theme Maker".
+
 ## [1.9.0] - 2026-12-11
 
 PvP visuals and cosmetics: 14 new modules. **150 modules now** (was 136).

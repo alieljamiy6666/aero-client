@@ -4,6 +4,9 @@ Aero Client 1.0.0 has 38 modules. This plan adds 112 more, for **150**, plus
 new features, in 10 steps. Each step is built, tested in every browser and
 released as a new version (1.1.0, 1.2.0, ...), so players get it right away.
 
+**All 10 steps are done.** Aero Client 2.0.0 has all 150 modules and the new
+features from Step 30.
+
 Every module is **fair play**: nothing that gives an advantage other players
 can't have. Left out on purpose: X-ray, reach or hitbox changes,
 auto-clickers, freecam, and minimaps that show other players.
@@ -110,7 +113,7 @@ Cooldown Style, Bow Charge Indicator, Arrow Trails, Kill Counter, Totem Pop
 Effect. Cosmetics only you see: Hats, Wings, Companion Pet, Name Color,
 Trails. New feature: a **Wardrobe** screen to try them on.
 
-## Step 30: New features → v2.0.0
+## Step 30: New features → v2.0.0 ✅ done
 
 - **A bigger Aero menu** for 150 modules: more categories (Performance, Chat,
   Utility, Cosmetics), favorites, and **module packs** that turn on a set in

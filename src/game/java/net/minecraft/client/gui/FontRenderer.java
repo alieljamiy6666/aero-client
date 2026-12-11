@@ -383,7 +383,7 @@ public class FontRenderer implements IResourceManagerReloadListener {
 		this.resetStyles();
 		int i;
 
-		if (dropShadow) {
+		if (dropShadow && !net.aeroclient.theme.Theme.isLightNow()) { // Aero Client: no dark shadows on light menus
 			i = this.renderString(text, x + 1.0F, y + 1.0F, color, true);
 			i = Math.max(i, this.renderString(text, x, y, color, false));
 		} else {
@@ -500,6 +500,9 @@ public class FontRenderer implements IResourceManagerReloadListener {
 					}
 
 					int j1 = this.colorCode[i1];
+					if (net.aeroclient.theme.Theme.isRemapping()) { // Aero Client: light mode and panel tints
+						j1 = net.aeroclient.theme.Theme.ui(j1 | 0xFF000000) & 0xFFFFFF;
+					}
 					this.textColor = j1;
 					if (this.aeroBatching) { // Aero Client: color goes into each letter's corners
 						this.aeroBatchColor = (j1 & 0xFFFFFF) | ((int) (this.alpha * 255.0F) & 255) << 24;
@@ -648,6 +651,7 @@ public class FontRenderer implements IResourceManagerReloadListener {
 			if ((color & -67108864) == 0) {
 				color |= -16777216;
 			}
+			color = net.aeroclient.theme.Theme.ui(color); // Aero Client: light mode and panel tints
 
 			if (dropShadow) {
 				color = (color & 16579836) >> 2 | color & -16777216;

@@ -18,14 +18,17 @@ import net.minecraft.client.gui.GuiYesNoCallback;
  * Profiles: separate sets of module settings, like "PvP" or "Low-end PC".
  * Click a profile to switch to it, make new ones, delete them, and share them
  * as text (Export copies the active profile, Import adds one you pasted).
+ * Auto-switch: give a profile a server, and it switches on by itself when
+ * you join that server.
  */
 public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 
-	private static final int ID_DONE = 1, ID_CREATE = 2, ID_IMPORT = 3, ID_EXPORT = 4, ID_DELETE = 5, ID_PROFILE = 100;
+	private static final int ID_DONE = 1, ID_CREATE = 2, ID_IMPORT = 3, ID_EXPORT = 4, ID_DELETE = 5, ID_THIS_SERVER = 6,
+			ID_PROFILE = 100;
 
 	private final GuiScreen parent;
 	private final Animation.Fader appear = new Animation.Fader(300.0F);
-	private GuiTextField nameField, importField;
+	private GuiTextField nameField, importField, autoField;
 	private String status = "";
 	private int statusColor;
 	private float panelX, panelY, panelW, panelH;
@@ -38,7 +41,7 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 	public void initGui() {
 		this.buttonList.clear();
 		this.panelW = Math.min(300, this.width - 16);
-		this.panelH = 222;
+		this.panelH = 258;
 		this.panelX = this.width / 2.0F - this.panelW / 2.0F;
 		this.panelY = Math.max(4, (this.height - this.panelH - 28) / 2.0F);
 		int left = (int) this.panelX + 10, inner = (int) this.panelW - 20;
@@ -49,8 +52,10 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 		for (int i = 0; i < names.size(); i++) {
 			String name = names.get(i);
 			boolean active = name.equals(ConfigManager.getActiveProfile());
+			boolean auto = !ConfigManager.getAutoServer(name).isEmpty();
+			String label = name + (active && auto ? " (active, auto)" : active ? " (active)" : auto ? " (auto)" : "");
 			GuiButton b = new GuiButton(ID_PROFILE + i, left + (i % 2) * (colW + 4), top + 34 + (i / 2) * 24, colW, 20,
-					active ? name + " (active)" : name);
+					TextUtil.trim(this.fontRendererObj, label, colW - 8));
 			this.buttonList.add(b);
 		}
 
@@ -61,13 +66,17 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 		this.importField.setMaxStringLength(32767);
 		this.buttonList.add(new GuiButton(ID_CREATE, left + fieldW + 4, top + 135, 80, 20, "Create"));
 		this.buttonList.add(new GuiButton(ID_IMPORT, left + fieldW + 4, top + 161, 80, 20, "Import"));
+		this.autoField = new GuiTextField(2, this.fontRendererObj, left + 1, top + 198, fieldW - 2, 18);
+		this.autoField.setMaxStringLength(200);
+		this.autoField.setText(ConfigManager.getAutoServer(ConfigManager.getActiveProfile()));
+		this.buttonList.add(new GuiButton(ID_THIS_SERVER, left + fieldW + 4, top + 197, 80, 20, "This Server"));
 
 		int third = (inner - 8) / 3;
-		this.buttonList.add(new GuiButton(ID_EXPORT, left, top + 196, third, 20, "Export"));
-		GuiButton delete = new GuiButton(ID_DELETE, left + third + 4, top + 196, third, 20, "Delete");
+		this.buttonList.add(new GuiButton(ID_EXPORT, left, top + 232, third, 20, "Export"));
+		GuiButton delete = new GuiButton(ID_DELETE, left + third + 4, top + 232, third, 20, "Delete");
 		delete.enabled = names.size() > 1;
 		this.buttonList.add(delete);
-		this.buttonList.add(new GuiButton(ID_DONE, left + (third + 4) * 2, top + 196, third, 20, "Done"));
+		this.buttonList.add(new GuiButton(ID_DONE, left + (third + 4) * 2, top + 232, third, 20, "Done"));
 	}
 
 	private void setStatus(String text, boolean good) {
@@ -109,6 +118,16 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 				setStatus(e.getMessage(), false);
 			}
 			break;
+		case ID_THIS_SERVER: {
+			net.minecraft.client.multiplayer.ServerData data = this.mc.getCurrentServerData();
+			if (data == null || this.mc.isSingleplayer() || data.serverIP == null) {
+				setStatus("Join a server first, or type its address", false);
+			} else {
+				this.autoField.setText(data.serverIP);
+				autoChanged();
+			}
+			break;
+		}
 		case ID_EXPORT:
 			setClipboardString(ConfigManager.exportProfile(ConfigManager.getActiveProfile()));
 			setStatus("Copied \"" + ConfigManager.getActiveProfile() + "\" - paste it anywhere to share it", true);
@@ -136,6 +155,25 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 		this.mc.displayGuiScreen(this);
 	}
 
+	/** The auto-switch server was typed or filled in: save it for the active profile. */
+	private void autoChanged() {
+		String profile = ConfigManager.getActiveProfile(), text = this.autoField.getText().trim();
+		if (!text.equals(ConfigManager.getAutoServer(profile))) {
+			ConfigManager.setAutoServer(profile, text);
+			setStatus(text.isEmpty() ? "\"" + profile + "\" won't switch by itself"
+					: "\"" + profile + "\" switches on by itself on " + text, true);
+			refreshKeepAuto();
+		}
+	}
+
+	private void refreshKeepAuto() {
+		String auto = this.autoField.getText();
+		boolean focused = this.autoField.isFocused();
+		refresh();
+		this.autoField.setText(auto);
+		this.autoField.setFocused(focused);
+	}
+
 	/** Rebuilds the buttons (profile names changed) but keeps whatever was typed. */
 	private void refresh() {
 		String name = this.nameField.getText(), imported = this.importField.getText();
@@ -149,6 +187,10 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 		if (this.nameField.textboxKeyTyped(typedChar, keyCode) || this.importField.textboxKeyTyped(typedChar, keyCode)) {
 			return;
 		}
+		if (this.autoField.textboxKeyTyped(typedChar, keyCode)) {
+			autoChanged();
+			return;
+		}
 		super.keyTyped(typedChar, keyCode);
 	}
 
@@ -157,12 +199,14 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 		super.mouseClicked(mouseX, mouseY, mouseButton);
 		this.nameField.mouseClicked(mouseX, mouseY, mouseButton);
 		this.importField.mouseClicked(mouseX, mouseY, mouseButton);
+		this.autoField.mouseClicked(mouseX, mouseY, mouseButton);
 	}
 
 	@Override
 	public void updateScreen() {
 		this.nameField.updateCursorCounter();
 		this.importField.updateCursorCounter();
+		this.autoField.updateCursorCounter();
 	}
 
 	@Override
@@ -187,8 +231,15 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 		if (this.importField.getText().isEmpty() && !this.importField.isFocused()) {
 			this.fontRendererObj.drawStringWithShadow("Paste a shared profile here (Ctrl+V)", x + 15, y + 167, 0xFF6B7280);
 		}
+		this.fontRendererObj.drawStringWithShadow(TextUtil.trim(this.fontRendererObj,
+				"Auto-switch: use \"" + ConfigManager.getActiveProfile() + "\" when I join", (int) w - 22), x + 11, y + 187,
+				Theme.textFaded);
+		this.autoField.drawTextBox();
+		if (this.autoField.getText().isEmpty() && !this.autoField.isFocused()) {
+			this.fontRendererObj.drawStringWithShadow("A server address (empty = off)", x + 15, y + 203, 0xFF6B7280);
+		}
 		if (!this.status.isEmpty()) {
-			TextUtil.drawCenteredTrimmed(this.fontRendererObj, this.status, this.width / 2.0F, y + 184, (int) w - 20,
+			TextUtil.drawCenteredTrimmed(this.fontRendererObj, this.status, this.width / 2.0F, y + 220, (int) w - 20,
 					this.statusColor);
 		}
 		super.drawScreen(mouseX, mouseY, partialTicks);
