@@ -66,7 +66,7 @@ public final class Capes {
 
 	/** True if capes play their animation (the Cosmetics module's Animated Capes setting). */
 	public static boolean animated() {
-		return net.aeroclient.module.misc.CosmeticsModule.animatedCapes();
+		return net.aeroclient.module.cosmetics.CosmeticsModule.animatedCapes();
 	}
 
 	/** The capes that come with the client, in menu order. */

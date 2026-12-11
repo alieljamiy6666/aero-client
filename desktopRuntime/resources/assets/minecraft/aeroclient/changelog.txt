@@ -2,6 +2,14 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 1.9.0 | PvP visuals and cosmetics
++ Wardrobe: try on hats, wings, pets, trails and name colors
++ Hats, Wings, Companion Pet, Name Color and Trails
++ Hit Sounds, Custom Hit Particles and Kill Effects
++ Kill Counter, Bow Charge Indicator and Arrow Trails
++ Attack Cooldown Style, Totem Pop Effect, 1.8 Sword Swing
+* A new Cosmetics tab; 150 modules in all
+
 # 1.8.0 | Utility, part 2
 + Friends List: stars for friends and online pop-ups
 + Inventory Search: Ctrl+F in your inventory and chests

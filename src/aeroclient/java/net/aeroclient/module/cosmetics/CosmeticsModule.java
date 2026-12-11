@@ -1,4 +1,4 @@
-package net.aeroclient.module.misc;
+package net.aeroclient.module.cosmetics;
 
 import net.aeroclient.cosmetics.Cape;
 import net.aeroclient.cosmetics.Capes;
@@ -50,7 +50,7 @@ public class CosmeticsModule extends Module {
 			false));
 
 	public CosmeticsModule() {
-		super("Cosmetics", "Wear an Aero Client or Youth Center SMP cape.", Category.MISC, 0);
+		super("Cosmetics", "Wear an Aero Client or Youth Center SMP cape.", Category.COSMETICS, 0);
 		instance = this;
 		enabledByDefault();
 		this.cape.onChange(v -> CosmeticsSync.onCapeChanged());

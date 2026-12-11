@@ -422,7 +422,8 @@ public class GuiIngame extends Gui {
 					this.drawTexturedModalRect(l / 2 - 7, i1 / 2 - 7, 0, 0, 16, 16);
 				}
 
-				if (this.mc.gameSettings.attackIndicator == 1) {
+				if (this.mc.gameSettings.attackIndicator == 1
+						&& !net.aeroclient.module.pvp.AttackCooldownModule.replacesVanilla()) { // Aero Client: Attack Cooldown Style
 					float f = this.mc.player.getCooledAttackStrength(0.0F);
 					boolean flag = false;
 
@@ -559,7 +560,8 @@ public class GuiIngame extends Gui {
 				CustomItems.setRenderOffHand(false);
 			}
 
-			if (this.mc.gameSettings.attackIndicator == 2) {
+			if (this.mc.gameSettings.attackIndicator == 2
+					&& !net.aeroclient.module.pvp.AttackCooldownModule.replacesVanilla()) { // Aero Client: Attack Cooldown Style
 				float f1 = this.mc.player.getCooledAttackStrength(0.0F);
 
 				if (f1 < 1.0F) {

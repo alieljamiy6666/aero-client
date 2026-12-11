@@ -5,7 +5,7 @@ import java.util.Map;
 
 import io.netty.buffer.Unpooled;
 import net.aeroclient.AeroClient;
-import net.aeroclient.module.misc.CosmeticsModule;
+import net.aeroclient.module.cosmetics.CosmeticsModule;
 import net.lax1dude.eaglercraft.EaglercraftUUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.network.NetHandlerPlayClient;

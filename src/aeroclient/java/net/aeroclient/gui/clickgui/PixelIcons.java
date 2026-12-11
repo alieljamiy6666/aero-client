@@ -42,6 +42,17 @@ public final class PixelIcons {
 			"...##...",
 			"..####..");
 
+	/** A hanger, for the Cosmetics category. */
+	public static final Icon COSMETICS = new Icon(
+			"...##...",
+			"..#..#..",
+			".....#..",
+			"....#...",
+			"...##...",
+			"..#..#..",
+			".#....#.",
+			"########");
+
 	/** A wrench, for the Utility category. */
 	public static final Icon UTILITY = new Icon(
 			".....##.",

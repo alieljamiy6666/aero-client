@@ -46,6 +46,7 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 		this.addLayer(new LayerCustomHead(this.getMainModel().bipedHead));
 		this.addLayer(new LayerElytra(this));
 		this.addLayer(new LayerEntityOnShoulder(renderManager));
+		this.addLayer(new net.aeroclient.cosmetics.LayerAeroCosmetics(this)); // Aero Client: hats and wings (only you see them)
 	}
 
 	protected RenderPlayer(RenderManager renderManager, ModelBase modelBase, float size) {
@@ -156,6 +157,7 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 
 	protected void renderEntityName(AbstractClientPlayer entityIn, double x, double y, double z, String name,
 			double distanceSq) {
+		name = net.aeroclient.module.cosmetics.NameColorModule.recolor(entityIn.getName(), name); // Aero Client: Name Color
 		if (distanceSq < 100.0D) {
 			Scoreboard scoreboard = entityIn.getWorldScoreboard();
 			ScoreObjective scoreobjective = scoreboard.getObjectiveInDisplaySlot(2);

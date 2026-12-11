@@ -7,6 +7,46 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [1.9.0] - 2026-12-11
+
+PvP visuals and cosmetics: 14 new modules. **150 modules now** (was 136).
+Everything here is visual only, and only you see it.
+
+### Added
+- **Wardrobe:** a new screen to try on hats, wings, pets, trails, name
+  colors and capes, with a preview of your player. Open it with the cape
+  button on the title screen or at the top of the Aero menu.
+- **Hats:** Top Hat, Crown, Party Hat, Cap or Halo.
+- **Wings:** Angel, Dragon or Fairy wings that flap (faster while you fly
+  or jump).
+- **Companion Pet:** a little Slime, Aero Bot, Ghost, Fox or Bee that floats
+  by your shoulder.
+- **Name Color:** your own name in a color, or rainbow, on your nametag and
+  in the Tab list.
+- **Trails:** particles behind you as you walk.
+- **Hit Sounds:** a ding, click, pop, bell or hat sound when your hit lands.
+- **Custom Hit Particles:** extra particles where your hits land.
+- **Kill Effects:** a lightning flash (it can't hurt anything or start
+  fires), hearts, flames, fireworks or smoke where something you defeated
+  was.
+- **Kill Counter:** players and mobs you've defeated this session, on the
+  HUD.
+- **Attack Cooldown Style:** the attack cooldown as a bar, ring or percent.
+- **Bow Charge Indicator:** how far your bow is drawn, and "Full!" when it's
+  ready.
+- **Arrow Trails:** sparkles, hearts, flames, notes, magic or rainbow behind
+  your arrows.
+- **Totem Pop Effect:** a chat line (and a pop-up if you like) with who
+  popped a totem and how many times, plus a bigger burst of particles.
+- **1.8 Sword Swing:** a steady swing animation that Haste and Mining
+  Fatigue don't speed up or slow down.
+
+### Changed
+- A new **Cosmetics** tab in the Aero menu. The capes moved there from
+  Misc.
+- The cape buttons on the title screen and in the Aero menu now open the
+  Wardrobe. The cape gallery is one click away inside it.
+
 ## [1.8.0] - 2026-12-11
 
 Utility, part 2: 11 new modules. 136 modules now (was 125).

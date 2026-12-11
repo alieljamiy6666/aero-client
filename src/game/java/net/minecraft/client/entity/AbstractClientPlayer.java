@@ -90,7 +90,7 @@ public abstract class AbstractClientPlayer extends EntityPlayer {
 
 	@Nullable
 	public ResourceLocation getLocationCape() {
-		ResourceLocation aeroCape = net.aeroclient.module.misc.CosmeticsModule.capeFor(this); // Aero Client
+		ResourceLocation aeroCape = net.aeroclient.module.cosmetics.CosmeticsModule.capeFor(this); // Aero Client
 		if (aeroCape != null) {
 			return aeroCape;
 		}
@@ -108,7 +108,7 @@ public abstract class AbstractClientPlayer extends EntityPlayer {
 	 * Gets the special Elytra texture for the player.
 	 */
 	public ResourceLocation getLocationElytra() {
-		ResourceLocation aeroElytra = net.aeroclient.module.misc.CosmeticsModule.elytraFor(this); // Aero Client
+		ResourceLocation aeroElytra = net.aeroclient.module.cosmetics.CosmeticsModule.elytraFor(this); // Aero Client
 		if (aeroElytra != null) {
 			return aeroElytra; // elytra wings match your Aero cape
 		}

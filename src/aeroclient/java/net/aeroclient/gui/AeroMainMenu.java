@@ -131,7 +131,7 @@ public class AeroMainMenu extends GuiMainMenu {
 			this.mc.displayGuiScreen(new AeroServerInfoScreen(this));
 			break;
 		case ID_COSMETICS:
-			this.mc.displayGuiScreen(new AeroCosmeticsScreen(this));
+			this.mc.displayGuiScreen(new AeroWardrobeScreen(this));
 			break;
 		case ID_OPTIONS:
 			this.mc.displayGuiScreen(new GuiOptions(this, this.mc.gameSettings));

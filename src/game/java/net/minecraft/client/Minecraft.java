@@ -1229,6 +1229,11 @@ public class Minecraft implements IThreadListener {
 	 */
 	public void runTick() throws IOException {
 		net.aeroclient.AeroClient.EVENTS.post(net.aeroclient.event.TickEvent.INSTANCE); // Aero Client: tick event
+		if (this.world == null) {
+			net.aeroclient.pvp.HitTracker.clear();
+		} else {
+			net.aeroclient.pvp.HitTracker.tick();
+		}
 		if (this.rightClickDelayTimer > 0) {
 			--this.rightClickDelayTimer;
 		}

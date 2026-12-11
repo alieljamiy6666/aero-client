@@ -8,7 +8,7 @@ import net.aeroclient.cosmetics.Cape;
 import net.aeroclient.cosmetics.CapePreview;
 import net.aeroclient.cosmetics.Capes;
 import net.aeroclient.gui.clickgui.Widgets;
-import net.aeroclient.module.misc.CosmeticsModule;
+import net.aeroclient.module.cosmetics.CosmeticsModule;
 import net.aeroclient.theme.Animation;
 import net.aeroclient.theme.Theme;
 import net.aeroclient.util.RenderUtil;

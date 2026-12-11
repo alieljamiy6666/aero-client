@@ -103,7 +103,7 @@ Notes: the Music Player plays songs you add from your own computer (Aero
 Client doesn't come with any music), and the Friends List only stars names
 you added yourself.
 
-## Step 29: PvP visuals and cosmetics (14) → 150, v1.9.0
+## Step 29: PvP visuals and cosmetics (14) → 150, v1.9.0 ✅ done
 
 Hit Sounds, Kill Effects, Custom Hit Particles, 1.8 Sword Swing, Attack
 Cooldown Style, Bow Charge Indicator, Arrow Trails, Kill Counter, Totem Pop

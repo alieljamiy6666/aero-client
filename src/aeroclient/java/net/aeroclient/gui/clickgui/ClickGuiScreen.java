@@ -59,7 +59,7 @@ public class ClickGuiScreen extends GuiScreen {
 
 	private static final Category[] CATEGORIES = Category.values();
 	private static final PixelIcons.Icon[] CATEGORY_ICONS = { PixelIcons.ALL, PixelIcons.RENDER, PixelIcons.HUD,
-			PixelIcons.CHAT, PixelIcons.UTILITY, PixelIcons.MISC, PixelIcons.PVP, PixelIcons.PERFORMANCE };
+			PixelIcons.CHAT, PixelIcons.UTILITY, PixelIcons.COSMETICS, PixelIcons.MISC, PixelIcons.PVP, PixelIcons.PERFORMANCE };
 
 	private static final int BTN_HUD = 0, BTN_BENCHMARK = 1, BTN_COSMETICS = 2, BTN_PROFILES = 3, BTN_KEYBINDS = 4,
 			BTN_SETTINGS = 5, BTN_CLOSE = 6;
@@ -463,7 +463,10 @@ public class ClickGuiScreen extends GuiScreen {
 	}
 
 	private float categoryY(int i) {
-		return this.contentY + 8 + i * ITEM_STEP;
+		// on short windows the categories sit a little closer so all of them fit
+		float room = this.winY + this.winH - 6 - (this.contentY + 8) - ITEM_H;
+		float step = Math.max(ITEM_H, Math.min(ITEM_STEP, room / Math.max(1, CATEGORIES.length - 1)));
+		return this.contentY + 8 + i * step;
 	}
 
 	private int categoryAt(float mx, float my) {
@@ -739,7 +742,7 @@ public class ClickGuiScreen extends GuiScreen {
 			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroBenchmarkScreen(this, false));
 			break;
 		case BTN_COSMETICS:
-			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroCosmeticsScreen(this));
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroWardrobeScreen(this));
 			break;
 		case BTN_PROFILES:
 			this.mc.displayGuiScreen(new AeroProfilesScreen(this));

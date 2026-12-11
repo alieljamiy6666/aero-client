@@ -1433,13 +1433,16 @@ public abstract class EntityLivingBase extends Entity {
 	 * enchantments into account.
 	 */
 	private int getArmSwingAnimationEnd() {
+		int aeroEnd;
 		if (this.isPotionActive(MobEffects.HASTE)) {
-			return 6 - (1 + this.getActivePotionEffect(MobEffects.HASTE).getAmplifier());
+			aeroEnd = 6 - (1 + this.getActivePotionEffect(MobEffects.HASTE).getAmplifier());
 		} else {
-			return this.isPotionActive(MobEffects.MINING_FATIGUE)
+			aeroEnd = this.isPotionActive(MobEffects.MINING_FATIGUE)
 					? 6 + (1 + this.getActivePotionEffect(MobEffects.MINING_FATIGUE).getAmplifier()) * 2
 					: 6;
 		}
+		// Aero Client: 1.8 Sword Swing changes how your own swing looks (only on your screen)
+		return this.world.isRemote ? net.aeroclient.module.pvp.SwordSwingModule.swingLength(this, aeroEnd) : aeroEnd;
 	}
 
 	public void swingArm(EnumHand hand) {

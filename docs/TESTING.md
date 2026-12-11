@@ -376,6 +376,27 @@ Found and fixed: a friend's star at the start of a message hid their Chat Head.
 
 No errors in the log.
 
+## Version 1.9.0 (Step 29): PvP visuals and cosmetics
+
+Desktop runtime, singleplayer:
+
+| Module | What was done | Result |
+| --- | --- | --- |
+| Hats, Wings, Companion Pet, Name Color | Turned on, Nametags "Show Own" on, F5 to the front and back views | Crown, Angel wings, the Aero Bot by the shoulder, a rainbow name |
+| Wardrobe | Opened it, clicked the Pets, Name and Wings tabs, picked Fox and Party Hat | The ticks move to the new picks, and the player in third person wears them |
+| Custom Hit Particles, Attack Cooldown Style | Hit a zombie with a sword | Particles on the hit; the blue cooldown bar under the crosshair fills back up |
+| Kill Effects, Kill Counter | Defeated a zombie, then a pig at night | A lightning flash where the pig was (no fire); "Mobs: 1" |
+| Bow Charge Indicator | Drew a bow | "57%", then a green "Full!" |
+| Arrow Trails | Shot an arrow upwards | Sparkles behind it |
+| Totem Pop Effect | Totem in the off hand, Instant Damage X | "✦ You popped a totem" in chat, the pop-up, and the totem particles |
+| Hit Sounds, 1.8 Sword Swing, Trails | Need real sound or are hard to see in a picture | They run with no errors; the browser test loads them in every browser |
+
+Found and fixed: on the client a lightning bolt makes no sound, so the
+lightning Kill Effect now plays a soft crack of its own (not the very loud
+thunder).
+
+No errors in the log.
+
 ## Bugs found and fixed
 
 1. **Title screen, small screens:** the logo overlapped the player card. The

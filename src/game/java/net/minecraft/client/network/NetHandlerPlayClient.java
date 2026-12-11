@@ -1078,6 +1078,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			if (packetIn.getOpCode() == 21) {
 				this.gameController.getSoundHandler().playSound(new GuardianSound((EntityGuardian) entity));
 			} else if (packetIn.getOpCode() == 35) {
+				net.aeroclient.module.pvp.TotemPopModule.onPop(entity); // Aero Client: Totem Pop Effect
 				int i = 40;
 				this.gameController.effectRenderer.func_191271_a(entity, EnumParticleTypes.TOTEM, 30);
 				this.clientWorldController.playSound(entity.posX, entity.posY, entity.posZ, SoundEvents.ITEM_TOTEM_USE,

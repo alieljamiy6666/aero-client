@@ -488,6 +488,7 @@ public class PlayerControllerMP {
 		this.syncCurrentPlayItem();
 		this.connection.sendPacket(new CPacketUseEntity(targetEntity));
 		net.aeroclient.AeroClient.EVENTS.post(net.aeroclient.event.AttackEvent.INSTANCE.set(targetEntity)); // Aero Client: attack notice (Combo Counter)
+		net.aeroclient.pvp.HitTracker.attacked(targetEntity); // Aero Client: hit and kill effects
 
 		if (this.currentGameType != GameType.SPECTATOR) {
 			playerIn.attackTargetEntityWithCurrentItem(targetEntity);
