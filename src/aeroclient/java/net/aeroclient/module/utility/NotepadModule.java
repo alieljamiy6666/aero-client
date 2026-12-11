@@ -21,6 +21,8 @@ public class NotepadModule extends Module {
 	public static final int PAGES = 3, LINES = 12, LINE_LENGTH = 120;
 
 	private final KeybindSetting openKey = add(new KeybindSetting("Open Key", "Opens the notepad.", 49)); // N
+	private final net.aeroclient.module.setting.ButtonSetting openButton = add(new net.aeroclient.module.setting.ButtonSetting("Open Notepad",
+			"Opens it now.", () -> this.mc.displayGuiScreen(new AeroNotepadScreen(this.mc.currentScreen))));
 
 	private final String[][] notes = new String[PAGES][LINES];
 	private int lastPage;

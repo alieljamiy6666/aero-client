@@ -93,11 +93,15 @@ Notes: the modules got their own Utility tab. Waypoints only show places you
 saved (no player or ore finding), and Auto Reconnect never rejoins after a
 kick or ban, so it can't be used to get around a server's moderators.
 
-## Step 28: Utility, part 2 (11) → 136, v1.8.0
+## Step 28: Utility, part 2 (11) → 136, v1.8.0 ✅ done
 
 Friends List, Server Notes, Inventory Search, Recent Servers, Break Reminder,
 Music Player, Sound Filter, Screenshot to Clipboard, Copy Coordinates, Clock
 Alarm, Better Tooltips.
+
+Notes: the Music Player plays songs you add from your own computer (Aero
+Client doesn't come with any music), and the Friends List only stars names
+you added yourself.
 
 ## Step 29: PvP visuals and cosmetics (14) → 150, v1.9.0
 

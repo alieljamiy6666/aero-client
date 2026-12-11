@@ -7,6 +7,39 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [1.8.0] - 2026-12-11
+
+Utility, part 2: 11 new modules. 136 modules now (was 125).
+
+### Added
+- **Friends List:** add friends by name; a green star by their messages and
+  in the Tab list, and a pop-up when one joins your server. On by default.
+- **Inventory Search:** a search box above your inventory and chests (click
+  it or press Ctrl+F). Matching items get a blue outline and everything else
+  dims; it also finds enchantments, like "mending". On by default.
+- **Better Tooltips:** durability as numbers, what each enchantment does
+  (hold Shift), the anvil cost, and the item ID. On by default.
+- **Server Notes:** notes for each server, from the new Notes button in the
+  server list (or a key in game); point at the server's name to read them.
+- **Recent Servers:** a Recent button in the server list with the last
+  servers you played on, even Direct Connect ones, with Join buttons.
+- **Music Player:** add your own songs (mp3, ogg, wav, m4a) and play, pause
+  and skip them while you play. They're kept in the browser.
+- **Sound Filter:** turn down explosions, thunder, rain, cave noises,
+  portals, villagers, endermen, ghasts, minecarts, pistons, fireworks or
+  bosses on their own.
+- **Screenshot to Clipboard:** every F2 screenshot is also copied, ready to
+  paste (in browsers that allow it, like Chrome and Edge).
+- **Copy Coordinates:** a key that copies where you're standing.
+- **Clock Alarm:** a pop-up and bells at a time you set, like dinner time.
+- **Break Reminder:** a friendly reminder to stretch and rest your eyes
+  after a while of playing.
+- Buttons in module settings, like "Open Waypoints", "Open Notepad", "Open
+  Friends List" and "Add a Song".
+
+### Fixed
+- Chat Heads now finds the sender when a message starts with a friend star.
+
 ## [1.7.0] - 2026-12-11
 
 Utility, part 1: 12 new modules and a new **Utility** tab in the Aero menu.

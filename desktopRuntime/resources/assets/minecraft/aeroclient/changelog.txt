@@ -2,6 +2,15 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 1.8.0 | Utility, part 2
++ Friends List: stars for friends and online pop-ups
++ Inventory Search: Ctrl+F in your inventory and chests
++ Better Tooltips: durability numbers and enchantment info
++ Server Notes and Recent Servers in the server list
++ Music Player: play your own songs while you play
++ Sound Filter, Screenshot to Clipboard, Copy Coordinates
++ Clock Alarm and Break Reminder
+
 # 1.7.0 | Utility
 + A new Utility tab with 12 new modules
 + Waypoints: press B to save a place and see a beam back to it

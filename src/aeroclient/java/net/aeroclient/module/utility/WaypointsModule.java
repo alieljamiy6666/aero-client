@@ -51,6 +51,8 @@ public class WaypointsModule extends Module {
 	}
 
 	private final KeybindSetting openKey = add(new KeybindSetting("Open Key", "Opens your waypoints.", 48)); // B
+	private final net.aeroclient.module.setting.ButtonSetting openButton = add(new net.aeroclient.module.setting.ButtonSetting("Open Waypoints",
+			"Opens it now.", () -> this.mc.displayGuiScreen(new AeroWaypointsScreen(this.mc.currentScreen))));
 	private final BooleanSetting beams = add(new BooleanSetting("Beams", "A beam of light going up from each waypoint.", true));
 	private final BooleanSetting labels = add(new BooleanSetting("Labels", "Each waypoint's name and distance.", true));
 	private final NumberSetting maxDistance = add(new NumberSetting("Max Distance",

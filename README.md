@@ -22,7 +22,7 @@
 ## What is Aero Client?
 
 Aero Client is Minecraft 1.12.2 in a web browser, with a fresh rounded look
-and 125 modules: a HUD that arranges itself (or you arrange it), zoom, custom crosshairs, chat tools,
+and 136 modules: a HUD that arranges itself (or you arrange it), zoom, custom crosshairs, chat tools,
 capes, profiles and lots of performance boosts. It runs on Chromebooks, cheap laptops
 and anything else with Chrome, Edge, Firefox or Safari. Nothing to install.
 
@@ -62,7 +62,7 @@ on a USB stick and share it.
 | **Render** | Zoom, Fullbright, Block Outline, Time Changer, Weather Toggle, Particle Multiplier, Nametags, Motion Blur, Color Filter, Item Physics, Glint Color, Custom Sky, Custom Fog, Clear Water, No Hurt Shake, Low Health Warning, Hand View, Hotbar Style, Damage Numbers, Hitbox Colors, Better Grass, Chunk Borders, Custom Clouds, Sun & Moon Size, Custom Water Color, Rain & Snow Density, View Bobbing, Hide Hand, Armor Hider, Hide My Potion Particles, No Pumpkin Overlay, No Portal Overlay |
 | **Performance** | **Chunk Batching** (draws the world in big batches, like Sodium), Render Scale, Faster Chunk Loading, Dynamic FPS, Auto Render Distance, Entity Culling, Entity Distance, Block Entity Distance, Smart Leaves, Fast Biome Colors, Smart Chunk Updates, Particle Limit, Animated Textures, Sky & Clouds, Fast Text, Background FPS Limit, a one-click Low-end Preset and an **FPS Benchmark** |
 | **Chat** | **Chat Search** (Ctrl+F), **Chat Heads**, **Clickable Coordinates**, Private Message Alerts, Emote Picker, Chat Filter, Spam Filter, Join/Leave Filter, Chat Colors, Chat Style, Chat Size, Chat Scroll Speed, Chat Logger, Quick Replies, timestamps, name mentions, stacking repeated messages, click to copy, smooth chat, Auto GG, **Password Hider** (hides `/login` passwords while you type) |
-| **Utility** | **Waypoints** (B), **Notepad** (N), Auto Reconnect, Quick Rejoin, Server Favorites, Command Hotkeys, Durability Warning, AFK Timer, Parkour Stopwatch, Event Countdown, Compact F3, Fullscreen Key |
+| **Utility** | **Waypoints** (B), **Notepad** (N), **Friends List**, **Inventory Search** (Ctrl+F), **Music Player**, Better Tooltips, Server Notes, Recent Servers, Sound Filter, Screenshot to Clipboard, Copy Coordinates, Clock Alarm, Break Reminder, Auto Reconnect, Quick Rejoin, Server Favorites, Command Hotkeys, Durability Warning, AFK Timer, Parkour Stopwatch, Event Countdown, Compact F3, Fullscreen Key |
 | **Screenshots** | F2 screenshots go into an in-game gallery |
 | **Cosmetics** | 18 animated capes, or your own cape picture (only you see them) |
 | **Profiles** | Different setups for different servers; import and export them to share with friends. Everything saves by itself |

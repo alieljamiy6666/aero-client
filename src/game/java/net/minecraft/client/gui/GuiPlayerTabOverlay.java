@@ -49,9 +49,10 @@ public class GuiPlayerTabOverlay extends Gui {
 	 * Returns the name that should be renderd for the player supplied
 	 */
 	public String getPlayerName(NetworkPlayerInfo networkPlayerInfoIn) {
-		return networkPlayerInfoIn.getDisplayName() != null ? networkPlayerInfoIn.getDisplayName().getFormattedText()
+		String aeroName = networkPlayerInfoIn.getDisplayName() != null ? networkPlayerInfoIn.getDisplayName().getFormattedText()
 				: ScorePlayerTeam.formatPlayerName(networkPlayerInfoIn.getPlayerTeam(),
 						networkPlayerInfoIn.getGameProfile().getName());
+		return net.aeroclient.module.utility.FriendsModule.tabName(networkPlayerInfoIn.getGameProfile().getName(), aeroName); // Aero Client: Friends List
 	}
 
 	/**

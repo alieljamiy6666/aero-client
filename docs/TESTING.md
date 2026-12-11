@@ -356,6 +356,26 @@ keeps your time until you step onto a plate again.
 
 No errors in the log (only the expected "can't reach test.net" messages).
 
+## Version 1.8.0 (Step 28): Utility, part 2
+
+Desktop runtime, singleplayer:
+
+| Module | What was done | Result |
+| --- | --- | --- |
+| Friends List | Opened it from the new "Open Friends List" button in its settings, added Steve and Alex | Steve's chat message gets a green star; Bob's doesn't |
+| Inventory Search | Survival inventory, Ctrl+F, typed "mend" | The Mending book and sword are outlined in blue, the rest dims |
+| Better Tooltips | Pointed at a damaged iron sword, then at an enchanted pickaxe holding Shift | "Durability: 150 / 250", "Anvil cost: 3 more levels", then "Efficiency V: Mines faster" |
+| Clock Alarm | Set to 2 minutes later, label "Dinner time" | The pop-up "Dinner time, It's 07:25." at 07:25 |
+| Copy Coordinates | Pressed its key | "Coordinates copied: 1500 94 1500" |
+| Server Notes | Selected a server, clicked Notes, typed two lines | Pointing at the server's name shows the notes |
+| Recent Servers | Clicked Recent in the server list | "Join a server and it shows up here." (no real server in the test) |
+| Screenshot to Clipboard | F2 on the desktop test version | "Couldn't copy" (only browsers can copy pictures); the screenshot is still saved |
+| Music Player, Sound Filter, Break Reminder | Need a browser, real sound or an hour of play | They start with no errors; the browser test loads them in every browser |
+
+Found and fixed: a friend's star at the start of a message hid their Chat Head.
+
+No errors in the log.
+
 ## Bugs found and fixed
 
 1. **Title screen, small screens:** the logo overlapped the player card. The

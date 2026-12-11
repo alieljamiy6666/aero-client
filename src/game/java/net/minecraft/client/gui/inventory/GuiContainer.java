@@ -122,6 +122,7 @@ public abstract class GuiContainer extends GuiScreen {
 
 			if (slot.canBeHovered()) {
 				this.drawSlot(slot);
+				net.aeroclient.module.utility.InventorySearchModule.afterSlot(this, slot); // Aero Client: Inventory Search
 			}
 
 			if (this.isMouseOverSlot(slot, mouseX, mouseY) && slot.canBeHovered()) {
@@ -140,6 +141,12 @@ public abstract class GuiContainer extends GuiScreen {
 
 		RenderHelper.disableStandardItemLighting();
 		this.drawGuiContainerForegroundLayer(mouseX, mouseY);
+		GlStateManager.pushMatrix(); // Aero Client: Inventory Search box (in screen coordinates)
+		GlStateManager.translate((float) -i, (float) -j, 0.0F);
+		GlStateManager.disableLighting();
+		net.aeroclient.module.utility.InventorySearchModule.draw(this, this.fontRendererObj, this.guiLeft, this.guiTop,
+				this.xSize, mouseX, mouseY);
+		GlStateManager.popMatrix();
 		RenderHelper.enableGUIStandardItemLighting();
 		InventoryPlayer inventoryplayer = this.mc.player.inventory;
 		ItemStack itemstack = this.draggedStack.func_190926_b() ? inventoryplayer.getItemStack() : this.draggedStack;
@@ -335,6 +342,10 @@ public abstract class GuiContainer extends GuiScreen {
 	 * Called when the mouse is clicked. Args : mouseX, mouseY, clickedButton
 	 */
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+		if (net.aeroclient.module.utility.InventorySearchModule.mouseClicked(this, this.guiLeft, this.guiTop, this.xSize,
+				mouseX, mouseY, mouseButton)) {
+			return; // Aero Client: Inventory Search
+		}
 		super.mouseClicked(mouseX, mouseY, mouseButton);
 		boolean flag = mouseButton == this.mc.gameSettings.keyBindPickBlock.getKeyCode() + 100;
 		Slot slot = this.getSlotAtPosition(mouseX, mouseY);
@@ -613,6 +624,9 @@ public abstract class GuiContainer extends GuiScreen {
 	 * on the key), keyCode (lwjgl Keyboard key code)
 	 */
 	protected void keyTyped(char typedChar, int keyCode) throws IOException {
+		if (net.aeroclient.module.utility.InventorySearchModule.keyTyped(this, typedChar, keyCode)) {
+			return; // Aero Client: Inventory Search
+		}
 		if (keyCode == 1 || keyCode == this.mc.gameSettings.keyBindInventory.getKeyCode()) {
 			this.mc.player.closeScreen();
 		}
@@ -650,6 +664,7 @@ public abstract class GuiContainer extends GuiScreen {
 	 * Called when the screen is unloaded. Used to disable keyboard repeat events
 	 */
 	public void onGuiClosed() {
+		net.aeroclient.module.utility.InventorySearchModule.closed(); // Aero Client: Inventory Search
 		if (this.mc.player != null) {
 			this.inventorySlots.onContainerClosed(this.mc.player);
 		}

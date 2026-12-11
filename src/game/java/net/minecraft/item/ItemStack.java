@@ -812,6 +812,7 @@ public final class ItemStack {
 		}
 
 		net.aeroclient.module.hud.FoodPreviewModule.addLines(this, list); // Aero Client: Food Preview
+		net.aeroclient.module.utility.BetterTooltipsModule.addLines(this, list, advanced.func_194127_a()); // Aero Client: Better Tooltips
 		return list;
 	}
 

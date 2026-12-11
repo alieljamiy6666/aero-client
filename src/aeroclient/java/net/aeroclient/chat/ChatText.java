@@ -21,7 +21,7 @@ import net.minecraft.util.text.TextFormatting;
 public final class ChatText {
 
 	/** "&lt;Name&gt; message", the vanilla chat format, after any timestamps. */
-	private static final Pattern ANGLE = Pattern.compile("^<([A-Za-z0-9_]{1,16})> ");
+	private static final Pattern ANGLE = Pattern.compile("^(?:[^A-Za-z0-9_<\\s]{1,3} )?<([A-Za-z0-9_]{1,16})> "); // may start with a friend star
 	private static final Pattern WORDS = Pattern.compile("[A-Za-z0-9_]{1,16}");
 
 	private ChatText() {

@@ -88,6 +88,7 @@ public class GuiMultiplayer extends GuiScreen {
 				new GuiButton(8, this.width / 2 + 4, this.height - 28, 70, 20, I18n.format("selectServer.refresh")));
 		this.buttonList
 				.add(new GuiButton(0, this.width / 2 + 4 + 76, this.height - 28, 75, 20, I18n.format("gui.cancel")));
+		net.aeroclient.module.utility.RecentServersModule.addButtons(this.buttonList); // Aero Client: Recent Servers, Server Notes
 		this.selectServer(this.serverListSelector.getSelected());
 	}
 
@@ -111,6 +112,13 @@ public class GuiMultiplayer extends GuiScreen {
 	 * buttons)
 	 */
 	protected void actionPerformed(GuiButton button) throws IOException {
+		if (button.enabled && net.aeroclient.module.utility.RecentServersModule.action(this, button,
+				this.serverListSelector.getSelected() < 0 || !(this.serverListSelector
+						.getListEntry(this.serverListSelector.getSelected()) instanceof ServerListEntryNormal) ? null
+								: ((ServerListEntryNormal) this.serverListSelector
+										.getListEntry(this.serverListSelector.getSelected())).getServerData())) {
+			return; // Aero Client: Recent Servers, Server Notes
+		}
 		if (button.enabled) {
 			GuiListExtended.IGuiListEntry guilistextended$iguilistentry = this.serverListSelector.getSelected() < 0
 					? null
@@ -317,6 +325,8 @@ public class GuiMultiplayer extends GuiScreen {
 				this.btnDeleteServer.enabled = true;
 			}
 		}
+		net.aeroclient.module.utility.RecentServersModule.onSelected(this.buttonList,
+				guilistextended$iguilistentry instanceof ServerListEntryNormal); // Aero Client: Server Notes
 	}
 
 	public void setHoveringText(String p_146793_1_) {

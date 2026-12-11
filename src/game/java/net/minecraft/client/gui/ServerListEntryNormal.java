@@ -145,6 +145,9 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 		} else if (aeroTagX >= 0 && p_192634_6_ >= aeroTagX && p_192634_6_ < aeroTagX + aeroTagW && j1 >= 0
 				&& j1 <= 10) { // Aero Client
 			this.owner.setHoveringText("Featured by Aero Client\nPinned to the top, so it can't be moved or deleted.");
+		} else if (!aeroOverStar && i1 >= 32 && i1 < 32 + 3 + this.mc.fontRendererObj.getStringWidth(this.server.serverName)
+				&& j1 >= 0 && j1 <= 9 && net.aeroclient.module.utility.ServerNotesModule.tooltip(this.server) != null) {
+			this.owner.setHoveringText(net.aeroclient.module.utility.ServerNotesModule.tooltip(this.server)); // Aero Client: Server Notes
 		} else if (aeroOverStar) { // Aero Client: Server Favorites
 			this.owner.setHoveringText(net.aeroclient.module.utility.ServerFavoritesModule.isFavorite(this.server)
 					? "Favorite\nClick to un-star it." : "Click to star it.\nFavorites stay at the top.");

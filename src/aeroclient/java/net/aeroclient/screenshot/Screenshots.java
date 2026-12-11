@@ -149,6 +149,7 @@ public final class Screenshots {
 			if (file != null) {
 				try {
 					new VFile2(FOLDER, job.name + ".png").setAllBytes(file);
+					net.aeroclient.module.utility.ScreenshotClipboardModule.onSaved(file);
 				} catch (Throwable t) {
 					AeroClient.LOGGER.error("Couldn't save screenshot " + job.name);
 					AeroClient.LOGGER.error(t);

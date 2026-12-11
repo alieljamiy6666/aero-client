@@ -1,6 +1,7 @@
 package net.aeroclient.gui.clickgui;
 
 import net.aeroclient.module.setting.BooleanSetting;
+import net.aeroclient.module.setting.ButtonSetting;
 import net.aeroclient.module.setting.ColorSetting;
 import net.aeroclient.module.setting.KeybindSetting;
 import net.aeroclient.module.setting.ModeSetting;
@@ -55,6 +56,8 @@ abstract class SettingRow {
 			return new ColorRow(panel, (ColorSetting) setting);
 		} else if (setting instanceof StringSetting) {
 			return new TextRow(panel, (StringSetting) setting);
+		} else if (setting instanceof ButtonSetting) {
+			return new ButtonRow(panel, (ButtonSetting) setting);
 		} else if (setting instanceof KeybindSetting) {
 			KeybindSetting key = (KeybindSetting) setting;
 			return new KeybindRow(panel, key.getName(), key.getDescription(), key, key::getKey, key::set);

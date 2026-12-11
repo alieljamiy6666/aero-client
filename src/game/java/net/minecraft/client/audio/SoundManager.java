@@ -265,6 +265,9 @@ public class SoundManager {
 	};
 
 	public void playSound(ISound p_sound) {
+		if (net.aeroclient.module.utility.SoundFilterModule.volume(p_sound) <= 0.0F) {
+			return; // Aero Client: Sound Filter turned this one all the way down
+		}
 		if (!PlatformAudio.available()) {
 			return;
 		}
@@ -326,7 +329,8 @@ public class SoundManager {
 	}
 
 	private float getClampedVolume(ISound soundIn) {
-		return MathHelper.clamp(soundIn.getVolume() * this.getVolume(soundIn.getCategory()), 0.0F, 1.0F);
+		return MathHelper.clamp(soundIn.getVolume() * this.getVolume(soundIn.getCategory())
+				* net.aeroclient.module.utility.SoundFilterModule.volume(soundIn), 0.0F, 1.0F); // Aero Client: Sound Filter
 	}
 
 	/**
