@@ -1,0 +1,93 @@
+{
+    "ambientocclusion": false,
+    "textures": {
+        "particle": "blocks/pitcher_crop_top",
+        "stage_3_top": "blocks/pitcher_crop_top_stage_3"
+    },
+    "elements": [
+        {
+            "from": [
+                0,
+                0,
+                8
+            ],
+            "to": [
+                16,
+                16,
+                8
+            ],
+            "faces": {
+                "north": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "texture": "#stage_3_top"
+                },
+                "south": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "texture": "#stage_3_top"
+                }
+            },
+            "rotation": {
+                "origin": [
+                    8,
+                    16,
+                    8
+                ],
+                "axis": "y",
+                "angle": 45
+            },
+            "shade": false
+        },
+        {
+            "from": [
+                0,
+                0,
+                8
+            ],
+            "to": [
+                16,
+                16,
+                8
+            ],
+            "faces": {
+                "north": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "texture": "#stage_3_top"
+                },
+                "south": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "texture": "#stage_3_top"
+                }
+            },
+            "rotation": {
+                "origin": [
+                    8,
+                    16,
+                    8
+                ],
+                "axis": "y",
+                "angle": -45
+            },
+            "shade": false
+        }
+    ]
+}

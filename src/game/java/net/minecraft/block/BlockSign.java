@@ -81,15 +81,22 @@ public class BlockSign extends BlockContainer {
 		return new ItemStack(Items.SIGN);
 	}
 
+	/**
+	 * Aero Client (1.20): right-click edits the side you face, and dye, glow ink
+	 * sacs, ink sacs and honeycomb work on signs (see {@link AeroSigns}).
+	 */
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
 			EnumHand hand, EnumFacing heldItem, float side, float hitX, float hitY) {
-		if (worldIn.isRemote) {
-			return true;
-		} else {
-			TileEntity tileentity = worldIn.getTileEntity(pos);
-			return tileentity instanceof TileEntitySign ? ((TileEntitySign) tileentity).executeCommand(playerIn)
-					: false;
+		return AeroSigns.use(worldIn, pos, state, playerIn, hand, rotationDegrees(state));
+	}
+
+	/** Aero Client: the way the sign's front faces, in degrees (0 = south, like 1.20's SignBlock). */
+	public static float rotationDegrees(IBlockState state) {
+		if (state.getBlock() == net.minecraft.init.Blocks.STANDING_SIGN) {
+			return (float) ((Integer) state.getValue(BlockStandingSign.ROTATION)).intValue() * 22.5F;
 		}
+
+		return ((EnumFacing) state.getValue(BlockWallSign.FACING)).getHorizontalAngle();
 	}
 
 	public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {

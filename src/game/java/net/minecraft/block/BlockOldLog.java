@@ -138,4 +138,10 @@ public class BlockOldLog extends BlockLog {
 	public int damageDropped(IBlockState state) {
 		return ((BlockPlanks.EnumType) state.getValue(VARIANT)).getMetadata();
 	}
+
+	/** Aero Client (1.20): oak, spruce, birch, jungle, acacia and dark oak logs strip like in 1.20. */
+	public Block getStrippedBlock(IBlockState state) {
+		int i = ((BlockPlanks.EnumType) state.getValue(VARIANT)).getMetadata();
+		return i >= 0 && i < AeroBlocks.STRIPPED_LOGS.length ? AeroBlocks.STRIPPED_LOGS[i] : null;
+	}
 }

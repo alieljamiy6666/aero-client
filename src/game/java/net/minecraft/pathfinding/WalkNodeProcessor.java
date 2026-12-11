@@ -438,6 +438,7 @@ public class WalkNodeProcessor extends NodeProcessor {
 			} else if (block instanceof BlockRailBase) {
 				return PathNodeType.RAIL;
 			} else if (!(block instanceof BlockFence) && !(block instanceof BlockWall)
+					&& !(block instanceof net.minecraft.block.BlockAeroWall)
 					&& (!(block instanceof BlockFenceGate)
 							|| ((Boolean) iblockstate.getValue(BlockFenceGate.OPEN)).booleanValue())) {
 				if (material == Material.WATER) {

@@ -186,6 +186,9 @@ public class WorldClient extends World {
 		if (flag) {
 			if (entityIn instanceof EntityMinecart) {
 				this.mc.getSoundHandler().playSound(new MovingSoundMinecart((EntityMinecart) entityIn));
+			} else if (entityIn instanceof net.minecraft.entity.passive.EntityBee) {
+				// Aero Client (1.20): the buzzing follows the bee
+				net.minecraft.client.audio.BeeFlyingSound.start((net.minecraft.entity.passive.EntityBee) entityIn);
 			}
 		} else {
 			this.entitySpawnQueue.add(entityIn);

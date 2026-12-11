@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/template_orientable_trapdoor_bottom",
+    "textures": {
+        "texture": "blocks/bamboo_trapdoor"
+    }
+}

@@ -937,7 +937,7 @@ public abstract class Entity implements ICommandSender {
 				IBlockState iblockstate1 = this.world.getBlockState(blockpos1);
 				Block block1 = iblockstate1.getBlock();
 
-				if (block1 instanceof BlockFence || block1 instanceof BlockWall || block1 instanceof BlockFenceGate) {
+				if (block1 instanceof BlockFence || block1 instanceof BlockWall || block1 instanceof net.minecraft.block.BlockAeroWall || block1 instanceof BlockFenceGate) {
 					iblockstate = iblockstate1;
 					blockpos = blockpos1;
 				}
@@ -1096,8 +1096,23 @@ public abstract class Entity implements ICommandSender {
 	protected void func_191955_a(IBlockState p_191955_1_) {
 	}
 
+	/** Aero Client (1.20): walking on amethyst chimes, louder the longer you keep at it. */
+	private float crystalSoundIntensity;
+	private int lastCrystalSoundPlayTick;
+
 	protected void playStepSound(BlockPos pos, Block blockIn) {
 		SoundType soundtype = blockIn.getSoundType();
+
+		if (blockIn instanceof net.minecraft.block.BlockAmethyst
+				&& this.ticksExisted >= this.lastCrystalSoundPlayTick + 20) {
+			this.crystalSoundIntensity *= (float) Math.pow(0.997D,
+					(double) (this.ticksExisted - this.lastCrystalSoundPlayTick));
+			this.crystalSoundIntensity = Math.min(1.0F, this.crystalSoundIntensity + 0.07F);
+			float pitch = 0.5F + this.crystalSoundIntensity * this.rand.nextFloat() * 1.2F;
+			float volume = 0.1F + this.crystalSoundIntensity * 1.2F;
+			this.playSound(net.minecraft.init.AeroSounds.AMETHYST_BLOCK_CHIME, volume, pitch);
+			this.lastCrystalSoundPlayTick = this.ticksExisted;
+		}
 
 		if (this.world.getBlockState(pos.up()).getBlock() == Blocks.SNOW_LAYER) {
 			soundtype = Blocks.SNOW_LAYER.getSoundType();

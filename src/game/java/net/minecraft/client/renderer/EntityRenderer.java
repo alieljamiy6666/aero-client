@@ -213,6 +213,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		if (this.mc.gameSettings.smoothCamera) {
 			float f = this.mc.gameSettings.mouseSensitivity * 0.6F + 0.2F;
 			float f1 = f * f * f * 8.0F * net.aeroclient.module.render.ZoomModule.sensitivity(); // Aero Client: slower while zoomed
+			if (this.mc.player != null && this.mc.gameSettings.thirdPersonView == 0
+					&& net.minecraft.item.ItemSpyglass.isScoping(this.mc.player)) {
+				f1 = f * f * f; // Aero Client (1.20): 8x slower through the spyglass
+			}
 			this.smoothCamFilterX = this.mouseFilterXAxis.smooth(this.smoothCamYaw, 0.05F * f1);
 			this.smoothCamFilterY = this.mouseFilterYAxis.smooth(this.smoothCamPitch, 0.05F * f1);
 			this.smoothCamPartialTicks = 0.0F;
@@ -885,6 +889,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.mc.func_193032_ao().func_193299_a(this.mc.mouseHelper);
 			float f = this.mc.gameSettings.mouseSensitivity * 0.6F + 0.2F;
 			float f1 = f * f * f * 8.0F * net.aeroclient.module.render.ZoomModule.sensitivity(); // Aero Client: slower while zoomed
+			if (this.mc.player != null && this.mc.gameSettings.thirdPersonView == 0
+					&& net.minecraft.item.ItemSpyglass.isScoping(this.mc.player)) {
+				f1 = f * f * f; // Aero Client (1.20): 8x slower through the spyglass
+			}
 			float f2 = (float) this.mc.mouseHelper.deltaX * f1;
 			float f3 = (float) this.mc.mouseHelper.deltaY * f1;
 			int i = 1;

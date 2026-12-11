@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "#",
+        "X",
+        "X"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:amethyst_shard",
+            "data": 0
+        },
+        "X": {
+            "item": "minecraft:copper_ingot",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:spyglass",
+        "count": 1,
+        "data": 0
+    }
+}

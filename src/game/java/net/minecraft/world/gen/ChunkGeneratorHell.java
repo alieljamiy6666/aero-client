@@ -75,6 +75,8 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 	private final WorldGenBush brownMushroomFeature = new WorldGenBush(Blocks.BROWN_MUSHROOM);
 	private final WorldGenBush redMushroomFeature = new WorldGenBush(Blocks.RED_MUSHROOM);
 	private final MapGenNetherBridge genNetherBridge;
+	/** Aero Client (Minecraft 1.20): bastion remnants. */
+	private final net.minecraft.world.gen.structure.MapGenBastion genBastion;
 	private final MapGenBase genNetherCaves;
 	double[] pnr;
 	double[] ar;
@@ -88,6 +90,7 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		boolean scramble = !worldIn.getWorldInfo().isOldEaglercraftRandom();
 		this.rand = new EaglercraftRandom(seed, scramble);
 		this.genNetherBridge = new MapGenNetherBridge(scramble);
+		this.genBastion = new net.minecraft.world.gen.structure.MapGenBastion(scramble);
 		this.genNetherCaves = new MapGenCavesHell(scramble);
 		this.lperlinNoise1 = new NoiseGeneratorOctaves(this.rand, 16);
 		this.lperlinNoise2 = new NoiseGeneratorOctaves(this.rand, 16);
@@ -244,6 +247,7 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 
 		if (this.generateStructures) {
 			this.genNetherBridge.generate(this.world, x, z, chunkprimer);
+			this.genBastion.generate(this.world, x, z, chunkprimer);
 		}
 
 		Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
@@ -343,6 +347,10 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		ChunkPos chunkpos = new ChunkPos(x, z);
 		this.genNetherBridge.generateStructure(this.world, this.rand, chunkpos);
 
+		if (this.generateStructures) {
+			this.genBastion.generateStructure(this.world, this.rand, chunkpos);
+		}
+
 		for (int k = 0; k < 8; ++k) {
 			this.hellSpringGen.generate(this.world, this.rand,
 					blockpos.add(this.rand.nextInt(16) + 8, this.rand.nextInt(120) + 4, this.rand.nextInt(16) + 8));
@@ -423,12 +431,21 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 
 	@Nullable
 	public BlockPos getStrongholdGen(World worldIn, String structureName, BlockPos position, boolean p_180513_4_) {
+		if ("Bastion".equals(structureName)) {
+			return this.generateStructures ? this.genBastion.getClosestStrongholdPos(worldIn, position, p_180513_4_)
+					: null;
+		}
+
 		return "Fortress".equals(structureName) && this.genNetherBridge != null
 				? this.genNetherBridge.getClosestStrongholdPos(worldIn, position, p_180513_4_)
 				: null;
 	}
 
 	public boolean func_193414_a(World p_193414_1_, String p_193414_2_, BlockPos p_193414_3_) {
+		if ("Bastion".equals(p_193414_2_)) {
+			return this.generateStructures && this.genBastion.isInsideStructure(p_193414_3_);
+		}
+
 		return "Fortress".equals(p_193414_2_) && this.genNetherBridge != null
 				? this.genNetherBridge.isInsideStructure(p_193414_3_)
 				: false;
@@ -436,6 +453,7 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 
 	public void recreateStructures(Chunk chunkIn, int x, int z) {
 		this.genNetherBridge.generate(this.world, x, z, (ChunkPrimer) null);
+		this.genBastion.generate(this.world, x, z, (ChunkPrimer) null);
 	}
 	
 	public Chunk getLoadedChunk(int var1, int var2) {

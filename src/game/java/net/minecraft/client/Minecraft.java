@@ -1953,7 +1953,8 @@ public class Minecraft implements IThreadListener {
 					ItemStack itemstack1 = entityitemframe.getDisplayedItem();
 
 					if (itemstack1.func_190926_b()) {
-						itemstack = new ItemStack(Items.ITEM_FRAME);
+						itemstack = new ItemStack(entityitemframe instanceof net.minecraft.entity.item.EntityGlowItemFrame
+								? net.minecraft.item.AeroItems.GLOW_ITEM_FRAME : Items.ITEM_FRAME);
 					} else {
 						itemstack = itemstack1.copy();
 					}

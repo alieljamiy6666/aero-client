@@ -120,6 +120,15 @@ public class ParticleManager {
 				new ParticleCrit.DamageIndicatorFactory());
 		this.registerParticle(EnumParticleTypes.SWEEP_ATTACK.getParticleID(), new ParticleSweepAttack.Factory());
 		this.registerParticle(EnumParticleTypes.TOTEM.getParticleID(), new ParticleTotem.Factory());
+		// Aero Client (Minecraft 1.20)
+		this.registerParticle(EnumParticleTypes.CAMPFIRE_COSY_SMOKE.getParticleID(), new ParticleCampfireSmoke.CosyFactory());
+		this.registerParticle(EnumParticleTypes.CAMPFIRE_SIGNAL_SMOKE.getParticleID(), new ParticleCampfireSmoke.SignalFactory());
+		this.registerParticle(EnumParticleTypes.DRIPPING_HONEY.getParticleID(), new ParticleAeroDrip.HoneyFactory());
+		this.registerParticle(EnumParticleTypes.FALLING_NECTAR.getParticleID(), new ParticleAeroDrip.NectarFactory());
+		this.registerParticle(EnumParticleTypes.SMALL_FLAME.getParticleID(), new ParticleAero120.SmallFlameFactory());
+		this.registerParticle(EnumParticleTypes.GLOW.getParticleID(), new ParticleAero120.GlowFactory());
+		this.registerParticle(EnumParticleTypes.GLOW_SQUID_INK.getParticleID(), new ParticleAero120.GlowInkFactory());
+		this.registerParticle(EnumParticleTypes.SQUID_INK.getParticleID(), new ParticleAero120.InkFactory());
 	}
 
 	public void registerParticle(int id, IParticleFactory particleFactory) {

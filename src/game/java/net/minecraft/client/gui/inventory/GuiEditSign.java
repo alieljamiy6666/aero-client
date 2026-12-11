@@ -30,8 +30,15 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 	/** "Done" button for the GUI. */
 	private GuiButton doneBtn;
 
+	/**
+	 * Aero Client (1.20): the lines being edited. A hanging sign has a front and a
+	 * back; the server says which side this screen is for.
+	 */
+	private final net.minecraft.util.text.ITextComponent[] lines;
+
 	public GuiEditSign(TileEntitySign teSign) {
 		this.tileSign = teSign;
+		this.lines = teSign.getText(teSign.editingBack);
 	}
 
 	/**
@@ -55,7 +62,7 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 		NetHandlerPlayClient nethandlerplayclient = this.mc.getConnection();
 
 		if (nethandlerplayclient != null) {
-			nethandlerplayclient.sendPacket(new CPacketUpdateSign(this.tileSign.getPos(), this.tileSign.signText));
+			nethandlerplayclient.sendPacket(new CPacketUpdateSign(this.tileSign.getPos(), this.lines));
 		}
 
 		this.tileSign.setEditable(true);
@@ -95,18 +102,19 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 			this.editLine = this.editLine + 1 & 3;
 		}
 
-		String s = this.tileSign.signText[this.editLine].getUnformattedText();
+		String s = this.lines[this.editLine].getUnformattedText();
 
 		if (keyCode == 14 && !s.isEmpty()) {
 			s = s.substring(0, s.length() - 1);
 		}
 
 		if (ChatAllowedCharacters.isAllowedCharacter(typedChar)
-				&& this.fontRendererObj.getStringWidth(s + typedChar) <= 90) {
+				&& this.fontRendererObj.getStringWidth(s + typedChar) <= (this.tileSign instanceof net.minecraft.tileentity.TileEntityHangingSign
+						? net.minecraft.tileentity.TileEntityHangingSign.MAX_LINE_WIDTH : 90)) {
 			s = s + typedChar;
 		}
 
-		this.tileSign.signText[this.editLine] = new TextComponentString(s);
+		this.lines[this.editLine] = new TextComponentString(s);
 
 		if (keyCode == 1) {
 			this.actionPerformed(this.doneBtn);
@@ -116,9 +124,59 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 	/**
 	 * Draws the screen and all the components in it.
 	 */
+	/**
+	 * Aero Client (Minecraft 1.20): the hanging sign edit screen draws a flat
+	 * picture of the sign (textures/gui/hanging_signs/) with the text on it, like
+	 * 1.20's HangingSignEditScreen.
+	 */
+	private void drawHangingSign() {
+		String wood = "oak";
+		Block block = this.tileSign.getBlockType();
+
+		if (block instanceof net.minecraft.block.BlockHangingSignBase) {
+			wood = ((net.minecraft.block.BlockHangingSignBase) block).wood;
+		}
+
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		GlStateManager.pushMatrix();
+		GlStateManager.translate((float) (this.width / 2), 125.0F, 50.0F);
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(0.0F, -13.0F, 0.0F);
+		GlStateManager.scale(4.5F, 4.5F, 1.0F);
+		this.mc.getTextureManager().bindTexture(
+				new net.minecraft.util.ResourceLocation("textures/gui/hanging_signs/" + wood + ".png"));
+		GlStateManager.enableBlend();
+		drawModalRectWithCustomSizedTexture(-8, -8, 0.0F, 0.0F, 16, 16, 16.0F, 16.0F);
+		GlStateManager.popMatrix();
+		GlStateManager.translate(0.0F, 0.0F, 4.0F);
+		int lineHeight = net.minecraft.tileentity.TileEntityHangingSign.LINE_HEIGHT;
+		int half = 4 * lineHeight / 2;
+		boolean blink = this.updateCounter / 6 % 2 == 0;
+
+		for (int j = 0; j < this.lines.length; ++j) {
+			String s = this.lines[j] == null ? "" : this.lines[j].getUnformattedText();
+
+			if (j == this.editLine && blink) {
+				s = "> " + s + " <";
+			}
+
+			this.fontRendererObj.drawString(s, -this.fontRendererObj.getStringWidth(s) / 2, j * lineHeight - half,
+					TileEntitySign.textColor(this.tileSign.getColor(this.tileSign.editingBack)));
+		}
+
+		GlStateManager.popMatrix();
+	}
+
 	public void drawScreen0(int mouseX, int mouseY, float partialTicks) {
 		this.drawDefaultBackground();
 		this.drawCenteredString(this.fontRendererObj, I18n.format("sign.edit"), this.width / 2, 40, 16777215);
+
+		if (this.tileSign instanceof net.minecraft.tileentity.TileEntityHangingSign) {
+			this.drawHangingSign();
+			super.drawScreen0(mouseX, mouseY, partialTicks);
+			return;
+		}
+
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		GlStateManager.pushMatrix();
 		GlStateManager.translate((float) (this.width / 2), 0.0F, 50.0F);
@@ -155,7 +213,14 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 			this.tileSign.lineBeingEdited = this.editLine;
 		}
 
+		// Aero Client (1.20): show the side being edited, at its full text color
+		if (this.tileSign.editingBack) {
+			GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
+		}
+
+		net.minecraft.client.renderer.tileentity.AeroSignText.guiPreview = true;
 		TileEntityRendererDispatcher.instance.renderTileEntityAt(this.tileSign, -0.5D, -0.75D, -0.5D, 0.0F);
+		net.minecraft.client.renderer.tileentity.AeroSignText.guiPreview = false;
 		this.tileSign.lineBeingEdited = -1;
 		GlStateManager.popMatrix();
 		super.drawScreen0(mouseX, mouseY, partialTicks);

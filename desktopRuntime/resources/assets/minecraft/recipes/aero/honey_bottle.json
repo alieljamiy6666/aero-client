@@ -1,0 +1,30 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:honey_block",
+            "data": 0
+        },
+        {
+            "item": "minecraft:glass_bottle",
+            "data": 0
+        },
+        {
+            "item": "minecraft:glass_bottle",
+            "data": 0
+        },
+        {
+            "item": "minecraft:glass_bottle",
+            "data": 0
+        },
+        {
+            "item": "minecraft:glass_bottle",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:honey_bottle",
+        "count": 4,
+        "data": 0
+    }
+}

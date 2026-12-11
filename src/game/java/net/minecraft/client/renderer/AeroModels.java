@@ -11,7 +11,7 @@ import net.minecraft.block.BlockBed;
 import net.minecraft.block.BlockDoor;
 import net.minecraft.block.BlockFenceGate;
 import net.minecraft.block.BlockLeaves;
-import net.minecraft.block.BlockPoplarSapling;
+import net.minecraft.block.BlockAeroSapling;
 import net.minecraft.client.renderer.block.statemap.StateMap;
 import net.minecraft.init.Items;
 import net.minecraft.item.EnumDyeColor;
@@ -39,13 +39,24 @@ public final class AeroModels {
 		shapes.registerBlockWithStateMapper(AeroBlocks.ORANGE_POPLAR_LEAVES, leaves);
 		shapes.registerBlockWithStateMapper(AeroBlocks.YELLOW_POPLAR_LEAVES, leaves);
 		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_SAPLING,
-				(new StateMap.Builder()).ignore(BlockPoplarSapling.STAGE).build());
+				(new StateMap.Builder()).ignore(BlockAeroSapling.STAGE).build());
+		shapes.registerBlockWithStateMapper(AeroBlocks.CHERRY.leaves, leaves);
+		shapes.registerBlockWithStateMapper(AeroBlocks.CHERRY.sapling,
+				(new StateMap.Builder()).ignore(BlockAeroSapling.STAGE).build());
+		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CHERRY, AeroBlocks.BAMBOO }) {
+			shapes.registerBlockWithStateMapper(set.fenceGate,
+					(new StateMap.Builder()).ignore(BlockFenceGate.POWERED).build());
+			shapes.registerBlockWithStateMapper(set.door, (new StateMap.Builder()).ignore(BlockDoor.POWERED).build());
+		}
 		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_FENCE_GATE,
 				(new StateMap.Builder()).ignore(BlockFenceGate.POWERED).build());
 		shapes.registerBlockWithStateMapper(AeroBlocks.POPLAR_DOOR,
 				(new StateMap.Builder()).ignore(BlockDoor.POWERED).build());
 		shapes.registerBlockWithStateMapper(AeroBlocks.STRAW_BED,
 				(new StateMap.Builder()).ignore(BlockBed.OCCUPIED).build());
+		// Minecraft 1.20: scaffolding looks the same at every distance (only "bottom" changes it)
+		shapes.registerBlockWithStateMapper(AeroBlocks.SCAFFOLDING,
+				(new StateMap.Builder()).ignore(net.minecraft.block.BlockScaffolding.DISTANCE).build());
 	}
 
 	private static String colorName(int meta) {
@@ -65,6 +76,8 @@ public final class AeroModels {
 		variantNames.put(Item.getItemFromBlock(AeroBlocks.WOOL_SLAB2), slabNames("wool", 8));
 		variantNames.put(Item.getItemFromBlock(AeroBlocks.CONCRETE_SLAB), slabNames("concrete", 0));
 		variantNames.put(Item.getItemFromBlock(AeroBlocks.CONCRETE_SLAB2), slabNames("concrete", 8));
+		// the spyglass: the flat icon, and the 3D one drawn in hands (see RenderItem)
+		variantNames.put(net.minecraft.item.AeroItems.SPYGLASS, Lists.newArrayList("spyglass", "spyglass_in_hand"));
 	}
 
 	private static List<String> slabNames(String material, int firstColor) {
@@ -103,7 +116,67 @@ public final class AeroModels {
 			r.registerBlock(AeroBlocks.CONCRETE_SLAB2, i, colorName(8 + i) + "_concrete_slab");
 		}
 
-		Item[] items = { Items.NETHERITE_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_SWORD, Items.NETHERITE_SHOVEL,
+		java.util.List<Block> more = new java.util.ArrayList<Block>();
+		more.add(AeroBlocks.POPLAR_WOOD);
+		more.add(AeroBlocks.STRIPPED_POPLAR_WOOD);
+		more.add(AeroBlocks.PINK_PETALS);
+		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CHERRY, AeroBlocks.BAMBOO }) {
+			more.addAll(set.itemBlocks());
+			more.add(set.slab);
+			if (set.mosaicSlab != null) {
+				more.add(set.mosaicSlab);
+			}
+		}
+		more.add(AeroBlocks.SUSPICIOUS_SAND);
+		more.add(AeroBlocks.SUSPICIOUS_GRAVEL);
+		more.add(AeroBlocks.DECORATED_POT);
+		more.add(AeroBlocks.TORCHFLOWER);
+		more.add(AeroBlocks.PITCHER_PLANT);
+		more.add(AeroBlocks.BAMBOO_STALK);
+		more.add(AeroBlocks.CHISELED_BOOKSHELF);
+		for (Block sign : AeroBlocks.HANGING_SIGNS) {
+			more.add(sign);
+		}
+		more.addAll(AeroBlocks.ITEM_BLOCKS_120B);
+		// Minecraft 1.20 batch 5: blocks with their own item class
+		for (Block candle : AeroBlocks.CANDLES) {
+			more.add(candle);
+		}
+		more.add(AeroBlocks.SCAFFOLDING);
+		for (Block block : more) {
+			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
+		}
+
+		java.util.List<Item> moreItems = new java.util.ArrayList<Item>();
+		moreItems.add(Items.BRUSH);
+		moreItems.add(Items.TORCHFLOWER_SEEDS);
+		moreItems.add(Items.PITCHER_POD);
+		for (String sherd : net.minecraft.item.AeroItems.SHERDS) {
+			moreItems.add(net.minecraft.item.AeroItems.sherd(sherd));
+		}
+		for (String pattern : net.minecraft.item.AeroTrims.PATTERNS) {
+			moreItems.add(Item.getByNameOrId(pattern + "_armor_trim_smithing_template"));
+		}
+		moreItems.add(net.minecraft.item.AeroItems.NETHERITE_UPGRADE_TEMPLATE);
+		moreItems.add(net.minecraft.item.AeroItems.RAW_COPPER);
+		moreItems.add(net.minecraft.item.AeroItems.COPPER_INGOT);
+		moreItems.add(net.minecraft.item.AeroItems.AMETHYST_SHARD);
+		moreItems.add(net.minecraft.item.AeroItems.HONEYCOMB);
+		moreItems.add(net.minecraft.item.AeroItems.HONEY_BOTTLE);
+		moreItems.add(net.minecraft.item.AeroItems.SPYGLASS);
+		moreItems.add(net.minecraft.item.AeroItems.BLUE_DYE);
+		moreItems.add(net.minecraft.item.AeroItems.WHITE_DYE);
+		moreItems.add(net.minecraft.item.AeroItems.BLACK_DYE);
+		moreItems.add(net.minecraft.item.AeroItems.BROWN_DYE);
+		moreItems.add(net.minecraft.item.AeroItems.GLOW_INK_SAC);
+		moreItems.add(net.minecraft.item.AeroItems.GLOW_ITEM_FRAME);
+		moreItems.add(net.minecraft.item.AeroItems.BAMBOO_RAFT);
+		moreItems.add(net.minecraft.item.AeroItems.BAMBOO_CHEST_RAFT);
+		for (Item item : moreItems) {
+			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());
+		}
+
+		Item[] items = { Items.CHERRY_DOOR, Items.BAMBOO_DOOR, Items.NETHERITE_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_SWORD, Items.NETHERITE_SHOVEL,
 				Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_HOE, Items.NETHERITE_HELMET,
 				Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS, Items.POPLAR_DOOR,
 				Items.STRAW_BED };

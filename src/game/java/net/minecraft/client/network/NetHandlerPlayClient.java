@@ -459,6 +459,11 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			entity = new EntityItemFrame(this.clientWorldController, new BlockPos(d0, d1, d2),
 					EnumFacing.getHorizontal(packetIn.getData()));
 			b = true;
+		} else if (packetIn.getType() == 123) {
+			// Aero Client (1.20): glow item frame
+			entity = new net.minecraft.entity.item.EntityGlowItemFrame(this.clientWorldController,
+					new BlockPos(d0, d1, d2), EnumFacing.getHorizontal(packetIn.getData()));
+			b = true;
 		} else if (packetIn.getType() == 77) {
 			entity = new EntityLeashKnot(this.clientWorldController,
 					new BlockPos(MathHelper.floor(d0), MathHelper.floor(d1), MathHelper.floor(d2)));
@@ -504,6 +509,10 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		} else if (packetIn.getType() == 75) {
 			entity = new EntityExpBottle(this.clientWorldController, d0, d1, d2);
 			b = true;
+		} else if (packetIn.getType() == 121 || packetIn.getType() == 122) {
+			// Aero Client (1.20): bamboo raft / bamboo chest raft
+			entity = new net.minecraft.entity.item.EntityBambooRaft(this.clientWorldController, d0, d1, d2,
+					packetIn.getType() == 122);
 		} else if (packetIn.getType() == 1) {
 			entity = new EntityBoat(this.clientWorldController, d0, d1, d2);
 		} else if (packetIn.getType() == 50) {
@@ -1275,8 +1284,15 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 					|| i == 8 && tileentity instanceof TileEntityEndGateway
 					|| i == 9 && tileentity instanceof TileEntitySign
 					|| i == 10 && tileentity instanceof TileEntityShulkerBox
-					|| i == 11 && tileentity instanceof TileEntityBed) {
+					|| i == 11 && tileentity instanceof TileEntityBed
+					|| i == net.minecraft.tileentity.TileEntityAero.UPDATE_TYPE
+							&& tileentity instanceof net.minecraft.tileentity.TileEntityAero) {
 				tileentity.readFromNBT(packetIn.getNbtCompound());
+
+				if (tileentity instanceof net.minecraft.tileentity.TileEntityAero) {
+					// Aero Client: e.g. a chiseled bookshelf's model depends on this data, redraw it
+					this.clientWorldController.markBlockRangeForRenderUpdate(packetIn.getPos(), packetIn.getPos());
+				}
 			}
 
 			if (flag && this.gameController.currentScreen instanceof GuiCommandBlock) {

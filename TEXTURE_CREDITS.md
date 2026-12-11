@@ -1,32 +1,70 @@
 # Texture credits
 
-## Modern textures: "Backport Everything"
+## Vanilla blocks and items: Minecraft 1.20.1 (official)
 
-Aero Client's built-in block, item, mob, armor and GUI textures come from
+All vanilla 1.12 block and item textures, worn armor, beds, shulker boxes,
+the oak sign, colormaps, the beacon beam, end portal and enchanting table
+book use Mojang's own **Minecraft 1.20.1** textures, so the game looks like
+1.20. They were taken from the public asset archive
+https://github.com/misode/mcmeta (tag `1.20.1-assets`) and applied with
+`tools/backport_textures.py`, which renames them to their 1.12 file names and
+checks each one the way 1.12 loads it (modern water is gray and tinted in
+code, so the water textures are colored with 1.20's default water color).
+
+Minecraft assets are © Mojang Studios / Microsoft.
+
+## New blocks and items
+
+- **Minecraft 1.20 content** (cherry and bamboo sets, bamboo plant, pink
+  petals, archaeology, decorated pots, torchflower, pitcher plant, chiseled
+  bookshelf, hanging signs, armor trim templates, smithing table and its
+  screen, chain, stripped logs, copper, amethyst, calcite, smooth basalt,
+  tinted glass, deepslate and tuff, deepslate ores, waxed copper, lightning
+  rod, bee nest, beehive, honey and honeycomb blocks, cornflower, lily of the
+  valley, honeycomb, honey bottle, spyglass and its scope, the bee model and
+  textures, campfire and soul campfire, campfire smoke, deepslate walls, blue,
+  white, black and brown dye, candles and candle cakes, scaffolding, the
+  blackstone family, basalt, lanterns, the glow squid, glow ink sac, glow item
+  frame, camel, sniffer and sniffer egg, piglins, piglin brutes, hoglins,
+  bamboo rafts, the glow and ink particles): Mojang's 1.20.1 textures and models. Hanging signs use the block models of Minecraft 26.3 (1.20.1
+  drew them with a block entity renderer; the look is the same). Armor trim
+  textures are Mojang's 1.20.1 gray trim patterns colored with each
+  material's 1.20.1 palette (what 1.20 does when it starts).
+- **Mob shapes** of the camel, sniffer and hoglin: the geometry
+  in Mojang's public Bedrock samples (https://github.com/Mojang/bedrock-samples),
+  which match Java 1.20's models, drawn with the 1.20.1 textures.
+- **Bastion remnants**: Mojang's 1.20.1 structure pieces, jigsaw pools and
+  chest loot tables (https://github.com/misode/mcmeta, tag `1.20.1-data`),
+  converted to 1.12 blocks and items by `tools/convert_bastions.py`.
+- **Netherite and Minecraft 26.3 content** (poplar set, red shrub, shelf
+  mushroom, straw bed, cushions): Mojang's 26.3 textures and models
+  (https://github.com/misode/mcmeta, tag `26.3-assets`).
+
+All of this is done by `tools/generate_aero_assets.py --real <26.3 assets>
+--real120 <1.20.1 assets>`.
+
+## Sounds
+
+The block and item sounds of the 1.20 content (amethyst, copper, chain,
+calcite, basalt, bamboo, cherry wood, hanging signs, chiseled bookshelf,
+decorated pot, suspicious sand and gravel, brushing, the smithing table, axe
+stripping and scraping, deepslate, tuff, honey and honeycomb blocks, waxing,
+the spyglass, honey bottles, bees and beehives, the campfire crackle, candles,
+scaffolding, gilded blackstone, lanterns, glow squids, glow item frames, the
+camel, sniffer and sniffer egg, piglins, piglin brutes and hoglins) are Mojang's **Minecraft 1.20.1** sound files and
+sounds.json entries (at most 6 variations per sound, to keep the download
+small), copied by the same script. © Mojang Studios / Microsoft.
+
+## Kept from "Backport Everything"
+
+Textures that 1.20 has no 1.12-compatible version of keep the look of
 **Backport Everything** (1.12-1.12.2 version, v1.8) by **samfortyseven**:
-https://modrinth.com/mod/backport-everything
+https://modrinth.com/mod/backport-everything — mostly mobs, chests (1.15
+changed the chest texture layout), GUI screens and particles.
 
 - The pack's original content is licensed under the
   [Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
 - The pack includes select assets by **Qwuiblington** from
   "actually correct 1.14 texture backport".
-- Vanilla Minecraft assets are © Mojang Studios and are not covered by CC BY-SA 4.0.
-
-Changes made for Aero Client (applied by `tools/backport_textures.py`):
-
-- A few textures the pack ships under modern or misspelled names were copied
-  to the 1.12.2 file name the game actually loads (for example
-  `beetroots_stage0.png` -> `beetroots_stage_0.png`,
-  `red_standstone_smooth.png` -> `red_sandstone_smooth.png`).
 - OptiFine-only parts of the pack (random mobs, connected textures, custom
   item textures, colors) are not included; Aero Client doesn't support them.
-
-## Netherite and Minecraft 26.3 stand-in textures
-
-The textures for Netherite, the Poplar wood set, Straw Bed, Shelf Mushroom,
-Red Shrub and the colored Poplar leaves were made by
-`tools/generate_aero_assets.py` by recoloring the textures above (for
-example, Netherite tools are the diamond tools recolored). As adaptations of
-CC BY-SA 4.0 material, these recolored textures are also shared under
-CC BY-SA 4.0. Replace them with real 26.3 textures any time by running
-`tools/backport_textures.py` on a 26.3 resource pack or client jar.

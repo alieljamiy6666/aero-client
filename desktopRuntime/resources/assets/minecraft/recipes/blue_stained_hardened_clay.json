@@ -10,10 +10,16 @@
     "#": {
       "item": "minecraft:hardened_clay"
     },
-    "X": {
-      "item": "minecraft:dye",
-      "data": 4
-    }
+    "X": [
+      {
+        "item": "minecraft:dye",
+        "data": 4
+      },
+      {
+        "item": "minecraft:blue_dye",
+        "data": 0
+      }
+    ]
   },
   "result": {
     "item": "minecraft:stained_hardened_clay",

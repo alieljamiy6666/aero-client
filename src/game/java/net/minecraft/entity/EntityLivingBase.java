@@ -1249,12 +1249,23 @@ public abstract class EntityLivingBase extends Entity {
 			IBlockState iblockstate = this.world.getBlockState(blockpos);
 			Block block = iblockstate.getBlock();
 
+			if (block instanceof net.minecraft.block.BlockScaffolding) {
+				return true; // Aero Client (1.20): scaffolding is climbable
+			}
+
 			if (block != Blocks.LADDER && block != Blocks.VINE) {
 				return block instanceof BlockTrapDoor && this.canGoThroughtTrapDoorOnLadder(blockpos, iblockstate);
 			} else {
 				return true;
 			}
 		}
+	}
+
+	/** Aero Client (1.20): the feet are in scaffolding (jump climbs it, sneaking doesn't hold you). */
+	public boolean inScaffolding() {
+		return this.world.getBlockState(new BlockPos(MathHelper.floor(this.posX),
+				MathHelper.floor(this.getEntityBoundingBox().minY), MathHelper.floor(this.posZ)))
+				.getBlock() instanceof net.minecraft.block.BlockScaffolding;
 	}
 
 	private boolean canGoThroughtTrapDoorOnLadder(BlockPos pos, IBlockState state) {
@@ -1732,7 +1743,8 @@ public abstract class EntityLivingBase extends Entity {
 	 * Causes this entity to do an upwards motion (jumping).
 	 */
 	protected void jump() {
-		this.motionY = (double) this.getJumpUpwardsMotion();
+		// Aero Client (1.20): honey blocks halve the jump
+		this.motionY = (double) this.getJumpUpwardsMotion() * net.minecraft.block.BlockHoney.jumpFactor(this);
 
 		if (this.isPotionActive(MobEffects.JUMP_BOOST)) {
 			this.motionY += (double) ((float) (this.getActivePotionEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1)
@@ -1857,7 +1869,8 @@ public abstract class EntityLivingBase extends Entity {
 								this.motionY = -0.15D;
 							}
 
-							boolean flag = this.isSneaking() && this instanceof EntityPlayer;
+							// Aero Client (1.20): sneaking holds you on a ladder, but not in scaffolding
+							boolean flag = this.isSneaking() && this instanceof EntityPlayer && !this.inScaffolding();
 
 							if (flag && this.motionY < 0.0D) {
 								this.motionY = 0.0D;
@@ -1866,7 +1879,7 @@ public abstract class EntityLivingBase extends Entity {
 
 						this.moveEntity(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
 
-						if (this.isCollidedHorizontally && this.isOnLadder()) {
+						if ((this.isCollidedHorizontally || this.isJumping && this.inScaffolding()) && this.isOnLadder()) {
 							this.motionY = 0.2D;
 						}
 
@@ -2481,6 +2494,14 @@ public abstract class EntityLivingBase extends Entity {
 			ItemStack itemstack = this.getHeldItem(this.getActiveHand());
 
 			if (itemstack == this.activeItemStack) {
+				if (itemstack.getItem() instanceof net.minecraft.item.ItemBrush) { // Aero Client (1.20)
+					((net.minecraft.item.ItemBrush) itemstack.getItem()).onUseTick(this.world, this, itemstack,
+							this.activeItemStackUseCount);
+					if (!this.isHandActive()) {
+						return;
+					}
+				}
+
 				if (this.getItemInUseCount() <= 25 && this.getItemInUseCount() % 4 == 0) {
 					this.updateItemUse(this.activeItemStack, 5);
 				}
@@ -2536,7 +2557,9 @@ public abstract class EntityLivingBase extends Entity {
 	protected void updateItemUse(ItemStack stack, int eatingParticleCount) {
 		if (!stack.func_190926_b() && this.isHandActive()) {
 			if (stack.getItemUseAction() == EnumAction.DRINK) {
-				this.playSound(SoundEvents.ENTITY_GENERIC_DRINK, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
+				this.playSound(stack.getItem() instanceof net.minecraft.item.ItemHoneyBottle
+						? net.minecraft.init.AeroSounds.HONEY_BOTTLE_DRINK // Aero Client (1.20)
+						: SoundEvents.ENTITY_GENERIC_DRINK, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
 			}
 
 			if (stack.getItemUseAction() == EnumAction.EAT) {

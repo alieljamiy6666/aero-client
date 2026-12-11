@@ -11,6 +11,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.util.ResourceLocation;
 
 /**
  * Aero Client: registers the Netherite items and the item forms of the
@@ -20,7 +21,28 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 public final class AeroItems {
 
 	public static final int FIRST_ITEM_ID = 454;
-	public static final int LAST_ITEM_ID = 466;
+	public static final int LAST_ITEM_ID = 511;
+
+	/** Minecraft 1.20 batch 2 (items 508-511). */
+	public static Item NETHERITE_UPGRADE_TEMPLATE, RAW_COPPER, COPPER_INGOT, AMETHYST_SHARD;
+	/**
+	 * Minecraft 1.20 batch 3. Items 454-511 are all used, so these take 2000+
+	 * (below vanilla's records at 2256, and far above every block ID).
+	 */
+	public static Item HONEYCOMB, HONEY_BOTTLE, SPYGLASS;
+	/** Minecraft 1.20's separate dyes (items 2003-2006). */
+	public static ItemAeroDye BLUE_DYE, WHITE_DYE, BLACK_DYE, BROWN_DYE;
+	/** Minecraft 1.20: the glow squid's glow ink sac (item 2007): makes sign text glow. */
+	public static Item GLOW_INK_SAC;
+	/** Minecraft 1.20 batch 5: the glow item frame (2008) and the bamboo rafts (2009, 2010). */
+	public static Item GLOW_ITEM_FRAME, BAMBOO_RAFT, BAMBOO_CHEST_RAFT;
+
+	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
+	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
+			"explorer", "friend", "heart", "heartbreak", "howl", "miner", "mourner", "plenty", "prize", "sheaf",
+			"shelter", "skull", "snort" };
+	private static final Map<String, Item> SHERD_ITEMS = new HashMap<String, Item>();
+	private static final Map<Item, String> SHERD_NAMES = new HashMap<Item, String>();
 
 	private static final Set<Item> FIREPROOF = new HashSet<Item>();
 	private static final Map<Item, Item> DIAMOND_TO_NETHERITE = new HashMap<Item, Item>();
@@ -103,6 +125,146 @@ public final class AeroItems {
 		Item.registerItem(465, "poplar_door", poplarDoor);
 		AeroBlocks.POPLAR_DOOR.setDoorItem(poplarDoor);
 		Item.registerItem(466, "straw_bed", (new ItemStrawBed()).setUnlocalizedName("strawBed"));
+
+		// ---- Poplar wood + Minecraft 1.20 Cherry and Bamboo ----
+		Item.registerItemBlock(AeroBlocks.POPLAR_WOOD);
+		Item.registerItemBlock(AeroBlocks.STRIPPED_POPLAR_WOOD);
+		Item.registerItemBlock(AeroBlocks.PINK_PETALS);
+		int doorId = 467;
+		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CHERRY, AeroBlocks.BAMBOO }) {
+			for (Block block : set.itemBlocks()) {
+				Item.registerItemBlock(block);
+			}
+			Item.registerItemBlock(set.slab, (new ItemSlab(set.slab, set.slab, set.doubleSlab))
+					.setUnlocalizedName(set.slab.getUnlocalizedName().substring(5)));
+			if (set.mosaicSlab != null) {
+				Item.registerItemBlock(set.mosaicSlab, (new ItemSlab(set.mosaicSlab, set.mosaicSlab,
+						set.doubleMosaicSlab)).setUnlocalizedName(set.mosaicSlab.getUnlocalizedName().substring(5)));
+			}
+			String door = set.name + "_door";
+			ItemDoor item = (ItemDoor) (new ItemDoor(set.door))
+					.setUnlocalizedName(set.door.getUnlocalizedName().substring(5));
+			Item.registerItem(doorId++, door, item);
+			set.door.setDoorItem(item);
+		}
+
+		// ---- Minecraft 1.20 archaeology (items 469-491) ----
+		Item.registerItemBlock(AeroBlocks.SUSPICIOUS_SAND);
+		Item.registerItemBlock(AeroBlocks.SUSPICIOUS_GRAVEL);
+		Item.registerItemBlock(AeroBlocks.DECORATED_POT,
+				(new ItemDecoratedPot(AeroBlocks.DECORATED_POT)).setUnlocalizedName("decoratedPot"));
+		Item.registerItemBlock(AeroBlocks.TORCHFLOWER);
+		Item.registerItemBlock(AeroBlocks.PITCHER_PLANT);
+		Item.registerItemBlock(AeroBlocks.CHISELED_BOOKSHELF);
+		for (int i = 0; i < AeroBlocks.HANGING_SIGNS.length; ++i) {
+			Item.registerItemBlock(AeroBlocks.HANGING_SIGNS[i],
+					(new ItemHangingSign(AeroBlocks.HANGING_SIGNS[i], AeroBlocks.WALL_HANGING_SIGNS[i]))
+							.setMaxStackSize(16).setCreativeTab(CreativeTabs.DECORATIONS));
+		}
+		Item.registerItemBlock(AeroBlocks.BAMBOO_STALK, (new ItemBamboo(AeroBlocks.BAMBOO_STALK)).setUnlocalizedName("bamboo"));
+		Item.registerItem(469, "brush", (new ItemBrush()).setUnlocalizedName("brush"));
+		SHERD_ITEMS.clear();
+		for (int i = 0; i < SHERDS.length; ++i) {
+			Item sherd = (new Item()).setUnlocalizedName("potterySherd." + SHERDS[i])
+					.setCreativeTab(CreativeTabs.MATERIALS);
+			Item.registerItem(470 + i, SHERDS[i] + "_pottery_sherd", sherd);
+			SHERD_ITEMS.put(SHERDS[i], sherd);
+		}
+		Item.registerItem(490, "torchflower_seeds", (new ItemSeeds(AeroBlocks.TORCHFLOWER_CROP, Blocks.FARMLAND))
+				.setUnlocalizedName("torchflowerSeeds"));
+		Item.registerItem(491, "pitcher_pod",
+				(new ItemSeeds(AeroBlocks.PITCHER_CROP, Blocks.FARMLAND)).setUnlocalizedName("pitcherPod"));
+
+		// ---- Minecraft 1.20 armor trims (items 492-507) ----
+		for (int i = 0; i < AeroTrims.PATTERNS.length; ++i) {
+			String p = AeroTrims.PATTERNS[i];
+			Item.registerItem(492 + i, p + "_armor_trim_smithing_template",
+					(new ItemSmithingTemplate(p)).setUnlocalizedName("smithingTemplate"));
+		}
+		for (Item item : Item.REGISTRY) {
+			if (item instanceof ItemArmor) {
+				item.addPropertyOverride(new ResourceLocation("trim_type"), AeroTrims.TRIM_TYPE);
+			}
+		}
+
+		// ---- Minecraft 1.20: smithing, copper, amethyst (items 508-511 + blocks 644-691) ----
+		NETHERITE_UPGRADE_TEMPLATE = (new ItemSmithingTemplate(null)).setUnlocalizedName("smithingTemplate");
+		Item.registerItem(508, "netherite_upgrade_smithing_template", NETHERITE_UPGRADE_TEMPLATE);
+		RAW_COPPER = (new Item()).setUnlocalizedName("rawCopper").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(509, "raw_copper", RAW_COPPER);
+		COPPER_INGOT = (new Item()).setUnlocalizedName("copperIngot").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(510, "copper_ingot", COPPER_INGOT);
+		AMETHYST_SHARD = (new Item()).setUnlocalizedName("amethystShard").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(511, "amethyst_shard", AMETHYST_SHARD);
+
+		for (Block block : AeroBlocks.ITEM_BLOCKS_120B) {
+			Block dbl = AeroBlocks.SLAB_DOUBLES.get(block);
+
+			if (dbl != null) {
+				net.minecraft.block.BlockSlab half = (net.minecraft.block.BlockSlab) block;
+				Item.registerItemBlock(half, (new ItemSlab(half, half, (net.minecraft.block.BlockSlab) dbl))
+						.setUnlocalizedName(half.getUnlocalizedName().substring(5)));
+			} else {
+				Item.registerItemBlock(block);
+			}
+		}
+
+		// ---- Minecraft 1.20 batch 3: honey and the spyglass (items 2000-2002) ----
+		HONEYCOMB = (new ItemHoneycomb()).setUnlocalizedName("honeycomb");
+		Item.registerItem(2000, "honeycomb", HONEYCOMB);
+		HONEY_BOTTLE = (new ItemHoneyBottle()).setUnlocalizedName("honeyBottle").setContainerItem(Items.GLASS_BOTTLE);
+		Item.registerItem(2001, "honey_bottle", HONEY_BOTTLE);
+		SPYGLASS = (new ItemSpyglass()).setUnlocalizedName("spyglass");
+		Item.registerItem(2002, "spyglass", SPYGLASS);
+		BLUE_DYE = dye(2003, "blue_dye", EnumDyeColor.BLUE);
+		WHITE_DYE = dye(2004, "white_dye", EnumDyeColor.WHITE);
+		BLACK_DYE = dye(2005, "black_dye", EnumDyeColor.BLACK);
+		BROWN_DYE = dye(2006, "brown_dye", EnumDyeColor.BROWN);
+		GLOW_INK_SAC = (new Item()).setUnlocalizedName("glowInkSac").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(2007, "glow_ink_sac", GLOW_INK_SAC);
+		GLOW_ITEM_FRAME = new ItemHangingEntity(net.minecraft.entity.item.EntityGlowItemFrame.class)
+				.setUnlocalizedName("glowItemFrame");
+		Item.registerItem(2008, "glow_item_frame", GLOW_ITEM_FRAME);
+		BAMBOO_RAFT = new ItemBambooRaft(false);
+		Item.registerItem(2009, "bamboo_raft", BAMBOO_RAFT);
+		BAMBOO_CHEST_RAFT = new ItemBambooRaft(true);
+		Item.registerItem(2010, "bamboo_chest_raft", BAMBOO_CHEST_RAFT);
+
+		// ---- batch 5: candles and scaffolding have their own placing rules ----
+		for (net.minecraft.block.BlockCandle candle : AeroBlocks.CANDLES) {
+			Item.registerItemBlock(candle, new ItemCandle(candle));
+		}
+
+		Item.registerItemBlock(AeroBlocks.SCAFFOLDING, new ItemScaffolding(AeroBlocks.SCAFFOLDING));
+	}
+
+	private static ItemAeroDye dye(int id, String name, EnumDyeColor color) {
+		ItemAeroDye item = (ItemAeroDye) new ItemAeroDye(color).setUnlocalizedName("aeroDye." + color.getUnlocalizedName());
+		Item.registerItem(id, name, item);
+		return item;
+	}
+
+	/** A pottery sherd by its short name ("angler"), or null. */
+	public static Item sherd(String name) {
+		return SHERD_ITEMS.get(name);
+	}
+
+	/**
+	 * What a Decorated Pot side made of {@code item} shows: "brick" for a brick,
+	 * the sherd's short name ("angler") for a sherd, or null if it can't be a side.
+	 */
+	public static String sherdName(Item item) {
+		if (item == Items.BRICK) {
+			return "brick";
+		}
+
+		if (SHERD_NAMES.isEmpty()) {
+			for (Map.Entry<String, Item> e : SHERD_ITEMS.entrySet()) {
+				SHERD_NAMES.put(e.getValue(), e.getKey());
+			}
+		}
+
+		return SHERD_NAMES.get(item);
 	}
 
 	/** Called once {@link Items} is ready (end of Bootstrap). */

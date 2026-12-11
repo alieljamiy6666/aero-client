@@ -9,9 +9,17 @@
     "#": {
       "item": "minecraft:stick"
     },
-    "X": {
-      "item": "minecraft:cobblestone"
-    }
+    "X": [
+      {
+        "item": "minecraft:cobblestone"
+      },
+      {
+        "item": "minecraft:cobbled_deepslate"
+      },
+      {
+        "item": "minecraft:blackstone"
+      }
+    ]
   },
   "result": {
     "item": "minecraft:stone_hoe"

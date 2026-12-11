@@ -339,6 +339,10 @@ public class ItemRenderer {
 
 	public void renderItemInFirstPerson(AbstractClientPlayer p_187457_1_, float p_187457_2_, float p_187457_3_,
 			EnumHand p_187457_4_, float p_187457_5_, ItemStack p_187457_6_, float p_187457_7_) {
+		if (net.minecraft.item.ItemSpyglass.isScoping(p_187457_1_)) {
+			return; // Aero Client (1.20): looking through the spyglass, hands are out of view
+		}
+
 		boolean flag = p_187457_4_ == EnumHand.MAIN_HAND;
 		EnumHandSide enumhandside = flag ? p_187457_1_.getPrimaryHand() : p_187457_1_.getPrimaryHand().opposite();
 		GlStateManager.pushMatrix();
@@ -373,6 +377,26 @@ public class ItemRenderer {
 
 				case BLOCK:
 					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					break;
+
+				case BRUSH:
+					// Aero Client (Minecraft 1.20): the brushing sweep (ItemInHandRenderer.applyBrushTransform)
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					float bt = (float) (this.mc.player.getItemInUseCount() % 10);
+					float bp = 1.0F - (bt - p_187457_2_ + 1.0F) / 10.0F;
+					float sweep = -15.0F + 75.0F * MathHelper.cos(bp * 2.0F * (float) Math.PI);
+					if (!flag1) {
+						GlStateManager.translate(0.1F, 0.83F, 0.35F);
+						GlStateManager.rotate(-80.0F, 1.0F, 0.0F, 0.0F);
+						GlStateManager.rotate(-90.0F, 0.0F, 1.0F, 0.0F);
+						GlStateManager.rotate(sweep, 1.0F, 0.0F, 0.0F);
+						GlStateManager.translate(-0.3F, 0.22F, 0.35F);
+					} else {
+						GlStateManager.translate(-0.25F, 0.22F, 0.35F);
+						GlStateManager.rotate(-80.0F, 1.0F, 0.0F, 0.0F);
+						GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
+						GlStateManager.rotate(sweep, 1.0F, 0.0F, 0.0F);
+					}
 					break;
 
 				case BOW:

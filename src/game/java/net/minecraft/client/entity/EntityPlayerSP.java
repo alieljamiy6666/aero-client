@@ -728,6 +728,9 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 			this.mc.displayGuiScreen(new GuiEnchantment(this.inventory, this.world, guiOwner));
 		} else if ("minecraft:anvil".equals(s)) {
 			this.mc.displayGuiScreen(new GuiRepair(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockSmithingTable.GUI_ID.equals(s)) {
+			// Aero Client (1.20): the smithing table
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiSmithing(this.inventory, this.world));
 		}
 	}
 

@@ -98,6 +98,9 @@ public class Chunk {
 	 */
 	private boolean isModified;
 
+	/** Aero Client (1.20): this chunk has its deepslate layer (new, or converted when loaded). */
+	public boolean aeroDeepslate;
+
 	/**
 	 * Whether this Chunk has any Entities and thus requires saving on every tick
 	 */

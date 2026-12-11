@@ -1,0 +1,19 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:cut_copper",
+            "data": 0
+        },
+        {
+            "item": "minecraft:honeycomb",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:waxed_cut_copper",
+        "count": 1,
+        "data": 0
+    },
+    "group": "waxed_cut_copper"
+}
