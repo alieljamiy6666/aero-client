@@ -83,11 +83,15 @@ Notes: the chat modules got their own Chat tab. Clickable Coordinates only
 marks places someone wrote in chat (like a waypoint you were given), and
 Quick Replies waits 3 seconds between messages so it can't be used to spam.
 
-## Step 27: Utility, part 1 (12) → 125, v1.7.0
+## Step 27: Utility, part 1 (12) → 125, v1.7.0 ✅ done
 
 Command Hotkeys, Auto Reconnect, Waypoints, Durability Warning, AFK Timer,
 Compact F3, Fullscreen Key, Server Favorites, Quick Rejoin, Notepad, Parkour
 Stopwatch, Event Countdown.
+
+Notes: the modules got their own Utility tab. Waypoints only show places you
+saved (no player or ore finding), and Auto Reconnect never rejoins after a
+kick or ban, so it can't be used to get around a server's moderators.
 
 ## Step 28: Utility, part 2 (11) → 136, v1.8.0
 

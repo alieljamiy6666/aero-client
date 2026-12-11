@@ -42,6 +42,17 @@ public final class PixelIcons {
 			"...##...",
 			"..####..");
 
+	/** A wrench, for the Utility category. */
+	public static final Icon UTILITY = new Icon(
+			".....##.",
+			"....#..#",
+			"....#.#.",
+			"...###..",
+			"..###...",
+			".###....",
+			"###.....",
+			".#......");
+
 	/** A speech bubble, for the Chat category. */
 	public static final Icon CHAT = new Icon(
 			"########",

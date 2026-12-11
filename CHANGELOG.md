@@ -7,6 +7,36 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [1.7.0] - 2026-12-11
+
+Utility, part 1: 12 new modules and a new **Utility** tab in the Aero menu.
+125 modules now (was 113).
+
+### Added
+- **Waypoints:** press B, add a waypoint where you're standing, and a beam
+  of light with its name and distance shows the way back. Kept per world or
+  server and per dimension; hide, recolor or delete them. On by default.
+- **Notepad:** press N for three pages of notes that save by themselves.
+  On by default.
+- **Auto Reconnect:** if the connection to a server drops, it joins again
+  after a few seconds (with a Cancel button). It never reconnects after a
+  kick or a ban, and stops after a few tries.
+- **Quick Rejoin:** a Rejoin button next to Disconnect in the pause menu
+  (and an optional key). On by default.
+- **Server Favorites:** star servers in the server list; favorites move up
+  to the top. On by default.
+- **Command Hotkeys:** run commands like /spawn or /home with one key. A
+  command ending in a space opens chat with it typed in.
+- **Durability Warning:** a pop-up and a sound when a tool or armor piece is
+  about to break. On by default.
+- **AFK Timer:** shows how long you've been away, with an optional chime.
+- **Parkour Stopwatch:** step off a pressure plate to start, onto another to
+  stop; remembers your best time.
+- **Event Countdown:** counts down to a date you set, like a server event.
+- **Compact F3:** a shorter F3 screen with just the useful lines.
+- **Fullscreen Key:** pick your own fullscreen key (Right Alt by default),
+  handy on Chromebooks without F11.
+
 ## [1.6.0] - 2026-12-11
 
 Chat: 14 new modules and a new **Chat** tab in the Aero menu. 113 modules now

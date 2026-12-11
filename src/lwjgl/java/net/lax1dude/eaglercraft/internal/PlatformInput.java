@@ -35,6 +35,9 @@ import net.lax1dude.eaglercraft.KeyboardConstants;
  */
 public class PlatformInput {
 
+	/** Aero Client: an extra key that switches fullscreen (0 = none), set by the Fullscreen Key module. */
+	public static int aeroFullscreenKey = 0;
+
 	private static long win = 0l;
 
 	private static long cursorDefault = 0l;

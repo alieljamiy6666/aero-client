@@ -11,14 +11,8 @@ import net.aeroclient.module.Category;
 import net.aeroclient.module.Module;
 import net.aeroclient.theme.Theme;
 import net.aeroclient.toast.Toasts;
-import net.lax1dude.eaglercraft.opengl.EaglercraftGPU;
-import net.lax1dude.eaglercraft.opengl.GlStateManager;
-import net.lax1dude.eaglercraft.opengl.WorldRenderer;
+import net.aeroclient.util.WorldMarker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.entity.RenderManager;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.text.ChatType;
 import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TextComponentString;
@@ -153,68 +147,9 @@ public class ClickableCoordinatesModule extends Module {
 			this.marked = false;
 			return;
 		}
-		RenderManager rm = this.mc.getRenderManager();
-		// far markers are drawn closer, in the same direction, so they're never past the view distance
-		double flat = Math.sqrt(dx * dx + dz * dz);
-		double k = flat > 48.0D ? 48.0D / flat : 1.0D;
-		double bx = this.mc.player.posX + dx * k - rm.viewerPosX, bz = this.mc.player.posZ + dz * k - rm.viewerPosZ;
-		int c = Theme.accent;
-		float r = ((c >> 16) & 255) / 255.0F, g = ((c >> 8) & 255) / 255.0F, b = (c & 255) / 255.0F;
-		float w = 0.15F + 0.012F * (float) Math.min(dist, 48.0D); // a little wider far away, so it stays easy to see
-
-		GlStateManager.disableTexture2D();
-		GlStateManager.disableLighting();
-		GlStateManager.disableCull();
-		GlStateManager.enableBlend();
-		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-		GlStateManager.depthMask(false);
-		GlStateManager.disableDepth();
-		Tessellator t = Tessellator.getInstance();
-		WorldRenderer wr = t.getBuffer();
-		wr.begin(7, DefaultVertexFormats.POSITION_COLOR);
-		double y0 = -rm.viewerPosY + Math.max(0, this.my - 40), y1 = -rm.viewerPosY + this.my + 200;
-		// two crossed quads make a beam that looks the same from every side
-		wr.pos(bx - w, y0, bz).color(r, g, b, 0.45F).endVertex();
-		wr.pos(bx + w, y0, bz).color(r, g, b, 0.45F).endVertex();
-		wr.pos(bx + w, y1, bz).color(r, g, b, 0.0F).endVertex();
-		wr.pos(bx - w, y1, bz).color(r, g, b, 0.0F).endVertex();
-		wr.pos(bx, y0, bz - w).color(r, g, b, 0.45F).endVertex();
-		wr.pos(bx, y0, bz + w).color(r, g, b, 0.45F).endVertex();
-		wr.pos(bx, y1, bz + w).color(r, g, b, 0.0F).endVertex();
-		wr.pos(bx, y1, bz - w).color(r, g, b, 0.0F).endVertex();
-		t.draw();
-		GlStateManager.enableTexture2D();
-
-		// the label: coordinates and distance, facing you
-		FontRenderer font = this.mc.fontRendererObj;
-		String label = this.mx + ", " + this.my + ", " + this.mz + "  " + Math.round(dist) + " m";
-		double ly = (this.my + 1.5D) - rm.viewerPosY;
-		if (k < 1.0D) {
-			ly = this.mc.player.posY + this.mc.player.getEyeHeight() + dy * k * 0.5D + 1.0D - rm.viewerPosY;
-		}
-		GlStateManager.pushMatrix();
-		GlStateManager.translate((float) bx, (float) ly, (float) bz);
-		EaglercraftGPU.glNormal3f(0.0F, 1.0F, 0.0F);
-		GlStateManager.rotate(-rm.playerViewY, 0.0F, 1.0F, 0.0F);
-		GlStateManager.rotate((this.mc.gameSettings.thirdPersonView == 2 ? -1 : 1) * rm.playerViewX, 1.0F, 0.0F, 0.0F);
-		float s = 0.025F * (float) Math.max(1.0D, Math.min(dist, 48.0D) / 5.0D); // about the same size on screen
-		GlStateManager.scale(-s, -s, s);
-		int tw = font.getStringWidth(label);
-		GlStateManager.disableTexture2D();
-		wr.begin(7, DefaultVertexFormats.POSITION_COLOR);
-		wr.pos(-tw / 2.0D - 3, -2, 0).color(0.04F, 0.06F, 0.09F, 0.7F).endVertex();
-		wr.pos(-tw / 2.0D - 3, 9, 0).color(0.04F, 0.06F, 0.09F, 0.7F).endVertex();
-		wr.pos(tw / 2.0D + 3, 9, 0).color(0.04F, 0.06F, 0.09F, 0.7F).endVertex();
-		wr.pos(tw / 2.0D + 3, -2, 0).color(0.04F, 0.06F, 0.09F, 0.7F).endVertex();
-		t.draw();
-		GlStateManager.enableTexture2D();
-		font.drawString(label, -tw / 2.0F, 0.0F, 0xFFFFFFFF, false);
-		GlStateManager.popMatrix();
-
-		GlStateManager.enableDepth();
-		GlStateManager.depthMask(true);
-		GlStateManager.disableBlend();
-		GlStateManager.enableCull();
-		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		WorldMarker.begin();
+		WorldMarker.draw(this.mc, this.mx, this.my, this.mz, Theme.accent, true,
+				this.mx + ", " + this.my + ", " + this.mz + "  " + WorldMarker.formatDistance(dist));
+		WorldMarker.end();
 	}
 }

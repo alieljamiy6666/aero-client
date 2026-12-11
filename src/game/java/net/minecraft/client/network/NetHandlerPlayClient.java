@@ -412,6 +412,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		WebViewOverlayController.setPacketSendCallback(this::webViewSendHandler);
 		// Aero Client: server join event
 		net.minecraft.client.multiplayer.ServerData aeroServer = this.gameController.getCurrentServerData();
+		net.aeroclient.server.Servers.remember(this.gameController.isSingleplayer() ? null : aeroServer); // for Auto Reconnect and Quick Rejoin
 		net.aeroclient.AeroClient.EVENTS.post(new net.aeroclient.event.ServerJoinEvent(
 				aeroServer != null ? aeroServer.serverIP : null, this.gameController.isSingleplayer()));
 	}

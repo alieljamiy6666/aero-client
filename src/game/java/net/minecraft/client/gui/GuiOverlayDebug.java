@@ -122,11 +122,13 @@ public class GuiOverlayDebug extends Gui {
 	}
 
 	protected void renderDebugInfoLeft() {
-		List<String> list = this.call();
-		list.add("");
-		list.add("Debug: Pie [shift]: " + (this.mc.gameSettings.showDebugProfilerChart ? "visible" : "hidden")
-				+ " FPS [alt]: " + (this.mc.gameSettings.showLagometer ? "visible" : "hidden"));
-		list.add("For help: press F3 + Q");
+		List<String> list = net.aeroclient.module.utility.CompactF3Module.left(this.call()); // Aero Client: Compact F3
+		if (!net.aeroclient.module.utility.CompactF3Module.hideHelp()) {
+			list.add("");
+			list.add("Debug: Pie [shift]: " + (this.mc.gameSettings.showDebugProfilerChart ? "visible" : "hidden")
+					+ " FPS [alt]: " + (this.mc.gameSettings.showLagometer ? "visible" : "hidden"));
+			list.add("For help: press F3 + Q");
+		}
 
 		for (int i = 0; i < list.size(); ++i) {
 			String s = list.get(i);
@@ -143,6 +145,9 @@ public class GuiOverlayDebug extends Gui {
 	}
 
 	protected void renderDebugInfoRight(ScaledResolution scaledRes) {
+		if (net.aeroclient.module.utility.CompactF3Module.hideRight()) {
+			return; // Aero Client: Compact F3
+		}
 		List<String> list = this.getDebugInfoRight();
 
 		for (int i = 0; i < list.size(); ++i) {

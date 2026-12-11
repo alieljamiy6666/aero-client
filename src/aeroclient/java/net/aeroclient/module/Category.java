@@ -12,6 +12,7 @@ public enum Category {
 	RENDER("Render"),
 	HUD("HUD"),
 	CHAT("Chat"),
+	UTILITY("Utility"),
 	MISC("Misc"),
 	PVP("PvP"),
 	PERFORMANCE("Performance");

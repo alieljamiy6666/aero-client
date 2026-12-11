@@ -86,6 +86,7 @@ public class GuiIngameMenu extends GuiScreen {
 			hasSentAutoSave = true;
 			SingleplayerServerController.autoSave();
 		}
+		net.aeroclient.module.utility.QuickRejoinModule.addButton(this.mc, this.buttonList, this.width); // Aero Client: Quick Rejoin
 	}
 
 	/**
@@ -93,6 +94,9 @@ public class GuiIngameMenu extends GuiScreen {
 	 * buttons)
 	 */
 	protected void actionPerformed(GuiButton button) throws IOException {
+		if (net.aeroclient.module.utility.QuickRejoinModule.action(this.mc, button)) {
+			return; // Aero Client: Quick Rejoin
+		}
 		switch (button.id) {
 		case 0:
 			this.mc.displayGuiScreen(new GuiOptions(this, this.mc.gameSettings));

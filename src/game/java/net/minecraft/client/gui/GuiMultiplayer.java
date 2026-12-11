@@ -359,6 +359,24 @@ public class GuiMultiplayer extends GuiScreen {
 	}
 
 	// Aero Client: the first index that can be moved around (everything after the pinned entry)
+	/** Aero Client: Server Favorites; stars or un-stars a server, and moves a new favorite up with the others. */
+	public void aeroToggleFavorite(int index) {
+		ServerData data = this.savedServerList.getServerData(index);
+		if (data == null) {
+			return;
+		}
+		if (net.aeroclient.module.utility.ServerFavoritesModule.toggle(data)) {
+			int i = index;
+			while (i > this.aeroFirstMovable() && !net.aeroclient.module.utility.ServerFavoritesModule
+					.isFavorite(this.savedServerList.getServerData(i - 1))) {
+				this.savedServerList.swapServers(i, i - 1);
+				--i;
+			}
+			this.selectServer(i);
+		}
+		this.serverListSelector.updateOnlineServers(this.savedServerList);
+	}
+
 	private int aeroFirstMovable() {
 		int i = 0;
 		while (this.aeroPinned(i)) {

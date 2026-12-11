@@ -16,6 +16,8 @@ public class GuiDisconnected extends GuiScreen {
 	private List<String> multilineMessage;
 	private final GuiScreen parentScreen;
 	private int textHeight;
+	private boolean aeroInitDone; // Aero Client: Auto Reconnect
+	private int aeroButtonY;
 
 	public GuiDisconnected(GuiScreen screen, String reasonLocalizationKey, ITextComponent chatComp) {
 		this.parentScreen = screen;
@@ -41,9 +43,11 @@ public class GuiDisconnected extends GuiScreen {
 		this.multilineMessage = this.fontRendererObj.listFormattedStringToWidth(this.message.getFormattedText(),
 				this.width - 50);
 		this.textHeight = this.multilineMessage.size() * this.fontRendererObj.FONT_HEIGHT;
-		this.buttonList.add(new GuiButton(0, this.width / 2 - 100,
-				Math.min(this.height / 2 + this.textHeight / 2 + this.fontRendererObj.FONT_HEIGHT, this.height - 30),
-				I18n.format("gui.toMenu")));
+		this.aeroButtonY = Math.min(this.height / 2 + this.textHeight / 2 + this.fontRendererObj.FONT_HEIGHT, this.height - 30);
+		this.buttonList.add(new GuiButton(0, this.width / 2 - 100, this.aeroButtonY, I18n.format("gui.toMenu")));
+		net.aeroclient.module.utility.AutoReconnectModule.init(this.buttonList, this.width, this.aeroButtonY, this.message,
+				!this.aeroInitDone); // Aero Client: Auto Reconnect
+		this.aeroInitDone = true;
 	}
 
 	/**
@@ -51,6 +55,9 @@ public class GuiDisconnected extends GuiScreen {
 	 * buttons)
 	 */
 	protected void actionPerformed(GuiButton button) throws IOException {
+		if (net.aeroclient.module.utility.AutoReconnectModule.action(button)) {
+			return; // Aero Client
+		}
 		if (button.id == 0) {
 			this.mc.displayGuiScreen(this.parentScreen);
 		}
@@ -73,9 +80,12 @@ public class GuiDisconnected extends GuiScreen {
 		}
 
 		super.drawScreen(mouseX, mouseY, partialTicks);
+		net.aeroclient.module.utility.AutoReconnectModule.draw(this.fontRendererObj, this.width,
+				Math.min(this.aeroButtonY + 50, this.height - 10)); // Aero Client: Auto Reconnect
 	}
 
 	public void updateScreen() {
+		net.aeroclient.module.utility.AutoReconnectModule.update(this.mc); // Aero Client: Auto Reconnect
 		IPCPacket15Crashed[] pkt = SingleplayerServerController.worldStatusErrors();
 		if (pkt != null && pkt.length > 0) {
 			mc.displayGuiScreen(

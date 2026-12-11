@@ -60,6 +60,9 @@ import net.lax1dude.eaglercraft.internal.teavm.WebGLBackBuffer;
  */
 public class PlatformInput {
 
+	/** Aero Client: an extra key that switches fullscreen (0 = none), set by the Fullscreen Key module. */
+	public static int aeroFullscreenKey = 0;
+
 	private static Window win = null;
 	private static HTMLElement parent = null;
 	private static HTMLCanvasElement canvas = null;
@@ -401,6 +404,10 @@ public class PlatformInput {
 				}
 				int ww = processFunctionKeys(w);
 				int eag = KeyboardConstants.getEaglerKeyFromBrowser(ww, ww == w ? loc : 0);
+				// Aero Client: Fullscreen Key; it has to happen here, inside the key press, or the browser refuses
+				if (eag != 0 && eag == aeroFullscreenKey && w != 122 && !evt.isRepeat()) {
+					toggleFullscreen();
+				}
 				if(isOnMobilePressAnyKey && mobilePressAnyKey != null) {
 					if(eag == KeyboardConstants.KEY_DELETE) {
 						mobilePressAnyKey.call(true);

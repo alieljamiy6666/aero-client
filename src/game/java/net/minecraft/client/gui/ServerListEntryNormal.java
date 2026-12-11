@@ -47,6 +47,15 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 			this.mc.fontRendererObj.drawString("FEATURED", aeroTagX + 4, p_192634_3_ + 1, 0xFF0E1116);
 		}
 		this.mc.fontRendererObj.drawString(this.server.serverName, p_192634_2_ + 32 + 3, p_192634_3_ + 1, 16777215);
+		// Aero Client: Server Favorites; a star after the name
+		int aeroStarX = net.aeroclient.module.utility.ServerFavoritesModule.starX(this.server,
+				this.mc.fontRendererObj.getStringWidth(this.server.serverName), aeroTagW);
+		boolean aeroOverStar = net.aeroclient.module.utility.ServerFavoritesModule.hitsStar(aeroStarX,
+				p_192634_6_ - p_192634_2_, p_192634_7_ - p_192634_3_);
+		if (aeroStarX >= 0) {
+			net.aeroclient.module.utility.ServerFavoritesModule.drawStar(this.server, p_192634_2_ + aeroStarX,
+					p_192634_3_ + 1, p_192634_8_ || aeroOverStar, aeroOverStar);
+		}
 		List<String> list = this.mc.fontRendererObj.listFormattedStringToWidth(this.server.serverMOTD,
 				p_192634_4_ - 32 - 2);
 
@@ -136,6 +145,9 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 		} else if (aeroTagX >= 0 && p_192634_6_ >= aeroTagX && p_192634_6_ < aeroTagX + aeroTagW && j1 >= 0
 				&& j1 <= 10) { // Aero Client
 			this.owner.setHoveringText("Featured by Aero Client\nPinned to the top, so it can't be moved or deleted.");
+		} else if (aeroOverStar) { // Aero Client: Server Favorites
+			this.owner.setHoveringText(net.aeroclient.module.utility.ServerFavoritesModule.isFavorite(this.server)
+					? "Favorite\nClick to un-star it." : "Click to star it.\nFavorites stay at the top.");
 		}
 		
 		if (this.mc.gameSettings.touchscreen || p_192634_8_) {
@@ -197,6 +209,12 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 	 * something within this entry was clicked and the list should not be dragged.
 	 */
 	public boolean mousePressed(int slotIndex, int mouseX, int mouseY, int mouseEvent, int relativeX, int relativeY) {
+		int aeroStarX = net.aeroclient.module.utility.ServerFavoritesModule.starX(this.server,
+				this.mc.fontRendererObj.getStringWidth(this.server.serverName), 0);
+		if (net.aeroclient.module.utility.ServerFavoritesModule.hitsStar(aeroStarX, relativeX, relativeY)) {
+			this.owner.aeroToggleFavorite(slotIndex); // Aero Client: Server Favorites
+			return true;
+		}
 		if (relativeX <= 32) {
 			if (relativeX < 32 && relativeX > 16 && this.canJoin()) {
 				this.owner.selectServer(slotIndex);

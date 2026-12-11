@@ -59,7 +59,7 @@ public class ClickGuiScreen extends GuiScreen {
 
 	private static final Category[] CATEGORIES = Category.values();
 	private static final PixelIcons.Icon[] CATEGORY_ICONS = { PixelIcons.ALL, PixelIcons.RENDER, PixelIcons.HUD,
-			PixelIcons.CHAT, PixelIcons.MISC, PixelIcons.PVP, PixelIcons.PERFORMANCE };
+			PixelIcons.CHAT, PixelIcons.UTILITY, PixelIcons.MISC, PixelIcons.PVP, PixelIcons.PERFORMANCE };
 
 	private static final int BTN_HUD = 0, BTN_BENCHMARK = 1, BTN_COSMETICS = 2, BTN_PROFILES = 3, BTN_KEYBINDS = 4,
 			BTN_SETTINGS = 5, BTN_CLOSE = 6;

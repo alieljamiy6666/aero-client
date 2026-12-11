@@ -2,6 +2,15 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 1.7.0 | Utility
++ A new Utility tab with 12 new modules
++ Waypoints: press B to save a place and see a beam back to it
++ Notepad: press N to write notes
++ Auto Reconnect and a Rejoin button in the pause menu
++ Server Favorites: star servers to keep them at the top
++ Command Hotkeys, Durability Warning and an AFK Timer
++ Parkour Stopwatch, Event Countdown, Compact F3, Fullscreen Key
+
 # 1.6.0 | Chat
 + A new Chat tab with 14 new chat modules
 + Chat Search: Ctrl+F in chat to find old messages

@@ -331,6 +331,31 @@ with `/tellraw` (vanilla `chat.type.text` messages and plugin-style text):
 
 No errors in the log.
 
+## Version 1.7.0 (Step 27): Utility
+
+Desktop runtime, singleplayer, plus a pretend server for the server features:
+
+| Module | What was done | Result |
+| --- | --- | --- |
+| Waypoints | B, typed "Base", Enter, walked 40 blocks away | A blue beam with "Base 40 m" over the trees |
+| Notepad | N, typed two lines (Enter between them) | Both lines kept; the page saves by itself |
+| Command Hotkeys | `/time set night` on J | Pressing J made it night |
+| Durability Warning | A diamond sword with 11 uses left | "Almost broken: Diamond Sword" pop-up and a sound |
+| AFK Timer | Show After 5 s, then no input | "AFK: 0:14" in the middle at the top |
+| Parkour Stopwatch | Pressure plates 8 blocks apart on a stone path | "Ready", then stopped at 1.61 s with "Best: 1.61s" |
+| Event Countdown | The default date | "Event in 14d 11h 3m" |
+| Compact F3 | F3 | Only FPS, XYZ, Block, Chunk, Facing, Biome and Light; no right side |
+| Server Favorites | Clicked the star after a server's name | The star turns gold; favorites move to the top |
+| Auto Reconnect | A pretend "Timed out" from test.net, Delay 3, Attempts 2 | "Reconnecting in 3 seconds... (try 1 of 2)", tried twice, then "Not reconnecting: tried 2 times." |
+| Quick Rejoin | Pause menu in singleplayer | No Rejoin button (only on servers) |
+
+Found and fixed: pressure plates on glass break straight away (that's
+vanilla), which started the stopwatch by mistake in the first test; and after
+a finish the stopwatch restarted when you stepped off the end plate, so it now
+keeps your time until you step onto a plate again.
+
+No errors in the log (only the expected "can't reach test.net" messages).
+
 ## Bugs found and fixed
 
 1. **Title screen, small screens:** the logo overlapped the player card. The
