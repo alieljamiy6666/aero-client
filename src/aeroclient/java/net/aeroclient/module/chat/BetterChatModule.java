@@ -1,4 +1,4 @@
-package net.aeroclient.module.misc;
+package net.aeroclient.module.chat;
 
 import net.aeroclient.module.Category;
 import net.aeroclient.module.Module;
@@ -25,7 +25,7 @@ public class BetterChatModule extends Module {
 	private long lastMessageAt = 0L;
 
 	public BetterChatModule() {
-		super("Better Chat", "Smooth slide-in for new messages and a longer chat history.", Category.MISC, 0);
+		super("Better Chat", "Smooth slide-in for new messages and a longer chat history.", Category.CHAT, 0);
 		instance = this;
 		this.speed.visibleWhen(this.slide::isOn);
 	}

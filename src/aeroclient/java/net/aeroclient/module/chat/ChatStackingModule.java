@@ -1,4 +1,4 @@
-package net.aeroclient.module.misc;
+package net.aeroclient.module.chat;
 
 import net.aeroclient.module.Category;
 import net.aeroclient.module.Module;
@@ -16,7 +16,7 @@ public class ChatStackingModule extends Module {
 	private static ChatStackingModule instance;
 
 	public ChatStackingModule() {
-		super("Chat Stacking", "Repeated messages show once with a counter, like (x3).", Category.MISC, 0);
+		super("Chat Stacking", "Repeated messages show once with a counter, like (x3).", Category.CHAT, 0);
 		instance = this;
 	}
 

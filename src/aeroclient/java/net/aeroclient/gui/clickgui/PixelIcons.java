@@ -42,6 +42,17 @@ public final class PixelIcons {
 			"...##...",
 			"..####..");
 
+	/** A speech bubble, for the Chat category. */
+	public static final Icon CHAT = new Icon(
+			"########",
+			"#......#",
+			"#.####.#",
+			"#......#",
+			"#.###..#",
+			"########",
+			".##.....",
+			"#.......");
+
 	public static final Icon MISC = new Icon(
 			"...#...",
 			"...#...",

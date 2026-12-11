@@ -62,7 +62,8 @@ public class GuiChat extends GuiScreenVisualViewport implements ITabCompleter {
 			}
 		}
 		this.sentHistoryCursor = this.mc.ingameGUI.getChatGUI().getSentMessages().size();
-		this.inputField = new GuiTextField(0, this.fontRendererObj, 4, this.height - 12, this.width - 4, 12);
+		this.inputField = new GuiTextField(0, this.fontRendererObj, 4, this.height - 12,
+				this.width - 4 - net.aeroclient.module.chat.EmotePickerModule.buttonSpace(), 12); // Aero Client: room for the Emote Picker button
 		this.inputField.setMaxStringLength(256);
 		this.inputField.aeroHidePasswords = true; // Aero Client: Password Hider
 		this.inputField.setEnableBackgroundDrawing(false);
@@ -70,6 +71,8 @@ public class GuiChat extends GuiScreenVisualViewport implements ITabCompleter {
 		this.inputField.setText(this.defaultInputFieldText);
 		this.inputField.setCanLoseFocus(false);
 		this.tabCompleter = new GuiChat.ChatTabCompleter(this.inputField);
+		net.aeroclient.module.chat.ChatSearchModule.onChatOpened(); // Aero Client
+		net.aeroclient.module.chat.EmotePickerModule.onChatOpened();
 	}
 
 	/**
@@ -106,6 +109,12 @@ public class GuiChat extends GuiScreenVisualViewport implements ITabCompleter {
 	 * on the key), keyCode (lwjgl Keyboard key code)
 	 */
 	protected void keyTyped(char typedChar, int keyCode) throws IOException {
+		if (keyCode == 1 && net.aeroclient.module.chat.EmotePickerModule.closeIfOpen()) {
+			return; // Aero Client: Escape closes the Emote Picker first
+		}
+		if (net.aeroclient.module.chat.ChatSearchModule.keyTyped(this.inputField, typedChar, keyCode)) {
+			return; // Aero Client: Chat Search
+		}
 		this.tabCompleter.resetRequested();
 
 		if (keyCode == 15) {
@@ -129,7 +138,7 @@ public class GuiChat extends GuiScreenVisualViewport implements ITabCompleter {
 				this.inputField.textboxKeyTyped(typedChar, keyCode);
 			}
 		} else {
-			String s = this.inputField.getText().trim();
+			String s = net.aeroclient.module.chat.EmotePickerModule.replaceCodes(this.inputField.getText().trim()); // Aero Client: :codes:
 
 			if (!s.isEmpty()) {
 				this.sendChatMessage(s);
@@ -155,9 +164,7 @@ public class GuiChat extends GuiScreenVisualViewport implements ITabCompleter {
 				i = -1;
 			}
 
-			if (!isShiftKeyDown()) {
-				i *= 7;
-			}
+			i *= net.aeroclient.module.chat.ChatScrollSpeedModule.lines(isShiftKeyDown()); // Aero Client: Chat Scroll Speed (vanilla: 7, or 1 with Shift)
 
 			this.mc.ingameGUI.getChatGUI().scroll(i);
 		}
@@ -167,6 +174,10 @@ public class GuiChat extends GuiScreenVisualViewport implements ITabCompleter {
 	 * Called when the mouse is clicked. Args : mouseX, mouseY, clickedButton
 	 */
 	protected void mouseClicked0(int mouseX, int mouseY, int mouseButton) throws IOException {
+		if (mouseButton == 0 && net.aeroclient.module.chat.EmotePickerModule.mouseClicked(this.inputField, this.width,
+				this.height, mouseX, mouseY)) {
+			return; // Aero Client: Emote Picker
+		}
 		if (mouseButton == 0) {
 			ITextComponent itextcomponent = this.mc.ingameGUI.getChatGUI().getChatComponent(Mouse.getX(), Mouse.getY());
 
@@ -174,7 +185,7 @@ public class GuiChat extends GuiScreenVisualViewport implements ITabCompleter {
 				return;
 			}
 
-			if (net.aeroclient.module.misc.ChatCopyModule.tryCopy(this.mc.ingameGUI.getChatGUI())) {
+			if (net.aeroclient.module.chat.ChatCopyModule.tryCopy(this.mc.ingameGUI.getChatGUI())) {
 				return; // Aero Client: Chat Copy (only when the click didn't hit a link or other clickable text)
 			}
 			
@@ -227,7 +238,10 @@ public class GuiChat extends GuiScreenVisualViewport implements ITabCompleter {
 	 */
 	public void drawScreen0(int mouseX, int mouseY, float partialTicks) {
 		drawRect(2, this.height - 14, this.width - 2, this.height - 2, Integer.MIN_VALUE);
+		this.inputField.xPosition = 4 + net.aeroclient.module.chat.ChatSearchModule.inputOffset(this.fontRendererObj); // Aero Client: Chat Search
 		this.inputField.drawTextBox();
+		net.aeroclient.module.chat.ChatSearchModule.drawBar(this.fontRendererObj,
+				this.width - net.aeroclient.module.chat.EmotePickerModule.buttonSpace(), this.height, this.inputField.getText());
 		ITextComponent itextcomponent = this.mc.ingameGUI.getChatGUI().getChatComponent(Mouse.getX(), Mouse.getY());
 
 		if (itextcomponent != null && itextcomponent.getStyle().getHoverEvent() != null) {
@@ -239,7 +253,8 @@ public class GuiChat extends GuiScreenVisualViewport implements ITabCompleter {
 		}
 
 		super.drawScreen0(mouseX, mouseY, partialTicks);
-		net.aeroclient.module.misc.ChatCopyModule.drawFeedback(this.fontRendererObj, mouseX, mouseY); // Aero Client
+		net.aeroclient.module.chat.ChatCopyModule.drawFeedback(this.fontRendererObj, mouseX, mouseY); // Aero Client
+		net.aeroclient.module.chat.EmotePickerModule.draw(this.fontRendererObj, this.width, this.height, mouseX, mouseY); // Aero Client
 	}
 
 	/**

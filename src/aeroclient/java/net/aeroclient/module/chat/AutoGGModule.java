@@ -1,4 +1,4 @@
-package net.aeroclient.module.misc;
+package net.aeroclient.module.chat;
 
 import java.util.Locale;
 
@@ -38,7 +38,7 @@ public class AutoGGModule extends Module {
 	private long lastSent = -COOLDOWN_MS;
 
 	public AutoGGModule() {
-		super("Auto GG", "Sends a message (like \"gg\") when a game ends.", Category.MISC, 0);
+		super("Auto GG", "Sends a message (like \"gg\") when a game ends.", Category.CHAT, 0);
 		instance = this;
 		listen(ChatReceiveEvent.class, e -> {
 			if (e.getType() != ChatType.GAME_INFO && e.getMessage() != null) {

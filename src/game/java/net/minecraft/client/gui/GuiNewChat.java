@@ -30,7 +30,8 @@ public class GuiNewChat extends Gui {
 	public void drawChat(int updateCounter) {
 		if (this.mc.gameSettings.chatVisibility != EntityPlayer.EnumChatVisibility.HIDDEN) {
 			int i = this.getLineCount();
-			int j = this.drawnChatLines.size();
+			List<ChatLine> aeroLines = this.aeroLines(); // Aero Client: Chat Search shows only matching lines
+			int j = aeroLines.size();
 			float f = this.mc.gameSettings.chatOpacity * 0.9F + 0.1F;
 
 			if (j > 0) {
@@ -53,8 +54,8 @@ public class GuiNewChat extends Gui {
 				}
 				ITextComponent aeroHovered = flag ? net.aeroclient.chat.ChatHooks.hoveredSource(this) : null;
 
-				for (int i1 = 0; i1 + this.scrollPos < this.drawnChatLines.size() && i1 < i; ++i1) {
-					ChatLine chatline = this.drawnChatLines.get(i1 + this.scrollPos);
+				for (int i1 = 0; i1 + this.scrollPos < aeroLines.size() && i1 < i; ++i1) {
+					ChatLine chatline = aeroLines.get(i1 + this.scrollPos);
 
 					if (chatline != null) {
 						int j1 = updateCounter - chatline.getUpdatedCounter();
@@ -78,12 +79,16 @@ public class GuiNewChat extends Gui {
 							if (l1 > 3) {
 								int i2 = 0;
 								int j2 = -i1 * 9;
-								drawRect(-2, j2 - 9, 0 + k + 4, j2, l1 / 2 << 24);
+								net.aeroclient.module.chat.ChatStyleModule.drawBackground(-2, j2 - 9, 0 + k + 4, j2, l1); // Aero Client: Chat Style
 								net.aeroclient.chat.ChatHooks.drawLineExtras(chatline, -2, j2 - 9, k + 4, j2, l1, aeroHovered); // Aero Client
 								String s = chatline.getChatComponent().getFormattedText();
 								GlStateManager.enableBlend();
-								this.mc.fontRendererObj.drawStringWithShadow(s, 0.0F, (float) (j2 - 8),
-										16777215 + (l1 << 24));
+								if (chatline.aeroHead != null) { // Aero Client: Chat Heads
+									net.aeroclient.module.chat.ChatHeadsModule.drawHead(chatline.aeroHead, 0, j2 - 9, l1);
+									GlStateManager.enableBlend();
+								}
+								net.aeroclient.module.chat.ChatStyleModule.drawText(this.mc.fontRendererObj, s,
+										(float) chatline.aeroIndent, (float) (j2 - 8), 16777215 + (l1 << 24)); // Aero Client: Chat Style
 								GlStateManager.disableAlpha();
 								GlStateManager.disableBlend();
 							}
@@ -163,10 +168,14 @@ public class GuiNewChat extends Gui {
 			this.deleteChatLine(chatLineId);
 		}
 
-		int i = MathHelper.floor((float) this.getChatWidth() / this.getChatScale());
+		// Aero Client: Chat Heads; a face before the message, so its lines start a bit to the right
+		String aeroHead = net.aeroclient.module.chat.ChatHeadsModule.headFor(source);
+		int aeroIndent = aeroHead != null ? net.aeroclient.module.chat.ChatHeadsModule.INDENT : 0;
+		int i = MathHelper.floor((float) this.getChatWidth() / this.getChatScale()) - aeroIndent;
 		List<ITextComponent> list = GuiUtilRenderComponents.splitText(chatComponent, i, this.mc.fontRendererObj, false,
 				false);
 		boolean flag = this.getChatOpen();
+		boolean aeroFirst = true;
 
 		for (ITextComponent itextcomponent : list) {
 			if (flag && this.scrollPos > 0) {
@@ -178,6 +187,9 @@ public class GuiNewChat extends Gui {
 			line.aeroMention = mention; // Aero Client
 			line.aeroSource = source;
 			line.aeroTime = displayOnly ? 0L : time;
+			line.aeroIndent = aeroIndent;
+			line.aeroHead = aeroFirst ? aeroHead : null;
+			aeroFirst = false;
 			this.drawnChatLines.add(0, line);
 		}
 
@@ -238,7 +250,7 @@ public class GuiNewChat extends Gui {
 	 */
 	public void scroll(int amount) {
 		this.scrollPos += amount;
-		int i = this.drawnChatLines.size();
+		int i = this.aeroLines().size(); // Aero Client: Chat Search
 
 		if (this.scrollPos > i - this.getLineCount()) {
 			this.scrollPos = i - this.getLineCount();
@@ -268,15 +280,16 @@ public class GuiNewChat extends Gui {
 			k = MathHelper.floor((float) k / f);
 
 			if (j >= 0 && k >= 0) {
-				int l = Math.min(this.getLineCount(), this.drawnChatLines.size());
+				List<ChatLine> aeroLines = this.aeroLines(); // Aero Client: Chat Search
+				int l = Math.min(this.getLineCount(), aeroLines.size());
 
 				if (j <= MathHelper.floor((float) this.getChatWidth() / this.getChatScale())
 						&& k < this.mc.fontRendererObj.FONT_HEIGHT * l + l) {
 					int i1 = k / this.mc.fontRendererObj.FONT_HEIGHT + this.scrollPos;
 
-					if (i1 >= 0 && i1 < this.drawnChatLines.size()) {
-						ChatLine chatline = this.drawnChatLines.get(i1);
-						int j1 = 0;
+					if (i1 >= 0 && i1 < aeroLines.size()) {
+						ChatLine chatline = aeroLines.get(i1);
+						int j1 = chatline.aeroIndent; // Aero Client: Chat Heads
 
 						for (ITextComponent itextcomponent : chatline.getChatComponent()) {
 							if (itextcomponent instanceof TextComponentString) {
@@ -314,13 +327,19 @@ public class GuiNewChat extends Gui {
 		float f = this.getChatScale();
 		int j = MathHelper.floor((float) (mouseX / i - 2) / f);
 		int k = MathHelper.floor((float) (mouseY / i - 40) / f);
-		int l = Math.min(this.getLineCount(), this.drawnChatLines.size());
+		List<ChatLine> lines = this.aeroLines();
+		int l = Math.min(this.getLineCount(), lines.size());
 		if (j < -2 || k < 0 || j > MathHelper.floor((float) this.getChatWidth() / f) + 4
 				|| k >= this.mc.fontRendererObj.FONT_HEIGHT * l + l) {
 			return null;
 		}
 		int i1 = k / this.mc.fontRendererObj.FONT_HEIGHT + this.scrollPos;
-		return i1 >= 0 && i1 < this.drawnChatLines.size() ? this.drawnChatLines.get(i1) : null;
+		return i1 >= 0 && i1 < lines.size() ? lines.get(i1) : null;
+	}
+
+	/** Aero Client: the lines chat shows; while Chat Search is searching, only the matching ones. */
+	private List<ChatLine> aeroLines() {
+		return net.aeroclient.module.chat.ChatSearchModule.filter(this.drawnChatLines, this.getChatOpen());
 	}
 
 	/**
@@ -357,19 +376,20 @@ public class GuiNewChat extends Gui {
 	}
 
 	public int getChatWidth() {
-		return calculateChatboxWidth(this.mc.gameSettings.chatWidth);
+		return net.aeroclient.module.chat.ChatSizeModule.width(calculateChatboxWidth(this.mc.gameSettings.chatWidth)); // Aero Client: Chat Size
 	}
 
 	public int getChatHeight() {
-		return calculateChatboxHeight(
-				this.getChatOpen() ? this.mc.gameSettings.chatHeightFocused : this.mc.gameSettings.chatHeightUnfocused);
+		return net.aeroclient.module.chat.ChatSizeModule.height(calculateChatboxHeight( // Aero Client: Chat Size
+				this.getChatOpen() ? this.mc.gameSettings.chatHeightFocused : this.mc.gameSettings.chatHeightUnfocused),
+				this.getChatOpen());
 	}
 
 	/**
 	 * Returns the chatscale from mc.gameSettings.chatScale
 	 */
 	public float getChatScale() {
-		return this.mc.gameSettings.chatScale;
+		return net.aeroclient.module.chat.ChatSizeModule.scale(this.mc.gameSettings.chatScale); // Aero Client: Chat Size
 	}
 
 	public static int calculateChatboxWidth(float scale) {

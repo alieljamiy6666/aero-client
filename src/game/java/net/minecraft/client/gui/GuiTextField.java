@@ -461,7 +461,7 @@ public class GuiTextField extends Gui {
 			int i = this.isEnabled ? this.enabledColor : this.disabledColor;
 			int j = this.cursorPosition - this.lineScrollOffset;
 			int k = this.selectionEnd - this.lineScrollOffset;
-			String aeroShown = this.aeroHidePasswords ? net.aeroclient.module.misc.PasswordHiderModule.mask(this.text)
+			String aeroShown = this.aeroHidePasswords ? net.aeroclient.module.chat.PasswordHiderModule.mask(this.text)
 					: this.text; // Aero Client: Password Hider shows passwords as stars (same length)
 			String s = this.fontRendererInstance.trimStringToWidth(aeroShown.substring(this.lineScrollOffset),
 					this.getWidth());

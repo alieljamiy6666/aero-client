@@ -2,11 +2,11 @@ package net.aeroclient.chat;
 
 import java.util.List;
 
-import net.aeroclient.module.misc.BetterChatModule;
-import net.aeroclient.module.misc.ChatCopyModule;
-import net.aeroclient.module.misc.ChatStackingModule;
-import net.aeroclient.module.misc.ChatTimestampsModule;
-import net.aeroclient.module.misc.NameMentionModule;
+import net.aeroclient.module.chat.BetterChatModule;
+import net.aeroclient.module.chat.ChatCopyModule;
+import net.aeroclient.module.chat.ChatStackingModule;
+import net.aeroclient.module.chat.ChatTimestampsModule;
+import net.aeroclient.module.chat.NameMentionModule;
 import net.lax1dude.eaglercraft.Mouse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ChatLine;
@@ -41,6 +41,7 @@ public final class ChatHooks {
 	 * normally.
 	 */
 	public static boolean print(GuiNewChat chat, ITextComponent message, int id) {
+		net.aeroclient.module.chat.ChatLoggerModule.log(message);
 		boolean stacking = ChatStackingModule.active();
 		boolean stamps = ChatTimestampsModule.active();
 		boolean mention = NameMentionModule.active() && NameMentionModule.mentionsYou(message);

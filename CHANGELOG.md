@@ -7,6 +7,45 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [1.6.0] - 2026-12-11
+
+Chat: 14 new modules and a new **Chat** tab in the Aero menu. 113 modules now
+(was 99).
+
+### Added
+- **Chat Search:** press Ctrl+F while chat is open and type; chat shows only
+  the messages with that text. Escape brings back what you were typing.
+- **Chat Heads:** the sender's face next to their messages (vanilla chat and
+  most server formats, like "[Rank] Name: hi").
+- **Clickable Coordinates:** coordinates in chat ("120 64 -340",
+  "x: 120 y: 64 z: -340") are underlined. Click them and a blue beam marks
+  the spot in the world, with the distance, until you get there.
+- **Private Message Alerts:** a pop-up and a chime when someone messages you
+  (vanilla /msg and common plugin formats). On by default.
+- **Emote Picker:** a smiley button on the chat box with symbols and text
+  faces, and codes like `:shrug:` and `:heart:` that are swapped in when you
+  send. On by default.
+- **Chat Filter:** hides messages with words you choose, or stars the words out.
+- **Spam Filter:** hides repeated messages, floods and symbol spam from players
+  (never server messages, and never yours).
+- **Join/Leave Filter:** hides "joined the game" and "left the game" messages.
+- **Chat Colors:** colors for player names (yours in its own color) and for
+  chat text that has no color of its own. Server colors are never changed.
+- **Chat Style:** the background box (or none), how dark it is, text shadow
+  and a thin accent bar.
+- **Chat Size:** text size, width and height with more range than
+  Minecraft's own sliders.
+- **Chat Scroll Speed:** how many lines the mouse wheel scrolls.
+- **Chat Logger:** keeps a log of chat in the browser, one file per day.
+  Type `/aerolog` (or press its key) to download today's log.
+- **Quick Replies:** send a saved message like "gg" with one key, with a
+  short wait so it can't spam.
+
+### Changed
+- The Aero menu has a new **Chat** tab. Timestamps, Name Mention, Chat
+  Stacking, Chat Copy, Better Chat, Auto GG and Password Hider moved there
+  from Misc (their settings are kept).
+
 ## [1.5.0] - 2026-12-10
 
 Render, part 2: 12 new modules for how the game looks. 99 modules now (was 87).

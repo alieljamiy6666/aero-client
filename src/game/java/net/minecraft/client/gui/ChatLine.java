@@ -18,6 +18,10 @@ public class ChatLine {
 	public ITextComponent aeroSource;
 	/** Aero Client: when this line appeared (System milliseconds), for Better Chat's slide-in. */
 	public long aeroTime;
+	/** Aero Client: Chat Heads; the player whose face is drawn on this line (the message's first line). */
+	public String aeroHead;
+	/** Aero Client: Chat Heads; how far right this line's text starts. */
+	public int aeroIndent;
 
 	public ChatLine(int p_i45000_1_, ITextComponent p_i45000_2_, int p_i45000_3_) {
 		this.lineString = p_i45000_2_;

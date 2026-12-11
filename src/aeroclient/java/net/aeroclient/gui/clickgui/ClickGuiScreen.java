@@ -59,7 +59,7 @@ public class ClickGuiScreen extends GuiScreen {
 
 	private static final Category[] CATEGORIES = Category.values();
 	private static final PixelIcons.Icon[] CATEGORY_ICONS = { PixelIcons.ALL, PixelIcons.RENDER, PixelIcons.HUD,
-			PixelIcons.MISC, PixelIcons.PVP, PixelIcons.PERFORMANCE };
+			PixelIcons.CHAT, PixelIcons.MISC, PixelIcons.PVP, PixelIcons.PERFORMANCE };
 
 	private static final int BTN_HUD = 0, BTN_BENCHMARK = 1, BTN_COSMETICS = 2, BTN_PROFILES = 3, BTN_KEYBINDS = 4,
 			BTN_SETTINGS = 5, BTN_CLOSE = 6;
@@ -521,7 +521,8 @@ public class ClickGuiScreen extends GuiScreen {
 			}
 		}
 
-		if (!this.narrow) {
+		// the version under the list, when it doesn't run into the last category
+		if (!this.narrow && this.winY + this.winH - 14 >= categoryY(CATEGORIES.length - 1) + ITEM_H + 2) {
 			Widgets.text(this.fontRendererObj, VERSION_TEXT, this.winX + 12, this.winY + this.winH - 14,
 					0xFF4B5563, a);
 		}

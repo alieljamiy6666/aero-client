@@ -308,6 +308,29 @@ Desktop runtime, creative and survival, turning each module on and off:
 No errors in the log. Note for testing portals: Minecraft closes the chat
 while you stand in a portal, so commands typed then turn into key presses.
 
+## Version 1.6.0 (Step 26): Chat
+
+Desktop runtime, singleplayer. Chat messages from "other players" were made
+with `/tellraw` (vanilla `chat.type.text` messages and plugin-style text):
+
+| Module | What was done | Result |
+| --- | --- | --- |
+| Chat Heads | Messages from Steve and from yourself | A face before each message; wrapped lines line up after it |
+| Chat Colors | Vanilla messages, one with coordinates | Steve's name aqua, your name gold, red server text unchanged |
+| Chat Filter | Words "badword, rude" | "that was a ******* move" |
+| Join/Leave Filter | Vanilla "Alex joined the game" and "[+] Notch" | Both hidden |
+| Spam Filter | The same message again after a server message, and "!!!!@@@@####" | Both hidden; the server message shown |
+| Private Message Alerts | "[Alex -> me] hey, are you online?" | Pop-up "Message from Alex" and a chime |
+| Clickable Coordinates | Hovered and clicked "120 64 -340" | Tooltip, then a blue beam with "2300 m" in that direction |
+| Chat Search | Ctrl+F, typed "buy" | Only the 2 matching messages, "2 messages"; Escape brought back the draft |
+| Emote Picker | Clicked the smiley, picked the shrug, typed `:heart:`, sent | `¯\_(ツ)_/¯ ❤` in chat |
+| Chat Logger | `/aerolog` | A text file with every message and its time |
+| Quick Replies | Reply 1 on the J key, pressed twice | "gg" sent once (the 3-second wait stopped the second) |
+| Chat Size | Width 220 | Long messages wrap at the new width |
+| Chat tab | Opened the Aero menu | Chat tab with 21 modules; the moved modules kept their settings |
+
+No errors in the log.
+
 ## Bugs found and fixed
 
 1. **Title screen, small screens:** the logo overlapped the player card. The

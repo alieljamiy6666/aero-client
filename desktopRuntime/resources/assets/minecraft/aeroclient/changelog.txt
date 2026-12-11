@@ -2,6 +2,15 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 1.6.0 | Chat
++ A new Chat tab with 14 new chat modules
++ Chat Search: Ctrl+F in chat to find old messages
++ Chat Heads: faces next to players' messages
++ Clickable Coordinates: click coordinates to mark the spot
++ Private Message Alerts and an Emote Picker (:shrug:)
++ Chat, Spam and Join/Leave Filters, Chat Colors and Chat Style
++ Chat Size, Chat Scroll Speed, Chat Logger and Quick Replies
+
 # 1.5.0 | Render, part 2
 + Better Grass: green grass sides, like OptiFine (Fancy or Fast)
 + Chunk Borders: see the edges of your chunk

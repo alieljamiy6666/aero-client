@@ -1,4 +1,4 @@
-package net.aeroclient.module.misc;
+package net.aeroclient.module.chat;
 
 import java.util.Iterator;
 import java.util.List;
@@ -30,7 +30,7 @@ public class PasswordHiderModule extends Module {
 			"Don't save password commands, so the up arrow in chat can't show them again.", true));
 
 	public PasswordHiderModule() {
-		super("Password Hider", "Hides your password while you type /login or /register.", Category.MISC, 0);
+		super("Password Hider", "Hides your password while you type /login or /register.", Category.CHAT, 0);
 		instance = this;
 		enabledByDefault();
 	}

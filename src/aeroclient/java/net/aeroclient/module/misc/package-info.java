@@ -1,4 +1,4 @@
 /**
- * Misc modules: quality-of-life features like chat tweaks and screenshots.
+ * Misc modules: quality-of-life features like screenshots, notifications and cosmetics.
  */
 package net.aeroclient.module.misc;

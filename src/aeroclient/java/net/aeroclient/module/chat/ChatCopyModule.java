@@ -1,4 +1,4 @@
-package net.aeroclient.module.misc;
+package net.aeroclient.module.chat;
 
 import net.aeroclient.module.Category;
 import net.aeroclient.module.Module;
@@ -32,7 +32,7 @@ public class ChatCopyModule extends Module {
 	private long copiedAt = 0L;
 
 	public ChatCopyModule() {
-		super("Chat Copy", "Click a chat message to copy it.", Category.MISC, 0);
+		super("Chat Copy", "Click a chat message to copy it.", Category.CHAT, 0);
 		instance = this;
 	}
 

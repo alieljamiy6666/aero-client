@@ -73,11 +73,15 @@ Notes: Armor Hider and the potion particle option only change what you see
 Portal Overlay leaves the Nausea wobble alone, since that comes from a potion
 effect, not from standing in a portal.
 
-## Step 26: Chat (14) → 113, v1.6.0
+## Step 26: Chat (14) → 113, v1.6.0 ✅ done
 
 Chat Filter, Chat Search, Chat Style, Private Message Alerts, Emote Picker,
 Chat Logger, Chat Heads, Clickable Coordinates, Join/Leave Filter, Spam
 Filter, Chat Colors, Chat Size, Chat Scroll Speed, Quick Replies.
+
+Notes: the chat modules got their own Chat tab. Clickable Coordinates only
+marks places someone wrote in chat (like a waypoint you were given), and
+Quick Replies waits 3 seconds between messages so it can't be used to spam.
 
 ## Step 27: Utility, part 1 (12) → 125, v1.7.0
 

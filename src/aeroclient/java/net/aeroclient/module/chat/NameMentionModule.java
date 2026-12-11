@@ -1,4 +1,4 @@
-package net.aeroclient.module.misc;
+package net.aeroclient.module.chat;
 
 import net.aeroclient.module.Category;
 import net.aeroclient.module.Module;
@@ -27,7 +27,7 @@ public class NameMentionModule extends Module {
 			"Don't highlight messages you sent yourself.", true));
 
 	public NameMentionModule() {
-		super("Name Mention", "Highlights messages with your username, with an optional sound.", Category.MISC, 0);
+		super("Name Mention", "Highlights messages with your username, with an optional sound.", Category.CHAT, 0);
 		instance = this;
 		this.volume.visibleWhen(this.sound::isOn);
 	}

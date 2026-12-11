@@ -1,4 +1,4 @@
-package net.aeroclient.module.misc;
+package net.aeroclient.module.chat;
 
 import java.util.Calendar;
 
@@ -27,7 +27,7 @@ public class ChatTimestampsModule extends Module {
 	private final Calendar calendar = Calendar.getInstance();
 
 	public ChatTimestampsModule() {
-		super("Chat Timestamps", "Shows the time before each chat message.", Category.MISC, 0);
+		super("Chat Timestamps", "Shows the time before each chat message.", Category.CHAT, 0);
 		instance = this;
 	}
 

@@ -28,6 +28,7 @@ written for Eaglercraft, and these mods get the credit for the ideas:
 | [ItemPhysic](https://www.curseforge.com/minecraft/mc-mods/itemphysic) | CreativeMD | Item Physics |
 | [ToroHealth Damage Indicators](https://www.curseforge.com/minecraft/mc-mods/torohealth-damage-indicators) | ToroCraft | Damage Numbers |
 | [Dynamic FPS](https://github.com/juliand665/Dynamic-FPS) | juliand665 | Dynamic FPS |
+| [Chat Heads](https://github.com/dzwdz/chat_heads) | dzwdz | Chat Heads |
 | Minecraft 1.16 and newer | Mojang Studios | Entity Distance (newer versions have an "Entity Distance" video setting) |
 
 ## Licenses
