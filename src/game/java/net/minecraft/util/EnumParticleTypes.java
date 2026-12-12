@@ -34,7 +34,9 @@ public enum EnumParticleTypes {
 	FALLING_OBSIDIAN_TEAR("falling_obsidian_tear", 60, false),
 	LANDING_OBSIDIAN_TEAR("landing_obsidian_tear", 61, false), CRIMSON_SPORE("crimson_spore", 62, false),
 	WARPED_SPORE("warped_spore", 63, false), ASH("ash", 64, false), WHITE_ASH("white_ash", 65, false),
-	SPORE_BLOSSOM_AIR("spore_blossom_air", 66, false), FALLING_SPORE_BLOSSOM("falling_spore_blossom", 67, false);
+	SPORE_BLOSSOM_AIR("spore_blossom_air", 66, false), FALLING_SPORE_BLOSSOM("falling_spore_blossom", 67, false),
+	// Aero Client (Minecraft 1.20 batch 7)
+	REVERSE_PORTAL("reverse_portal", 68, false);
 
 	private final String particleName;
 	private final int particleID;

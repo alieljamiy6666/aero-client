@@ -36,19 +36,10 @@ public final class WorldGenLush {
 	private WorldGenLush() {
 	}
 
-	private static NoiseGeneratorPerlin lushNoise;
-	private static long lushSeed;
 
 	/** Whether the caves under this column are lush (1.20: about one cave biome in eight). */
 	public static boolean isLush(World world, int x, int z) {
-		long seed = world.getSeed();
-
-		if (lushNoise == null || lushSeed != seed) {
-			lushNoise = new NoiseGeneratorPerlin(new EaglercraftRandom(seed ^ 0x6c757368L), 1);
-			lushSeed = seed;
-		}
-
-		return lushNoise.getValue((double) x / 320.0D, (double) z / 320.0D) > 0.55D;
+		return net.minecraft.world.biome.AeroCaveBiomes.lushArea(world, x, z);
 	}
 
 	private static boolean isAir(World w, BlockPos p) {
@@ -273,25 +264,29 @@ public final class WorldGenLush {
 			return;
 		}
 
-		int surface = w.getHeight(bx, bz);
+		int surface = net.minecraft.world.biome.AeroCaveBiomes.groundHeight(w, bx, bz);
 
 		if (surface < 20) {
 			return;
 		}
 
-		int maxY = Math.max(10, surface - 10);
+		// (the Lush Caves biome starts 12 blocks under the ground)
+		int maxY = Math.max(10, surface - net.minecraft.world.biome.AeroCaveBiomes.DEPTH);
 
-		// (1.20's placed feature counts: each try only works where it lands in a cave)
-		// moss over the cave floors
-		for (int i = 0; i < 125; ++i) {
-			BlockPos p = floorBelow(w, new BlockPos(bx + rand.nextInt(16), 4 + rand.nextInt(maxY - 4), bz + rand.nextInt(16)));
+		// (1.20's placed feature counts, in 1.20's order: each try only works where it lands in a cave)
+		// clay in the walls (1.20's ore_clay: 46 tries in 320 blocks of height)
+		WorldGenMinable clayOre = new WorldGenMinable(Blocks.CLAY.getDefaultState(), 33, s -> s != null && mossReplaceable(s)
+				&& s.getBlock() != Blocks.DIRT && s.getBlock() != Blocks.GRASS && s.getBlock() != Blocks.MYCELIUM);
 
-			if (p != null) {
-				mossPatch(w, rand, p, 4 + rand.nextInt(4), 0.8F, false);
+		for (int i = 0; i < 37; ++i) {
+			BlockPos p = new BlockPos(bx + rand.nextInt(16), rand.nextInt(256), bz + rand.nextInt(16));
+
+			if (inLushCaves(w, p)) {
+				clayOre.generate(w, rand, p);
 			}
 		}
 
-		// moss on the ceilings, cave vines and spore blossoms hanging from them
+		// moss on the ceilings, cave vines hanging from them
 		for (int i = 0; i < 125; ++i) {
 			BlockPos p = ceilingAbove(w, new BlockPos(bx + rand.nextInt(16), 4 + rand.nextInt(maxY - 4), bz + rand.nextInt(16)));
 
@@ -308,11 +303,26 @@ public final class WorldGenLush {
 			}
 		}
 
-		for (int i = 0; i < 25; ++i) {
-			BlockPos p = ceilingAbove(w, new BlockPos(bx + rand.nextInt(16), 4 + rand.nextInt(maxY - 4), bz + rand.nextInt(16)));
+		// clay with dripleaves, half of it pools of water (1.20's lush_caves_clay: 62 tries; like the moss,
+		// they are tried at cave heights only, since 1.12's caves are much smaller than 1.20's)
+		for (int i = 0; i < 62; ++i) {
+			BlockPos p = solidBelow(w, new BlockPos(bx + rand.nextInt(16), 4 + rand.nextInt(maxY - 4), bz + rand.nextInt(16)));
 
-			if (p != null && AeroBlocks.SPORE_BLOSSOM.canPlaceBlockAt(w, p)) {
-				w.setBlockState(p, AeroBlocks.SPORE_BLOSSOM.getDefaultState(), 2);
+			if (p != null) {
+				p = p.up(rand.nextInt(3) - 1);
+
+				if (inLushCaves(w, p)) {
+					clayPatch(w, rand, p, !rand.nextBoolean());
+				}
+			}
+		}
+
+		// moss over the cave floors, with azaleas, moss carpets and grass on it
+		for (int i = 0; i < 125; ++i) {
+			BlockPos p = floorBelow(w, new BlockPos(bx + rand.nextInt(16), 4 + rand.nextInt(maxY - 4), bz + rand.nextInt(16)));
+
+			if (p != null) {
+				mossPatch(w, rand, p, 4 + rand.nextInt(4), 0.8F, false);
 			}
 		}
 
@@ -325,6 +335,56 @@ public final class WorldGenLush {
 			if ((g == Blocks.GRASS || g == Blocks.DIRT) && azaleaTree(w, rand, top, false)) {
 				rootSystem(w, rand, top.down(2));
 			}
+		}
+
+		// spore blossoms
+		for (int i = 0; i < 25; ++i) {
+			BlockPos p = ceilingAbove(w, new BlockPos(bx + rand.nextInt(16), 4 + rand.nextInt(maxY - 4), bz + rand.nextInt(16)));
+
+			if (p != null && AeroBlocks.SPORE_BLOSSOM.canPlaceBlockAt(w, p)) {
+				w.setBlockState(p, AeroBlocks.SPORE_BLOSSOM.getDefaultState(), 2);
+			}
+		}
+
+		// vines on the cave walls (1.20's classic_vines_cave_feature: 256 tries in 320 blocks of height)
+		for (int i = 0; i < 205; ++i) {
+			BlockPos p = new BlockPos(bx + rand.nextInt(16), rand.nextInt(256), bz + rand.nextInt(16));
+
+			if (w.isAirBlock(p) && inLushCaves(w, p)) {
+				wallVine(w, p);
+			}
+		}
+	}
+
+	/** 1.20's VinesFeature: a vine on the first full side (or ceiling) next to {@code p}. */
+	private static void wallVine(World w, BlockPos p) {
+		for (EnumFacing f : EnumFacing.values()) {
+			if (f == EnumFacing.DOWN || !sturdy(w, p.offset(f), f.getOpposite())) {
+				continue;
+			}
+
+			IBlockState vine = Blocks.VINE.getDefaultState();
+
+			switch (f) {
+			case UP:
+				vine = vine.withProperty(net.minecraft.block.BlockVine.UP, Boolean.TRUE);
+				break;
+			case NORTH:
+				vine = vine.withProperty(net.minecraft.block.BlockVine.NORTH, Boolean.TRUE);
+				break;
+			case SOUTH:
+				vine = vine.withProperty(net.minecraft.block.BlockVine.SOUTH, Boolean.TRUE);
+				break;
+			case WEST:
+				vine = vine.withProperty(net.minecraft.block.BlockVine.WEST, Boolean.TRUE);
+				break;
+			default:
+				vine = vine.withProperty(net.minecraft.block.BlockVine.EAST, Boolean.TRUE);
+				break;
+			}
+
+			w.setBlockState(p, vine, 2);
+			return;
 		}
 	}
 
@@ -364,6 +424,182 @@ public final class WorldGenLush {
 
 			p = p.down();
 		}
+	}
+
+	/** Whether {@code p} is in the Lush Caves biome (a lush column, 12 or more blocks under the ground). */
+	private static boolean inLushCaves(World w, BlockPos p) {
+		return p.getY() >= 1 && isLush(w, p.getX(), p.getZ())
+				&& p.getY() < net.minecraft.world.biome.AeroCaveBiomes.groundHeight(w, p.getX(), p.getZ())
+						- net.minecraft.world.biome.AeroCaveBiomes.DEPTH;
+	}
+
+	/** 1.20's environment_scan down 12 blocks through air to a solid block (that block, or null). */
+	private static BlockPos solidBelow(World w, BlockPos p) {
+		if (!isAir(w, p)) {
+			return null;
+		}
+
+		for (int i = 0; i < 12; ++i) {
+			if (w.getBlockState(p).getMaterial().isSolid()) {
+				return p;
+			}
+
+			p = p.down();
+
+			if (p.getY() < 0) {
+				return null;
+			}
+
+			if (!isAir(w, p)) {
+				break;
+			}
+		}
+
+		return w.getBlockState(p).getMaterial().isSolid() ? p : null;
+	}
+
+	/** 1.20's lush_ground_replaceable: what moss replaces, and clay, gravel and sand. */
+	private static boolean lushGroundReplaceable(IBlockState s) {
+		Block b = s.getBlock();
+		return mossReplaceable(s) || b == AeroBlocks.MOSS_BLOCK || b == Blocks.CLAY || b == Blocks.GRAVEL
+				|| b == Blocks.SAND;
+	}
+
+	/**
+	 * 1.20's clay_with_dripleaves / clay_pool_with_dripleaves (VegetationPatchFeature
+	 * and its waterlogged version): a patch of clay 3-4 deep over the floor, the
+	 * pool kind filled with water where it is closed in, and dripleaves on it.
+	 */
+	public static void clayPatch(World w, EaglercraftRandom rand, BlockPos origin, boolean pool) {
+		int rx = 4 + rand.nextInt(4) + 1, rz = 4 + rand.nextInt(4) + 1;
+		int range = pool ? 5 : 2;
+		java.util.List<BlockPos> ground = new java.util.ArrayList<BlockPos>();
+
+		for (int x = -rx; x <= rx; ++x) {
+			for (int z = -rz; z <= rz; ++z) {
+				boolean ex = x == -rx || x == rx, ez = z == -rz || z == rz;
+
+				if (ex && ez || (ex || ez) && rand.nextFloat() > 0.7F) {
+					continue;
+				}
+
+				BlockPos m = origin.add(x, 0, z);
+
+				for (int k = 0; isAir(w, m) && k < range && m.getY() > 1; ++k) {
+					m = m.down();
+				}
+
+				for (int k = 0; !isAir(w, m) && k < range && m.getY() < 255; ++k) {
+					m = m.up();
+				}
+
+				BlockPos g = m.down();
+
+				if (isAir(w, m) && sturdy(w, g, EnumFacing.UP)) {
+					int depth = 3 + (rand.nextFloat() < 0.8F ? 1 : 0);
+
+					if (clayGround(w, g, depth)) {
+						ground.add(g);
+					}
+				}
+			}
+		}
+
+		java.util.List<BlockPos> plantOn = new java.util.ArrayList<BlockPos>();
+
+		if (pool) {
+			// water where the clay is closed in on four sides and below
+			java.util.List<BlockPos> water = new java.util.ArrayList<BlockPos>();
+
+			for (BlockPos g : ground) {
+				boolean exposed = false;
+
+				for (EnumFacing f : new EnumFacing[] { EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH,
+						EnumFacing.WEST, EnumFacing.DOWN }) {
+					if (!sturdy(w, g.offset(f), f.getOpposite())) {
+						exposed = true;
+						break;
+					}
+				}
+
+				if (!exposed) {
+					water.add(g);
+				}
+			}
+
+			for (BlockPos g : water) {
+				w.setBlockState(g, Blocks.WATER.getDefaultState(), 2);
+			}
+
+			plantOn = water;
+		} else {
+			for (BlockPos g : ground) {
+				plantOn.add(g.up());
+			}
+		}
+
+		float chance = pool ? 0.1F : 0.05F;
+
+		for (BlockPos p : plantOn) {
+			if (rand.nextFloat() < chance) {
+				net.minecraft.block.BlockDripleaf.generate(w, rand, p);
+			}
+		}
+	}
+
+	private static boolean clayGround(World w, BlockPos g, int depth) {
+		BlockPos m = g;
+
+		for (int i = 0; i < depth; ++i) {
+			IBlockState cur = w.getBlockState(m);
+
+			if (cur.getBlock() != Blocks.CLAY) {
+				if (!lushGroundReplaceable(cur)) {
+					return i != 0;
+				}
+
+				w.setBlockState(m, Blocks.CLAY.getDefaultState(), 2);
+				m = m.down();
+			}
+		}
+
+		return true;
+	}
+
+	// ---------------------------------------------------------------- glow lichen
+
+	/**
+	 * 1.20's glow_lichen placed feature, in every overworld chunk: 104-157 tries
+	 * over 320 blocks of height (83-125 over 1.12's 256), 13 or more blocks
+	 * under the ocean floor or ground.
+	 */
+	public static void glowLichen(World w, EaglercraftRandom rand, int chunkX, int chunkZ) {
+		int bx = chunkX * 16 + 8, bz = chunkZ * 16 + 8;
+
+		for (int n = 83 + rand.nextInt(43), i = 0; i < n; ++i) {
+			int x = bx + rand.nextInt(16), z = bz + rand.nextInt(16), y = rand.nextInt(256);
+
+			if (y <= floorHeight(w, x, z) - 13) {
+				net.minecraft.block.BlockGlowLichen.generate(w, rand, new BlockPos(x, y, z));
+			}
+		}
+	}
+
+	/** 1.20's OCEAN_FLOOR heightmap: the top block that blocks movement. */
+	private static int floorHeight(World w, int x, int z) {
+		BlockPos p = new BlockPos(x, w.getHeight(x, z), z);
+
+		while (p.getY() > 0) {
+			Material m = w.getBlockState(p.down()).getMaterial();
+
+			if (m.blocksMovement() && m != Material.LEAVES) {
+				break;
+			}
+
+			p = p.down();
+		}
+
+		return p.getY();
 	}
 
 	/** The air block above the first floor found going down from {@code p} through air (or null). */

@@ -162,6 +162,14 @@ public final class AeroModels {
 			more.addAll(set.itemBlocks());
 			more.add(set.slab);
 		}
+		// batch 7: signs, glow lichen, dripleaves, respawn anchor
+		for (Block sign : net.minecraft.block.AeroWoodSigns.STANDING) {
+			more.add(sign);
+		}
+		more.add(net.minecraft.block.BlockGlowLichen.BLOCKS[0]);
+		more.add(net.minecraft.block.BlockDripleaf.BIG_DRIPLEAF);
+		more.add(net.minecraft.block.BlockDripleaf.SMALL_DRIPLEAF);
+		more.add(net.minecraft.block.AeroBlocks120c.RESPAWN_ANCHOR);
 		for (Block block : more) {
 			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
 		}

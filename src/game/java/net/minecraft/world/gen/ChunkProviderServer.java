@@ -39,6 +39,11 @@ public class ChunkProviderServer implements IChunkProvider {
 	private final List<Chunk> id2ChunkListing = new ArrayList<Chunk>();
 	private final WorldServer worldObj;
 
+	/** Aero Client: the world's chunk generator. */
+	public IChunkGenerator aeroGenerator() {
+		return this.chunkGenerator;
+	}
+
 	public ChunkProviderServer(WorldServer worldObjIn, IChunkLoader chunkLoaderIn, IChunkGenerator chunkGeneratorIn) {
 		this.worldObj = worldObjIn;
 		this.chunkLoader = chunkLoaderIn;

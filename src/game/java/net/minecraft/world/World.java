@@ -175,6 +175,9 @@ public abstract class World implements IBlockAccess {
 		return this;
 	}
 
+	/** Aero Client: on the client, the value the integrated server sent for lush caves (0 = unknown). */
+	public long aeroLushSeed;
+
 	public Biome getBiome(final BlockPos pos) {
 		if (this.isBlockLoaded(pos)) {
 			Chunk chunk = this.getChunkFromBlockCoords(pos);

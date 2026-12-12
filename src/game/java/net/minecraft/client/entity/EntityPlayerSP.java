@@ -225,6 +225,7 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 	public void onUpdate() {
 		if (this.world.isBlockLoaded(new BlockPos(this.posX, 0.0D, this.posZ))) {
 			super.onUpdate();
+			this.mc.aeroAmbience.tick(this); // Aero Client (Minecraft 1.20): Nether biome sounds
 
 			if (this.isRiding()) {
 				this.connection

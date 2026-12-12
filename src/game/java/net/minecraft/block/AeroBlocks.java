@@ -842,6 +842,11 @@ public final class AeroBlocks {
 				.setUnlocalizedName("rootedDirt"));
 		HANGING_ROOTS = item120(879, "hanging_roots", new BlockLush.HangingRoots()
 				.setSoundType(AeroSounds.HANGING_ROOTS).setUnlocalizedName("hangingRoots"));
+
+		// ---------------- Minecraft 1.20 batch 7 ----------------
+		// standing and wall signs of the other woods (880-899)
+		AeroWoodSigns.register(880);
+		AeroBlocks120c.register();
 	}
 
 	/**
@@ -892,6 +897,10 @@ public final class AeroBlocks {
 			if (b == HANGING_SIGNS[i] || b == WALL_HANGING_SIGNS[i] || b == ATTACHED_HANGING_SIGNS[i]) {
 				return true;
 			}
+		}
+
+		if (AeroWoodSigns.isNether(b)) {
+			return true;
 		}
 
 		return false;
@@ -1017,7 +1026,7 @@ public final class AeroBlocks {
 			return 1;
 		}
 
-		if (block == CRYING_OBSIDIAN) {
+		if (block == CRYING_OBSIDIAN || block == AeroBlocks120c.RESPAWN_ANCHOR) {
 			return 3;
 		}
 
@@ -1180,6 +1189,7 @@ public final class AeroBlocks {
 	/** Called from {@link BlockFire#init()}: what burns, and how fast. */
 	public static void registerFireInfo() {
 		BlockFire fire = Blocks.FIRE;
+		AeroBlocks120c.registerFireInfo(fire);
 		fire.setFireInfo(POPLAR_PLANKS, 5, 20);
 		fire.setFireInfo(POPLAR_SLAB, 5, 20);
 		fire.setFireInfo(DOUBLE_POPLAR_SLAB, 5, 20);

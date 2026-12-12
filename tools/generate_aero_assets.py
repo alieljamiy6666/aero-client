@@ -443,6 +443,26 @@ BATCH6_ITEM_TEXTURES = ["crossbow_standby", "crossbow_pulling_0", "crossbow_pull
 BATCH6_OTHER_TEXTURES = (["entity/strider/strider", "entity/strider/strider_cold", "entity/strider/strider_saddle",
                           "entity/banner/piglin", "entity/shield/piglin", "particle/soul_fire_flame"]
                          + ["particle/soul_%d" % i for i in range(11)])
+# Minecraft 1.20 batch 7: the other woods' signs, glow lichen, dripleaves, respawn anchor, potted plants, zoglin
+SIGN_WOODS = ["spruce", "birch", "jungle", "acacia", "dark_oak", "poplar", "cherry", "bamboo", "crimson", "warped"]
+POTTED_120 = [("cornflower", "potted_cornflower"), ("lily_of_the_valley", "potted_lily_of_the_valley"),
+              ("torchflower", "potted_torchflower"), ("cherry_sapling", "potted_cherry_sapling"),
+              ("poplar_sapling", "potted_poplar_sapling"), ("bamboo", "potted_bamboo"),
+              ("crimson_fungus", "potted_crimson_fungus"), ("warped_fungus", "potted_warped_fungus"),
+              ("crimson_roots", "potted_crimson_roots"), ("warped_roots", "potted_warped_roots"),
+              ("azalea", "potted_azalea_bush"), ("flowering_azalea", "potted_flowering_azalea_bush")]
+BATCH7_BLOCK_TEXTURES = (
+    ["%s_sign" % w for w in SIGN_WOODS]
+    + ["glow_lichen", "big_dripleaf_side", "big_dripleaf_stem", "big_dripleaf_tip", "big_dripleaf_top",
+       "small_dripleaf_side", "small_dripleaf_stem_bottom", "small_dripleaf_stem_top", "small_dripleaf_top",
+       "respawn_anchor_bottom", "respawn_anchor_top", "respawn_anchor_top_off", "bamboo_singleleaf",
+       "crimson_roots_pot", "warped_roots_pot", "potted_azalea_bush_plant", "potted_azalea_bush_side",
+       "potted_azalea_bush_top", "potted_flowering_azalea_bush_plant", "potted_flowering_azalea_bush_side",
+       "potted_flowering_azalea_bush_top"]
+    + ["respawn_anchor_side%d" % i for i in range(5)])
+BATCH7_ITEM_TEXTURES = ["%s_sign" % w for w in SIGN_WOODS]
+# (the sign editing screen draws a sign's board with its entity texture, like 1.20)
+BATCH7_OTHER_TEXTURES = ["entity/hoglin/zoglin"] + ["entity/signs/%s" % w for w in SIGN_WOODS if w != "poplar"]
 # the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
 SMITHING_SLOT_ICONS = ["empty_slot_smithing_template_armor_trim", "empty_slot_smithing_template_netherite_upgrade",
                        "empty_slot_sword", "empty_slot_pickaxe", "empty_slot_axe", "empty_slot_hoe",
@@ -538,6 +558,13 @@ def real_texture_map():
         m["items/" + i] = "item/" + i
     for t in BATCH6_OTHER_TEXTURES:
         m[t] = t
+    # Minecraft 1.20 batch 7 (the signs' block textures only exist in 26.3: 1.20.1 drew signs with a renderer)
+    for b in BATCH7_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH7_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH7_OTHER_TEXTURES:
+        m[t] = t
     return m
 
 
@@ -593,6 +620,10 @@ def fit_rotation(e):
     is the same as first turning the element a quarter turn (which just moves its
     corners and renames its side faces) and then rotating by an allowed angle."""
     r = e.get("rotation")
+    if r and r["angle"] != 0 and abs(r["angle"]) < 0.01:
+        # (26.3's sign boards have a 0.0001 degree turn, which 1.12 refuses: none)
+        del e["rotation"]
+        return
     if not r or r["angle"] in ROTATIONS_112:
         return
     if r["axis"] != "y":
@@ -642,7 +673,10 @@ def fit_rotation(e):
 # modern block texture names that 1.12 calls something else
 TEXTURE_NAMES_112 = {"mossy_cobblestone": "cobblestone_mossy", "nether_quartz_ore": "quartz_ore",
                      "nether_bricks": "nether_brick", "red_nether_bricks": "red_nether_brick",
-                     "dirt_path_top": "grass_path_top"}
+                     "dirt_path_top": "grass_path_top", "oak_planks": "planks_oak",
+                     "spruce_planks": "planks_spruce", "birch_planks": "planks_birch",
+                     "jungle_planks": "planks_jungle", "acacia_planks": "planks_acacia",
+                     "dark_oak_planks": "planks_big_oak"}
 
 
 def convert_modern_model(js):
@@ -1511,6 +1545,56 @@ def make_batch6():
         import_modern_item_model(w + "_wall")
 
 
+# 26.3's sign block texture -> 1.20's sign entity texture (64x32): (entity box, block box, flip vertically).
+# Worked out by matching the woods both have: every region is an exact copy.
+SIGN_ENTITY_FROM_BLOCK = [((2, 2, 26, 14), (0, 2, 24, 14), False), ((28, 2, 52, 14), (0, 16, 24, 28), False),
+                          ((2, 0, 26, 2), (0, 0, 24, 2), False), ((26, 0, 50, 2), (0, 28, 24, 30), True),
+                          ((0, 2, 2, 14), (24, 16, 26, 28), False), ((26, 2, 28, 14), (24, 2, 26, 14), False),
+                          ((4, 14, 6, 16), (28, 30, 30, 32), True), ((2, 14, 4, 16), (28, 30, 30, 32), True),
+                          ((0, 16, 2, 30), (30, 16, 32, 30), False), ((2, 16, 4, 30), (28, 0, 30, 14), False),
+                          ((4, 16, 6, 30), (30, 0, 32, 14), False), ((6, 16, 8, 30), (28, 16, 30, 30), False)]
+
+
+def poplar_sign_entity_texture():
+    """1.20 has no poplar: its sign's entity texture is made from 26.3's poplar sign block texture."""
+    if not REAL_DIR:
+        return
+    from PIL import ImageOps
+    src = Image.open(os.path.join(REAL_DIR, "textures", "block", "poplar_sign.png")).convert("RGBA")
+    out = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    for ebox, bbox, flip in SIGN_ENTITY_FROM_BLOCK:
+        part = src.crop(bbox)
+        out.paste(ImageOps.flip(part) if flip else part, ebox[:2])
+    p = path("textures/entity/signs/poplar.png")
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    out.save(p)
+
+
+def make_batch7():
+    """Minecraft 1.20 batch 7: standing and wall signs of every 1.20 wood, glow lichen,
+    big and small dripleaves, the respawn anchor and the plants 1.12 can't pot."""
+    # Signs: 26.3's block models (they look like 1.20.1's renderer); the text is drawn by the game
+    for w in SIGN_WOODS:
+        import_modern_blockstate(w + "_sign", force_263=True)
+        import_modern_blockstate(w + "_wall_sign", force_263=True)
+        item_generated(w + "_sign", "items/%s_sign" % w)
+    # Glow lichen: 4 blocks (floor/ceiling faces) share 1.20's multipart blockstate
+    js = import_modern_blockstate("glow_lichen")
+    for name in ("floor_glow_lichen", "ceiling_glow_lichen", "floor_ceiling_glow_lichen"):
+        blockstate(name, js)
+    import_modern_item_model("glow_lichen")
+    for b in ("big_dripleaf", "big_dripleaf_stem", "small_dripleaf", "respawn_anchor"):
+        import_modern_blockstate(b)
+    for i in ("big_dripleaf", "small_dripleaf", "respawn_anchor"):
+        import_modern_item_model(i)
+    poplar_sign_entity_texture()
+    # Flower pots: 1.20's potted plants added to 1.12's flower pot blockstate
+    pot = read_json("blockstates/flower_pot.json")
+    for contents, mdl in POTTED_120:
+        pot["variants"]["contents=" + contents] = {"model": import_modern_model(mdl)}
+    blockstate("flower_pot", pot)
+
+
 def aero_sound_names():
     """Every sound event AeroSounds.java registers."""
     import re
@@ -1525,6 +1609,17 @@ def aero_sound_names():
 
 SOUND_SUBTITLES = {}
 MAX_SOUND_VARIANTS = 6  # keeps the download small; 1.20 has up to 14 of some
+# The Nether's music and ambience are long (1.20.1 ships 150 MB of them, some at 400 kbit/s):
+# they are made smaller (Ogg Vorbis quality 0, about 50-60 kbit/s) to keep the download small.
+SMALLER_SOUNDS = ("music/", "ambient/nether/")
+
+
+def smaller_ogg(src, dst):
+    import subprocess
+    if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src) and os.path.getsize(dst) < os.path.getsize(src):
+        return
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-map_metadata", "-1", "-c:a", "libvorbis", "-q:a", "0",
+                    dst], check=True)
 
 
 def make_sounds():
@@ -1562,12 +1657,21 @@ def make_sounds():
                 step = n.rsplit(".", 1)[0] + ".step"
                 first = sj[step]["sounds"][0]
                 variants = [{"name": first if isinstance(first, str) else first["name"], "volume": 0.001}]
-            for snd in variants[:MAX_SOUND_VARIANTS]:
+            if n.startswith("ambient.") and len(variants) > MAX_SOUND_VARIANTS:
+                # (the Nether's extra sounds come in kinds: take some of each kind)
+                step = len(variants) / float(MAX_SOUND_VARIANTS)
+                picked = [variants[int(i * step)] for i in range(MAX_SOUND_VARIANTS)]
+            else:
+                picked = variants[:MAX_SOUND_VARIANTS]
+            for snd in picked:
                 out["sounds"].append({k: snd[k] for k in ("name", "volume", "pitch", "weight", "stream") if k in snd})
                 src = os.path.join(REAL120_DIR, "sounds", snd["name"] + ".ogg")
                 dst = path("sounds/%s.ogg" % snd["name"])
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copyfile(src, dst)
+                if snd["name"].startswith(SMALLER_SOUNDS):
+                    smaller_ogg(src, dst)
+                else:
+                    shutil.copyfile(src, dst)
             if "subtitle" in e:
                 out["subtitle"] = e["subtitle"]
                 out["subtitle_text"] = lang120.get(e["subtitle"], "")
@@ -1922,6 +2026,14 @@ def make_recipes():
               group="mossy_cobblestone")
     shapeless("mossy_stone_bricks_from_moss_block", [it("stonebrick", 0), it("moss_block")], "stonebrick",
               data=1, group="mossy_stone_bricks")
+    # Minecraft 1.20 batch 7: each wood's own sign (vanilla's sign recipe is oak only now), the respawn anchor
+    sign_planks = {w: it("planks", i) for i, w in enumerate(VANILLA_WOODS)}
+    sign_planks.update({w: it(w + "_planks") for w in ("poplar", "cherry", "bamboo", "crimson", "warped")})
+    for w in SIGN_WOODS:
+        shaped(w + "_sign", ["###", "###", " X "], {"#": sign_planks[w], "X": it("stick")}, w + "_sign", 3,
+               group="wooden_sign")
+    shaped("respawn_anchor", ["OOO", "GGG", "OOO"], {"O": it("crying_obsidian"), "G": it("glowstone")},
+           "respawn_anchor")
 
     vanilla = set(n[:-5] for n in os.listdir(path("recipes")) if n.endswith(".json"))
     for name, r in RECIPES.items():
@@ -1934,7 +2046,16 @@ def make_recipes():
 
 # Vanilla recipes whose "any planks" list should also accept poplar planks.
 # NOT the trapdoor/button/pressure plate: poplar has its own, and vanilla's would win.
-NO_POPLAR = {"trapdoor", "wooden_button", "wooden_pressure_plate", "wooden_door", "wooden_slab"}
+NO_POPLAR = {"trapdoor", "wooden_button", "wooden_pressure_plate", "wooden_door", "wooden_slab", "sign"}
+
+
+def oak_sign_recipe():
+    """1.20: each wood makes its own sign, so vanilla's sign (oak) only takes oak planks."""
+    write_json("recipes/sign.json", {"type": "crafting_shaped", "pattern": ["###", "###", " X "],
+                                     "key": {"#": {"item": "minecraft:planks", "data": 0},
+                                             "X": {"item": "minecraft:stick"}},
+                                     "group": "wooden_sign", "result": {"item": "minecraft:sign", "count": 3}},
+               "recipes")
 
 
 def patch_vanilla_plank_recipes():
@@ -2211,6 +2332,14 @@ def make_lang():
           "item.lodestoneCompass.name=Lodestone Compass", "enchantment.soulSpeed=Soul Speed",
           "enchantment.multishot=Multishot", "enchantment.quickCharge=Quick Charge",
           "enchantment.piercing=Piercing", "entity.Strider.name=Strider"]
+    # Minecraft 1.20 batch 7
+    for w in SIGN_WOODS:
+        W = " ".join(x.capitalize() for x in w.split("_"))
+        L += ["item.sign.%s.name=%s Sign" % (w, W), "tile.sign.%s.name=%s Sign" % (w, W)]
+    L += ["tile.glowLichen.name=Glow Lichen", "tile.bigDripleaf.name=Big Dripleaf",
+          "tile.smallDripleaf.name=Small Dripleaf", "tile.respawnAnchor.name=Respawn Anchor",
+          "entity.Zoglin.name=Zoglin", "block.minecraft.set_spawn=Respawn point set",
+          "tile.bed.notValid=You have no home bed or charged respawn anchor, or it was obstructed"]
     for unloc, english in (("white", "White"), ("orange", "Orange"), ("magenta", "Magenta"),
                            ("lightBlue", "Light Blue"), ("yellow", "Yellow"), ("lime", "Lime"), ("pink", "Pink"),
                            ("gray", "Gray"), ("silver", "Light Gray"), ("cyan", "Cyan"), ("purple", "Purple"),
@@ -2280,6 +2409,7 @@ def main():
     make_deepslate_bees()
     make_batch5()
     make_batch6()
+    make_batch7()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)
@@ -2288,6 +2418,7 @@ def main():
     patch_trim_loot()
     make_colored_stairs_and_slabs()
     make_recipes()
+    oak_sign_recipe()
     patched = patch_vanilla_plank_recipes()
     print("Vanilla recipes that now also take cobbled deepslate: %s" % ", ".join(patch_vanilla_cobblestone_recipes()))
     dyed = patch_dye_recipes()

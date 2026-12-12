@@ -185,7 +185,7 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 		GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
 		Block block = this.tileSign.getBlockType();
 
-		if (block == Blocks.STANDING_SIGN) {
+		if (block instanceof net.minecraft.block.BlockStandingSign) {
 			float f1 = (float) (this.tileSign.getBlockMetadata() * 360) / 16.0F;
 			GlStateManager.rotate(f1, 0.0F, 1.0F, 0.0F);
 			GlStateManager.translate(0.0F, -1.0625F, 0.0F);
@@ -219,7 +219,9 @@ public class GuiEditSign extends GuiScreenVisualViewport {
 		}
 
 		net.minecraft.client.renderer.tileentity.AeroSignText.guiPreview = true;
+		net.minecraft.client.renderer.tileentity.TileEntitySignRenderer.drawBlockModel = true;
 		TileEntityRendererDispatcher.instance.renderTileEntityAt(this.tileSign, -0.5D, -0.75D, -0.5D, 0.0F);
+		net.minecraft.client.renderer.tileentity.TileEntitySignRenderer.drawBlockModel = false;
 		net.minecraft.client.renderer.tileentity.AeroSignText.guiPreview = false;
 		this.tileSign.lineBeingEdited = -1;
 		GlStateManager.popMatrix();

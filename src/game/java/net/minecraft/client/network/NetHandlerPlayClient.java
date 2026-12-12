@@ -397,6 +397,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		this.gameController.playerController = new PlayerControllerMP(this.gameController, this);
 		this.clientWorldController = new WorldClient(this, new WorldSettings(0L, packetIn.getGameType(), false,
 				packetIn.isHardcoreMode(), packetIn.getWorldType()), packetIn.getDimension(), packetIn.getDifficulty());
+		this.clientWorldController.aeroLushSeed = this.aeroLushSeed;
 		this.gameController.gameSettings.difficulty = packetIn.getDifficulty();
 		this.gameController.loadWorld(this.clientWorldController);
 		this.gameController.player.dimension = packetIn.getDimension();
@@ -1121,6 +1122,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 					new WorldSettings(0L, packetIn.getGameType(), false,
 							this.gameController.world.getWorldInfo().isHardcoreModeEnabled(), packetIn.getWorldType()),
 					packetIn.getDimensionID(), packetIn.getDifficulty());
+			this.clientWorldController.aeroLushSeed = this.aeroLushSeed;
 			this.clientWorldController.setWorldScoreboard(scoreboard);
 			this.gameController.loadWorld(this.clientWorldController);
 			this.gameController.player.dimension = packetIn.getDimensionID();
@@ -1786,9 +1788,21 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	 * player instance and finally "MC|RPack" which the server uses to communicate
 	 * the identifier of the default server resourcepack for the client to load.
 	 */
+	/** Aero Client (Minecraft 1.20): see {@link net.minecraft.world.biome.AeroCaveBiomes}. */
+	public long aeroLushSeed;
+
 	public void handleCustomPayload(SPacketCustomPayload packetIn) {
 		if (net.aeroclient.cosmetics.CosmeticsSync.handle(packetIn)) {
 			return; // Aero Client: optional cape sharing channel
+		}
+		if (net.minecraft.world.biome.AeroCaveBiomes.CHANNEL.equals(packetIn.getChannelName())) {
+			this.aeroLushSeed = packetIn.getBufferData().readLong();
+
+			if (this.clientWorldController != null) {
+				this.clientWorldController.aeroLushSeed = this.aeroLushSeed;
+			}
+
+			return;
 		}
 		if ("MC|TrList".equals(packetIn.getChannelName())) {
 			PacketBuffer packetbuffer = packetIn.getBufferData();

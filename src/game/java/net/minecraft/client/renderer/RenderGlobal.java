@@ -1503,7 +1503,8 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 				Block block = this.theWorld.getBlockState(blockpos).getBlock();
 
 				if (!(block instanceof BlockChest) && !(block instanceof BlockEnderChest)
-						&& !(block instanceof BlockSign) && !(block instanceof BlockSkull)) {
+						&& (!(block instanceof BlockSign) || net.minecraft.block.AeroWoodSigns.isModelSign(block))
+						&& !(block instanceof BlockSkull)) {
 					if (d6 * d6 + d7 * d7 + d8 * d8 > 1024.0D) {
 						iterator.remove();
 					} else {

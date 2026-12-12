@@ -92,7 +92,7 @@ public class BlockSign extends BlockContainer {
 
 	/** Aero Client: the way the sign's front faces, in degrees (0 = south, like 1.20's SignBlock). */
 	public static float rotationDegrees(IBlockState state) {
-		if (state.getBlock() == net.minecraft.init.Blocks.STANDING_SIGN) {
+		if (state.getBlock() instanceof BlockStandingSign) {
 			return (float) ((Integer) state.getValue(BlockStandingSign.ROTATION)).intValue() * 22.5F;
 		}
 

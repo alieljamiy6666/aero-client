@@ -23,7 +23,7 @@ public final class AeroSounds {
 			LANTERN, SOUL_SOIL, SOUL_SAND, LODESTONE, NETHER_GOLD_ORE, SHROOMLIGHT, WART_BLOCK, NYLIUM, FUNGUS, ROOTS,
 			WEEPING_VINES, NETHER_SPROUTS, MOSS, MOSS_CARPET, AZALEA, FLOWERING_AZALEA, AZALEA_LEAVES, CAVE_VINES,
 			SPORE_BLOSSOM, ROOTED_DIRT, HANGING_ROOTS, NETHER_WOOD, STEM, NETHER_WOOD_HANGING_SIGN, NETHERRACK,
-			NETHER_BRICKS, BONE_BLOCK, NETHER_ORE;
+			NETHER_BRICKS, BONE_BLOCK, NETHER_ORE, GLOW_LICHEN, BIG_DRIPLEAF, SMALL_DRIPLEAF;
 
 	public static SoundEvent AMETHYST_BLOCK_CHIME, CHISELED_BOOKSHELF_INSERT, CHISELED_BOOKSHELF_INSERT_ENCHANTED,
 			CHISELED_BOOKSHELF_PICKUP, CHISELED_BOOKSHELF_PICKUP_ENCHANTED, DECORATED_POT_SHATTER, SMITHING_TABLE_USE,
@@ -45,7 +45,13 @@ public final class AeroSounds {
 			CAVE_VINES_PICK_BERRIES, STRIDER_AMBIENT, STRIDER_DEATH, STRIDER_EAT, STRIDER_HAPPY, STRIDER_HURT,
 			STRIDER_RETREAT, STRIDER_SADDLE, STRIDER_STEP, STRIDER_STEP_LAVA, CROSSBOW_HIT, CROSSBOW_LOADING_END,
 			CROSSBOW_LOADING_MIDDLE, CROSSBOW_LOADING_START, CROSSBOW_QUICK_CHARGE_1, CROSSBOW_QUICK_CHARGE_2,
-			CROSSBOW_QUICK_CHARGE_3, CROSSBOW_SHOOT, LODESTONE_COMPASS_LOCK, MUSIC_DISC_PIGSTEP, SOUL_ESCAPE;
+			CROSSBOW_QUICK_CHARGE_3, CROSSBOW_SHOOT, LODESTONE_COMPASS_LOCK, MUSIC_DISC_PIGSTEP, SOUL_ESCAPE,
+			BIG_DRIPLEAF_TILT_DOWN, BIG_DRIPLEAF_TILT_UP, RESPAWN_ANCHOR_AMBIENT, RESPAWN_ANCHOR_CHARGE,
+			RESPAWN_ANCHOR_DEPLETE, RESPAWN_ANCHOR_SET_SPAWN, ZOGLIN_AMBIENT, ZOGLIN_ANGRY, ZOGLIN_ATTACK, ZOGLIN_DEATH,
+			ZOGLIN_HURT, ZOGLIN_STEP, HOGLIN_CONVERTED_TO_ZOMBIFIED;
+
+	/** Minecraft 1.20 batch 7: the Nether biomes' ambience (loop, mood, additions) and music, by biome kind. */
+	public static SoundEvent[] NETHER_LOOP, NETHER_MOOD, NETHER_ADDITIONS, NETHER_MUSIC;
 
 	private AeroSounds() {
 	}
@@ -258,6 +264,48 @@ public final class AeroSounds {
 		LODESTONE_COMPASS_LOCK = sound("item.lodestone_compass.lock");
 		MUSIC_DISC_PIGSTEP = sound("music_disc.pigstep");
 		SOUL_ESCAPE = sound("particle.soul_escape");
+		// Minecraft 1.20 batch 7
+		GLOW_LICHEN = type("sculk_vein");
+		BIG_DRIPLEAF = type("big_dripleaf");
+		SMALL_DRIPLEAF = type("small_dripleaf");
+		BIG_DRIPLEAF_TILT_DOWN = sound("block.big_dripleaf.tilt_down");
+		BIG_DRIPLEAF_TILT_UP = sound("block.big_dripleaf.tilt_up");
+		RESPAWN_ANCHOR_AMBIENT = sound("block.respawn_anchor.ambient");
+		RESPAWN_ANCHOR_CHARGE = sound("block.respawn_anchor.charge");
+		RESPAWN_ANCHOR_DEPLETE = sound("block.respawn_anchor.deplete");
+		RESPAWN_ANCHOR_SET_SPAWN = sound("block.respawn_anchor.set_spawn");
+		ZOGLIN_AMBIENT = sound("entity.zoglin.ambient");
+		ZOGLIN_ANGRY = sound("entity.zoglin.angry");
+		ZOGLIN_ATTACK = sound("entity.zoglin.attack");
+		ZOGLIN_DEATH = sound("entity.zoglin.death");
+		ZOGLIN_HURT = sound("entity.zoglin.hurt");
+		ZOGLIN_STEP = sound("entity.zoglin.step");
+		HOGLIN_CONVERTED_TO_ZOMBIFIED = sound("entity.hoglin.converted_to_zombified");
+		// (by BiomeNether120.Kind: wastes, soul sand valley, crimson forest, warped forest, basalt deltas)
+		NETHER_LOOP = new SoundEvent[5];
+		NETHER_MOOD = new SoundEvent[5];
+		NETHER_ADDITIONS = new SoundEvent[5];
+		NETHER_MUSIC = new SoundEvent[5];
+		NETHER_LOOP[0] = sound("ambient.nether_wastes.loop");
+		NETHER_MOOD[0] = sound("ambient.nether_wastes.mood");
+		NETHER_ADDITIONS[0] = sound("ambient.nether_wastes.additions");
+		NETHER_LOOP[1] = sound("ambient.soul_sand_valley.loop");
+		NETHER_MOOD[1] = sound("ambient.soul_sand_valley.mood");
+		NETHER_ADDITIONS[1] = sound("ambient.soul_sand_valley.additions");
+		NETHER_LOOP[2] = sound("ambient.crimson_forest.loop");
+		NETHER_MOOD[2] = sound("ambient.crimson_forest.mood");
+		NETHER_ADDITIONS[2] = sound("ambient.crimson_forest.additions");
+		NETHER_LOOP[3] = sound("ambient.warped_forest.loop");
+		NETHER_MOOD[3] = sound("ambient.warped_forest.mood");
+		NETHER_ADDITIONS[3] = sound("ambient.warped_forest.additions");
+		NETHER_LOOP[4] = sound("ambient.basalt_deltas.loop");
+		NETHER_MOOD[4] = sound("ambient.basalt_deltas.mood");
+		NETHER_ADDITIONS[4] = sound("ambient.basalt_deltas.additions");
+		// (1.20 gives the warped forest no music of its own: it plays the overworld's)
+		NETHER_MUSIC[0] = sound("music.nether.nether_wastes");
+		NETHER_MUSIC[1] = sound("music.nether.soul_sand_valley");
+		NETHER_MUSIC[2] = sound("music.nether.crimson_forest");
+		NETHER_MUSIC[4] = sound("music.nether.basalt_deltas");
 	}
 
 	/** The hanging sign sounds for a wood ("bamboo" and "cherry" have their own, like 1.20). */

@@ -71,7 +71,7 @@ public class EntityHoglin extends EntityMob {
 	/** 1.20's HoglinBase.hurtAndThrowTarget: the hit throws the target up and away. */
 	public boolean attackEntityAsMob(Entity target) {
 		this.world.setEntityState(this, (byte) 4);
-		this.playSound(AeroSounds.HOGLIN_ATTACK, 1.0F, this.getSoundPitch());
+		this.playSound(this.attackSound(), 1.0F, this.getSoundPitch());
 		boolean hit = target.attackEntityFrom(DamageSource.causeMobDamage(this),
 				(float) this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).getAttributeValue());
 
@@ -98,7 +98,7 @@ public class EntityHoglin extends EntityMob {
 	public void handleStatusUpdate(byte id) {
 		if (id == 4) {
 			this.attackAnimation = 10;
-			this.playSound(AeroSounds.HOGLIN_ATTACK, 1.0F, this.getSoundPitch());
+			this.playSound(this.attackSound(), 1.0F, this.getSoundPitch());
 		} else {
 			super.handleStatusUpdate(id);
 		}
@@ -110,6 +110,89 @@ public class EntityHoglin extends EntityMob {
 		if (this.attackAnimation > 0) {
 			--this.attackAnimation;
 		}
+	}
+
+	protected SoundEvent attackSound() {
+		return AeroSounds.HOGLIN_ATTACK;
+	}
+
+	// ------------------------------------------------------------ Minecraft 1.20: turning into a zoglin
+
+	private static final net.minecraft.network.datasync.DataParameter<Boolean> IMMUNE_TO_ZOMBIFICATION = net.minecraft.network.datasync.EntityDataManager
+			.<Boolean>createKey(12, net.minecraft.network.datasync.DataSerializers.BOOLEAN);
+
+	/** Ticks spent out of the Nether. */
+	public int timeInOverworld;
+
+	protected void entityInit() {
+		super.entityInit();
+		this.dataManager.register(IMMUNE_TO_ZOMBIFICATION, Boolean.valueOf(false));
+	}
+
+	public boolean isImmuneToZombification() {
+		return ((Boolean) this.dataManager.get(IMMUNE_TO_ZOMBIFICATION)).booleanValue();
+	}
+
+	public void setImmuneToZombification(boolean immune) {
+		this.dataManager.set(IMMUNE_TO_ZOMBIFICATION, Boolean.valueOf(immune));
+	}
+
+	/** 1.20's isConverting: out of the Nether (not immune, not without AI); it shakes meanwhile. */
+	public boolean isConverting() {
+		return this.world.provider.getDimensionType() != net.minecraft.world.DimensionType.NETHER
+				&& !this.isImmuneToZombification() && !this.isAIDisabled();
+	}
+
+	protected void updateAITasks() {
+		super.updateAITasks();
+
+		if (this.isConverting()) {
+			if (++this.timeInOverworld > 300) {
+				this.playSound(AeroSounds.HOGLIN_CONVERTED_TO_ZOMBIFIED, 1.0F, 1.0F);
+				this.convertToZoglin();
+			}
+		} else {
+			this.timeInOverworld = 0;
+		}
+	}
+
+	/** 1.20's finishConversion: a zoglin takes its place (with 10 seconds of nausea). */
+	protected void convertToZoglin() {
+		EntityZoglin zoglin = new EntityZoglin(this.world);
+		zoglin.copyLocationAndAnglesFrom(this);
+		zoglin.renderYawOffset = this.renderYawOffset;
+		zoglin.rotationYawHead = this.rotationYawHead;
+
+		if (this.hasCustomName()) {
+			zoglin.setCustomNameTag(this.getCustomNameTag());
+			zoglin.setAlwaysRenderNameTag(this.getAlwaysRenderNameTag());
+		}
+
+		if (this.isNoDespawnRequired()) {
+			zoglin.enablePersistence();
+		}
+
+		zoglin.setNoAI(this.isAIDisabled());
+		zoglin.setSilent(this.isSilent());
+		zoglin.addPotionEffect(new net.minecraft.potion.PotionEffect(net.minecraft.init.MobEffects.NAUSEA, 200, 0));
+		this.world.removeEntity(this);
+		this.world.spawnEntityInWorld(zoglin);
+	}
+
+	public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound compound) {
+		super.writeEntityToNBT(compound);
+
+		if (this.isImmuneToZombification()) {
+			compound.setBoolean("IsImmuneToZombification", true);
+		}
+
+		compound.setInteger("TimeInOverworld", this.timeInOverworld);
+	}
+
+	public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
+		super.readEntityFromNBT(compound);
+		this.setImmuneToZombification(compound.getBoolean("IsImmuneToZombification"));
+		this.timeInOverworld = compound.getInteger("TimeInOverworld");
 	}
 
 	/** 1.20's entities/hoglin loot: 2-4 porkchops (cooked when on fire) and 0-1 leather. */

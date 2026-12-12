@@ -116,6 +116,10 @@ public class BlockFlowerPot extends BlockContainer {
 	private boolean func_190951_a(ItemStack p_190951_1_) {
 		Block block = Block.getBlockFromItem(p_190951_1_.getItem());
 
+		if (aeroType(block) != null) {
+			return true;
+		}
+
 		if (block != Blocks.YELLOW_FLOWER && block != Blocks.RED_FLOWER && block != Blocks.CACTUS
 				&& block != Blocks.BROWN_MUSHROOM && block != Blocks.RED_MUSHROOM && block != Blocks.SAPLING
 				&& block != Blocks.DEADBUSH) {
@@ -391,6 +395,8 @@ public class BlockFlowerPot extends BlockContainer {
 					blockflowerpot$enumflowertype = BlockFlowerPot.EnumFlowerType.DEAD_BUSH;
 				} else if (block == Blocks.CACTUS) {
 					blockflowerpot$enumflowertype = BlockFlowerPot.EnumFlowerType.CACTUS;
+				} else if (aeroType(block) != null) {
+					blockflowerpot$enumflowertype = aeroType(block);
 				}
 			}
 		}
@@ -400,6 +406,40 @@ public class BlockFlowerPot extends BlockContainer {
 
 	public BlockRenderLayer getBlockLayer() {
 		return BlockRenderLayer.CUTOUT;
+	}
+
+	/** Aero Client (Minecraft 1.20): the pot contents of the plants 1.12 can't pot (null for others). */
+	@Nullable
+	public static BlockFlowerPot.EnumFlowerType aeroType(Block block) {
+		if (block == null || block == Blocks.AIR || AeroBlocks.CORNFLOWER == null) {
+			return null;
+		} else if (block == AeroBlocks.CORNFLOWER) {
+			return BlockFlowerPot.EnumFlowerType.CORNFLOWER;
+		} else if (block == AeroBlocks.LILY_OF_THE_VALLEY) {
+			return BlockFlowerPot.EnumFlowerType.LILY_OF_THE_VALLEY;
+		} else if (block == AeroBlocks.TORCHFLOWER) {
+			return BlockFlowerPot.EnumFlowerType.TORCHFLOWER;
+		} else if (block == AeroBlocks.CHERRY.sapling) {
+			return BlockFlowerPot.EnumFlowerType.CHERRY_SAPLING;
+		} else if (block == AeroBlocks.POPLAR_SAPLING) {
+			return BlockFlowerPot.EnumFlowerType.POPLAR_SAPLING;
+		} else if (block == AeroBlocks.BAMBOO_STALK) {
+			return BlockFlowerPot.EnumFlowerType.BAMBOO;
+		} else if (block == AeroBlocks.CRIMSON_FUNGUS) {
+			return BlockFlowerPot.EnumFlowerType.CRIMSON_FUNGUS;
+		} else if (block == AeroBlocks.WARPED_FUNGUS) {
+			return BlockFlowerPot.EnumFlowerType.WARPED_FUNGUS;
+		} else if (block == AeroBlocks.CRIMSON_ROOTS) {
+			return BlockFlowerPot.EnumFlowerType.CRIMSON_ROOTS;
+		} else if (block == AeroBlocks.WARPED_ROOTS) {
+			return BlockFlowerPot.EnumFlowerType.WARPED_ROOTS;
+		} else if (block == AeroBlocks.AZALEA) {
+			return BlockFlowerPot.EnumFlowerType.AZALEA;
+		} else if (block == AeroBlocks.FLOWERING_AZALEA) {
+			return BlockFlowerPot.EnumFlowerType.FLOWERING_AZALEA;
+		}
+
+		return null;
 	}
 
 	public BlockFaceShape func_193383_a(IBlockAccess p_193383_1_, IBlockState p_193383_2_, BlockPos p_193383_3_,
@@ -413,7 +453,12 @@ public class BlockFlowerPot extends BlockContainer {
 		OXEYE_DAISY("oxeye_daisy"), DANDELION("dandelion"), OAK_SAPLING("oak_sapling"),
 		SPRUCE_SAPLING("spruce_sapling"), BIRCH_SAPLING("birch_sapling"), JUNGLE_SAPLING("jungle_sapling"),
 		ACACIA_SAPLING("acacia_sapling"), DARK_OAK_SAPLING("dark_oak_sapling"), MUSHROOM_RED("mushroom_red"),
-		MUSHROOM_BROWN("mushroom_brown"), DEAD_BUSH("dead_bush"), FERN("fern"), CACTUS("cactus");
+		MUSHROOM_BROWN("mushroom_brown"), DEAD_BUSH("dead_bush"), FERN("fern"), CACTUS("cactus"),
+		// Aero Client (Minecraft 1.20): the plants 1.12 can't pot
+		CORNFLOWER("cornflower"), LILY_OF_THE_VALLEY("lily_of_the_valley"), TORCHFLOWER("torchflower"),
+		CHERRY_SAPLING("cherry_sapling"), POPLAR_SAPLING("poplar_sapling"), BAMBOO("bamboo"),
+		CRIMSON_FUNGUS("crimson_fungus"), WARPED_FUNGUS("warped_fungus"), CRIMSON_ROOTS("crimson_roots"),
+		WARPED_ROOTS("warped_roots"), AZALEA("azalea"), FLOWERING_AZALEA("flowering_azalea");
 
 		private final String name;
 

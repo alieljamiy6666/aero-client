@@ -204,6 +204,7 @@ public class AnvilChunkLoader implements IChunkLoader {
 		compound.setIntArray("HeightMap", chunkIn.getHeightMap());
 		compound.setBoolean("TerrainPopulated", chunkIn.isTerrainPopulated());
 		compound.setBoolean("AeroDeepslate", chunkIn.aeroDeepslate);
+		compound.setByte("AeroNether120", chunkIn.aeroNether120);
 		compound.setBoolean("LightPopulated", chunkIn.alfheim$isLightInitialized());
 		compound.setLong("InhabitedTime", chunkIn.getInhabitedTime());
 		ExtendedBlockStorage[] aextendedblockstorage = chunkIn.getBlockStorageArray();
@@ -373,6 +374,22 @@ public class AnvilChunkLoader implements IChunkLoader {
 
 		if (!chunk.aeroDeepslate) {
 			net.minecraft.world.gen.feature.AeroDeepslate.upgradeOldChunk(worldIn, chunk);
+		}
+
+		// Aero Client (Minecraft 1.20): Nether chunks saved before the 1.20 biomes get them now
+		chunk.aeroNether120 = compound.getByte("AeroNether120");
+
+		if (chunk.aeroNether120 == 0 && !net.minecraft.world.gen.ChunkGeneratorHell.testMakeOldChunks
+				&& worldIn instanceof net.minecraft.world.WorldServer
+				&& worldIn.provider.getDimensionType() == net.minecraft.world.DimensionType.NETHER) {
+			net.minecraft.world.gen.IChunkGenerator gen = ((net.minecraft.world.WorldServer) worldIn)
+					.getChunkProvider().aeroGenerator();
+
+			if (net.minecraft.world.gen.ChunkGeneratorHell.isAlready120(chunk)) {
+				chunk.aeroNether120 = 2;
+			} else if (gen instanceof net.minecraft.world.gen.ChunkGeneratorHell) {
+				((net.minecraft.world.gen.ChunkGeneratorHell) gen).upgradeOldChunk(chunk);
+			}
 		}
 
 		return chunk;

@@ -598,6 +598,10 @@ public abstract class Biome {
 				(new Biome.BiomeProperties("Warped Forest")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
 		registerBiome(173, "basalt_deltas", new BiomeNether120(BiomeNether120.Kind.BASALT_DELTAS,
 				(new Biome.BiomeProperties("Basalt Deltas")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+		// Aero Client (Minecraft 1.20): the underground Lush Caves biome
+		registerBiome(174, "lush_caves", new BiomeLushCaves(
+				new Biome.BiomeProperties("Lush Caves").setTemperature(0.5F).setRainfall(0.5F)));
+		Biomes120.LUSH_CAVES = Biome.getBiome(174);
 		registerBiome(167, "mutated_mesa_clear_rock",
 				new BiomeMesa(false, false,
 						(new Biome.BiomeProperties("Mesa Plateau M")).setBaseBiome("mesa_clear_rock")

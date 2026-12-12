@@ -32,9 +32,13 @@ Minecraft assets are © Mojang Studios / Microsoft.
   moss, azaleas, cave vines and glow berries, spore blossom, rooted dirt and
   hanging roots, 1.20's cobblestone walls, the crossbow, the strider, warped
   fungus on a stick, the Pigstep disc, the snout banner pattern, the soul,
-  soul fire flame, obsidian tear, spore and ash particles): Mojang's 1.20.1
-  textures and models. Hanging signs use the block models of Minecraft 26.3 (1.20.1
-  drew them with a block entity renderer; the look is the same). Armor trim
+  soul fire flame, obsidian tear, spore and ash particles, the signs of every
+  wood, glow lichen, big and small dripleaves, the respawn anchor, the potted
+  plants, the zoglin): Mojang's 1.20.1 textures and models. Hanging signs and
+  the standing and wall signs of the other woods use the block models and sign
+  textures of Minecraft 26.3 (1.20.1 drew them with a block entity renderer;
+  the look is the same, pixel for pixel). The poplar sign's picture on the sign
+  editing screen is made from 26.3's poplar sign texture (1.20 has no poplar). Armor trim
   textures are Mojang's 1.20.1 gray trim patterns colored with each
   material's 1.20.1 palette (what 1.20 does when it starts).
 - **Mob shapes** of the camel, sniffer, hoglin and strider: the geometry
@@ -64,9 +68,13 @@ camel, sniffer and sniffer egg, piglins, piglin brutes and hoglins, the
 Nether woods and plants, nylium, soul sand and soul soil, netherrack, nether
 bricks, bone blocks, wart blocks, Nether ores, shroomlight, lodestone, moss,
 azaleas, cave vines, spore blossoms, rooted dirt, hanging roots, the
-crossbow, the strider, Soul Speed and Pigstep) are Mojang's **Minecraft 1.20.1** sound files and
+crossbow, the strider, Soul Speed and Pigstep, glow lichen, dripleaves, the
+respawn anchor and zoglins) are Mojang's **Minecraft 1.20.1** sound files and
 sounds.json entries (at most 6 variations per sound, to keep the download
-small), copied by the same script. © Mojang Studios / Microsoft.
+small), copied by the same script. The Nether biomes' ambience (loops, moods
+and extra sounds) and music (Lena Raine's Rubedo, Chrysopoeia and So Below and
+C418's four Nether tracks) are 1.20.1's files made smaller (Ogg Vorbis quality
+0) by the same script. © Mojang Studios / Microsoft.
 
 ## Kept from "Backport Everything"
 

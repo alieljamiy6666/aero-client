@@ -292,7 +292,8 @@ public class WorldClient extends World {
 	protected void playMoodSoundAndCheckLight(int p_147467_1_, int p_147467_2_, Chunk chunkIn) {
 		super.playMoodSoundAndCheckLight(p_147467_1_, p_147467_2_, chunkIn);
 
-		if (this.ambienceTicks == 0) {
+		// Aero Client (Minecraft 1.20): the Nether biomes have their own mood sounds instead of the cave sounds
+		if (this.ambienceTicks == 0 && !(this.provider instanceof net.minecraft.world.WorldProviderHell)) {
 			this.updateLCG = this.updateLCG * 3 + 1013904223;
 			int i = this.updateLCG >> 2;
 			int j = i & 15;

@@ -140,6 +140,7 @@ public class ParticleManager {
 		this.registerParticle(EnumParticleTypes.WHITE_ASH.getParticleID(), new ParticleAero120b.SpeckFactory(3));
 		this.registerParticle(EnumParticleTypes.SPORE_BLOSSOM_AIR.getParticleID(), new ParticleAero120b.SpeckFactory(4));
 		this.registerParticle(EnumParticleTypes.FALLING_SPORE_BLOSSOM.getParticleID(), new ParticleAero120b.SpeckFactory(5));
+		this.registerParticle(EnumParticleTypes.REVERSE_PORTAL.getParticleID(), new ParticleReversePortal.Factory());
 	}
 
 	public void registerParticle(int id, IParticleFactory particleFactory) {

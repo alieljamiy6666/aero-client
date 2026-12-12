@@ -164,6 +164,12 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	 */
 	private boolean spawnForced;
 
+	/**
+	 * Aero Client (Minecraft 1.20): the dimension of the respawn point: -1 for a
+	 * respawn anchor (or /spawnpoint) in the Nether, otherwise 0.
+	 */
+	public int aeroSpawnDimension;
+
 	/** The player's capabilities. (See class PlayerCapabilities) */
 	public PlayerCapabilities capabilities = new PlayerCapabilities();
 
@@ -854,6 +860,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 			this.spawnChunk = new BlockPos(compound.getInteger("SpawnX"), compound.getInteger("SpawnY"),
 					compound.getInteger("SpawnZ"));
 			this.spawnForced = compound.getBoolean("SpawnForced");
+			this.aeroSpawnDimension = compound.getInteger("AeroSpawnDimension") == -1 ? -1 : 0;
 		}
 
 		this.foodStats.readNBT(compound);
@@ -894,6 +901,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 			compound.setInteger("SpawnY", this.spawnChunk.getY());
 			compound.setInteger("SpawnZ", this.spawnChunk.getZ());
 			compound.setBoolean("SpawnForced", this.spawnForced);
+			compound.setInteger("AeroSpawnDimension", this.aeroSpawnDimension);
 		}
 
 		this.foodStats.writeNBT(compound);
@@ -1593,9 +1601,12 @@ public abstract class EntityPlayer extends EntityLivingBase {
 		if (pos != null) {
 			this.spawnChunk = pos;
 			this.spawnForced = forced;
+			// Aero Client (Minecraft 1.20): a respawn point set in the Nether is in the Nether
+			this.aeroSpawnDimension = this.dimension == -1 ? -1 : 0;
 		} else {
 			this.spawnChunk = null;
 			this.spawnForced = false;
+			this.aeroSpawnDimension = 0;
 		}
 	}
 

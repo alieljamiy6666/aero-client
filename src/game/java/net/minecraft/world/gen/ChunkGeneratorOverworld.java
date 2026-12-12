@@ -411,6 +411,10 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			net.lax1dude.eaglercraft.EaglercraftRandom lushRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
 					this.worldObj.getSeed() ^ ((long) x * 0x2f9b3c4dL + (long) z * 0x6c1e5a37L) ^ 0x4c757368L);
 			net.minecraft.world.gen.feature.WorldGenLush.decorate(this.worldObj, lushRand, x, z);
+			// glow lichen in the caves (1.20), with a random of its own too
+			net.lax1dude.eaglercraft.EaglercraftRandom lichenRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
+					this.worldObj.getSeed() ^ ((long) x * 0x5d1e3a27L + (long) z * 0x3b8f1c59L) ^ 0x676c6f77L);
+			net.minecraft.world.gen.feature.WorldGenLush.glowLichen(this.worldObj, lichenRand, x, z);
 		}
 
 		WorldEntitySpawner.performWorldGenSpawning(this.worldObj, biome, i + 8, j + 8, 16, 16, this.rand);

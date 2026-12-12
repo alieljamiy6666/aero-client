@@ -317,7 +317,10 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 				return 0;
 			}
 
-			if (item == Item.getItemFromBlock(Blocks.WOODEN_SLAB)) {
+			if (item instanceof net.minecraft.item.ItemSign) {
+				// every wood's sign, like 1.20 (crimson and warped ones don't burn)
+				return net.minecraft.block.AeroWoodSigns.isNether(((net.minecraft.item.ItemSign) item).standingBlock()) ? 0 : 200;
+			} else if (item == Item.getItemFromBlock(Blocks.WOODEN_SLAB)) {
 				return 150;
 			} else if (item == Item.getItemFromBlock(Blocks.WOOL)) {
 				return 100;

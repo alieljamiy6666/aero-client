@@ -349,7 +349,10 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		this.prepareHeights(x, z, chunkprimer);
 		this.buildSurfaces(x, z, chunkprimer);
 		Biome[] abiome = this.world.getBiomeProvider().getBiomes((Biome[]) null, x * 16, z * 16, 16, 16);
-		this.buildBiomeSurfaces(x, z, chunkprimer, abiome);
+		if (!testMakeOldChunks) {
+			this.buildBiomeSurfaces(x, z, chunkprimer, abiome);
+		}
+
 		this.genNetherCaves.generate(this.world, x, z, chunkprimer);
 
 		if (this.generateStructures) {
@@ -361,9 +364,10 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		byte[] abyte = chunk.getBiomeArray();
 
 		for (int i = 0; i < abyte.length; ++i) {
-			abyte[i] = (byte) Biome.getIdForBiome(abiome[i]);
+			abyte[i] = (byte) (testMakeOldChunks ? 8 : Biome.getIdForBiome(abiome[i]));
 		}
 
+		chunk.aeroNether120 = testMakeOldChunks ? (byte) 0 : (byte) 2;
 		chunk.resetRelightChecks();
 		return chunk;
 	}
@@ -512,7 +516,9 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 
 		biome.decorate(this.world, this.rand, new BlockPos(i, 0, j));
 
-		this.decorate120(kind, blockpos.add(8, 0, 8));
+		if (!testMakeOldChunks) {
+			this.decorate120(kind, blockpos.add(8, 0, 8));
+		}
 
 		// Aero Client: ancient debris between Y=8 and Y=22. Generated last, so every
 		// vanilla Nether feature still generates exactly as before for the same seed.
@@ -520,6 +526,128 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 				blockpos.add(this.rand.nextInt(16), 8 + this.rand.nextInt(15), this.rand.nextInt(16)));
 		this.ancientDebrisSmallGen.generate(this.world, this.rand,
 				blockpos.add(this.rand.nextInt(16), 8 + this.rand.nextInt(15), this.rand.nextInt(16)));
+		BlockFalling.fallInstantly = false;
+	}
+
+	/** For the in-game tests: make chunks like the Nether before 1.20 (one biome, old ground). */
+	public static boolean testMakeOldChunks;
+
+	/**
+	 * A chunk where players spent this long (an hour) keeps its blocks when it
+	 * gets its 1.20 biomes: it's probably someone's base.
+	 */
+	public static final long LIVED_IN = 72000L;
+
+	/**
+	 * Aero Client (Minecraft 1.20): gives a Nether chunk saved before the 1.20
+	 * biomes its biomes and their ground, so old and new parts of the Nether
+	 * meet without a sharp edge. Its plants and other features come in
+	 * {@link #decorateOldChunk} once its neighbours are loaded too. Chunks
+	 * players lived in only get the biomes (their blocks stay as they are).
+	 */
+	public void upgradeOldChunk(Chunk chunk) {
+		int x = chunk.xPosition, z = chunk.zPosition;
+		Biome[] biomes = this.world.getBiomeProvider().getBiomes((Biome[]) null, x * 16, z * 16, 16, 16);
+		byte[] ids = chunk.getBiomeArray();
+
+		for (int i = 0; i < ids.length; ++i) {
+			ids[i] = (byte) Biome.getIdForBiome(biomes[i]);
+		}
+
+		chunk.aeroNether120 = 2;
+		chunk.setChunkModified();
+
+		if (chunk.getInhabitedTime() >= LIVED_IN) {
+			return;
+		}
+
+		net.minecraft.world.chunk.storage.ExtendedBlockStorage[] sections = chunk.getBlockStorageArray();
+		ChunkPrimer primer = new ChunkPrimer();
+
+		for (int sy = 0; sy < 8; ++sy) {
+			net.minecraft.world.chunk.storage.ExtendedBlockStorage st = sections[sy];
+
+			if (st == Chunk.NULL_BLOCK_STORAGE) {
+				continue;
+			}
+
+			for (int ly = 0; ly < 16; ++ly) {
+				for (int lz = 0; lz < 16; ++lz) {
+					for (int lx = 0; lx < 16; ++lx) {
+						primer.setBlockState(lx, sy * 16 + ly, lz, st.get(lx, ly, lz));
+					}
+				}
+			}
+		}
+
+		this.rand.setSeed((long) x * 341873128712L + (long) z * 132897987541L);
+		this.buildBiomeSurfaces(x, z, primer, biomes);
+
+		for (int sy = 0; sy < 8; ++sy) {
+			net.minecraft.world.chunk.storage.ExtendedBlockStorage st = sections[sy];
+
+			if (st == Chunk.NULL_BLOCK_STORAGE) {
+				continue;
+			}
+
+			for (int ly = 0; ly < 16; ++ly) {
+				for (int lz = 0; lz < 16; ++lz) {
+					for (int lx = 0; lx < 16; ++lx) {
+						IBlockState now = primer.getBlockState(lx, sy * 16 + ly, lz);
+						IBlockState was = st.get(lx, ly, lz);
+
+						if (now.getBlock() != was.getBlock()) {
+							st.set(lx, ly, lz, now);
+						}
+					}
+				}
+			}
+		}
+
+		chunk.aeroNether120 = 1;
+	}
+
+	/**
+	 * Whether a chunk without the 1.20 mark already has the 1.20 Nether: one
+	 * made by the first version with the 1.20 biomes (it has their biomes, or
+	 * nether gold ore or blackstone, which only the 1.20 Nether has).
+	 */
+	public static boolean isAlready120(Chunk chunk) {
+		for (byte id : chunk.getBiomeArray()) {
+			if ((id & 255) >= 170 && (id & 255) <= 173) {
+				return true;
+			}
+		}
+
+		Block gold = net.minecraft.block.AeroBlocks.NETHER_GOLD_ORE, blackstone = net.minecraft.block.AeroBlocks.BLACKSTONE;
+
+		for (net.minecraft.world.chunk.storage.ExtendedBlockStorage st : chunk.getBlockStorageArray()) {
+			if (st == Chunk.NULL_BLOCK_STORAGE) {
+				continue;
+			}
+
+			for (int y = 0; y < 16; ++y) {
+				for (int z = 0; z < 16; ++z) {
+					for (int x = 0; x < 16; ++x) {
+						Block b = st.get(x, y, z).getBlock();
+
+						if (b == gold || b == blackstone) {
+							return true;
+						}
+					}
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/** The 1.20 plants and features of an old chunk given its biomes by {@link #upgradeOldChunk}. */
+	public void decorateOldChunk(int x, int z) {
+		BlockFalling.fallInstantly = true;
+		this.rand.setSeed(this.world.getSeed() ^ ((long) x * 341873128712L + (long) z * 132897987541L) ^ 0x4E657468L);
+		Biome biome = this.world.getBiome(new BlockPos(x * 16 + 16, 0, z * 16 + 16));
+		this.decorate120(net.minecraft.world.biome.BiomeNether120.kindOf(biome), new BlockPos(x * 16 + 8, 0, z * 16 + 8));
 		BlockFalling.fallInstantly = false;
 	}
 

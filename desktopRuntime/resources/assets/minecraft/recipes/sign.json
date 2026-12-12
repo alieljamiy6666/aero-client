@@ -1,58 +1,22 @@
 {
-  "type": "crafting_shaped",
-  "pattern": [
-    "###",
-    "###",
-    " X "
-  ],
-  "key": {
-    "#": [
-      {
-        "item": "minecraft:planks",
-        "data": 0
-      },
-      {
-        "item": "minecraft:planks",
-        "data": 1
-      },
-      {
-        "item": "minecraft:planks",
-        "data": 2
-      },
-      {
-        "item": "minecraft:planks",
-        "data": 3
-      },
-      {
-        "item": "minecraft:planks",
-        "data": 4
-      },
-      {
-        "item": "minecraft:planks",
-        "data": 5
-      },
-      {
-        "item": "minecraft:poplar_planks"
-      },
-      {
-        "item": "minecraft:cherry_planks"
-      },
-      {
-        "item": "minecraft:bamboo_planks"
-      },
-      {
-        "item": "minecraft:crimson_planks"
-      },
-      {
-        "item": "minecraft:warped_planks"
-      }
+    "type": "crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        " X "
     ],
-    "X": {
-      "item": "minecraft:stick"
+    "key": {
+        "#": {
+            "item": "minecraft:planks",
+            "data": 0
+        },
+        "X": {
+            "item": "minecraft:stick"
+        }
+    },
+    "group": "wooden_sign",
+    "result": {
+        "item": "minecraft:sign",
+        "count": 3
     }
-  },
-  "result": {
-    "item": "minecraft:sign",
-    "count": 3
-  }
 }

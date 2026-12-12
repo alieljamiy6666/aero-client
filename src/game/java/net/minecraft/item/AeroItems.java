@@ -164,6 +164,17 @@ public final class AeroItems {
 							.setMaxStackSize(16).setCreativeTab(CreativeTabs.DECORATIONS));
 		}
 		Item.registerItemBlock(AeroBlocks.BAMBOO_STALK, (new ItemBamboo(AeroBlocks.BAMBOO_STALK)).setUnlocalizedName("bamboo"));
+		// Minecraft 1.20 batch 7: the signs of the other woods, glow lichen, dripleaves, respawn anchor
+		for (int i = 0; i < net.minecraft.block.AeroWoodSigns.WOODS.length; ++i) {
+			Item.registerItemBlock(net.minecraft.block.AeroWoodSigns.STANDING[i],
+					(new ItemSign(net.minecraft.block.AeroWoodSigns.STANDING[i], net.minecraft.block.AeroWoodSigns.WALL[i]))
+							.setUnlocalizedName("sign." + net.minecraft.block.AeroWoodSigns.WOODS[i]));
+		}
+		Item.registerItemBlock(net.minecraft.block.BlockGlowLichen.BLOCKS[0],
+				(new ItemGlowLichen(net.minecraft.block.BlockGlowLichen.BLOCKS[0])).setUnlocalizedName("glowLichen"));
+		Item.registerItemBlock(net.minecraft.block.BlockDripleaf.BIG_DRIPLEAF);
+		Item.registerItemBlock(net.minecraft.block.BlockDripleaf.SMALL_DRIPLEAF);
+		Item.registerItemBlock(net.minecraft.block.AeroBlocks120c.RESPAWN_ANCHOR);
 		Item.registerItem(469, "brush", (new ItemBrush()).setUnlocalizedName("brush"));
 		SHERD_ITEMS.clear();
 		for (int i = 0; i < SHERDS.length; ++i) {
