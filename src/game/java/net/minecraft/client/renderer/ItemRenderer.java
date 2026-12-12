@@ -305,11 +305,14 @@ public class ItemRenderer {
 		if (abstractclientplayer.isHandActive()) {
 			ItemStack itemstack = abstractclientplayer.getActiveItemStack();
 
-			if (itemstack.getItem() == Items.BOW) {
+			if (itemstack.getItem() == Items.BOW || itemstack.getItem() instanceof net.minecraft.item.ItemCrossbow) {
 				EnumHand enumhand1 = abstractclientplayer.getActiveHand();
 				flag = enumhand1 == EnumHand.MAIN_HAND;
 				flag1 = !flag;
 			}
+		} else if (abstractclientplayer.getHeldItemMainhand().getItem() instanceof net.minecraft.item.ItemCrossbow
+				&& net.minecraft.item.ItemCrossbow.isCharged(abstractclientplayer.getHeldItemMainhand())) {
+			flag1 = false; // 1.20: a loaded crossbow in the main hand takes both hands
 		}
 
 		this.rotateArroundXAndY(f1, f2);
@@ -360,7 +363,44 @@ public class ItemRenderer {
 		} else {
 			boolean flag1 = enumhandside == EnumHandSide.RIGHT;
 
-			if (p_187457_1_.isHandActive() && p_187457_1_.getItemInUseCount() > 0
+			if (p_187457_6_.getItem() instanceof net.minecraft.item.ItemCrossbow) {
+				// Aero Client (Minecraft 1.20): ItemInHandRenderer's crossbow transforms
+				int j = flag1 ? 1 : -1;
+
+				if (p_187457_1_.isHandActive() && p_187457_1_.getItemInUseCount() > 0
+						&& p_187457_1_.getActiveHand() == p_187457_4_) {
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					GlStateManager.translate((float) j * -0.4785682F, -0.094387F, 0.05731531F);
+					GlStateManager.rotate(-11.935F, 1.0F, 0.0F, 0.0F);
+					GlStateManager.rotate((float) j * 65.3F, 0.0F, 1.0F, 0.0F);
+					GlStateManager.rotate((float) j * -9.785F, 0.0F, 0.0F, 1.0F);
+					float used = (float) p_187457_6_.getMaxItemUseDuration()
+							- ((float) this.mc.player.getItemInUseCount() - p_187457_2_ + 1.0F);
+					float pull = Math.min(1.0F,
+							used / (float) net.minecraft.item.ItemCrossbow.chargeDuration(p_187457_6_));
+
+					if (pull > 0.1F) {
+						float shake = MathHelper.sin((used - 0.1F) * 1.3F) * (pull - 0.1F);
+						GlStateManager.translate(0.0F, shake * 0.004F, 0.0F);
+					}
+
+					GlStateManager.translate(0.0F, 0.0F, pull * 0.04F);
+					GlStateManager.scale(1.0F, 1.0F, 1.0F + pull * 0.2F);
+					GlStateManager.rotate((float) j * 45.0F, 0.0F, -1.0F, 0.0F);
+				} else {
+					float f = -0.4F * MathHelper.sin(MathHelper.sqrt(p_187457_5_) * (float) Math.PI);
+					float f1 = 0.2F * MathHelper.sin(MathHelper.sqrt(p_187457_5_) * ((float) Math.PI * 2F));
+					float f2 = -0.2F * MathHelper.sin(p_187457_5_ * (float) Math.PI);
+					GlStateManager.translate((float) j * f, f1, f2);
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					this.transformFirstPerson(enumhandside, p_187457_5_);
+
+					if (net.minecraft.item.ItemCrossbow.isCharged(p_187457_6_) && p_187457_5_ < 0.001F && flag) {
+						GlStateManager.translate((float) j * -0.641864F, 0.0F, 0.0F);
+						GlStateManager.rotate((float) j * 10.0F, 0.0F, 1.0F, 0.0F);
+					}
+				}
+			} else if (p_187457_1_.isHandActive() && p_187457_1_.getItemInUseCount() > 0
 					&& p_187457_1_.getActiveHand() == p_187457_4_) {
 				int j = flag1 ? 1 : -1;
 

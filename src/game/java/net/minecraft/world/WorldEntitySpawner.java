@@ -202,7 +202,10 @@ public final class WorldEntitySpawner {
 		} else {
 			IBlockState iblockstate = worldIn.getBlockState(pos);
 
-			if (spawnPlacementTypeIn == EntityLiving.SpawnPlacementType.IN_WATER) {
+			if (spawnPlacementTypeIn == EntityLiving.SpawnPlacementType.IN_LAVA) {
+				return iblockstate.getMaterial() == Material.LAVA
+						&& net.minecraft.entity.passive.EntityStrider.canSpawnAt(worldIn, pos);
+			} else if (spawnPlacementTypeIn == EntityLiving.SpawnPlacementType.IN_WATER) {
 				return iblockstate.getMaterial() == Material.WATER
 						&& worldIn.getBlockState(pos.down()).getMaterial() == Material.WATER
 						&& !worldIn.getBlockState(pos.up()).isNormalCube();

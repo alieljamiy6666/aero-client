@@ -312,6 +312,11 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 		} else {
 			Item item = stack.getItem();
 
+			// Aero Client (Minecraft 1.20): crimson and warped wood doesn't burn
+			if (net.minecraft.block.AeroBlocks.isNetherWood(Block.getBlockFromItem(item))) {
+				return 0;
+			}
+
 			if (item == Item.getItemFromBlock(Blocks.WOODEN_SLAB)) {
 				return 150;
 			} else if (item == Item.getItemFromBlock(Blocks.WOOL)) {

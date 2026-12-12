@@ -1,0 +1,29 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        [
+            {
+                "item": "minecraft:warped_stem",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_warped_stem",
+                "data": 0
+            },
+            {
+                "item": "minecraft:warped_hyphae",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_warped_hyphae",
+                "data": 0
+            }
+        ]
+    ],
+    "result": {
+        "item": "minecraft:warped_planks",
+        "count": 4,
+        "data": 0
+    },
+    "group": "planks"
+}

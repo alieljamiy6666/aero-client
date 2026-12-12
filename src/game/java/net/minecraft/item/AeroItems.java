@@ -36,6 +36,8 @@ public final class AeroItems {
 	public static Item GLOW_INK_SAC;
 	/** Minecraft 1.20 batch 5: the glow item frame (2008) and the bamboo rafts (2009, 2010). */
 	public static Item GLOW_ITEM_FRAME, BAMBOO_RAFT, BAMBOO_CHEST_RAFT;
+	/** Minecraft 1.20 batch 6 (items 2011-2017). */
+	public static Item CROSSBOW, GLOW_BERRIES, MUSIC_DISC_PIGSTEP, PIGLIN_BANNER_PATTERN, WARPED_FUNGUS_ON_A_STICK;
 
 	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
 	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
@@ -236,6 +238,31 @@ public final class AeroItems {
 		}
 
 		Item.registerItemBlock(AeroBlocks.SCAFFOLDING, new ItemScaffolding(AeroBlocks.SCAFFOLDING));
+
+		// ---- batch 6: the Nether woods (doors 2015, 2016), crossbow, glow berries, Pigstep, snout pattern ----
+		int netherDoor = 2015;
+		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CRIMSON, AeroBlocks.WARPED }) {
+			for (Block block : set.itemBlocks()) {
+				Item.registerItemBlock(block);
+			}
+			Item.registerItemBlock(set.slab, (new ItemSlab(set.slab, set.slab, set.doubleSlab))
+					.setUnlocalizedName(set.slab.getUnlocalizedName().substring(5)));
+			ItemDoor item = (ItemDoor) (new ItemDoor(set.door))
+					.setUnlocalizedName(set.door.getUnlocalizedName().substring(5));
+			Item.registerItem(netherDoor++, set.name + "_door", item);
+			set.door.setDoorItem(item);
+		}
+
+		CROSSBOW = new ItemCrossbow();
+		Item.registerItem(2011, "crossbow", CROSSBOW);
+		GLOW_BERRIES = new ItemAero120b.GlowBerries();
+		Item.registerItem(2012, "glow_berries", GLOW_BERRIES);
+		MUSIC_DISC_PIGSTEP = new ItemAero120b.Record("pigstep", net.minecraft.init.AeroSounds.MUSIC_DISC_PIGSTEP);
+		Item.registerItem(2013, "music_disc_pigstep", MUSIC_DISC_PIGSTEP);
+		PIGLIN_BANNER_PATTERN = new ItemAero120b.BannerPattern("piglin").setUnlocalizedName("bannerPattern");
+		Item.registerItem(2014, "piglin_banner_pattern", PIGLIN_BANNER_PATTERN);
+		WARPED_FUNGUS_ON_A_STICK = new ItemAero120b.WarpedFungusOnAStick();
+		Item.registerItem(2017, "warped_fungus_on_a_stick", WARPED_FUNGUS_ON_A_STICK);
 	}
 
 	private static ItemAeroDye dye(int id, String name, EnumDyeColor color) {

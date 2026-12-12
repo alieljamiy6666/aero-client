@@ -50,6 +50,16 @@ public class EntityHoglin extends EntityMob {
 				false, (Predicate<EntityPlayer>) null));
 	}
 
+	/**
+	 * 1.20's Hoglin.checkHoglinSpawnRules: any light level (crimson forests are
+	 * lit by shroomlights), just not on nether wart blocks.
+	 */
+	public boolean getCanSpawnHere() {
+		return this.world.getDifficulty() != net.minecraft.world.EnumDifficulty.PEACEFUL
+				&& this.world.getBlockState(new BlockPos(this).down()).getBlock() != net.minecraft.init.Blocks.NETHER_WART_BLOCK
+				&& this.world.getBlockState(new BlockPos(this).down()).canEntitySpawn(this);
+	}
+
 	protected void applyEntityAttributes() {
 		super.applyEntityAttributes();
 		this.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH).setBaseValue(40.0D);

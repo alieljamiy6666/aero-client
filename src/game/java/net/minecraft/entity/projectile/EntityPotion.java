@@ -230,7 +230,8 @@ public class EntityPotion extends EntityThrowable {
 	}
 
 	private void extinguishFires(BlockPos pos, EnumFacing p_184542_2_) {
-		if (this.world.getBlockState(pos).getBlock() == Blocks.FIRE) {
+		if (this.world.getBlockState(pos).getBlock() == Blocks.FIRE
+				|| this.world.getBlockState(pos).getBlock() == net.minecraft.block.AeroBlocks.SOUL_FIRE) {
 			this.world.extinguishFire((EntityPlayer) null, pos.offset(p_184542_2_), p_184542_2_.getOpposite());
 		}
 	}

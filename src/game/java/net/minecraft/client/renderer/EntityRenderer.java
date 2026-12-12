@@ -233,7 +233,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.mc.setRenderViewEntity(this.mc.player);
 		}
 
-		float f3 = this.mc.world.getLightBrightness(new BlockPos(this.mc.getRenderViewEntity()));
+		// Aero Client: the light at the eyes (like 1.13+), not at the feet, so standing
+		// on a block lower than a full block (soul sand, mud...) doesn't turn the sky dark
+		float f3 = this.mc.world.getLightBrightness(new BlockPos(this.mc.getRenderViewEntity().getPositionEyes(1.0F)));
 		float f4 = (float) this.mc.gameSettings.renderDistanceChunks / 32.0F;
 		float f2 = f3 * (1.0F - f4) + f4;
 		this.fogColor1 += (f2 - this.fogColor1) * 0.1F;
@@ -1536,6 +1538,32 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	/**
 	 * calculates fog and calls glClearColor
 	 */
+	/**
+	 * Aero Client (Minecraft 1.20): the Nether's fog takes the color of the biome
+	 * (red wastes, darker red crimson forest, purple warped forest, teal soul sand
+	 * valley, grey basalt deltas), blended over a few blocks around the camera
+	 * like 1.20's CubicSampler.
+	 */
+	private Vec3d netherFogColor(World world, Entity entity, float partialTicks) {
+		double x = entity.prevPosX + (entity.posX - entity.prevPosX) * (double) partialTicks;
+		double z = entity.prevPosZ + (entity.posZ - entity.prevPosZ) * (double) partialTicks;
+		int bx = MathHelper.floor(x), bz = MathHelper.floor(z), by = MathHelper.floor(entity.posY);
+		double r = 0.0D, g = 0.0D, b = 0.0D, w = 0.0D;
+
+		for (int i = -2; i <= 2; ++i) {
+			for (int j = -2; j <= 2; ++j) {
+				double weight = (3.0D - Math.abs(i) * 0.5D) * (3.0D - Math.abs(j) * 0.5D);
+				int c = net.minecraft.world.biome.BiomeNether120.kindOf(world.getBiome(new BlockPos(bx + i * 4, by, bz + j * 4))).fog;
+				r += weight * (double) (c >> 16 & 255);
+				g += weight * (double) (c >> 8 & 255);
+				b += weight * (double) (c & 255);
+				w += weight;
+			}
+		}
+
+		return new Vec3d(r / w / 255.0D, g / w / 255.0D, b / w / 255.0D);
+	}
+
 	private void updateFogColor(float partialTicks) {
 		World world = this.mc.world;
 		Entity entity = this.mc.getRenderViewEntity();
@@ -1546,6 +1574,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		float f2 = (float) vec3d.yCoord;
 		float f3 = (float) vec3d.zCoord;
 		Vec3d vec3d1 = world.getFogColor(partialTicks);
+
+		if (world.provider.getDimensionType() == net.minecraft.world.DimensionType.NETHER) {
+			vec3d1 = this.netherFogColor(world, entity, partialTicks);
+		}
+
 		this.fogColorRed = (float) vec3d1.xCoord;
 		this.fogColorGreen = (float) vec3d1.yCoord;
 		this.fogColorBlue = (float) vec3d1.zCoord;

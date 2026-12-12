@@ -372,6 +372,8 @@ public abstract class EntityLivingBase extends Entity {
 			}
 		}
 
+		this.soulSpeedTick();
+
 		if (this.isEntityAlive() && this.isWet()) {
 			this.extinguish();
 		}
@@ -414,6 +416,86 @@ public abstract class EntityLivingBase extends Entity {
 		this.prevRotationYawHead = this.rotationYawHead;
 		this.prevRotationYaw = this.rotationYaw;
 		this.prevRotationPitch = this.rotationPitch;
+	}
+
+	/** Aero Client (Minecraft 1.20): LivingEntity.SPEED_MODIFIER_SOUL_SPEED_UUID. */
+	private static final net.lax1dude.eaglercraft.EaglercraftUUID SOUL_SPEED_UUID = net.lax1dude.eaglercraft.EaglercraftUUID
+			.fromString("87f46a96-686f-4796-b035-22e16ee9e038");
+
+	/** 1.20's LivingEntity.onSoulSpeedBlock: on soul sand or soul soil (BlockTags.SOUL_SPEED_BLOCKS). */
+	public boolean onSoulSpeedBlock() {
+		Block b = this.world.getBlockState(new BlockPos(this.posX, this.posY - 0.5000001D, this.posZ)).getBlock();
+		return b == Blocks.SOUL_SAND || b == net.minecraft.block.AeroBlocks.SOUL_SOIL;
+	}
+
+	public int soulSpeedLevel() {
+		net.minecraft.enchantment.Enchantment e = net.minecraft.enchantment.Enchantment.getEnchantmentByLocation("soul_speed");
+		return e == null ? 0 : EnchantmentHelper.getMaxEnchantmentLevel(e, this);
+	}
+
+	/**
+	 * 1.20's tryAddSoulSpeed / removeSoulSpeed / spawnSoulSpeedParticle: Soul Speed
+	 * boots add 0.03 × (1 + 0.35 × level) to the movement speed on soul sand and
+	 * soul soil (and soul sand stops slowing down), wear by 1 with a 4% chance
+	 * each tick, and leave souls behind.
+	 */
+	private BlockPos soulSpeedPos;
+
+	protected void soulSpeedTick() {
+		net.minecraft.entity.ai.attributes.IAttributeInstance speed = this
+				.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
+
+		if (speed == null) {
+			return;
+		}
+
+		int level = this.soulSpeedLevel();
+		double amount = (double) (0.03F * (1.0F + (float) level * 0.35F));
+		net.minecraft.entity.ai.attributes.AttributeModifier current = speed.getModifier(SOUL_SPEED_UUID);
+		boolean airBelow = this.world.isAirBlock(new BlockPos(this.posX, this.posY - 0.5000001D, this.posZ));
+		// like 1.20, a jump keeps the boost (it's only re-checked on a block)
+		boolean on = level > 0 && (airBelow && !this.isElytraFlying() ? current != null : this.onSoulSpeedBlock());
+
+		// (changed only when needed, so the attribute isn't sent to clients every tick)
+		if (current != null && (!on || current.getAmount() != amount)) {
+			speed.removeModifier(SOUL_SPEED_UUID);
+			current = null;
+		}
+
+		if (!on) {
+			return;
+		}
+
+		if (current == null) {
+			speed.applyModifier(new net.minecraft.entity.ai.attributes.AttributeModifier(SOUL_SPEED_UUID,
+					"Soul speed boost", amount, 0).setSaved(false));
+		}
+
+		if (airBelow) {
+			return;
+		}
+
+		BlockPos here = new BlockPos(this);
+		boolean moved = !here.equals(this.soulSpeedPos);
+		this.soulSpeedPos = here;
+
+		// (1.20 wears the boots when the entity moves to another block)
+		if (moved && !this.world.isRemote && this.rand.nextFloat() < 0.04F
+				&& !(this instanceof EntityPlayer && ((EntityPlayer) this).capabilities.isCreativeMode)) {
+			this.getItemStackFromSlot(EntityEquipmentSlot.FEET).damageItem(1, this);
+		}
+
+		if (this.world.isRemote && this.ticksExisted % 5 == 0 && this.motionX != 0.0D && this.motionZ != 0.0D) {
+			this.world.spawnParticle(EnumParticleTypes.SOUL, this.posX + (this.rand.nextDouble() - 0.5D) * (double) this.width,
+					this.posY + 0.1D, this.posZ + (this.rand.nextDouble() - 0.5D) * (double) this.width,
+					this.motionX * -0.2D, 0.1D, this.motionZ * -0.2D, new int[0]);
+			float volume = this.rand.nextFloat() * 0.4F + this.rand.nextFloat() > 0.9F ? 0.6F : 0.0F;
+
+			if (volume > 0.0F) {
+				this.world.playSound(this.posX, this.posY, this.posZ, net.minecraft.init.AeroSounds.SOUL_ESCAPE,
+						this.getSoundCategory(), volume, 0.6F + this.rand.nextFloat() * 0.4F, false);
+			}
+		}
 	}
 
 	protected void frostWalk(BlockPos pos) {
@@ -1249,8 +1331,9 @@ public abstract class EntityLivingBase extends Entity {
 			IBlockState iblockstate = this.world.getBlockState(blockpos);
 			Block block = iblockstate.getBlock();
 
-			if (block instanceof net.minecraft.block.BlockScaffolding) {
-				return true; // Aero Client (1.20): scaffolding is climbable
+			if (block instanceof net.minecraft.block.BlockScaffolding || block instanceof net.minecraft.block.BlockNetherVines
+					|| block instanceof net.minecraft.block.BlockCaveVines) {
+				return true; // Aero Client (1.20): scaffolding and 1.20's vines are climbable
 			}
 
 			if (block != Blocks.LADDER && block != Blocks.VINE) {
@@ -2504,6 +2587,14 @@ public abstract class EntityLivingBase extends Entity {
 
 				if (this.getItemInUseCount() <= 25 && this.getItemInUseCount() % 4 == 0) {
 					this.updateItemUse(this.activeItemStack, 5);
+				}
+
+				if (itemstack.getItem() instanceof net.minecraft.item.ItemCrossbow) { // Aero Client (1.20)
+					((net.minecraft.item.ItemCrossbow) itemstack.getItem()).onUseTick(this.world, this, itemstack,
+							this.activeItemStackUseCount);
+					// 1.20's useOnRelease: a crossbow keeps loading until it is let go
+					--this.activeItemStackUseCount;
+					return;
 				}
 
 				if (--this.activeItemStackUseCount == 0 && !this.world.isRemote) {

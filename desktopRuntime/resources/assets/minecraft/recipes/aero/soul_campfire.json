@@ -10,10 +10,16 @@
             "item": "minecraft:stick",
             "data": 0
         },
-        "C": {
-            "item": "minecraft:soul_sand",
-            "data": 0
-        },
+        "C": [
+            {
+                "item": "minecraft:soul_sand",
+                "data": 0
+            },
+            {
+                "item": "minecraft:soul_soil",
+                "data": 0
+            }
+        ],
         "L": [
             {
                 "item": "minecraft:log",

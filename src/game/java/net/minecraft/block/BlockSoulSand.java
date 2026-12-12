@@ -28,6 +28,12 @@ public class BlockSoulSand extends Block {
 	 * Called When an Entity Collided with the Block
 	 */
 	public void onEntityCollidedWithBlock(World worldIn, BlockPos pos, IBlockState state, Entity entityIn) {
+		// Aero Client (Minecraft 1.20): Soul Speed boots don't sink in
+		if (entityIn instanceof net.minecraft.entity.EntityLivingBase
+				&& ((net.minecraft.entity.EntityLivingBase) entityIn).soulSpeedLevel() > 0) {
+			return;
+		}
+
 		entityIn.motionX *= 0.4D;
 		entityIn.motionZ *= 0.4D;
 	}

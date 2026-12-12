@@ -374,7 +374,8 @@ SHERDS = ["angler", "archer", "arms_up", "blade", "brewer", "burn", "danger", "e
           "heartbreak", "howl", "miner", "mourner", "plenty", "prize", "sheaf", "shelter", "skull", "snort"]
 
 
-HANGING_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "poplar", "cherry", "bamboo"]
+HANGING_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "poplar", "cherry", "bamboo", "crimson",
+                 "warped"]
 VANILLA_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak"]
 COPPER_STAGES = ["", "exposed_", "weathered_", "oxidized_"]
 AMETHYST_BUDS = ["small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud", "amethyst_cluster"]
@@ -424,6 +425,24 @@ BATCH5_ITEM_TEXTURES = CANDLES + ["glow_ink_sac", "glow_item_frame", "bamboo_raf
 BATCH5_OTHER_TEXTURES = ["entity/squid/glow_squid", "entity/camel/camel", "entity/sniffer/sniffer",
                          "entity/boat/bamboo", "entity/chest_boat/bamboo", "particle/glow", "entity/piglin/piglin",
                          "entity/piglin/piglin_brute", "entity/hoglin/hoglin"]
+NETHER_WOODS = ["crimson", "warped"]
+BATCH6_BLOCK_TEXTURES = (
+    ["%s%s_stem%s" % (st, w, t) for w in NETHER_WOODS for st in ("", "stripped_") for t in ("", "_top")]
+    + ["%s_%s" % (w, t) for w in NETHER_WOODS for t in ("planks", "door_bottom", "door_top", "trapdoor", "nylium",
+                                                          "nylium_side", "fungus", "roots")]
+    + ["weeping_vines", "weeping_vines_plant", "twisting_vines", "twisting_vines_plant", "nether_sprouts",
+       "warped_wart_block", "soul_soil", "soul_fire_0", "soul_fire_1", "soul_torch", "soul_lantern",
+       "crying_obsidian", "lodestone_side", "lodestone_top", "nether_gold_ore", "shroomlight", "moss_block",
+       "azalea_leaves", "flowering_azalea_leaves", "azalea_plant", "azalea_side", "azalea_top",
+       "flowering_azalea_side", "flowering_azalea_top", "cave_vines", "cave_vines_lit", "cave_vines_plant",
+       "cave_vines_plant_lit", "spore_blossom", "spore_blossom_base", "rooted_dirt", "hanging_roots"])
+BATCH6_ITEM_TEXTURES = ["crossbow_standby", "crossbow_pulling_0", "crossbow_pulling_1", "crossbow_pulling_2",
+                        "crossbow_arrow", "crossbow_firework", "glow_berries", "music_disc_pigstep",
+                        "piglin_banner_pattern", "warped_fungus_on_a_stick", "crimson_door", "warped_door",
+                        "soul_lantern", "nether_sprouts"]
+BATCH6_OTHER_TEXTURES = (["entity/strider/strider", "entity/strider/strider_cold", "entity/strider/strider_saddle",
+                          "entity/banner/piglin", "entity/shield/piglin", "particle/soul_fire_flame"]
+                         + ["particle/soul_%d" % i for i in range(11)])
 # the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
 SMITHING_SLOT_ICONS = ["empty_slot_smithing_template_armor_trim", "empty_slot_smithing_template_netherite_upgrade",
                        "empty_slot_sword", "empty_slot_pickaxe", "empty_slot_axe", "empty_slot_hoe",
@@ -511,6 +530,13 @@ def real_texture_map():
     for i in BATCH5_ITEM_TEXTURES:
         m["items/" + i] = "item/" + i
     for t in BATCH5_OTHER_TEXTURES:
+        m[t] = t
+    # Minecraft 1.20 batch 6
+    for b in BATCH6_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH6_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH6_OTHER_TEXTURES:
         m[t] = t
     return m
 
@@ -613,12 +639,20 @@ def fit_rotation(e):
         r["angle"] = rest
 
 
+# modern block texture names that 1.12 calls something else
+TEXTURE_NAMES_112 = {"mossy_cobblestone": "cobblestone_mossy", "nether_quartz_ore": "quartz_ore",
+                     "nether_bricks": "nether_brick", "red_nether_bricks": "red_nether_brick",
+                     "dirt_path_top": "grass_path_top"}
+
+
 def convert_modern_model(js):
     """A modern block model JSON -> 1.12 format (texture paths, parent, unsupported keys)."""
     def tex(v):
         if not isinstance(v, str) or v.startswith("#"):
             return v
         v = v.replace("minecraft:", "")
+        if v.startswith("block/") and v[len("block/"):] in TEXTURE_NAMES_112:
+            return "blocks/" + TEXTURE_NAMES_112[v[len("block/"):]]
         if v.startswith("block/"):
             return "blocks/" + v[len("block/"):]
         if v.startswith("item/"):
@@ -1265,12 +1299,17 @@ def make_trims():
             item_model(name, js)
 
 
-def import_modern_item_model(name, dst=None):
-    """A Mojang 1.20.1 item model (and its item-model parents) converted to 1.12."""
+def import_modern_item_model(name, dst=None, overrides=False):
+    """A Mojang 1.20.1 item model (and its item-model parents) converted to 1.12.
+    With overrides=True its "overrides" (predicate -> model) are kept too."""
     cp = os.path.join(MODEL_CACHE, "modern_items", name + ".json")
     if REAL120_DIR:
         with open(os.path.join(REAL120_DIR, "models", "item", name + ".json")) as f:
-            js = convert_modern_model(json.load(f))
+            raw = json.load(f)
+            js = convert_modern_model(raw)
+        if overrides and "overrides" in raw:
+            js["overrides"] = [{"predicate": o["predicate"], "model": o["model"].replace("minecraft:", "")}
+                               for o in raw["overrides"]]
         os.makedirs(os.path.dirname(cp), exist_ok=True)
         with open(cp, "w") as f:
             json.dump(js, f, indent=2)
@@ -1418,6 +1457,60 @@ def make_batch5():
         import_modern_item_model(i)
 
 
+def make_batch6():
+    """Minecraft 1.20 batch 6: crimson and warped wood and plants, nylium, soul soil,
+    soul fire, soul torch and lantern, crying obsidian, lodestone, nether gold ore,
+    shroomlight, warped wart block, lush cave blocks, 1.20's cobblestone walls,
+    the crossbow and the other new items."""
+    for w in NETHER_WOODS:
+        log_with_none(w + "_stem", w + "_hyphae")
+        log_with_none("stripped_%s_stem" % w, "stripped_%s_hyphae" % w)
+        log_with_none(w + "_hyphae", w + "_hyphae")
+        log_with_none("stripped_%s_hyphae" % w, "stripped_%s_hyphae" % w)
+        for b in (w + "_stem", "stripped_%s_stem" % w, w + "_hyphae", "stripped_%s_hyphae" % w):
+            import_modern_item_model(b)
+        for b in ("planks", "stairs", "fence", "fence_gate", "door", "trapdoor", "pressure_plate", "nylium",
+                  "fungus", "roots"):
+            import_modern_blockstate("%s_%s" % (w, b))
+        import_modern_model(w + "_slab")
+        import_modern_model(w + "_slab_top")
+        slab_blockstates(w, w + "_slab", w + "_slab_top", w + "_planks")
+        button_models(w, "blocks/%s_planks" % w)
+        import_modern_model(w + "_fence_inventory")
+        for b in ("planks", "stairs", "fence", "fence_gate", "trapdoor", "pressure_plate", "nylium", "fungus",
+                  "roots", "door"):
+            import_modern_item_model("%s_%s" % (w, b))
+    for b in ("weeping_vines", "weeping_vines_plant", "twisting_vines", "twisting_vines_plant", "nether_sprouts",
+              "warped_wart_block", "soul_soil", "soul_fire", "soul_lantern", "crying_obsidian", "lodestone",
+              "nether_gold_ore", "shroomlight", "moss_block", "moss_carpet", "azalea", "flowering_azalea",
+              "azalea_leaves", "flowering_azalea_leaves", "cave_vines", "cave_vines_plant", "spore_blossom",
+              "rooted_dirt", "hanging_roots"):
+        import_modern_blockstate(b)
+    for i in ("weeping_vines", "twisting_vines", "nether_sprouts", "warped_wart_block", "soul_soil", "soul_lantern",
+              "soul_torch", "crying_obsidian", "lodestone", "nether_gold_ore", "shroomlight", "moss_block",
+              "moss_carpet", "azalea", "flowering_azalea", "azalea_leaves", "flowering_azalea_leaves",
+              "spore_blossom", "rooted_dirt", "hanging_roots", "glow_berries", "warped_fungus_on_a_stick",
+              "music_disc_pigstep", "piglin_banner_pattern"):
+        import_modern_item_model(i)
+    # the soul torch: 1.12's torch is one block with facing up/north/south/west/east
+    wall = import_modern_blockstate("soul_wall_torch", dst="aero_tmp_soul_wall_torch")
+    os.remove(path("blockstates/aero_tmp_soul_wall_torch.json"))
+    written["blockstates"] -= 1
+    variants = dict(wall["variants"])
+    variants["facing=up"] = {"model": import_modern_model("soul_torch")}
+    blockstate("soul_torch", {"variants": variants})
+    # the crossbow, with its pulling / loaded models
+    for m in ("crossbow_pulling_0", "crossbow_pulling_1", "crossbow_pulling_2", "crossbow_arrow",
+              "crossbow_firework"):
+        import_modern_item_model(m)
+    import_modern_item_model("crossbow", overrides=True)
+    # 1.20's walls for cobblestone and mossy cobblestone (low and tall sides)
+    for w in ("cobblestone", "mossy_cobblestone"):
+        import_modern_blockstate(w + "_wall")
+        import_modern_model(w + "_wall_inventory")
+        import_modern_item_model(w + "_wall")
+
+
 def aero_sound_names():
     """Every sound event AeroSounds.java registers."""
     import re
@@ -1449,11 +1542,27 @@ def make_sounds():
         for n in names:
             e = sj[n]
             out = {"sounds": []}
-            for snd in e["sounds"][:MAX_SOUND_VARIANTS]:
+            variants = []
+            for snd in e["sounds"]:
                 if isinstance(snd, str):
                     snd = {"name": snd}
                 if snd.get("type") == "event":
-                    raise SystemExit("sound event %s refers to another event" % n)
+                    # (1.12 can't point at another event: use that event's sounds)
+                    for sub in sj[snd["name"]]["sounds"]:
+                        sub = {"name": sub} if isinstance(sub, str) else dict(sub)
+                        if sub.get("type") == "event":
+                            raise SystemExit("sound event %s refers to another event twice" % n)
+                        variants.append(sub)
+                else:
+                    variants.append(snd)
+            if not variants:
+                # 1.20 leaves some events silent (no sounds: fungus hit/fall). 1.12 can't
+                # play an event with no sounds, and refuses the whole sounds.json for a
+                # volume of 0, so it gets one sound at an inaudible volume.
+                step = n.rsplit(".", 1)[0] + ".step"
+                first = sj[step]["sounds"][0]
+                variants = [{"name": first if isinstance(first, str) else first["name"], "volume": 0.001}]
+            for snd in variants[:MAX_SOUND_VARIANTS]:
                 out["sounds"].append({k: snd[k] for k in ("name", "volume", "pitch", "weight", "stream") if k in snd})
                 src = os.path.join(REAL120_DIR, "sounds", snd["name"] + ".ogg")
                 dst = path("sounds/%s.ogg" % snd["name"])
@@ -1623,8 +1732,8 @@ def make_recipes():
     shapeless("poplar_planks_from_wood", [it("poplar_wood")], "poplar_planks", 4, group="planks")
     shapeless("poplar_planks_from_stripped_wood", [it("stripped_poplar_wood")], "poplar_planks", 4, group="planks")
 
-    # Cherry + Bamboo (Minecraft 1.20)
-    for w in ("cherry", "bamboo"):
+    # Cherry + Bamboo (Minecraft 1.20), crimson + warped (batch 6)
+    for w in ("cherry", "bamboo", "crimson", "warped"):
         Pw = it(w + "_planks")
         shaped(w + "_stairs", ["#  ", "## ", "###"], {"#": Pw}, w + "_stairs", 4, group="wooden_stairs")
         shaped(w + "_slab", ["###"], {"#": Pw}, w + "_slab", 6, group="wooden_slab")
@@ -1660,13 +1769,16 @@ def make_recipes():
         t = p + "_armor_trim_smithing_template"
         shaped(t, ["DTD", "DMD", "DDD"], {"D": it("diamond"), "T": it(t), "M": dup[p]}, t, 2)
     # Chiseled bookshelf: 6 planks + 3 wooden slabs (any wood)
-    planks_any = [it("planks", d) for d in range(6)] + [it(w + "_planks") for w in ("poplar", "cherry", "bamboo")]
-    slabs_any = [it("wooden_slab", d) for d in range(6)] + [it(w + "_slab") for w in ("poplar", "cherry", "bamboo")]
+    planks_any = [it("planks", d) for d in range(6)] + [it(w + "_planks") for w in ("poplar", "cherry", "bamboo",
+                                                                                     "crimson", "warped")]
+    slabs_any = [it("wooden_slab", d) for d in range(6)] + [it(w + "_slab") for w in ("poplar", "cherry", "bamboo",
+                                                                                      "crimson", "warped")]
     shaped("chiseled_bookshelf", ["###", "XXX", "###"], {"#": planks_any, "X": slabs_any}, "chiseled_bookshelf")
     # Hanging signs: 2 chains + 6 stripped logs, like 1.20
     logs = {w: it("stripped_%s_log" % w) for w in VANILLA_WOODS}
     logs.update({"poplar": it("stripped_poplar_log"), "cherry": it("stripped_cherry_log"),
-                 "bamboo": it("stripped_bamboo_block")})
+                 "bamboo": it("stripped_bamboo_block"), "crimson": it("stripped_crimson_stem"),
+                 "warped": it("stripped_warped_stem")})
     for w in HANGING_WOODS:
         shaped(w + "_hanging_sign", ["C C", "###", "###"], {"C": it("chain"), "#": logs[w]},
                w + "_hanging_sign", 6, group="hanging_sign")
@@ -1700,7 +1812,7 @@ def make_recipes():
     shapeless("cyan_dye_from_pitcher_plant", [it("pitcher_plant")], "dye", 2, data=6, group="cyan_dye")
 
     any_slab = [it("wooden_slab", d) for d in range(6)] + [it("poplar_slab"), it("cherry_slab"),
-                                                           it("bamboo_slab")]
+                                                           it("bamboo_slab"), it("crimson_slab"), it("warped_slab")]
     for meta, name, unloc, english in COLORS:
         wool = it("wool", meta)
         concrete = it("concrete", meta)
@@ -1749,8 +1861,8 @@ def make_recipes():
             + [it("stripped_%s_log" % w) for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak")])
     shaped("campfire", [" S ", "SCS", "LLL"], {"S": it("stick"), "C": [it("coal", 0), it("coal", 1)], "L": logs},
            "campfire")
-    shaped("soul_campfire", [" S ", "SCS", "LLL"], {"S": it("stick"), "C": it("soul_sand"), "L": logs},
-           "soul_campfire")
+    shaped("soul_campfire", [" S ", "SCS", "LLL"], {"S": it("stick"), "C": [it("soul_sand"), it("soul_soil")],
+                                                    "L": logs}, "soul_campfire")
     for w in DEEPSLATE_WALLS:
         full = "cobbled_deepslate" if w == "cobbled_deepslate" else (
             "polished_deepslate" if w == "polished_deepslate" else w + "s")
@@ -1789,6 +1901,28 @@ def make_recipes():
     shaped("bamboo_raft", ["# #", "###"], {"#": it("bamboo_planks")}, "bamboo_raft")
     shapeless("bamboo_chest_raft", [it("chest"), it("bamboo_raft")], "bamboo_chest_raft")
 
+    # Minecraft 1.20 batch 6
+    for w in NETHER_WOODS:
+        stems = [it(w + "_stem"), it("stripped_%s_stem" % w), it(w + "_hyphae"), it("stripped_%s_hyphae" % w)]
+        shapeless(w + "_planks", [stems], w + "_planks", 4, group="planks")
+        shaped(w + "_hyphae", ["##", "##"], {"#": it(w + "_stem")}, w + "_hyphae", 3, group="bark")
+        shaped("stripped_%s_hyphae" % w, ["##", "##"], {"#": it("stripped_%s_stem" % w)},
+               "stripped_%s_hyphae" % w, 3, group="bark")
+    soul_base = [it("soul_sand"), it("soul_soil")]
+    shaped("soul_torch", ["X", "#", "S"], {"X": [it("coal", 0), it("coal", 1)], "#": it("stick"), "S": soul_base},
+           "soul_torch", 4)
+    shaped("soul_lantern", ["XXX", "X#X", "XXX"], {"X": it("iron_nugget"), "#": it("soul_torch")}, "soul_lantern")
+    shaped("lodestone", ["SSS", "S#S", "SSS"], {"S": it("stonebrick", 3), "#": it("netherite_ingot")}, "lodestone")
+    shaped("crossbow", ["#&#", "~$~", " # "], {"#": it("stick"), "&": it("iron_ingot"), "~": it("string"),
+                                              "$": it("tripwire_hook")}, "crossbow")
+    shaped("moss_carpet", ["##"], {"#": it("moss_block")}, "moss_carpet", 3)
+    shaped("warped_fungus_on_a_stick", ["# ", " X"], {"#": it("fishing_rod"), "X": it("warped_fungus")},
+           "warped_fungus_on_a_stick")
+    shapeless("mossy_cobblestone_from_moss_block", [it("cobblestone"), it("moss_block")], "mossy_cobblestone",
+              group="mossy_cobblestone")
+    shapeless("mossy_stone_bricks_from_moss_block", [it("stonebrick", 0), it("moss_block")], "stonebrick",
+              data=1, group="mossy_stone_bricks")
+
     vanilla = set(n[:-5] for n in os.listdir(path("recipes")) if n.endswith(".json"))
     for name, r in RECIPES.items():
         if name in vanilla:
@@ -1804,7 +1938,7 @@ NO_POPLAR = {"trapdoor", "wooden_button", "wooden_pressure_plate", "wooden_door"
 
 
 def patch_vanilla_plank_recipes():
-    extra_planks = [{"item": "minecraft:%s_planks" % w} for w in ("poplar", "cherry", "bamboo")]
+    extra_planks = [{"item": "minecraft:%s_planks" % w} for w in ("poplar", "cherry", "bamboo", "crimson", "warped")]
     patched = []
     for fn in sorted(os.listdir(path("recipes"))):
         if not fn.endswith(".json") or fn[:-5] in NO_POPLAR:
@@ -2050,6 +2184,39 @@ def make_lang():
           "entity.GlowItemFrame.name=Glow Item Frame", "entity.Camel.name=Camel", "entity.Sniffer.name=Sniffer",
           "entity.BambooRaft.name=Bamboo Raft", "entity.Piglin.name=Piglin", "entity.PiglinBrute.name=Piglin Brute",
           "entity.Hoglin.name=Hoglin"]
+    # Minecraft 1.20 batch 6
+    for w, W in (("crimson", "Crimson"), ("warped", "Warped")):
+        L += ["tile.%sStem.name=%s Stem" % (w, W), "tile.stripped%sStem.name=Stripped %s Stem" % (W, W),
+              "tile.%sHyphae.name=%s Hyphae" % (w, W), "tile.stripped%sHyphae.name=Stripped %s Hyphae" % (W, W),
+              "tile.%sPlanks.name=%s Planks" % (w, W), "tile.stairs%s.name=%s Stairs" % (W, W),
+              "tile.%sSlab.name=%s Slab" % (w, W), "tile.%sFence.name=%s Fence" % (w, W),
+              "tile.%sFenceGate.name=%s Fence Gate" % (w, W), "tile.door%s.name=%s Door" % (W, W),
+              "item.door%s.name=%s Door" % (W, W), "tile.%sTrapdoor.name=%s Trapdoor" % (w, W),
+              "tile.%sButton.name=%s Button" % (w, W), "tile.%sPressurePlate.name=%s Pressure Plate" % (w, W),
+              "tile.%sNylium.name=%s Nylium" % (w, W), "tile.%sFungus.name=%s Fungus" % (w, W),
+              "tile.%sRoots.name=%s Roots" % (w, W)]
+    L += ["tile.soulSoil.name=Soul Soil", "tile.soulFire.name=Soul Fire", "tile.soulTorch.name=Soul Torch",
+          "tile.soulLantern.name=Soul Lantern", "tile.cryingObsidian.name=Crying Obsidian",
+          "tile.lodestone.name=Lodestone", "tile.netherGoldOre.name=Nether Gold Ore",
+          "tile.shroomlight.name=Shroomlight", "tile.warpedWartBlock.name=Warped Wart Block",
+          "tile.weepingVines.name=Weeping Vines", "tile.twistingVines.name=Twisting Vines",
+          "tile.netherSprouts.name=Nether Sprouts", "tile.mossBlock.name=Moss Block",
+          "tile.mossCarpet.name=Moss Carpet", "tile.azalea.name=Azalea", "tile.floweringAzalea.name=Flowering Azalea",
+          "tile.azaleaLeaves.name=Azalea Leaves", "tile.floweringAzaleaLeaves.name=Flowering Azalea Leaves",
+          "tile.caveVines.name=Cave Vines", "tile.sporeBlossom.name=Spore Blossom",
+          "tile.rootedDirt.name=Rooted Dirt", "tile.hangingRoots.name=Hanging Roots",
+          "item.crossbow.name=Crossbow", "item.crossbow.projectile=Projectile:", "item.glowBerries.name=Glow Berries",
+          "item.record.pigstep.desc=Lena Raine - Pigstep", "item.bannerPattern.name=Banner Pattern",
+          "item.bannerPattern.piglin.desc=Snout", "item.warpedFungusOnAStick.name=Warped Fungus on a Stick",
+          "item.lodestoneCompass.name=Lodestone Compass", "enchantment.soulSpeed=Soul Speed",
+          "enchantment.multishot=Multishot", "enchantment.quickCharge=Quick Charge",
+          "enchantment.piercing=Piercing", "entity.Strider.name=Strider"]
+    for unloc, english in (("white", "White"), ("orange", "Orange"), ("magenta", "Magenta"),
+                           ("lightBlue", "Light Blue"), ("yellow", "Yellow"), ("lime", "Lime"), ("pink", "Pink"),
+                           ("gray", "Gray"), ("silver", "Light Gray"), ("cyan", "Cyan"), ("purple", "Purple"),
+                           ("blue", "Blue"), ("brown", "Brown"), ("green", "Green"), ("red", "Red"),
+                           ("black", "Black")):
+        L.append("item.banner.piglin.%s=%s Snout" % (unloc, english))
     for color, english in zip(CANDLE_COLORS, ["White", "Orange", "Magenta", "Light Blue", "Yellow", "Lime", "Pink",
                                               "Gray", "Light Gray", "Cyan", "Purple", "Blue", "Brown", "Green",
                                               "Red", "Black"]):
@@ -2112,6 +2279,7 @@ def main():
     make_smithing_copper_amethyst()
     make_deepslate_bees()
     make_batch5()
+    make_batch6()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

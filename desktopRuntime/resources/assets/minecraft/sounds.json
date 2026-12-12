@@ -10159,5 +10159,3462 @@
       }
     ],
     "subtitle": "subtitles.entity.hoglin.step"
+  },
+  "block.cave_vines.pick_berries": {
+    "sounds": [
+      {
+        "name": "item/sweet_berries/pick_from_bush1"
+      },
+      {
+        "name": "item/sweet_berries/pick_from_bush2"
+      }
+    ],
+    "subtitle": "subtitles.block.sweet_berry_bush.pick_berries"
+  },
+  "entity.strider.ambient": {
+    "sounds": [
+      {
+        "name": "mob/strider/idle1"
+      },
+      {
+        "name": "mob/strider/idle2"
+      },
+      {
+        "name": "mob/strider/idle3"
+      },
+      {
+        "name": "mob/strider/idle4"
+      },
+      {
+        "name": "mob/strider/idle5"
+      },
+      {
+        "name": "mob/strider/idle6"
+      }
+    ],
+    "subtitle": "subtitles.entity.strider.idle"
+  },
+  "entity.strider.death": {
+    "sounds": [
+      {
+        "name": "mob/strider/death1"
+      },
+      {
+        "name": "mob/strider/death2"
+      },
+      {
+        "name": "mob/strider/death3"
+      },
+      {
+        "name": "mob/strider/death4"
+      }
+    ],
+    "subtitle": "subtitles.entity.strider.death"
+  },
+  "entity.strider.eat": {
+    "sounds": [
+      {
+        "name": "mob/strider/eat1"
+      },
+      {
+        "name": "mob/strider/eat2"
+      },
+      {
+        "name": "mob/strider/eat3"
+      }
+    ],
+    "subtitle": "subtitles.entity.strider.eat"
+  },
+  "entity.strider.happy": {
+    "sounds": [
+      {
+        "name": "mob/strider/happy1"
+      },
+      {
+        "name": "mob/strider/happy2"
+      },
+      {
+        "name": "mob/strider/happy3"
+      },
+      {
+        "name": "mob/strider/happy4"
+      },
+      {
+        "name": "mob/strider/happy5"
+      }
+    ],
+    "subtitle": "subtitles.entity.strider.happy"
+  },
+  "entity.strider.hurt": {
+    "sounds": [
+      {
+        "name": "mob/strider/hurt1"
+      },
+      {
+        "name": "mob/strider/hurt2"
+      },
+      {
+        "name": "mob/strider/hurt3"
+      },
+      {
+        "name": "mob/strider/hurt4"
+      }
+    ],
+    "subtitle": "subtitles.entity.strider.hurt"
+  },
+  "entity.strider.retreat": {
+    "sounds": [
+      {
+        "name": "mob/strider/retreat1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/strider/retreat2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/strider/retreat3",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/strider/retreat4",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/strider/retreat5",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.strider.retreat"
+  },
+  "entity.strider.saddle": {
+    "sounds": [
+      {
+        "name": "mob/horse/leather"
+      }
+    ]
+  },
+  "entity.strider.step": {
+    "sounds": [
+      {
+        "name": "mob/strider/step1",
+        "volume": 0.25
+      },
+      {
+        "name": "mob/strider/step2",
+        "volume": 0.25
+      },
+      {
+        "name": "mob/strider/step3",
+        "volume": 0.25
+      },
+      {
+        "name": "mob/strider/step4",
+        "volume": 0.25
+      },
+      {
+        "name": "mob/strider/step5",
+        "volume": 0.25
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "entity.strider.step_lava": {
+    "sounds": [
+      {
+        "name": "mob/strider/step_lava1",
+        "volume": 0.2
+      },
+      {
+        "name": "mob/strider/step_lava2",
+        "volume": 0.2
+      },
+      {
+        "name": "mob/strider/step_lava3",
+        "volume": 0.2
+      },
+      {
+        "name": "mob/strider/step_lava4",
+        "volume": 0.2
+      },
+      {
+        "name": "mob/strider/step_lava5",
+        "volume": 0.2
+      },
+      {
+        "name": "mob/strider/step_lava6",
+        "volume": 0.2
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "item.crossbow.hit": {
+    "sounds": [
+      {
+        "name": "random/bowhit1"
+      },
+      {
+        "name": "random/bowhit2"
+      },
+      {
+        "name": "random/bowhit3"
+      },
+      {
+        "name": "random/bowhit4"
+      }
+    ],
+    "subtitle": "subtitles.item.crossbow.hit"
+  },
+  "item.crossbow.loading_end": {
+    "sounds": [
+      {
+        "name": "item/crossbow/loading_end"
+      }
+    ],
+    "subtitle": "subtitles.item.crossbow.load"
+  },
+  "item.crossbow.loading_middle": {
+    "sounds": [
+      {
+        "name": "item/crossbow/loading_middle1",
+        "volume": 0.65
+      },
+      {
+        "name": "item/crossbow/loading_middle1",
+        "volume": 0.65,
+        "pitch": 0.95
+      },
+      {
+        "name": "item/crossbow/loading_middle1",
+        "volume": 0.65,
+        "pitch": 1.2
+      },
+      {
+        "name": "item/crossbow/loading_middle2",
+        "volume": 0.65
+      },
+      {
+        "name": "item/crossbow/loading_middle2",
+        "volume": 0.65,
+        "pitch": 0.9
+      },
+      {
+        "name": "item/crossbow/loading_middle2",
+        "volume": 0.65,
+        "pitch": 1.05
+      }
+    ]
+  },
+  "item.crossbow.loading_start": {
+    "sounds": [
+      {
+        "name": "item/crossbow/loading_start",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.item.crossbow.charge"
+  },
+  "item.crossbow.quick_charge_1": {
+    "sounds": [
+      {
+        "name": "item/crossbow/quick_charge/quick1_1",
+        "volume": 0.65
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick1_1",
+        "volume": 0.5,
+        "pitch": 0.9
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick1_2",
+        "volume": 0.65
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick1_2",
+        "volume": 0.65,
+        "pitch": 0.95
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick1_3",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.item.crossbow.charge"
+  },
+  "item.crossbow.quick_charge_2": {
+    "sounds": [
+      {
+        "name": "item/crossbow/quick_charge/quick2_1",
+        "volume": 0.65
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick2_1",
+        "volume": 0.5,
+        "pitch": 0.95
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick2_2",
+        "volume": 0.65
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick2_2",
+        "volume": 0.65,
+        "pitch": 0.95
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick2_2",
+        "volume": 0.65,
+        "pitch": 1.05
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick2_3",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.item.crossbow.charge"
+  },
+  "item.crossbow.quick_charge_3": {
+    "sounds": [
+      {
+        "name": "item/crossbow/quick_charge/quick3_1",
+        "volume": 0.65
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick3_1",
+        "volume": 0.5,
+        "pitch": 0.95
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick3_2",
+        "volume": 0.65
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick3_2",
+        "volume": 0.65,
+        "pitch": 0.95
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick3_2",
+        "volume": 0.65,
+        "pitch": 1.05
+      },
+      {
+        "name": "item/crossbow/quick_charge/quick3_3",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.item.crossbow.charge"
+  },
+  "item.crossbow.shoot": {
+    "sounds": [
+      {
+        "name": "item/crossbow/shoot1",
+        "volume": 0.8
+      },
+      {
+        "name": "item/crossbow/shoot1",
+        "volume": 0.9
+      },
+      {
+        "name": "item/crossbow/shoot1",
+        "volume": 0.9,
+        "pitch": 0.9
+      },
+      {
+        "name": "item/crossbow/shoot2",
+        "volume": 0.8
+      },
+      {
+        "name": "item/crossbow/shoot2",
+        "volume": 0.9
+      },
+      {
+        "name": "item/crossbow/shoot2",
+        "volume": 0.9,
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.item.crossbow.shoot"
+  },
+  "item.lodestone_compass.lock": {
+    "sounds": [
+      {
+        "name": "block/lodestone/lock1",
+        "pitch": 0.85
+      },
+      {
+        "name": "block/lodestone/lock1",
+        "pitch": 0.95
+      },
+      {
+        "name": "block/lodestone/lock2",
+        "pitch": 0.85
+      },
+      {
+        "name": "block/lodestone/lock2",
+        "pitch": 0.95
+      }
+    ],
+    "subtitle": "subtitles.item.lodestone_compass.lock"
+  },
+  "music_disc.pigstep": {
+    "sounds": [
+      {
+        "name": "records/pigstep",
+        "stream": true
+      }
+    ]
+  },
+  "particle.soul_escape": {
+    "sounds": [
+      {
+        "name": "enchant/soulspeed/soulspeed1",
+        "volume": 0.25
+      },
+      {
+        "name": "enchant/soulspeed/soulspeed2",
+        "volume": 0.25
+      },
+      {
+        "name": "enchant/soulspeed/soulspeed3",
+        "volume": 0.25
+      },
+      {
+        "name": "enchant/soulspeed/soulspeed4",
+        "volume": 0.25
+      },
+      {
+        "name": "enchant/soulspeed/soulspeed5",
+        "volume": 0.25
+      },
+      {
+        "name": "enchant/soulspeed/soulspeed6",
+        "volume": 0.25
+      }
+    ],
+    "subtitle": "subtitles.particle.soul_escape"
+  },
+  "block.soul_soil.break": {
+    "sounds": [
+      {
+        "name": "block/soul_soil/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "block/soul_soil/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "block/soul_soil/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "block/soul_soil/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "block/soul_soil/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "block/soul_soil/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.soul_soil.step": {
+    "sounds": [
+      {
+        "name": "block/soul_soil/step1"
+      },
+      {
+        "name": "block/soul_soil/step2"
+      },
+      {
+        "name": "block/soul_soil/step3"
+      },
+      {
+        "name": "block/soul_soil/step4"
+      },
+      {
+        "name": "block/soul_soil/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.soul_soil.place": {
+    "sounds": [
+      {
+        "name": "block/soul_soil/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "block/soul_soil/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "block/soul_soil/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "block/soul_soil/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "block/soul_soil/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "block/soul_soil/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.soul_soil.hit": {
+    "sounds": [
+      {
+        "name": "block/soul_soil/step1",
+        "volume": 0.66
+      },
+      {
+        "name": "block/soul_soil/step2",
+        "volume": 0.66
+      },
+      {
+        "name": "block/soul_soil/step3",
+        "volume": 0.66
+      },
+      {
+        "name": "block/soul_soil/step4",
+        "volume": 0.66
+      },
+      {
+        "name": "block/soul_soil/step5",
+        "volume": 0.66
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.soul_soil.fall": {
+    "sounds": [
+      {
+        "name": "block/soul_soil/step1"
+      },
+      {
+        "name": "block/soul_soil/step2"
+      },
+      {
+        "name": "block/soul_soil/step3"
+      },
+      {
+        "name": "block/soul_soil/step4"
+      },
+      {
+        "name": "block/soul_soil/step5"
+      }
+    ]
+  },
+  "block.soul_sand.break": {
+    "sounds": [
+      {
+        "name": "block/soul_sand/break1"
+      },
+      {
+        "name": "block/soul_sand/break2"
+      },
+      {
+        "name": "block/soul_sand/break3"
+      },
+      {
+        "name": "block/soul_sand/break4"
+      },
+      {
+        "name": "block/soul_sand/break5"
+      },
+      {
+        "name": "block/soul_sand/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.soul_sand.step": {
+    "sounds": [
+      {
+        "name": "block/soul_sand/step1"
+      },
+      {
+        "name": "block/soul_sand/step2"
+      },
+      {
+        "name": "block/soul_sand/step3"
+      },
+      {
+        "name": "block/soul_sand/step4"
+      },
+      {
+        "name": "block/soul_sand/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.soul_sand.place": {
+    "sounds": [
+      {
+        "name": "block/soul_sand/break1"
+      },
+      {
+        "name": "block/soul_sand/break2"
+      },
+      {
+        "name": "block/soul_sand/break3"
+      },
+      {
+        "name": "block/soul_sand/break4"
+      },
+      {
+        "name": "block/soul_sand/break5"
+      },
+      {
+        "name": "block/soul_sand/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.soul_sand.hit": {
+    "sounds": [
+      {
+        "name": "block/soul_sand/step1",
+        "volume": 0.55
+      },
+      {
+        "name": "block/soul_sand/step2",
+        "volume": 0.55
+      },
+      {
+        "name": "block/soul_sand/step3",
+        "volume": 0.55
+      },
+      {
+        "name": "block/soul_sand/step4",
+        "volume": 0.55
+      },
+      {
+        "name": "block/soul_sand/step5",
+        "volume": 0.55
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.soul_sand.fall": {
+    "sounds": [
+      {
+        "name": "block/soul_sand/step1"
+      },
+      {
+        "name": "block/soul_sand/step2"
+      },
+      {
+        "name": "block/soul_sand/step3"
+      },
+      {
+        "name": "block/soul_sand/step4"
+      },
+      {
+        "name": "block/soul_sand/step5"
+      }
+    ]
+  },
+  "block.lodestone.break": {
+    "sounds": [
+      {
+        "name": "dig/stone1"
+      },
+      {
+        "name": "dig/stone2"
+      },
+      {
+        "name": "dig/stone3"
+      },
+      {
+        "name": "dig/stone4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.lodestone.step": {
+    "sounds": [
+      {
+        "name": "step/stone1"
+      },
+      {
+        "name": "step/stone2"
+      },
+      {
+        "name": "step/stone3"
+      },
+      {
+        "name": "step/stone4"
+      },
+      {
+        "name": "step/stone5"
+      },
+      {
+        "name": "step/stone6"
+      }
+    ]
+  },
+  "block.lodestone.place": {
+    "sounds": [
+      {
+        "name": "block/lodestone/place1"
+      },
+      {
+        "name": "block/lodestone/place2"
+      },
+      {
+        "name": "block/lodestone/place3"
+      },
+      {
+        "name": "block/lodestone/place4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.lodestone.hit": {
+    "sounds": [
+      {
+        "name": "step/stone1"
+      },
+      {
+        "name": "step/stone2"
+      },
+      {
+        "name": "step/stone3"
+      },
+      {
+        "name": "step/stone4"
+      },
+      {
+        "name": "step/stone5"
+      },
+      {
+        "name": "step/stone6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.lodestone.fall": {
+    "sounds": [
+      {
+        "name": "step/stone1"
+      },
+      {
+        "name": "step/stone2"
+      },
+      {
+        "name": "step/stone3"
+      },
+      {
+        "name": "step/stone4"
+      },
+      {
+        "name": "step/stone5"
+      },
+      {
+        "name": "step/stone6"
+      }
+    ]
+  },
+  "block.nether_gold_ore.break": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/break1"
+      },
+      {
+        "name": "block/nether_ore/break2"
+      },
+      {
+        "name": "block/nether_ore/break3"
+      },
+      {
+        "name": "block/nether_ore/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nether_gold_ore.step": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/step1"
+      },
+      {
+        "name": "block/nether_ore/step2"
+      },
+      {
+        "name": "block/nether_ore/step3"
+      },
+      {
+        "name": "block/nether_ore/step4"
+      },
+      {
+        "name": "block/nether_ore/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nether_gold_ore.place": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/break1"
+      },
+      {
+        "name": "block/nether_ore/break2"
+      },
+      {
+        "name": "block/nether_ore/break3"
+      },
+      {
+        "name": "block/nether_ore/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nether_gold_ore.hit": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/step1"
+      },
+      {
+        "name": "block/nether_ore/step2"
+      },
+      {
+        "name": "block/nether_ore/step3"
+      },
+      {
+        "name": "block/nether_ore/step4"
+      },
+      {
+        "name": "block/nether_ore/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nether_gold_ore.fall": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/step1"
+      },
+      {
+        "name": "block/nether_ore/step2"
+      },
+      {
+        "name": "block/nether_ore/step3"
+      },
+      {
+        "name": "block/nether_ore/step4"
+      },
+      {
+        "name": "block/nether_ore/step5"
+      }
+    ]
+  },
+  "block.shroomlight.break": {
+    "sounds": [
+      {
+        "name": "block/shroomlight/break1"
+      },
+      {
+        "name": "block/shroomlight/break2"
+      },
+      {
+        "name": "block/shroomlight/break3"
+      },
+      {
+        "name": "block/shroomlight/break4"
+      },
+      {
+        "name": "block/shroomlight/break5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.shroomlight.step": {
+    "sounds": [
+      {
+        "name": "block/shroomlight/step1"
+      },
+      {
+        "name": "block/shroomlight/step2"
+      },
+      {
+        "name": "block/shroomlight/step3"
+      },
+      {
+        "name": "block/shroomlight/step4"
+      },
+      {
+        "name": "block/shroomlight/step5"
+      },
+      {
+        "name": "block/shroomlight/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.shroomlight.place": {
+    "sounds": [
+      {
+        "name": "block/shroomlight/break1"
+      },
+      {
+        "name": "block/shroomlight/break2"
+      },
+      {
+        "name": "block/shroomlight/break3"
+      },
+      {
+        "name": "block/shroomlight/break4"
+      },
+      {
+        "name": "block/shroomlight/break5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.shroomlight.hit": {
+    "sounds": [
+      {
+        "name": "block/shroomlight/step1"
+      },
+      {
+        "name": "block/shroomlight/step2"
+      },
+      {
+        "name": "block/shroomlight/step3"
+      },
+      {
+        "name": "block/shroomlight/step4"
+      },
+      {
+        "name": "block/shroomlight/step5"
+      },
+      {
+        "name": "block/shroomlight/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.shroomlight.fall": {
+    "sounds": [
+      {
+        "name": "block/shroomlight/step1"
+      },
+      {
+        "name": "block/shroomlight/step2"
+      },
+      {
+        "name": "block/shroomlight/step3"
+      },
+      {
+        "name": "block/shroomlight/step4"
+      },
+      {
+        "name": "block/shroomlight/step5"
+      },
+      {
+        "name": "block/shroomlight/step6"
+      }
+    ]
+  },
+  "block.wart_block.break": {
+    "sounds": [
+      {
+        "name": "block/netherwart/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "block/netherwart/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "block/netherwart/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "block/netherwart/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "block/netherwart/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "block/netherwart/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.wart_block.step": {
+    "sounds": [
+      {
+        "name": "block/netherwart/step1"
+      },
+      {
+        "name": "block/netherwart/step2"
+      },
+      {
+        "name": "block/netherwart/step3"
+      },
+      {
+        "name": "block/netherwart/step4"
+      },
+      {
+        "name": "block/netherwart/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.wart_block.place": {
+    "sounds": [
+      {
+        "name": "block/netherwart/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "block/netherwart/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "block/netherwart/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "block/netherwart/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "block/netherwart/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "block/netherwart/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.wart_block.hit": {
+    "sounds": [
+      {
+        "name": "block/netherwart/step1",
+        "volume": 0.7
+      },
+      {
+        "name": "block/netherwart/step2",
+        "volume": 0.7
+      },
+      {
+        "name": "block/netherwart/step3",
+        "volume": 0.7
+      },
+      {
+        "name": "block/netherwart/step4",
+        "volume": 0.7
+      },
+      {
+        "name": "block/netherwart/step5",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.wart_block.fall": {
+    "sounds": [
+      {
+        "name": "block/netherwart/step1"
+      },
+      {
+        "name": "block/netherwart/step2"
+      },
+      {
+        "name": "block/netherwart/step3"
+      },
+      {
+        "name": "block/netherwart/step4"
+      },
+      {
+        "name": "block/netherwart/step5"
+      }
+    ]
+  },
+  "block.nylium.break": {
+    "sounds": [
+      {
+        "name": "block/nylium/break1",
+        "volume": 0.85
+      },
+      {
+        "name": "block/nylium/break2",
+        "volume": 0.85
+      },
+      {
+        "name": "block/nylium/break3",
+        "volume": 0.85
+      },
+      {
+        "name": "block/nylium/break4",
+        "volume": 0.85
+      },
+      {
+        "name": "block/nylium/break5",
+        "volume": 0.85
+      },
+      {
+        "name": "block/nylium/break6",
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nylium.step": {
+    "sounds": [
+      {
+        "name": "block/nylium/step1"
+      },
+      {
+        "name": "block/nylium/step2"
+      },
+      {
+        "name": "block/nylium/step3"
+      },
+      {
+        "name": "block/nylium/step4"
+      },
+      {
+        "name": "block/nylium/step5"
+      },
+      {
+        "name": "block/nylium/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nylium.place": {
+    "sounds": [
+      {
+        "name": "block/nylium/break1",
+        "volume": 0.85
+      },
+      {
+        "name": "block/nylium/break2",
+        "volume": 0.85
+      },
+      {
+        "name": "block/nylium/break3",
+        "volume": 0.85
+      },
+      {
+        "name": "block/nylium/break4",
+        "volume": 0.85
+      },
+      {
+        "name": "block/nylium/break5",
+        "volume": 0.85
+      },
+      {
+        "name": "block/nylium/break6",
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nylium.hit": {
+    "sounds": [
+      {
+        "name": "block/nylium/step1"
+      },
+      {
+        "name": "block/nylium/step2"
+      },
+      {
+        "name": "block/nylium/step3"
+      },
+      {
+        "name": "block/nylium/step4"
+      },
+      {
+        "name": "block/nylium/step5"
+      },
+      {
+        "name": "block/nylium/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nylium.fall": {
+    "sounds": [
+      {
+        "name": "block/nylium/step1"
+      },
+      {
+        "name": "block/nylium/step2"
+      },
+      {
+        "name": "block/nylium/step3"
+      },
+      {
+        "name": "block/nylium/step4"
+      },
+      {
+        "name": "block/nylium/step5"
+      },
+      {
+        "name": "block/nylium/step6"
+      }
+    ]
+  },
+  "block.fungus.break": {
+    "sounds": [
+      {
+        "name": "block/fungus/break1"
+      },
+      {
+        "name": "block/fungus/break2"
+      },
+      {
+        "name": "block/fungus/break3"
+      },
+      {
+        "name": "block/fungus/break4"
+      },
+      {
+        "name": "block/fungus/break5"
+      },
+      {
+        "name": "block/fungus/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.fungus.step": {
+    "sounds": [
+      {
+        "name": "item/plant/netherwart1",
+        "volume": 0.9,
+        "pitch": 0.9
+      },
+      {
+        "name": "item/plant/netherwart1",
+        "volume": 0.9,
+        "pitch": 1.12
+      },
+      {
+        "name": "item/plant/netherwart2",
+        "volume": 0.9,
+        "pitch": 0.9
+      },
+      {
+        "name": "item/plant/netherwart2",
+        "volume": 0.9,
+        "pitch": 1.12
+      },
+      {
+        "name": "item/plant/netherwart3",
+        "volume": 0.9,
+        "pitch": 0.9
+      },
+      {
+        "name": "item/plant/netherwart3",
+        "volume": 0.9,
+        "pitch": 1.12
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.fungus.place": {
+    "sounds": [
+      {
+        "name": "block/fungus/break1"
+      },
+      {
+        "name": "block/fungus/break2"
+      },
+      {
+        "name": "block/fungus/break3"
+      },
+      {
+        "name": "block/fungus/break4"
+      },
+      {
+        "name": "block/fungus/break5"
+      },
+      {
+        "name": "block/fungus/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.fungus.hit": {
+    "sounds": [
+      {
+        "name": "item/plant/netherwart1",
+        "volume": 0.001
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.fungus.fall": {
+    "sounds": [
+      {
+        "name": "item/plant/netherwart1",
+        "volume": 0.001
+      }
+    ]
+  },
+  "block.roots.break": {
+    "sounds": [
+      {
+        "name": "block/roots/break1"
+      },
+      {
+        "name": "block/roots/break2"
+      },
+      {
+        "name": "block/roots/break3"
+      },
+      {
+        "name": "block/roots/break4"
+      },
+      {
+        "name": "block/roots/break5"
+      },
+      {
+        "name": "block/roots/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.roots.step": {
+    "sounds": [
+      {
+        "name": "block/roots/step1"
+      },
+      {
+        "name": "block/roots/step2"
+      },
+      {
+        "name": "block/roots/step3"
+      },
+      {
+        "name": "block/roots/step4"
+      },
+      {
+        "name": "block/roots/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.roots.place": {
+    "sounds": [
+      {
+        "name": "block/roots/break1"
+      },
+      {
+        "name": "block/roots/break2"
+      },
+      {
+        "name": "block/roots/break3"
+      },
+      {
+        "name": "block/roots/break4"
+      },
+      {
+        "name": "block/roots/break5"
+      },
+      {
+        "name": "block/roots/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.roots.hit": {
+    "sounds": [
+      {
+        "name": "block/roots/step1"
+      },
+      {
+        "name": "block/roots/step2"
+      },
+      {
+        "name": "block/roots/step3"
+      },
+      {
+        "name": "block/roots/step4"
+      },
+      {
+        "name": "block/roots/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.roots.fall": {
+    "sounds": [
+      {
+        "name": "block/roots/step1"
+      },
+      {
+        "name": "block/roots/step2"
+      },
+      {
+        "name": "block/roots/step3"
+      },
+      {
+        "name": "block/roots/step4"
+      },
+      {
+        "name": "block/roots/step5"
+      }
+    ]
+  },
+  "block.weeping_vines.break": {
+    "sounds": [
+      {
+        "name": "block/roots/break1"
+      },
+      {
+        "name": "block/roots/break2"
+      },
+      {
+        "name": "block/roots/break3"
+      },
+      {
+        "name": "block/roots/break4"
+      },
+      {
+        "name": "block/roots/break5"
+      },
+      {
+        "name": "block/roots/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.weeping_vines.step": {
+    "sounds": [
+      {
+        "name": "block/roots/step1"
+      },
+      {
+        "name": "block/roots/step2"
+      },
+      {
+        "name": "block/roots/step3"
+      },
+      {
+        "name": "block/roots/step4"
+      },
+      {
+        "name": "block/roots/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.weeping_vines.place": {
+    "sounds": [
+      {
+        "name": "block/roots/break1"
+      },
+      {
+        "name": "block/roots/break2"
+      },
+      {
+        "name": "block/roots/break3"
+      },
+      {
+        "name": "block/roots/break4"
+      },
+      {
+        "name": "block/roots/break5"
+      },
+      {
+        "name": "block/roots/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.weeping_vines.hit": {
+    "sounds": [
+      {
+        "name": "block/roots/break1"
+      },
+      {
+        "name": "block/roots/break2"
+      },
+      {
+        "name": "block/roots/break3"
+      },
+      {
+        "name": "block/roots/break4"
+      },
+      {
+        "name": "block/roots/break5"
+      },
+      {
+        "name": "block/roots/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.weeping_vines.fall": {
+    "sounds": [
+      {
+        "name": "block/roots/break1"
+      },
+      {
+        "name": "block/roots/break2"
+      },
+      {
+        "name": "block/roots/break3"
+      },
+      {
+        "name": "block/roots/break4"
+      },
+      {
+        "name": "block/roots/break5"
+      },
+      {
+        "name": "block/roots/break6"
+      }
+    ]
+  },
+  "block.nether_sprouts.break": {
+    "sounds": [
+      {
+        "name": "block/nether_sprouts/break1",
+        "volume": 0.7
+      },
+      {
+        "name": "block/nether_sprouts/break2",
+        "volume": 0.7
+      },
+      {
+        "name": "block/nether_sprouts/break3",
+        "volume": 0.7
+      },
+      {
+        "name": "block/nether_sprouts/break4",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nether_sprouts.step": {
+    "sounds": [
+      {
+        "name": "block/nether_sprouts/step1",
+        "volume": 0.5
+      },
+      {
+        "name": "block/nether_sprouts/step2",
+        "volume": 0.5
+      },
+      {
+        "name": "block/nether_sprouts/step3",
+        "volume": 0.5
+      },
+      {
+        "name": "block/nether_sprouts/step4",
+        "volume": 0.5
+      },
+      {
+        "name": "block/nether_sprouts/step5",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nether_sprouts.place": {
+    "sounds": [
+      {
+        "name": "block/nether_sprouts/break1",
+        "volume": 0.7
+      },
+      {
+        "name": "block/nether_sprouts/break2",
+        "volume": 0.7
+      },
+      {
+        "name": "block/nether_sprouts/break3",
+        "volume": 0.7
+      },
+      {
+        "name": "block/nether_sprouts/break4",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nether_sprouts.hit": {
+    "sounds": [
+      {
+        "name": "block/nether_sprouts/step1"
+      },
+      {
+        "name": "block/nether_sprouts/step2"
+      },
+      {
+        "name": "block/nether_sprouts/step3"
+      },
+      {
+        "name": "block/nether_sprouts/step4"
+      },
+      {
+        "name": "block/nether_sprouts/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nether_sprouts.fall": {
+    "sounds": [
+      {
+        "name": "block/nether_sprouts/step1"
+      },
+      {
+        "name": "block/nether_sprouts/step2"
+      },
+      {
+        "name": "block/nether_sprouts/step3"
+      },
+      {
+        "name": "block/nether_sprouts/step4"
+      },
+      {
+        "name": "block/nether_sprouts/step5"
+      }
+    ]
+  },
+  "block.moss.break": {
+    "sounds": [
+      {
+        "name": "block/moss/break1",
+        "volume": 0.95
+      },
+      {
+        "name": "block/moss/break2",
+        "volume": 0.93
+      },
+      {
+        "name": "block/moss/break3",
+        "volume": 0.93
+      },
+      {
+        "name": "block/moss/break4",
+        "volume": 0.93
+      },
+      {
+        "name": "block/moss/break5",
+        "volume": 0.93
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.moss.step": {
+    "sounds": [
+      {
+        "name": "block/moss/step1"
+      },
+      {
+        "name": "block/moss/step2"
+      },
+      {
+        "name": "block/moss/step3"
+      },
+      {
+        "name": "block/moss/step4"
+      },
+      {
+        "name": "block/moss/step5"
+      },
+      {
+        "name": "block/moss/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.moss.place": {
+    "sounds": [
+      {
+        "name": "block/moss/break1",
+        "volume": 0.93
+      },
+      {
+        "name": "block/moss/break2",
+        "volume": 0.93
+      },
+      {
+        "name": "block/moss/break3",
+        "volume": 0.93
+      },
+      {
+        "name": "block/moss/break4",
+        "volume": 0.93
+      },
+      {
+        "name": "block/moss/break5",
+        "volume": 0.93
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.moss.hit": {
+    "sounds": [
+      {
+        "name": "block/moss/step1"
+      },
+      {
+        "name": "block/moss/step2"
+      },
+      {
+        "name": "block/moss/step3"
+      },
+      {
+        "name": "block/moss/step4"
+      },
+      {
+        "name": "block/moss/step5"
+      },
+      {
+        "name": "block/moss/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.moss.fall": {
+    "sounds": [
+      {
+        "name": "block/moss/step1"
+      },
+      {
+        "name": "block/moss/step2"
+      },
+      {
+        "name": "block/moss/step3"
+      },
+      {
+        "name": "block/moss/step4"
+      },
+      {
+        "name": "block/moss/step5"
+      },
+      {
+        "name": "block/moss/step6"
+      }
+    ]
+  },
+  "block.moss_carpet.break": {
+    "sounds": [
+      {
+        "name": "block/moss/break1",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/break2",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/break3",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/break4",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/break5",
+        "volume": 0.9,
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.moss_carpet.step": {
+    "sounds": [
+      {
+        "name": "block/moss/step1",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step2",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step3",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step4",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step5",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step6",
+        "volume": 0.9,
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.moss_carpet.place": {
+    "sounds": [
+      {
+        "name": "block/moss/break1",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/break2",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/break3",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/break4",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/break5",
+        "volume": 0.9,
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.moss_carpet.hit": {
+    "sounds": [
+      {
+        "name": "block/moss/step1",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step2",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step3",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step4",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step5",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step6",
+        "volume": 0.9,
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.moss_carpet.fall": {
+    "sounds": [
+      {
+        "name": "block/moss/step1",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step2",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step3",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step4",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step5",
+        "volume": 0.9,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/moss/step6",
+        "volume": 0.9,
+        "pitch": 1.1
+      }
+    ]
+  },
+  "block.azalea.break": {
+    "sounds": [
+      {
+        "name": "block/azalea/break1"
+      },
+      {
+        "name": "block/azalea/break2"
+      },
+      {
+        "name": "block/azalea/break3"
+      },
+      {
+        "name": "block/azalea/break4"
+      },
+      {
+        "name": "block/azalea/break5"
+      },
+      {
+        "name": "block/azalea/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.azalea.step": {
+    "sounds": [
+      {
+        "name": "block/azalea/step1"
+      },
+      {
+        "name": "block/azalea/step2"
+      },
+      {
+        "name": "block/azalea/step3"
+      },
+      {
+        "name": "block/azalea/step4"
+      },
+      {
+        "name": "block/azalea/step5"
+      },
+      {
+        "name": "block/azalea/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.azalea.place": {
+    "sounds": [
+      {
+        "name": "block/azalea/break1"
+      },
+      {
+        "name": "block/azalea/break2"
+      },
+      {
+        "name": "block/azalea/break3"
+      },
+      {
+        "name": "block/azalea/break4"
+      },
+      {
+        "name": "block/azalea/break5"
+      },
+      {
+        "name": "block/azalea/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.azalea.hit": {
+    "sounds": [
+      {
+        "name": "block/azalea/step1"
+      },
+      {
+        "name": "block/azalea/step2"
+      },
+      {
+        "name": "block/azalea/step3"
+      },
+      {
+        "name": "block/azalea/step4"
+      },
+      {
+        "name": "block/azalea/step5"
+      },
+      {
+        "name": "block/azalea/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.azalea.fall": {
+    "sounds": [
+      {
+        "name": "block/azalea/step1"
+      },
+      {
+        "name": "block/azalea/step2"
+      },
+      {
+        "name": "block/azalea/step3"
+      },
+      {
+        "name": "block/azalea/step4"
+      },
+      {
+        "name": "block/azalea/step5"
+      },
+      {
+        "name": "block/azalea/step6"
+      }
+    ]
+  },
+  "block.flowering_azalea.break": {
+    "sounds": [
+      {
+        "name": "block/azalea/break1"
+      },
+      {
+        "name": "block/azalea/break2"
+      },
+      {
+        "name": "block/azalea/break3"
+      },
+      {
+        "name": "block/azalea/break4"
+      },
+      {
+        "name": "block/azalea/break5"
+      },
+      {
+        "name": "block/azalea/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.flowering_azalea.step": {
+    "sounds": [
+      {
+        "name": "block/azalea/step1"
+      },
+      {
+        "name": "block/azalea/step2"
+      },
+      {
+        "name": "block/azalea/step3"
+      },
+      {
+        "name": "block/azalea/step4"
+      },
+      {
+        "name": "block/azalea/step5"
+      },
+      {
+        "name": "block/azalea/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.flowering_azalea.place": {
+    "sounds": [
+      {
+        "name": "block/azalea/break1"
+      },
+      {
+        "name": "block/azalea/break2"
+      },
+      {
+        "name": "block/azalea/break3"
+      },
+      {
+        "name": "block/azalea/break4"
+      },
+      {
+        "name": "block/azalea/break5"
+      },
+      {
+        "name": "block/azalea/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.flowering_azalea.hit": {
+    "sounds": [
+      {
+        "name": "block/azalea/step1"
+      },
+      {
+        "name": "block/azalea/step2"
+      },
+      {
+        "name": "block/azalea/step3"
+      },
+      {
+        "name": "block/azalea/step4"
+      },
+      {
+        "name": "block/azalea/step5"
+      },
+      {
+        "name": "block/azalea/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.flowering_azalea.fall": {
+    "sounds": [
+      {
+        "name": "block/azalea/step1"
+      },
+      {
+        "name": "block/azalea/step2"
+      },
+      {
+        "name": "block/azalea/step3"
+      },
+      {
+        "name": "block/azalea/step4"
+      },
+      {
+        "name": "block/azalea/step5"
+      },
+      {
+        "name": "block/azalea/step6"
+      }
+    ]
+  },
+  "block.azalea_leaves.break": {
+    "sounds": [
+      {
+        "name": "block/azalea_leaves/break1",
+        "volume": 0.85
+      },
+      {
+        "name": "block/azalea_leaves/break1",
+        "volume": 0.85,
+        "pitch": 0.92
+      },
+      {
+        "name": "block/azalea_leaves/break2",
+        "volume": 0.85
+      },
+      {
+        "name": "block/azalea_leaves/break2",
+        "volume": 0.85,
+        "pitch": 0.92
+      },
+      {
+        "name": "block/azalea_leaves/break3",
+        "volume": 0.85
+      },
+      {
+        "name": "block/azalea_leaves/break3",
+        "volume": 0.85,
+        "pitch": 0.92
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.azalea_leaves.step": {
+    "sounds": [
+      {
+        "name": "block/azalea_leaves/step1",
+        "volume": 0.85
+      },
+      {
+        "name": "block/azalea_leaves/step2",
+        "volume": 0.85
+      },
+      {
+        "name": "block/azalea_leaves/step3",
+        "volume": 0.85
+      },
+      {
+        "name": "block/azalea_leaves/step4",
+        "volume": 0.85
+      },
+      {
+        "name": "block/azalea_leaves/step5",
+        "volume": 0.85
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.azalea_leaves.place": {
+    "sounds": [
+      {
+        "name": "block/azalea_leaves/break1",
+        "volume": 0.85
+      },
+      {
+        "name": "block/azalea_leaves/break1",
+        "volume": 0.85,
+        "pitch": 0.92
+      },
+      {
+        "name": "block/azalea_leaves/break2",
+        "volume": 0.85
+      },
+      {
+        "name": "block/azalea_leaves/break2",
+        "volume": 0.85,
+        "pitch": 0.92
+      },
+      {
+        "name": "block/azalea_leaves/break3",
+        "volume": 0.85
+      },
+      {
+        "name": "block/azalea_leaves/break3",
+        "volume": 0.85,
+        "pitch": 0.92
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.azalea_leaves.hit": {
+    "sounds": [
+      {
+        "name": "block/azalea_leaves/step1",
+        "volume": 0.8
+      },
+      {
+        "name": "block/azalea_leaves/step2",
+        "volume": 0.8
+      },
+      {
+        "name": "block/azalea_leaves/step3",
+        "volume": 0.8
+      },
+      {
+        "name": "block/azalea_leaves/step4",
+        "volume": 0.8
+      },
+      {
+        "name": "block/azalea_leaves/step5",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.azalea_leaves.fall": {
+    "sounds": [
+      {
+        "name": "block/azalea_leaves/step1"
+      },
+      {
+        "name": "block/azalea_leaves/step2"
+      },
+      {
+        "name": "block/azalea_leaves/step3"
+      },
+      {
+        "name": "block/azalea_leaves/step4"
+      },
+      {
+        "name": "block/azalea_leaves/step5"
+      }
+    ]
+  },
+  "block.cave_vines.break": {
+    "sounds": [
+      {
+        "name": "block/cave_vines/break1"
+      },
+      {
+        "name": "block/cave_vines/break2"
+      },
+      {
+        "name": "block/cave_vines/break3"
+      },
+      {
+        "name": "block/cave_vines/break4"
+      },
+      {
+        "name": "block/cave_vines/break5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.cave_vines.step": {
+    "sounds": [
+      {
+        "name": "block/vine/climb1"
+      },
+      {
+        "name": "block/vine/climb2"
+      },
+      {
+        "name": "block/vine/climb3"
+      },
+      {
+        "name": "block/vine/climb4"
+      },
+      {
+        "name": "block/vine/climb5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.cave_vines.place": {
+    "sounds": [
+      {
+        "name": "block/cave_vines/break1"
+      },
+      {
+        "name": "block/cave_vines/break2"
+      },
+      {
+        "name": "block/cave_vines/break3"
+      },
+      {
+        "name": "block/cave_vines/break4"
+      },
+      {
+        "name": "block/cave_vines/break5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.cave_vines.hit": {
+    "sounds": [
+      {
+        "name": "block/vine/climb1"
+      },
+      {
+        "name": "block/vine/climb2"
+      },
+      {
+        "name": "block/vine/climb3"
+      },
+      {
+        "name": "block/vine/climb4"
+      },
+      {
+        "name": "block/vine/climb5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.cave_vines.fall": {
+    "sounds": [
+      {
+        "name": "block/vine/climb1"
+      },
+      {
+        "name": "block/vine/climb2"
+      },
+      {
+        "name": "block/vine/climb3"
+      },
+      {
+        "name": "block/vine/climb4"
+      },
+      {
+        "name": "block/vine/climb5"
+      }
+    ]
+  },
+  "block.spore_blossom.break": {
+    "sounds": [
+      {
+        "name": "block/spore_blossom/break1"
+      },
+      {
+        "name": "block/spore_blossom/break2"
+      },
+      {
+        "name": "block/spore_blossom/break3"
+      },
+      {
+        "name": "block/spore_blossom/break4"
+      },
+      {
+        "name": "block/spore_blossom/break5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.spore_blossom.step": {
+    "sounds": [
+      {
+        "name": "block/spore_blossom/step1"
+      },
+      {
+        "name": "block/spore_blossom/step2"
+      },
+      {
+        "name": "block/spore_blossom/step3"
+      },
+      {
+        "name": "block/spore_blossom/step4"
+      },
+      {
+        "name": "block/spore_blossom/step5"
+      },
+      {
+        "name": "block/spore_blossom/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.spore_blossom.place": {
+    "sounds": [
+      {
+        "name": "block/spore_blossom/break1"
+      },
+      {
+        "name": "block/spore_blossom/break2"
+      },
+      {
+        "name": "block/spore_blossom/break3"
+      },
+      {
+        "name": "block/spore_blossom/break4"
+      },
+      {
+        "name": "block/spore_blossom/break5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.spore_blossom.hit": {
+    "sounds": [
+      {
+        "name": "block/spore_blossom/step1"
+      },
+      {
+        "name": "block/spore_blossom/step2"
+      },
+      {
+        "name": "block/spore_blossom/step3"
+      },
+      {
+        "name": "block/spore_blossom/step4"
+      },
+      {
+        "name": "block/spore_blossom/step5"
+      },
+      {
+        "name": "block/spore_blossom/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.spore_blossom.fall": {
+    "sounds": [
+      {
+        "name": "block/spore_blossom/step1"
+      },
+      {
+        "name": "block/spore_blossom/step2"
+      },
+      {
+        "name": "block/spore_blossom/step3"
+      },
+      {
+        "name": "block/spore_blossom/step4"
+      },
+      {
+        "name": "block/spore_blossom/step5"
+      },
+      {
+        "name": "block/spore_blossom/step6"
+      }
+    ]
+  },
+  "block.rooted_dirt.break": {
+    "sounds": [
+      {
+        "name": "block/rooted_dirt/break1"
+      },
+      {
+        "name": "block/rooted_dirt/break2"
+      },
+      {
+        "name": "block/rooted_dirt/break3"
+      },
+      {
+        "name": "block/rooted_dirt/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.rooted_dirt.step": {
+    "sounds": [
+      {
+        "name": "block/rooted_dirt/step1"
+      },
+      {
+        "name": "block/rooted_dirt/step2"
+      },
+      {
+        "name": "block/rooted_dirt/step3"
+      },
+      {
+        "name": "block/rooted_dirt/step4"
+      },
+      {
+        "name": "block/rooted_dirt/step5"
+      },
+      {
+        "name": "block/rooted_dirt/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.rooted_dirt.place": {
+    "sounds": [
+      {
+        "name": "block/rooted_dirt/break1"
+      },
+      {
+        "name": "block/rooted_dirt/break2"
+      },
+      {
+        "name": "block/rooted_dirt/break3"
+      },
+      {
+        "name": "block/rooted_dirt/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.rooted_dirt.hit": {
+    "sounds": [
+      {
+        "name": "block/rooted_dirt/step1",
+        "volume": 0.8
+      },
+      {
+        "name": "block/rooted_dirt/step2",
+        "volume": 0.8
+      },
+      {
+        "name": "block/rooted_dirt/step3",
+        "volume": 0.8
+      },
+      {
+        "name": "block/rooted_dirt/step4",
+        "volume": 0.8
+      },
+      {
+        "name": "block/rooted_dirt/step5",
+        "volume": 0.8
+      },
+      {
+        "name": "block/rooted_dirt/step6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.rooted_dirt.fall": {
+    "sounds": [
+      {
+        "name": "block/rooted_dirt/step1"
+      },
+      {
+        "name": "block/rooted_dirt/step2"
+      },
+      {
+        "name": "block/rooted_dirt/step3"
+      },
+      {
+        "name": "block/rooted_dirt/step4"
+      },
+      {
+        "name": "block/rooted_dirt/step5"
+      },
+      {
+        "name": "block/rooted_dirt/step6"
+      }
+    ]
+  },
+  "block.hanging_roots.break": {
+    "sounds": [
+      {
+        "name": "block/hanging_roots/break1"
+      },
+      {
+        "name": "block/hanging_roots/break2"
+      },
+      {
+        "name": "block/hanging_roots/break3"
+      },
+      {
+        "name": "block/hanging_roots/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.hanging_roots.step": {
+    "sounds": [
+      {
+        "name": "block/hanging_roots/step1"
+      },
+      {
+        "name": "block/hanging_roots/step2"
+      },
+      {
+        "name": "block/hanging_roots/step3"
+      },
+      {
+        "name": "block/hanging_roots/step4"
+      },
+      {
+        "name": "block/hanging_roots/step5"
+      },
+      {
+        "name": "block/hanging_roots/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.hanging_roots.place": {
+    "sounds": [
+      {
+        "name": "block/hanging_roots/break1"
+      },
+      {
+        "name": "block/hanging_roots/break2"
+      },
+      {
+        "name": "block/hanging_roots/break3"
+      },
+      {
+        "name": "block/hanging_roots/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.hanging_roots.hit": {
+    "sounds": [
+      {
+        "name": "block/hanging_roots/step1"
+      },
+      {
+        "name": "block/hanging_roots/step2"
+      },
+      {
+        "name": "block/hanging_roots/step3"
+      },
+      {
+        "name": "block/hanging_roots/step4"
+      },
+      {
+        "name": "block/hanging_roots/step5"
+      },
+      {
+        "name": "block/hanging_roots/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.hanging_roots.fall": {
+    "sounds": [
+      {
+        "name": "block/hanging_roots/step1"
+      },
+      {
+        "name": "block/hanging_roots/step2"
+      },
+      {
+        "name": "block/hanging_roots/step3"
+      },
+      {
+        "name": "block/hanging_roots/step4"
+      },
+      {
+        "name": "block/hanging_roots/step5"
+      },
+      {
+        "name": "block/hanging_roots/step6"
+      }
+    ]
+  },
+  "block.nether_wood.break": {
+    "sounds": [
+      {
+        "name": "block/nether_wood/break1"
+      },
+      {
+        "name": "block/nether_wood/break2"
+      },
+      {
+        "name": "block/nether_wood/break3"
+      },
+      {
+        "name": "block/nether_wood/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nether_wood.step": {
+    "sounds": [
+      {
+        "name": "block/nether_wood/step1"
+      },
+      {
+        "name": "block/nether_wood/step2"
+      },
+      {
+        "name": "block/nether_wood/step3"
+      },
+      {
+        "name": "block/nether_wood/step4"
+      },
+      {
+        "name": "block/nether_wood/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nether_wood.place": {
+    "sounds": [
+      {
+        "name": "block/nether_wood/break1"
+      },
+      {
+        "name": "block/nether_wood/break2"
+      },
+      {
+        "name": "block/nether_wood/break3"
+      },
+      {
+        "name": "block/nether_wood/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nether_wood.hit": {
+    "sounds": [
+      {
+        "name": "block/nether_wood/step1"
+      },
+      {
+        "name": "block/nether_wood/step2"
+      },
+      {
+        "name": "block/nether_wood/step3"
+      },
+      {
+        "name": "block/nether_wood/step4"
+      },
+      {
+        "name": "block/nether_wood/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nether_wood.fall": {
+    "sounds": [
+      {
+        "name": "block/nether_wood/step1"
+      },
+      {
+        "name": "block/nether_wood/step2"
+      },
+      {
+        "name": "block/nether_wood/step3"
+      },
+      {
+        "name": "block/nether_wood/step4"
+      },
+      {
+        "name": "block/nether_wood/step5"
+      }
+    ]
+  },
+  "block.stem.break": {
+    "sounds": [
+      {
+        "name": "block/stem/break1"
+      },
+      {
+        "name": "block/stem/break2"
+      },
+      {
+        "name": "block/stem/break3"
+      },
+      {
+        "name": "block/stem/break4"
+      },
+      {
+        "name": "block/stem/break5"
+      },
+      {
+        "name": "block/stem/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.stem.step": {
+    "sounds": [
+      {
+        "name": "block/stem/step1"
+      },
+      {
+        "name": "block/stem/step2"
+      },
+      {
+        "name": "block/stem/step3"
+      },
+      {
+        "name": "block/stem/step4"
+      },
+      {
+        "name": "block/stem/step5"
+      },
+      {
+        "name": "block/stem/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.stem.place": {
+    "sounds": [
+      {
+        "name": "block/stem/break1",
+        "volume": 0.8,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/stem/break2",
+        "volume": 0.8,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/stem/break3",
+        "volume": 0.8,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/stem/break4",
+        "volume": 0.8,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/stem/break5",
+        "volume": 0.8,
+        "pitch": 1.1
+      },
+      {
+        "name": "block/stem/break6",
+        "volume": 0.8,
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.stem.hit": {
+    "sounds": [
+      {
+        "name": "block/stem/step1",
+        "volume": 0.8
+      },
+      {
+        "name": "block/stem/step2",
+        "volume": 0.8
+      },
+      {
+        "name": "block/stem/step3",
+        "volume": 0.8
+      },
+      {
+        "name": "block/stem/step4",
+        "volume": 0.8
+      },
+      {
+        "name": "block/stem/step5",
+        "volume": 0.8
+      },
+      {
+        "name": "block/stem/step6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.stem.fall": {
+    "sounds": [
+      {
+        "name": "block/stem/step1"
+      },
+      {
+        "name": "block/stem/step2"
+      },
+      {
+        "name": "block/stem/step3"
+      },
+      {
+        "name": "block/stem/step4"
+      },
+      {
+        "name": "block/stem/step5"
+      },
+      {
+        "name": "block/stem/step6"
+      }
+    ]
+  },
+  "block.nether_wood_hanging_sign.break": {
+    "sounds": [
+      {
+        "name": "block/nether_wood_hanging_sign/break1"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/break2"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/break3"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nether_wood_hanging_sign.step": {
+    "sounds": [
+      {
+        "name": "block/nether_wood_hanging_sign/step1"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/step2"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/step3"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/step4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nether_wood_hanging_sign.place": {
+    "sounds": [
+      {
+        "name": "block/nether_wood_hanging_sign/break1"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/break2"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/break3"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nether_wood_hanging_sign.hit": {
+    "sounds": [
+      {
+        "name": "block/nether_wood_hanging_sign/step1",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/step2",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/step3",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/step4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nether_wood_hanging_sign.fall": {
+    "sounds": [
+      {
+        "name": "block/nether_wood_hanging_sign/step1"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/step2"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/step3"
+      },
+      {
+        "name": "block/nether_wood_hanging_sign/step4"
+      }
+    ]
+  },
+  "block.netherrack.break": {
+    "sounds": [
+      {
+        "name": "block/netherrack/break1"
+      },
+      {
+        "name": "block/netherrack/break2"
+      },
+      {
+        "name": "block/netherrack/break3"
+      },
+      {
+        "name": "block/netherrack/break4"
+      },
+      {
+        "name": "block/netherrack/break5"
+      },
+      {
+        "name": "block/netherrack/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.netherrack.step": {
+    "sounds": [
+      {
+        "name": "block/netherrack/step1"
+      },
+      {
+        "name": "block/netherrack/step2"
+      },
+      {
+        "name": "block/netherrack/step3"
+      },
+      {
+        "name": "block/netherrack/step4"
+      },
+      {
+        "name": "block/netherrack/step5"
+      },
+      {
+        "name": "block/netherrack/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.netherrack.place": {
+    "sounds": [
+      {
+        "name": "block/netherrack/break1"
+      },
+      {
+        "name": "block/netherrack/break2"
+      },
+      {
+        "name": "block/netherrack/break3"
+      },
+      {
+        "name": "block/netherrack/break4"
+      },
+      {
+        "name": "block/netherrack/break5"
+      },
+      {
+        "name": "block/netherrack/break6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.netherrack.hit": {
+    "sounds": [
+      {
+        "name": "block/netherrack/step1",
+        "volume": 0.55
+      },
+      {
+        "name": "block/netherrack/step2",
+        "volume": 0.55
+      },
+      {
+        "name": "block/netherrack/step3",
+        "volume": 0.55
+      },
+      {
+        "name": "block/netherrack/step4",
+        "volume": 0.55
+      },
+      {
+        "name": "block/netherrack/step5",
+        "volume": 0.55
+      },
+      {
+        "name": "block/netherrack/step6",
+        "volume": 0.55
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.netherrack.fall": {
+    "sounds": [
+      {
+        "name": "block/netherrack/step1"
+      },
+      {
+        "name": "block/netherrack/step2"
+      },
+      {
+        "name": "block/netherrack/step3"
+      },
+      {
+        "name": "block/netherrack/step4"
+      },
+      {
+        "name": "block/netherrack/step5"
+      },
+      {
+        "name": "block/netherrack/step6"
+      }
+    ]
+  },
+  "block.nether_bricks.break": {
+    "sounds": [
+      {
+        "name": "block/nether_bricks/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_bricks/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_bricks/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_bricks/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_bricks/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_bricks/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nether_bricks.step": {
+    "sounds": [
+      {
+        "name": "block/nether_bricks/step1"
+      },
+      {
+        "name": "block/nether_bricks/step2"
+      },
+      {
+        "name": "block/nether_bricks/step3"
+      },
+      {
+        "name": "block/nether_bricks/step4"
+      },
+      {
+        "name": "block/nether_bricks/step5"
+      },
+      {
+        "name": "block/nether_bricks/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nether_bricks.place": {
+    "sounds": [
+      {
+        "name": "block/nether_bricks/break1",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_bricks/break2",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_bricks/break3",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_bricks/break4",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_bricks/break5",
+        "volume": 0.8
+      },
+      {
+        "name": "block/nether_bricks/break6",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nether_bricks.hit": {
+    "sounds": [
+      {
+        "name": "block/nether_bricks/step1"
+      },
+      {
+        "name": "block/nether_bricks/step2"
+      },
+      {
+        "name": "block/nether_bricks/step3"
+      },
+      {
+        "name": "block/nether_bricks/step4"
+      },
+      {
+        "name": "block/nether_bricks/step5"
+      },
+      {
+        "name": "block/nether_bricks/step6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nether_bricks.fall": {
+    "sounds": [
+      {
+        "name": "block/nether_bricks/step1"
+      },
+      {
+        "name": "block/nether_bricks/step2"
+      },
+      {
+        "name": "block/nether_bricks/step3"
+      },
+      {
+        "name": "block/nether_bricks/step4"
+      },
+      {
+        "name": "block/nether_bricks/step5"
+      },
+      {
+        "name": "block/nether_bricks/step6"
+      }
+    ]
+  },
+  "block.bone_block.break": {
+    "sounds": [
+      {
+        "name": "block/bone_block/break1",
+        "volume": 0.9
+      },
+      {
+        "name": "block/bone_block/break2",
+        "volume": 0.9
+      },
+      {
+        "name": "block/bone_block/break3",
+        "volume": 0.9
+      },
+      {
+        "name": "block/bone_block/break4",
+        "volume": 0.9
+      },
+      {
+        "name": "block/bone_block/break5",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.bone_block.step": {
+    "sounds": [
+      {
+        "name": "block/bone_block/step1"
+      },
+      {
+        "name": "block/bone_block/step2"
+      },
+      {
+        "name": "block/bone_block/step3"
+      },
+      {
+        "name": "block/bone_block/step4"
+      },
+      {
+        "name": "block/bone_block/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.bone_block.place": {
+    "sounds": [
+      {
+        "name": "block/bone_block/break1",
+        "volume": 0.9
+      },
+      {
+        "name": "block/bone_block/break2",
+        "volume": 0.9
+      },
+      {
+        "name": "block/bone_block/break3",
+        "volume": 0.9
+      },
+      {
+        "name": "block/bone_block/break4",
+        "volume": 0.9
+      },
+      {
+        "name": "block/bone_block/break5",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.bone_block.hit": {
+    "sounds": [
+      {
+        "name": "block/bone_block/step1"
+      },
+      {
+        "name": "block/bone_block/step2"
+      },
+      {
+        "name": "block/bone_block/step3"
+      },
+      {
+        "name": "block/bone_block/step4"
+      },
+      {
+        "name": "block/bone_block/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.bone_block.fall": {
+    "sounds": [
+      {
+        "name": "block/bone_block/step1"
+      },
+      {
+        "name": "block/bone_block/step2"
+      },
+      {
+        "name": "block/bone_block/step3"
+      },
+      {
+        "name": "block/bone_block/step4"
+      },
+      {
+        "name": "block/bone_block/step5"
+      }
+    ]
+  },
+  "block.nether_ore.break": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/break1"
+      },
+      {
+        "name": "block/nether_ore/break2"
+      },
+      {
+        "name": "block/nether_ore/break3"
+      },
+      {
+        "name": "block/nether_ore/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.nether_ore.step": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/step1"
+      },
+      {
+        "name": "block/nether_ore/step2"
+      },
+      {
+        "name": "block/nether_ore/step3"
+      },
+      {
+        "name": "block/nether_ore/step4"
+      },
+      {
+        "name": "block/nether_ore/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.nether_ore.place": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/break1"
+      },
+      {
+        "name": "block/nether_ore/break2"
+      },
+      {
+        "name": "block/nether_ore/break3"
+      },
+      {
+        "name": "block/nether_ore/break4"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.nether_ore.hit": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/step1"
+      },
+      {
+        "name": "block/nether_ore/step2"
+      },
+      {
+        "name": "block/nether_ore/step3"
+      },
+      {
+        "name": "block/nether_ore/step4"
+      },
+      {
+        "name": "block/nether_ore/step5"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.nether_ore.fall": {
+    "sounds": [
+      {
+        "name": "block/nether_ore/step1"
+      },
+      {
+        "name": "block/nether_ore/step2"
+      },
+      {
+        "name": "block/nether_ore/step3"
+      },
+      {
+        "name": "block/nether_ore/step4"
+      },
+      {
+        "name": "block/nether_ore/step5"
+      }
+    ]
   }
 }

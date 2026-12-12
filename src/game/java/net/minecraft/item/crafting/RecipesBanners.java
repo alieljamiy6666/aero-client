@@ -100,6 +100,10 @@ public class RecipesBanners {
 
 				if (itemstack.getItem().hasContainerItem()) {
 					nonnulllist.set(i, new ItemStack(itemstack.getItem().getContainerItem()));
+				} else if (BannerPattern.isPatternItem(itemstack)) {
+					ItemStack keep = itemstack.copy();
+					keep.func_190920_e(1);
+					nonnulllist.set(i, keep);
 				}
 			}
 

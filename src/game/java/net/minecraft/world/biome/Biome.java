@@ -436,8 +436,9 @@ public abstract class Biome {
 				.setHeightVariation(0.1F).setTemperature(0.8F).setRainfall(0.9F).setWaterColor(14745518)));
 		registerBiome(7, "river",
 				new BiomeRiver((new Biome.BiomeProperties("River")).setBaseHeight(-0.5F).setHeightVariation(0.0F)));
+		// Aero Client (1.20): "Hell" is shown by its 1.20 name, Nether Wastes
 		registerBiome(8, "hell", new BiomeHell(
-				(new Biome.BiomeProperties("Hell")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+				(new Biome.BiomeProperties("Nether Wastes")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
 		registerBiome(9, "sky", new BiomeEnd((new Biome.BiomeProperties("The End")).setRainDisabled()));
 		registerBiome(10, "frozen_ocean", new BiomeOcean((new Biome.BiomeProperties("FrozenOcean")).setBaseHeight(-1.0F)
 				.setHeightVariation(0.1F).setTemperature(0.0F).setRainfall(0.5F).setSnowEnabled()));
@@ -588,6 +589,15 @@ public abstract class Biome {
 				new BiomeMesa(false, true,
 						(new Biome.BiomeProperties("Mesa Plateau F M")).setBaseBiome("mesa_rock").setBaseHeight(0.45F)
 								.setHeightVariation(0.3F).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+		// Aero Client (Minecraft 1.20): the new Nether biomes
+		registerBiome(170, "soul_sand_valley", new BiomeNether120(BiomeNether120.Kind.SOUL_SAND_VALLEY,
+				(new Biome.BiomeProperties("Soul Sand Valley")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+		registerBiome(171, "crimson_forest", new BiomeNether120(BiomeNether120.Kind.CRIMSON_FOREST,
+				(new Biome.BiomeProperties("Crimson Forest")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+		registerBiome(172, "warped_forest", new BiomeNether120(BiomeNether120.Kind.WARPED_FOREST,
+				(new Biome.BiomeProperties("Warped Forest")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+		registerBiome(173, "basalt_deltas", new BiomeNether120(BiomeNether120.Kind.BASALT_DELTAS,
+				(new Biome.BiomeProperties("Basalt Deltas")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
 		registerBiome(167, "mutated_mesa_clear_rock",
 				new BiomeMesa(false, false,
 						(new Biome.BiomeProperties("Mesa Plateau M")).setBaseBiome("mesa_clear_rock")

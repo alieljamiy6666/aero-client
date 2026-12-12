@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/template_fire_side_alt",
+    "textures": {
+        "fire": "blocks/soul_fire_1"
+    }
+}

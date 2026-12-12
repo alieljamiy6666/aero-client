@@ -106,10 +106,10 @@ public class BlockAeroWall extends Block {
 	/** The outline: the post (8 wide) and each side (6 wide), 14 high when low, 16 when tall. */
 	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
 		state = this.getActualState(state, source, pos);
-		return this.outline(state, 1.0D);
+		return outline(state, 1.0D);
 	}
 
-	private AxisAlignedBB outline(IBlockState state, double tallHeight) {
+	static AxisAlignedBB outline(IBlockState state, double tallHeight) {
 		Side n = (Side) state.getValue(NORTH), e = (Side) state.getValue(EAST), s = (Side) state.getValue(SOUTH),
 				w = (Side) state.getValue(WEST);
 		boolean up = ((Boolean) state.getValue(UP)).booleanValue();
@@ -139,20 +139,20 @@ public class BlockAeroWall extends Block {
 			state = this.getActualState(state, worldIn, pos);
 		}
 
-		AxisAlignedBB b = this.outline(state, 1.5D);
+		AxisAlignedBB b = outline(state, 1.5D);
 		addCollisionBoxToList(pos, entityBox, collidingBoxes, new AxisAlignedBB(b.minX, 0.0D, b.minZ, b.maxX, 1.5D, b.maxZ));
 	}
 
 	@Nullable
 	public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos) {
-		AxisAlignedBB b = this.outline(this.getActualState(blockState, worldIn, pos), 1.5D);
+		AxisAlignedBB b = outline(this.getActualState(blockState, worldIn, pos), 1.5D);
 		return new AxisAlignedBB(b.minX, 0.0D, b.minZ, b.maxX, 1.5D, b.maxZ);
 	}
 
 	// ---------------------------------------------------------------- connections
 
 	/** 1.20's WallBlock.connectsTo. */
-	private boolean connectsTo(IBlockAccess world, BlockPos pos, EnumFacing towardsUs) {
+	private static boolean connectsTo(IBlockAccess world, BlockPos pos, EnumFacing towardsUs) {
 		IBlockState s = world.getBlockState(pos);
 		Block b = s.getBlock();
 		BlockFaceShape shape = s.func_193401_d(world, pos, towardsUs);
@@ -192,19 +192,28 @@ public class BlockAeroWall extends Block {
 	}
 
 	public IBlockState getActualState(IBlockState state, IBlockAccess world, BlockPos pos) {
-		BlockPos upPos = pos.up();
-		IBlockState above = world.getBlockState(upPos);
-		Side n = this.side(world, pos, EnumFacing.NORTH, above, upPos, TEST_NORTH);
-		Side e = this.side(world, pos, EnumFacing.EAST, above, upPos, TEST_EAST);
-		Side s = this.side(world, pos, EnumFacing.SOUTH, above, upPos, TEST_SOUTH);
-		Side w = this.side(world, pos, EnumFacing.WEST, above, upPos, TEST_WEST);
-		return state.withProperty(NORTH, n).withProperty(EAST, e).withProperty(SOUTH, s).withProperty(WEST, w)
-				.withProperty(UP, Boolean.valueOf(this.shouldRaisePost(n, e, s, w, above, world, upPos)));
+		return shape(state, world, pos);
 	}
 
-	private Side side(IBlockAccess world, BlockPos pos, EnumFacing dir, IBlockState above, BlockPos upPos,
+	/** 1.20's wall shape for this wall or a 1.12 cobblestone wall (both use these properties). */
+	static IBlockState shape(IBlockState state, IBlockAccess world, BlockPos pos) {
+		BlockPos upPos = pos.up();
+		IBlockState above = world.getBlockState(upPos);
+		Side n = side(world, pos, EnumFacing.NORTH, above, upPos, TEST_NORTH);
+		Side e = side(world, pos, EnumFacing.EAST, above, upPos, TEST_EAST);
+		Side s = side(world, pos, EnumFacing.SOUTH, above, upPos, TEST_SOUTH);
+		Side w = side(world, pos, EnumFacing.WEST, above, upPos, TEST_WEST);
+		return state.withProperty(NORTH, n).withProperty(EAST, e).withProperty(SOUTH, s).withProperty(WEST, w)
+				.withProperty(UP, Boolean.valueOf(shouldRaisePost(n, e, s, w, above, world, upPos)));
+	}
+
+	static boolean isWall(Block b) {
+		return b instanceof BlockAeroWall || b instanceof BlockWall;
+	}
+
+	private static Side side(IBlockAccess world, BlockPos pos, EnumFacing dir, IBlockState above, BlockPos upPos,
 			AxisAlignedBB test) {
-		if (!this.connectsTo(world, pos.offset(dir), dir.getOpposite())) {
+		if (!connectsTo(world, pos.offset(dir), dir.getOpposite())) {
 			return Side.NONE;
 		}
 
@@ -212,10 +221,9 @@ public class BlockAeroWall extends Block {
 	}
 
 	/** 1.20's WallBlock.shouldRaisePost. */
-	private boolean shouldRaisePost(Side n, Side e, Side s, Side w, IBlockState above, IBlockAccess world,
+	private static boolean shouldRaisePost(Side n, Side e, Side s, Side w, IBlockState above, IBlockAccess world,
 			BlockPos upPos) {
-		if (above.getBlock() instanceof BlockAeroWall
-				&& ((Boolean) above.getActualState(world, upPos).getValue(UP)).booleanValue()) {
+		if (isWall(above.getBlock()) && ((Boolean) above.getActualState(world, upPos).getValue(UP)).booleanValue()) {
 			return true;
 		}
 

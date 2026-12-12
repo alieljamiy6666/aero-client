@@ -11,7 +11,6 @@ import net.minecraft.entity.IEntityLivingData;
 import net.minecraft.entity.IRangedAttackMob;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIAttackMelee;
-import net.minecraft.entity.ai.EntityAIAttackRangedBow;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.ai.EntityAIHurtByTarget;
 import net.minecraft.entity.ai.EntityAILookIdle;
@@ -32,6 +31,8 @@ import net.minecraft.init.SoundEvents;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.AeroItems;
+import net.minecraft.item.ItemCrossbow;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
@@ -50,7 +51,7 @@ import net.minecraft.world.World;
 /**
  * Aero Client (Minecraft 1.20): the piglin. Lives in the Nether and guards
  * bastions. It attacks players who wear no gold armor (or who open a chest or
- * break gold near it), with a golden sword or a bow (1.12 has no crossbow).
+ * break gold near it), with a golden sword or a crossbow.
  * Give it a gold ingot, or drop one near it, and it admires the gold for 6
  * seconds and then throws back something from 1.20's bartering list. Taken
  * out of the Nether it turns into a zombie pigman after 15 seconds.
@@ -63,8 +64,7 @@ public class EntityPiglin extends EntityMob implements IRangedAttackMob {
 
 	public static final int ADMIRE_TICKS = 120, CONVERSION_TICKS = 300;
 
-	private final EntityAIAttackRangedBow<EntityPiglin> bowAttack = new EntityAIAttackRangedBow<EntityPiglin>(this, 1.0D,
-			20, 15.0F);
+	private final EntityPiglin.AICrossbow crossbowAttack = new EntityPiglin.AICrossbow(this);
 	private final EntityAIAttackMelee meleeAttack = new EntityAIAttackMelee(this, 1.0D, false);
 	private int admireTicks;
 	private int timeOutsideNether;
@@ -194,20 +194,24 @@ public class EntityPiglin extends EntityMob implements IRangedAttackMob {
 		this.world.spawnEntityInWorld(item);
 	}
 
-	/** 1.20's gameplay/piglin_bartering loot (with 1.12 stand-ins for missing items). */
+	private static net.minecraft.enchantment.Enchantment soulSpeed() {
+		return net.minecraft.enchantment.Enchantment.getEnchantmentByLocation("soul_speed");
+	}
+
+	/** 1.20's gameplay/piglin_bartering loot. */
 	public static ItemStack barter(net.lax1dude.eaglercraft.EaglercraftRandom r) {
 		int w = r.nextInt(459);
 
 		if ((w -= 5) < 0) {
 			ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
 			net.minecraft.item.ItemEnchantedBook.addEnchantment(book,
-					new net.minecraft.enchantment.EnchantmentData(Enchantments.DEPTH_STRIDER, 1 + r.nextInt(3)));
+					new net.minecraft.enchantment.EnchantmentData(soulSpeed(), 1 + r.nextInt(3)));
 			return book;
 		}
 
 		if ((w -= 8) < 0) {
 			ItemStack boots = new ItemStack(Items.IRON_BOOTS);
-			boots.addEnchantment(Enchantments.DEPTH_STRIDER, 1 + r.nextInt(3));
+			boots.addEnchantment(soulSpeed(), 1 + r.nextInt(3));
 			return boots;
 		}
 
@@ -244,7 +248,7 @@ public class EntityPiglin extends EntityMob implements IRangedAttackMob {
 		}
 
 		if ((w -= 40) < 0) {
-			return new ItemStack(Blocks.OBSIDIAN, 1 + r.nextInt(3)); // 1.20: crying obsidian
+			return new ItemStack(net.minecraft.block.AeroBlocks.CRYING_OBSIDIAN, 1 + r.nextInt(3));
 		}
 
 		if ((w -= 40) < 0) {
@@ -317,7 +321,7 @@ public class EntityPiglin extends EntityMob implements IRangedAttackMob {
 	public IEntityLivingData onInitialSpawn(DifficultyInstance difficulty, @Nullable IEntityLivingData livingdata) {
 		livingdata = super.onInitialSpawn(difficulty, livingdata);
 		this.setItemStackToSlot(EntityEquipmentSlot.MAINHAND,
-				new ItemStack(this.rand.nextFloat() < 0.5F ? Items.BOW : Items.GOLDEN_SWORD));
+				new ItemStack(this.rand.nextFloat() < 0.5F ? AeroItems.CROSSBOW : Items.GOLDEN_SWORD));
 		EntityEquipmentSlot[] slots = { EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST, EntityEquipmentSlot.LEGS,
 				EntityEquipmentSlot.FEET };
 		net.minecraft.item.Item[] gold = { Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS,
@@ -336,11 +340,10 @@ public class EntityPiglin extends EntityMob implements IRangedAttackMob {
 	public void setCombatTask() {
 		if (this.world != null && !this.world.isRemote) {
 			this.tasks.removeTask(this.meleeAttack);
-			this.tasks.removeTask(this.bowAttack);
+			this.tasks.removeTask(this.crossbowAttack);
 
-			if (this.getHeldItemMainhand().getItem() == Items.BOW) {
-				this.bowAttack.setAttackCooldown(this.world.getDifficulty() == EnumDifficulty.HARD ? 20 : 40);
-				this.tasks.addTask(3, this.bowAttack);
+			if (this.getHeldItemMainhand().getItem() instanceof ItemCrossbow) {
+				this.tasks.addTask(3, this.crossbowAttack);
 			} else {
 				this.tasks.addTask(3, this.meleeAttack);
 			}
@@ -355,17 +358,118 @@ public class EntityPiglin extends EntityMob implements IRangedAttackMob {
 		}
 	}
 
+	/**
+	 * 1.20's CrossbowAttackMob.performCrossbowAttack(this, 1.6F): shoots the
+	 * loaded crossbow at the target.
+	 */
 	public void attackEntityWithRangedAttack(EntityLivingBase target, float distanceFactor) {
-		EntityTippedArrow arrow = new EntityTippedArrow(this.world, this);
-		arrow.func_190547_a(this, distanceFactor);
-		double d0 = target.posX - this.posX;
-		double d1 = target.getEntityBoundingBox().minY + (double) (target.height / 3.0F) - arrow.posY;
-		double d2 = target.posZ - this.posZ;
-		double d3 = (double) MathHelper.sqrt(d0 * d0 + d2 * d2);
-		arrow.setThrowableHeading(d0, d1 + d3 * 0.2D, d2, 1.6F,
-				(float) (14 - this.world.getDifficulty().getDifficultyId() * 4));
-		this.playSound(SoundEvents.ENTITY_SKELETON_SHOOT, 1.0F, 1.0F / (this.getRNG().nextFloat() * 0.4F + 0.8F));
-		this.world.spawnEntityInWorld(arrow);
+		ItemStack crossbow = this.getHeldItemMainhand();
+
+		if (crossbow.getItem() instanceof ItemCrossbow) {
+			ItemCrossbow.shootAll(this.world, this, EnumHand.MAIN_HAND, crossbow, 1.6F,
+					(float) (14 - this.world.getDifficulty().getDifficultyId() * 4), target);
+			ItemCrossbow.setCharged(crossbow, false);
+		}
+	}
+
+	/**
+	 * 1.20's piglin crossbow fight (PiglinAi: SetWalkTargetFromAttackTargetIfTargetOutOfReach,
+	 * BackUpIfTooClose(5) and CrossbowAttack): it walks up to 8 blocks from the
+	 * target, backs away when closer than 5, and loads, waits 1-2 seconds and
+	 * shoots while it can see the target.
+	 */
+	static class AICrossbow extends net.minecraft.entity.ai.EntityAIBase {
+		private final EntityPiglin piglin;
+		private int state; // 0 unloaded, 1 loading, 2 loaded, 3 ready
+		private int attackDelay;
+		private int pathDelay;
+
+		AICrossbow(EntityPiglin piglin) {
+			this.piglin = piglin;
+			this.setMutexBits(3);
+		}
+
+		public boolean shouldExecute() {
+			EntityLivingBase t = this.piglin.getAttackTarget();
+			return t != null && t.isEntityAlive() && this.piglin.getHeldItemMainhand().getItem() instanceof ItemCrossbow;
+		}
+
+		public void startExecuting() {
+			this.piglin.setSwingingArms(true);
+		}
+
+		public void resetTask() {
+			this.piglin.setSwingingArms(false);
+			this.stopLoading();
+			this.state = 0;
+		}
+
+		private void stopLoading() {
+			if (this.piglin.isHandActive()) {
+				this.piglin.resetActiveHand();
+			}
+		}
+
+		public void updateTask() {
+			EntityLivingBase target = this.piglin.getAttackTarget();
+
+			if (target == null) {
+				return;
+			}
+
+			double d = this.piglin.getDistanceSqToEntity(target);
+			boolean canSee = this.piglin.getEntitySenses().canSee(target);
+			this.piglin.getLookHelper().setLookPositionWithEntity(target, 30.0F, 30.0F);
+
+			if (d > 64.0D || !canSee) {
+				if (--this.pathDelay <= 0) {
+					this.piglin.getNavigator().tryMoveToEntityLiving(target, 1.0D);
+					this.pathDelay = 20 + this.piglin.getRNG().nextInt(20);
+				}
+			} else {
+				this.pathDelay = 0;
+				this.piglin.getNavigator().clearPathEntity();
+
+				if (d < 25.0D) {
+					this.piglin.getMoveHelper().strafe(-0.75F, 0.0F);
+				}
+
+				this.piglin.faceEntity(target, 30.0F, 30.0F);
+			}
+
+			// out of range or out of sight: 1.20's CrossbowAttack stops (and unloads)
+			if (d > 64.0D || !canSee) {
+				if (this.state != 0) {
+					this.stopLoading();
+					ItemCrossbow.setCharged(this.piglin.getHeldItemMainhand(), false);
+					this.state = 0;
+				}
+
+				return;
+			}
+
+			ItemStack crossbow = this.piglin.getHeldItemMainhand();
+
+			if (this.state == 0) {
+				this.piglin.setActiveHand(EnumHand.MAIN_HAND);
+				this.state = 1;
+			} else if (this.state == 1) {
+				if (!this.piglin.isHandActive()) {
+					this.state = 0;
+				} else if (this.piglin.getItemInUseMaxCount() >= ItemCrossbow.chargeDuration(crossbow)) {
+					this.piglin.stopActiveHand();
+					this.state = 2;
+					this.attackDelay = 20 + this.piglin.getRNG().nextInt(20);
+				}
+			} else if (this.state == 2) {
+				if (--this.attackDelay <= 0) {
+					this.state = 3;
+				}
+			} else if (this.state == 3) {
+				this.piglin.attackEntityWithRangedAttack(target, 1.0F);
+				this.state = 0;
+			}
+		}
 	}
 
 	public void setSwingingArms(boolean swingingArms) {

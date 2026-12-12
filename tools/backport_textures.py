@@ -647,7 +647,9 @@ def find_broken(assets, writes):
             if not isinstance(e, dict) or "model" not in e:
                 bad.append(([rel], "bad blockstate entry"))
                 continue
-            ok, chain = model_chain(view, norm_model(e["model"]), need_particle=particle, block_model=True)
+            # (1.12's Variant always puts "block/" in front of a blockstate's model name)
+            ok, chain = model_chain(view, "block/" + e["model"].replace("minecraft:", ""), need_particle=particle,
+                                    block_model=True)
             if not ok:
                 bad.append(([rel] + chain, "model %s can't find all its parts" % e["model"]))
     return bad

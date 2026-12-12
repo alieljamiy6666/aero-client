@@ -148,7 +148,7 @@
         },
         {
           "type": "item",
-          "name": "minecraft:obsidian",
+          "name": "minecraft:crying_obsidian",
           "weight": 1,
           "functions": [
             {
@@ -203,8 +203,18 @@
           ]
         },
         {
-          "type": "empty",
-          "weight": 1
+          "type": "item",
+          "name": "minecraft:crimson_nylium",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2.0,
+                "max": 7.0
+              }
+            }
+          ]
         },
         {
           "type": "item",
@@ -291,12 +301,32 @@
           ]
         },
         {
-          "type": "empty",
-          "weight": 1
+          "type": "item",
+          "name": "minecraft:crimson_fungus",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2.0,
+                "max": 7.0
+              }
+            }
+          ]
         },
         {
-          "type": "empty",
-          "weight": 1
+          "type": "item",
+          "name": "minecraft:crimson_roots",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "set_count",
+              "count": {
+                "min": 2.0,
+                "max": 7.0
+              }
+            }
+          ]
         }
       ]
     },

@@ -3,6 +3,7 @@ package net.minecraft.world.gen;
 import java.util.List;
 import net.lax1dude.eaglercraft.EaglercraftRandom;
 import javax.annotation.Nullable;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockFalling;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
@@ -78,6 +79,8 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 	/** Aero Client (Minecraft 1.20): bastion remnants. */
 	private final net.minecraft.world.gen.structure.MapGenBastion genBastion;
 	private final MapGenBase genNetherCaves;
+	/** Aero Client (Minecraft 1.20): the surface noises of the 1.20 Nether biomes. */
+	private final NoiseGeneratorPerlin selectorNoise, patchNoise, netherrackNoise, wartNoise, surfaceDepthNoise;
 	double[] pnr;
 	double[] ar;
 	double[] br;
@@ -100,6 +103,108 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		this.scaleNoise = new NoiseGeneratorOctaves(this.rand, 10);
 		this.depthNoise = new NoiseGeneratorOctaves(this.rand, 16);
 		worldIn.setSeaLevel(63);
+		EaglercraftRandom r120 = new EaglercraftRandom(seed ^ 0x53757266L);
+		this.selectorNoise = new NoiseGeneratorPerlin(r120, 1);
+		this.patchNoise = new NoiseGeneratorPerlin(r120, 1);
+		this.netherrackNoise = new NoiseGeneratorPerlin(r120, 1);
+		this.wartNoise = new NoiseGeneratorPerlin(r120, 1);
+		this.surfaceDepthNoise = new NoiseGeneratorPerlin(r120, 1);
+	}
+
+	/**
+	 * Aero Client (Minecraft 1.20): the ground of the new Nether biomes, from
+	 * 1.20's Nether surface rules. Basalt deltas: basalt and blackstone (and
+	 * gravel near the lava sea); soul sand valleys: soul sand and soul soil;
+	 * crimson and warped forests: nylium on top of the netherrack (some wart
+	 * blocks). The wastes keep 1.12's ground.
+	 */
+	private void buildBiomeSurfaces(int cx, int cz, ChunkPrimer primer, Biome[] biomes) {
+		IBlockState basalt = net.minecraft.block.AeroBlocks.BASALT.getDefaultState();
+		IBlockState blackstone = net.minecraft.block.AeroBlocks.BLACKSTONE.getDefaultState();
+		IBlockState soulSoil = net.minecraft.block.AeroBlocks.SOUL_SOIL.getDefaultState();
+		int[] ceilingDepth = new int[128];
+
+		for (int lz = 0; lz < 16; ++lz) {
+			for (int lx = 0; lx < 16; ++lx) {
+				net.minecraft.world.biome.BiomeNether120.Kind kind = net.minecraft.world.biome.BiomeNether120
+						.kindOf(biomes[lz * 16 + lx]);
+
+				if (kind == net.minecraft.world.biome.BiomeNether120.Kind.NETHER_WASTES) {
+					continue;
+				}
+
+				int x = cx * 16 + lx, z = cz * 16 + lz;
+				boolean selector = this.selectorNoise.getValue((double) x / 16.0D, (double) z / 16.0D) >= 0.0D;
+				boolean patch = this.patchNoise.getValue((double) x / 32.0D, (double) z / 32.0D) > -0.012D;
+				boolean netherrack = this.netherrackNoise.getValue((double) x / 8.0D, (double) z / 8.0D) >= 0.4D;
+				boolean wart = this.wartNoise.getValue((double) x / 8.0D, (double) z / 8.0D) >= 0.75D;
+				int depth = 3 + (int) (this.surfaceDepthNoise.getValue((double) x / 64.0D, (double) z / 64.0D) * 2.75D
+						+ this.rand.nextDouble() * 0.25D);
+
+				// solid blocks counted up from the last air below (for ceilings)
+				int run = 0;
+
+				for (int y = 0; y < 128; ++y) {
+					IBlockState s = primer.getBlockState(lx, y, lz);
+					boolean solid = s.getMaterial() != Material.AIR && s.getMaterial() != Material.LAVA;
+					run = solid ? run + 1 : 0;
+					ceilingDepth[y] = solid ? run - 1 : -1;
+				}
+
+				for (int y = 127, floor = -1; y > 0; --y) {
+					IBlockState s = primer.getBlockState(lx, y, lz);
+					Block b = s.getBlock();
+
+					if (s.getMaterial() == Material.AIR || s.getMaterial() == Material.LAVA) {
+						floor = -1;
+						continue;
+					}
+
+					++floor;
+
+					if (b != Blocks.NETHERRACK && b != Blocks.SOUL_SAND && b != Blocks.GRAVEL) {
+						continue;
+					}
+
+					// 1.12's soul sand and gravel shores belong to the wastes only
+					IBlockState rock = b == Blocks.NETHERRACK ? s : NETHERRACK;
+					IBlockState out = rock;
+					boolean gravelBand = patch && y >= 30 && y < 35 + floor;
+
+					switch (kind) {
+					case BASALT_DELTAS:
+						if (ceilingDepth[y] >= 0 && ceilingDepth[y] <= depth) {
+							out = basalt;
+						} else if (floor <= depth) {
+							out = gravelBand ? GRAVEL : selector ? basalt : blackstone;
+						}
+
+						break;
+					case SOUL_SAND_VALLEY:
+						if (ceilingDepth[y] >= 0 && ceilingDepth[y] <= depth) {
+							out = selector ? SOUL_SAND : soulSoil;
+						} else if (floor <= depth) {
+							out = gravelBand ? GRAVEL : selector ? SOUL_SAND : soulSoil;
+						}
+
+						break;
+					default:
+						if (floor == 0 && y >= 31 && !netherrack) {
+							boolean warped = kind == net.minecraft.world.biome.BiomeNether120.Kind.WARPED_FOREST;
+							out = (wart ? (warped ? net.minecraft.block.AeroBlocks.WARPED_WART_BLOCK : Blocks.NETHER_WART_BLOCK)
+									: (warped ? net.minecraft.block.AeroBlocks.WARPED_NYLIUM
+											: net.minecraft.block.AeroBlocks.CRIMSON_NYLIUM)).getDefaultState();
+						}
+
+						break;
+					}
+
+					if (out != s) {
+						primer.setBlockState(lx, y, lz, out);
+					}
+				}
+			}
+		}
 	}
 
 	public void prepareHeights(int p_185936_1_, int p_185936_2_, ChunkPrimer primer) {
@@ -243,6 +348,8 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		ChunkPrimer chunkprimer = new ChunkPrimer();
 		this.prepareHeights(x, z, chunkprimer);
 		this.buildSurfaces(x, z, chunkprimer);
+		Biome[] abiome = this.world.getBiomeProvider().getBiomes((Biome[]) null, x * 16, z * 16, 16, 16);
+		this.buildBiomeSurfaces(x, z, chunkprimer, abiome);
 		this.genNetherCaves.generate(this.world, x, z, chunkprimer);
 
 		if (this.generateStructures) {
@@ -251,7 +358,6 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		}
 
 		Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
-		Biome[] abiome = this.world.getBiomeProvider().getBiomes((Biome[]) null, x * 16, z * 16, 16, 16);
 		byte[] abyte = chunk.getBiomeArray();
 
 		for (int i = 0; i < abyte.length; ++i) {
@@ -371,12 +477,18 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 					blockpos.add(this.rand.nextInt(16) + 8, this.rand.nextInt(128), this.rand.nextInt(16) + 8));
 		}
 
-		if (this.rand.nextBoolean()) {
+		net.minecraft.world.biome.BiomeNether120.Kind kind = net.minecraft.world.biome.BiomeNether120.kindOf(biome);
+		// 1.20: Nether mushrooms in the wastes and the deltas, a few in the forests, none in soul sand valleys
+		boolean mushrooms = kind == net.minecraft.world.biome.BiomeNether120.Kind.NETHER_WASTES
+				|| kind == net.minecraft.world.biome.BiomeNether120.Kind.BASALT_DELTAS
+				|| (kind != net.minecraft.world.biome.BiomeNether120.Kind.SOUL_SAND_VALLEY && this.rand.nextInt(4) == 0);
+
+		if (this.rand.nextBoolean() && mushrooms) {
 			this.brownMushroomFeature.generate(this.world, this.rand,
 					blockpos.add(this.rand.nextInt(16) + 8, this.rand.nextInt(128), this.rand.nextInt(16) + 8));
 		}
 
-		if (this.rand.nextBoolean()) {
+		if (this.rand.nextBoolean() && mushrooms) {
 			this.redMushroomFeature.generate(this.world, this.rand,
 					blockpos.add(this.rand.nextInt(16) + 8, this.rand.nextInt(128), this.rand.nextInt(16) + 8));
 		}
@@ -400,6 +512,8 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 
 		biome.decorate(this.world, this.rand, new BlockPos(i, 0, j));
 
+		this.decorate120(kind, blockpos.add(8, 0, 8));
+
 		// Aero Client: ancient debris between Y=8 and Y=22. Generated last, so every
 		// vanilla Nether feature still generates exactly as before for the same seed.
 		this.ancientDebrisLargeGen.generate(this.world, this.rand,
@@ -407,6 +521,158 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		this.ancientDebrisSmallGen.generate(this.world, this.rand,
 				blockpos.add(this.rand.nextInt(16), 8 + this.rand.nextInt(15), this.rand.nextInt(16)));
 		BlockFalling.fallInstantly = false;
+	}
+
+	/**
+	 * Aero Client (Minecraft 1.20): the features 1.12's Nether doesn't have, by
+	 * biome (1.20's biome feature lists): soul fire, gold ore, gravel and
+	 * blackstone veins everywhere; fungi, vines and roots in the forests; basalt
+	 * pillars, soul sand and fossils in the soul sand valleys; lava deltas,
+	 * basalt columns and blobs in the basalt deltas.
+	 */
+	private void decorate120(net.minecraft.world.biome.BiomeNether120.Kind kind, BlockPos base) {
+		World w = this.world;
+		EaglercraftRandom r = this.rand;
+		IBlockState goldOre = net.minecraft.block.AeroBlocks.NETHER_GOLD_ORE.getDefaultState();
+		IBlockState blackstone = net.minecraft.block.AeroBlocks.BLACKSTONE.getDefaultState();
+		boolean deltas = kind == net.minecraft.world.biome.BiomeNether120.Kind.BASALT_DELTAS;
+
+		// soul fire patches on soul sand / soul soil (not in crimson forests)
+		if (kind != net.minecraft.world.biome.BiomeNether120.Kind.CRIMSON_FOREST) {
+			for (int n = r.nextInt(r.nextInt(10) + 1) + 1, k = 0; k < n; ++k) {
+				BlockPos p = base.add(r.nextInt(16), 4 + r.nextInt(120), r.nextInt(16));
+
+				for (int t = 0; t < 64; ++t) {
+					BlockPos q = p.add(r.nextInt(8) - r.nextInt(8), r.nextInt(4) - r.nextInt(4), r.nextInt(8) - r.nextInt(8));
+
+					if (w.isAirBlock(q) && net.minecraft.block.BlockSoulFire.isSoulBase(w.getBlockState(q.down()).getBlock())) {
+						w.setBlockState(q, net.minecraft.block.AeroBlocks.SOUL_FIRE.getDefaultState(), 2);
+					}
+				}
+			}
+		}
+
+		for (int k = 0; k < (deltas ? 20 : 10); ++k) {
+			net.minecraft.world.gen.feature.WorldGenNether120.ore(w, r, base.add(r.nextInt(16), 10 + r.nextInt(108), r.nextInt(16)), goldOre, 10);
+		}
+
+		if (!deltas) {
+			for (int k = 0; k < 2; ++k) {
+				net.minecraft.world.gen.feature.WorldGenNether120.ore(w, r, base.add(r.nextInt(16), 5 + r.nextInt(37), r.nextInt(16)), GRAVEL, 33);
+				net.minecraft.world.gen.feature.WorldGenNether120.ore(w, r, base.add(r.nextInt(16), 5 + r.nextInt(27), r.nextInt(16)), blackstone, 33);
+			}
+		}
+
+		switch (kind) {
+		case CRIMSON_FOREST:
+		case WARPED_FOREST: {
+			boolean warped = kind == net.minecraft.world.biome.BiomeNether120.Kind.WARPED_FOREST;
+
+			if (!warped) {
+				for (int k = 0; k < 10; ++k) {
+					net.minecraft.world.gen.feature.WorldGenNether120.weepingVines(w, r, base.add(r.nextInt(16), r.nextInt(128), r.nextInt(16)));
+				}
+			}
+
+			for (BlockPos p : this.everyLayer(base, 8)) {
+				net.minecraft.world.gen.feature.WorldGenNether120.hugeFungus(w, r, p, warped, false);
+			}
+
+			for (BlockPos p : this.everyLayer(base, warped ? 5 : 6)) {
+				net.minecraft.world.gen.feature.WorldGenNether120.forestVegetation(w, r, p, warped, 8, 4);
+			}
+
+			if (warped) {
+				for (BlockPos p : this.everyLayer(base, 4)) {
+					net.minecraft.world.gen.feature.WorldGenNether120.netherSprouts(w, r, p, 8, 4);
+				}
+
+				for (int k = 0; k < 10; ++k) {
+					net.minecraft.world.gen.feature.WorldGenNether120.twistingVines(w, r, base.add(r.nextInt(16), r.nextInt(128), r.nextInt(16)), 8, 4, 8);
+				}
+			}
+
+			break;
+		}
+		case SOUL_SAND_VALLEY:
+			for (int k = 0; k < 10; ++k) {
+				net.minecraft.world.gen.feature.WorldGenNether120.basaltPillar(w, r, base.add(r.nextInt(16), r.nextInt(128), r.nextInt(16)));
+			}
+
+			for (int k = 0; k < 12; ++k) {
+				net.minecraft.world.gen.feature.WorldGenNether120.ore(w, r, base.add(r.nextInt(16), r.nextInt(32), r.nextInt(16)), SOUL_SAND, 12);
+			}
+
+			for (BlockPos p : this.everyLayer(base, 1)) {
+				net.minecraft.world.gen.feature.WorldGenNether120.patch(w, r, p, net.minecraft.block.AeroBlocks.CRIMSON_ROOTS.getDefaultState(), 32);
+			}
+
+			if (r.nextInt(4) == 0) {
+				net.minecraft.world.gen.structure.NetherFossils.place(w, r, base.add(r.nextInt(16), 0, r.nextInt(16)));
+			}
+
+			break;
+		case BASALT_DELTAS:
+			for (BlockPos p : this.everyLayer(base, 40)) {
+				net.minecraft.world.gen.feature.WorldGenNether120.delta(w, r, p.down());
+			}
+
+			for (BlockPos p : this.everyLayer(base, 4)) {
+				net.minecraft.world.gen.feature.WorldGenNether120.basaltColumns(w, r, p, 1, 1, 4);
+			}
+
+			for (BlockPos p : this.everyLayer(base, 2)) {
+				net.minecraft.world.gen.feature.WorldGenNether120.basaltColumns(w, r, p, 3, 5, 10);
+			}
+
+			for (int k = 0; k < 75; ++k) {
+				net.minecraft.world.gen.feature.WorldGenNether120.replaceBlob(w, r, base.add(r.nextInt(16), r.nextInt(128), r.nextInt(16)),
+						net.minecraft.block.AeroBlocks.BASALT.getDefaultState(), 3, 7);
+			}
+
+			for (int k = 0; k < 25; ++k) {
+				net.minecraft.world.gen.feature.WorldGenNether120.replaceBlob(w, r, base.add(r.nextInt(16), r.nextInt(128), r.nextInt(16)),
+						blackstone, 3, 7);
+			}
+
+			for (int k = 0; k < 16; ++k) {
+				this.hellSpringGen.generate(w, r, base.add(r.nextInt(16), 4 + r.nextInt(120), r.nextInt(16)));
+			}
+
+			break;
+		default:
+			break;
+		}
+	}
+
+	/**
+	 * 1.20's count_on_every_layer: {@code count} random columns of the chunk, and
+	 * in each of them every floor (an air block on solid ground), top to bottom.
+	 */
+	private List<BlockPos> everyLayer(BlockPos base, int count) {
+		List<BlockPos> out = new java.util.ArrayList<BlockPos>();
+
+		for (int c = 0; c < count; ++c) {
+			int x = base.getX() + this.rand.nextInt(16), z = base.getZ() + this.rand.nextInt(16);
+			boolean air = false;
+
+			for (int y = 126; y > 1; --y) {
+				BlockPos p = new BlockPos(x, y, z);
+				IBlockState st = this.world.getBlockState(p);
+
+				if (st.getMaterial() == Material.AIR) {
+					air = true;
+				} else {
+					if (air && st.getMaterial().isSolid()) {
+						out.add(p.up());
+					}
+
+					air = false;
+				}
+			}
+		}
+
+		return out;
 	}
 
 	public boolean generateStructures(Chunk chunkIn, int x, int z) {

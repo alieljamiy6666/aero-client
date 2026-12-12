@@ -20,7 +20,10 @@ public final class AeroSounds {
 			CHERRY_SAPLING, PINK_PETALS, HANGING_SIGN, BAMBOO_WOOD_HANGING_SIGN, CHERRY_WOOD_HANGING_SIGN,
 			CHISELED_BOOKSHELF, DECORATED_POT, SUSPICIOUS_SAND, SUSPICIOUS_GRAVEL, DEEPSLATE, POLISHED_DEEPSLATE,
 			DEEPSLATE_BRICKS, DEEPSLATE_TILES, TUFF, HONEY_BLOCK, CORAL_BLOCK, CANDLE, SCAFFOLDING, GILDED_BLACKSTONE,
-			LANTERN;
+			LANTERN, SOUL_SOIL, SOUL_SAND, LODESTONE, NETHER_GOLD_ORE, SHROOMLIGHT, WART_BLOCK, NYLIUM, FUNGUS, ROOTS,
+			WEEPING_VINES, NETHER_SPROUTS, MOSS, MOSS_CARPET, AZALEA, FLOWERING_AZALEA, AZALEA_LEAVES, CAVE_VINES,
+			SPORE_BLOSSOM, ROOTED_DIRT, HANGING_ROOTS, NETHER_WOOD, STEM, NETHER_WOOD_HANGING_SIGN, NETHERRACK,
+			NETHER_BRICKS, BONE_BLOCK, NETHER_ORE;
 
 	public static SoundEvent AMETHYST_BLOCK_CHIME, CHISELED_BOOKSHELF_INSERT, CHISELED_BOOKSHELF_INSERT_ENCHANTED,
 			CHISELED_BOOKSHELF_PICKUP, CHISELED_BOOKSHELF_PICKUP_ENCHANTED, DECORATED_POT_SHATTER, SMITHING_TABLE_USE,
@@ -38,7 +41,11 @@ public final class AeroSounds {
 			SNIFFER_SNIFFING, SNIFFER_STEP, SQUID_SQUIRT, PIGLIN_ADMIRING_ITEM, PIGLIN_AMBIENT, PIGLIN_ANGRY,
 			PIGLIN_CONVERTED_TO_ZOMBIFIED, PIGLIN_DEATH, PIGLIN_HURT, PIGLIN_STEP, PIGLIN_BRUTE_AMBIENT,
 			PIGLIN_BRUTE_ANGRY, PIGLIN_BRUTE_CONVERTED_TO_ZOMBIFIED, PIGLIN_BRUTE_DEATH, PIGLIN_BRUTE_HURT,
-			PIGLIN_BRUTE_STEP, HOGLIN_AMBIENT, HOGLIN_ANGRY, HOGLIN_ATTACK, HOGLIN_DEATH, HOGLIN_HURT, HOGLIN_STEP;
+			PIGLIN_BRUTE_STEP, HOGLIN_AMBIENT, HOGLIN_ANGRY, HOGLIN_ATTACK, HOGLIN_DEATH, HOGLIN_HURT, HOGLIN_STEP,
+			CAVE_VINES_PICK_BERRIES, STRIDER_AMBIENT, STRIDER_DEATH, STRIDER_EAT, STRIDER_HAPPY, STRIDER_HURT,
+			STRIDER_RETREAT, STRIDER_SADDLE, STRIDER_STEP, STRIDER_STEP_LAVA, CROSSBOW_HIT, CROSSBOW_LOADING_END,
+			CROSSBOW_LOADING_MIDDLE, CROSSBOW_LOADING_START, CROSSBOW_QUICK_CHARGE_1, CROSSBOW_QUICK_CHARGE_2,
+			CROSSBOW_QUICK_CHARGE_3, CROSSBOW_SHOOT, LODESTONE_COMPASS_LOCK, MUSIC_DISC_PIGSTEP, SOUL_ESCAPE;
 
 	private AeroSounds() {
 	}
@@ -201,6 +208,56 @@ public final class AeroSounds {
 		HOGLIN_DEATH = sound("entity.hoglin.death");
 		HOGLIN_HURT = sound("entity.hoglin.hurt");
 		HOGLIN_STEP = sound("entity.hoglin.step");
+
+		// ---- batch 6: the 1.20 Nether, lush caves, crossbow, lodestone, Pigstep, strider ----
+		SOUL_SOIL = type("soul_soil");
+		SOUL_SAND = type("soul_sand");
+		LODESTONE = type("lodestone");
+		NETHER_GOLD_ORE = type("nether_gold_ore");
+		SHROOMLIGHT = type("shroomlight");
+		WART_BLOCK = type("wart_block");
+		NYLIUM = type("nylium");
+		FUNGUS = type("fungus");
+		ROOTS = type("roots");
+		WEEPING_VINES = type("weeping_vines");
+		NETHER_SPROUTS = type("nether_sprouts");
+		MOSS = type("moss");
+		MOSS_CARPET = type("moss_carpet");
+		AZALEA = type("azalea");
+		FLOWERING_AZALEA = type("flowering_azalea");
+		AZALEA_LEAVES = type("azalea_leaves");
+		CAVE_VINES = type("cave_vines");
+		SPORE_BLOSSOM = type("spore_blossom");
+		ROOTED_DIRT = type("rooted_dirt");
+		HANGING_ROOTS = type("hanging_roots");
+		NETHER_WOOD = type("nether_wood");
+		STEM = type("stem");
+		NETHER_WOOD_HANGING_SIGN = type("nether_wood_hanging_sign");
+		NETHERRACK = type("netherrack");
+		NETHER_BRICKS = type("nether_bricks");
+		BONE_BLOCK = type("bone_block");
+		NETHER_ORE = type("nether_ore");
+		CAVE_VINES_PICK_BERRIES = sound("block.cave_vines.pick_berries");
+		STRIDER_AMBIENT = sound("entity.strider.ambient");
+		STRIDER_DEATH = sound("entity.strider.death");
+		STRIDER_EAT = sound("entity.strider.eat");
+		STRIDER_HAPPY = sound("entity.strider.happy");
+		STRIDER_HURT = sound("entity.strider.hurt");
+		STRIDER_RETREAT = sound("entity.strider.retreat");
+		STRIDER_SADDLE = sound("entity.strider.saddle");
+		STRIDER_STEP = sound("entity.strider.step");
+		STRIDER_STEP_LAVA = sound("entity.strider.step_lava");
+		CROSSBOW_HIT = sound("item.crossbow.hit");
+		CROSSBOW_LOADING_END = sound("item.crossbow.loading_end");
+		CROSSBOW_LOADING_MIDDLE = sound("item.crossbow.loading_middle");
+		CROSSBOW_LOADING_START = sound("item.crossbow.loading_start");
+		CROSSBOW_QUICK_CHARGE_1 = sound("item.crossbow.quick_charge_1");
+		CROSSBOW_QUICK_CHARGE_2 = sound("item.crossbow.quick_charge_2");
+		CROSSBOW_QUICK_CHARGE_3 = sound("item.crossbow.quick_charge_3");
+		CROSSBOW_SHOOT = sound("item.crossbow.shoot");
+		LODESTONE_COMPASS_LOCK = sound("item.lodestone_compass.lock");
+		MUSIC_DISC_PIGSTEP = sound("music_disc.pigstep");
+		SOUL_ESCAPE = sound("particle.soul_escape");
 	}
 
 	/** The hanging sign sounds for a wood ("bamboo" and "cherry" have their own, like 1.20). */
@@ -209,6 +266,8 @@ public final class AeroSounds {
 			return BAMBOO_WOOD_HANGING_SIGN;
 		} else if ("cherry".equals(wood)) {
 			return CHERRY_WOOD_HANGING_SIGN;
+		} else if ("crimson".equals(wood) || "warped".equals(wood)) {
+			return NETHER_WOOD_HANGING_SIGN;
 		}
 		return HANGING_SIGN;
 	}

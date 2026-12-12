@@ -3,7 +3,7 @@ package net.minecraft.client.model;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityPiglin;
-import net.minecraft.init.Items;
+import net.minecraft.item.ItemCrossbow;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.math.MathHelper;
 
@@ -11,7 +11,7 @@ import net.minecraft.util.math.MathHelper;
  * Aero Client (Minecraft 1.20): the piglin and piglin brute. 1.20's
  * PiglinModel: the player body (with its outer layer) and the piglin's wide
  * head with snout, tusks and floppy ears (boxes and texture layout from
- * Mojang's official piglin geometry). Holds a bow up to aim, looks down at
+ * Mojang's official piglin geometry). Loads and aims crossbows, looks down at
  * gold it admires, ears flap as it walks.
  */
 public class ModelPiglin extends ModelPlayer {
@@ -46,12 +46,17 @@ public class ModelPiglin extends ModelPlayer {
 			this.rightArmPose = ModelBiped.ArmPose.ITEM;
 		}
 
-		if (entity instanceof EntityPiglin && ((EntityPiglin) entity).isAiming()
-				&& entity.getHeldItemMainhand().getItem() == Items.BOW) {
-			if (entity.getPrimaryHand() == EnumHandSide.RIGHT) {
-				this.rightArmPose = ModelBiped.ArmPose.BOW_AND_ARROW;
-			} else {
-				this.leftArmPose = ModelBiped.ArmPose.BOW_AND_ARROW;
+		// 1.20's Piglin.getArmPose: loading the crossbow, or aiming it at the target
+		if (entity instanceof EntityPiglin && entity.getHeldItemMainhand().getItem() instanceof ItemCrossbow) {
+			ModelBiped.ArmPose pose = entity.isHandActive() ? ModelBiped.ArmPose.CROSSBOW_CHARGE
+					: ((EntityPiglin) entity).isAiming() ? ModelBiped.ArmPose.CROSSBOW_HOLD : null;
+
+			if (pose != null) {
+				if (entity.getPrimaryHand() == EnumHandSide.RIGHT) {
+					this.rightArmPose = pose;
+				} else {
+					this.leftArmPose = pose;
+				}
 			}
 		}
 

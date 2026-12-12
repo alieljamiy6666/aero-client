@@ -358,6 +358,8 @@ public class EntityList {
 				net.minecraft.entity.monster.EntityPiglinBrute::new, "PiglinBrute");
 		func_191303_a(219, "hoglin", net.minecraft.entity.monster.EntityHoglin.class,
 				net.minecraft.entity.monster.EntityHoglin::new, "Hoglin");
+		func_191303_a(220, "strider", net.minecraft.entity.passive.EntityStrider.class,
+				net.minecraft.entity.passive.EntityStrider::new, "Strider");
 		func_191305_a("bat", 4996656, 986895);
 		func_191305_a("bee", 15582019, 4400155);
 		func_191305_a("blaze", 16167425, 16775294);
@@ -406,6 +408,7 @@ public class EntityList {
 		func_191305_a("piglin", 10051392, 16380836);
 		func_191305_a("piglin_brute", 5843472, 16380836);
 		func_191305_a("hoglin", 13004373, 6251620);
+		func_191305_a("strider", 10236982, 5065037);
 		func_191305_a("zombie_pigman", 15373203, 5009705);
 		func_191305_a("zombie_villager", 5651507, 7969893);
 		field_191309_d.add(field_191307_a);

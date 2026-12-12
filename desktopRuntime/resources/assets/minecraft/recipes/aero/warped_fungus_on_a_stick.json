@@ -1,0 +1,22 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "# ",
+        " X"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:fishing_rod",
+            "data": 0
+        },
+        "X": {
+            "item": "minecraft:warped_fungus",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:warped_fungus_on_a_stick",
+        "count": 1,
+        "data": 0
+    }
+}

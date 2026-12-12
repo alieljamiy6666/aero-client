@@ -57,6 +57,20 @@ public final class AeroModels {
 		// Minecraft 1.20: scaffolding looks the same at every distance (only "bottom" changes it)
 		shapes.registerBlockWithStateMapper(AeroBlocks.SCAFFOLDING,
 				(new StateMap.Builder()).ignore(net.minecraft.block.BlockScaffolding.DISTANCE).build());
+		// batch 6: Nether woods, azalea leaves, and the vines (their age doesn't show)
+		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CRIMSON, AeroBlocks.WARPED }) {
+			shapes.registerBlockWithStateMapper(set.fenceGate,
+					(new StateMap.Builder()).ignore(BlockFenceGate.POWERED).build());
+			shapes.registerBlockWithStateMapper(set.door, (new StateMap.Builder()).ignore(BlockDoor.POWERED).build());
+		}
+		shapes.registerBlockWithStateMapper(AeroBlocks.AZALEA_LEAVES, leaves);
+		shapes.registerBlockWithStateMapper(AeroBlocks.FLOWERING_AZALEA_LEAVES, leaves);
+		StateMap noAge = (new StateMap.Builder()).ignore(net.minecraft.block.BlockGrowingPlant.AGE).build();
+		for (Block vine : new Block[] { AeroBlocks.WEEPING_VINES, AeroBlocks.WEEPING_VINES_PLANT,
+				AeroBlocks.TWISTING_VINES, AeroBlocks.TWISTING_VINES_PLANT, AeroBlocks.CAVE_VINES,
+				AeroBlocks.CAVE_VINES_PLANT }) {
+			shapes.registerBlockWithStateMapper(vine, noAge);
+		}
 	}
 
 	private static String colorName(int meta) {
@@ -143,6 +157,11 @@ public final class AeroModels {
 			more.add(candle);
 		}
 		more.add(AeroBlocks.SCAFFOLDING);
+		// batch 6: the Nether woods
+		for (AeroBlocks.WoodSet set : new AeroBlocks.WoodSet[] { AeroBlocks.CRIMSON, AeroBlocks.WARPED }) {
+			more.addAll(set.itemBlocks());
+			more.add(set.slab);
+		}
 		for (Block block : more) {
 			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
 		}
@@ -172,6 +191,13 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.GLOW_ITEM_FRAME);
 		moreItems.add(net.minecraft.item.AeroItems.BAMBOO_RAFT);
 		moreItems.add(net.minecraft.item.AeroItems.BAMBOO_CHEST_RAFT);
+		moreItems.add(net.minecraft.item.AeroItems.CROSSBOW);
+		moreItems.add(net.minecraft.item.AeroItems.GLOW_BERRIES);
+		moreItems.add(net.minecraft.item.AeroItems.MUSIC_DISC_PIGSTEP);
+		moreItems.add(net.minecraft.item.AeroItems.PIGLIN_BANNER_PATTERN);
+		moreItems.add(net.minecraft.item.AeroItems.WARPED_FUNGUS_ON_A_STICK);
+		moreItems.add(Item.getByNameOrId("crimson_door"));
+		moreItems.add(Item.getByNameOrId("warped_door"));
 		for (Item item : moreItems) {
 			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());
 		}

@@ -1308,6 +1308,8 @@ public abstract class EntityLiving extends EntityLivingBase {
 	}
 
 	public static enum SpawnPlacementType {
-		ON_GROUND, IN_AIR, IN_WATER;
+		ON_GROUND, IN_AIR, IN_WATER,
+		/** Aero Client (1.20): striders spawn on lava. */
+		IN_LAVA;
 	}
 }

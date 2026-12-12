@@ -42,6 +42,14 @@
             {
                 "item": "minecraft:bamboo_planks",
                 "data": 0
+            },
+            {
+                "item": "minecraft:crimson_planks",
+                "data": 0
+            },
+            {
+                "item": "minecraft:warped_planks",
+                "data": 0
             }
         ],
         "H": {

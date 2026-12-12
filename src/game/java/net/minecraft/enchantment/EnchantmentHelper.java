@@ -384,7 +384,7 @@ public class EnchantmentHelper {
 		boolean flag = p_185291_1_.getItem() == Items.BOOK;
 
 		for (Enchantment enchantment : Enchantment.REGISTRY) {
-			if ((!enchantment.isTreasureEnchantment() || allowTreasure)
+			if ((!enchantment.isTreasureEnchantment() || allowTreasure) && enchantment.isDiscoverable()
 					&& (enchantment.type.canEnchantItem(item) || flag)) {
 				for (int i = enchantment.getMaxLevel(); i > enchantment.getMinLevel() - 1; --i) {
 					if (p_185291_0_ >= enchantment.getMinEnchantability(i)

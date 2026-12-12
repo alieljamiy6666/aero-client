@@ -13,8 +13,8 @@ import net.minecraft.world.World;
 
 /**
  * Aero Client (Minecraft 1.20): the mobs a bastion's mob pieces put in it
- * (1.20's bastion/mobs templates): piglins with a golden sword or (for 1.20's
- * crossbow) a bow, piglin brutes with golden axes, and hoglins.
+ * (1.20's bastion/mobs templates): piglins with a golden sword or a crossbow,
+ * piglin brutes with golden axes, and hoglins.
  */
 public final class BastionMobs {
 	private BastionMobs() {
@@ -27,7 +27,7 @@ public final class BastionMobs {
 			p.onInitialSpawn(world.getDifficultyForLocation(new net.minecraft.util.math.BlockPos(p)), null);
 
 			if (hand.contains("crossbow")) {
-				p.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+				p.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(net.minecraft.item.AeroItems.CROSSBOW));
 			} else if (hand.contains("golden_sword")) {
 				p.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
 			}

@@ -339,6 +339,17 @@ public class WorldClient extends World {
 		IBlockState iblockstate = this.getBlockState(pos);
 		iblockstate.getBlock().randomDisplayTick(iblockstate, this, pos, random);
 
+		// Aero Client (Minecraft 1.20): the Nether biomes' spores and ash drift in the air
+		if (this.provider.getDimensionType() == net.minecraft.world.DimensionType.NETHER && !iblockstate.isFullCube()) {
+			net.minecraft.world.biome.BiomeNether120.Kind kind = net.minecraft.world.biome.BiomeNether120
+					.kindOf(this.getBiome(pos));
+
+			if (kind.particle != null && random.nextFloat() <= kind.particleChance) {
+				this.spawnParticle(kind.particle, (double) i + random.nextDouble(), (double) j + random.nextDouble(),
+						(double) k + random.nextDouble(), 0.0D, 0.0D, 0.0D, new int[0]);
+			}
+		}
+
 		if (p_184153_6_ && iblockstate.getBlock() == Blocks.BARRIER) {
 			this.spawnParticle(EnumParticleTypes.BARRIER, (double) ((float) i + 0.5F), (double) ((float) j + 0.5F),
 					(double) ((float) k + 0.5F), 0.0D, 0.0D, 0.0D, new int[0]);

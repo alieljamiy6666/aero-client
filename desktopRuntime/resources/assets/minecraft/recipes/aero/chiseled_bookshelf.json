@@ -42,6 +42,14 @@
             {
                 "item": "minecraft:bamboo_planks",
                 "data": 0
+            },
+            {
+                "item": "minecraft:crimson_planks",
+                "data": 0
+            },
+            {
+                "item": "minecraft:warped_planks",
+                "data": 0
             }
         ],
         "X": [
@@ -79,6 +87,14 @@
             },
             {
                 "item": "minecraft:bamboo_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:crimson_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:warped_slab",
                 "data": 0
             }
         ]

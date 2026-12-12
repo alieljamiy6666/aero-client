@@ -279,10 +279,11 @@ def convert_piece(src, rel, stats):
 
 # ---------------------------------------------------------------- loot
 
-ITEM_MAP = {"crossbow": "bow", "crying_obsidian": "obsidian", "enchanted_golden_apple": ("golden_apple", 1)}
-ENCHANT_MAP = {"minecraft:soul_speed": "minecraft:depth_strider", "minecraft:quick_charge": "minecraft:power"}
-ITEM_DROP = {"lodestone", "music_disc_pigstep", "piglin_banner_pattern", "crimson_fungus", "crimson_nylium",
-             "crimson_roots"}
+# 1.12 keeps the enchanted golden apple as golden apple data 1; every other 1.20
+# bastion item exists in Aero Client with its 1.20 name.
+ITEM_MAP = {"enchanted_golden_apple": ("golden_apple", 1)}
+ENCHANT_MAP = {}
+ITEM_DROP = set()
 
 
 def num(v):
@@ -326,7 +327,6 @@ def convert_loot(src):
                 elif name == "enchant_randomly":
                     out = {"function": "enchant_randomly"}
                     if "enchantments" in fn:
-                        # 1.12 has no Soul Speed: boots get Depth Strider instead (as piglin bartering does)
                         out["enchantments"] = [ENCHANT_MAP.get(x, x) for x in fn["enchantments"]]
                     fns.append(out)
                 elif name == "enchant_with_levels":

@@ -25,7 +25,7 @@ import net.minecraft.world.World;
 /**
  * Aero Client (Minecraft 1.20): the sniffer egg (1.20's SnifferEggBlock). It
  * cracks twice and then hatches a baby sniffer, a third of 20 minutes per
- * step (1.20 halves that on moss, which 1.12 doesn't have).
+ * step, or of 10 minutes when it sits on a moss block.
  */
 public class BlockSnifferEgg extends Block {
 	public static final PropertyInteger HATCH = PropertyInteger.create("hatch", 0, 2);
@@ -62,13 +62,30 @@ public class BlockSnifferEgg extends Block {
 	/** Test harness only: each step takes a second. */
 	public static boolean testFastHatch;
 
-	private static int stepTime(EaglercraftRandom rand) {
-		return testFastHatch ? 20 : HATCH_TIME / 3 + rand.nextInt(300);
+	/** 1.20's BlockTags.SNIFFER_EGG_HATCH_BOOST: the moss block halves the hatching time. */
+	public static boolean hatchBoost(World worldIn, BlockPos pos) {
+		return worldIn.getBlockState(pos.down()).getBlock() == AeroBlocks.MOSS_BLOCK;
+	}
+
+	/** The time of one step in ticks (without the random 0-299 extra). */
+	public static int stepBase(World worldIn, BlockPos pos) {
+		return (hatchBoost(worldIn, pos) ? HATCH_TIME / 2 : HATCH_TIME) / 3;
+	}
+
+	private static int stepTime(World worldIn, BlockPos pos) {
+		return testFastHatch ? 20 : stepBase(worldIn, pos) + worldIn.rand.nextInt(300);
 	}
 
 	public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
 		if (!worldIn.isRemote) {
-			worldIn.scheduleUpdate(pos, this, stepTime(worldIn.rand));
+			worldIn.scheduleUpdate(pos, this, stepTime(worldIn, pos));
+
+			// 1.20's level event 3009: egg crack sparkles when it's placed on moss
+			if (hatchBoost(worldIn, pos) && worldIn instanceof net.minecraft.world.WorldServer) {
+				((net.minecraft.world.WorldServer) worldIn).spawnParticle(net.minecraft.util.EnumParticleTypes.VILLAGER_HAPPY,
+						(double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D, (double) pos.getZ() + 0.5D,
+						3 + worldIn.rand.nextInt(4), 0.5D, 0.5D, 0.5D, 0.0D, new int[0]);
+			}
 		}
 	}
 
@@ -85,7 +102,7 @@ public class BlockSnifferEgg extends Block {
 			worldIn.playSound((EntityPlayer) null, pos, AeroSounds.SNIFFER_EGG_CRACK, SoundCategory.BLOCKS, 0.7F,
 					0.9F + worldIn.rand.nextFloat() * 0.2F);
 			worldIn.setBlockState(pos, state.withProperty(HATCH, Integer.valueOf(hatch + 1)), 2);
-			worldIn.scheduleUpdate(pos, this, stepTime(worldIn.rand));
+			worldIn.scheduleUpdate(pos, this, stepTime(worldIn, pos));
 		} else {
 			worldIn.playSound((EntityPlayer) null, pos, AeroSounds.SNIFFER_EGG_HATCH, SoundCategory.BLOCKS, 0.7F,
 					0.9F + worldIn.rand.nextFloat() * 0.2F);

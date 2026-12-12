@@ -20,6 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.scoreboard.Score;
 import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
@@ -71,6 +72,22 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 			this.setModelVisibilities(entity);
 			super.doRender(entity, x, d0, z, entityYaw, partialTicks);
 		}
+	}
+
+	/** 1.20's PlayerRenderer.getArmPose for crossbows: loading, or held up when loaded. */
+	private static ModelBiped.ArmPose crossbowPose(AbstractClientPlayer player, net.minecraft.item.ItemStack stack,
+			EnumHand hand, ModelBiped.ArmPose pose) {
+		if (!(stack.getItem() instanceof net.minecraft.item.ItemCrossbow)) {
+			return pose;
+		}
+
+		if (player.isHandActive() && player.getActiveHand() == hand) {
+			return ModelBiped.ArmPose.CROSSBOW_CHARGE;
+		}
+
+		return !player.isSwingInProgress && net.minecraft.item.ItemCrossbow.isCharged(stack)
+				? ModelBiped.ArmPose.CROSSBOW_HOLD
+				: pose;
 	}
 
 	private void setModelVisibilities(AbstractClientPlayer clientPlayer) {
@@ -130,6 +147,10 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 					}
 				}
 			}
+
+			// Aero Client (Minecraft 1.20): crossbows are held up with both hands
+			modelbiped$armpose = crossbowPose(clientPlayer, itemstack, EnumHand.MAIN_HAND, modelbiped$armpose);
+			modelbiped$armpose1 = crossbowPose(clientPlayer, itemstack1, EnumHand.OFF_HAND, modelbiped$armpose1);
 
 			if (clientPlayer.getPrimaryHand() == EnumHandSide.RIGHT) {
 				modelplayer.rightArmPose = modelbiped$armpose;

@@ -26,16 +26,25 @@ Minecraft assets are © Mojang Studios / Microsoft.
   white, black and brown dye, candles and candle cakes, scaffolding, the
   blackstone family, basalt, lanterns, the glow squid, glow ink sac, glow item
   frame, camel, sniffer and sniffer egg, piglins, piglin brutes, hoglins,
-  bamboo rafts, the glow and ink particles): Mojang's 1.20.1 textures and models. Hanging signs use the block models of Minecraft 26.3 (1.20.1
+  bamboo rafts, the glow and ink particles, crimson and warped wood, nylium,
+  fungi, roots, sprouts and vines, wart blocks, shroomlight, soul soil, soul
+  fire, soul torch and lantern, crying obsidian, lodestone, nether gold ore,
+  moss, azaleas, cave vines and glow berries, spore blossom, rooted dirt and
+  hanging roots, 1.20's cobblestone walls, the crossbow, the strider, warped
+  fungus on a stick, the Pigstep disc, the snout banner pattern, the soul,
+  soul fire flame, obsidian tear, spore and ash particles): Mojang's 1.20.1
+  textures and models. Hanging signs use the block models of Minecraft 26.3 (1.20.1
   drew them with a block entity renderer; the look is the same). Armor trim
   textures are Mojang's 1.20.1 gray trim patterns colored with each
   material's 1.20.1 palette (what 1.20 does when it starts).
-- **Mob shapes** of the camel, sniffer and hoglin: the geometry
+- **Mob shapes** of the camel, sniffer, hoglin and strider: the geometry
   in Mojang's public Bedrock samples (https://github.com/Mojang/bedrock-samples),
   which match Java 1.20's models, drawn with the 1.20.1 textures.
 - **Bastion remnants**: Mojang's 1.20.1 structure pieces, jigsaw pools and
   chest loot tables (https://github.com/misode/mcmeta, tag `1.20.1-data`),
   converted to 1.12 blocks and items by `tools/convert_bastions.py`.
+- **Nether fossils**: the bone block shapes of Mojang's 1.20.1
+  `structures/nether_fossils` (same source).
 - **Netherite and Minecraft 26.3 content** (poplar set, red shrub, shelf
   mushroom, straw bed, cushions): Mojang's 26.3 textures and models
   (https://github.com/misode/mcmeta, tag `26.3-assets`).
@@ -51,7 +60,11 @@ decorated pot, suspicious sand and gravel, brushing, the smithing table, axe
 stripping and scraping, deepslate, tuff, honey and honeycomb blocks, waxing,
 the spyglass, honey bottles, bees and beehives, the campfire crackle, candles,
 scaffolding, gilded blackstone, lanterns, glow squids, glow item frames, the
-camel, sniffer and sniffer egg, piglins, piglin brutes and hoglins) are Mojang's **Minecraft 1.20.1** sound files and
+camel, sniffer and sniffer egg, piglins, piglin brutes and hoglins, the
+Nether woods and plants, nylium, soul sand and soul soil, netherrack, nether
+bricks, bone blocks, wart blocks, Nether ores, shroomlight, lodestone, moss,
+azaleas, cave vines, spore blossoms, rooted dirt, hanging roots, the
+crossbow, the strider, Soul Speed and Pigstep) are Mojang's **Minecraft 1.20.1** sound files and
 sounds.json entries (at most 6 variations per sound, to keep the download
 small), copied by the same script. © Mojang Studios / Microsoft.
 

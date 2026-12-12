@@ -232,6 +232,7 @@ public class RenderManager {
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityGlowSquid.class, new RenderGlowSquid(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityCamel.class, new RenderCamel(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntitySniffer.class, new RenderSniffer(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntityStrider.class, new RenderStrider(this));
 		this.entityRenderMap.put(net.minecraft.entity.item.EntityBambooRaft.class, new RenderBambooRaft(this));
 		this.entityRenderMap.put(net.minecraft.entity.monster.EntityPiglin.class, new RenderPiglin(this));
 		this.entityRenderMap.put(net.minecraft.entity.monster.EntityPiglinBrute.class, new RenderPiglin(this));

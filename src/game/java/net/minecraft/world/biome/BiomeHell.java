@@ -19,6 +19,9 @@ public class BiomeHell extends Biome {
 		// Aero Client (Minecraft 1.20): piglins roam the Nether wastes
 		this.spawnableMonsterList
 				.add(new Biome.SpawnListEntry(net.minecraft.entity.monster.EntityPiglin.class, 15, 4, 4));
+		// and striders walk its lava seas (every 1.20 Nether biome has them)
+		this.spawnableCreatureList
+				.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityStrider.class, 60, 1, 2));
 		this.theBiomeDecorator = new BiomeHellDecorator();
 	}
 }

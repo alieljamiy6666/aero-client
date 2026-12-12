@@ -81,6 +81,9 @@ public class EntitySpawnPlacementRegistry {
 		ENTITY_PLACEMENTS.put(EntityGhast.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityGiantZombie.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityGuardian.class, EntityLiving.SpawnPlacementType.IN_WATER);
+		// Aero Client (Minecraft 1.20)
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityGlowSquid.class, EntityLiving.SpawnPlacementType.IN_WATER);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityStrider.class, EntityLiving.SpawnPlacementType.IN_LAVA);
 		ENTITY_PLACEMENTS.put(EntityMagmaCube.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityPigZombie.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntitySilverfish.class, EntityLiving.SpawnPlacementType.ON_GROUND);

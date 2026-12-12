@@ -266,7 +266,7 @@
         },
         {
           "type": "item",
-          "name": "minecraft:obsidian",
+          "name": "minecraft:crying_obsidian",
           "weight": 1,
           "functions": [
             {

@@ -1893,7 +1893,8 @@ public abstract class World implements IBlockAccess {
 	public boolean extinguishFire(@Nullable EntityPlayer player, BlockPos pos, EnumFacing side) {
 		pos = pos.offset(side);
 
-		if (this.getBlockState(pos).getBlock() == Blocks.FIRE) {
+		if (this.getBlockState(pos).getBlock() == Blocks.FIRE
+				|| this.getBlockState(pos).getBlock() == net.minecraft.block.AeroBlocks.SOUL_FIRE) {
 			this.playEvent(player, 1009, pos, 0);
 			this.setBlockToAir(pos);
 			return true;

@@ -66,9 +66,9 @@ public final class AeroBlocks {
 	public static BlockChiseledBookshelf CHISELED_BOOKSHELF;
 	/** Hanging sign woods, in ID order (ceiling sign 624+2i, wall sign 625+2i). */
 	public static final String[] HANGING_SIGN_WOODS = { "oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
-			"poplar", "cherry", "bamboo" };
-	public static final BlockHangingSign[] HANGING_SIGNS = new BlockHangingSign[9];
-	public static final BlockWallHangingSign[] WALL_HANGING_SIGNS = new BlockWallHangingSign[9];
+			"poplar", "cherry", "bamboo", "crimson", "warped" };
+	public static final BlockHangingSign[] HANGING_SIGNS = new BlockHangingSign[11];
+	public static final BlockWallHangingSign[] WALL_HANGING_SIGNS = new BlockWallHangingSign[11];
 	/** The bamboo plant (1.14+, as in 1.20). */
 	// ---------------- Minecraft 1.20: smithing, chains, copper, amethyst ----------------
 	public static BlockSmithingTable SMITHING_TABLE;
@@ -77,7 +77,7 @@ public final class AeroBlocks {
 	public static final BlockAeroLog[] STRIPPED_LOGS = new BlockAeroLog[6];
 	public static final String[] VANILLA_WOODS = { "oak", "spruce", "birch", "jungle", "acacia", "dark_oak" };
 	/** The attached (fence, chain, sneaking) hanging signs, 16 rotations, same order as {@link #HANGING_SIGNS}. */
-	public static final BlockHangingSign[] ATTACHED_HANGING_SIGNS = new BlockHangingSign[9];
+	public static final BlockHangingSign[] ATTACHED_HANGING_SIGNS = new BlockHangingSign[11];
 	public static BlockCopperOre COPPER_ORE;
 	public static Block RAW_COPPER_BLOCK;
 	/** By weathering stage: unaffected, exposed, weathered, oxidized. */
@@ -135,6 +135,22 @@ public final class AeroBlocks {
 	public static Block BASALT, POLISHED_BASALT;
 	public static BlockLantern LANTERN;
 	public static BlockSnifferEgg SNIFFER_EGG;
+	// ---- Minecraft 1.20 batch 6 (IDs 815-889) ----
+	public static Block SOUL_SOIL, CRYING_OBSIDIAN, LODESTONE, NETHER_GOLD_ORE, SHROOMLIGHT, WARPED_WART_BLOCK;
+	public static BlockSoulFire SOUL_FIRE;
+	public static BlockSoulTorch SOUL_TORCH;
+	public static BlockLantern SOUL_LANTERN;
+	/** The Nether woods: stem/hyphae in log/wood, no sapling or leaves. */
+	public static final WoodSet CRIMSON = new WoodSet("crimson");
+	public static final WoodSet WARPED = new WoodSet("warped");
+	public static BlockNylium CRIMSON_NYLIUM, WARPED_NYLIUM;
+	public static BlockNetherPlant CRIMSON_FUNGUS, WARPED_FUNGUS, CRIMSON_ROOTS, WARPED_ROOTS, NETHER_SPROUTS;
+	public static BlockNetherVines WEEPING_VINES, WEEPING_VINES_PLANT, TWISTING_VINES, TWISTING_VINES_PLANT;
+	public static Block MOSS_BLOCK, MOSS_CARPET, SPORE_BLOSSOM, ROOTED_DIRT, HANGING_ROOTS;
+	public static BlockLush.Azalea AZALEA, FLOWERING_AZALEA;
+	public static BlockAeroLeaves AZALEA_LEAVES, FLOWERING_AZALEA_LEAVES;
+	public static BlockCaveVines CAVE_VINES, CAVE_VINES_PLANT;
+
 	/** Half slab -> its double slab, for the slab items. */
 	public static final java.util.Map<Block, Block> SLAB_DOUBLES = new java.util.HashMap<Block, Block>();
 	/** Stone ore -> its deepslate version (what ores turn into when they generate in deepslate). */
@@ -377,8 +393,9 @@ public final class AeroBlocks {
 					.setSoundType(SoundType.WOOD).setUnlocalizedName("hangingSign." + wood);
 			HANGING_SIGNS[i].setCeiling(HANGING_SIGNS[i]);
 			WALL_HANGING_SIGNS[i].setCeiling(HANGING_SIGNS[i]);
-			register(624 + 2 * i, wood + "_hanging_sign", HANGING_SIGNS[i]);
-			register(625 + 2 * i, wood + "_wall_hanging_sign", WALL_HANGING_SIGNS[i]);
+			// (crimson and warped came in batch 6: ids 863-866)
+			register(i < 9 ? 624 + 2 * i : 863 + 2 * (i - 9), wood + "_hanging_sign", HANGING_SIGNS[i]);
+			register(i < 9 ? 625 + 2 * i : 864 + 2 * (i - 9), wood + "_wall_hanging_sign", WALL_HANGING_SIGNS[i]);
 		}
 
 		// ---------------- the bamboo plant ----------------
@@ -392,6 +409,7 @@ public final class AeroBlocks {
 		registerSmithingCopperAmethyst();
 		registerDeepslateBees();
 		registerBatch5();
+		registerBatch6();
 		applySounds();
 	}
 
@@ -426,7 +444,7 @@ public final class AeroBlocks {
 					.setUnlocalizedName("hangingSign." + wood);
 			ATTACHED_HANGING_SIGNS[i].setCeiling(HANGING_SIGNS[i]);
 			HANGING_SIGNS[i].setAttachedVariant(ATTACHED_HANGING_SIGNS[i]);
-			register(652 + i, wood + "_attached_hanging_sign", ATTACHED_HANGING_SIGNS[i]);
+			register(i < 9 ? 652 + i : 867 + (i - 9), wood + "_attached_hanging_sign", ATTACHED_HANGING_SIGNS[i]);
 		}
 
 		COPPER_ORE = item120(661, "copper_ore", (BlockCopperOre) new BlockCopperOre().setHardness(3.0F)
@@ -738,6 +756,147 @@ public final class AeroBlocks {
 				.setSoundType(SoundType.METAL).setUnlocalizedName("snifferEgg"));
 	}
 
+	private static void registerBatch6() {
+		// ---- soul fire, soul soil, soul torch and lantern, crying obsidian, lodestone, nether gold ore ----
+		SOUL_SOIL = item120(815, "soul_soil", new Block(Material.SAND, MapColor.BROWN).setHardness(0.5F)
+				.setSoundType(AeroSounds.SOUL_SOIL).setUnlocalizedName("soulSoil")
+				.setCreativeTab(CreativeTabs.BUILDING_BLOCKS));
+		SOUL_FIRE = (BlockSoulFire) new BlockSoulFire().setHardness(0.0F).setSoundType(SoundType.CLOTH)
+				.setUnlocalizedName("soulFire");
+		register(816, "soul_fire", SOUL_FIRE);
+		SOUL_TORCH = item120(817, "soul_torch", (BlockSoulTorch) new BlockSoulTorch().setHardness(0.0F)
+				.setSoundType(SoundType.WOOD).setUnlocalizedName("soulTorch"));
+		SOUL_LANTERN = item120(818, "soul_lantern", (BlockLantern) new BlockLantern(true)
+				.setSoundType(AeroSounds.LANTERN).setUnlocalizedName("soulLantern"));
+		CRYING_OBSIDIAN = item120(819, "crying_obsidian", new BlockCryingObsidian().setSoundType(SoundType.STONE)
+				.setUnlocalizedName("cryingObsidian"));
+		LODESTONE = item120(820, "lodestone", new Block(Material.ANVIL, MapColor.IRON).setHardness(3.5F)
+				.setResistance(3.5F).setSoundType(AeroSounds.LODESTONE).setUnlocalizedName("lodestone")
+				.setCreativeTab(CreativeTabs.DECORATIONS));
+		NETHER_GOLD_ORE = item120(821, "nether_gold_ore", new BlockNetherGoldOre()
+				.setSoundType(AeroSounds.NETHER_GOLD_ORE).setUnlocalizedName("netherGoldOre"));
+		SHROOMLIGHT = item120(822, "shroomlight", new Block(Material.GOURD, MapColor.RED).setHardness(1.0F)
+				.setLightLevel(1.0F).setSoundType(AeroSounds.SHROOMLIGHT).setUnlocalizedName("shroomlight")
+				.setCreativeTab(CreativeTabs.BUILDING_BLOCKS));
+		WARPED_WART_BLOCK = item120(823, "warped_wart_block", new Block(Material.GRASS, MapColor.CYAN)
+				.setHardness(1.0F).setSoundType(AeroSounds.WART_BLOCK).setUnlocalizedName("warpedWartBlock")
+				.setCreativeTab(CreativeTabs.BUILDING_BLOCKS));
+
+		// ---- crimson (824-842) and warped (843-862) ----
+		netherWood(CRIMSON, 824, "Crimson", MapColor.RED, MapColor.PURPLE);
+		CRIMSON_NYLIUM = item120(838, "crimson_nylium", (BlockNylium) new BlockNylium(false)
+				.setSoundType(AeroSounds.NYLIUM).setUnlocalizedName("crimsonNylium"));
+		CRIMSON_FUNGUS = item120(839, "crimson_fungus", (BlockNetherPlant) new BlockNetherPlant(
+				BlockNetherPlant.Kind.CRIMSON_FUNGUS).setSoundType(AeroSounds.FUNGUS).setUnlocalizedName("crimsonFungus"));
+		CRIMSON_ROOTS = item120(840, "crimson_roots", (BlockNetherPlant) new BlockNetherPlant(
+				BlockNetherPlant.Kind.CRIMSON_ROOTS).setSoundType(AeroSounds.ROOTS).setUnlocalizedName("crimsonRoots"));
+		WEEPING_VINES = item120(841, "weeping_vines", (BlockNetherVines) new BlockNetherVines(false, true)
+				.setSoundType(AeroSounds.WEEPING_VINES).setUnlocalizedName("weepingVines"));
+		WEEPING_VINES_PLANT = (BlockNetherVines) new BlockNetherVines(false, false)
+				.setSoundType(AeroSounds.WEEPING_VINES).setUnlocalizedName("weepingVines");
+		register(842, "weeping_vines_plant", WEEPING_VINES_PLANT);
+		netherWood(WARPED, 843, "Warped", MapColor.CYAN, MapColor.PURPLE);
+		WARPED_NYLIUM = item120(857, "warped_nylium", (BlockNylium) new BlockNylium(true)
+				.setSoundType(AeroSounds.NYLIUM).setUnlocalizedName("warpedNylium"));
+		WARPED_FUNGUS = item120(858, "warped_fungus", (BlockNetherPlant) new BlockNetherPlant(
+				BlockNetherPlant.Kind.WARPED_FUNGUS).setSoundType(AeroSounds.FUNGUS).setUnlocalizedName("warpedFungus"));
+		WARPED_ROOTS = item120(859, "warped_roots", (BlockNetherPlant) new BlockNetherPlant(
+				BlockNetherPlant.Kind.WARPED_ROOTS).setSoundType(AeroSounds.ROOTS).setUnlocalizedName("warpedRoots"));
+		NETHER_SPROUTS = item120(860, "nether_sprouts", (BlockNetherPlant) new BlockNetherPlant(
+				BlockNetherPlant.Kind.NETHER_SPROUTS).setSoundType(AeroSounds.NETHER_SPROUTS)
+				.setUnlocalizedName("netherSprouts"));
+		TWISTING_VINES = item120(861, "twisting_vines", (BlockNetherVines) new BlockNetherVines(true, true)
+				.setSoundType(AeroSounds.WEEPING_VINES).setUnlocalizedName("twistingVines"));
+		TWISTING_VINES_PLANT = (BlockNetherVines) new BlockNetherVines(true, false)
+				.setSoundType(AeroSounds.WEEPING_VINES).setUnlocalizedName("twistingVines");
+		register(862, "twisting_vines_plant", TWISTING_VINES_PLANT);
+		WEEPING_VINES.setPair(WEEPING_VINES, WEEPING_VINES_PLANT);
+		WEEPING_VINES_PLANT.setPair(WEEPING_VINES, WEEPING_VINES_PLANT);
+		TWISTING_VINES.setPair(TWISTING_VINES, TWISTING_VINES_PLANT);
+		TWISTING_VINES_PLANT.setPair(TWISTING_VINES, TWISTING_VINES_PLANT);
+
+		// ---- lush caves (869-879) ----
+		MOSS_BLOCK = item120(869, "moss_block", new BlockLush.Moss().setSoundType(AeroSounds.MOSS)
+				.setUnlocalizedName("mossBlock"));
+		MOSS_CARPET = item120(870, "moss_carpet", new BlockLush.MossCarpet().setSoundType(AeroSounds.MOSS_CARPET)
+				.setUnlocalizedName("mossCarpet"));
+		AZALEA = item120(871, "azalea", (BlockLush.Azalea) new BlockLush.Azalea(false)
+				.setSoundType(AeroSounds.AZALEA).setUnlocalizedName("azalea"));
+		FLOWERING_AZALEA = item120(872, "flowering_azalea", (BlockLush.Azalea) new BlockLush.Azalea(true)
+				.setSoundType(AeroSounds.FLOWERING_AZALEA).setUnlocalizedName("floweringAzalea"));
+		AZALEA_LEAVES = item120(873, "azalea_leaves", ((BlockAeroLeaves) new BlockAeroLeaves(MapColor.GREEN)
+				.setUnlocalizedName("azaleaLeaves")).setSapling(AZALEA));
+		FLOWERING_AZALEA_LEAVES = item120(874, "flowering_azalea_leaves", ((BlockAeroLeaves) new BlockAeroLeaves(
+				MapColor.GREEN).setUnlocalizedName("floweringAzaleaLeaves")).setSapling(FLOWERING_AZALEA));
+		CAVE_VINES = (BlockCaveVines) new BlockCaveVines(true).setSoundType(AeroSounds.CAVE_VINES)
+				.setUnlocalizedName("caveVines");
+		register(875, "cave_vines", CAVE_VINES);
+		CAVE_VINES_PLANT = (BlockCaveVines) new BlockCaveVines(false).setSoundType(AeroSounds.CAVE_VINES)
+				.setUnlocalizedName("caveVines");
+		register(876, "cave_vines_plant", CAVE_VINES_PLANT);
+		CAVE_VINES.setPair(CAVE_VINES, CAVE_VINES_PLANT);
+		CAVE_VINES_PLANT.setPair(CAVE_VINES, CAVE_VINES_PLANT);
+		SPORE_BLOSSOM = item120(877, "spore_blossom", new BlockLush.SporeBlossom()
+				.setSoundType(AeroSounds.SPORE_BLOSSOM).setUnlocalizedName("sporeBlossom"));
+		ROOTED_DIRT = item120(878, "rooted_dirt", new BlockLush.RootedDirt().setSoundType(AeroSounds.ROOTED_DIRT)
+				.setUnlocalizedName("rootedDirt"));
+		HANGING_ROOTS = item120(879, "hanging_roots", new BlockLush.HangingRoots()
+				.setSoundType(AeroSounds.HANGING_ROOTS).setUnlocalizedName("hangingRoots"));
+	}
+
+	/**
+	 * A Nether wood set at ids first .. first+13: stem, stripped stem, hyphae,
+	 * stripped hyphae, planks, stairs, slab (+double), fence, fence gate, door,
+	 * trapdoor, button, pressure plate. It doesn't burn (no fire info).
+	 */
+	private static void netherWood(WoodSet set, int first, String unlocName, MapColor color, MapColor stemColor) {
+		String n = set.name;
+		set.strippedLog = log(first + 1, "stripped_" + n + "_stem", "stripped" + unlocName + "Stem", color, color);
+		set.log = log(first, n + "_stem", unlocName.toLowerCase() + "Stem", color, stemColor)
+				.setStrippedVersion(set.strippedLog);
+		set.strippedWood = log(first + 3, "stripped_" + n + "_hyphae", "stripped" + unlocName + "Hyphae", color,
+				color);
+		set.wood = log(first + 2, n + "_hyphae", unlocName.toLowerCase() + "Hyphae", stemColor, stemColor)
+				.setStrippedVersion(set.strippedWood);
+		set.planks = planks(first + 4, n + "_planks", unlocName.toLowerCase() + "Planks", color);
+		set.stairs = stairs(first + 5, n + "_stairs", "stairs" + unlocName, set.planks);
+		BlockAeroSlab[] sl = slabs(first + 6, n, unlocName.toLowerCase() + "Slab", Material.WOOD, color);
+		set.slab = sl[0];
+		set.doubleSlab = sl[1];
+		set.fence = fence(first + 8, n + "_fence", unlocName.toLowerCase() + "Fence", color);
+		set.fenceGate = gate(first + 9, n + "_fence_gate", unlocName.toLowerCase() + "FenceGate",
+				BlockPlanks.EnumType.DARK_OAK);
+		set.door = door(first + 10, n + "_door", "door" + unlocName);
+		set.trapdoor = trapdoor(first + 11, n + "_trapdoor", unlocName.toLowerCase() + "Trapdoor");
+		set.button = button(first + 12, n + "_button", unlocName.toLowerCase() + "Button");
+		set.pressurePlate = plate(first + 13, n + "_pressure_plate", unlocName.toLowerCase() + "PressurePlate");
+	}
+
+	/** Crimson and warped wood blocks (they don't burn: no fuel, no fire spread). */
+	public static boolean isNetherWood(Block b) {
+		if (b == null || b == Blocks.AIR || CRIMSON == null) {
+			return false;
+		}
+
+		for (WoodSet set : new WoodSet[] { CRIMSON, WARPED }) {
+			for (Block x : new Block[] { set.log, set.strippedLog, set.wood, set.strippedWood, set.planks, set.stairs,
+					set.slab, set.doubleSlab, set.fence, set.fenceGate, set.door, set.trapdoor, set.button,
+					set.pressurePlate }) {
+				if (x == b) {
+					return true;
+				}
+			}
+		}
+
+		for (int i = 9; i < HANGING_SIGNS.length; ++i) {
+			if (b == HANGING_SIGNS[i] || b == WALL_HANGING_SIGNS[i] || b == ATTACHED_HANGING_SIGNS[i]) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private static Block blackstone(float hardness, String unloc) {
 		return new Block(Material.ROCK, MapColor.BLACK).setHardness(hardness).setResistance(6.0F)
 				.setSoundType(SoundType.STONE).setUnlocalizedName(unloc).setCreativeTab(CreativeTabs.BUILDING_BLOCKS);
@@ -810,6 +969,35 @@ public final class AeroBlocks {
 		DECORATED_POT.setSoundType(AeroSounds.DECORATED_POT);
 		CHISELED_BOOKSHELF.setSoundType(AeroSounds.CHISELED_BOOKSHELF);
 
+		// batch 6: the Nether woods, and 1.20's sounds for the 1.12 Nether blocks
+		for (WoodSet set : new WoodSet[] { CRIMSON, WARPED }) {
+			for (Block b : new Block[] { set.planks, set.stairs, set.slab, set.doubleSlab, set.fence, set.fenceGate,
+					set.door, set.trapdoor, set.button, set.pressurePlate }) {
+				b.setSoundType(AeroSounds.NETHER_WOOD);
+			}
+
+			for (Block b : new Block[] { set.log, set.strippedLog, set.wood, set.strippedWood }) {
+				b.setSoundType(AeroSounds.STEM);
+			}
+		}
+
+		// (by name: the Blocks class can't be loaded while blocks are still being registered)
+		String[][] vanillaSounds = { { "netherrack", "netherrack" }, { "nether_brick", "nether_bricks" },
+				{ "nether_brick_fence", "nether_bricks" }, { "nether_brick_stairs", "nether_bricks" },
+				{ "red_nether_brick", "nether_bricks" }, { "soul_sand", "soul_sand" }, { "bone_block", "bone_block" },
+				{ "nether_wart_block", "wart_block" }, { "quartz_ore", "nether_ore" } };
+		SoundType[] vanillaTypes = { AeroSounds.NETHERRACK, AeroSounds.NETHER_BRICKS, AeroSounds.NETHER_BRICKS,
+				AeroSounds.NETHER_BRICKS, AeroSounds.NETHER_BRICKS, AeroSounds.SOUL_SAND, AeroSounds.BONE_BLOCK,
+				AeroSounds.WART_BLOCK, AeroSounds.NETHER_ORE };
+
+		for (int i = 0; i < vanillaSounds.length; ++i) {
+			Block.REGISTRY.getObject(new net.minecraft.util.ResourceLocation(vanillaSounds[i][0]))
+					.setSoundType(vanillaTypes[i]);
+		}
+
+		AZALEA_LEAVES.setSoundType(AeroSounds.AZALEA_LEAVES);
+		FLOWERING_AZALEA_LEAVES.setSoundType(AeroSounds.AZALEA_LEAVES);
+
 		for (int i = 0; i < HANGING_SIGN_WOODS.length; ++i) {
 			SoundType sign = AeroSounds.hangingSign(HANGING_SIGN_WOODS[i]);
 			HANGING_SIGNS[i].setSoundType(sign);
@@ -827,6 +1015,10 @@ public final class AeroBlocks {
 		if (block == COPPER_ORE || block == RAW_COPPER_BLOCK || block instanceof AeroCopper.Weathering
 				|| block instanceof AeroCopper.Waxed || block == LIGHTNING_ROD) {
 			return 1;
+		}
+
+		if (block == CRYING_OBSIDIAN) {
+			return 3;
 		}
 
 		if (block instanceof BlockDeepslateOre.Redstone) {
@@ -1046,6 +1238,10 @@ public final class AeroBlocks {
 			ORANGE_POPLAR_LEAVES.setGraphicsLevel(fancy);
 			YELLOW_POPLAR_LEAVES.setGraphicsLevel(fancy);
 			CHERRY.leaves.setGraphicsLevel(fancy);
+			if (AZALEA_LEAVES != null) {
+				AZALEA_LEAVES.setGraphicsLevel(fancy);
+				FLOWERING_AZALEA_LEAVES.setGraphicsLevel(fancy);
+			}
 		}
 	}
 

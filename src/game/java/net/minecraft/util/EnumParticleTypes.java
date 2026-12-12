@@ -27,7 +27,14 @@ public enum EnumParticleTypes {
 	CAMPFIRE_COSY_SMOKE("campfire_cosy_smoke", 49, true), CAMPFIRE_SIGNAL_SMOKE("campfire_signal_smoke", 50, true),
 	DRIPPING_HONEY("dripping_honey", 51, false), FALLING_NECTAR("falling_nectar", 52, false),
 	SMALL_FLAME("small_flame", 53, false), GLOW("glow", 54, false), GLOW_SQUID_INK("glow_squid_ink", 55, false),
-	SQUID_INK("squid_ink", 56, false);
+	SQUID_INK("squid_ink", 56, false),
+	// Aero Client (Minecraft 1.20 batch 6)
+	SOUL_FIRE_FLAME("soul_fire_flame", 57, false), SOUL("soul", 58, false),
+	DRIPPING_OBSIDIAN_TEAR("dripping_obsidian_tear", 59, false),
+	FALLING_OBSIDIAN_TEAR("falling_obsidian_tear", 60, false),
+	LANDING_OBSIDIAN_TEAR("landing_obsidian_tear", 61, false), CRIMSON_SPORE("crimson_spore", 62, false),
+	WARPED_SPORE("warped_spore", 63, false), ASH("ash", 64, false), WHITE_ASH("white_ash", 65, false),
+	SPORE_BLOSSOM_AIR("spore_blossom_air", 66, false), FALLING_SPORE_BLOSSOM("falling_spore_blossom", 67, false);
 
 	private final String particleName;
 	private final int particleID;

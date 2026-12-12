@@ -105,7 +105,10 @@ public class MapGenBastion extends MapGenStructure {
 	}
 
 	protected boolean canSpawnStructureAtCoords(int chunkX, int chunkZ) {
-		return isStartChunk(this.worldObj.getSeed(), chunkX, chunkZ, this.scramble);
+		// 1.20: no bastions in basalt deltas
+		return isStartChunk(this.worldObj.getSeed(), chunkX, chunkZ, this.scramble)
+				&& net.minecraft.world.biome.BiomeNether120.kindOf(this.worldObj.getBiomeProvider()
+						.getBiome(new BlockPos(chunkX * 16 + 8, 64, chunkZ * 16 + 8))) != net.minecraft.world.biome.BiomeNether120.Kind.BASALT_DELTAS;
 	}
 
 	protected StructureStart getStructureStart(int chunkX, int chunkZ) {
@@ -125,7 +128,7 @@ public class MapGenBastion extends MapGenStructure {
 						continue;
 					}
 
-					if (isStartChunk(worldIn.getSeed(), cx + x, cz + z, this.scramble)) {
+					if (this.canSpawnStructureAtCoords(cx + x, cz + z)) {
 						return new BlockPos(((cx + x) << 4) + 8, START_Y, ((cz + z) << 4) + 8);
 					}
 				}

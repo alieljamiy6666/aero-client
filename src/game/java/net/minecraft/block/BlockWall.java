@@ -22,42 +22,25 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
 public class BlockWall extends Block {
-	public static final PropertyBool UP = PropertyBool.create("up");
-	public static final PropertyBool NORTH = PropertyBool.create("north");
-	public static final PropertyBool EAST = PropertyBool.create("east");
-	public static final PropertyBool SOUTH = PropertyBool.create("south");
-	public static final PropertyBool WEST = PropertyBool.create("west");
+	/**
+	 * Aero Client (Minecraft 1.20): cobblestone and mossy cobblestone walls have
+	 * 1.20's shape too, with the same properties and rules as BlockAeroWall
+	 * (low and tall sides, a post only where 1.20 puts one). Only the variant is
+	 * saved, so worlds and servers see the same block as before.
+	 */
+	public static final PropertyBool UP = BlockAeroWall.UP;
+	public static final PropertyEnum<BlockAeroWall.Side> NORTH = BlockAeroWall.NORTH;
+	public static final PropertyEnum<BlockAeroWall.Side> EAST = BlockAeroWall.EAST;
+	public static final PropertyEnum<BlockAeroWall.Side> SOUTH = BlockAeroWall.SOUTH;
+	public static final PropertyEnum<BlockAeroWall.Side> WEST = BlockAeroWall.WEST;
 	public static final PropertyEnum<BlockWall.EnumType> VARIANT = PropertyEnum.<BlockWall.EnumType>create("variant",
 			BlockWall.EnumType.class);
-	protected static final AxisAlignedBB[] AABB_BY_INDEX = new AxisAlignedBB[] {
-			new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 1.0D, 0.75D),
-			new AxisAlignedBB(0.25D, 0.0D, 0.25D, 0.75D, 1.0D, 1.0D),
-			new AxisAlignedBB(0.0D, 0.0D, 0.25D, 0.75D, 1.0D, 0.75D),
-			new AxisAlignedBB(0.0D, 0.0D, 0.25D, 0.75D, 1.0D, 1.0D),
-			new AxisAlignedBB(0.25D, 0.0D, 0.0D, 0.75D, 1.0D, 0.75D),
-			new AxisAlignedBB(0.3125D, 0.0D, 0.0D, 0.6875D, 0.875D, 1.0D),
-			new AxisAlignedBB(0.0D, 0.0D, 0.0D, 0.75D, 1.0D, 0.75D),
-			new AxisAlignedBB(0.0D, 0.0D, 0.0D, 0.75D, 1.0D, 1.0D),
-			new AxisAlignedBB(0.25D, 0.0D, 0.25D, 1.0D, 1.0D, 0.75D),
-			new AxisAlignedBB(0.25D, 0.0D, 0.25D, 1.0D, 1.0D, 1.0D),
-			new AxisAlignedBB(0.0D, 0.0D, 0.3125D, 1.0D, 0.875D, 0.6875D),
-			new AxisAlignedBB(0.0D, 0.0D, 0.25D, 1.0D, 1.0D, 1.0D),
-			new AxisAlignedBB(0.25D, 0.0D, 0.0D, 1.0D, 1.0D, 0.75D),
-			new AxisAlignedBB(0.25D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D),
-			new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 0.75D),
-			new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D) };
-	protected static final AxisAlignedBB[] CLIP_AABB_BY_INDEX = new AxisAlignedBB[] { AABB_BY_INDEX[0].setMaxY(1.5D),
-			AABB_BY_INDEX[1].setMaxY(1.5D), AABB_BY_INDEX[2].setMaxY(1.5D), AABB_BY_INDEX[3].setMaxY(1.5D),
-			AABB_BY_INDEX[4].setMaxY(1.5D), AABB_BY_INDEX[5].setMaxY(1.5D), AABB_BY_INDEX[6].setMaxY(1.5D),
-			AABB_BY_INDEX[7].setMaxY(1.5D), AABB_BY_INDEX[8].setMaxY(1.5D), AABB_BY_INDEX[9].setMaxY(1.5D),
-			AABB_BY_INDEX[10].setMaxY(1.5D), AABB_BY_INDEX[11].setMaxY(1.5D), AABB_BY_INDEX[12].setMaxY(1.5D),
-			AABB_BY_INDEX[13].setMaxY(1.5D), AABB_BY_INDEX[14].setMaxY(1.5D), AABB_BY_INDEX[15].setMaxY(1.5D) };
 
 	public BlockWall(Block modelBlock) {
 		super(modelBlock.blockMaterial);
-		this.setDefaultState(this.blockState.getBaseState().withProperty(UP, Boolean.valueOf(false))
-				.withProperty(NORTH, Boolean.valueOf(false)).withProperty(EAST, Boolean.valueOf(false))
-				.withProperty(SOUTH, Boolean.valueOf(false)).withProperty(WEST, Boolean.valueOf(false))
+		this.setDefaultState(this.blockState.getBaseState().withProperty(UP, Boolean.valueOf(true))
+				.withProperty(NORTH, BlockAeroWall.Side.NONE).withProperty(EAST, BlockAeroWall.Side.NONE)
+				.withProperty(SOUTH, BlockAeroWall.Side.NONE).withProperty(WEST, BlockAeroWall.Side.NONE)
 				.withProperty(VARIANT, BlockWall.EnumType.NORMAL));
 		this.setHardness(modelBlock.blockHardness);
 		this.setResistance(modelBlock.blockResistance / 3.0F);
@@ -66,8 +49,7 @@ public class BlockWall extends Block {
 	}
 
 	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-		state = this.getActualState(state, source, pos);
-		return AABB_BY_INDEX[getAABBIndex(state)];
+		return BlockAeroWall.outline(this.getActualState(state, source, pos), 1.0D);
 	}
 
 	public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox,
@@ -76,35 +58,18 @@ public class BlockWall extends Block {
 			state = this.getActualState(state, worldIn, pos);
 		}
 
-		addCollisionBoxToList(pos, entityBox, collidingBoxes, CLIP_AABB_BY_INDEX[getAABBIndex(state)]);
+		addCollisionBoxToList(pos, entityBox, collidingBoxes, this.collision(state));
 	}
 
 	@Nullable
 	public AxisAlignedBB getCollisionBoundingBox(IBlockState blockState, IBlockAccess worldIn, BlockPos pos) {
-		blockState = this.getActualState(blockState, worldIn, pos);
-		return CLIP_AABB_BY_INDEX[getAABBIndex(blockState)];
+		return this.collision(this.getActualState(blockState, worldIn, pos));
 	}
 
-	private static int getAABBIndex(IBlockState state) {
-		int i = 0;
-
-		if (((Boolean) state.getValue(NORTH)).booleanValue()) {
-			i |= 1 << EnumFacing.NORTH.getHorizontalIndex();
-		}
-
-		if (((Boolean) state.getValue(EAST)).booleanValue()) {
-			i |= 1 << EnumFacing.EAST.getHorizontalIndex();
-		}
-
-		if (((Boolean) state.getValue(SOUTH)).booleanValue()) {
-			i |= 1 << EnumFacing.SOUTH.getHorizontalIndex();
-		}
-
-		if (((Boolean) state.getValue(WEST)).booleanValue()) {
-			i |= 1 << EnumFacing.WEST.getHorizontalIndex();
-		}
-
-		return i;
+	/** 1.5 blocks high, like before (mobs can't jump over it). */
+	private AxisAlignedBB collision(IBlockState state) {
+		AxisAlignedBB b = BlockAeroWall.outline(state, 1.5D);
+		return new AxisAlignedBB(b.minX, 0.0D, b.minZ, b.maxX, 1.5D, b.maxZ);
 	}
 
 	/**
@@ -129,15 +94,6 @@ public class BlockWall extends Block {
 	 */
 	public boolean isOpaqueCube(IBlockState state) {
 		return false;
-	}
-
-	private boolean canConnectTo(IBlockAccess worldIn, BlockPos pos, EnumFacing p_176253_3_) {
-		IBlockState iblockstate = worldIn.getBlockState(pos);
-		Block block = iblockstate.getBlock();
-		BlockFaceShape blockfaceshape = iblockstate.func_193401_d(worldIn, pos, p_176253_3_);
-		boolean flag = blockfaceshape == BlockFaceShape.MIDDLE_POLE_THICK
-				|| blockfaceshape == BlockFaceShape.MIDDLE_POLE && block instanceof BlockFenceGate;
-		return !func_194143_e(block) && blockfaceshape == BlockFaceShape.SOLID || flag;
 	}
 
 	protected static boolean func_194143_e(Block p_194143_0_) {
@@ -188,14 +144,7 @@ public class BlockWall extends Block {
 	 * properties not visible in the metadata, such as fence connections.
 	 */
 	public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos) {
-		boolean flag = this.canConnectTo(worldIn, pos.north(), EnumFacing.SOUTH);
-		boolean flag1 = this.canConnectTo(worldIn, pos.east(), EnumFacing.WEST);
-		boolean flag2 = this.canConnectTo(worldIn, pos.south(), EnumFacing.NORTH);
-		boolean flag3 = this.canConnectTo(worldIn, pos.west(), EnumFacing.EAST);
-		boolean flag4 = flag && !flag1 && flag2 && !flag3 || !flag && flag1 && !flag2 && flag3;
-		return state.withProperty(UP, Boolean.valueOf(!flag4 || !worldIn.isAirBlock(pos.up())))
-				.withProperty(NORTH, Boolean.valueOf(flag)).withProperty(EAST, Boolean.valueOf(flag1))
-				.withProperty(SOUTH, Boolean.valueOf(flag2)).withProperty(WEST, Boolean.valueOf(flag3));
+		return BlockAeroWall.shape(state, worldIn, pos);
 	}
 
 	protected BlockStateContainer createBlockState() {

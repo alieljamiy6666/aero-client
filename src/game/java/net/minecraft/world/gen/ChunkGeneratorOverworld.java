@@ -403,6 +403,16 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		}
 
 		biome.decorate(this.worldObj, this.rand, new BlockPos(i, 0, j));
+
+		// Aero Client (Minecraft 1.20): lush caves (moss, azaleas, cave vines and
+		// spore blossoms) under some areas. Its own random, so the rest of the
+		// world generates exactly as before for the same seed.
+		if (!net.minecraft.world.gen.feature.AeroDeepslate.testMakeOldChunks) {
+			net.lax1dude.eaglercraft.EaglercraftRandom lushRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
+					this.worldObj.getSeed() ^ ((long) x * 0x2f9b3c4dL + (long) z * 0x6c1e5a37L) ^ 0x4c757368L);
+			net.minecraft.world.gen.feature.WorldGenLush.decorate(this.worldObj, lushRand, x, z);
+		}
+
 		WorldEntitySpawner.performWorldGenSpawning(this.worldObj, biome, i + 8, j + 8, 16, 16, this.rand);
 		blockpos = blockpos.add(8, 0, 8);
 

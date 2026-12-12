@@ -45,6 +45,14 @@
             {
                 "item": "minecraft:bamboo_slab",
                 "data": 0
+            },
+            {
+                "item": "minecraft:crimson_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:warped_slab",
+                "data": 0
             }
         ]
     },

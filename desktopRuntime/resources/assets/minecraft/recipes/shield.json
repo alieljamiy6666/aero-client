@@ -39,6 +39,12 @@
       },
       {
         "item": "minecraft:bamboo_planks"
+      },
+      {
+        "item": "minecraft:crimson_planks"
+      },
+      {
+        "item": "minecraft:warped_planks"
       }
     ],
     "o": {

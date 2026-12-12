@@ -344,7 +344,10 @@ public class BlockFire extends Block {
 	 */
 	public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
 		if (worldIn.provider.getDimensionType().getId() > 0 || !Blocks.PORTAL.trySpawnPortal(worldIn, pos)) {
-			if (!worldIn.getBlockState(pos.down()).isFullyOpaque() && !this.canNeighborCatchFire(worldIn, pos)) {
+			if (BlockSoulFire.isSoulBase(worldIn.getBlockState(pos.down()).getBlock())) {
+				// Aero Client (Minecraft 1.20): fire on soul sand or soul soil is soul fire
+				worldIn.setBlockState(pos, AeroBlocks.SOUL_FIRE.getDefaultState(), 3);
+			} else if (!worldIn.getBlockState(pos.down()).isFullyOpaque() && !this.canNeighborCatchFire(worldIn, pos)) {
 				worldIn.setBlockToAir(pos);
 			} else {
 				worldIn.scheduleUpdate(pos, this, this.tickRate(worldIn) + worldIn.rand.nextInt(10));
