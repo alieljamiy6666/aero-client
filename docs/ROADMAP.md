@@ -199,7 +199,7 @@ You sent photos of OneClient's launcher and asked for the same order:
 - The game keeps play stats in this browser only (nothing is sent).
 - Our own pictures only (not Minecraft's or OneClient's art).
 
-## Step 35 (your Step 4 + the video): In-game setup and main menu → v2.5.0
+## Step 35 (your Step 4 + the video): In-game setup and main menu → v2.5.0 ✅ done
 
 - The first time the game starts, a setup like your video: **Look & Feel**
   (dark or light, Aero Glass or Minecraft style, GUI scale) → **Mods**

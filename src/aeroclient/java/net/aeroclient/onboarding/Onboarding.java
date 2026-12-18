@@ -30,7 +30,10 @@ public final class Onboarding {
 	 */
 	public static GuiScreen screenToShow(GuiScreen titleScreen) {
 		if (!setupSeen) {
-			return new net.aeroclient.gui.setup.AeroSetupScreen(titleScreen, false);
+			// the account first (unless the Aero Launcher already did it), then Look & Feel, Mods, Motion Blur
+			boolean accountDone = net.aeroclient.account.AeroAccount.isLoggedIn() || net.aeroclient.account.AeroAccount.isGuest();
+			return accountDone ? new net.aeroclient.gui.setup.AeroConfigureScreen(titleScreen)
+					: new net.aeroclient.gui.setup.AeroSetupScreen(titleScreen, false);
 		}
 		if (!welcomeSeen) {
 			return new AeroWelcomeScreen(titleScreen);

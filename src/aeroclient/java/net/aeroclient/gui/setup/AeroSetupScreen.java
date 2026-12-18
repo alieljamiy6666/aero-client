@@ -44,7 +44,7 @@ public class AeroSetupScreen extends GuiScreen {
 		}
 	}
 
-	private static final String[] STEPS = { "Welcome", "Account", "Play", "Look", "Done" };
+	private static final String[] STEPS = { "Welcome", "Account", "Look", "Mods", "Done" };
 
 	/** "What do you play?" choices, matched to module packs by name. */
 	private static final String[] PLAY_NAMES = { "PvP", "Building", "A slow computer", "Videos and streams" };
@@ -243,7 +243,7 @@ public class AeroSetupScreen extends GuiScreen {
 				if (this.accountOnly) {
 					close();
 				} else {
-					show(Page.PLAY, 1);
+					configure();
 				}
 				break;
 			case PLAY:
@@ -292,8 +292,13 @@ public class AeroSetupScreen extends GuiScreen {
 		if (this.accountOnly) {
 			close();
 		} else {
-			show(Page.PLAY, 1);
+			configure();
 		}
+	}
+
+	/** After the account: the rest of the setup (Look & Feel, Mods, Motion Blur, All Done). */
+	private void configure() {
+		this.mc.displayGuiScreen(new AeroConfigureScreen(this.parent));
 	}
 
 	private void close() {
@@ -721,7 +726,7 @@ public class AeroSetupScreen extends GuiScreen {
 		TextUtil.drawCentered(this.fontRendererObj, "Welcome to Aero Client", 0, 0, Widgets.fade(0xFFFFFFFF, a));
 		GlStateManager.popMatrix();
 		String[] lines = { "Let's set up your client. It takes about a minute.",
-				"Make your Aero account, pick what you play, and choose a look." };
+				"Make your Aero account, then pick your look, mods and motion blur." };
 		for (int i = 0; i < lines.length; i++) {
 			TextUtil.drawCenteredTrimmed(this.fontRendererObj, lines[i], this.cardX + this.cardW / 2.0F, y + 20 + i * 11,
 					(int) this.cardW - 32, Widgets.fade(Theme.textFaded, a));

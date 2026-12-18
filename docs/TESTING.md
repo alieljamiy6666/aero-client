@@ -588,3 +588,29 @@ stats counted 1 minute in a world, on Friday at 12.
 The browser test now goes through the whole website in Chrome (setup with a
 real account on the test server, the pages, Your background, Launch, the
 game starting), and through the offline file's launcher.
+
+On GitHub (real game, v2.4.0 test build): Chrome went loading bar → setup
+(account made on the website) → launcher (3 versions, Browse 152 mods,
+Stats) → Launch → "Loading Eaglercraft 1.12" → "Starting Up Eaglercraft
+1.12" → the game in 11 seconds; the offline file did the same with no
+internet. 0 errors in every browser. That run also found that the launcher
+used the wrong storage name, so the game didn't see the website's account;
+fixed before the release.
+
+## Version 2.5.0 (Step 35): the game's setup and the new main menu
+
+Desktop test build (1166x518, GUI scale 2, like the browser test):
+
+| What | Result |
+| --- | --- |
+| A new player, no launcher | Welcome → Account ("Play as a guest" when there's no Aero server) → **Look & Feel** → **Mods** → **Motion Blur** → **All Done!** → the main menu |
+| After the launcher's setup | Straight to Look & Feel (the account part is skipped) |
+| Look & Feel | Dark/Light switch the look at once; Aero Glass / Minecraft pick the button style; GUI Scale slider with "Auto" |
+| Mods | AeroSprint, Keystrokes and AeroBlur turn on and off |
+| Motion Blur | Disabled / Performance / Quality cards; the strength slider and its preview |
+| Light look | The setup's colors turn light, the sky and the pictures keep their colors |
+| Main menu | Logo and the five buttons in the middle, Quickplay on the left (Youth Center SMP, "All servers..."), your player, account list (Edit profile, Aero Account, Classic menu), Host World, Social, Cosmetics on the right, five corner buttons |
+
+The browser test's clicks moved with the new layout (Singleplayer, Aero
+Settings, the setup's Next and Finish, and Quickplay for the optional Youth
+Center SMP join).

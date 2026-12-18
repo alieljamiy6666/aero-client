@@ -7,6 +7,31 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [2.5.0] - 2026-12-18
+
+Step 35 (Part 2): the game's first-time setup from your video, and the new
+main menu from your photo.
+
+### Added
+- **First-time setup in the game**, one choice per page:
+  **Look & Feel** (Dark or Light, the **Aero Glass** or **Minecraft** button
+  style, GUI scale) → **Mods** (AeroSprint, Keystrokes, AeroBlur on or off)
+  → **Motion Blur** (Disabled, Performance or Quality, with its strength and
+  a little preview) → **All Done!** Back, Next and the dots at the bottom.
+  The account part comes first only if the launcher didn't do it.
+- **The new main menu:** the logo with Singleplayer, Multiplayer, Aero
+  Settings, Options and Mods in the middle; **Quickplay** on the left (Youth
+  Center SMP with how many are playing, your recent servers, all servers);
+  your player, your account menu (edit profile, Aero Account, Classic menu),
+  **Host World**, **Social** and **Cosmetics** on the right; and corner
+  buttons for light/dark, What's new, Credits, Fullscreen and **back to the
+  launcher**. Language is at the bottom.
+
+### Changed
+- Host World says it's coming soon (it needs shared worlds, which this
+  version of Eaglercraft 1.12 doesn't have yet; that's Step 39).
+- The splash text is gone from the main menu, like in the photo.
+
 ## [2.4.0] - 2026-12-18
 
 Step 34 (Part 2): the launcher, like OneClient's.

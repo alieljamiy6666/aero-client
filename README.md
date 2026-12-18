@@ -55,7 +55,7 @@ on a USB stick and share it.
 
 | | |
 | --- | --- |
-| **Look** | Rounded menus, an animated night-sky background, an Aero title screen (or the Classic Menu if you prefer), and a **Theme Maker**: a light mode, 6 panel colors and any accent color |
+| **Look** | Rounded menus, an animated night-sky background, a main menu with **Quickplay** servers, your player, your account, Host World, Social and Cosmetics (or the Classic Menu if you prefer), a first-time setup (**Look & Feel**, **Mods**, **Motion Blur**), and a **Theme Maker**: a light mode, 6 panel colors and any accent color |
 | **Aero menu** | Right Shift opens every module, with settings for each one. **Search finds everything**: modules, settings and screens. Star your **Favorites**, and turn on **Module Packs** (PvP, Builder, Low-end, Recording) in one click |
 | **HUD** | FPS, Ping, Coordinates, Armor Status, Potion Effects, Clock, Server Info, Speed, Keystrokes, CPS Counter, Playing Status, Hunger & Saturation, Food Preview, Compass Bar, Day Counter, Session Stats, Item Counter, Light Level, Memory Usage, Session Timer, Reach Display, FPS Graph, Ping Graph, Biome Display, World Time, Weather Display, Nether Coordinates, Server TPS, Held Item Info, Pack Display, Death Coordinates, Break Progress, and editors for the Scoreboard, Boss Bar and Tab List. New elements find a free spot by themselves; drag, snap and resize them in the HUD editor |
 | **PvP** (visual only) | AeroSprint, Custom Crosshair (with a **Crosshair Editor** to draw your own), Hit Color, Combo Counter, Old Animations, Low Fire & Shield, Hit Sounds, Custom Hit Particles, Kill Effects, Kill Counter, Attack Cooldown Style, Bow Charge Indicator, Arrow Trails, Totem Pop Effect, 1.8 Sword Swing |

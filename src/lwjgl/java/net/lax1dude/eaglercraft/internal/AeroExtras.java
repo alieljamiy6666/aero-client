@@ -129,4 +129,8 @@ public class AeroExtras {
 	/** Only the browser build has a launcher page to tell. */
 	public static void needKey() {
 	}
+
+	/** Only the browser build has a launcher to go back to (the caller closes the game instead). */
+	public static void backToLauncher() {
+	}
 }

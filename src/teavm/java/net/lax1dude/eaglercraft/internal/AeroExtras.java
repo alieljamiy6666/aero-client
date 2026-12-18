@@ -190,6 +190,17 @@ public class AeroExtras {
 		}
 	}
 
+	@JSBody(script = "try { if (window.AERO_DATA) { window.location.reload(); } else { window.location.href = \"index.html\"; } } catch (e) {}")
+	private static native void toLauncherImpl();
+
+	/** Leaves the game for the Aero Launcher (this page's own launcher, or the website's). */
+	public static void backToLauncher() {
+		try {
+			toLauncherImpl();
+		} catch (Throwable t) {
+		}
+	}
+
 	@JSBody(script = "try { if (typeof window.__aeroReady === \"function\") window.__aeroReady(); } catch (e) {}")
 	private static native void readyImpl();
 

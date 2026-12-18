@@ -36,13 +36,15 @@ const AT = {
   profileDone: [581, 441],
   keepUsername: [580, 388], // "Continue Anyway" on the browser's "Default Username Detected" screen
   understand: [580, 336], // "I Understand" on Eaglercraft's first-start notice
-  joinFeatured: [580, 413],
-  setupPrimary: [930, 466], // Get started / Next / Make account / Start playing (bottom right of the setup)
+  quickplay: [128, 196], // the Quickplay list on the left of the main menu
+  joinFeatured: [128, 238], // its first row: Youth Center SMP (only with JOIN_FEATURED=1)
+  setupPrimary: [930, 466], // Get started / Next / Make account (bottom right of the setup's account pages)
+  configureNext: [1062, 482], // Next / Finish on the Look & Feel, Mods, Motion Blur and All Done pages
   setupSkip: [266, 466], // "Skip setup" on the setup's Welcome page
   setupName: [380, 170], // the Username box on the setup's account page
   setupSaved: [196, 321], // "I saved my recovery code" tick box
-  singleplayer: [580, 244],
-  aeroSettings: [480, 339],
+  singleplayer: [582, 222],
+  aeroSettings: [582, 318],
   lowEnd: [683, 351],
   settingsDone: [581, 479],
   createNew: [738, 433],
@@ -272,8 +274,8 @@ async function firstStart(page, logs, name, result, url = URL, signUp = false, v
   await click(page, AT.understand, 2500);
   await shot(page, `${name} 2c setup`);
   if (viaLauncher) {
-    // the launcher's setup already did the account: the game's setup starts at "what do you play"
-    await click(page, AT.setupSkip, 2000);
+    // the launcher's setup already did the account: the game's setup starts at Look & Feel
+    await configure(page, name);
     await sleep(4000);
     await shot(page, `${name} 4 title screen`);
     return true;
@@ -322,14 +324,21 @@ async function setupSignUp(page, logs, name) {
   }
   await click(page, AT.setupSaved, 400);
   await click(page, AT.setupPrimary, 1000); // Next (after the recovery code)
-  await click(page, AT.setupPrimary, 1000); // Skip (what you play)
-  await click(page, AT.setupPrimary, 1000); // Next (look)
-  await shot(page, `${name} 3d setup done`);
-  await click(page, AT.setupPrimary, 2000); // Start playing
+  await configure(page, name);
   return 'account made';
 }
 
-/** The Aero Launcher: version cards show, and Launch opens the game page. */
+/** The game's setup after the account: Look & Feel, Mods, Motion Blur, All Done (Next x3, then Finish). */
+async function configure(page, name) {
+  await sleep(600);
+  await shot(page, `${name} 3d look and feel`);
+  await click(page, AT.configureNext, 700); // to Mods
+  await click(page, AT.configureNext, 700); // to Motion Blur
+  await shot(page, `${name} 3e motion blur`);
+  await click(page, AT.configureNext, 700); // to All Done
+  await click(page, AT.configureNext, 2000); // Finish
+}
+
 /**
  * In the launcher's first-time setup: makes an Aero account on the test server
  * (or picks "Play as a guest"), then opens the launcher. Returns the account name, or "guest".
@@ -579,6 +588,7 @@ async function testBrowser(b) {
     const tab = await openTab(browser, result);
     try {
       if (await firstStart(tab.page, tab.logs, `${b.name} join`, result)) {
+        await click(tab.page, AT.quickplay, 800);
         await click(tab.page, AT.joinFeatured, 1000);
         result.joined = await waitForLog(tab.logs, /logged in with entity id|Connecting to/i, 30000);
         await sleep(20000);

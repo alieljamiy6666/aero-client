@@ -1,16 +1,11 @@
 package net.aeroclient.gui;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
-import java.util.Random;
 
+import net.aeroclient.gui.clickgui.PixelIcons;
+import net.aeroclient.gui.clickgui.Widgets;
 import net.aeroclient.theme.Animation;
 import net.aeroclient.theme.Theme;
 import net.aeroclient.util.RenderUtil;
@@ -19,6 +14,7 @@ import net.lax1dude.eaglercraft.opengl.GlStateManager;
 import net.lax1dude.eaglercraft.profile.EaglerProfile;
 import net.lax1dude.eaglercraft.profile.GuiScreenEditProfile;
 import net.lax1dude.eaglercraft.profile.SkinModel;
+import net.lax1dude.eaglercraft.profile.SkinPreviewRenderer;
 import net.lax1dude.eaglercraft.sp.gui.GuiScreenIntegratedServerStartup;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
@@ -31,18 +27,20 @@ import net.minecraft.client.gui.GuiScreenFirstLoad;
 import net.minecraft.client.gui.GuiWinGame;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.MathHelper;
 
 /**
- * Aero Client's main menu: the animated logo and background, the main
- * buttons, a one-click Join button for Youth Center SMP (with its live player
- * count), a player card with your skin's face and name (click it to edit
- * your profile), and small Credits and Classic Menu buttons.
+ * Aero Client's main menu, laid out like the photo: the logo in the middle
+ * with Singleplayer, Multiplayer, Aero Settings, Options and Mods under it;
+ * <b>Quickplay</b> on the left (Youth Center SMP with its live player count,
+ * and your recent servers); your player, your account menu, <b>Host
+ * World</b>, <b>Social</b> and <b>Cosmetics</b> on the right; and small
+ * buttons in the top right corner (light/dark, what's new, credits,
+ * fullscreen, back to the launcher).
  *
  * It extends the classic menu so any game code that checks "is this the main
  * menu?" still works. The game swaps it in automatically (see
- * {@link #replace}); picking Classic Menu switches back to the original
- * layout until you choose the Aero menu again.
+ * {@link #replace}); "Classic menu" (in the account menu) switches back to
+ * the original layout until you choose the Aero menu again.
  */
 public class AeroMainMenu extends GuiMainMenu {
 
@@ -50,19 +48,21 @@ public class AeroMainMenu extends GuiMainMenu {
 	public static boolean classicMode = false;
 
 	private static final int ID_OPTIONS = 0, ID_SINGLEPLAYER = 1, ID_MULTIPLAYER = 2, ID_LANGUAGE = 5,
-			ID_CREDITS = 14, ID_AERO_SETTINGS = 301, ID_CLASSIC = 302, ID_COSMETICS = 303, ID_JOIN_FEATURED = 304,
-			ID_SERVER_INFO = 305;
-	private static final ResourceLocation SPLASHES = new ResourceLocation("aeroclient/splashes.txt");
-	private static final Random RANDOM = new Random();
+			ID_AERO_SETTINGS = 301, ID_MODS = 306, ID_HOST = 307, ID_SOCIAL = 308, ID_COSMETICS = 303, ID_QUICKPLAY = 309,
+			ID_ACCOUNT = 310;
+	private static final String[] CORNER_TIPS = { "Light or dark look", "What's new", "Credits", "Fullscreen",
+			"Back to the launcher" };
 
-	private final String splash;
 	private final Animation.Fader appear = new Animation.Fader(420.0F);
-	private final Animation.Fader cardHover = new Animation.Fader(150.0F);
 	private int mojangTextX, mojangTextWidth;
 	private String mojangText = "Resources copyright Mojang AB";
+	private boolean quickOpen = false, accountOpen = false;
+	private GuiButton quickButton, accountButton;
+	private final List<Object[]> quickRows = new ArrayList<>(); // {label, detail, ServerData or null for the featured server}
+	private int previewX, previewY;
+	private float previewScale;
 
 	public AeroMainMenu() {
-		this.splash = pickSplash();
 	}
 
 	/**
@@ -76,40 +76,85 @@ public class AeroMainMenu extends GuiMainMenu {
 		return screen;
 	}
 
+	private int buttonsY() {
+		return this.height / 2 - 28;
+	}
+
+	private int logoScale() {
+		return this.height >= 330 && this.width >= 420 ? 2 : 1;
+	}
+
+	private int sideW() {
+		return Math.min(112, Math.max(84, (this.width - 200) / 2 - 16));
+	}
+
 	@Override
 	public void initGui() {
 		if (!this.mc.gameSettings.hasSeenFirstLoad) { // the one-time credits notice
 			this.mc.displayGuiScreen(new GuiScreenFirstLoad(this.mc.gameSettings));
 			return;
 		}
-		GuiScreen first = net.aeroclient.onboarding.Onboarding.screenToShow(this); // welcome guide or "what's new"
+		GuiScreen first = net.aeroclient.onboarding.Onboarding.screenToShow(this); // setup, welcome guide or "what's new"
 		if (first != null) {
 			this.mc.displayGuiScreen(first);
 			return;
 		}
 		this.buttonList.clear();
-		int cx = this.width / 2;
-		int y = this.height / 4 + 48;
-		this.buttonList.add(new GuiButton(ID_SINGLEPLAYER, cx - 100, y, I18n.format("menu.singleplayer")));
-		this.buttonList.add(new GuiButton(ID_MULTIPLAYER, cx - 100, y + 24, I18n.format("menu.multiplayer")));
-		this.buttonList.add(new GuiButton(ID_AERO_SETTINGS, cx - 100, y + 48, 98, 20, "Aero Settings"));
-		this.buttonList.add(new GuiButton(ID_OPTIONS, cx + 2, y + 48, 98, 20, I18n.format("menu.options")));
-		this.buttonList.add(new AeroButton(ID_LANGUAGE, cx - 124, y + 48, 20, 20, "", AeroButton.ICON_GLOBE));
-		this.buttonList.add(new AeroButton(ID_COSMETICS, cx + 104, y + 48, 20, 20, "", AeroButton.ICON_CAPE));
-		// below the other buttons, but kept clear of the version text on short screens
-		int joinY = Math.max(y + 72, Math.min(y + 76, this.height - 24 - FeaturedServerButton.HEIGHT));
-		this.buttonList.add(new FeaturedServerButton(ID_JOIN_FEATURED, cx - 100, joinY, 200));
-		this.buttonList.add(new AeroButton(ID_SERVER_INFO, cx + 104, joinY + 8, 20, 20, "", AeroButton.ICON_INFO));
-		this.buttonList.add(new GuiButton(ID_CREDITS, this.width - 152, 6, 62, 16, I18n.format("menu.credits")));
-		this.buttonList.add(new GuiButton(ID_CLASSIC, this.width - 86, 6, 80, 16, "Classic Menu"));
+		int cx = this.width / 2, y = buttonsY();
+		this.buttonList.add(new GuiButton(ID_SINGLEPLAYER, cx - 95, y, 190, 20, I18n.format("menu.singleplayer")));
+		this.buttonList.add(new GuiButton(ID_MULTIPLAYER, cx - 95, y + 24, 190, 20, I18n.format("menu.multiplayer")));
+		this.buttonList.add(new GuiButton(ID_AERO_SETTINGS, cx - 95, y + 48, 190, 20, "Aero Settings"));
+		this.buttonList.add(new GuiButton(ID_OPTIONS, cx - 95, y + 72, 93, 20, I18n.format("menu.options").replace("...", "")));
+		this.buttonList.add(new GuiButton(ID_MODS, cx + 2, y + 72, 93, 20, "Mods"));
+
+		// the left: Quickplay
+		int sw = sideW();
+		this.quickButton = new GuiButton(ID_QUICKPLAY, 8, this.height / 2 - 40, sw, 18, "Quickplay");
+		this.buttonList.add(this.quickButton);
+		buildQuickRows();
+
+		// the right: your player, your account, Host World, Social, Cosmetics
+		int rx = this.width - 8 - sw;
+		int ay = this.height / 2 - 22; // the account button, under your player
+		this.previewY = ay - 4;
+		this.previewScale = Math.max(0.4F, Math.min(1.0F, (this.previewY - 28) / 104.0F));
+		this.previewX = rx + sw / 2;
+		this.accountButton = new GuiButton(ID_ACCOUNT, rx, ay, sw, 18, EaglerProfile.getName());
+		this.buttonList.add(this.accountButton);
+		this.buttonList.add(new GuiButton(ID_HOST, rx, ay + 22, sw, 18, "Host World"));
+		this.buttonList.add(new GuiButton(ID_SOCIAL, rx, ay + 42, sw, 18, "Social"));
+		this.buttonList.add(new GuiButton(ID_COSMETICS, rx, ay + 62, sw, 18, "Cosmetics"));
+
+		// the bottom middle: language
+		this.buttonList.add(new AeroButton(ID_LANGUAGE, cx - 9, this.height - 24, 18, 18, "", AeroButton.ICON_GLOBE));
 
 		this.mojangText = "Resources copyright Mojang AB";
 		if (this.fontRendererObj.getStringWidth(AeroBranding.CREDIT_LINE) + this.fontRendererObj.getStringWidth(this.mojangText)
-				+ 10 > this.width) {
+				+ 40 > this.width) {
 			this.mojangText = "\u00a9 Mojang AB"; // small screens: the short version, so it doesn't run into the credit line
 		}
 		this.mojangTextWidth = this.fontRendererObj.getStringWidth(this.mojangText);
 		this.mojangTextX = this.width - this.mojangTextWidth - 2;
+	}
+
+	private void buildQuickRows() {
+		this.quickRows.clear();
+		this.quickRows.add(new Object[] { net.aeroclient.server.YouthCenter.NAME, "", null });
+		net.aeroclient.module.utility.RecentServersModule recent = net.aeroclient.module.utility.RecentServersModule.get();
+		if (recent != null) {
+			for (net.aeroclient.module.utility.RecentServersModule.Recent r : recent.list()) {
+				if (this.quickRows.size() >= 5) {
+					break;
+				}
+				if (r.address == null || r.address.toLowerCase().contains("youthcentersmp")) {
+					continue;
+				}
+				this.quickRows.add(new Object[] { r.name == null || r.name.isEmpty() ? r.address : r.name,
+						net.aeroclient.module.utility.RecentServersModule.ago(r.time),
+						new net.minecraft.client.multiplayer.ServerData(r.name, r.address, false) });
+			}
+		}
+		this.quickRows.add(new Object[] { "All servers...", "", "list" });
 	}
 
 	@Override
@@ -124,11 +169,23 @@ public class AeroMainMenu extends GuiMainMenu {
 		case ID_AERO_SETTINGS:
 			this.mc.displayGuiScreen(new AeroSettingsScreen(this));
 			break;
-		case ID_JOIN_FEATURED:
-			net.aeroclient.server.YouthCenter.join(this.mc, this);
+		case ID_MODS:
+			net.aeroclient.gui.clickgui.ClickGuiScreen.open(this);
 			break;
-		case ID_SERVER_INFO:
-			this.mc.displayGuiScreen(new AeroServerInfoScreen(this));
+		case ID_QUICKPLAY:
+			this.quickOpen = !this.quickOpen;
+			this.accountOpen = false;
+			break;
+		case ID_ACCOUNT:
+			this.accountOpen = !this.accountOpen;
+			this.quickOpen = false;
+			break;
+		case ID_HOST:
+			net.aeroclient.toast.Toasts.info("Host World is coming soon",
+					"Inviting friends into your worlds comes in a later update.");
+			break;
+		case ID_SOCIAL:
+			this.mc.displayGuiScreen(new AeroFriendsScreen(this));
 			break;
 		case ID_COSMETICS:
 			this.mc.displayGuiScreen(new AeroWardrobeScreen(this));
@@ -139,14 +196,6 @@ public class AeroMainMenu extends GuiMainMenu {
 		case ID_LANGUAGE:
 			this.mc.displayGuiScreen(new GuiLanguage(this, this.mc.gameSettings, this.mc.getLanguageManager()));
 			break;
-		case ID_CREDITS:
-			this.mc.displayGuiScreen(new AeroCreditsScreen(this));
-			break;
-		case ID_CLASSIC:
-			classicMode = true;
-			net.aeroclient.config.ConfigManager.markDirty();
-			this.mc.displayGuiScreen(new GuiMainMenu());
-			break;
 		default:
 			break;
 		}
@@ -155,12 +204,15 @@ public class AeroMainMenu extends GuiMainMenu {
 	@Override
 	public void updateScreen() {
 		super.updateScreen();
-		net.aeroclient.server.ServerStatus.FEATURED.update(); // live player count for the Join button
+		net.aeroclient.server.ServerStatus.FEATURED.update(); // live player count for Quickplay
 	}
 
 	@Override
 	protected void keyTyped(char typedChar, int keyCode) throws IOException {
-		if (keyCode == 20) { // T opens the theme test screen
+		if (keyCode == 1 && (this.quickOpen || this.accountOpen)) { // Escape closes an open list first
+			this.quickOpen = false;
+			this.accountOpen = false;
+		} else if (keyCode == 20) { // T opens the theme test screen
 			this.mc.displayGuiScreen(new AeroThemeTestScreen(this));
 		} else if (keyCode == net.aeroclient.gui.clickgui.ClickGuiScreen.MENU_KEY
 				&& !net.lax1dude.eaglercraft.Keyboard.isRepeatEvent()) {
@@ -169,9 +221,76 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 	}
 
+	// ---------------- the lists that open (Quickplay, your account) ----------------
+
+	private static final String[] ACCOUNT_ROWS = { "Edit profile", "Aero Account", "Classic menu" };
+
+	private float quickRowY(int i) {
+		return this.quickButton.yPosition + 20 + i * 22;
+	}
+
+	private float accountRowY(int i) {
+		return this.accountButton.yPosition + 20 + i * 16;
+	}
+
+	private int cornerX(int i) {
+		return this.width - 6 - 16 - (CORNER_TIPS.length - 1 - i) * 19;
+	}
+
 	@Override
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+		if (mouseButton == 0 && this.quickOpen) {
+			for (int i = 0; i < this.quickRows.size(); i++) {
+				if (Widgets.inside(mouseX, mouseY, this.quickButton.xPosition, quickRowY(i), this.quickButton.width, 20)) {
+					click();
+					this.quickOpen = false;
+					Object target = this.quickRows.get(i)[2];
+					if (target == null) {
+						net.aeroclient.server.YouthCenter.join(this.mc, this);
+					} else if ("list".equals(target)) {
+						this.mc.displayGuiScreen(new GuiMultiplayer(this));
+					} else {
+						net.aeroclient.server.Servers.connect(this.mc, (net.minecraft.client.multiplayer.ServerData) target);
+					}
+					return;
+				}
+			}
+		}
+		if (mouseButton == 0 && this.accountOpen) {
+			for (int i = 0; i < ACCOUNT_ROWS.length; i++) {
+				if (Widgets.inside(mouseX, mouseY, this.accountButton.xPosition, accountRowY(i), this.accountButton.width, 15)) {
+					click();
+					this.accountOpen = false;
+					if (i == 0) {
+						this.mc.displayGuiScreen(new GuiScreenEditProfile(this));
+					} else if (i == 1) {
+						this.mc.displayGuiScreen(new net.aeroclient.gui.setup.AeroAccountScreen(this));
+					} else {
+						classicMode = true;
+						net.aeroclient.config.ConfigManager.markDirty();
+						this.mc.displayGuiScreen(new GuiMainMenu());
+					}
+					return;
+				}
+			}
+		}
+		if (mouseButton == 0) {
+			for (int i = 0; i < CORNER_TIPS.length; i++) {
+				if (Widgets.inside(mouseX, mouseY, cornerX(i), 6, 16, 16)) {
+					click();
+					corner(i);
+					return;
+				}
+			}
+		}
+		boolean wasOpen = this.quickOpen || this.accountOpen;
 		super.mouseClicked(mouseX, mouseY, mouseButton); // the buttons
+		if (wasOpen && mouseButton == 0 && !Widgets.inside(mouseX, mouseY, this.quickButton.xPosition, this.quickButton.yPosition,
+				this.quickButton.width, 18) && !Widgets.inside(mouseX, mouseY, this.accountButton.xPosition,
+						this.accountButton.yPosition, this.accountButton.width, 18)) {
+			this.quickOpen = false; // a click anywhere else closes the lists
+			this.accountOpen = false;
+		}
 		if (mouseButton == 0 && mouseX > this.mojangTextX && mouseX < this.mojangTextX + this.mojangTextWidth
 				&& mouseY > this.height - 10 && mouseY < this.height) { // Mojang credits, like the classic menu
 			this.mc.displayGuiScreen(new GuiWinGame(false, null));
@@ -179,46 +298,262 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 		if (mouseButton == 0 && isOverVersion(mouseX, mouseY)) {
 			// the version text opens the credits, like Eaglercraft's first-start notice says (and "What's New" from there)
-			this.mc.getSoundHandler().playSound(net.minecraft.client.audio.PositionedSoundRecord
-					.getMasterRecord(net.minecraft.init.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+			click();
 			this.mc.displayGuiScreen(new AeroCreditsScreen(this));
-			return;
-		}
-		if (mouseButton == 0 && isOverCard(mouseX, mouseY)) {
-			this.mc.getSoundHandler().playSound(net.minecraft.client.audio.PositionedSoundRecord
-					.getMasterRecord(net.minecraft.init.SoundEvents.UI_BUTTON_CLICK, 1.0F));
-			this.mc.displayGuiScreen(new GuiScreenEditProfile(this));
 		}
 	}
+
+	private void click() {
+		this.mc.getSoundHandler().playSound(net.minecraft.client.audio.PositionedSoundRecord
+				.getMasterRecord(net.minecraft.init.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+	}
+
+	private void corner(int i) {
+		switch (i) {
+			case 0:
+				Theme.lightMode = !Theme.lightMode;
+				Theme.themeChanged();
+				net.aeroclient.config.ConfigManager.markDirty();
+				break;
+			case 1:
+				this.mc.displayGuiScreen(new AeroChangelogScreen(this, false));
+				break;
+			case 2:
+				this.mc.displayGuiScreen(new AeroCreditsScreen(this));
+				break;
+			case 3:
+				this.mc.toggleFullscreen();
+				break;
+			default:
+				net.aeroclient.gui.AeroLeave.toLauncher(this.mc);
+				break;
+		}
+	}
+
+	// ---------------- drawing ----------------
 
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 		float a = this.appear.update(true);
 		AeroMenuBackground.draw(this.mc, this.width, this.height, mouseX, mouseY);
+		RenderUtil.gradientV(0, 0, this.width, this.height, 0x30000000, 0x70000000);
 
-		AeroBranding.drawTitleLogo(this.mc, this.width, this.height);
-		drawSplash();
-		drawPlayerCard(mouseX, mouseY);
+		// the logo above the buttons
+		int scale = logoScale();
+		int lw = AeroBranding.LOGO_W * scale, lh = AeroBranding.LOGO_H * scale;
+		int ly = Math.max(26, buttonsY() - 14 - lh);
+		AeroBranding.drawLogo(this.mc, this.width / 2 - lw / 2, ly, scale, true);
+
+		drawPlayer(mouseX, mouseY);
 
 		// The buttons (drawn by GuiScreen, skipping the classic menu's own drawing).
 		for (GuiButton button : this.buttonList) {
 			button.func_191745_a(this.mc, mouseX, mouseY, partialTicks);
+		}
+		drawButtonIcons();
+		drawCorner(mouseX, mouseY);
+		if (this.quickOpen) {
+			drawQuickplay(mouseX, mouseY);
+		}
+		if (this.accountOpen) {
+			drawAccountMenu(mouseX, mouseY);
 		}
 
 		AeroBranding.drawVersionText(this.fontRendererObj, this.height);
 		if (isOverVersion(mouseX, mouseY)) { // underline it and say what a click does
 			int w = versionTextWidth();
 			Gui.drawRect(2, this.height - 11, 2 + w, this.height - 10, Theme.accentLight);
-			this.fontRendererObj.drawStringWithShadow("Credits & what's new", 2 + w + 6, this.height - 20, Theme.textFaded);
 			net.aeroclient.gui.clickgui.Widgets.handCursor();
 		}
-		this.fontRendererObj.drawStringWithShadow(this.mojangText, this.mojangTextX,
-				this.height - 10, 0xFFB0B0B0);
+		this.fontRendererObj.drawStringWithShadow(this.mojangText, this.mojangTextX, this.height - 10, 0xFFB0B0B0);
 
 		if (a < 1.0F) { // gentle fade-in when the menu opens
 			Gui.drawRect(0, 0, this.width, this.height, Theme.withAlpha(Theme.background, 1.0F - a));
 		}
 	}
+
+	/** Little icons on the buttons, like the photo. */
+	private void drawButtonIcons() {
+		for (GuiButton b : this.buttonList) {
+			PixelIcons.Icon icon = null;
+			switch (b.id) {
+				case ID_SINGLEPLAYER:
+					icon = PixelIcons.PROFILE;
+					break;
+				case ID_MULTIPLAYER:
+					icon = MULTIPLAYER;
+					break;
+				case ID_AERO_SETTINGS:
+					icon = PixelIcons.PALETTE;
+					break;
+				case ID_OPTIONS:
+					icon = PixelIcons.GEAR;
+					break;
+				case ID_MODS:
+					icon = PixelIcons.ALL;
+					break;
+				case ID_QUICKPLAY:
+					icon = PixelIcons.PLAY;
+					break;
+				case ID_HOST:
+					icon = HOST;
+					break;
+				case ID_SOCIAL:
+					icon = PixelIcons.CHAT;
+					break;
+				case ID_COSMETICS:
+					icon = PixelIcons.CAPE;
+					break;
+				default:
+					break;
+			}
+			if (icon == null) {
+				continue;
+			}
+			int tw = this.fontRendererObj.getStringWidth(b.displayString);
+			float ix = b.xPosition + b.width / 2.0F - tw / 2.0F - 13;
+			if (b.id == ID_QUICKPLAY) {
+				ix = b.xPosition + 6;
+			}
+			int bh = b.id == ID_QUICKPLAY || b.id == ID_HOST || b.id == ID_SOCIAL || b.id == ID_COSMETICS ? 18 : 20;
+			icon.draw(Math.round(ix), b.yPosition + (bh - 8) / 2, 1.0F, b.enabled ? 0xFFDDE6F0 : 0xFF7A8494);
+		}
+		// the small arrows on the lists that open
+		PixelIcons.DOWN.draw(this.quickButton.xPosition + this.quickButton.width - 12, this.quickButton.yPosition + 6, 1.0F, 0xFFDDE6F0);
+		PixelIcons.DOWN.draw(this.accountButton.xPosition + this.accountButton.width - 12, this.accountButton.yPosition + 6, 1.0F,
+				0xFFDDE6F0);
+	}
+
+	private void drawPlayer(int mouseX, int mouseY) {
+		SkinModel model = EaglerProfile.getActiveSkinModel();
+		ResourceLocation skin = EaglerProfile.getActiveSkinResourceLocation();
+		if (model == null) {
+			return;
+		}
+		Theme.pause();
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(this.previewX, this.previewY, 0.0F);
+		GlStateManager.scale(this.previewScale, this.previewScale, this.previewScale);
+		int mx = Math.round((mouseX - this.previewX) / this.previewScale), my = Math.round((mouseY - this.previewY) / this.previewScale);
+		try {
+			SkinPreviewRenderer.renderPreview(0, 0, mx, my - 60, false, model, skin, EaglerProfile.getActiveCapeResourceLocation());
+		} catch (Throwable t) {
+			// an odd skin: just no picture
+		}
+		GlStateManager.popMatrix();
+		GlStateManager.disableLighting();
+		GlStateManager.enableBlend();
+		Theme.resume();
+	}
+
+	private void drawCorner(int mouseX, int mouseY) {
+		for (int i = 0; i < CORNER_TIPS.length; i++) {
+			int x = cornerX(i), y = 6;
+			boolean over = Widgets.inside(mouseX, mouseY, x, y, 16, 16);
+			boolean quit = i == CORNER_TIPS.length - 1;
+			RenderUtil.roundedRect(x, y, 16, 16, 4.0F, over ? (quit ? 0xE0DC2626 : 0xE02B3646) : 0xB0161B22);
+			PixelIcons.Icon icon = i == 0 ? (Theme.lightMode ? SUN : MOON) : i == 1 ? BELL : i == 2 ? PixelIcons.INFO
+					: i == 3 ? FULLSCREEN : PixelIcons.CLOSE;
+			icon.drawCentered(x + 8, y + 8, 1.0F, 0xFFE5E7EB);
+			if (over) {
+				int tw = this.fontRendererObj.getStringWidth(CORNER_TIPS[i]);
+				int tx = Math.min(this.width - tw - 6, x + 8 - tw / 2);
+				RenderUtil.roundedRect(tx - 4, y + 20, tw + 8, 13, 3.0F, 0xF0101722);
+				this.fontRendererObj.drawString(CORNER_TIPS[i], tx, y + 23, 0xFFE5E7EB, false);
+			}
+		}
+	}
+
+	private void drawQuickplay(int mouseX, int mouseY) {
+		int x = this.quickButton.xPosition, w = this.quickButton.width;
+		float h = this.quickRows.size() * 22 + 2;
+		RenderUtil.roundedRect(x, quickRowY(0) - 2, w, h, 5.0F, 0xF0101722);
+		net.aeroclient.server.ServerStatus st = net.aeroclient.server.ServerStatus.FEATURED;
+		for (int i = 0; i < this.quickRows.size(); i++) {
+			Object[] row = this.quickRows.get(i);
+			float y = quickRowY(i);
+			boolean over = Widgets.inside(mouseX, mouseY, x, y, w, 20);
+			if (over) {
+				RenderUtil.roundedRect(x + 2, y, w - 4, 20, 4.0F, 0xFF2B3646);
+			}
+			String detail = (String) row[1];
+			if (row[2] == null) {
+				detail = st.state() == net.aeroclient.server.ServerStatus.State.ONLINE ? st.online() + " playing now" : "Tap to join";
+			}
+			TextUtil.drawTrimmed(this.fontRendererObj, (String) row[0], x + 6, y + (detail.isEmpty() ? 6 : 2), w - 12, 0xFFE5E7EB);
+			if (!detail.isEmpty()) {
+				TextUtil.drawTrimmed(this.fontRendererObj, detail, x + 6, y + 11, w - 12,
+						row[2] == null && st.state() == net.aeroclient.server.ServerStatus.State.ONLINE ? 0xFF4ADE80 : 0xFF8B949E);
+			}
+		}
+	}
+
+	private void drawAccountMenu(int mouseX, int mouseY) {
+		int x = this.accountButton.xPosition, w = this.accountButton.width;
+		RenderUtil.roundedRect(x, accountRowY(0) - 2, w, ACCOUNT_ROWS.length * 16 + 2, 5.0F, 0xF0101722);
+		for (int i = 0; i < ACCOUNT_ROWS.length; i++) {
+			float y = accountRowY(i);
+			if (Widgets.inside(mouseX, mouseY, x, y, w, 15)) {
+				RenderUtil.roundedRect(x + 2, y, w - 4, 15, 4.0F, 0xFF2B3646);
+			}
+			TextUtil.drawTrimmed(this.fontRendererObj, ACCOUNT_ROWS[i], x + 6, y + 4, w - 12, 0xFFE5E7EB);
+		}
+	}
+
+	private static final PixelIcons.Icon MULTIPLAYER = PixelIcons.Icon.of(
+			".##..##.",
+			"#..##..#",
+			"#..##..#",
+			".##..##.",
+			"........",
+			"###..###",
+			"#.#..#.#",
+			"###..###");
+	private static final PixelIcons.Icon HOST = PixelIcons.Icon.of(
+			"...##...",
+			"..####..",
+			".######.",
+			"########",
+			".#....#.",
+			".#.##.#.",
+			".#.##.#.",
+			".######.");
+	private static final PixelIcons.Icon BELL = PixelIcons.Icon.of(
+			"...##...",
+			"..####..",
+			".######.",
+			".######.",
+			".######.",
+			"########",
+			"........",
+			"...##...");
+	private static final PixelIcons.Icon FULLSCREEN = PixelIcons.Icon.of(
+			"###..###",
+			"#......#",
+			"#......#",
+			"........",
+			"........",
+			"#......#",
+			"#......#",
+			"###..###");
+	private static final PixelIcons.Icon MOON = PixelIcons.Icon.of(
+			"..####..",
+			".###....",
+			"###.....",
+			"###.....",
+			"###.....",
+			"###.....",
+			".###....",
+			"..####..");
+	private static final PixelIcons.Icon SUN = PixelIcons.Icon.of(
+			"#..#..#.",
+			".......#",
+			"..###...",
+			"#.###..#",
+			"..###...",
+			"#.......",
+			"...#..#.",
+			"........");
 
 	private int versionTextWidth() {
 		return this.fontRendererObj.getStringWidth(net.aeroclient.AeroClient.getDisplayName() + " by "
@@ -227,98 +562,5 @@ public class AeroMainMenu extends GuiMainMenu {
 
 	private boolean isOverVersion(int mouseX, int mouseY) {
 		return mouseX >= 2 && mouseX < 2 + versionTextWidth() && mouseY >= this.height - 21 && mouseY < this.height - 10;
-	}
-
-	// ---------------- splash text ----------------
-
-	private void drawSplash() {
-		GlStateManager.pushMatrix();
-		GlStateManager.translate(AeroBranding.splashX(this.width, this.height),
-				AeroBranding.splashY(this.width, this.height), 0.0F);
-		GlStateManager.rotate(-20.0F, 0.0F, 0.0F, 1.0F);
-		float pulse = 1.8F - MathHelper.abs(MathHelper
-				.sin((float) (net.minecraft.client.Minecraft.getSystemTime() % 1000L) / 1000.0F * ((float) Math.PI * 2.0F))
-				* 0.1F);
-		pulse = pulse * 100.0F / (float) (this.fontRendererObj.getStringWidth(this.splash) + 32);
-		GlStateManager.scale(pulse, pulse, pulse);
-		this.drawCenteredString(this.fontRendererObj, this.splash, 0, -8, 0xFFFFFF00);
-		GlStateManager.popMatrix();
-	}
-
-	private String pickSplash() {
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTime(new Date());
-		int month = calendar.get(Calendar.MONTH) + 1, day = calendar.get(Calendar.DAY_OF_MONTH);
-		if (month == 12 && day == 24) {
-			return "Merry Christmas!";
-		} else if (month == 1 && day == 1) {
-			return "Happy New Year!";
-		} else if (month == 10 && day == 31) {
-			return "Happy Halloween!";
-		}
-		List<String> lines = new ArrayList<>();
-		try (InputStream in = net.minecraft.client.Minecraft.getMinecraft().getResourceManager().getResource(SPLASHES)
-				.getInputStream()) {
-			BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-			String line;
-			while ((line = reader.readLine()) != null) {
-				line = line.trim();
-				if (!line.isEmpty()) {
-					lines.add(line);
-				}
-			}
-		} catch (Throwable t) {
-			// no splash file: fall through to the default below
-		}
-		return lines.isEmpty() ? "Light as air!" : lines.get(RANDOM.nextInt(lines.size()));
-	}
-
-	// ---------------- player card ----------------
-
-	private int cardWidth() {
-		String name = EaglerProfile.getName();
-		return 36 + Math.max(this.fontRendererObj.getStringWidth(name), this.fontRendererObj.getStringWidth("Edit profile")) + 10;
-	}
-
-	private boolean isOverCard(int mouseX, int mouseY) {
-		return mouseX >= 6 && mouseY >= 6 && mouseX < 6 + cardWidth() && mouseY < 6 + 30;
-	}
-
-	private void drawPlayerCard(int mouseX, int mouseY) {
-		int x = 6, y = 6, w = cardWidth(), h = 30;
-		float hover = this.cardHover.update(isOverCard(mouseX, mouseY));
-		RenderUtil.shadow(x, y + 1, w, h, 8, 6, Theme.withAlpha(0xFF000000, 0.45F));
-		if (hover > 0.01F) {
-			RenderUtil.glow(x, y, w, h, 8, 10, Theme.withAlpha(Theme.accent, 0.6F * hover));
-		}
-		RenderUtil.roundedRect(x, y, w, h, 8, Theme.mix(0xFF2B3646, Theme.accent, hover));
-		RenderUtil.roundedRectGradient(x + 1, y + 1, w - 2, h - 2, 7, 0xF01A2230, 0xF0111720);
-
-		drawFace(x + 5, y + 5, 20);
-
-		TextUtil.drawTrimmed(this.fontRendererObj, EaglerProfile.getName(), x + 31, y + 6, w - 36, Theme.text);
-		this.fontRendererObj.drawStringWithShadow("Edit profile", x + 31, y + 17,
-				Theme.mix(Theme.textFaded, Theme.accentLight, hover));
-	}
-
-	/** Your skin's face (plus its hat layer), or your initial if the skin has an unusual shape. */
-	private void drawFace(int x, int y, int size) {
-		RenderUtil.roundedRect(x - 1, y - 1, size + 2, size + 2, 3, 0xFF0B1018);
-		SkinModel model = EaglerProfile.getActiveSkinModel();
-		ResourceLocation skin = EaglerProfile.getActiveSkinResourceLocation();
-		if (model == null || model.highPoly != null || skin == null) {
-			RenderUtil.roundedRect(x, y, size, size, 3, Theme.accent);
-			String initial = EaglerProfile.getName().isEmpty() ? "?" : EaglerProfile.getName().substring(0, 1).toUpperCase();
-			TextUtil.drawCentered(this.fontRendererObj, initial, x + size / 2.0F, y + (size - 8) / 2.0F, 0xFF0E1116);
-			return;
-		}
-		this.mc.getTextureManager().bindTexture(skin);
-		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-		GlStateManager.enableBlend();
-		GlStateManager.enableAlpha();
-		float tw = model.width, th = model.height;
-		Gui.drawScaledCustomSizeModalRect(x, y, 8.0F, 8.0F, 8, 8, size, size, tw, th); // face
-		Gui.drawScaledCustomSizeModalRect(x, y, 40.0F, 8.0F, 8, 8, size, size, tw, th); // hat layer
-		GlStateManager.disableBlend();
 	}
 }
