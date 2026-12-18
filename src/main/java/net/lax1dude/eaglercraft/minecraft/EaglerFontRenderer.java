@@ -47,6 +47,7 @@ public class EaglerFontRenderer extends FontRenderer {
 
 	@Override
 	public int drawString(String text, float x, float y, int color, boolean dropShadow) {
+		text = net.aeroclient.module.utility.NickHiderModule.apply(text); // Aero Client: Nick Hider
 		GlStateManager.enableAlpha();
 		if (dropShadow && net.aeroclient.theme.Theme.isLightNow()) {
 			dropShadow = false; // Aero Client: no dark shadows on light menus

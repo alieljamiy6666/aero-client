@@ -78,6 +78,15 @@ public class AeroCrosshairEditorScreen extends GuiScreen {
 	}
 
 	@Override
+	protected void keyTyped(char typedChar, int keyCode) throws java.io.IOException {
+		if (keyCode == 1) { // Escape goes back to where you came from, not out to the game
+			this.mc.displayGuiScreen(this.parent);
+			return;
+		}
+		super.keyTyped(typedChar, keyCode);
+	}
+
+	@Override
 	protected void actionPerformed(GuiButton button) {
 		if (button.id == ID_USE) {
 			CrosshairModule m = CrosshairModule.get();

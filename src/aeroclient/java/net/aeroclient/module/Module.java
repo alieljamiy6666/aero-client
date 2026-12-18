@@ -66,6 +66,28 @@ public abstract class Module {
 	}
 
 	/** Adds an option to this module and returns it, e.g. {@code scale = add(new NumberSetting(...))}. */
+	/**
+	 * Puts settings on their own tab of the settings page (the rest are on
+	 * "General"). Tabs show in the order they're first used.
+	 */
+	protected final void tab(String name, Setting<?>... settings) {
+		for (Setting<?> s : settings) {
+			s.setTab(name);
+		}
+	}
+
+	/** The tabs of this module's settings page, in order ("General" first when it has settings). */
+	public final java.util.List<String> getTabs() {
+		java.util.List<String> tabs = new java.util.ArrayList<>();
+		tabs.add("General");
+		for (Setting<?> s : this.settings) {
+			if (!tabs.contains(s.getTab())) {
+				tabs.add(s.getTab());
+			}
+		}
+		return tabs;
+	}
+
 	protected final <S extends Setting<?>> S add(S setting) {
 		for (Setting<?> s : this.settings) {
 			if (s.getName().equalsIgnoreCase(setting.getName())) {

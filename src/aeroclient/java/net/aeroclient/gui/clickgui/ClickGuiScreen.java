@@ -1,6 +1,7 @@
 package net.aeroclient.gui.clickgui;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -25,74 +26,106 @@ import net.aeroclient.util.TextUtil;
 import net.lax1dude.eaglercraft.Keyboard;
 import net.lax1dude.eaglercraft.Mouse;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
+import net.lax1dude.eaglercraft.profile.EaglerProfile;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 
 /**
- * The Aero Client menu, opened with Right Shift.
+ * The Aero Client menu, opened with Right Shift. Laid out like OneClient's
+ * mods page:
  *
  * <pre>
- * +-----------+-----------------------------------------------+
- * | A  Aero   | [ search modules...      ]   (hud)(pro)(set) X |
- * +-----------+-----------------------------------------------+
- * | All     3 | All Modules  3                                 |
- * | Render  0 | +----------+ +----------+ +----------+          |
- * | HUD     0 | | card     | | card     | | card     |          |
- * | Misc    3 | +----------+ +----------+ +----------+          |
- * | PvP     0 |                       (settings slide in here)|
- * +-----------+-----------------------------------------------+
+ * +--------------+------------------------------------------------+
+ * | A Aero Client| (<)(>) Mods 152            [ search...    ]  X |
+ * | [ Edit HUD ] | (All)(Favorites)(PvP)(HUD)(Render)(...)         |
+ * | MODS & OPT.  | +------+ +------+ +------+ +------+ +------+    |
+ * |  Mods        | | icon | | icon | | icon | | icon | | icon |    |
+ * |  Packs       | |[name]| |[name]| |[name]| |[name]| |[name]|    |
+ * |  ...         | +------+ +------+ +------+ +------+ +------+    |
+ * | PERSONAL...  |                                                 |
+ * | AERO CLIENT  |   (a module's settings fill this whole side)    |
+ * | (face) Name  |                                                 |
+ * +--------------+------------------------------------------------+
  * </pre>
  *
- * It fades and grows in when it opens and does the reverse when it closes,
- * darkens the game behind it, and fits small screens (the sidebar shrinks to
- * icons, and the settings panel covers the grid when there's no room).
+ * The arrows go back and forward between pages (like a browser). It fades and
+ * grows in when it opens, darkens the game behind it, and fits small screens
+ * (the sidebar shrinks to icons).
  */
 public class ClickGuiScreen extends GuiScreen {
 
 	/** Right Shift opens and closes the menu. */
 	public static final int MENU_KEY = 54;
 
-	private static final float HEADER_H = 30.0F;
+	private static final float HEADER_H = 28.0F;
+	private static final float CHIP_H = 14.0F;
 	private static final float PAD = 10.0F;
 	private static final float GAP = 6.0F;
-	private static final float CARD_MIN_W = 128.0F;
-	private static final float ITEM_H = 20.0F, ITEM_STEP = 22.0F;
+	private static final float CARD_MIN_W = 86.0F;
 	private static final long TOOLTIP_DELAY_MS = 450L;
 	private static final long TOAST_MS = 2200L;
 	private static final float PACK_H = 74.0F, PACK_MIN_W = 150.0F;
 	private static final float SHORTCUT_H = 16.0F;
 
-	private static final Category[] CATEGORIES = Category.values();
-	private static final PixelIcons.Icon[] CATEGORY_ICONS = { PixelIcons.ALL, PixelIcons.STAR, PixelIcons.PACKS,
-			PixelIcons.RENDER, PixelIcons.HUD,
-			PixelIcons.CHAT, PixelIcons.UTILITY, PixelIcons.COSMETICS, PixelIcons.MISC, PixelIcons.PVP, PixelIcons.PERFORMANCE };
+	/** The kinds of modules, as chips along the top of the Mods page. */
+	private static final Category[] CHIPS = { Category.ALL, Category.FAVORITES, Category.PVP, Category.HUD,
+			Category.RENDER, Category.PERFORMANCE, Category.CHAT, Category.UTILITY, Category.COSMETICS, Category.MISC };
 
-	private static final int BTN_HUD = 0, BTN_BENCHMARK = 1, BTN_COSMETICS = 2, BTN_PROFILES = 3, BTN_KEYBINDS = 4,
-			BTN_SETTINGS = 5, BTN_CLOSE = 6;
-	private static final PixelIcons.Icon[] BUTTON_ICONS = { PixelIcons.MOVE, PixelIcons.GAUGE, PixelIcons.CAPE,
-			PixelIcons.PROFILE, PixelIcons.KEYBOARD, PixelIcons.GEAR, PixelIcons.CLOSE };
-	private static final String[] BUTTON_TIPS = { "HUD Editor", "FPS Benchmark", "Wardrobe (Cosmetics)", "Profiles",
-			"Keybinds", "Client Settings", "Close (Right Shift)" };
+	// the sidebar: pages of this menu and other screens
+	private static final int NAV_MODS = 0, NAV_PACKS = 1, NAV_PROFILES = 2, NAV_KEYBINDS = 3, NAV_BENCHMARK = 4,
+			NAV_THEMES = 5, NAV_COSMETICS = 6, NAV_PREFERENCES = 7, NAV_CHANGELOG = 8, NAV_CREDITS = 9;
+	private static final String[] NAV_NAMES = { "Mods", "Packs", "Profiles", "Keybinds", "Benchmark", "Themes",
+			"Cosmetics", "Preferences", "Changelog", "Credits" };
+	private static final PixelIcons.Icon[] NAV_ICONS = { PixelIcons.ALL, PixelIcons.PACKS, PixelIcons.PROFILE,
+			PixelIcons.KEYBOARD, PixelIcons.GAUGE, PixelIcons.PALETTE, PixelIcons.CAPE, PixelIcons.GEAR,
+			PixelIcons.BOOK, PixelIcons.HEART };
+	private static final String[] SECTIONS = { "MODS & OPTIONS", "PERSONALIZATION", "AERO CLIENT" };
+	private static final int[] SECTION_START = { NAV_MODS, NAV_THEMES, NAV_CHANGELOG };
 
-	private static final String VERSION_TEXT = "v" + AeroClient.VERSION;
 	private static final String CREDIT_TEXT = AeroClient.getDisplayName() + " - Made by " + AeroClient.AUTHOR;
 
-	/** The category you were looking at last time, so the menu reopens there. */
+	/** The page you were looking at last time, so the menu reopens there. */
 	private static Category lastCategory = Category.ALL;
+	private static boolean lastPacks = false;
 	private static boolean installed = false;
+
+	/** One place in the menu, for the back and forward arrows. */
+	private static final class View {
+		final boolean packs;
+		final Category category;
+		final String query;
+		final Module module;
+
+		View(boolean packs, Category category, String query, Module module) {
+			this.packs = packs;
+			this.category = category;
+			this.query = query;
+			this.module = module;
+		}
+
+		boolean same(View o) {
+			return o != null && o.packs == this.packs && o.category == this.category && o.query.equals(this.query)
+					&& o.module == this.module;
+		}
+	}
 
 	private final GuiScreen parent;
 	private final List<ModuleCard> allCards = new ArrayList<>();
 	private final List<ModuleCard> shownCards = new ArrayList<>();
 	private final SettingsPanel panel = new SettingsPanel(this);
 	private final Animation.Fader appear = new Animation.Fader(170.0F);
-	private final Animation.Fader[] categoryHover = new Animation.Fader[CATEGORIES.length];
-	private final Animation.Fader[] buttonHover = new Animation.Fader[BUTTON_ICONS.length];
+	private final Animation.Fader[] navHover = new Animation.Fader[NAV_NAMES.length];
+	private final Animation.Fader[] chipHover = new Animation.Fader[CHIPS.length];
+	private final Animation.Fader hudHover = new Animation.Fader(120.0F);
+	private final Animation.Fader backHover = new Animation.Fader(120.0F), forwardHover = new Animation.Fader(120.0F);
+	private final Animation.Fader closeHover = new Animation.Fader(120.0F);
 	private final Animation.Fader searchFocus = new Animation.Fader(150.0F);
-	private final String[] categoryCounts = new String[CATEGORIES.length];
+	private final ArrayDeque<View> backStack = new ArrayDeque<>(), forwardStack = new ArrayDeque<>();
 
 	private Category category = lastCategory;
+	private boolean packsPage = lastPacks;
 	private GuiTextField search;
 	private String query = "";
 	private boolean closing = false, finished = false;
@@ -104,13 +137,21 @@ public class ClickGuiScreen extends GuiScreen {
 	private int columns = 1;
 	private float cardW, gridHeight;
 
+	// the sidebar's list
+	private float navTop, navStep, navItemH;
+	private boolean navLabels;
+
+	// the chips: where each one is (before scrolling sideways), and how far they're scrolled
+	private final float[] chipX = new float[CHIPS.length], chipW = new float[CHIPS.length];
+	private float chipScroll, chipScrollTarget, chipMax;
+
 	// scrolling and animation
 	private float scroll, scrollTarget, maxScroll;
 	private boolean draggingBar = false;
 	private float barGrab;
 	private long lastFrame = -1L;
 	private float frameSeconds = 0.0F;
-	private float selectionY = -1.0F;
+	private float selectionY = -1.0F, chipSelX = -1.0F, chipSelW = 0.0F;
 	private long contentChangedAt = 0L;
 	private float scale = 1.0F, centerX, centerY;
 
@@ -140,17 +181,19 @@ public class ClickGuiScreen extends GuiScreen {
 			this.allCards.add(new ModuleCard(m));
 		}
 		Collections.sort(this.allCards, (a, b) -> a.module.getName().compareToIgnoreCase(b.module.getName()));
-		for (int i = 0; i < CATEGORIES.length; i++) {
-			this.categoryHover[i] = new Animation.Fader(120.0F);
-			this.categoryCounts[i] = Integer.toString(AeroClient.MODULES.getModules(CATEGORIES[i]).size());
+		for (int i = 0; i < NAV_NAMES.length; i++) {
+			this.navHover[i] = new Animation.Fader(120.0F);
 		}
-		for (int i = 0; i < BUTTON_ICONS.length; i++) {
-			this.buttonHover[i] = new Animation.Fader(120.0F);
+		for (int i = 0; i < CHIPS.length; i++) {
+			this.chipHover[i] = new Animation.Fader(120.0F);
 		}
 		for (int i = 0; i < this.packHover.length; i++) {
 			this.packHover[i] = new Animation.Fader(120.0F);
 		}
-		this.categoryCounts[Category.PACKS.ordinal()] = Integer.toString(ModulePacks.PACKS.length);
+		if (this.category == Category.PACKS) { // from before Packs moved to the sidebar
+			this.category = Category.ALL;
+			this.packsPage = true;
+		}
 	}
 
 	/** Opens the menu on top of {@code parent} (null = back to the game when it closes). */
@@ -161,6 +204,7 @@ public class ClickGuiScreen extends GuiScreen {
 	/** Opens the menu with one module's settings already showing (used by the HUD editor's right-click). */
 	public static void openSettings(GuiScreen parent, Module module) {
 		ClickGuiScreen gui = new ClickGuiScreen(parent);
+		gui.packsPage = false;
 		gui.panel.open(module);
 		Minecraft.getMinecraft().displayGuiScreen(gui);
 	}
@@ -184,28 +228,45 @@ public class ClickGuiScreen extends GuiScreen {
 	@Override
 	public void initGui() {
 		Keyboard.enableRepeatEvents(true);
-		this.winW = Math.min(this.width - 12, 480);
-		this.winH = Math.min(this.height - 12, 300);
+		this.winW = Math.min(this.width - 12, 540);
+		this.winH = Math.min(this.height - 12, 320);
 		this.winX = Math.round((this.width - this.winW) / 2.0F);
 		this.winY = Math.round((this.height - this.winH) / 2.0F);
-		this.narrow = this.winW < 380;
-		this.sideW = this.narrow ? 28 : 96;
+		this.narrow = this.winW < 400;
+		this.sideW = this.narrow ? 30 : 108;
 		this.contentX = this.winX + this.sideW;
 		this.contentY = this.winY + HEADER_H;
 		this.contentW = this.winW - this.sideW;
-		this.gridTop = this.contentY + 24;
 		this.gridBottom = this.winY + this.winH - 4;
 		this.centerX = this.winX + this.winW / 2.0F;
 		this.centerY = this.winY + this.winH / 2.0F;
 
 		float inner = this.contentW - PAD * 2;
-		this.columns = Math.max(1, Math.min(4, (int) ((inner + GAP) / (CARD_MIN_W + GAP))));
+		this.columns = Math.max(1, Math.min(6, (int) ((inner + GAP) / (CARD_MIN_W + GAP))));
 		this.cardW = (float) Math.floor((inner - GAP * (this.columns - 1)) / this.columns);
 
-		// search box: from the content's left edge to the header buttons
-		this.searchX = this.contentX + 8;
-		this.searchY = this.winY + 7;
-		this.searchW = Math.max(60, Math.min(220, buttonX(BTN_HUD) - 14 - this.searchX));
+		// the sidebar list: as roomy as fits, without the section names on short windows
+		this.navTop = this.winY + 50;
+		float room = this.winY + this.winH - 24 - this.navTop;
+		this.navLabels = !this.narrow && (room - SECTIONS.length * 11.0F) / NAV_NAMES.length >= 11.0F;
+		float labels = this.navLabels ? SECTIONS.length * 11.0F : 0.0F;
+		this.navStep = Math.max(9.0F, Math.min(16.0F, (room - labels) / NAV_NAMES.length));
+		this.navItemH = Math.min(14.0F, this.navStep - 1.0F);
+
+		// the chips: placed once, and scrolled sideways when they don't all fit
+		float cx = 0.0F;
+		for (int i = 0; i < CHIPS.length; i++) {
+			this.chipW[i] = this.fontRendererObj.getStringWidth(CHIPS[i].getDisplayName()) + 14;
+			this.chipX[i] = cx;
+			cx += this.chipW[i] + 4;
+		}
+		this.chipMax = Math.max(0.0F, cx - 4 - (this.contentW - PAD * 2));
+		this.chipScrollTarget = Math.min(this.chipScrollTarget, this.chipMax);
+
+		// search box: on the right of the header, before the close button
+		this.searchW = Math.max(60, Math.min(150, this.contentW - 150));
+		this.searchX = this.winX + this.winW - 30 - this.searchW;
+		this.searchY = this.winY + 6;
 		String text = this.search == null ? "" : this.search.getText();
 		this.search = new GuiTextField(0, this.fontRendererObj, (int) this.searchX + 18, (int) this.searchY + 4,
 				(int) this.searchW - 32, 10);
@@ -215,25 +276,14 @@ public class ClickGuiScreen extends GuiScreen {
 		this.search.setFocused(true);
 		this.search.setCanLoseFocus(false);
 
-		// the settings panel covers the right side of the grid, or all of it on small screens
-		float pw = this.contentW < 330 ? this.contentW - 8 : 212;
-		this.panel.setBounds(this.winX + this.winW - pw - 4, this.contentY + 4, pw, this.winH - HEADER_H - 8);
+		// a module's settings fill the whole right side
+		this.panel.setBounds(this.contentX + 4, this.contentY + 1, this.contentW - 8, this.winH - HEADER_H - 5);
 
 		refilter(false);
 	}
 
-	/** Center x of a header button (they sit at the right end of the header). */
-	private float buttonX(int index) {
-		float close = this.winX + this.winW - 15;
-		return index == BTN_CLOSE ? close : close - 26 - (BTN_SETTINGS - index) * 20;
-	}
-
-	private float buttonY() {
-		return this.winY + 15;
-	}
-
 	private boolean showingPacks() {
-		return this.category == Category.PACKS && this.query.trim().isEmpty();
+		return this.packsPage && this.query.trim().isEmpty();
 	}
 
 	/** Where the cards start: lower when search shortcuts take a row above them. */
@@ -241,9 +291,10 @@ public class ClickGuiScreen extends GuiScreen {
 		return this.gridTop + (this.shortcuts.isEmpty() ? 0.0F : SHORTCUT_H + 6.0F);
 	}
 
-	/** Rebuilds the list of cards for the current category and search, and places them in the grid. */
+	/** Rebuilds the list of cards for the current page and search, and places them in the grid. */
 	private void refilter(boolean resetScroll) {
 		String q = this.query.trim().toLowerCase();
+		this.gridTop = this.contentY + (showingPacks() ? 2.0F : CHIP_H + 6.0F);
 		this.shownCards.clear();
 		this.shortcuts.clear();
 		if (!q.isEmpty()) {
@@ -301,21 +352,86 @@ public class ClickGuiScreen extends GuiScreen {
 		}
 
 		int n = this.shownCards.size();
-		this.title = q.isEmpty() ? (this.category == Category.ALL ? "All Modules" : this.category.getDisplayName())
-				: "Results for \"" + this.query.trim() + "\"";
-		this.subtitle = showingPacks() ? "Turn on a set of modules in one click" : n + (n == 1 ? " module" : " modules");
-		this.categoryCounts[Category.FAVORITES.ordinal()] = Integer.toString(Favorites.count());
+		this.title = !q.isEmpty() ? "Search" : this.packsPage ? "Packs" : "Mods";
+		this.subtitle = showingPacks() ? ModulePacks.PACKS.length + " packs" : Integer.toString(n);
+	}
+
+	// ---------------- pages, back and forward ----------------
+
+	private View currentView() {
+		return new View(this.packsPage, this.category, this.query, this.panel.isOpen() ? this.panel.getModule() : null);
+	}
+
+	/** Goes somewhere in the menu, remembering where you were for the back arrow. */
+	private void go(View v) {
+		View now = currentView();
+		if (now.same(v)) {
+			return;
+		}
+		this.backStack.push(now);
+		while (this.backStack.size() > 40) {
+			this.backStack.removeLast();
+		}
+		this.forwardStack.clear();
+		show(v);
+	}
+
+	private void show(View v) {
+		boolean listChanged = v.packs != this.packsPage || v.category != this.category || !v.query.equals(this.query);
+		this.packsPage = v.packs;
+		this.category = v.category;
+		lastPacks = v.packs;
+		lastCategory = v.category;
+		if (!v.query.equals(this.query)) {
+			this.query = v.query;
+			this.search.setText(v.query);
+		}
+		if (listChanged) {
+			refilter(true);
+			scrollChipIntoView();
+		}
+		if (v.module != null) {
+			this.panel.open(v.module);
+		} else {
+			this.panel.close();
+		}
+	}
+
+	/** The back arrow (also the back button on a module's settings, and Escape there). */
+	void goBack() {
+		if (this.backStack.isEmpty()) {
+			if (this.panel.isOpen()) { // opened straight to a module's settings
+				this.forwardStack.push(currentView());
+				this.panel.close();
+			}
+			return;
+		}
+		this.forwardStack.push(currentView());
+		show(this.backStack.pop());
+	}
+
+	private void goForward() {
+		if (!this.forwardStack.isEmpty()) {
+			this.backStack.push(currentView());
+			show(this.forwardStack.pop());
+		}
 	}
 
 	private void selectCategory(Category c) {
-		if (c != this.category || !this.query.isEmpty()) {
-			this.category = c;
-			lastCategory = c;
-			this.query = "";
-			this.search.setText("");
-			refilter(true);
+		go(new View(false, c, "", null));
+	}
+
+	private void scrollChipIntoView() {
+		for (int i = 0; i < CHIPS.length; i++) {
+			if (CHIPS[i] == this.category) {
+				float viewW = this.contentW - PAD * 2;
+				if (this.chipX[i] < this.chipScrollTarget) {
+					this.chipScrollTarget = Math.max(0.0F, this.chipX[i] - 20.0F);
+				} else if (this.chipX[i] + this.chipW[i] > this.chipScrollTarget + viewW) {
+					this.chipScrollTarget = Math.min(this.chipMax, this.chipX[i] + this.chipW[i] - viewW + 20.0F);
+				}
+			}
 		}
-		this.panel.close();
 	}
 
 	// ---------------- small helpers used by the other parts ----------------
@@ -394,9 +510,12 @@ public class ClickGuiScreen extends GuiScreen {
 		GlStateManager.translate(-this.centerX, -this.centerY, 0.0F);
 
 		drawWindow(a);
-		drawHeader(mx, my, a);
 		drawSidebar(mx, my, a);
+		drawHeader(mx, my, a);
 		drawGrid(mx, my, a);
+		if (!showingPacks()) {
+			drawChips(mx, my, a);
+		}
 		this.panel.draw(this.fontRendererObj, mx, my, a);
 		drawToast(a);
 		drawTooltip(mx, my, a, now);
@@ -444,24 +563,244 @@ public class ClickGuiScreen extends GuiScreen {
 			RenderUtil.glow(x, y, w, h, 12.0F, 22.0F, Widgets.fade(Theme.accent, 0.07F * a));
 		}
 		Widgets.panel(x, y, w, h, 12.0F, 0xFF2B3646, 0xFF151B24, 0xFF0C1016, 16.0F, 0, a);
+		// the sidebar sits in its own darker panel
+		RenderUtil.roundedRect(x + 3, y + 3, this.sideW - 5, h - 6, 10.0F, Widgets.fade(0x66080B10, a));
 		// a thin line of accent light along the top edge
 		float mid = x + w / 2.0F;
 		RenderUtil.gradientH(x + 24, y + 1, mid, y + 2, 0, Widgets.fade(Theme.accent, 0.8F * a));
 		RenderUtil.gradientH(mid, y + 1, x + w - 24, y + 2, Widgets.fade(Theme.accent, 0.8F * a), 0);
-		// header and sidebar dividers
-		RenderUtil.rect(x + 1, this.contentY, x + w - 1, this.contentY + 1, Widgets.fade(0x16FFFFFF, a));
-		RenderUtil.rect(this.contentX, this.contentY + 6, this.contentX + 1, y + h - 6, Widgets.fade(0x12FFFFFF, a));
+		// under the header
+		RenderUtil.rect(this.contentX + 6, this.contentY - 1, x + w - 6, this.contentY, Widgets.fade(0x16FFFFFF, a));
+	}
+
+	// ---------------- the sidebar ----------------
+
+	private float hudX() {
+		return this.narrow ? this.winX + 6 : this.winX + 9;
+	}
+
+	private float hudW() {
+		return this.narrow ? this.sideW - 11 : this.sideW - 17;
+	}
+
+	private float hudY() {
+		return this.winY + 28;
+	}
+
+	private float navY(int i) {
+		float y = this.navTop + i * this.navStep;
+		if (this.navLabels) {
+			for (int s = 0; s < SECTION_START.length; s++) {
+				if (i >= SECTION_START[s]) {
+					y += 11.0F;
+				}
+			}
+		}
+		return y;
+	}
+
+	private int navAt(float mx, float my) {
+		if (mx < this.winX + 4 || mx >= this.contentX - 2) {
+			return -1;
+		}
+		for (int i = 0; i < NAV_NAMES.length; i++) {
+			if (my >= navY(i) && my < navY(i) + this.navItemH) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	private void drawSidebar(float mx, float my, float a) {
+		boolean interactive = !this.closing;
+		// the logo and name
+		AeroBranding.drawEmblem(this.mc, (int) (this.narrow ? this.winX + 8 : this.winX + 10), (int) this.winY + 7,
+				14, a);
+		if (!this.narrow) {
+			Widgets.text(this.fontRendererObj, "Aero", this.winX + 29, this.winY + 10, Theme.accentLight, a);
+			Widgets.text(this.fontRendererObj, "Client", this.winX + 29 + this.fontRendererObj.getStringWidth("Aero "),
+					this.winY + 10, Theme.text, a);
+		}
+
+		// Edit HUD: a big accent button, like OneClient's
+		boolean overHud = interactive && Widgets.inside(mx, my, hudX(), hudY(), hudW(), 16);
+		float hh = this.hudHover.update(overHud);
+		if (overHud) {
+			Widgets.handCursor();
+			if (this.narrow) {
+				offerTooltip("hud", "Edit HUD");
+			}
+		}
+		RenderUtil.roundedRect(hudX(), hudY(), hudW(), 16, 6.0F,
+				Widgets.fade(Theme.mix(Theme.accent, 0xFFFFFFFF, 0.15F * hh), a));
+		if (this.narrow) {
+			PixelIcons.MOVE.drawCentered(hudX() + hudW() / 2.0F, hudY() + 8, 1.0F, Widgets.fade(0xFFFFFFFF, a));
+		} else {
+			float tw = this.fontRendererObj.getStringWidth("Edit HUD") + 12;
+			float tx = hudX() + (hudW() - tw) / 2.0F;
+			PixelIcons.MOVE.draw(tx, hudY() + 4, 1.0F, Widgets.fade(0xFFFFFFFF, a));
+			Widgets.text(this.fontRendererObj, "Edit HUD", tx + 12, hudY() + 4, 0xFFFFFFFF, a);
+		}
+
+		// the list
+		int selected = this.packsPage ? NAV_PACKS : NAV_MODS;
+		float target = navY(selected);
+		this.selectionY = this.selectionY < 0 ? target
+				: this.selectionY + (target - this.selectionY) * smoothing(18.0F);
+		float left = this.winX + 7, width = this.sideW - 13;
+		RenderUtil.roundedRect(left, this.selectionY, width, this.navItemH, 5.0F,
+				Widgets.fade(Theme.accent, (this.query.isEmpty() ? 0.18F : 0.08F) * a));
+
+		if (this.navLabels) {
+			for (int s = 0; s < SECTIONS.length; s++) {
+				Widgets.text(this.fontRendererObj, SECTIONS[s], this.winX + 10, navY(SECTION_START[s]) - 10,
+						0xFF4B5563, a);
+			}
+		}
+		int hovered = interactive ? navAt(mx, my) : -1;
+		float textDy = (this.navItemH - 8.0F) / 2.0F;
+		for (int i = 0; i < NAV_NAMES.length; i++) {
+			float y = navY(i);
+			float h = this.navHover[i].update(i == hovered);
+			if (i == hovered) {
+				Widgets.handCursor();
+				if (this.narrow) {
+					offerTooltip(NAV_NAMES[i], NAV_NAMES[i]);
+				}
+			}
+			if (h > 0.01F && i != selected) {
+				RenderUtil.roundedRect(left, y, width, this.navItemH, 5.0F, Widgets.fade(0x0FFFFFFF, h * a));
+			}
+			boolean sel = i == selected;
+			int color = sel ? Theme.accentLight : Theme.mix(0xFF8B95A5, 0xFFFFFFFF, h);
+			PixelIcons.Icon icon = NAV_ICONS[i];
+			float iconX = this.narrow ? this.winX + this.sideW / 2.0F - 4 : this.winX + 13;
+			icon.draw(Math.round(iconX + (8 - icon.getWidth()) / 2.0F),
+					Math.round(y + textDy + (8 - icon.getHeight()) / 2.0F), 1.0F, Widgets.fade(color, a));
+			if (!this.narrow) {
+				Widgets.text(this.fontRendererObj, NAV_NAMES[i], this.winX + 26, y + textDy, color, a);
+			}
+		}
+
+		// you, at the bottom
+		float fy = this.winY + this.winH - 19;
+		String name = EaglerProfile.getName();
+		float faceX = this.narrow ? this.winX + this.sideW / 2.0F - 5 : this.winX + 11;
+		drawFace(faceX, fy, a);
+		if (!this.narrow) {
+			Widgets.text(this.fontRendererObj, TextUtil.trim(this.fontRendererObj, name, (int) this.sideW - 36),
+					this.winX + 26, fy + 1, Theme.text, a);
+		} else if (interactive && Widgets.inside(mx, my, faceX, fy, 10, 10)) {
+			offerTooltip("face", name);
+		}
+	}
+
+	/** Your skin's face, 10 units wide. */
+	private void drawFace(float x, float y, float a) {
+		if (a < 0.05F) {
+			return;
+		}
+		this.mc.getTextureManager().bindTexture(EaglerProfile.getActiveSkinResourceLocation());
+		GlStateManager.enableBlend();
+		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+		GlStateManager.color(1.0F, 1.0F, 1.0F, a);
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(x, y, 0.0F);
+		GlStateManager.scale(1.25F, 1.25F, 1.0F);
+		Gui.drawScaledCustomSizeModalRect(0, 0, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
+		Gui.drawScaledCustomSizeModalRect(0, 0, 40.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
+		GlStateManager.popMatrix();
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+	}
+
+	private void navClicked(int i) {
+		switch (i) {
+		case NAV_MODS:
+			go(new View(false, this.category, "", null));
+			break;
+		case NAV_PACKS:
+			go(new View(true, this.category, "", null));
+			break;
+		case NAV_PROFILES:
+			this.mc.displayGuiScreen(new AeroProfilesScreen(this));
+			break;
+		case NAV_KEYBINDS:
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroKeybindsScreen(this));
+			break;
+		case NAV_BENCHMARK:
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroBenchmarkScreen(this, false));
+			break;
+		case NAV_THEMES:
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroThemeScreen(this));
+			break;
+		case NAV_COSMETICS:
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroWardrobeScreen(this));
+			break;
+		case NAV_PREFERENCES:
+			this.mc.displayGuiScreen(new AeroSettingsScreen(this));
+			break;
+		case NAV_CHANGELOG:
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroChangelogScreen(this, false));
+			break;
+		case NAV_CREDITS:
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroCreditsScreen(this));
+			break;
+		default:
+			break;
+		}
+	}
+
+	// ---------------- the header ----------------
+
+	private float arrowX(boolean forward) {
+		return this.contentX + (forward ? 28 : 13);
+	}
+
+	private float arrowY() {
+		return this.winY + 14;
+	}
+
+	private boolean overArrow(boolean forward, float mx, float my) {
+		float dx = mx - arrowX(forward), dy = my - arrowY();
+		return dx * dx + dy * dy <= 7.5F * 7.5F;
+	}
+
+	private float closeX() {
+		return this.winX + this.winW - 15;
+	}
+
+	private boolean overClose(float mx, float my) {
+		float dx = mx - closeX(), dy = my - arrowY();
+		return dx * dx + dy * dy <= 9.0F * 9.0F;
 	}
 
 	private void drawHeader(float mx, float my, float a) {
 		boolean interactive = !this.closing;
-		// the logo badge and name
-		AeroBranding.drawEmblem(this.mc, (int) this.winX + 8, (int) this.winY + 8, 14, a);
-		if (!this.narrow) {
-			Widgets.text(this.fontRendererObj, "Aero", this.winX + 27, this.winY + 11, Theme.accentLight, a);
-			Widgets.text(this.fontRendererObj, "Client", this.winX + 27 + this.fontRendererObj.getStringWidth("Aero "),
-					this.winY + 11, Theme.text, a);
+
+		// back and forward
+		for (int f = 0; f < 2; f++) {
+			boolean forward = f == 1;
+			boolean can = forward ? !this.forwardStack.isEmpty() : !this.backStack.isEmpty() || this.panel.isOpen();
+			boolean over = interactive && can && overArrow(forward, mx, my);
+			float h = (forward ? this.forwardHover : this.backHover).update(over);
+			if (over) {
+				Widgets.handCursor();
+				offerTooltip(forward ? "fwd" : "back", forward ? "Forward" : "Back");
+			}
+			if (h > 0.01F) {
+				RenderUtil.circle(arrowX(forward), arrowY(), 7.5F, Widgets.fade(0x1FFFFFFF, h * a));
+			}
+			(forward ? PixelIcons.FORWARD : PixelIcons.BACK).drawCentered(arrowX(forward), arrowY(), 1.0F,
+					Widgets.fade(can ? Theme.mix(0xFFB8C2D0, 0xFFFFFFFF, h) : 0xFF3B4555, a));
 		}
+
+		// the page's name, and a count (or the module whose settings are open)
+		float tx = this.contentX + 40;
+		Widgets.text(this.fontRendererObj, this.title, tx, this.winY + 10, 0xFFFFFFFF, a);
+		float after = tx + this.fontRendererObj.getStringWidth(this.title) + 5;
+		String sub = this.panel.isOpen() ? "> " + this.panel.getModule().getName() : this.subtitle;
+		Widgets.text(this.fontRendererObj, TextUtil.trim(this.fontRendererObj, sub, (int) (this.searchX - 6 - after)),
+				after, this.winY + 10, this.panel.isOpen() ? Theme.accentLight : 0xFF5B6575, a);
 
 		// search box
 		boolean overSearch = interactive && Widgets.inside(mx, my, this.searchX, this.searchY, this.searchW, 16);
@@ -477,7 +816,7 @@ public class ClickGuiScreen extends GuiScreen {
 				Widgets.fade(Theme.mix(Theme.textFaded, Theme.accentLight, f), a));
 		if (this.query.isEmpty()) {
 			Widgets.text(this.fontRendererObj,
-					TextUtil.trim(this.fontRendererObj, "Search modules...", (int) this.searchW - 34),
+					TextUtil.trim(this.fontRendererObj, "Search mods...", (int) this.searchW - 34),
 					this.searchX + 18, this.searchY + 4, 0xFF5B6575, a);
 		} else {
 			boolean overClear = interactive && overClear(mx, my);
@@ -492,117 +831,110 @@ public class ClickGuiScreen extends GuiScreen {
 			this.search.drawTextBox();
 		}
 
-		// buttons on the right
-		for (int i = 0; i < BUTTON_ICONS.length; i++) {
-			float bx = buttonX(i), by = buttonY();
-			boolean over = interactive && overButton(i, mx, my);
-			float h = this.buttonHover[i].update(over);
-			if (over) {
-				Widgets.handCursor();
-				offerTooltip(BUTTON_TIPS[i], BUTTON_TIPS[i]);
-			}
-			int bg = i == BTN_CLOSE ? Theme.danger : 0xFFFFFFFF;
-			if (h > 0.01F) {
-				RenderUtil.circle(bx, by, 9.0F, Widgets.fade(bg, (i == BTN_CLOSE ? 0.22F : 0.1F) * h * a));
-			}
-			int icon = Theme.mix(0xFF8B95A5, i == BTN_CLOSE ? 0xFFFCA5A5 : 0xFFFFFFFF, h);
-			BUTTON_ICONS[i].drawCentered(bx, by, 1.0F, Widgets.fade(icon, a));
+		// close
+		boolean overClose = interactive && overClose(mx, my);
+		float ch = this.closeHover.update(overClose);
+		if (overClose) {
+			Widgets.handCursor();
+			offerTooltip("close", "Close (Right Shift)");
 		}
-		// a small divider before the close button
-		float dx = buttonX(BTN_CLOSE) - 13;
-		RenderUtil.rect(dx, this.winY + 9, dx + 1, this.winY + 21, Widgets.fade(0x1AFFFFFF, a));
-	}
-
-	private boolean overButton(int i, float mx, float my) {
-		float dx = mx - buttonX(i), dy = my - buttonY();
-		return dx * dx + dy * dy <= 9.5F * 9.5F;
+		if (ch > 0.01F) {
+			RenderUtil.circle(closeX(), arrowY(), 9.0F, Widgets.fade(Theme.danger, 0.22F * ch * a));
+		}
+		PixelIcons.CLOSE.drawCentered(closeX(), arrowY(), 1.0F,
+				Widgets.fade(Theme.mix(0xFF8B95A5, 0xFFFCA5A5, ch), a));
 	}
 
 	private boolean overClear(float mx, float my) {
 		return !this.query.isEmpty() && Widgets.inside(mx, my, this.searchX + this.searchW - 17, this.searchY, 17, 16);
 	}
 
-	/** Space between the tops of two sidebar items: less on short windows, so all of them fit. */
-	private float categoryStep() {
-		float room = this.winY + this.winH - 6 - (this.contentY + 6);
-		return Math.max(12.0F, Math.min(ITEM_STEP, room / CATEGORIES.length));
+	// ---------------- the chips ----------------
+
+	private float chipsY() {
+		return this.contentY + 4;
 	}
 
-	/** Height of one sidebar item. */
-	private float itemH() {
-		return Math.min(ITEM_H, categoryStep() - 1.0F);
-	}
-
-	private float categoryY(int i) {
-		return this.contentY + 6 + i * categoryStep();
-	}
-
-	private int categoryAt(float mx, float my) {
-		if (mx < this.winX + 4 || mx >= this.contentX - 2) {
+	private int chipAt(float mx, float my) {
+		if (my < chipsY() || my >= chipsY() + CHIP_H || mx < this.contentX + PAD - 2
+				|| mx >= this.winX + this.winW - PAD + 2) {
 			return -1;
 		}
-		float ih = itemH();
-		for (int i = 0; i < CATEGORIES.length; i++) {
-			if (my >= categoryY(i) && my < categoryY(i) + ih) {
+		for (int i = 0; i < CHIPS.length; i++) {
+			float x = this.contentX + PAD + this.chipX[i] - this.chipScroll;
+			if (mx >= x && mx < x + this.chipW[i]) {
 				return i;
 			}
 		}
 		return -1;
 	}
 
-	private void drawSidebar(float mx, float my, float a) {
-		int selected = this.category.ordinal();
-		float target = categoryY(selected);
-		this.selectionY = this.selectionY < 0 ? target
-				: this.selectionY + (target - this.selectionY) * smoothing(18.0F);
-		float searching = this.query.isEmpty() ? 1.0F : 0.35F;
-		float left = this.winX + 6, width = this.sideW - 12;
-		float ih = itemH(), textDy = (ih - 8.0F) / 2.0F;
+	private void drawChips(float mx, float my, float a) {
+		this.chipScrollTarget = Math.max(0.0F, Math.min(this.chipMax, this.chipScrollTarget));
+		this.chipScroll += (this.chipScrollTarget - this.chipScroll) * smoothing(16.0F);
+		boolean interactive = !this.closing && !this.panel.isShowing();
+		float left = this.contentX + PAD, right = this.winX + this.winW - PAD, y = chipsY();
+		float searching = this.query.isEmpty() ? 1.0F : 0.4F;
 
-		RenderUtil.roundedRect(left, this.selectionY, width, ih, 6.0F,
-				Widgets.fade(Theme.accent, 0.16F * searching * a));
-		RenderUtil.pill(left, this.selectionY + ih / 4.0F, 2.5F, ih / 2.0F, Widgets.fade(Theme.accent, searching * a));
-
-		int hovered = this.closing ? -1 : categoryAt(mx, my);
-		for (int i = 0; i < CATEGORIES.length; i++) {
-			float y = categoryY(i);
-			float h = this.categoryHover[i].update(i == hovered);
+		// the selected chip's highlight slides between chips
+		int sel = -1;
+		for (int i = 0; i < CHIPS.length; i++) {
+			if (CHIPS[i] == this.category) {
+				sel = i;
+			}
+		}
+		RenderUtil.pushClip(left - 1, y - 1, right + 1, y + CHIP_H + 1);
+		if (sel >= 0) {
+			float tx = left + this.chipX[sel] - this.chipScroll;
+			if (this.chipSelX < 0) {
+				this.chipSelX = tx;
+				this.chipSelW = this.chipW[sel];
+			}
+			float s = smoothing(18.0F);
+			this.chipSelX += (tx - this.chipSelX) * s;
+			this.chipSelW += (this.chipW[sel] - this.chipSelW) * s;
+		}
+		int hovered = interactive ? chipAt(mx, my) : -1;
+		for (int i = 0; i < CHIPS.length; i++) {
+			float x = left + this.chipX[i] - this.chipScroll;
+			float h = this.chipHover[i].update(i == hovered);
+			if (x + this.chipW[i] < left - 2 || x > right + 2) {
+				continue;
+			}
 			if (i == hovered) {
 				Widgets.handCursor();
-				if (this.narrow) {
-					offerTooltip(CATEGORIES[i], CATEGORIES[i].getDisplayName());
-				}
 			}
-			if (h > 0.01F && i != selected) {
-				RenderUtil.roundedRect(left, y, width, ih, 6.0F, Widgets.fade(0x0FFFFFFF, h * a));
+			RenderUtil.roundedRect(x, y, this.chipW[i], CHIP_H, 5.0F,
+					Widgets.fade(Theme.mix(0xFF1C2430, 0xFF283241, h), a));
+		}
+		if (sel >= 0) {
+			RenderUtil.roundedRect(this.chipSelX, y, this.chipSelW, CHIP_H, 5.0F,
+					Widgets.fade(Theme.accent, searching * a));
+		}
+		for (int i = 0; i < CHIPS.length; i++) {
+			float x = left + this.chipX[i] - this.chipScroll;
+			if (x + this.chipW[i] < left - 2 || x > right + 2) {
+				continue;
 			}
-			boolean sel = i == selected && this.query.isEmpty();
-			int color = sel ? Theme.accentLight : Theme.mix(0xFF8B95A5, 0xFFFFFFFF, h);
-			if (CATEGORIES[i] == Category.FAVORITES && !sel) {
+			boolean on = i == sel && this.query.isEmpty();
+			int color = on ? 0xFFFFFFFF : Theme.mix(0xFF9AA6B6, 0xFFFFFFFF, this.chipHover[i].get());
+			if (CHIPS[i] == Category.FAVORITES && !on) {
 				color = Theme.mix(color, ModuleCard.STAR_GOLD, 0.45F);
 			}
-			PixelIcons.Icon icon = CATEGORY_ICONS[i];
-			float iconX = this.narrow ? this.winX + this.sideW / 2.0F - 4 : this.winX + 13;
-			icon.draw(Math.round(iconX + (8 - icon.getWidth()) / 2.0F),
-					Math.round(y + textDy + (8 - icon.getHeight()) / 2.0F), 1.0F, Widgets.fade(color, a));
-			if (!this.narrow) {
-				String name = CATEGORIES[i].getDisplayName();
-				Widgets.text(this.fontRendererObj, name, this.winX + 27, y + textDy, color, a);
-				// the count goes on the right, when there's room next to the name
-				int countW = this.fontRendererObj.getStringWidth(this.categoryCounts[i]);
-				if (this.winX + 27 + this.fontRendererObj.getStringWidth(name) + 4 <= this.contentX - 10 - countW) {
-					Widgets.textRight(this.fontRendererObj, this.categoryCounts[i], this.contentX - 10, y + textDy,
-							sel ? Theme.withAlpha(Theme.accentLight, 0.8F) : 0xFF4B5563, a);
-				}
-			}
+			Widgets.textCentered(this.fontRendererObj, CHIPS[i].getDisplayName(), x + this.chipW[i] / 2.0F, y + 3,
+					color, a);
 		}
-
-		// the version under the list, when it doesn't run into the last category
-		if (!this.narrow && this.winY + this.winH - 14 >= categoryY(CATEGORIES.length - 1) + ih + 2) {
-			Widgets.text(this.fontRendererObj, VERSION_TEXT, this.winX + 12, this.winY + this.winH - 14,
-					0xFF4B5563, a);
+		RenderUtil.popClip();
+		// fade the ends when there's more to scroll to
+		if (this.chipScroll > 0.5F) {
+			RenderUtil.gradientH(left - 1, y, left + 16, y + CHIP_H, Widgets.fade(0xFF121820, a), 0);
+		}
+		if (this.chipScroll < this.chipMax - 0.5F) {
+			RenderUtil.gradientH(right - 16, y, right + 1, y + CHIP_H, 0, Widgets.fade(0xFF111720, a));
 		}
 	}
+
+	// ---------------- the grid ----------------
 
 	private boolean isInGrid(float mx, float my) {
 		return mx >= this.contentX && mx < this.winX + this.winW && my >= this.gridTop && my < this.gridBottom;
@@ -616,12 +948,6 @@ public class ClickGuiScreen extends GuiScreen {
 		float ca = Animation.easeOut(since);
 		float ga = a * ca;
 
-		String shownTitle = TextUtil.trim(this.fontRendererObj, this.title, (int) this.contentW - 90);
-		Widgets.text(this.fontRendererObj, shownTitle, this.contentX + PAD, this.contentY + 9, 0xFFFFFFFF, a);
-		Widgets.text(this.fontRendererObj, this.subtitle,
-				this.contentX + PAD + this.fontRendererObj.getStringWidth(shownTitle) + 6, this.contentY + 9,
-				0xFF5B6575, a);
-
 		if (showingPacks()) {
 			drawPacks(mx, my, a, ga);
 			return;
@@ -632,10 +958,10 @@ public class ClickGuiScreen extends GuiScreen {
 			float cy = (cardsTop() + this.gridBottom) / 2.0F - 10;
 			float cx = this.contentX + this.contentW / 2.0F;
 			boolean favs = this.query.isEmpty() && this.category == Category.FAVORITES;
-			String main = favs ? "No favorites yet" : this.query.isEmpty() ? "No modules here yet"
-					: this.shortcuts.isEmpty() ? "No modules found" : "No modules found, but try the buttons above";
-			String sub = favs ? "Click the star on any module to keep it here."
-					: this.query.isEmpty() ? "New modules will show up here as they're added."
+			String main = favs ? "No favorites yet" : this.query.isEmpty() ? "No mods here yet"
+					: this.shortcuts.isEmpty() ? "No mods found" : "No mods found, but try the buttons above";
+			String sub = favs ? "Hover a mod and click its star to keep it here."
+					: this.query.isEmpty() ? "New mods will show up here as they're added."
 					: "Try a different word. Setting names work too.";
 			(favs ? PixelIcons.STAR_EMPTY : PixelIcons.SEARCH).drawCentered(cx, cy - 12, 2.0F,
 					Widgets.fade(0xFF2B3646, ga));
@@ -663,8 +989,9 @@ public class ClickGuiScreen extends GuiScreen {
 					offerTooltip(PixelIcons.STAR, Favorites.has(card.module) ? "Remove from Favorites" : "Add to Favorites");
 				} else if (card.matchedSetting != null) {
 					offerTooltip(card, "Click to open its settings at \"" + card.matchedSetting + "\"");
-				} else if (card.isDescriptionCut()) {
-					offerTooltip(card, card.module.getDescription());
+				} else {
+					offerTooltip(card, "§f" + card.module.getName() + "\n§7" + card.module.getDescription()
+							+ "\n§8Click: on/off. Right-click or gear: settings.");
 				}
 			}
 		}
@@ -821,6 +1148,21 @@ public class ClickGuiScreen extends GuiScreen {
 
 		// header
 		if (mouseButton == 0) {
+			if (overClose(mx, my)) {
+				Widgets.click(1.0F);
+				close();
+				return;
+			}
+			if (overArrow(false, mx, my)) {
+				Widgets.click(1.0F);
+				goBack();
+				return;
+			}
+			if (overArrow(true, mx, my)) {
+				Widgets.click(1.0F);
+				goForward();
+				return;
+			}
 			if (overClear(mx, my)) {
 				this.search.setText("");
 				onSearchChanged();
@@ -831,39 +1173,41 @@ public class ClickGuiScreen extends GuiScreen {
 				this.search.mouseClicked((int) mx, (int) my, mouseButton); // move the text cursor
 				return;
 			}
-			for (int i = 0; i < BUTTON_ICONS.length; i++) {
-				if (overButton(i, mx, my)) {
-					Widgets.click(1.0F);
-					headerButton(i);
-					return;
-				}
-			}
-		}
-
-		// settings panel: clicks inside go to it, clicks on the grid or sidebar close it
-		if (this.panel.isOpen()) {
-			if (this.panel.contains(mx, my)) {
-				this.panel.mouseClicked(mx, my, mouseButton);
-				return;
-			}
-			int c = categoryAt(mx, my);
-			if (c >= 0 && mouseButton == 0) {
-				selectCategory(CATEGORIES[c]);
-				Widgets.click(1.0F);
-			} else if (Widgets.inside(mx, my, this.winX, this.contentY, this.winW, this.winH - HEADER_H)) {
-				this.panel.close();
-			}
-			return;
 		}
 
 		// sidebar
-		int c = categoryAt(mx, my);
-		if (c >= 0) {
+		if (mx < this.contentX) {
 			if (mouseButton == 0) {
-				selectCategory(CATEGORIES[c]);
-				Widgets.click(1.0F);
+				if (Widgets.inside(mx, my, hudX(), hudY(), hudW(), 16)) {
+					Widgets.click(1.0F);
+					this.mc.displayGuiScreen(new HudEditorScreen(this));
+					return;
+				}
+				int n = navAt(mx, my);
+				if (n >= 0) {
+					Widgets.click(1.0F);
+					navClicked(n);
+				}
 			}
 			return;
+		}
+
+		// a module's settings: clicks go to them
+		if (this.panel.isOpen()) {
+			if (this.panel.contains(mx, my)) {
+				this.panel.mouseClicked(mx, my, mouseButton);
+			}
+			return;
+		}
+
+		// chips
+		if (!showingPacks() && mouseButton == 0) {
+			int c = chipAt(mx, my);
+			if (c >= 0) {
+				Widgets.click(1.0F);
+				selectCategory(CHIPS[c]);
+				return;
+			}
 		}
 
 		// scrollbar
@@ -916,7 +1260,7 @@ public class ClickGuiScreen extends GuiScreen {
 			return;
 		}
 
-		// cards
+		// tiles
 		if (isInGrid(mx, my) && my >= cardsTop()) {
 			for (int i = 0; i < this.shownCards.size(); i++) {
 				ModuleCard card = this.shownCards.get(i);
@@ -930,12 +1274,13 @@ public class ClickGuiScreen extends GuiScreen {
 							: card.module.getName() + " removed from Favorites");
 					if (this.category == Category.FAVORITES && this.query.isEmpty()) {
 						refilter(false);
-					} else {
-						this.categoryCounts[Category.FAVORITES.ordinal()] = Integer.toString(Favorites.count());
 					}
 				} else if (mouseButton == 1 || (mouseButton == 0 && card.isOverGear(mx, my, this.scroll))
 						|| (mouseButton == 0 && card.matchedSetting != null)) {
-					this.panel.open(card.module, card.matchedSetting);
+					go(new View(this.packsPage, this.category, this.query, card.module));
+					if (card.matchedSetting != null) {
+						this.panel.open(card.module, card.matchedSetting);
+					}
 					Widgets.click(1.0F);
 				} else if (mouseButton == 0) {
 					card.module.toggle();
@@ -943,34 +1288,6 @@ public class ClickGuiScreen extends GuiScreen {
 				}
 				return;
 			}
-		}
-	}
-
-	private void headerButton(int index) {
-		switch (index) {
-		case BTN_HUD:
-			this.mc.displayGuiScreen(new HudEditorScreen(this));
-			break;
-		case BTN_BENCHMARK:
-			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroBenchmarkScreen(this, false));
-			break;
-		case BTN_COSMETICS:
-			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroWardrobeScreen(this));
-			break;
-		case BTN_PROFILES:
-			this.mc.displayGuiScreen(new AeroProfilesScreen(this));
-			break;
-		case BTN_KEYBINDS:
-			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroKeybindsScreen(this));
-			break;
-		case BTN_SETTINGS:
-			this.mc.displayGuiScreen(new AeroSettingsScreen(this));
-			break;
-		case BTN_CLOSE:
-			close();
-			break;
-		default:
-			break;
 		}
 	}
 
@@ -1010,7 +1327,15 @@ public class ClickGuiScreen extends GuiScreen {
 		if (this.panel.mouseWheel(mx, my, direction)) {
 			return;
 		}
-		if (!this.panel.isOpen() && isInGrid(mx, my)) {
+		if (this.panel.isOpen()) {
+			return;
+		}
+		if (!showingPacks() && this.chipMax > 0.0F && my >= chipsY() - 2 && my < chipsY() + CHIP_H + 2
+				&& mx >= this.contentX) {
+			this.chipScrollTarget = Math.max(0.0F, Math.min(this.chipMax, this.chipScrollTarget - direction * 40.0F));
+			return;
+		}
+		if (isInGrid(mx, my)) {
 			this.scrollTarget = Math.max(0, Math.min(this.maxScroll, this.scrollTarget - direction * 34.0F));
 		}
 	}
@@ -1045,7 +1370,7 @@ public class ClickGuiScreen extends GuiScreen {
 			if (this.panel.getOpenDropdown() != null) {
 				this.panel.setOpenDropdown(null);
 			} else if (this.panel.isOpen()) {
-				this.panel.close();
+				goBack();
 			} else if (!this.query.isEmpty()) {
 				this.search.setText("");
 				onSearchChanged();
@@ -1064,7 +1389,7 @@ public class ClickGuiScreen extends GuiScreen {
 		if (!text.equals(this.query)) {
 			this.query = text;
 			refilter(true);
-			if (!text.isEmpty()) {
+			if (!text.isEmpty() && this.panel.isOpen()) {
 				this.panel.close();
 			}
 		}
@@ -1080,6 +1405,7 @@ public class ClickGuiScreen extends GuiScreen {
 		Keyboard.enableRepeatEvents(false);
 		this.panel.cancelInput();
 		lastCategory = this.category;
+		lastPacks = this.packsPage;
 	}
 
 	@Override

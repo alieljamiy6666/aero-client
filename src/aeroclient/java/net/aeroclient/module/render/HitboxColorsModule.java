@@ -100,6 +100,11 @@ public class HitboxColorsModule extends Module {
 		this.stands.visibleWhen(this.standsOn::isOn);
 		this.hover.visibleWhen(this.hoverOn::isOn);
 		this.iframes.visibleWhen(this.iframesOn::isOn);
+		// tabs on the settings page, like OneClient's
+		tab("Players", this.playersOn, this.players, this.selfOn, this.self);
+		tab("Mobs", this.mobsOn, this.mobs, this.monstersOn, this.monsters);
+		tab("Projectiles", this.projectilesOn, this.projectiles);
+		tab("Items & Other", this.itemsOn, this.items, this.xpOn, this.xp, this.standsOn, this.stands);
 		listen(KeyEvent.class, this::onKey);
 	}
 

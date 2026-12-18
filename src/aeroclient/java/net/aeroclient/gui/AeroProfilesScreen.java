@@ -191,6 +191,10 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 			autoChanged();
 			return;
 		}
+		if (keyCode == 1) { // Escape goes back to where you came from (like Done), not out to the game
+			this.mc.displayGuiScreen(this.parent);
+			return;
+		}
 		super.keyTyped(typedChar, keyCode);
 	}
 

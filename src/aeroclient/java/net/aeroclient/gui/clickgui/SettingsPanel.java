@@ -24,6 +24,9 @@ final class SettingsPanel {
 
 	private static final float HEADER_H = 26.0F;
 	private static final float ROW_GAP = 2.0F;
+	/** The description line under each setting. */
+	private static final float DESC_H = 10.0F;
+	private static final float TAB_H = 15.0F;
 
 	private final ClickGuiScreen gui;
 	private final List<SettingRow> rows = new ArrayList<>();
@@ -34,6 +37,11 @@ final class SettingsPanel {
 
 	private Module module;
 	private boolean open = false;
+
+	// tabs (like "General", "Players", "Mobs"): shown when a module has more than one
+	private final List<String> tabs = new ArrayList<>();
+	private String tab = "General";
+	private final List<float[]> tabBoxes = new ArrayList<>();
 
 	// where the gui wants the panel (set every frame) and where it actually is (while sliding)
 	private float x, y, w, h, drawX;
@@ -70,6 +78,9 @@ final class SettingsPanel {
 				}
 			}
 			this.rows.add(new ResetRow(this, module));
+			this.tabs.clear();
+			this.tabs.addAll(module.getTabs());
+			this.tab = this.tabs.get(0);
 			this.scroll = this.scrollTarget = 0.0F;
 			this.descWidth = -1.0F;
 			this.moduleOn.snap(module.isEnabled());
@@ -85,9 +96,14 @@ final class SettingsPanel {
 		if (settingName == null) {
 			return;
 		}
+		for (SettingRow row : this.rows) {
+			if (row.setting != null && row.setting.getName().equals(settingName)) {
+				this.tab = row.setting.getTab(); // its tab first
+			}
+		}
 		float offset = 0.0F;
 		for (SettingRow row : this.rows) {
-			if (!row.isVisible()) {
+			if (!shown(row)) {
 				continue;
 			}
 			if (row.setting != null && row.setting.getName().equals(settingName)) {
@@ -96,8 +112,27 @@ final class SettingsPanel {
 				this.scroll = this.scrollTarget = Math.max(0.0F, offset - 20.0F); // clamped when drawn
 				return;
 			}
-			offset += row.getHeight() + ROW_GAP;
+			offset += rowHeight(row) + ROW_GAP;
 		}
+	}
+
+	/** True if the row is on the tab that's showing (and its "show only when" rule allows it). */
+	private boolean shown(SettingRow row) {
+		if (!row.isVisible()) {
+			return false;
+		}
+		if (this.tabs.size() <= 1) {
+			return true;
+		}
+		if (row instanceof ResetRow) {
+			return true; // "Reset to defaults" is on every tab
+		}
+		return row.setting == null ? this.tab.equals(this.tabs.get(0)) : row.setting.getTab().equals(this.tab);
+	}
+
+	/** A row's height plus the description line under it. */
+	private float rowHeight(SettingRow row) {
+		return row.getHeight() + (row.description.isEmpty() ? 0.0F : DESC_H);
 	}
 
 	void close() {
@@ -267,8 +302,33 @@ final class SettingsPanel {
 		float divY = dy + this.descLines.size() * 10 + 3;
 		RenderUtil.rect(px + 10, divY, px + pw - 10, divY + 1, Widgets.fade(0x1AFFFFFF, a));
 
+		// tabs, when the module has more than one
+		this.tabBoxes.clear();
+		float tabsBottom = divY;
+		if (this.tabs.size() > 1) {
+			float tx = px + 10, ty = divY + 5;
+			for (String t : this.tabs) {
+				float tw = font.getStringWidth(t) + 14;
+				if (tx + tw > px + pw - 10) {
+					tx = px + 10; // wrap to another line
+					ty += TAB_H + 3;
+				}
+				boolean sel = t.equals(this.tab);
+				boolean over = interactive && Widgets.inside(mx, my, tx, ty, tw, TAB_H);
+				if (over && !sel) {
+					Widgets.handCursor();
+				}
+				RenderUtil.roundedRect(tx, ty, tw, TAB_H, 5.0F, Widgets.fade(sel ? Theme.accent
+						: over ? 0x33FFFFFF : 0x14FFFFFF, a));
+				Widgets.textCentered(font, t, tx + tw / 2.0F, ty + 4, sel ? 0xFFFFFFFF : 0xFFB8C2D0, a);
+				this.tabBoxes.add(new float[] { tx, ty, tw });
+				tx += tw + 4;
+			}
+			tabsBottom = ty + TAB_H + 2;
+		}
+
 		// rows (scrolling, clipped to the panel)
-		this.rowsTop = divY + 2;
+		this.rowsTop = tabsBottom + 2;
 		this.rowsBottom = py + ph - 4;
 		float viewH = this.rowsBottom - this.rowsTop;
 		float total = contentHeight();
@@ -284,13 +344,13 @@ final class SettingsPanel {
 		float rmx = mouseInRows ? mx : -10000.0F, rmy = mouseInRows ? my : -10000.0F;
 		for (int i = 0; i < this.rows.size(); i++) {
 			SettingRow row = this.rows.get(i);
-			if (!row.isVisible()) {
+			if (!shown(row)) {
 				continue;
 			}
 			row.x = rowX;
 			row.y = ry;
 			row.w = rowW;
-			float rh = row.getHeight();
+			float rh = rowHeight(row);
 			if (ry + rh > this.rowsTop - 2 && ry < this.rowsBottom + 2) {
 				if (row == this.highlight) {
 					long age = net.minecraft.client.Minecraft.getSystemTime() - this.highlightAt;
@@ -303,6 +363,10 @@ final class SettingsPanel {
 					}
 				}
 				row.draw(font, rmx, rmy, a);
+				if (!row.description.isEmpty()) { // the line explaining it, under the row
+					Widgets.text(font, TextUtil.trim(font, row.description, (int) rowW), rowX, ry + row.getHeight() - 1,
+							0xFF6B7585, a);
+				}
 				if (interactive && row.isOverLine(rmx, rmy)) {
 					this.gui.offerTooltip(row, row.getTooltip());
 				}
@@ -328,8 +392,8 @@ final class SettingsPanel {
 		float total = 8.0F;
 		for (int i = 0; i < this.rows.size(); i++) {
 			SettingRow row = this.rows.get(i);
-			if (row.isVisible()) {
-				total += row.getHeight() + ROW_GAP;
+			if (shown(row)) {
+				total += rowHeight(row) + ROW_GAP;
 			}
 		}
 		return total;
@@ -362,7 +426,7 @@ final class SettingsPanel {
 			return;
 		}
 		if (button == 0 && overBack(mx, my)) {
-			close();
+			this.gui.goBack(); // the same as the menu's back arrow
 			Widgets.click(1.0F);
 			return;
 		}
@@ -371,12 +435,26 @@ final class SettingsPanel {
 			Widgets.click(this.module.isEnabled() ? 1.1F : 0.9F);
 			return;
 		}
+		if (button == 0) {
+			for (int i = 0; i < this.tabBoxes.size() && i < this.tabs.size(); i++) {
+				float[] b = this.tabBoxes.get(i);
+				if (Widgets.inside(mx, my, b[0], b[1], b[2], TAB_H)) {
+					if (!this.tabs.get(i).equals(this.tab)) {
+						this.tab = this.tabs.get(i);
+						this.scroll = this.scrollTarget = 0.0F;
+						cancelInput();
+						Widgets.click(1.0F);
+					}
+					return;
+				}
+			}
+		}
 		if (my < this.rowsTop || my >= this.rowsBottom) {
 			return;
 		}
 		for (int i = 0; i < this.rows.size(); i++) {
 			SettingRow row = this.rows.get(i);
-			if (row.isVisible() && row.mouseClicked(mx, my, button)) {
+			if (shown(row) && row.mouseClicked(mx, my, button)) {
 				return;
 			}
 		}

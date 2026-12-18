@@ -379,6 +379,7 @@ public class FontRenderer implements IResourceManagerReloadListener {
 	 * Draws the specified string.
 	 */
 	public int drawString(String text, float x, float y, int color, boolean dropShadow) {
+		text = net.aeroclient.module.utility.NickHiderModule.apply(text); // Aero Client: Nick Hider
 		GlStateManager.enableAlpha();
 		this.resetStyles();
 		int i;
@@ -674,6 +675,7 @@ public class FontRenderer implements IResourceManagerReloadListener {
 	 * FontMetrics.stringWidth(String s).
 	 */
 	public int getStringWidth(String text) {
+		text = net.aeroclient.module.utility.NickHiderModule.apply(text); // Aero Client: Nick Hider
 		if (text == null) {
 			return 0;
 		} else {
@@ -747,6 +749,7 @@ public class FontRenderer implements IResourceManagerReloadListener {
 	 * Trims a string to a specified width, and will reverse it if par3 is set.
 	 */
 	public String trimStringToWidth(String text, int width, boolean reverse) {
+		text = net.aeroclient.module.utility.NickHiderModule.apply(text); // Aero Client: Nick Hider
 		StringBuilder stringbuilder = new StringBuilder();
 		int i = 0;
 		int j = reverse ? text.length() - 1 : 0;
@@ -858,6 +861,7 @@ public class FontRenderer implements IResourceManagerReloadListener {
 	}
 
 	public List<String> listFormattedStringToWidth(String str, int wrapWidth) {
+		str = net.aeroclient.module.utility.NickHiderModule.apply(str); // Aero Client: Nick Hider
 		return Arrays.asList(this.wrapFormattedStringToWidth(str, wrapWidth, 0).split("\n"));
 	}
 

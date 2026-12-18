@@ -28,6 +28,8 @@ abstract class SettingRow {
 	protected final SettingsPanel panel;
 	protected final String label;
 	protected final String tooltip;
+	/** The line shown under the row on the settings page (the setting's description). */
+	protected final String description;
 	protected final Setting<?> setting; // null for rows that aren't a setting (like "Toggle Key")
 	protected final Animation.Fader hover = new Animation.Fader(120.0F);
 
@@ -37,6 +39,10 @@ abstract class SettingRow {
 		this.panel = panel;
 		this.label = label;
 		this.setting = setting;
+		// the line under the row: just the first line of the description (the rest is in the tooltip)
+		String first = description == null ? "" : description;
+		int nl = first.indexOf('\n');
+		this.description = nl >= 0 ? first.substring(0, nl) : first;
 		String tip = description == null ? "" : description;
 		if (setting != null) {
 			tip = tip + (tip.isEmpty() ? "" : "\n") + "§7Right-click to reset";

@@ -424,6 +424,16 @@ public class GuiTextField extends Gui {
 	 * or not.
 	 */
 	public boolean mouseClicked(int mouseX, int mouseY, int mouseButton) {
+		// Aero Client: Nick Hider stays out of text boxes, so the cursor lines up with what you typed
+		net.aeroclient.module.utility.NickHiderModule.suspend(true);
+		try {
+			return this.mouseClicked0(mouseX, mouseY, mouseButton);
+		} finally {
+			net.aeroclient.module.utility.NickHiderModule.suspend(false);
+		}
+	}
+
+	private boolean mouseClicked0(int mouseX, int mouseY, int mouseButton) { // Aero Client: was mouseClicked
 		boolean flag = mouseX >= this.xPosition && mouseX < this.xPosition + this.width && mouseY >= this.yPosition
 				&& mouseY < this.yPosition + this.height;
 
@@ -451,6 +461,15 @@ public class GuiTextField extends Gui {
 	 * Draws the textbox
 	 */
 	public void drawTextBox() {
+		net.aeroclient.module.utility.NickHiderModule.suspend(true); // Aero Client: see mouseClicked
+		try {
+			this.drawTextBox0();
+		} finally {
+			net.aeroclient.module.utility.NickHiderModule.suspend(false);
+		}
+	}
+
+	private void drawTextBox0() { // Aero Client: was drawTextBox
 		if (this.getVisible()) {
 			if (this.getEnableBackgroundDrawing()) {
 				if (net.aeroclient.gui.AeroButtonStyle.enabled) { // Aero Client: rounded dark box, blue border when typing
@@ -665,6 +684,15 @@ public class GuiTextField extends Gui {
 	 * the bounds of the current text, it will be put back inside.
 	 */
 	public void setSelectionPos(int position) {
+		net.aeroclient.module.utility.NickHiderModule.suspend(true); // Aero Client: see mouseClicked
+		try {
+			this.setSelectionPos0(position);
+		} finally {
+			net.aeroclient.module.utility.NickHiderModule.suspend(false);
+		}
+	}
+
+	private void setSelectionPos0(int position) { // Aero Client: was setSelectionPos
 		int i = this.text.length();
 
 		if (position > i) {

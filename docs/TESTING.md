@@ -549,7 +549,7 @@ Bob, an armor stand and a dropped diamond:
 | AeroTime | Real Time, Fast Day (30 seconds a day) | Morning at 8 AM; day to night in a few seconds |
 | AeroBlur | Pause menu, inventory, chat | The world behind the menu and the inventory is blurred; chat is not |
 | Aero+ | Two Aero accounts on a test server, "SamPlays" next to you on the same server | SamPlays shows the blue Aero badge, a crown and angel wings; the server sees your look; Share My Look off removes you right away; Show Aero Badge off hides the badge |
-| All 152 modules on | Pause menu, inventory, third person | "152 on, 0 failed", no errors |
+| All 159 modules on | Pause menu, inventory, third person | "159 on, 0 failed", no errors |
 
 Server tests: `node --test test/*.test.mjs` passes 17 of 17 (5 new for Aero+:
 same server only, opt-out, gone after 3 minutes, needs a login, checks what
@@ -614,3 +614,26 @@ Desktop test build (1166x518, GUI scale 2, like the browser test):
 The browser test's clicks moved with the new layout (Singleplayer, Aero
 Settings, the setup's Next and Finish, and Quickplay for the optional Youth
 Center SMP join).
+
+## Version 2.6.0 (Step 36): the new mods menu and 7 more mods
+
+Desktop test build (1166x518, GUI scale 2, like the browser test):
+
+| What | Result |
+| --- | --- |
+| Right Shift | Sidebar (Edit HUD, Mods & Options, Personalization, Aero Client, your face and name), back/forward, title and count, search, close; chips and tiles |
+| Sidebar links | Edit HUD, Packs, Profiles, Keybinds, Benchmark, Themes, Cosmetics, Preferences, Changelog and Credits all open; Escape comes back to the menu |
+| Tiles | A click turns the mod on/off (the name bar turns blue / gray); the gear or right-click opens its settings; the star adds it to Favorites |
+| Settings page | Fills the right side; a line under each setting; AeroHitbox shows 5 tabs and each tab shows only its settings; "Reset to defaults" on every tab |
+| Back / forward | Back closes the settings page and goes to the list; forward opens it again |
+| Search "chunk batching" | One tile; the browser test's click spot turns it off and on |
+| TNT Timer | "1.9s" above lit TNT, going from green to red |
+| Loot Beams | Aqua beam for a golden apple, purple for an enchanted one, yellow for a bottle o' enchanting, white for a diamond with "Common Items" on |
+| Nick Hider | Chat said "...inventory of Ali" instead of the real name; the name box in Edit Profile still shows the real name |
+| Screen Tweaks | The world shows through behind the inventory |
+| Smooth Scrolling | The language list glides 3 rows over about half a second |
+| All 159 modules on | "159 on, 0 failed", settings tests all OK, no errors |
+
+The browser test's clicks for the menu moved with the new layout: search
+clear (1046, 40), first tile (378, 200), close (1094, 40), Benchmark
+(124, 259) and Preferences (124, 365) in the sidebar.

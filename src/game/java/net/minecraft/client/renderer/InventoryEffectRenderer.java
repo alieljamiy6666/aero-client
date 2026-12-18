@@ -29,7 +29,8 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
 	}
 
 	protected void updateActivePotionEffects() {
-		if (this.mc.player.getActivePotionEffects().isEmpty()) {
+		if (this.mc.player.getActivePotionEffects().isEmpty()
+				|| net.aeroclient.module.utility.ScreenTweaksModule.hidePotions()) { // Aero Client: Screen Tweaks
 			this.guiLeft = (this.width - this.xSize) / 2;
 			this.hasActivePotionEffects = false;
 		} else {

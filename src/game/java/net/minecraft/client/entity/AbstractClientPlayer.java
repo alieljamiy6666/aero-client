@@ -139,12 +139,12 @@ public abstract class AbstractClientPlayer extends EntityPlayer {
 		float f = 1.0F;
 
 		if (this.capabilities.isFlying) {
-			f *= 1.1F;
+			f *= net.aeroclient.module.render.FovChangerModule.flying(1.1F); // Aero Client: FOV Changer
 		}
 
 		IAttributeInstance iattributeinstance = this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
-		f = (float) ((double) f
-				* ((iattributeinstance.getAttributeValue() / (double) this.capabilities.getWalkSpeed() + 1.0D) / 2.0D));
+		f = (float) ((double) f * net.aeroclient.module.render.FovChangerModule.speed( // Aero Client: FOV Changer
+				(float) ((iattributeinstance.getAttributeValue() / (double) this.capabilities.getWalkSpeed() + 1.0D) / 2.0D)));
 
 		if (this.capabilities.getWalkSpeed() == 0.0F || Float.isNaN(f) || Float.isInfinite(f)) {
 			f = 1.0F;
@@ -160,7 +160,7 @@ public abstract class AbstractClientPlayer extends EntityPlayer {
 				f1 = f1 * f1;
 			}
 
-			f *= 1.0F - f1 * 0.15F;
+			f *= 1.0F - f1 * net.aeroclient.module.render.FovChangerModule.bow(0.15F); // Aero Client: FOV Changer
 		}
 
 		return f;

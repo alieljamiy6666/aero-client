@@ -532,7 +532,9 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 				tessellator.draw();
 				GlStateManager.enableAlpha();
 			} else {
-				this.drawGradientRect(0, 0, this.width, this.height, -1072689136, -804253680);
+				this.drawGradientRect(0, 0, this.width, this.height, // Aero Client: Screen Tweaks
+						net.aeroclient.module.utility.ScreenTweaksModule.shade(-1072689136),
+						net.aeroclient.module.utility.ScreenTweaksModule.shade(-804253680));
 			}
 			if (!(this instanceof GuiScreenServerInfo)) {
 				loc = (ingame && PauseMenuCustomizeState.icon_watermark_pause != null)

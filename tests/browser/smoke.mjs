@@ -53,13 +53,13 @@ const AT = {
   allowCheats: [420, 320],
   createWorld: [420, 480],
   saveAndQuit: [581, 356], // "Save and Quit to Title" in the pause menu
-  menuGear: [982, 42],
-  menuGauge: [822, 42], // FPS Benchmark button in the Aero menu
+  menuGear: [124, 365], // Preferences in the Aero menu's sidebar
+  menuGauge: [124, 259], // Benchmark in the Aero menu's sidebar
   benchStartFirst: [374, 340], // "Start" on the benchmark screen with no results yet
   benchStartAgain: [374, 390], // "Run Again" once there's a result
-  menuSearchClear: [735, 42], // the x in the Aero menu's search box (also just focuses it when empty)
-  firstResultToggle: [350, 221], // on/off switch of the first module card in the Aero menu
-  menuClose: [1034, 42], // the x at the top right of the Aero menu
+  menuSearchClear: [1046, 40], // the x in the Aero menu's search box (also just focuses it when empty)
+  firstResultToggle: [378, 200], // the first module tile in the Aero menu (a click turns it on/off)
+  menuClose: [1094, 40], // the x at the top right of the Aero menu
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

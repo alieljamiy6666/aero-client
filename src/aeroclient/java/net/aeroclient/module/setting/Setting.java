@@ -24,6 +24,7 @@ public abstract class Setting<T> {
 	private final T defaultValue;
 	private T value;
 	private BooleanSupplier visibility = () -> true;
+	private String tab = "General";
 	private java.util.function.Consumer<T> listener;
 
 	protected Setting(String name, String description, T defaultValue) {
@@ -39,6 +40,15 @@ public abstract class Setting<T> {
 
 	public final String getDescription() {
 		return description;
+	}
+
+	/** Which tab of the module's settings page this setting is on ("General" unless the module says otherwise). */
+	public final String getTab() {
+		return tab;
+	}
+
+	public final void setTab(String tab) {
+		this.tab = tab == null || tab.isEmpty() ? "General" : tab;
 	}
 
 	public final T get() {

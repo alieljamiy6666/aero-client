@@ -183,6 +183,33 @@ public final class PixelIcons {
 			"..##.",
 			"...##");
 
+	public static final Icon FORWARD = new Icon(
+			"##...",
+			".##..",
+			"..##.",
+			"...##",
+			"...##",
+			"..##.",
+			".##..",
+			"##...");
+
+	public static final Icon BOOK = new Icon(
+			"###.###",
+			"#..#..#",
+			"#..#..#",
+			"#..#..#",
+			"#..#..#",
+			"###.###",
+			"...#...");
+
+	public static final Icon HEART = new Icon(
+			".##.##.",
+			"#######",
+			"#######",
+			".#####.",
+			"..###..",
+			"...#...");
+
 	public static final Icon DOWN = new Icon(
 			"##...##",
 			".##.##.",

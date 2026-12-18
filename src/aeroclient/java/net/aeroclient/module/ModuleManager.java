@@ -59,6 +59,13 @@ import net.aeroclient.module.chat.QuickRepliesModule;
 import net.aeroclient.module.utility.WaypointsModule;
 import net.aeroclient.module.utility.NotepadModule;
 import net.aeroclient.module.utility.CommandHotkeysModule;
+import net.aeroclient.module.render.FovChangerModule;
+import net.aeroclient.module.render.OverlayTweaksModule;
+import net.aeroclient.module.render.TntTimerModule;
+import net.aeroclient.module.render.LootBeamsModule;
+import net.aeroclient.module.utility.ScreenTweaksModule;
+import net.aeroclient.module.utility.NickHiderModule;
+import net.aeroclient.module.utility.SmoothScrollingModule;
 import net.aeroclient.module.utility.AutoReconnectModule;
 import net.aeroclient.module.utility.QuickRejoinModule;
 import net.aeroclient.module.utility.ServerFavoritesModule;
@@ -337,6 +344,14 @@ public final class ModuleManager {
 		register(new NameColorModule());
 		register(new TrailsModule());
 		register(new NotificationsModule());
+		// Step 36: more mods
+		register(new FovChangerModule());
+		register(new OverlayTweaksModule());
+		register(new ScreenTweaksModule());
+		register(new NickHiderModule());
+		register(new TntTimerModule());
+		register(new LootBeamsModule());
+		register(new SmoothScrollingModule());
 
 		AeroClient.EVENTS.subscribe(KeyEvent.class, this::onKey);
 		AeroClient.LOGGER.info("Registered " + modules.size() + " module(s)");

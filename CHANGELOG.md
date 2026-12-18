@@ -7,6 +7,52 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [2.6.0] - 2026-12-18
+
+Step 36 (Part 2): the mods menu from your OneClient photos, and 7 more mods
+(159 in all).
+
+### Added
+- **The new mods menu** (Right Shift), laid out like your photos:
+  - **Sidebar:** the logo, a big **Edit HUD** button, then *Mods & Options*
+    (Mods, Packs, Profiles, Keybinds, Benchmark), *Personalization* (Themes,
+    Cosmetics, Preferences) and *Aero Client* (Changelog, Credits), with your
+    face and name at the bottom.
+  - **Top bar:** back and forward arrows (like a browser), the page name,
+    search and close.
+  - **Chips** for each kind of mod: All, Favorites, PvP, HUD, Render,
+    Performance, Chat, Utility, Cosmetics, Misc (scroll them sideways when
+    they don't fit).
+  - **Tiles:** a picture and the mod's name on a bar that turns blue when
+    it's on. Click to turn on/off, the gear or right-click for settings, the
+    star for Favorites.
+  - **Settings pages** fill the whole right side, with a line under each
+    setting saying what it does, and **tabs** when a mod has a lot (AeroHitbox:
+    General, Players, Mobs, Projectiles, Items & Other).
+- **7 new mods:**
+  - **FOV Changer:** stop (or soften) the view zooming when you sprint, have
+    Speed, fly or pull a bow.
+  - **Overlay Tweaks:** hide the dark screen edges, soften the underwater
+    picture, hide the item name popup.
+  - **Screen Tweaks:** less dark shade behind your inventory and menus, and
+    the inventory stays centered with potion effects.
+  - **Nick Hider:** shows another name instead of yours on your own screen,
+    for videos (text boxes still show what you type).
+  - **TNT Timer:** the seconds left above lit TNT, green to red.
+  - **Loot Beams:** light beams over dropped items, colored by rarity (not
+    through walls).
+  - **Smooth Scrolling:** the game's lists (servers, languages, packs) glide
+    when you scroll.
+
+### Changed
+- Escape in Themes, Cosmetics, Capes, Profiles, Aero Settings, the crosshair
+  editor and Recent Servers goes back to where you came from
+  (the menu), like Done, instead of out to the game.
+
+### Fixed
+- A description with more than one line showed a strange box in the
+  settings list; now the first line shows and the rest is in the tooltip.
+
 ## [2.5.0] - 2026-12-18
 
 Step 35 (Part 2): the game's first-time setup from your video, and the new

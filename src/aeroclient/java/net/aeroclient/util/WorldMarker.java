@@ -112,6 +112,41 @@ public final class WorldMarker {
 		GlStateManager.popMatrix();
 	}
 
+	/**
+	 * Draws just a label that faces you, centered on a spot in the world
+	 * (camera-relative: already minus the viewer position). The caller sets up
+	 * blending and depth. {@code color} tints the thin bar under the text.
+	 */
+	public static void label(Minecraft mc, double x, double y, double z, String text, int color, double dist) {
+		RenderManager rm = mc.getRenderManager();
+		FontRenderer font = mc.fontRendererObj;
+		float r = ((color >> 16) & 255) / 255.0F, g = ((color >> 8) & 255) / 255.0F, b = (color & 255) / 255.0F;
+		GlStateManager.pushMatrix();
+		GlStateManager.translate((float) x, (float) y, (float) z);
+		EaglercraftGPU.glNormal3f(0.0F, 1.0F, 0.0F);
+		GlStateManager.rotate(-rm.playerViewY, 0.0F, 1.0F, 0.0F);
+		GlStateManager.rotate((mc.gameSettings.thirdPersonView == 2 ? -1 : 1) * rm.playerViewX, 1.0F, 0.0F, 0.0F);
+		float s = 0.025F * (float) Math.max(1.0D, Math.min(dist, NEAR) / 6.0D);
+		GlStateManager.scale(-s, -s, s);
+		int tw = font.getStringWidth(text);
+		Tessellator t = Tessellator.getInstance();
+		WorldRenderer wr = t.getBuffer();
+		GlStateManager.disableTexture2D();
+		wr.begin(7, DefaultVertexFormats.POSITION_COLOR);
+		wr.pos(-tw / 2.0D - 3, -2, 0).color(0.04F, 0.06F, 0.09F, 0.7F).endVertex();
+		wr.pos(-tw / 2.0D - 3, 9, 0).color(0.04F, 0.06F, 0.09F, 0.7F).endVertex();
+		wr.pos(tw / 2.0D + 3, 9, 0).color(0.04F, 0.06F, 0.09F, 0.7F).endVertex();
+		wr.pos(tw / 2.0D + 3, -2, 0).color(0.04F, 0.06F, 0.09F, 0.7F).endVertex();
+		wr.pos(-tw / 2.0D - 3, 9, 0).color(r, g, b, 0.9F).endVertex();
+		wr.pos(-tw / 2.0D - 3, 10, 0).color(r, g, b, 0.9F).endVertex();
+		wr.pos(tw / 2.0D + 3, 10, 0).color(r, g, b, 0.9F).endVertex();
+		wr.pos(tw / 2.0D + 3, 9, 0).color(r, g, b, 0.9F).endVertex();
+		t.draw();
+		GlStateManager.enableTexture2D();
+		font.drawString(text, -tw / 2.0F, 0.0F, 0xFFFFFFFF, false);
+		GlStateManager.popMatrix();
+	}
+
 	/** "123 m", or "1.2 km" when it's far. */
 	public static String formatDistance(double d) {
 		if (d >= 10000.0D) {

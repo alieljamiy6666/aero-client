@@ -210,19 +210,30 @@ You sent photos of OneClient's launcher and asked for the same order:
   Singleplayer/Multiplayer/Settings/Mods in the middle, and small buttons in
   the corner (theme, notifications, fullscreen, quit).
 
-## Step 36 (your Step 5): New mods menu and more mods → v2.6.0
+## Step 36 (your Step 5): New mods menu and more mods → v2.6.0 ✅ done
 
-- The Aero menu becomes a mods page like the photos: a sidebar (Edit HUD,
-  Mods, Profiles, Keybinds, Themes, Cosmetics, Preferences, Changelog,
-  Credits), category chips, mod tiles with icons, and settings pages with tabs
-  and a line explaining each setting.
-- Aero versions of the mods in the photos and video that make sense in
-  Eaglercraft 1.12 and are fair play (for example chat tweaks, overlay tweaks,
-  block overlay, better screens, particle tweaks, better grass, smooth
-  scrolling, zoom tweaks, 3D skin layers, wavy capes, TNT countdown, armor bar
-  details, loot beams, dynamic lights, FOV changer, a music widget).
+- The Aero menu (Right Shift) is now a mods page like the photos:
+  - a sidebar with **Edit HUD**, then *Mods & Options* (Mods, Packs, Profiles,
+    Keybinds, Benchmark), *Personalization* (Themes, Cosmetics, Preferences)
+    and *Aero Client* (Changelog, Credits), and your face and name;
+  - back/forward arrows, the page name, search and close along the top;
+  - category chips (All, Favorites, PvP, HUD, Render, Performance, Chat,
+    Utility, Cosmetics, Misc);
+  - mod tiles (a picture, and the name on a bar that turns blue when on);
+  - settings pages that fill the right side, with tabs (AeroHitbox: General,
+    Players, Mobs, Projectiles, Items & Other) and a line explaining each
+    setting.
+- 7 new fair-play mods (159 in all): **FOV Changer**, **Overlay Tweaks**,
+  **Screen Tweaks**, **Nick Hider**, **TNT Timer**, **Loot Beams**,
+  **Smooth Scrolling**.
+- Already in Aero, so not added again: chat tweaks (Better Chat and 13 more
+  chat mods), block overlay (Block Outline), particles (Particle Limit,
+  Particle Multiplier, Custom Hit Particles), better grass, zoom, the music
+  widget (Music Player), armor details (Armor Status).
 - Skipped: Freelook (many servers ban it), Hypixel-only mods (Eaglercraft
-  can't join Hypixel), and fixes for problems 1.12 doesn't have.
+  can't join Hypixel), 3D skin layers, wavy capes and dynamic lights (too
+  slow in a browser on school Chromebooks; maybe later as "Quality" options),
+  and fixes for problems 1.12 doesn't have.
 
 ## Step 37 (your Step 6): HUD Design Studio and themes → v2.7.0
 

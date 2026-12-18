@@ -79,6 +79,15 @@ public class AeroSettingsScreen extends GuiScreen {
 	}
 
 	@Override
+	protected void keyTyped(char typedChar, int keyCode) throws java.io.IOException {
+		if (keyCode == 1) { // Escape goes back to where you came from, not out to the game
+			this.mc.displayGuiScreen(this.parent);
+			return;
+		}
+		super.keyTyped(typedChar, keyCode);
+	}
+
+	@Override
 	protected void actionPerformed(GuiButton button) {
 		switch (button.id) {
 		case ID_ACCOUNT:

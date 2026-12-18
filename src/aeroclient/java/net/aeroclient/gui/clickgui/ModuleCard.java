@@ -3,6 +3,7 @@ package net.aeroclient.gui.clickgui;
 import java.util.List;
 
 import net.aeroclient.module.Favorites;
+import net.aeroclient.module.Category;
 import net.aeroclient.module.Module;
 import net.aeroclient.theme.Animation;
 import net.aeroclient.theme.Theme;
@@ -12,16 +13,18 @@ import net.lax1dude.eaglercraft.Keyboard;
 import net.minecraft.client.gui.FontRenderer;
 
 /**
- * One module's card in the menu grid: its name, a short description, an
- * on/off switch and a gear button for its settings.
+ * One module's tile in the menu grid, like OneClient's: a picture for its
+ * kind (HUD, PvP, Render...) and its name on a bar underneath that lights up
+ * in the accent color while the module is on.
  *
- * Click the card to turn the module on or off. Click the gear (or right-click
- * the card) to open its settings. The star next to the gear adds it to
- * Favorites.
+ * Click the tile to turn the module on or off. Click the gear in its corner
+ * (or right-click the tile) to open its settings. The star in the other
+ * corner adds it to Favorites. Hovering shows the description.
  */
 final class ModuleCard {
 
-	static final float HEIGHT = 60.0F;
+	static final float HEIGHT = 64.0F;
+	static final float BAR_H = 17.0F;
 	static final int STAR_GOLD = 0xFFFACC15;
 
 	final Module module;
@@ -35,9 +38,6 @@ final class ModuleCard {
 	/** When the search matched one of its settings (not its name): that setting's name. */
 	String matchedSetting;
 
-	private List<String> descLines;
-	private float descWidth = -1.0F;
-	private boolean descCut = false;
 	private int cachedKey = -1;
 	private String cachedKeyName = null;
 
@@ -46,8 +46,78 @@ final class ModuleCard {
 		this.on.snap(module.isEnabled());
 	}
 
-	private float gearX(float x) {
-		return x + this.w - 15.0F;
+	/** The color of a kind of module (the tile's picture). */
+	static int categoryColor(Category c) {
+		switch (c) {
+			case HUD:
+				return 0xFF38BDF8;
+			case PVP:
+				return 0xFFF87171;
+			case RENDER:
+				return 0xFFA78BFA;
+			case PERFORMANCE:
+				return 0xFFFACC15;
+			case CHAT:
+				return 0xFF34D399;
+			case UTILITY:
+				return 0xFFFB923C;
+			case COSMETICS:
+				return 0xFFF472B6;
+			default:
+				return 0xFF94A3B8;
+		}
+	}
+
+	/** A picture for the module: one for its kind, or a closer one for some well-known modules. */
+	static PixelIcons.Icon icon(Module m) {
+		String n = m.getName().toLowerCase();
+		if (n.contains("fps") || n.contains("benchmark") || n.contains("render scale")) {
+			return PixelIcons.GAUGE;
+		}
+		if (n.contains("key")) {
+			return PixelIcons.KEYBOARD;
+		}
+		if (n.contains("zoom") || n.contains("search")) {
+			return PixelIcons.SEARCH;
+		}
+		if (n.contains("cape") || n.contains("wings") || n.contains("hats") || n.contains("cosmetic")) {
+			return PixelIcons.CAPE;
+		}
+		if (n.contains("coordinates") || n.contains("waypoint") || n.contains("compass")) {
+			return PixelIcons.MOVE;
+		}
+		if (n.contains("color") || n.contains("sky") || n.contains("theme")) {
+			return PixelIcons.PALETTE;
+		}
+		if (n.contains("music") || n.contains("sound")) {
+			return PixelIcons.PLAY;
+		}
+		switch (m.getCategory()) {
+			case HUD:
+				return PixelIcons.HUD;
+			case PVP:
+				return PixelIcons.PVP;
+			case RENDER:
+				return PixelIcons.RENDER;
+			case PERFORMANCE:
+				return PixelIcons.PERFORMANCE;
+			case CHAT:
+				return PixelIcons.CHAT;
+			case UTILITY:
+				return PixelIcons.UTILITY;
+			case COSMETICS:
+				return PixelIcons.COSMETICS;
+			default:
+				return PixelIcons.MISC;
+		}
+	}
+
+	private float gearX() {
+		return this.x + this.w - 9.0F;
+	}
+
+	private float starX() {
+		return this.x + 9.0F;
 	}
 
 	boolean isOver(float mx, float my, float scroll) {
@@ -55,24 +125,18 @@ final class ModuleCard {
 	}
 
 	boolean isOverGear(float mx, float my, float scroll) {
-		float gy = this.y - scroll + HEIGHT - 13.0F;
-		float dx = mx - gearX(this.x), dy = my - gy;
-		return dx * dx + dy * dy <= 9.0F * 9.0F;
-	}
-
-	private float starX(float x) {
-		return gearX(x) - 17.0F;
-	}
-
-	boolean isOverStar(float mx, float my, float scroll) {
-		float sy = this.y - scroll + HEIGHT - 13.0F;
-		float dx = mx - starX(this.x), dy = my - sy;
+		float dx = mx - gearX(), dy = my - (this.y - scroll + 9.0F);
 		return dx * dx + dy * dy <= 8.0F * 8.0F;
 	}
 
-	/** True if the description doesn't fit on the card, so the full text should be a tooltip. */
+	boolean isOverStar(float mx, float my, float scroll) {
+		float dx = mx - starX(), dy = my - (this.y - scroll + 9.0F);
+		return dx * dx + dy * dy <= 8.0F * 8.0F;
+	}
+
+	/** Tiles don't show the description, so it's always a tooltip. */
 	boolean isDescriptionCut() {
-		return this.descCut;
+		return true;
 	}
 
 	void draw(FontRenderer font, float scroll, float mx, float my, boolean interactive, float alpha) {
@@ -87,79 +151,61 @@ final class ModuleCard {
 		}
 
 		float cx = this.x, cy = this.y - scroll - h * 1.5F, cw = this.w, ch = HEIGHT;
+		int kind = categoryColor(this.module.getCategory());
 
-		// card body: a glow and colored edge when on, a lighter edge on hover
-		int edge = Theme.mix(Theme.mix(0xFF29323F, 0xFF3D4A5E, h), Theme.accent, 0.8F * e);
-		int top = Theme.mix(Theme.mix(0xFF19212C, 0xFF1F2936, h), Theme.accent, 0.07F * e);
-		int bottom = Theme.mix(0xFF131921, 0xFF18202B, h);
-		Widgets.panel(cx, cy, cw, ch, 8.0F, edge, top, bottom, 5.0F, Widgets.fade(Theme.accent, 0.2F * e), alpha);
+		// the tile, with a soft glow of the module's color behind its picture
+		int edge = Theme.mix(Theme.mix(0xFF29323F, 0xFF3D4A5E, h), Theme.accent, 0.55F * e);
+		Widgets.panel(cx, cy, cw, ch, 7.0F, edge, Theme.mix(0xFF1A222D, 0xFF202A37, h), 0xFF141A22, 4.0F,
+				Widgets.fade(Theme.accent, 0.16F * e), alpha);
+		float picH = ch - BAR_H;
+		RenderUtil.roundedRect(cx + cw / 2.0F - 14, cy + picH / 2.0F - 13, 28, 26, 7.0F,
+				Widgets.fade(Theme.mix(0xFF0E141C, kind, 0.25F + 0.2F * h), alpha));
+		icon(this.module).drawCentered(cx + cw / 2.0F, cy + picH / 2.0F, 2.0F, Widgets.fade(Theme.mix(kind, 0xFFFFFFFF, 0.25F), alpha));
 
-		// key badge in the top-right corner, if the module has a key
-		float nameRoom = cw - 16;
+		// the name bar: the accent color while it's on
+		RenderUtil.roundedRect(cx + 3, cy + ch - BAR_H - 2, cw - 6, BAR_H, 5.0F,
+				Widgets.fade(Theme.mix(0xFF29323F, Theme.accent, e), alpha));
+		Widgets.textCentered(font, TextUtil.trim(font, this.module.getName(), (int) cw - 14), cx + cw / 2.0F,
+				cy + ch - BAR_H + 3, Theme.mix(0xFFB8C2D0, 0xFFFFFFFF, e), alpha);
+
+		// found by one of its settings: say which, on the picture
+		if (this.matchedSetting != null) {
+			String t = TextUtil.trim(font, this.matchedSetting, (int) cw - 10);
+			float tw = font.getStringWidth(t) + 6;
+			RenderUtil.roundedRect(cx + (cw - tw) / 2.0F, cy + 4, tw, 10, 3.0F, Widgets.fade(0xE0101722, alpha));
+			Widgets.textCentered(font, t, cx + cw / 2.0F, cy + 5, Theme.accentLight, alpha);
+		}
+
+		// its key, in the bottom right of the picture
 		int key = this.module.getKeybind();
 		if (key != this.cachedKey) {
 			this.cachedKey = key;
 			String name = key == 0 ? null : Keyboard.getKeyName(key);
 			this.cachedKeyName = name == null || name.isEmpty() ? null : name;
 		}
-		if (this.cachedKeyName != null) {
-			float kw = font.getStringWidth(this.cachedKeyName) + 8;
-			float kx = cx + cw - kw - 6;
-			RenderUtil.roundedRect(kx, cy + 5, kw, 11, 4.0F, Widgets.fade(0x1FFFFFFF, alpha));
-			Widgets.text(font, this.cachedKeyName, kx + 4, cy + 7, Theme.textFaded, alpha);
-			nameRoom -= kw + 4;
+		if (this.cachedKeyName != null && this.matchedSetting == null) {
+			float kw = font.getStringWidth(this.cachedKeyName) + 6;
+			RenderUtil.roundedRect(cx + cw - kw - 4, cy + picH - 12, kw, 10, 3.0F, Widgets.fade(0x33FFFFFF, alpha));
+			Widgets.text(font, this.cachedKeyName, cx + cw - kw - 1, cy + picH - 11, Theme.textFaded, alpha);
 		}
 
-		Widgets.text(font, TextUtil.trim(font, this.module.getName(), (int) nameRoom), cx + 8, cy + 7,
-				Theme.mix(0xFFFFFFFF, Theme.accentLight, e), alpha);
-
-		// description: up to two lines, wrapped again only when the card's width changes
-		float textW = cw - 16;
-		if (textW != this.descWidth) {
-			this.descWidth = textW;
-			this.descLines = font.listFormattedStringToWidth(this.module.getDescription(), (int) textW);
-			this.descCut = this.descLines.size() > 2;
-			if (this.descCut) {
-				String second = TextUtil.trim(font, this.descLines.get(1) + "...", (int) textW);
-				this.descLines = new java.util.ArrayList<>(this.descLines.subList(0, 2));
-				this.descLines.set(1, second);
-			}
-		}
-		if (this.matchedSetting != null) {
-			// found by one of its settings: say which, above the first line of the description
-			Widgets.text(font, TextUtil.trim(font, "Setting: " + this.matchedSetting, (int) textW), cx + 8, cy + 19,
-					Theme.accentLight, alpha);
-			Widgets.text(font, TextUtil.trim(font, this.descLines.get(0), (int) textW), cx + 8, cy + 28, 0xFF8792A2,
-					alpha);
-		} else {
-			for (int i = 0; i < this.descLines.size(); i++) {
-				Widgets.text(font, this.descLines.get(i), cx + 8, cy + 19 + i * 9, 0xFF8792A2, alpha);
-			}
-		}
-
-		// bottom row: switch with ON/OFF, and the gear
-		float by = cy + ch - 13.0F;
-		Widgets.drawSwitch(cx + 8, by - 5, e, h, alpha);
-		Widgets.text(font, this.module.isEnabled() ? "ON" : "OFF", cx + 8 + Widgets.SWITCH_W + 5, by - 4,
-				this.module.isEnabled() ? Theme.accentLight : 0xFF6B7585, alpha);
-		float gx = gearX(cx);
+		// the gear (settings) and the star (favorites) in the top corners
+		float gy = cy + 9.0F;
 		if (g > 0.01F) {
-			RenderUtil.circle(gx, by, 8.0F, Widgets.fade(0x24FFFFFF, g * alpha));
+			RenderUtil.circle(gearX(), gy, 7.5F, Widgets.fade(0x30FFFFFF, g * alpha));
 		}
-		PixelIcons.GEAR.drawCentered(gx, by, 1.0F, Widgets.fade(Theme.mix(0xFF7D889A, 0xFFFFFFFF, g), alpha));
-
-		// the star: gold when it's a favorite, a faint outline on hover otherwise
+		if (h > 0.01F || g > 0.01F) {
+			PixelIcons.GEAR.drawCentered(gearX(), gy, 1.0F, Widgets.fade(Theme.mix(0xFF9AA6B6, 0xFFFFFFFF, g), Math.max(h, g) * alpha));
+		}
 		float st = this.starHover.update(overStar);
-		float sx = starX(cx);
 		boolean fav = Favorites.has(this.module);
 		if (st > 0.01F) {
-			RenderUtil.circle(sx, by, 7.5F, Widgets.fade(0x24FFFFFF, st * alpha));
+			RenderUtil.circle(starX(), gy, 7.0F, Widgets.fade(0x30FFFFFF, st * alpha));
 		}
 		if (fav) {
-			PixelIcons.STAR.drawCentered(sx, by, 1.0F, Widgets.fade(STAR_GOLD, alpha));
+			PixelIcons.STAR.drawCentered(starX(), gy, 1.0F, Widgets.fade(STAR_GOLD, alpha));
 		} else if (h > 0.01F) {
-			PixelIcons.STAR_EMPTY.drawCentered(sx, by, 1.0F,
-					Widgets.fade(Theme.mix(0xFF5B6575, 0xFFFFFFFF, st), h * alpha));
+			PixelIcons.STAR_EMPTY.drawCentered(starX(), gy, 1.0F, Widgets.fade(Theme.mix(0xFF5B6575, 0xFFFFFFFF, st), h * alpha));
 		}
 	}
 }

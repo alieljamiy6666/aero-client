@@ -627,7 +627,8 @@ public class GuiIngame extends Gui {
 	}
 
 	public void renderSelectedItem(ScaledResolution scaledRes) {
-		if (this.remainingHighlightTicks > 0 && !this.highlightingItemStack.func_190926_b()) {
+		if (this.remainingHighlightTicks > 0 && !this.highlightingItemStack.func_190926_b()
+				&& net.aeroclient.module.render.OverlayTweaksModule.itemName()) { // Aero Client: Overlay Tweaks
 			String s = this.highlightingItemStack.getDisplayName();
 
 			if (this.highlightingItemStack.hasDisplayName()) {

@@ -507,7 +507,7 @@ public class ItemRenderer {
 		Tessellator tessellator = Tessellator.getInstance();
 		WorldRenderer bufferbuilder = tessellator.getBuffer();
 		float f = this.mc.player.getBrightness();
-		GlStateManager.color(f, f, f, 0.5F);
+		GlStateManager.color(f, f, f, net.aeroclient.module.render.OverlayTweaksModule.waterAlpha(0.5F)); // Aero Client: Overlay Tweaks
 		GlStateManager.enableBlend();
 		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
 				RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);

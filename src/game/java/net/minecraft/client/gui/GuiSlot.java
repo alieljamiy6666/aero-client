@@ -45,6 +45,8 @@ public abstract class GuiSlot {
 
 	/** How far down this slot has been scrolled */
 	protected float amountScrolled;
+	private float aeroScrollTarget = -1.0F; // Aero Client: Smooth Scrolling (where the wheel scrolled to)
+	private long aeroScrollTime;
 
 	/** The element in the list that was selected */
 	protected int selectedElement = -1;
@@ -205,6 +207,20 @@ public abstract class GuiSlot {
 		if (this.visible) {
 			this.mouseX = mouseXIn;
 			this.mouseY = mouseYIn;
+			if (this.aeroScrollTarget >= 0.0F) { // Aero Client: Smooth Scrolling glides toward it
+				long now = net.minecraft.client.Minecraft.getSystemTime();
+				if (this.initialClickY >= 0 || !net.aeroclient.module.utility.SmoothScrollingModule.on()) {
+					this.aeroScrollTarget = -1.0F; // dragging takes over
+				} else {
+					this.amountScrolled += (this.aeroScrollTarget - this.amountScrolled)
+							* net.aeroclient.module.utility.SmoothScrollingModule.glide(now - this.aeroScrollTime);
+					if (Math.abs(this.aeroScrollTarget - this.amountScrolled) < 0.5F) {
+						this.amountScrolled = this.aeroScrollTarget;
+						this.aeroScrollTarget = -1.0F;
+					}
+				}
+				this.aeroScrollTime = now;
+			}
 			this.drawBackground();
 			int i = this.getScrollBarX();
 			int j = i + 6;
@@ -424,7 +440,17 @@ public abstract class GuiSlot {
 					dwheel = 1;
 				}
 
-				this.amountScrolled += (float) (dwheel * this.slotHeight / 2);
+				if (net.aeroclient.module.utility.SmoothScrollingModule.on()) { // Aero Client: Smooth Scrolling
+					float from = this.aeroScrollTarget >= 0.0F ? this.aeroScrollTarget : this.amountScrolled;
+					if (this.aeroScrollTarget < 0.0F) {
+						this.aeroScrollTime = net.minecraft.client.Minecraft.getSystemTime();
+					}
+					this.aeroScrollTarget = MathHelper.clamp(from + dwheel * this.slotHeight
+							* net.aeroclient.module.utility.SmoothScrollingModule.rows(), 0.0F,
+							(float) Math.max(0, this.getMaxScroll()));
+				} else {
+					this.amountScrolled += (float) (dwheel * this.slotHeight / 2);
+				}
 			}
 		}
 	}

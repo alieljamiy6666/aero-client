@@ -989,7 +989,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				if (b) {
 					GlStateManager.disableLighting();
 					GlStateManager.enableBlend();
-					if (Minecraft.isFancyGraphicsEnabled()) {
+					if (Minecraft.isFancyGraphicsEnabled()
+							&& net.aeroclient.module.render.OverlayTweaksModule.vignette()) { // Aero Client: Overlay Tweaks
 						this.mc.ingameGUI.renderVignette(this.mc.player.getBrightness(), scaledresolution);
 					}
 					GlStateManager.enableBlend();

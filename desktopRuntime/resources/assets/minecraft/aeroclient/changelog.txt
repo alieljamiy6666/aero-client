@@ -2,6 +2,13 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.6.0 | New mods menu and 7 more mods
++ Mods menu like OneClient: sidebar, chips, tiles
++ Back and forward arrows, settings pages with tabs
++ FOV Changer, Overlay Tweaks, Screen Tweaks
++ Nick Hider, TNT Timer, Loot Beams, Smooth Scrolling
+* Escape goes back (not to the game) in more screens
+
 # 2.5.0 | New setup and main menu
 + First-time setup: Look & Feel, Mods, Motion Blur
 + New main menu: Quickplay, your player and account
