@@ -2,6 +2,12 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.1.0 | Setup screen and Aero accounts
++ A setup screen: your account, what you play, and a look
++ Aero accounts: just a username and password, no email
++ A recovery code in case you forget your password
++ Aero Settings > Aero Account: password, log out, delete
+
 # 2.0.0 | Aero Client 2.0
 + Favorites: star modules to keep them together
 + Module Packs: PvP, Builder, Low-end and Recording in one click

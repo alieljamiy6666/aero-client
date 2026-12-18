@@ -65,6 +65,7 @@ on a USB stick and share it.
 | **Utility** | **Waypoints** (B), **Notepad** (N), **Friends List**, **Inventory Search** (Ctrl+F), **Music Player**, Better Tooltips, Server Notes, Recent Servers, Sound Filter, Screenshot to Clipboard, Copy Coordinates, Clock Alarm, Break Reminder, Auto Reconnect, Quick Rejoin, Server Favorites, Command Hotkeys, Durability Warning, AFK Timer, Parkour Stopwatch, Event Countdown, Compact F3, Fullscreen Key |
 | **Screenshots** | F2 screenshots go into an in-game gallery |
 | **Cosmetics** | A **Wardrobe** to try everything on: Hats, Wings, a Companion Pet, Name Color, Trails, and 18 animated capes or your own cape picture (only you see them) |
+| **Aero account** | A setup screen the first time you play, and your own Aero account (just a username and password, no email, not a Microsoft account) with a recovery code. Needs the Aero server ([docs/SERVER.md](docs/SERVER.md)) |
 | **Profiles** | Different setups for different servers, and **auto profiles** that switch by themselves when you join a server; import and export them to share with friends. Everything saves by itself |
 | **Help** | Pop-up notifications, a welcome guide, What's New, a keybinds list that shows clashes, credits |
 

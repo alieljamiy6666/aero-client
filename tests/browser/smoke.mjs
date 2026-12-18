@@ -1,7 +1,8 @@
 // Aero Client browser smoke test (runs on GitHub's computers, see .github/workflows/build.yml).
 //
 // For each browser: opens the web build, waits for the game to start, clicks
-// through the name screen, the welcome guide, the title screen and Aero
+// through the name screen, the setup screen (making an Aero account on a test
+// server when AERO_TEST_SERVER is set), the title screen and Aero
 // Settings, creates a singleplayer world, and measures the frame rate with the
 // Low-end preset off and on. It prints every error the page shows, a summary
 // table, and small screenshots (as text) so they can be read from the log.
@@ -17,6 +18,8 @@ const URL = process.argv[2] || 'http://localhost:8080/index.html';
 const JOIN_FEATURED = process.env.JOIN_FEATURED === '1';
 const OFFLINE_FILE = process.env.OFFLINE_FILE || '';
 const ONLY = process.argv.slice(3);
+// A local Aero server (worker/test/devserver.mjs) to make test accounts on; '' = skip that part.
+const AERO_TEST_SERVER = process.env.AERO_TEST_SERVER || '';
 const W = 1166, H = 518; // same size as the desktop tests, so the GUI scale is 2
 
 const BROWSERS = [
@@ -32,11 +35,14 @@ const AT = {
   keepUsername: [580, 388], // "Continue Anyway" on the browser's "Default Username Detected" screen
   understand: [580, 336], // "I Understand" on Eaglercraft's first-start notice
   joinFeatured: [580, 413],
-  welcomeNext: [817, 447],
+  setupPrimary: [930, 466], // Get started / Next / Make account / Start playing (bottom right of the setup)
+  setupSkip: [266, 466], // "Skip setup" on the setup's Welcome page
+  setupName: [380, 170], // the Username box on the setup's account page
+  setupSaved: [196, 321], // "I saved my recovery code" tick box
   singleplayer: [580, 244],
   aeroSettings: [480, 339],
-  lowEnd: [683, 331],
-  settingsDone: [581, 476],
+  lowEnd: [683, 351],
+  settingsDone: [581, 479],
   createNew: [738, 433],
   worldName: [580, 226],
   moreOptions: [580, 392],
@@ -206,9 +212,13 @@ async function waitForLog(logs, pattern, ms, from = 0) {
 }
 
 /** A fresh tab with its own storage, like a brand-new player. */
-async function openTab(browser, result) {
+async function openTab(browser, result, testServer = '') {
   const context = await browser.newContext({ viewport: { width: W, height: H } });
   const page = await context.newPage();
+  if (testServer) {
+    // point the game at the test Aero server (only possible from the page's own storage)
+    await page.addInitScript((url) => { try { localStorage.setItem('aeroServerOverride', url); } catch (e) {} }, testServer);
+  }
   // Eaglercraft asks "leave this page?" when a tab closes; always say yes. Any
   // other pop-up (like the old "Please enter the text to paste") is a problem.
   page.on('dialog', (d) => {
@@ -235,7 +245,7 @@ async function openTab(browser, result) {
 }
 
 /** Opens the game and clicks through everything a new player sees, up to the title screen. */
-async function firstStart(page, logs, name, result, url = URL) {
+async function firstStart(page, logs, name, result, url = URL, signUp = false) {
   await page.goto(url, { waitUntil: 'load', timeout: 120000 });
   // browsers only allow sound after a key press or click, and the game waits for one
   await sleep(4000);
@@ -250,14 +260,56 @@ async function firstStart(page, logs, name, result, url = URL) {
   await click(page, AT.keepUsername, 2500);
   await shot(page, `${name} 2b first-start notice`);
   await click(page, AT.understand, 2500);
-  await shot(page, `${name} 2c welcome`);
-  await click(page, AT.welcomeNext, 900);
-  await click(page, AT.welcomeNext, 900);
-  await shot(page, `${name} 3 welcome page 3`);
-  await click(page, AT.welcomeNext, 2000);
+  await shot(page, `${name} 2c setup`);
+  await click(page, AT.setupPrimary, 1200); // Get started
+  await shot(page, `${name} 3 setup account page`);
+  if (signUp && AERO_TEST_SERVER) {
+    result.notes.push(await setupSignUp(page, logs, name));
+  } else {
+    await page.keyboard.press('Escape'); // back to the Welcome page
+    await sleep(800);
+    await click(page, AT.setupSkip, 2000);
+  }
   await sleep(4000); // time for the server status (players online) to come in
   await shot(page, `${name} 4 title screen`);
   return true;
+}
+
+/**
+ * On the setup's account page: makes an Aero account on the test server (a
+ * real web request from the game, so it checks the browser can reach the Aero
+ * server), then goes through the rest of the setup.
+ */
+async function setupSignUp(page, logs, name) {
+  const user = ('T' + name.replace(/[^A-Za-z]/g, '').slice(0, 7) + Math.floor(Math.random() * 100000)).slice(0, 16);
+  const before = logs.length;
+  await click(page, AT.setupName, 400);
+  await page.keyboard.type(user, { delay: 40 });
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('test-password-1', { delay: 30 });
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('test-password-1', { delay: 30 });
+  await sleep(300);
+  await shot(page, `${name} 3b account filled in`);
+  await page.keyboard.press('Enter');
+  const ok = await waitForLog(logs, /Aero account: signed up as/, 20000, before);
+  await sleep(800);
+  await shot(page, `${name} 3c recovery code`);
+  if (!ok) {
+    await page.keyboard.press('Escape');
+    await sleep(800);
+    await page.keyboard.press('Escape');
+    await sleep(800);
+    await click(page, AT.setupSkip, 2000);
+    return 'ACCOUNT SIGN-UP FAILED';
+  }
+  await click(page, AT.setupSaved, 400);
+  await click(page, AT.setupPrimary, 1000); // Next (after the recovery code)
+  await click(page, AT.setupPrimary, 1000); // Skip (what you play)
+  await click(page, AT.setupPrimary, 1000); // Next (look)
+  await shot(page, `${name} 3d setup done`);
+  await click(page, AT.setupPrimary, 2000); // Start playing
+  return 'account made';
 }
 
 /** From the title screen: makes a new singleplayer world (cheats on). True once the player is in it. */
@@ -332,10 +384,10 @@ async function testBrowser(b) {
     result.notes.push('could not start: ' + e.message.split('\n')[0]);
     return result;
   }
-  const { context, page, logs } = await openTab(browser, result);
+  const { context, page, logs } = await openTab(browser, result, AERO_TEST_SERVER);
 
   try {
-    result.started = await firstStart(page, logs, b.name, result);
+    result.started = await firstStart(page, logs, b.name, result, URL, true);
     const gl = await page.evaluate(() => {
       const c = document.createElement('canvas');
       return c.getContext('webgl2') ? 'WebGL 2' : (c.getContext('webgl') ? 'WebGL 1 only' : 'no WebGL');

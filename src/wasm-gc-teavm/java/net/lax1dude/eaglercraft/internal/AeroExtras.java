@@ -46,4 +46,26 @@ public class AeroExtras {
 	public static int copyImageState() {
 		return CLIP_FAILED;
 	}
+	// ---------------- web requests (Aero accounts): not in this build ----------------
+
+	public static final int HTTP_PENDING = -1, HTTP_FAILED = 0;
+
+	public static int httpStart(String method, String url, String body, String token) {
+		return -1;
+	}
+
+	public static int httpStatus(int id) {
+		return HTTP_FAILED;
+	}
+
+	public static String httpText(int id) {
+		return "";
+	}
+
+	public static void httpForget(int id) {
+	}
+
+	public static String serverOverride() {
+		return null;
+	}
 }

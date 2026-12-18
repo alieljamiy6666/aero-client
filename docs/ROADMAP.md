@@ -138,7 +138,7 @@ makes a free Cloudflare account and adds 2 codes to GitHub once; GitHub puts
 the server online. Until then, those features say "not set up yet" and
 everything else works as normal.
 
-## Step 31 (your Step 1): Setup screen and Aero accounts → v2.1.0
+## Step 31 (your Step 1): Setup screen and Aero accounts → v2.1.0 ✅ done
 
 - A first-time setup: Welcome → your **Aero account** (make one, log in, or
   play as a guest) → **pick what you play** (instead of "bring over your

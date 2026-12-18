@@ -7,6 +7,32 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [2.1.0] - 2026-12-18
+
+Step 31 (Part 2, step 1): a setup screen and Aero accounts.
+
+### Added
+- **Setup screen** the first time Aero Client starts (and once for everyone
+  who updates): Welcome → **your Aero account** → **What do you play?** →
+  **Pick a look** → done. "Skip setup" is always there.
+- **Aero accounts:** make one with just a username and password (no email,
+  and not a Microsoft account), log in, or play as a guest. At sign-up you get
+  a **recovery code** to save; it gets you back in if you forget your
+  password, and you get a new one each time you use it.
+- **What do you play?** PvP, Building, A slow computer, Videos and streams.
+  Each one turns on its module pack (you can change them any time in Packs).
+- **Pick a look:** dark or light menus and an accent color, right in the
+  setup.
+- **Aero Settings → Aero Account:** see who you're logged in as, change your
+  password, log out, or delete your account for good.
+- The **Aero server** (in `worker/`): runs on Cloudflare's free plan, and
+  GitHub puts it online by itself once it's set up (docs/SERVER.md). Passwords
+  are stored scrambled, never as text, and password guessing is slowed down.
+
+### Changed
+- Password boxes show stars and can't be copied.
+- Aero Settings fits on smaller windows with the new Aero Account button.
+
 ## [2.0.0] - 2026-12-11
 
 Aero Client 2.0: the last step of the 150-module plan. A bigger Aero menu,

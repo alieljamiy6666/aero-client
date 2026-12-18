@@ -46,4 +46,75 @@ public class AeroExtras {
 	public static int copyImageState() {
 		return CLIP_FAILED;
 	}
+	// ---------------- web requests (Aero accounts) ----------------
+
+	public static final int HTTP_PENDING = -1, HTTP_FAILED = 0;
+
+	private static final java.util.concurrent.ConcurrentHashMap<Integer, String[]> HTTP = new java.util.concurrent.ConcurrentHashMap<>();
+	private static final java.util.concurrent.atomic.AtomicInteger HTTP_IDS = new java.util.concurrent.atomic.AtomicInteger();
+
+	/** Starts a web request on another thread (body and token may be null). */
+	public static int httpStart(final String method, final String url, final String body, final String token) {
+		final int id = HTTP_IDS.incrementAndGet();
+		HTTP.put(id, new String[] { "-1", "" });
+		Thread t = new Thread(() -> {
+			String[] result;
+			try {
+				java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+				c.setRequestMethod(method);
+				c.setConnectTimeout(8000);
+				c.setReadTimeout(15000);
+				if (token != null) {
+					c.setRequestProperty("Authorization", "Bearer " + token);
+				}
+				if (body != null) {
+					c.setDoOutput(true);
+					c.setRequestProperty("Content-Type", "application/json");
+					try (java.io.OutputStream out = c.getOutputStream()) {
+						out.write(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+					}
+				}
+				int status = c.getResponseCode();
+				java.io.InputStream in = status >= 400 ? c.getErrorStream() : c.getInputStream();
+				String text = "";
+				if (in != null) {
+					try (java.io.InputStream i = in) {
+						java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+						byte[] b = new byte[4096];
+						int n;
+						while ((n = i.read(b)) > 0) {
+							buf.write(b, 0, n);
+						}
+						text = new String(buf.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+					}
+				}
+				result = new String[] { Integer.toString(status), text };
+			} catch (Throwable e) {
+				result = new String[] { "0", "" };
+			}
+			HTTP.put(id, result);
+		}, "Aero web request");
+		t.setDaemon(true);
+		t.start();
+		return id;
+	}
+
+	public static int httpStatus(int id) {
+		String[] r = HTTP.get(id);
+		return r == null ? HTTP_FAILED : Integer.parseInt(r[0]);
+	}
+
+	public static String httpText(int id) {
+		String[] r = HTTP.get(id);
+		return r == null ? "" : r[1];
+	}
+
+	public static void httpForget(int id) {
+		HTTP.remove(id);
+	}
+
+	/** For testing only: -Daero.server=http://... picks a different Aero server. */
+	public static String serverOverride() {
+		return System.getProperty("aero.server");
+	}
 }

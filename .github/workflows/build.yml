@@ -54,6 +54,25 @@ jobs:
           java-version: '17'
           cache: gradle
 
+      - name: Point the game at the Aero server (see docs/SERVER.md)
+        # Accounts, friends and chat need the Aero server. Its address comes from
+        # the AERO_SERVER_URL variable, or from the Cloudflare secrets. With
+        # neither, the game says accounts aren't set up yet.
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SERVER_URL: ${{ vars.AERO_SERVER_URL }}
+        run: |
+          url="$SERVER_URL"
+          if [ -z "$url" ] && [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            sub=$(curl -fsS -H "Authorization: Bearer $CF_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/subdomain" \
+              | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['subdomain'])" || true)
+            if [ -n "$sub" ]; then url="https://aero-client-server.$sub.workers.dev"; fi
+          fi
+          printf '%s' "$url" > desktopRuntime/resources/assets/minecraft/aeroclient/server.txt
+          if [ -n "$url" ]; then echo "Aero server: $url"; else echo "No Aero server yet (docs/SERVER.md)."; fi
+
       - name: Pack the game assets (CompileEPK)
         run: java -jar desktopRuntime/CompileEPK.jar desktopRuntime/resources javascript/assets.epk
 
@@ -119,14 +138,19 @@ jobs:
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps firefox webkit
 
+      - name: Test the Aero server
+        run: cd worker && node --test test/*.test.mjs
+
       - name: Test in Chrome, Edge, Firefox, WebKit (Safari's engine) and the offline file
         run: |
           (cd web && python3 -m http.server 8080 > /dev/null 2>&1 &)
+          (cd worker && node test/devserver.mjs 8787 > /tmp/aero-test-server.log 2>&1 &)
           sleep 2
           xvfb-run -a -s "-screen 0 1920x1080x24" node tests/browser/smoke.mjs http://localhost:8080/index.html
         env:
           JOIN_FEATURED: ${{ github.event.inputs.join_featured == 'true' && '1' || '0' }}
           OFFLINE_FILE: ${{ github.workspace }}/offline/Aero_Client_1.12_Offline_en_US.html
+          AERO_TEST_SERVER: http://localhost:8787
 
   # Puts the tested web build online with GitHub Pages, free:
   #   https://alieljamiy6666.github.io/aero-client/

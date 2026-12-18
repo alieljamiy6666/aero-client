@@ -117,4 +117,66 @@ public class AeroExtras {
 	public static int copyImageState() {
 		return clipState();
 	}
+	// ---------------- web requests (Aero accounts) ----------------
+
+	public static final int HTTP_PENDING = -1, HTTP_FAILED = 0;
+
+	@JSBody(params = { "m", "url", "body", "token" }, script = "var g = window.__aeroHttp || (window.__aeroHttp = { n: 0, r: {} });"
+			+ "var id = ++g.n; g.r[id] = { s: -1, t: \"\" };"
+			+ "var h = {}; if (body !== null) { h[\"Content-Type\"] = \"application/json\"; }"
+			+ "if (token !== null) { h[\"Authorization\"] = \"Bearer \" + token; }"
+			+ "try { fetch(url, { method: m, headers: h, body: body === null ? undefined : body, mode: \"cors\", cache: \"no-store\", credentials: \"omit\" })"
+			+ ".then(function(res) { return res.text().then(function(t) { g.r[id] = { s: res.status, t: t }; }); })"
+			+ ".catch(function() { g.r[id] = { s: 0, t: \"\" }; }); } catch (e) { g.r[id] = { s: 0, t: \"\" }; }"
+			+ "return id;")
+	private static native int httpStartImpl(String m, String url, String body, String token);
+
+	@JSBody(params = { "id" }, script = "var g = window.__aeroHttp; var r = g && g.r[id]; return r ? r.s : 0;")
+	private static native int httpStatusImpl(int id);
+
+	@JSBody(params = { "id" }, script = "var g = window.__aeroHttp; var r = g && g.r[id]; return r ? r.t : \"\";")
+	private static native String httpTextImpl(int id);
+
+	@JSBody(params = { "id" }, script = "var g = window.__aeroHttp; if (g) { delete g.r[id]; }")
+	private static native void httpForgetImpl(int id);
+
+	/**
+	 * Starts a web request (body and token may be null). Returns its number;
+	 * check {@link #httpStatus(int)} until it isn't HTTP_PENDING.
+	 */
+	public static int httpStart(String method, String url, String body, String token) {
+		try {
+			return httpStartImpl(method, url, body, token);
+		} catch (Throwable t) {
+			return -1;
+		}
+	}
+
+	/** HTTP_PENDING while waiting, HTTP_FAILED (0) if it couldn't connect, else the HTTP status. */
+	public static int httpStatus(int id) {
+		return id < 0 ? HTTP_FAILED : httpStatusImpl(id);
+	}
+
+	public static String httpText(int id) {
+		return id < 0 ? "" : httpTextImpl(id);
+	}
+
+	/** Forget a finished request. */
+	public static void httpForget(int id) {
+		if (id >= 0) {
+			httpForgetImpl(id);
+		}
+	}
+
+	@JSBody(script = "try { var v = window.localStorage.getItem(\"aeroServerOverride\"); return v ? v : null; } catch (e) { return null; }")
+	private static native String overrideImpl();
+
+	/** For testing only: a different Aero server set in this browser's storage (null = none). */
+	public static String serverOverride() {
+		try {
+			return overrideImpl();
+		} catch (Throwable t) {
+			return null;
+		}
+	}
 }

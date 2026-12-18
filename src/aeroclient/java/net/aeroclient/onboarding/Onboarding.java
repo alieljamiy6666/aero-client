@@ -7,8 +7,8 @@ import net.aeroclient.gui.AeroWelcomeScreen;
 import net.minecraft.client.gui.GuiScreen;
 
 /**
- * Remembers what a player has already seen: the welcome guide (shown once,
- * the first time Aero Client starts) and the changelog of the last version
+ * Remembers what a player has already seen: the setup screen and the
+ * welcome guide (shown once, the first time Aero Client starts) and the changelog of the last version
  * they played (shown once after each update). Both are saved with the client
  * settings.
  */
@@ -16,6 +16,8 @@ public final class Onboarding {
 
 	/** True once the welcome guide was finished or skipped. */
 	public static boolean welcomeSeen = false;
+	/** True once the setup screen (account, what you play, look) was finished or skipped. */
+	public static boolean setupSeen = false;
 	/** The Aero Client version whose changelog was last seen ("" = none yet). */
 	public static String lastSeenVersion = "";
 
@@ -27,6 +29,9 @@ public final class Onboarding {
 	 * player, the changelog after an update, or null if there's nothing new.
 	 */
 	public static GuiScreen screenToShow(GuiScreen titleScreen) {
+		if (!setupSeen) {
+			return new net.aeroclient.gui.setup.AeroSetupScreen(titleScreen, false);
+		}
 		if (!welcomeSeen) {
 			return new AeroWelcomeScreen(titleScreen);
 		}
@@ -40,6 +45,20 @@ public final class Onboarding {
 	public static void welcomeDone() {
 		welcomeSeen = true;
 		lastSeenVersion = AeroClient.VERSION;
+		ConfigManager.markDirty();
+	}
+
+	/**
+	 * The setup screen was finished or skipped. New players skip the old
+	 * welcome guide and this version's changelog; players who had Aero Client
+	 * before still get "What's new" after it.
+	 */
+	public static void setupDone() {
+		setupSeen = true;
+		if (!welcomeSeen) {
+			welcomeSeen = true;
+			lastSeenVersion = AeroClient.VERSION;
+		}
 		ConfigManager.markDirty();
 	}
 

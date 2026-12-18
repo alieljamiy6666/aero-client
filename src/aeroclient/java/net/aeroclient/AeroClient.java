@@ -22,7 +22,7 @@ public final class AeroClient {
 	public static final String NAME = "Aero Client";
 
 	/** The client's version. Raise it for every release: 1.0.1, 1.1.0, and so on. */
-	public static final String VERSION = "2.0.0";
+	public static final String VERSION = "2.1.0";
 
 	/** Who made Aero Client. */
 	public static final String AUTHOR = "AliEljamiy6666";
@@ -61,6 +61,7 @@ public final class AeroClient {
 			ConfigManager.init(); // after modules, so their saved settings can be applied
 			ClickGuiScreen.install(); // Right Shift opens the Aero Client menu
 			ClickTracker.install(); // counts clicks per second for Keystrokes and CPS
+			net.aeroclient.account.AeroAccount.check(); // is the saved Aero login still good?
 			LOGGER.info(NAME + " " + VERSION + " loaded");
 		} catch (Throwable t) {
 			LOGGER.error("Aero Client failed to start. The game will keep running without it.");

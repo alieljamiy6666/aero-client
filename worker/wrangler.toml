@@ -1,0 +1,18 @@
+# Aero Client server (Cloudflare Workers, free plan).
+# GitHub puts this online by itself once the repository has the
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets (see docs/SERVER.md).
+name = "aero-client-server"
+main = "src/index.js"
+compatibility_date = "2025-04-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "AeroHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AeroHub"]
+
+[vars]
+PBKDF2_ITERATIONS = "100000"

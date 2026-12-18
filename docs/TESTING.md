@@ -486,3 +486,35 @@ Join with the Join button on the title screen, then for each game:
 - [ ] Everywhere: chat (timestamps, stacking, mentions of your name), rank
   prefixes in chat and the tab list, Auto GG at the end of a game, the
   Playing Status card, and F2 screenshots.
+
+## Version 2.1.0 (Step 31): setup screen and Aero accounts
+
+Server: `node --test worker/test/*.test.mjs`, 12 tests, all pass: sign up,
+log in, log out, `/api/me`, passwords stored scrambled (PBKDF2), username and
+password rules, the same answer for a wrong password and an unknown user, 10
+wrong logins wait 15 minutes, 5 sign-ups per address per hour, the recovery
+code resets the password once and ends old logins, changing the password
+ends the other logins, deleting the account frees the name, logins end after
+60 days, and bad requests are refused.
+
+Desktop runtime against the test server (`worker/test/devserver.mjs`):
+
+| What | Result |
+| --- | --- |
+| First start after updating | The setup opens on the title screen: Welcome, Account, Play, Look, Done |
+| Sign up with two different passwords | "The two passwords don't match." |
+| Sign up | The recovery code page; Next does nothing until "I saved my recovery code" is ticked; the in-game name became the account name |
+| What do you play: PvP + Building | "Modules turned on: For PvP, Building." |
+| Pick a look: Light + Purple | The setup turned light and purple right away |
+| Done page | Account, what you play and the look listed; then "What's new" (an updated player) |
+| Aero Settings | "Aero Account: AliEljamiy6666" |
+| Change password | "Password changed"; the old password no longer logs in |
+| Log out, then log in | Wrong password: "Wrong username or password."; right one: "Welcome back, AliEljamiy6666!" (typed in small letters, shown as made) |
+| Forgot password | The recovery code typed in small letters with spaces worked, and a new code was shown |
+| Delete account | Needs the password and a click (Enter does nothing); the account was removed from the database |
+| No server set up | "Aero accounts aren't set up on this copy of Aero Client yet" and the guest button |
+
+The browser test now goes through the setup screen, and in each browser makes
+a real account on a test server, so the web request code is checked in
+Chrome, Edge, Firefox and Safari's engine.
+

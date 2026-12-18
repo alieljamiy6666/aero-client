@@ -151,6 +151,7 @@ public final class ConfigManager {
 		client.put("classicMenu", AeroMainMenu.classicMode);
 		client.put("hudSnapping", HudEditorScreen.snapping);
 		client.put("welcomeSeen", Onboarding.welcomeSeen);
+		client.put("setupSeen", Onboarding.setupSeen);
 		client.put("lastSeenVersion", Onboarding.lastSeenVersion);
 		client.put("lightMode", Theme.lightMode);
 		client.put("panelTint", Theme.TINT_NAMES[Math.max(0, Math.min(Theme.TINT_NAMES.length - 1, Theme.tint))]);
@@ -327,6 +328,7 @@ public final class ConfigManager {
 			Onboarding.welcomeSeen = (Boolean) welcome;
 		}
 		Onboarding.lastSeenVersion = client.optString("lastSeenVersion", "");
+		Onboarding.setupSeen = client.optBoolean("setupSeen", false);
 		Theme.lightMode = client.optBoolean("lightMode", false);
 		String tint = client.optString("panelTint", "");
 		Theme.tint = 0;

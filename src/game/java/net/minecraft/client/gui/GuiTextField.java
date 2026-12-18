@@ -50,6 +50,8 @@ public class GuiTextField extends Gui {
 	private int lineScrollOffset;
 	/** Aero Client: set on the chat box, so Password Hider can hide passwords in it. */
 	public boolean aeroHidePasswords;
+	/** Aero Client: a password box (shows stars, and can't be copied). */
+	public boolean aeroMasked;
 	private int cursorPosition;
 
 	/** other selection position, maybe the same as the cursor */
@@ -311,7 +313,9 @@ public class GuiTextField extends Gui {
 			this.setSelectionPos(0);
 			return true;
 		} else if (GuiScreen.isKeyComboCtrlC(keyCode)) {
-			GuiScreen.setClipboardString(this.getSelectedText());
+			if (!this.aeroMasked) { // Aero Client: passwords can't be copied
+				GuiScreen.setClipboardString(this.getSelectedText());
+			}
 			return true;
 		} else if (GuiScreen.isKeyComboCtrlV(keyCode)) {
 			if (this.isEnabled) {
@@ -320,7 +324,9 @@ public class GuiTextField extends Gui {
 
 			return true;
 		} else if (GuiScreen.isKeyComboCtrlX(keyCode)) {
-			GuiScreen.setClipboardString(this.getSelectedText());
+			if (!this.aeroMasked) { // Aero Client: passwords can't be copied
+				GuiScreen.setClipboardString(this.getSelectedText());
+			}
 
 			if (this.isEnabled) {
 				this.writeText("");
@@ -461,7 +467,8 @@ public class GuiTextField extends Gui {
 			int i = this.isEnabled ? this.enabledColor : this.disabledColor;
 			int j = this.cursorPosition - this.lineScrollOffset;
 			int k = this.selectionEnd - this.lineScrollOffset;
-			String aeroShown = this.aeroHidePasswords ? net.aeroclient.module.chat.PasswordHiderModule.mask(this.text)
+			String aeroShown = this.aeroMasked ? this.text.replaceAll(".", "*") // Aero Client: password boxes
+					: this.aeroHidePasswords ? net.aeroclient.module.chat.PasswordHiderModule.mask(this.text)
 					: this.text; // Aero Client: Password Hider shows passwords as stars (same length)
 			String s = this.fontRendererInstance.trimStringToWidth(aeroShown.substring(this.lineScrollOffset),
 					this.getWidth());
