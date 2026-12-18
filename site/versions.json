@@ -1,32 +1,32 @@
-{
-  "versions": [
-    {
-      "id": "1.12.2",
-      "name": "1.12.2",
-      "label": "Eaglercraft 1.12.2",
-      "status": "ready",
-      "url": "play.html",
-      "art": "forest",
-      "tagline": "152 fair-play modules, fast in any browser.",
-      "points": ["The full Aero Client", "Singleplayer and servers", "Your worlds stay in this browser"]
-    },
-    {
-      "id": "1.20",
-      "name": "1.20",
-      "label": "Newer blocks on 1.12",
-      "status": "soon",
-      "art": "cherry",
-      "tagline": "Cherry groves, the Nether update and more, on Aero Client.",
-      "points": ["1.20 blocks, mobs and biomes", "Being built", "Comes here when it's ready"]
-    },
-    {
-      "id": "26.3",
-      "name": "26.3",
-      "label": "Netherite and 26.3 items",
-      "status": "soon",
-      "art": "nether",
-      "tagline": "Netherite and the newest items, on Aero Client.",
-      "points": ["Netherite gear", "26.3 blocks and items", "Comes here when it's ready"]
-    }
-  ]
-}
+[
+  {
+    "id": "1.12.2",
+    "label": "1.12.2",
+    "name": "Eaglercraft 1.12.2",
+    "status": "ready",
+    "art": "forest",
+    "tags": ["PvP", "Survival", "Building", "Servers"],
+    "tagline": "152 fair-play mods, fast in any browser.",
+    "about": "The full Aero Client on Eaglercraft 1.12.2: 152 fair-play mods, a HUD you arrange yourself, performance boosts for slow computers, singleplayer worlds saved in this browser, and multiplayer servers."
+  },
+  {
+    "id": "1.20",
+    "label": "1.20",
+    "name": "Eaglercraft 1.20",
+    "status": "soon",
+    "art": "cherry",
+    "tags": ["Coming soon", "Survival"],
+    "tagline": "Cherry groves, newer blocks and mobs, on Aero Client.",
+    "about": "Newer blocks, mobs and biomes like cherry groves, with Aero Client's mods. It's still being built, and shows up here to play when it's ready."
+  },
+  {
+    "id": "26.3",
+    "label": "26.3",
+    "name": "Eaglercraft 26.3",
+    "status": "soon",
+    "art": "nether",
+    "tags": ["Coming soon", "PvP"],
+    "tagline": "Netherite and the newest items, on Aero Client.",
+    "about": "Netherite gear and the newest blocks and items, with Aero Client's mods. It's still being built, and shows up here to play when it's ready."
+  }
+]

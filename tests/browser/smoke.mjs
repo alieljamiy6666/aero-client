@@ -247,10 +247,18 @@ async function openTab(browser, result, testServer = '') {
 }
 
 /** Opens the game and clicks through everything a new player sees, up to the title screen. */
-async function firstStart(page, logs, name, result, url = URL, signUp = false) {
+async function firstStart(page, logs, name, result, url = URL, signUp = false, viaLauncher = false) {
   await page.goto(url, { waitUntil: 'load', timeout: 120000 });
-  // browsers only allow sound after a key press or click, and the game waits for one
-  await sleep(4000);
+  if (viaLauncher) {
+    // the offline file opens the launcher: setup (as a guest, no internet here), then Launch
+    await throughLauncherSetup(page, false);
+    await shot(page, `${name} 0 launcher`);
+    const run = await launchFromLauncher(page);
+    result.notes.push('launcher: ' + (run.titles.join(' -> ') || 'no screens') + (run.gone ? '' : ' (STILL SHOWING)'));
+  } else {
+    // browsers only allow sound after a key press or click, and the game waits for one
+    await sleep(4000);
+  }
   await page.mouse.click(W / 2, H / 2);
   await page.keyboard.press('Enter');
   const started = await waitForLog(logs, /Aero Client .* loaded/, 150000);
@@ -263,6 +271,13 @@ async function firstStart(page, logs, name, result, url = URL, signUp = false) {
   await shot(page, `${name} 2b first-start notice`);
   await click(page, AT.understand, 2500);
   await shot(page, `${name} 2c setup`);
+  if (viaLauncher) {
+    // the launcher's setup already did the account: the game's setup starts at "what do you play"
+    await click(page, AT.setupSkip, 2000);
+    await sleep(4000);
+    await shot(page, `${name} 4 title screen`);
+    return true;
+  }
   await click(page, AT.setupPrimary, 1200); // Get started
   await shot(page, `${name} 3 setup account page`);
   if (signUp && AERO_TEST_SERVER) {
@@ -315,13 +330,82 @@ async function setupSignUp(page, logs, name) {
 }
 
 /** The Aero Launcher: version cards show, and Launch opens the game page. */
-async function launcherTest(page, name) {
+/**
+ * In the launcher's first-time setup: makes an Aero account on the test server
+ * (or picks "Play as a guest"), then opens the launcher. Returns the account name, or "guest".
+ */
+async function throughLauncherSetup(page, signUp) {
+  await page.waitForSelector('#setup.on, #launcher.on', { timeout: 60000 });
+  if (!(await page.$('#setup.on'))) return 'already set up';
+  await page.click('#setup-next'); // Get started
+  await sleep(500);
+  if (signUp && await page.isVisible('#acc-name')) {
+    const user = ('W' + Math.floor(Math.random() * 1e9)).slice(0, 12);
+    await page.fill('#acc-name', user);
+    await page.fill('#acc-pass', 'test-password-1');
+    await page.fill('#acc-confirm', 'test-password-1');
+    await page.click('#setup-next');
+    await page.waitForSelector('#s-code.on', { timeout: 15000 });
+    await page.check('#code-saved');
+    await page.click('#setup-next'); // to All Done
+    await sleep(400);
+    await page.click('#setup-next'); // Open the launcher
+    await page.waitForSelector('#launcher.on', { timeout: 10000 });
+    return user;
+  }
+  if (await page.$('#setup-guest')) await page.click('#setup-guest'); else await page.click('#setup-next');
+  await sleep(400);
+  await page.click('#setup-next'); // Open the launcher
+  await page.waitForSelector('#launcher.on', { timeout: 10000 });
+  return 'guest';
+}
+
+/** Presses Launch and waits until the launcher's screens are gone and the game shows. */
+async function launchFromLauncher(page) {
+  const titles = [];
+  await page.click('#h-launch');
+  const t0 = Date.now();
+  while (Date.now() - t0 < 180000 && await page.$('#aero')) {
+    const t = await page.textContent('#st-title').catch(() => '');
+    if (t && titles[titles.length - 1] !== t) titles.push(t);
+    await sleep(200);
+  }
+  return { titles, gone: !(await page.$('#aero')), ms: Date.now() - t0 };
+}
+
+/**
+ * The whole website in a fresh browser profile: loading bar, setup (an Aero
+ * account made on the website), the launcher's pages, Your background, then
+ * Launch -> "Loading Eaglercraft 1.12" -> "Starting Up Eaglercraft 1.12" -> the game.
+ */
+async function launcherTest(browser, name) {
+  const context = await browser.newContext({ viewport: { width: W, height: H } });
+  if (AERO_TEST_SERVER) {
+    await context.addInitScript((url) => { try { localStorage.setItem('aeroServerOverride', url); } catch (e) {} }, AERO_TEST_SERVER);
+  }
+  const page = await context.newPage();
+  const logs = [], errors = [];
+  page.on('console', (m) => { logs.push(m.text()); if (m.type() === 'error' && !/favicon|net::ERR|WebSocket/i.test(m.text())) errors.push(m.text().slice(0, 200)); });
+  page.on('pageerror', (e) => errors.push('page error: ' + String(e.message || e).slice(0, 200)));
+  page.on('dialog', (d) => d.accept().catch(() => {}));
   try {
     await page.goto(LAUNCHER_URL, { waitUntil: 'load', timeout: 60000 });
-    await sleep(1500);
-    await shot(page, `${name} 0 launcher`);
-    const cards = await page.locator('.card').count();
-    const soon = await page.locator('.card.soon').count();
+    await sleep(400);
+    await shot(page, `${name} L0 loading bar`);
+    const who = await throughLauncherSetup(page, !!AERO_TEST_SERVER);
+    await sleep(800);
+    await shot(page, `${name} L1 launcher`);
+    const cards = await page.locator('#cards .card:not(.more)').count();
+    const soon = await page.locator('#cards .card .chip.soon').count();
+    await page.click('.top nav button[data-page="browse"]');
+    await sleep(500);
+    const mods = await page.evaluate(() => (window.AERO_DATA && window.AERO_DATA.modules || []).length);
+    const shown = await page.locator('#mgrid .mcard').count();
+    await shot(page, `${name} L2 browse`);
+    await page.click('.top nav button[data-page="stats"]');
+    await sleep(400);
+    const tiles = await page.locator('#s-stats .tile').count();
+    await page.click('.top nav button[data-page="home"]');
     // "Your background": pick a small picture, check it shows, then go back to the default
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFUlEQVR4XmMMWPCBAQaY4CwGBjwcAF4kAejQsFFLAAAAAElFTkSuQmCC', 'base64');
     await page.setInputFiles('#bg-file', { name: 'mine.png', mimeType: 'image/png', buffer: png });
@@ -330,11 +414,21 @@ async function launcherTest(page, name) {
     await page.click('#bg-reset');
     await page.waitForFunction(() => !document.getElementById('custom-bg').classList.contains('on'), null, { timeout: 5000 });
     await page.keyboard.press('Escape');
-    await page.click('#launch');
-    await page.waitForURL(/play\.html$/, { timeout: 15000 });
-    return `launcher: ${cards} versions (${soon} coming soon), your background works, Launch works`;
+    const run = await launchFromLauncher(page);
+    const started = await waitForLog(logs, /Aero Client .* loaded/, 60000);
+    await sleep(3000);
+    await shot(page, `${name} L3 game after Launch`);
+    const named = who !== 'guest' && who !== 'already set up' ? logs.some((l) => l.includes('playing as ' + who)) || 'name not in log' : '-';
+    const bits = [`launcher: setup ${who === 'guest' ? 'as a guest' : 'made an account on the website'}`, `${cards} versions (${soon} coming soon)`,
+      `Browse ${shown} of ${mods} mods`, `Stats ${tiles} tiles`, 'your background works',
+      `Launch: ${run.titles.join(' -> ') || 'no screens'}`, run.gone && started ? `game started in ${Math.round(run.ms / 1000)} s` : 'GAME DID NOT START'];
+    if (errors.length) bits.push('LAUNCHER ERRORS: ' + errors.slice(0, 3).join(' | '));
+    if (named !== '-' && named !== true) bits.push('(account name not seen in the game log)');
+    return bits.join('; ');
   } catch (e) {
     return 'LAUNCHER PROBLEM: ' + e.message.split('\n')[0];
+  } finally {
+    await context.close().catch(() => {});
   }
 }
 
@@ -372,7 +466,7 @@ async function testOfflineFile(file) {
   const { context, page, logs } = await openTab(browser, result);
   try {
     const url = 'file://' + file;
-    result.started = await firstStart(page, logs, 'Offline', result, url);
+    result.started = await firstStart(page, logs, 'Offline', result, url, false, true);
     if (result.started) {
       result.world = await makeWorld(page, logs);
       await sleep(25000);
@@ -414,7 +508,7 @@ async function testBrowser(b) {
 
   try {
     if (b.name === 'Chrome' && LAUNCHER_URL !== URL) {
-      result.notes.push(await launcherTest(page, b.name));
+      result.notes.push(await launcherTest(browser, b.name));
     }
     result.started = await firstStart(page, logs, b.name, result, URL, true);
     const gl = await page.evaluate(() => {

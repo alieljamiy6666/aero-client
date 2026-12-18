@@ -2,6 +2,13 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.4.0 | The new launcher
++ Loading bar, setup, then the launcher (web and offline)
++ Home, Versions, Browse (152 mods) and Stats pages
++ Make your Aero account on the website
++ Launch: Loading, then Starting Up Eaglercraft 1.12
+* The game's setup skips the account part if it's done
+
 # 2.3.0 | Aero mods
 + AeroBlur: blurs the world behind menus
 + Aero+: see other Aero players' cosmetics and badge

@@ -168,6 +168,39 @@ public class AeroExtras {
 		}
 	}
 
+	@JSBody(params = { "p", "text" }, script = "try { if (typeof window.__aeroBoot === \"function\") window.__aeroBoot(p, text); } catch (e) {}")
+	private static native void bootImpl(float p, String text);
+
+	/** Tells the Aero Launcher page how far the game has started (0 to 1), for its "Starting Up" screen. */
+	public static void bootProgress(float p, String text) {
+		try {
+			bootImpl(p, text);
+		} catch (Throwable t) {
+		}
+	}
+
+	@JSBody(script = "try { if (typeof window.__aeroNeedKey === \"function\") window.__aeroNeedKey(); } catch (e) {}")
+	private static native void needKeyImpl();
+
+	/** The game is about to wait for a key press or click: the launcher page must get out of the way. */
+	public static void needKey() {
+		try {
+			needKeyImpl();
+		} catch (Throwable t) {
+		}
+	}
+
+	@JSBody(script = "try { if (typeof window.__aeroReady === \"function\") window.__aeroReady(); } catch (e) {}")
+	private static native void readyImpl();
+
+	/** Tells the Aero Launcher page the game is on screen, so it can fade its "Starting Up" screen away. */
+	public static void gameReady() {
+		try {
+			readyImpl();
+		} catch (Throwable t) {
+		}
+	}
+
 	@JSBody(script = "try { var v = window.localStorage.getItem(\"aeroServerOverride\"); return v ? v : null; } catch (e) { return null; }")
 	private static native String overrideImpl();
 

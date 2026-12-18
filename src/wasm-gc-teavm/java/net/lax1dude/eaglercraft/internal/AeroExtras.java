@@ -68,4 +68,16 @@ public class AeroExtras {
 	public static String serverOverride() {
 		return null;
 	}
+
+	/** Only the browser build has a launcher page to tell. */
+	public static void bootProgress(float p, String text) {
+	}
+
+	/** Only the browser build has a launcher page to tell. */
+	public static void gameReady() {
+	}
+
+	/** Only the browser build has a launcher page to tell. */
+	public static void needKey() {
+	}
 }

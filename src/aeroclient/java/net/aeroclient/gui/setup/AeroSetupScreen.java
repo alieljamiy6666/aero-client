@@ -58,6 +58,8 @@ public class AeroSetupScreen extends GuiScreen {
 	private final GuiScreen parent;
 	/** True when opened from Aero Settings: just the account part, then back. */
 	private final boolean accountOnly;
+	/** True when the Aero Launcher's setup already did the account part. */
+	private final boolean accountDone;
 	private final Animation.Fader appear = new Animation.Fader(300.0F);
 
 	private Page page;
@@ -78,7 +80,9 @@ public class AeroSetupScreen extends GuiScreen {
 	public AeroSetupScreen(GuiScreen parent, boolean accountOnly) {
 		this.parent = parent;
 		this.accountOnly = accountOnly;
-		this.page = accountOnly ? Page.ACCOUNT : Page.WELCOME;
+		// the Aero Launcher's setup already did the account: start at "what do you play"
+		this.accountDone = !accountOnly && (AeroAccount.isLoggedIn() || AeroAccount.isGuest());
+		this.page = accountOnly ? Page.ACCOUNT : (this.accountDone ? Page.PLAY : Page.WELCOME);
 	}
 
 	@Override
@@ -192,6 +196,11 @@ public class AeroSetupScreen extends GuiScreen {
 				break;
 			case PLAY:
 				this.primary.label = anyPicked() ? "Next" : "Skip";
+				if (this.accountDone) { // nothing to go back to: offer to skip the rest instead
+					this.secondary.label = "Skip setup";
+					this.secondary.action = this::finish;
+					this.secondary.w = 80;
+				}
 				break;
 			case LOOK:
 				break;
@@ -263,7 +272,9 @@ public class AeroSetupScreen extends GuiScreen {
 				show(Page.ACCOUNT, -1);
 				break;
 			case PLAY:
-				show(Page.ACCOUNT, -1);
+				if (!this.accountDone) {
+					show(Page.ACCOUNT, -1);
+				}
 				break;
 			case LOOK:
 				show(Page.PLAY, -1);

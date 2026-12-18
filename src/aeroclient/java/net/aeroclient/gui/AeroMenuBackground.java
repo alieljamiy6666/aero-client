@@ -41,7 +41,13 @@ public final class AeroMenuBackground {
 	/** Called once per frame by the game, so we know whether the sky was drawn this frame. */
 	public static void nextFrame() {
 		frame++;
+		if (!readySent && Minecraft.getMinecraft().currentScreen != null && net.aeroclient.AeroClient.isInitialized()) {
+			readySent = true; // the first menu is on screen: the launcher page can fade its "Starting Up" screen away
+			net.lax1dude.eaglercraft.internal.AeroExtras.gameReady();
+		}
 	}
+
+	private static boolean readySent = false;
 
 	/**
 	 * For lists on screens that never draw a background of their own (vanilla

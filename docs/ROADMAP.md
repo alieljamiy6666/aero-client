@@ -126,7 +126,7 @@ Trails. New feature: a **Wardrobe** screen to try them on.
 
 ---
 
-# Part 2: Aero Client 3.0 (Steps 31-38)
+# Part 2: Aero Client 3.0 (Steps 31-39)
 
 A new look inspired by OneClient's layout (not its logo, name or pictures),
 Aero accounts, a launcher, and playing together with friends. Same rules as
@@ -176,14 +176,41 @@ carry over).
 - Also asked for: a **Your background** button in the launcher's gear menu
   (your own picture, kept in your browser only).
 
-## Step 34 (your Step 4): New main menu → v2.4.0
+## Step 34 (your new message): The launcher, like OneClient's → v2.4.0 ✅ done
 
-Quickplay servers on the left, your player and account on the right with
-Host World, Social and Cosmetics, Singleplayer/Multiplayer/Settings/Mods in
-the middle, and small buttons in the corner (theme, notifications,
-fullscreen, quit).
+You sent photos of OneClient's launcher and asked for the same order:
+**loading bar → setup → launcher → Launch → "Loading Eaglercraft 1.12" →
+"Starting Up Eaglercraft 1.12" → the game**, never straight into the game.
 
-## Step 35 (your Step 5): New mods menu and more mods → v2.5.0
+- The website and the **offline file** both open with a loading bar, then the
+  first-time **setup** (your Aero account, made on the website, or play as a
+  guest), then the launcher.
+- Launcher pages: **Home** (big picture, the version name, Launch, version
+  cards), **Versions** (cards and a side panel with Launch and View →),
+  a page for each version (**Overview** with your stats, **Mods**,
+  **Settings**), **Browse** (all 152 Aero mods with categories, search, cards
+  or a list, and on/off switches that change the game's settings), and
+  **Stats** (total playtime, sessions, average session, active days, server
+  joins, "When you play" and "Daily playtime" charts). A bell for What's new,
+  the gear (look, Your background, links), and your account.
+- **Launch** starts the game in the same page: "Loading Eaglercraft 1.12"
+  (downloading), then "Starting Up Eaglercraft 1.12" with the game's own
+  progress, then the game.
+- The game keeps play stats in this browser only (nothing is sent).
+- Our own pictures only (not Minecraft's or OneClient's art).
+
+## Step 35 (your Step 4 + the video): In-game setup and main menu → v2.5.0
+
+- The first time the game starts, a setup like your video: **Look & Feel**
+  (dark or light, Aero Glass or Minecraft style, GUI scale) → **Mods**
+  (AeroSprint and a few more) → **Motion Blur** (off, performance, quality,
+  with strength) → **All Done!**
+- The new main menu: Quickplay servers on the left, your player and account
+  on the right with Host World, Social and Cosmetics,
+  Singleplayer/Multiplayer/Settings/Mods in the middle, and small buttons in
+  the corner (theme, notifications, fullscreen, quit).
+
+## Step 36 (your Step 5): New mods menu and more mods → v2.6.0
 
 - The Aero menu becomes a mods page like the photos: a sidebar (Edit HUD,
   Mods, Profiles, Keybinds, Themes, Cosmetics, Preferences, Changelog,
@@ -197,7 +224,7 @@ fullscreen, quit).
 - Skipped: Freelook (many servers ban it), Hypixel-only mods (Eaglercraft
   can't join Hypixel), and fixes for problems 1.12 doesn't have.
 
-## Step 36 (your Step 6): HUD Design Studio and themes → v2.6.0
+## Step 37 (your Step 6): HUD Design Studio and themes → v2.7.0
 
 - The HUD editor gets a side panel (Settings and Designer tabs: position,
   scale, background, text color, shadow, where it shows) and a small toolbar
@@ -205,7 +232,7 @@ fullscreen, quit).
 - A Themes page with 4 themes: **Aero Glass Dark**, **Aero Glass Light**,
   **Minecraft Dark**, **Minecraft Light**, plus accent color and animations.
 
-## Step 37 (your Step 7): Friends, chat, calls → v2.7.0
+## Step 38 (your Step 7): Friends, chat, calls → v2.8.0
 
 Friend requests and a friends list (online, playing, offline), direct
 messages and group chats, **voice calls** and **screen share**, all usable
@@ -213,7 +240,7 @@ while playing singleplayer or multiplayer. Safety built in: only friends can
 message or call you, block and report buttons, and calls go through a relay
 so nobody sees your IP address.
 
-## Step 38 (your Step 8): Play your world with friends → v3.0.0
+## Step 39 (your Step 8): Play your world with friends → v3.0.0
 
 **Host World** from a singleplayer world: pick who can join (friends or
 invite only), game mode, difficulty, cheats and resource pack, then invite

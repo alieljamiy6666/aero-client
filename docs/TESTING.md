@@ -560,3 +560,31 @@ shows behind the launcher and in the small preview, stays after reloading,
 a text file is refused ("That isn't a picture..."), and **Use the default**
 brings the pixel scene back. The browser test now does this too, before
 clicking Launch.
+
+## Version 2.4.0 (Step 34): the new launcher
+
+Chrome (1280x720), a copy of the website with a stand-in for the game (the
+real game only builds on GitHub), and the local test Aero server:
+
+| What | Result |
+| --- | --- |
+| Opening the site | The loading bar, then the setup's Welcome page |
+| Account page | "Make an account" / "Log in", "Play as a guest"; a bad username says "Usernames are 3 to 16 letters, numbers or _ (no spaces)." |
+| Making an account | The recovery code page; Next without ticking "I saved my recovery code" says to save it first; then All Done! and the launcher |
+| The account | Saved where the game reads it (name, login, "use this name in the game") |
+| Home | 1.12.2 picked, Launch, three version cards (two "Coming soon") and the "all versions" tile |
+| Versions, version page | Cards and the side panel (Launch, View →); Overview with the stats, Mods, Settings |
+| Browse | 12 mods a page, 9 categories with counts, search ("aero" finds the Aero mods), cards or a list; switching AeroBlur off changed the game's own settings |
+| Stats | Five tiles and both charts (with test numbers); Day/Hour and 2W/1M/3M switch |
+| Launch | "Loading Eaglercraft 1.12" → "Starting Up Eaglercraft 1.12" with Loading fonts... Ready → the game; the launcher fades away (about 5 seconds with the stand-in) |
+| Downloads | The game files were downloaded in the background while on the launcher, and the game got them from there |
+| Offline file (no internet) | Same loading bar and setup ("Aero accounts aren't set up on this copy", Play as a guest), the launcher (no "Download the offline file" link), Launch → Loading → Starting Up → the game |
+| No errors | None in the page |
+
+Desktop test build: the game's setup starts at "What do you play" (with a
+Skip setup button) when the launcher already did the account, and play
+stats counted 1 minute in a world, on Friday at 12.
+
+The browser test now goes through the whole website in Chrome (setup with a
+real account on the test server, the pages, Your background, Launch, the
+game starting), and through the offline file's launcher.

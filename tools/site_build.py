@@ -1,19 +1,31 @@
 #!/usr/bin/env python3
-"""Puts the Aero Launcher together with the game for the website.
+"""Puts the Aero Launcher together with the game.
 
-usage: tools/site_build.py <folder with the web build>
+usage:
+  tools/site_build.py <folder with the web build>
+      The web build's index.html (the game on its own) becomes play.html, and
+      the launcher (site/index.html) becomes index.html. The launcher starts
+      the game in the same page: loading bar -> setup -> launcher -> Launch ->
+      "Loading Eaglercraft 1.12" -> "Starting Up Eaglercraft 1.12" -> game.
 
-The web build's index.html (the game) becomes play.html, and the launcher in
-site/ becomes index.html. build.json gets the version and the latest
-"What's new" entries (from the in-game changelog) for the launcher.
+  tools/site_build.py --offline-template <out.txt>
+      Makes the template MakeOfflineDownload fills in: the same launcher, with
+      the whole game inside the one file (${classes_js}, ${assets_epk}).
+
+Everything the launcher needs (versions, mods, news, the Aero server address)
+is put inside the page, so it works without fetching anything.
 """
+import base64
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.path.join(ROOT, "site")
+RES = os.path.join(ROOT, "desktopRuntime/resources/assets/minecraft/aeroclient")
 
 
 def version():
@@ -23,9 +35,8 @@ def version():
 
 
 def news(limit=8):
-    path = os.path.join(ROOT, "desktopRuntime/resources/assets/minecraft/aeroclient/changelog.txt")
     entries, cur = [], None
-    with open(path, encoding="utf-8") as f:
+    with open(os.path.join(RES, "changelog.txt"), encoding="utf-8") as f:
         for line in f:
             line = line.rstrip("\n")
             if not line.strip() or line.startswith("//"):
@@ -39,16 +50,109 @@ def news(limit=8):
     return entries[:limit]
 
 
-def main():
-    out = sys.argv[1]
+def server():
+    try:
+        with open(os.path.join(RES, "server.txt"), encoding="utf-8") as f:
+            url = f.read().strip()
+    except OSError:
+        return ""
+    return url if url.startswith("https://") or url.startswith("http://localhost") else ""
+
+
+def modules():
+    out = subprocess.run([sys.executable, os.path.join(ROOT, "tools/modules_json.py")], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def versions():
+    with open(os.path.join(SITE, "versions.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def data(boot, sizes=None, built=""):
+    d = {"boot": boot, "version": version(), "news": news(), "versions": versions(), "modules": modules(), "server": server()}
+    if sizes:
+        d["sizes"] = sizes
+    if built:
+        d["built"] = "__AERO_BUILT__"
+    text = json.dumps(d, separators=(",", ":"), ensure_ascii=False)
+    # safe inside a <script>, and no "${" for MakeOfflineDownload to trip over
+    text = text.replace("</", "<\\/").replace("${", "$\\u007b")
+    return text.replace("__AERO_BUILT__", built)
+
+
+def data_uri(name, mime="image/png"):
+    with open(os.path.join(SITE, name), "rb") as f:
+        return "data:" + mime + ";base64," + base64.b64encode(f.read()).decode("ascii")
+
+
+def launcher():
+    with open(os.path.join(SITE, "index.html"), encoding="utf-8") as f:
+        return f.read()
+
+
+def web(out):
     game = os.path.join(out, "index.html")
     if os.path.exists(game):
         shutil.move(game, os.path.join(out, "play.html"))
-    for name in os.listdir(os.path.join(ROOT, "site")):
-        shutil.copy(os.path.join(ROOT, "site", name), os.path.join(out, name))
+    for name in ("logo.png", "emblem.png", "versions.json"):
+        shutil.copy(os.path.join(SITE, name), os.path.join(out, name))
+    sizes = {}
+    for key, name in (("classes", "classes.js"), ("assets", "assets.epk")):
+        p = os.path.join(out, name)
+        if os.path.exists(p):
+            sizes[key] = os.path.getsize(p)
+    page = launcher()
+    page = page.replace("<!--AERO_DATA-->", "<script>window.AERO_DATA = " + data("web", sizes) + ";</script>")
+    page = page.replace("<!--AERO_HEAD-->", "").replace("<!--AERO_GAME-->", "")
+    with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page)
     with open(os.path.join(out, "build.json"), "w", encoding="utf-8") as f:
-        json.dump({"version": version(), "news": news()}, f, indent=1)
-    print("launcher ready in", out, "(game at play.html), version", version())
+        json.dump({"version": version(), "news": news(), "server": server(), "sizes": sizes}, f, indent=1)
+    print("launcher ready in", out, "(game on its own at play.html), version", version())
+
+
+OFFLINE_GAME = """<script type="text/javascript">
+"use strict";
+var relayId = Math.floor(Math.random() * 3);
+window.eaglercraftXOpts = { container: "game_frame", worldsDB: "worlds" };
+</script>
+<script type="text/javascript">
+"use strict";
+if(typeof window !== "undefined") window.eaglercraftXClientScriptElement = document.currentScript;
+${classes_js}
+</script>
+<script type="text/javascript">
+"use strict";
+window.eaglercraftXOpts.assetsURI = ${assets_epk};
+</script>"""
+
+
+def offline(out):
+    page = launcher()
+    page = page.replace("<!--AERO_DATA-->", "<script>window.AERO_DATA = " + data("offline", built="${date}") + ";</script>")
+    # the game itself goes in <head>, so it's all ready when the launcher's loading bar finishes
+    page = page.replace("<!--AERO_HEAD-->", OFFLINE_GAME).replace("<!--AERO_GAME-->", "")
+    page = page.replace('src="logo.png"', 'src="' + data_uri("logo.png") + '"')
+    page = page.replace('src="emblem.png"', 'src="' + data_uri("emblem.png") + '"')
+    page = page.replace('href="favicon.png"', 'href="' + data_uri("emblem.png") + '"')
+    page = page.replace("<title>Aero Client</title>", "<title>Aero Client 1.12.2</title>")
+    for key in ("${classes_js}", "${assets_epk}"):
+        if page.count(key) != 1:
+            raise SystemExit("offline template: expected one " + key)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(page)
+    print("offline template with the launcher:", out)
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--offline-template":
+        offline(sys.argv[2])
+    elif len(sys.argv) == 2:
+        web(sys.argv[1])
+    else:
+        print(__doc__)
+        sys.exit(2)
 
 
 if __name__ == "__main__":

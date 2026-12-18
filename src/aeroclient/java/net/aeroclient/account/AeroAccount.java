@@ -35,6 +35,8 @@ public final class AeroAccount {
 
 	// ---------------- what's saved on this computer ----------------
 
+	private static boolean useNameNext = false;
+
 	private static void load() {
 		if (loaded) {
 			return;
@@ -47,6 +49,7 @@ public final class AeroAccount {
 				username = json.optString("username", "");
 				token = json.optString("token", "");
 				guest = json.optBoolean("guest", false);
+				useNameNext = json.optBoolean("useName", false); // set by the Aero Launcher's setup
 			}
 		} catch (Throwable t) {
 			username = "";
@@ -191,6 +194,20 @@ public final class AeroAccount {
 
 	/** Called when Aero Client starts: checks the saved login still works. */
 	public static void check() {
+		load();
+		if (useNameNext) {
+			// the Aero Launcher's setup asked to play with the account's name
+			useNameNext = false;
+			if (isLoggedIn()) {
+				try {
+					net.lax1dude.eaglercraft.profile.EaglerProfile.setName(username);
+					net.lax1dude.eaglercraft.profile.EaglerProfile.save();
+					AeroClient.LOGGER.info("Aero account: playing as " + username + " (set up in the launcher)");
+				} catch (Throwable t) {
+				}
+			}
+			save();
+		}
 		if (!isLoggedIn() || !AeroServer.isSetUp()) {
 			return;
 		}

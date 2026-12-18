@@ -1,34 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#0b0f15">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aero Launcher</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+<title>Aero Client</title>
 <meta name="description" content="Aero Client: a fast, fair-play Eaglercraft client for your browser. Pick a version and play.">
-<meta property="og:title" content="Aero Launcher">
+<meta property="og:title" content="Aero Client">
 <meta property="og:description" content="A fast, fair-play Eaglercraft client for your browser">
 <link rel="icon" type="image/png" href="favicon.png">
 <style>
 :root {
 	--bg: #0b0f15;
-	--panel: rgba(17, 23, 32, 0.72);
-	--panel-solid: #131a24;
-	--line: rgba(148, 163, 184, 0.16);
+	--panel: rgba(16, 21, 30, 0.82);
+	--panel-2: rgba(24, 31, 43, 0.9);
+	--panel-solid: #121924;
+	--line: rgba(148, 163, 184, 0.12);
+	--line-2: rgba(148, 163, 184, 0.22);
 	--text: #e8edf3;
-	--faded: #93a0b2;
-	--dim: #5f6b7c;
+	--faded: #9aa6b6;
+	--dim: #64707f;
 	--accent: #38bdf8;
 	--accent-2: #7dd3fc;
 	--on-accent: #06121d;
+	--bad: #f87171;
+	--good: #4ade80;
 	--shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
 	--radius: 14px;
 	color-scheme: dark;
 }
 :root.light {
 	--bg: #e9eef5;
-	--panel: rgba(255, 255, 255, 0.74);
+	--panel: rgba(255, 255, 255, 0.86);
+	--panel-2: rgba(241, 245, 250, 0.95);
 	--panel-solid: #ffffff;
-	--line: rgba(15, 23, 42, 0.12);
+	--line: rgba(15, 23, 42, 0.1);
+	--line-2: rgba(15, 23, 42, 0.18);
 	--text: #0f1722;
 	--faded: #4b5667;
 	--dim: #8a95a5;
@@ -39,358 +45,592 @@
 	color-scheme: light;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body {
-	background: var(--bg);
-	color: var(--text);
-	font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
-	overflow: hidden;
-	-webkit-font-smoothing: antialiased;
-}
-button { font: inherit; color: inherit; }
-a { color: var(--accent-2); }
+[hidden] { display: none !important; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+body { color: var(--text); font: 15px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+#game_frame { position: fixed; inset: 0; background: #0e1116; }
 
-/* the scene behind everything */
-#scene, #scene-next {
-	position: fixed; inset: 0; width: 100%; height: 100%;
-	image-rendering: pixelated; image-rendering: crisp-edges;
-	transition: opacity 600ms ease;
-}
+/* ---------------- the launcher sits on top of the game until it starts ---------------- */
+#aero { position: fixed; inset: 0; z-index: 10; overflow: hidden; background: var(--bg); transition: opacity 550ms ease; }
+#aero.gone { opacity: 0; pointer-events: none; }
+#scene, #scene-next { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; transition: opacity 600ms ease; }
 #scene-next { opacity: 0; }
-/* your own background picture (kept in this browser only) */
-#custom-bg {
-	position: fixed; inset: 0; opacity: 0; pointer-events: none;
-	background: center / cover no-repeat; transition: opacity 500ms ease;
-}
+#custom-bg { position: absolute; inset: 0; opacity: 0; background: center / cover no-repeat; transition: opacity 500ms ease; }
 #custom-bg.on { opacity: 1; }
-.shade {
-	position: fixed; inset: 0; pointer-events: none;
-	background:
-		linear-gradient(90deg, rgba(5, 8, 12, 0.86) 0%, rgba(5, 8, 12, 0.55) 38%, rgba(5, 8, 12, 0.05) 70%),
-		linear-gradient(0deg, rgba(5, 8, 12, 0.92) 0%, rgba(5, 8, 12, 0.35) 34%, rgba(5, 8, 12, 0) 55%),
-		linear-gradient(180deg, rgba(5, 8, 12, 0.55) 0%, rgba(5, 8, 12, 0) 18%);
-}
-:root.light .shade {
-	background:
-		linear-gradient(90deg, rgba(233, 238, 245, 0.92) 0%, rgba(233, 238, 245, 0.6) 38%, rgba(233, 238, 245, 0.05) 70%),
-		linear-gradient(0deg, rgba(233, 238, 245, 0.95) 0%, rgba(233, 238, 245, 0.4) 34%, rgba(233, 238, 245, 0) 55%),
-		linear-gradient(180deg, rgba(233, 238, 245, 0.6) 0%, rgba(233, 238, 245, 0) 18%);
-}
+#shade { position: absolute; inset: 0; transition: background 400ms ease;
+	background: linear-gradient(90deg, rgba(8, 11, 16, 0.78) 0%, rgba(8, 11, 16, 0.35) 52%, rgba(8, 11, 16, 0.1) 100%),
+		linear-gradient(0deg, rgba(8, 11, 16, 0.9) 0%, rgba(8, 11, 16, 0) 45%), linear-gradient(180deg, rgba(8, 11, 16, 0.6) 0%, rgba(8, 11, 16, 0) 22%); }
+#aero.deep #shade { background: rgba(8, 11, 16, 0.84); }
+#aero.blur #shade { background: rgba(8, 11, 16, 0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+:root.light #shade { background: linear-gradient(90deg, rgba(233, 238, 245, 0.85) 0%, rgba(233, 238, 245, 0.35) 55%, rgba(233, 238, 245, 0.08) 100%),
+		linear-gradient(0deg, rgba(233, 238, 245, 0.92) 0%, rgba(233, 238, 245, 0) 45%); }
+:root.light #aero.deep #shade { background: rgba(233, 238, 245, 0.88); }
+:root.light #aero.blur #shade { background: rgba(233, 238, 245, 0.6); }
 
-.app { position: relative; height: 100%; display: flex; flex-direction: column; }
+.screen { position: absolute; inset: 0; display: none; opacity: 0; transition: opacity 350ms ease; }
+.screen.on { display: flex; }
+.screen.shown { opacity: 1; }
 
-/* top bar */
-.top {
-	display: flex; align-items: center; gap: 28px;
-	padding: 16px 28px;
-}
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.brand img { height: 30px; image-rendering: pixelated; display: block; }
-nav { display: flex; gap: 6px; }
-nav button {
-	background: none; border: 0; padding: 8px 14px; border-radius: 999px; cursor: pointer;
-	color: var(--faded); font-weight: 600; letter-spacing: 0.01em; position: relative;
-}
-nav button:hover { color: var(--text); }
-nav button[aria-selected="true"] { color: var(--text); }
-nav button[aria-selected="true"]::after {
-	content: ""; position: absolute; left: 50%; bottom: 0; width: 18px; height: 3px; margin-left: -9px;
-	border-radius: 3px; background: var(--accent);
-}
-.spacer { flex: 1; }
-.chip {
-	display: flex; align-items: center; gap: 9px; padding: 5px 12px 5px 5px; border-radius: 999px;
-	background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-	font-weight: 600; font-size: 14px;
-}
-.avatar {
-	width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
-	background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 13px;
-}
-.chip small { display: block; font-weight: 500; color: var(--faded); font-size: 11.5px; line-height: 1.1; }
-.icon-btn {
-	width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-	background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-.icon-btn:hover { border-color: var(--accent); }
-.icon-btn svg { width: 18px; height: 18px; }
+/* ---------------- loading and starting ---------------- */
+.boot { flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+.boot .emblem { width: 72px; height: 72px; image-rendering: pixelated; animation: float 3s ease-in-out infinite; }
+.boot .logo { width: min(372px, 80vw); image-rendering: pixelated; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.boot h1 { margin: 22px 0 0; font-size: clamp(24px, 4vw, 34px); font-weight: 800; letter-spacing: -0.01em; }
+.bar { width: min(380px, 80vw); height: 8px; margin: 22px auto 12px; border-radius: 99px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width 220ms ease;
+	background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: 0 0 14px rgba(56, 189, 248, 0.55); }
+.bar.busy i { width: 30% !important; animation: busy 1.1s ease-in-out infinite; }
+@keyframes busy { 0% { transform: translateX(-110%); } 100% { transform: translateX(340%); } }
+.boot p { margin: 0; color: var(--faded); }
+.boot small { display: block; margin-top: 6px; color: var(--dim); min-height: 1.4em; }
+.boot .chip { margin-top: 18px; }
+.boot .row { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
 
-/* pages */
-.page { flex: 1; min-height: 0; display: none; }
-.page.on { display: flex; }
+/* ---------------- buttons, chips, fields ---------------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 10px; padding: 10px 18px;
+	font-weight: 700; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); text-decoration: none; white-space: nowrap; }
+.btn:hover:not(:disabled) { border-color: var(--line-2); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; box-shadow: 0 6px 22px rgba(56, 189, 248, 0.28); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn.big { padding: 13px 30px; font-size: 17px; border-radius: 12px; }
+.btn:disabled { opacity: 0.45; box-shadow: none; }
+.btn svg { width: 18px; height: 18px; }
+.icon-btn { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 10px;
+	background: transparent; color: var(--text); position: relative; }
+.icon-btn:hover { background: rgba(148, 163, 184, 0.14); }
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn .dot { position: absolute; top: 7px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: none; }
+.icon-btn .dot.on { display: block; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+	background: rgba(56, 189, 248, 0.16); color: var(--accent-2); border: 1px solid rgba(56, 189, 248, 0.25); }
+.chip.soon { background: rgba(250, 204, 21, 0.14); color: #fde68a; border-color: rgba(250, 204, 21, 0.3); }
+.chip.plain { background: rgba(148, 163, 184, 0.14); color: var(--faded); border-color: var(--line); }
+:root.light .chip.soon { color: #92400e; }
+.field { display: block; margin-bottom: 12px; text-align: left; }
+.field span { display: block; font-size: 13px; color: var(--faded); margin-bottom: 5px; font-weight: 600; }
+.field input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: rgba(8, 11, 16, 0.45); outline: none; }
+:root.light .field input { background: #fff; }
+.field input:focus { border-color: var(--accent); }
+.err { color: var(--bad); font-size: 13.5px; min-height: 1.3em; margin: 4px 0 0; text-align: left; }
+.check { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin: 10px 0; cursor: pointer; color: var(--faded); }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.switch { position: relative; width: 38px; height: 22px; border-radius: 99px; border: 0; background: rgba(148, 163, 184, 0.3); flex: none; padding: 0; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 160ms ease; }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(16px); }
+.switch:disabled { opacity: 0.4; }
+.seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: 10px; background: rgba(148, 163, 184, 0.12); border: 1px solid var(--line); }
+.seg button { border: 0; background: transparent; padding: 5px 12px; border-radius: 8px; color: var(--faded); font-weight: 600; font-size: 13.5px; }
+.seg button[aria-pressed="true"] { background: var(--panel-solid); color: var(--text); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+
+/* ---------------- setup (first visit) ---------------- */
+#setup { align-items: center; justify-content: center; padding: 18px; }
+.setup-card { width: min(560px, 100%); max-height: calc(100vh - 36px); overflow: auto; background: var(--panel); border: 1px solid var(--line);
+	border-radius: 18px; box-shadow: var(--shadow); padding: 30px 34px 22px; text-align: center; position: relative; }
+.setup-card .over { color: var(--faded); font-size: 14px; margin: 0; }
+.setup-card h2 { margin: 2px 0 18px; font-size: 30px; font-weight: 700; letter-spacing: -0.01em; }
+.setup-card .lead { color: var(--faded); margin: 0 auto 18px; max-width: 420px; }
+.setup-page { display: none; min-height: 250px; }
+.setup-page.on { display: block; animation: rise 320ms ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.setup-foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 14px; gap: 10px; }
+#setup-back { grid-column: 1; justify-self: start; }
+.setup-foot .dots, #setup-guest { grid-column: 2; }
+#setup-next { grid-column: 3; justify-self: end; }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--dim); }
+.dots i.on { background: var(--text); border-color: var(--text); }
+.tabs2 { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(148, 163, 184, 0.12); margin-bottom: 16px; }
+.tabs2 button { flex: 1; border: 0; background: transparent; padding: 8px; border-radius: 9px; font-weight: 700; color: var(--faded); }
+.tabs2 button[aria-selected="true"] { background: var(--panel-solid); color: var(--text); }
+.link { background: none; border: 0; color: var(--accent-2); padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.code { font: 700 26px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: 0.08em; padding: 16px; border-radius: 12px;
+	background: rgba(8, 11, 16, 0.5); border: 1px dashed var(--line-2); margin: 6px 0 10px; user-select: all; }
+:root.light .code { background: #f1f5f9; }
+.badge-done { width: 86px; height: 86px; margin: 6px auto 12px; color: var(--text); }
+.info { padding: 12px 14px; border-radius: 12px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); color: var(--faded); text-align: left; font-size: 14px; }
+
+/* ---------------- the launcher ---------------- */
+#launcher { flex-direction: column; }
+.top { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 68px; padding: 0 28px; }
+.brand { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; }
+.brand img { height: 32px; image-rendering: pixelated; }
+.top nav { display: flex; gap: 34px; }
+.top nav button { border: 0; background: none; padding: 8px 0; font-size: 16px; font-weight: 600; color: var(--faded); position: relative; }
+.top nav button:hover { color: var(--text); }
+.top nav button[aria-selected="true"] { color: var(--text); }
+.top nav button[aria-selected="true"]::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: 0; height: 2px; border-radius: 2px; background: var(--text); }
+.top .right { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.avatar-btn { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 3px; border-radius: 10px; }
+.avatar-btn:hover { background: rgba(148, 163, 184, 0.14); }
+.avatar { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; background: var(--accent); color: var(--on-accent); }
+.avatar.guest { background: rgba(148, 163, 184, 0.3); color: var(--text); }
+.pages { position: relative; flex: 1; min-height: 0; }
+.page { position: absolute; inset: 0; display: none; overflow: auto; padding: 4px 40px 36px; }
+.page.on { display: block; animation: rise 300ms ease; }
+.back { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--faded); padding: 0; font-size: 14px; margin: 2px 0 8px; }
+.back:hover { color: var(--text); }
+.back svg { width: 14px; height: 14px; }
+.page h1 { margin: 0; font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: -0.01em; }
+.page .sub { margin: 6px 0 20px; color: var(--faded); max-width: 860px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 
 /* home */
-#home { flex-direction: column; justify-content: flex-end; padding: 0 28px 26px; gap: 30px; }
-.hero { max-width: 620px; }
-.kicker {
-	font-size: 12.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2);
-	display: flex; align-items: center; gap: 10px;
-}
-.badge {
-	font-size: 11px; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; font-weight: 700;
-	background: rgba(56, 189, 248, 0.14); color: var(--accent-2); border: 1px solid rgba(56, 189, 248, 0.35);
-}
-.badge.soon { background: rgba(251, 191, 36, 0.14); color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
-h1 {
-	margin: 8px 0 4px; font-size: clamp(48px, 9vw, 96px); line-height: 0.95; font-weight: 800; letter-spacing: -0.03em;
-}
-.tagline { color: var(--faded); font-size: 16.5px; margin: 6px 0 18px; max-width: 520px; }
-.actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.launch {
-	display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
-	padding: 13px 30px 13px 24px; border-radius: 12px; font-weight: 800; font-size: 16px; letter-spacing: 0.01em;
-	background: var(--accent); color: var(--on-accent);
-	box-shadow: 0 10px 30px rgba(56, 189, 248, 0.35); transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms;
-}
-.launch:hover { transform: translateY(-1px); filter: brightness(1.07); box-shadow: 0 14px 34px rgba(56, 189, 248, 0.45); }
-.launch:active { transform: translateY(1px); }
-.launch[disabled] { background: #2b3646; color: #8794a6; box-shadow: none; cursor: not-allowed; transform: none; filter: none; }
-:root.light .launch[disabled] { background: #cfd7e2; color: #6b7686; }
-.launch svg { width: 18px; height: 18px; }
-.ghost {
-	display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none;
-	padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 14.5px; color: var(--text);
-	background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-.ghost:hover { border-color: var(--accent); }
-.ghost svg { width: 16px; height: 16px; }
-.note { color: var(--dim); font-size: 13px; margin-top: 12px; min-height: 18px; }
-
-/* version cards */
-.cards { display: flex; gap: 16px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
-.card {
-	position: relative; flex: 0 0 auto; width: 300px; height: 160px; border-radius: var(--radius); overflow: hidden;
-	border: 2px solid transparent; cursor: pointer; padding: 0; background: #111;
-	box-shadow: var(--shadow); transition: transform 160ms ease, border-color 160ms ease;
-}
+#p-home { display: none; padding: 0; overflow: hidden; }
+#p-home.on { display: flex; flex-direction: column; }
+.hero { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 40px; min-height: 0; }
+.hero h2 { margin: 0; font-size: clamp(46px, 7.5vw, 92px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.35); }
+.hero .codename { margin: 10px 0 18px; color: var(--faded); font-size: 17px; font-weight: 600; }
+.hero .acts { display: flex; align-items: center; gap: 10px; }
+.hero .note { margin-top: 12px; color: var(--faded); font-size: 13.5px; min-height: 1.2em; }
+.cards { display: flex; gap: 16px; padding: 0 40px 34px; overflow-x: auto; scrollbar-width: none; }
+.cards::-webkit-scrollbar { display: none; }
+.card { position: relative; flex: none; width: clamp(220px, 24vw, 300px); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; padding: 0;
+	border: 2px solid transparent; background: #000; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); transition: transform 160ms ease, border-color 160ms ease; text-align: left; }
 .card:hover { transform: translateY(-3px); }
-.card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22), var(--shadow); }
-.card canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-.card::after {
-	content: ""; position: absolute; inset: 0;
-	background: linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.1) 52%, rgba(0, 0, 0, 0) 70%);
-}
-.card .label { position: absolute; left: 16px; bottom: 12px; z-index: 1; text-align: left; color: #fff; }
-.card .label b { display: block; font-size: 27px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
-.card .label span { font-size: 12.5px; color: rgba(255, 255, 255, 0.78); font-weight: 600; }
-.card .tag { position: absolute; right: 10px; top: 10px; z-index: 1; background: rgba(12, 10, 4, 0.72); }
-.card.soon canvas { filter: saturate(0.55) brightness(0.8); }
-.card .lock {
-	position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none;
-}
-.card .lock svg { width: 30px; height: 30px; color: rgba(255, 255, 255, 0.9); filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
-.more {
-	flex: 0 0 auto; width: 92px; height: 160px; border-radius: var(--radius); cursor: pointer;
-	display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line);
-	backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-.more:hover { border-color: var(--accent); }
-.more svg { width: 34px; height: 34px; color: var(--text); }
+.card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.18), 0 10px 28px rgba(0, 0, 0, 0.35); }
+.card canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 60%); }
+.card .lbl { position: absolute; left: 16px; bottom: 12px; z-index: 1; color: #fff; font-weight: 800; font-size: clamp(22px, 2.4vw, 30px); letter-spacing: -0.01em; }
+.card .chip { position: absolute; top: 10px; left: 10px; z-index: 1; }
+.card .lock { position: absolute; top: 10px; right: 12px; z-index: 1; width: 22px; height: 22px; color: #fff; }
+.card.more { width: 84px; display: grid; place-items: center; background: var(--panel); border-color: var(--line); }
+.card.more::after { display: none; }
+.card.more svg { width: 34px; height: 34px; color: var(--text); }
 
-/* versions + news pages */
-.sheet {
-	margin: 4px 28px 26px; flex: 1; min-height: 0; overflow: auto;
-	background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px;
-	backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--shadow);
-}
-.sheet h2 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.02em; }
-.sheet .sub { color: var(--faded); margin: 0 0 18px; }
-.vlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-.vitem { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel-solid); }
-.vitem canvas { width: 100%; height: 120px; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-.vitem .body { padding: 14px 16px 16px; }
-.vitem h3 { margin: 0 0 2px; font-size: 20px; display: flex; align-items: center; gap: 8px; }
-.vitem p { margin: 4px 0 10px; color: var(--faded); font-size: 14px; }
-.vitem ul { margin: 0 0 14px; padding-left: 18px; color: var(--text); font-size: 14px; }
-.vitem .ghost, .vitem .launch { padding: 9px 16px; font-size: 14px; }
-.news { display: grid; gap: 14px; max-width: 760px; }
-.entry { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; background: var(--panel-solid); }
-.entry h3 { margin: 0 0 6px; font-size: 17px; display: flex; gap: 10px; align-items: center; }
-.entry ul { margin: 0; padding-left: 0; list-style: none; }
-.entry li { padding: 2px 0 2px 22px; position: relative; color: var(--text); font-size: 14px; }
-.entry li::before { position: absolute; left: 2px; top: 1px; font-weight: 800; }
-.entry li.add::before { content: "+"; color: #34d399; }
-.entry li.better::before { content: "\2191"; color: var(--accent-2); }
-.entry li.fix::before { content: "\2713"; color: #fbbf24; }
+/* versions */
+.vwrap { display: grid; grid-template-columns: 1fr 320px; gap: 18px; align-items: start; }
+.vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.vcard { width: 100%; aspect-ratio: 16 / 8.5; }
+.vcard .lbl { font-size: clamp(26px, 2.8vw, 36px); }
+.vside { position: sticky; top: 0; padding: 10px 10px 16px; }
+.vside .art { position: relative; aspect-ratio: 16 / 8; border-radius: 10px; overflow: hidden; }
+.vside .art canvas { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.vside h3 { margin: 14px 6px 8px; font-size: 24px; font-weight: 800; }
+.vside .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 6px 10px; }
+.vside p { margin: 0 6px 14px; color: var(--faded); font-size: 14px; }
+.vside .vrow { display: flex; align-items: center; justify-content: space-between; margin: 0 6px 16px; font-weight: 600; }
+.vside select { border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel-2); padding: 5px 8px; }
+.vside .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 6px; }
 
-/* settings pop-over */
-.pop {
-	position: fixed; right: 24px; top: 66px; width: 290px; z-index: 20; display: none;
-	background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow);
-}
-.pop.on { display: block; }
-.pop h4 { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faded); }
-.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 14px; }
-.seg button { border: 0; padding: 8px; border-radius: 9px; cursor: pointer; background: none; font-weight: 700; color: var(--faded); }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.pop a.row { display: flex; gap: 10px; align-items: center; padding: 9px 8px; border-radius: 10px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 14px; }
-.pop a.row:hover { background: var(--bg); }
-.pop a.row svg { width: 16px; height: 16px; color: var(--accent-2); }
-.bgrow { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
-.bgthumb {
-	width: 72px; height: 44px; flex: none; border-radius: 9px; border: 1px solid var(--line);
-	background: var(--bg) center / cover no-repeat; image-rendering: auto;
-}
+/* one version */
+.vhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.vhead p { margin: 8px 0 0; color: var(--faded); max-width: 820px; }
+.tabbar { display: flex; gap: 6px; padding: 6px; margin: 20px 0 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.tabbar button { border: 0; background: none; padding: 7px 14px; border-radius: 8px; color: var(--faded); font-weight: 600; }
+.tabbar button[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--text); border-radius: 0; }
+.tab { display: none; }
+.tab.on { display: block; }
+.tab h2 { margin: 0; font-size: 22px; }
+.tab .sub { margin: 2px 0 14px; }
+
+/* stats */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.tile { padding: 16px 18px; }
+.tile .k { display: flex; align-items: center; gap: 8px; color: var(--faded); font-size: 14px; }
+.tile .k svg { width: 16px; height: 16px; }
+.tile .v { margin-top: 10px; font-size: 28px; font-weight: 800; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+.chart { padding: 16px 18px; }
+.chart .ch { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.chart h3 { margin: 0; font-size: 17px; }
+.chart small { color: var(--faded); }
+.chart .keys { display: flex; gap: 6px; align-items: center; }
+.plot { position: relative; height: 190px; margin-top: 14px; padding-left: 34px; }
+.plot .grid { position: absolute; left: 34px; right: 0; border-top: 1px solid var(--line); }
+.plot .ylab { position: absolute; left: 0; font-size: 11px; color: var(--dim); transform: translateY(-50%); }
+.plot .bars { position: absolute; left: 34px; right: 0; top: 0; bottom: 18px; display: flex; align-items: flex-end; gap: 3px; }
+.plot .bars i { flex: 1; min-height: 2px; border-radius: 3px 3px 0 0; background: rgba(148, 163, 184, 0.25); position: relative; }
+.plot .bars i.top { background: var(--accent); }
+.plot .bars i:hover::after { content: attr(data-t); position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, -6px); white-space: nowrap;
+	background: var(--panel-solid); border: 1px solid var(--line-2); padding: 3px 7px; border-radius: 6px; font-size: 12px; font-style: normal; z-index: 2; }
+.plot .xl { position: absolute; left: 34px; right: 0; bottom: 0; display: flex; font-size: 11px; color: var(--dim); }
+.plot .xl span { flex: 1; text-align: center; overflow: hidden; white-space: nowrap; }
+.empty { padding: 26px; text-align: center; color: var(--faded); }
+
+/* browse */
+.bwrap { display: grid; grid-template-columns: 190px 1fr; gap: 22px; }
+.cats h4 { margin: 4px 0 10px; font-size: 12px; letter-spacing: 0.08em; color: var(--dim); }
+.cats button { display: flex; justify-content: space-between; width: 100%; border: 0; background: none; padding: 7px 10px; border-radius: 8px; color: var(--faded); text-align: left; }
+.cats button:hover { color: var(--text); background: rgba(148, 163, 184, 0.1); }
+.cats button[aria-pressed="true"] { color: var(--text); background: rgba(56, 189, 248, 0.14); }
+.cats button small { color: var(--dim); }
+.tools { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.search { position: relative; flex: 0 1 300px; }
+.search input { width: 100%; padding: 9px 12px 9px 36px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--panel); outline: none; }
+.search input:focus { border-color: var(--accent); }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--dim); }
+.mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.mgrid.list { grid-template-columns: 1fr; }
+.mcard { overflow: hidden; display: flex; flex-direction: column; text-align: left; padding: 0; cursor: pointer; transition: border-color 150ms ease; }
+.mcard:hover { border-color: var(--line-2); }
+.mcard .art { height: 96px; display: grid; place-items: center; position: relative; overflow: hidden; }
+.mcard .art img { width: 58px; height: 58px; image-rendering: pixelated; border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); position: relative; }
+.mcard .body { padding: 12px 14px 12px; display: flex; flex-direction: column; flex: 1; }
+.mcard h3 { margin: 0; font-size: 17px; }
+.mcard .by { display: flex; align-items: center; gap: 5px; color: var(--dim); font-size: 12.5px; margin: 2px 0 6px; }
+.mcard .by svg { width: 13px; height: 13px; color: var(--good); }
+.mcard p { margin: 0 0 10px; color: var(--faded); font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mcard .foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mcard .foot .chip { font-size: 11.5px; }
+.mgrid.list .mcard { flex-direction: row; align-items: center; }
+.mgrid.list .mcard .art { width: 84px; height: 70px; flex: none; }
+.mgrid.list .mcard .art img { width: 40px; height: 40px; border-radius: 10px; }
+.mgrid.list .mcard p { -webkit-line-clamp: 1; margin: 0; }
+.mgrid.list .mcard .body { flex-direction: row; align-items: center; gap: 14px; padding: 10px 14px; }
+.mgrid.list .mcard .body > div:first-child { flex: 1; min-width: 0; }
+.pager { display: flex; justify-content: center; gap: 6px; margin-top: 18px; }
+.pager button { min-width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); font-weight: 700; }
+.pager button[aria-current="true"] { border-color: var(--accent); color: var(--accent-2); }
+.pager button:disabled { opacity: 0.35; }
+.hint { color: var(--dim); font-size: 13px; }
+
+/* pop-ups */
+.pop { position: absolute; z-index: 20; top: 62px; right: 20px; width: 320px; max-height: calc(100vh - 80px); overflow: auto; padding: 16px; border-radius: 14px;
+	background: var(--panel-solid); border: 1px solid var(--line-2); box-shadow: var(--shadow); display: none; }
+.pop.on { display: block; animation: rise 200ms ease; }
+.pop h4 { margin: 4px 0 8px; font-size: 12px; letter-spacing: 0.08em; color: var(--dim); text-transform: uppercase; }
+.pop .sect { margin-bottom: 16px; }
+.pop a.row, .pop button.row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border-radius: 9px; color: var(--text); text-decoration: none;
+	border: 0; background: none; text-align: left; }
+.pop a.row:hover, .pop button.row:hover { background: rgba(148, 163, 184, 0.12); }
+.pop .row svg { width: 16px; height: 16px; color: var(--faded); }
+.pop .credit { color: var(--dim); font-size: 12px; margin-top: 8px; }
+.bgrow { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; }
+.bgthumb { width: 72px; height: 44px; flex: none; border-radius: 9px; border: 1px solid var(--line); background: var(--bg) center / cover no-repeat; }
 .bgbtns { display: grid; gap: 6px; flex: 1; }
-.pop button.small {
-	border: 0; border-radius: 9px; padding: 7px 10px; cursor: pointer; font-weight: 700; font-size: 13px;
-	background: var(--accent); color: var(--on-accent);
-}
-.pop button.small.plain { background: var(--bg); color: var(--text); }
-.pop button.small:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
-.pop .hint { margin: 0 0 14px; color: var(--dim); font-size: 12px; line-height: 1.4; }
-.pop .hint.bad { color: #f87171; }
-.pop .credit { color: var(--dim); font-size: 12px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.bgbtns .btn { padding: 7px 10px; font-size: 13px; }
+#bg-hint.bad { color: var(--bad); }
+.news-item { padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.news-item:last-child { border-bottom: 0; }
+.news-item b { display: block; }
+.news-item small { color: var(--dim); }
+.news-item ul { margin: 6px 0 0; padding-left: 18px; color: var(--faded); font-size: 13.5px; }
+.acc-head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.acc-head .avatar { width: 44px; height: 44px; font-size: 20px; border-radius: 11px; }
+.acc-head small { display: block; color: var(--faded); }
+.modal { position: absolute; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; background: rgba(4, 6, 10, 0.55); padding: 20px; }
+.modal.on { display: flex; }
+.modal .box { width: min(460px, 100%); padding: 0; overflow: hidden; background: var(--panel-solid); animation: rise 220ms ease; }
+.modal .art { height: 110px; display: grid; place-items: center; }
+.modal .art img { width: 64px; height: 64px; image-rendering: pixelated; border-radius: 15px; }
+.modal .in { padding: 18px 20px 20px; }
+.modal h3 { margin: 0 0 4px; font-size: 22px; }
+.modal p { color: var(--faded); }
+.modal .acts { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
 
-/* starting overlay */
-.starting {
-	position: fixed; inset: 0; z-index: 50; display: none; place-items: center;
-	background: rgba(5, 8, 12, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+@media (max-width: 860px) {
+	.top { grid-template-columns: auto 1fr auto; padding: 0 14px; }
+	.top nav { gap: 16px; justify-content: center; }
+	.top nav button { font-size: 14.5px; }
+	.brand img { height: 24px; }
+	.page { padding: 4px 16px 28px; }
+	.hero { padding: 0 18px; }
+	.cards { padding: 0 18px 22px; }
+	.vwrap, .bwrap { grid-template-columns: 1fr; }
+	.vside { position: static; }
+	.cats { display: flex; gap: 4px; overflow-x: auto; }
+	.cats h4 { display: none; }
+	.cats button { width: auto; white-space: nowrap; gap: 6px; }
+	.setup-card { padding: 22px 18px 16px; }
 }
-.starting.on { display: grid; }
-.starting .box { text-align: center; color: #e8edf3; }
-.starting img { width: 64px; image-rendering: pixelated; animation: float 1.6s ease-in-out infinite; }
-.starting p { margin: 14px 0 0; font-weight: 700; font-size: 18px; }
-.starting small { color: #93a0b2; }
-@keyframes float { 50% { transform: translateY(-6px); } }
-
-@media (max-width: 720px) {
-	.top { gap: 12px; padding: 12px 14px; flex-wrap: wrap; }
-	nav { order: 3; width: 100%; }
-	.chip small { display: none; }
-	#home { padding: 0 14px 16px; gap: 18px; }
-	.card { width: 230px; height: 128px; }
-	.more { height: 128px; }
-	.sheet { margin: 4px 14px 16px; padding: 16px; }
-}
-@media (max-height: 560px) {
-	.card { height: 118px; width: 220px; }
-	.more { height: 118px; }
-	h1 { font-size: 54px; }
-	.tagline { margin-bottom: 10px; }
-}
-@media (prefers-reduced-motion: reduce) {
-	* { transition: none !important; animation: none !important; }
+@media (max-width: 560px) {
+	.top nav { gap: 10px; }
+	.top nav button { font-size: 13px; }
+	#bell { display: none; }
 }
 </style>
+<!--AERO_HEAD-->
 </head>
 <body>
-<canvas id="scene" aria-hidden="true"></canvas>
-<canvas id="scene-next" aria-hidden="true"></canvas>
-<div id="custom-bg" aria-hidden="true"></div>
-<div class="shade"></div>
+<div id="game_frame"></div>
+<div id="aero" class="blur">
+	<canvas id="scene" aria-hidden="true"></canvas>
+	<canvas id="scene-next" aria-hidden="true"></canvas>
+	<div id="custom-bg" aria-hidden="true"></div>
+	<div id="shade"></div>
 
-<div class="app">
-	<header class="top">
-		<a class="brand" href="#" title="Aero Client"><img src="logo.png" alt="Aero Client" width="93" height="30"></a>
-		<nav role="tablist" aria-label="Launcher pages">
-			<button role="tab" aria-selected="true" data-page="home">Home</button>
-			<button role="tab" aria-selected="false" data-page="versions">Versions</button>
-			<button role="tab" aria-selected="false" data-page="news">What's new</button>
-		</nav>
-		<div class="spacer"></div>
-		<div class="chip" id="account" title="Your Aero account (log in inside the game)">
-			<div class="avatar" id="avatar">?</div>
-			<div><span id="account-name">Guest</span><small id="account-hint">Log in inside the game</small></div>
-		</div>
-		<button class="icon-btn" id="gear" aria-label="Launcher settings" aria-expanded="false">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-		</button>
-	</header>
+	<!-- 1. the loading bar -->
+	<section class="screen boot on shown" id="loading" role="status">
+		<img class="logo" src="logo.png" alt="Aero Client">
+		<div class="bar"><i id="load-bar"></i></div>
+		<p id="load-text">Loading Aero Launcher</p>
+	</section>
 
-	<main class="page on" id="home" role="tabpanel">
-		<section class="hero" aria-live="polite">
-			<div class="kicker"><span id="kicker">Aero Client</span><span class="badge" id="status">Plays now</span></div>
-			<h1 id="title">1.12.2</h1>
-			<p class="tagline" id="tagline"></p>
-			<div class="actions">
-				<button class="launch" id="launch">
-					<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
-					<span>Launch</span>
-				</button>
-				<a class="ghost" id="offline" href="https://github.com/alieljamiy6666/aero-client/releases/latest" target="_blank" rel="noopener">
-					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-					Offline file
-				</a>
+	<!-- 2. setup, the first time -->
+	<section class="screen" id="setup">
+		<div class="setup-card" role="dialog" aria-labelledby="setup-title">
+			<p class="over" id="setup-over">Welcome to</p>
+			<h2 id="setup-title">Aero Client</h2>
+
+			<div class="setup-page on" id="s-welcome">
+				<img src="emblem.png" alt="" style="width:76px;height:76px;image-rendering:pixelated;margin:4px 0 14px">
+				<p class="lead">A fast, fair-play Eaglercraft client for your browser. Let's get you set up. It takes about a minute.</p>
+				<div class="info" style="margin-top:22px">Your Aero account keeps your name and lets your friends find you. No email needed: just a username and a password.</div>
 			</div>
-			<div class="note" id="note"></div>
-		</section>
-		<div class="cards" id="cards" role="list"></div>
-	</main>
 
-	<main class="page" id="versions" role="tabpanel">
-		<section class="sheet">
-			<h2>Versions</h2>
-			<p class="sub">Every Aero Client version for Eaglercraft. Your worlds and settings are shared between them.</p>
-			<div class="vlist" id="vlist"></div>
-		</section>
-	</main>
+			<div class="setup-page" id="s-account">
+				<div class="tabs2" role="tablist">
+					<button role="tab" aria-selected="true" data-mode="signup">Make an account</button>
+					<button role="tab" aria-selected="false" data-mode="login">Log in</button>
+				</div>
+				<form id="acc-form" autocomplete="on" onsubmit="return false">
+					<label class="field"><span>Username</span><input id="acc-name" autocomplete="username" maxlength="16" spellcheck="false" placeholder="3 to 16 letters, numbers or _"></label>
+					<label class="field"><span>Password</span><input id="acc-pass" type="password" autocomplete="new-password" maxlength="128" placeholder="At least 8 characters"></label>
+					<label class="field" id="acc-confirm-row"><span>Password again</span><input id="acc-confirm" type="password" autocomplete="new-password" maxlength="128"></label>
+				</form>
+				<p class="err" id="acc-err" role="alert"></p>
+				<p style="margin:8px 0 0;text-align:left"><button class="link" id="acc-forgot" type="button">Forgot your password?</button></p>
+				<div class="info" id="acc-off" hidden>Aero accounts aren't set up on this copy of Aero Client yet. You can play as a guest, and make an account later.</div>
+			</div>
 
-	<main class="page" id="news" role="tabpanel">
-		<section class="sheet">
-			<h2>What's new</h2>
-			<p class="sub" id="news-sub">The latest updates to Aero Client.</p>
-			<div class="news" id="newslist"></div>
-		</section>
-	</main>
-</div>
+			<div class="setup-page" id="s-forgot">
+				<p class="lead">Type your username, the recovery code you saved, and a new password.</p>
+				<label class="field"><span>Username</span><input id="fg-name" autocomplete="username" maxlength="16" spellcheck="false"></label>
+				<label class="field"><span>Recovery code</span><input id="fg-code" maxlength="40" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>
+				<label class="field"><span>New password</span><input id="fg-pass" type="password" autocomplete="new-password" maxlength="128"></label>
+				<p class="err" id="fg-err" role="alert"></p>
+			</div>
 
-<div class="pop" id="pop" role="dialog" aria-label="Launcher settings">
-	<h4>Look</h4>
-	<div class="seg">
-		<button data-look="dark" aria-pressed="true">Dark</button>
-		<button data-look="light" aria-pressed="false">Light</button>
-	</div>
-	<h4>Background</h4>
-	<div class="bgrow">
-		<div class="bgthumb" id="bg-thumb" aria-hidden="true"></div>
-		<div class="bgbtns">
-			<button class="small" id="bg-pick">Your background</button>
-			<button class="small plain" id="bg-reset" hidden>Use the default</button>
+			<div class="setup-page" id="s-code">
+				<p class="lead">This is your <b>recovery code</b>. If you forget your password, it's the only way back in. Write it down or keep it somewhere safe.</p>
+				<div class="code" id="code-text"></div>
+				<button class="btn" id="code-copy" type="button">Copy</button>
+				<label class="check"><input type="checkbox" id="code-saved"><span>I saved my recovery code</span></label>
+				<label class="check"><input type="checkbox" id="code-name" checked><span id="code-name-text">Use my account name in the game</span></label>
+				<p class="err" id="code-err" role="alert"></p>
+			</div>
+
+			<div class="setup-page" id="s-done">
+				<svg class="badge-done" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M48 6l9 7 11-2 4 11 10 6-2 11 7 9-7 9 2 11-10 6-4 11-11-2-9 7-9-7-11 2-4-11-10-6 2-11-7-9 7-9-2-11 10-6 4-11 11 2z"/><path d="M33 49l10 10 20-22"/></svg>
+				<h3 style="margin:0 0 8px;font-size:24px">All Done!</h3>
+				<p class="lead" id="done-text">That's all for now. Thanks for choosing Aero Client! Pick a version in the launcher and press Launch.</p>
+			</div>
+
+			<div class="setup-foot">
+				<button class="btn" id="setup-back" type="button">Back</button>
+				<div class="dots" id="setup-dots"><i class="on"></i><i></i><i></i></div>
+				<button class="btn primary" id="setup-next" type="button">Get started</button>
+			</div>
 		</div>
-	</div>
-	<input type="file" id="bg-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
-	<p class="hint" id="bg-hint">Pick any picture from your computer. It stays in this browser only.</p>
-	<h4>Links</h4>
-	<a class="row" href="https://github.com/alieljamiy6666/aero-client/releases/latest" target="_blank" rel="noopener">
-		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-		Download the offline file
-	</a>
-	<a class="row" href="https://github.com/alieljamiy6666/aero-client/issues" target="_blank" rel="noopener">
-		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.5"/></svg>
-		Report a problem
-	</a>
-	<div class="credit">Made by AliEljamiy6666. Based on Eaglercraft 1.12 by PeytonPlayz595. Not affiliated with Mojang or Microsoft.</div>
+	</section>
+
+	<!-- 3. the launcher -->
+	<section class="screen" id="launcher">
+		<header class="top">
+			<button class="brand" id="brand" title="Home"><img src="logo.png" alt="Aero Client"></button>
+			<nav role="tablist" aria-label="Launcher pages">
+				<button role="tab" aria-selected="true" data-page="home">Home</button>
+				<button role="tab" aria-selected="false" data-page="versions">Versions</button>
+				<button role="tab" aria-selected="false" data-page="browse">Browse</button>
+				<button role="tab" aria-selected="false" data-page="stats">Stats</button>
+			</nav>
+			<div class="right">
+				<button class="icon-btn" id="bell" aria-label="What's new" data-pop="pop-news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot" id="bell-dot"></span></button>
+				<button class="icon-btn" id="gear" aria-label="Launcher settings" data-pop="pop-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+				<button class="avatar-btn" id="me" aria-label="Your Aero account" data-pop="pop-account"><span class="avatar guest" id="avatar">?</span></button>
+			</div>
+		</header>
+
+		<div class="pages">
+			<!-- Home -->
+			<div class="page on" id="p-home" role="tabpanel">
+				<div class="hero">
+					<h2 id="h-title">1.12.2</h2>
+					<div class="codename" id="h-code">Eaglercraft</div>
+					<div class="acts">
+						<button class="btn primary big" id="h-launch">Launch</button>
+						<button class="icon-btn" id="h-view" aria-label="This version's page" title="This version's page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10"/><path d="M18 6h2"/><circle cx="16" cy="6" r="2"/><path d="M4 12h2"/><path d="M10 12h10"/><circle cx="8" cy="12" r="2"/><path d="M4 18h12"/><circle cx="18" cy="18" r="2"/></svg></button>
+					</div>
+					<div class="note" id="h-note"></div>
+				</div>
+				<div class="cards" id="cards" role="list" aria-label="Versions"></div>
+			</div>
+
+			<!-- Versions -->
+			<div class="page" id="p-versions" role="tabpanel">
+				<button class="back" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back to Home</button>
+				<h1>Versions</h1>
+				<p class="sub">Pick the Eaglercraft version you want to play. Your worlds, settings and mods stay in this browser.</p>
+				<div class="vwrap">
+					<div class="vgrid" id="vgrid"></div>
+					<aside class="vside panel" id="vside"></aside>
+				</div>
+			</div>
+
+			<!-- One version -->
+			<div class="page" id="p-version" role="tabpanel">
+				<button class="back" data-go="versions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back to Versions</button>
+				<div class="vhead">
+					<div><h1 id="v-title">Eaglercraft 1.12.2</h1><p id="v-about"></p></div>
+					<button class="btn primary big" id="v-launch">Launch</button>
+				</div>
+				<div class="tabbar" role="tablist">
+					<button role="tab" aria-selected="true" data-tab="overview">Overview</button>
+					<button role="tab" aria-selected="false" data-tab="mods">Mods</button>
+					<button role="tab" aria-selected="false" data-tab="settings">Settings</button>
+				</div>
+				<div class="tab on" id="t-overview"><h2>Overview</h2><p class="sub" id="v-over-sub">Play history in this browser</p><div id="v-stats"></div></div>
+				<div class="tab" id="t-mods">
+					<div class="ch" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+						<div><h2>Mods</h2><p class="sub" id="v-mods-sub">Every Aero mod is built in. Turn them on or off here, or in the game with Right Shift.</p></div>
+						<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="v-mods-q" placeholder="Search mods" aria-label="Search mods"></div>
+					</div>
+					<div class="mgrid list" id="v-mods"></div>
+				</div>
+				<div class="tab" id="t-settings">
+					<h2>Settings</h2>
+					<p class="sub">Things for this version.</p>
+					<div class="panel" style="padding:6px 16px">
+						<div class="setrow" style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)">
+							<div><b>Run the game's setup again</b><div class="hint">Shows the first-time setup the next time you launch.</div></div>
+							<button class="btn" id="set-setup">Run again</button>
+						</div>
+						<div class="setrow" style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0">
+							<div><b>Clear play stats</b><div class="hint">Starts your playtime and charts from zero. Your worlds aren't touched.</div></div>
+							<button class="btn" id="set-stats">Clear</button>
+						</div>
+					</div>
+					<p class="hint" id="set-msg" style="margin-top:10px"></p>
+				</div>
+			</div>
+
+			<!-- Browse -->
+			<div class="page" id="p-browse" role="tabpanel">
+				<button class="back" data-go="versions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back to Versions</button>
+				<h1>Browse Mods</h1>
+				<p class="sub">for <span class="chip plain" id="b-for">1.12.2 &middot; Aero Client</span></p>
+				<div class="bwrap">
+					<div class="cats" id="cats"></div>
+					<div>
+						<div class="tools">
+							<div class="seg" role="group" aria-label="Show">
+								<button aria-pressed="true" data-view="grid" title="Cards"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+								<button aria-pressed="false" data-view="list" title="List"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/></svg></button>
+							</div>
+							<div class="seg" role="group" aria-label="Filter">
+								<button aria-pressed="true" data-filter="all">All</button>
+								<button aria-pressed="false" data-filter="on">On</button>
+								<button aria-pressed="false" data-filter="off">Off</button>
+							</div>
+							<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="b-q" placeholder="Search for mods" aria-label="Search for mods"></div>
+						</div>
+						<div class="mgrid" id="mgrid"></div>
+						<div class="pager" id="pager"></div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Stats -->
+			<div class="page" id="p-stats" role="tabpanel">
+				<button class="back" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>Back to Home</button>
+				<h1>Stats</h1>
+				<p class="sub">Your play history in this browser. It's only kept here and never sent anywhere.</p>
+				<div id="s-stats"></div>
+			</div>
+		</div>
+
+		<!-- pop-ups -->
+		<div class="pop" id="pop-news" role="dialog" aria-label="What's new"><h4>What's new</h4><div id="news"></div></div>
+		<div class="pop" id="pop-settings" role="dialog" aria-label="Launcher settings">
+			<div class="sect"><h4>Look</h4>
+				<div class="seg" id="look"><button data-look="dark" aria-pressed="true">Dark</button><button data-look="light" aria-pressed="false">Light</button></div>
+			</div>
+			<div class="sect"><h4>Background</h4>
+				<div class="bgrow">
+					<div class="bgthumb" id="bg-thumb" aria-hidden="true"></div>
+					<div class="bgbtns">
+						<button class="btn primary" id="bg-pick">Your background</button>
+						<button class="btn" id="bg-reset" hidden>Use the default</button>
+					</div>
+				</div>
+				<input type="file" id="bg-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+				<p class="hint" id="bg-hint">Pick any picture from your computer. It stays in this browser only.</p>
+			</div>
+			<div class="sect"><h4>Links</h4>
+				<a class="row" id="offline-link" href="https://github.com/alieljamiy6666/aero-client/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Download the offline file</a>
+				<a class="row" href="https://github.com/alieljamiy6666/aero-client/issues" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.5"/></svg>Report a problem</a>
+			</div>
+			<div class="credit">Aero Client <span id="ver"></span>, made by AliEljamiy6666. Based on Eaglercraft 1.12 by PeytonPlayz595 and Eaglercraft by lax1dude. Not affiliated with Mojang or Microsoft.</div>
+		</div>
+		<div class="pop" id="pop-account" role="dialog" aria-label="Your Aero account">
+			<div class="acc-head"><span class="avatar guest" id="acc-av">?</span><div><b id="acc-title">Guest</b><small id="acc-sub">Not logged in</small></div></div>
+			<button class="row" id="acc-login"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg><span id="acc-login-text">Log in or make an account</span></button>
+			<button class="row" id="acc-logout" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>Log out</button>
+			<p class="hint" style="margin:10px 8px 0">Change your password or delete your account in the game: Aero Settings, then Aero Account.</p>
+		</div>
+
+		<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-name">
+			<div class="box panel">
+				<div class="art" id="m-art"><img id="m-icon" alt=""></div>
+				<div class="in">
+					<h3 id="m-name"></h3>
+					<span class="chip plain" id="m-cat"></span>
+					<p id="m-desc"></p>
+					<p class="hint" id="m-hint">Change its settings in the game: press Right Shift and search for it.</p>
+					<div class="acts">
+						<label style="display:flex;align-items:center;gap:10px;font-weight:600"><button class="switch" id="m-switch" role="switch" aria-checked="false" aria-label="On or off"></button><span id="m-state">Off</span></label>
+						<button class="btn" id="m-close">Close</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 4. starting the game -->
+	<section class="screen boot" id="starting" role="status" aria-live="polite">
+		<img class="emblem" src="emblem.png" alt="">
+		<h1 id="st-title">Loading Eaglercraft 1.12</h1>
+		<div class="bar" id="st-bar-wrap"><i id="st-bar"></i></div>
+		<p id="st-text">Getting the game ready</p>
+		<small id="st-small"></small>
+		<div class="row" id="st-acts" hidden>
+			<button class="btn primary" id="st-retry">Try again</button>
+			<button class="btn" id="st-back">Back to the launcher</button>
+		</div>
+	</section>
 </div>
 
-<div class="starting" id="starting" role="status">
-	<div class="box">
-		<img src="emblem.png" alt="">
-		<p id="starting-text">Starting Aero Client</p>
-		<small>Loading the game...</small>
-	</div>
-</div>
-
+<!--AERO_DATA-->
 <script>
 "use strict";
 (function () {
-	// ---------------- versions (versions.json can change these) ----------------
-	var DEFAULT_VERSIONS = [
-		{ id: "1.12.2", name: "1.12.2", label: "Eaglercraft 1.12.2", status: "ready", url: "play.html", art: "forest",
-			tagline: "152 fair-play modules, fast in any browser.",
-			points: ["The full Aero Client", "Singleplayer and servers", "Your worlds stay in this browser"] },
-		{ id: "1.20", name: "1.20", label: "Newer blocks on 1.12", status: "soon", art: "cherry",
-			tagline: "Cherry groves, the Nether update and more, on Aero Client.",
-			points: ["1.20 blocks, mobs and biomes", "Being built", "Comes here when it's ready"] },
-		{ id: "26.3", name: "26.3", label: "Netherite and 26.3 items", status: "soon", art: "nether",
-			tagline: "Netherite and the newest items, on Aero Client.",
-			points: ["Netherite gear", "26.3 blocks and items", "Comes here when it's ready"] }
-	];
-	var versions = DEFAULT_VERSIONS.slice();
-	var build = { version: "", news: [] };
-	var selected = 0;
+	var $ = function (id) { return document.getElementById(id); };
+	var DATA = window.AERO_DATA || null;
+	var BOOT = (DATA && DATA.boot) || "web";
+	var versions = [], modules = [], build = { version: "", news: [] }, sizes = {};
+	var selected = 0, finished = false, launching = false;
 
-	function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+	// ---------------- storage ----------------
+	function store(k, v) {
+		try {
+			if (v === undefined) return localStorage.getItem(k);
+			if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+		} catch (e) { return null; }
+		return null;
+	}
+	function b64dec(s) { return decodeURIComponent(escape(atob(s))); }
+	function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
+	// the game keeps its things as base64 under "_eaglercraftX.<name>"
+	function eagJson(name) {
+		try { var v = localStorage.getItem("_eaglercraftX." + name); return v ? JSON.parse(b64dec(v)) : null; } catch (e) { return null; }
+	}
+	function eagSave(name, obj) {
+		try { localStorage.setItem("_eaglercraftX." + name, b64enc(JSON.stringify(obj))); return true; } catch (e) { return false; }
+	}
+	function esc(s) {
+		return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; });
+	}
+	function serverUrl() {
+		var o = store("aeroServerOverride");
+		var u = o || (DATA && DATA.server) || "";
+		return u.replace(/\/+$/, "");
+	}
 
 	// ---------------- pixel art scenes (our own, drawn in code) ----------------
 	function rng(seed) {
@@ -421,13 +661,11 @@ h1 {
 		canvas.width = w; canvas.height = h;
 		var c = canvas.getContext("2d");
 		var p = PALETTES[kind] || PALETTES.forest, r = rng(seed || 7);
-		// sky in soft bands
 		for (var i = 0; i < 4; i++) {
 			c.fillStyle = p.sky[i];
 			c.fillRect(0, Math.floor(h * 0.62 * i / 4), w, Math.ceil(h * 0.62 / 4) + 1);
 		}
 		c.fillStyle = p.sky[3]; c.fillRect(0, Math.floor(h * 0.62), w, h);
-		// stars or sun
 		if (kind === "night" || kind === "nether") {
 			for (var s = 0; s < w * h / 90; s++) {
 				c.fillStyle = kind === "night" ? (r() < 0.2 ? "#ffffff" : "#8fa3c4") : (r() < 0.5 ? "#ff8a3d" : "#7a2a1a");
@@ -439,7 +677,6 @@ h1 {
 		c.globalAlpha = kind === "nether" ? 0.35 : 1;
 		c.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
 		c.globalAlpha = 0.25; c.fillRect(sx - sr - 2, sy - sr - 2, sr * 2 + 4, sr * 2 + 4); c.globalAlpha = 1;
-		// clouds
 		if (kind !== "nether") {
 			c.fillStyle = p.cloud;
 			for (var k = 0; k < 4; k++) {
@@ -449,7 +686,6 @@ h1 {
 			}
 			c.globalAlpha = 1;
 		}
-		// three hill layers
 		function hills(color, base, amp, step) {
 			c.fillStyle = color;
 			var y = base, x = 0;
@@ -462,7 +698,6 @@ h1 {
 		}
 		hills(p.far, 0.5, 0.08, Math.max(4, Math.floor(w / 24)));
 		hills(p.mid, 0.6, 0.06, Math.max(3, Math.floor(w / 30)));
-		// lava falls in the Nether
 		if (kind === "nether") {
 			for (var f = 0; f < 3; f++) {
 				var lx = Math.floor(w * (0.35 + f * 0.22 + r() * 0.05));
@@ -471,7 +706,6 @@ h1 {
 				c.fillStyle = p.lava[0]; c.fillRect(lx - 3, Math.floor(h * 0.71), 8, 2);
 			}
 		}
-		// ground: grass on top, dirt below, block lines
 		var gy = Math.floor(h * 0.72), bs = Math.max(4, Math.floor(h / 13));
 		c.fillStyle = p.dirt; c.fillRect(0, gy, w, h - gy);
 		c.fillStyle = p.grass; c.fillRect(0, gy, w, Math.max(2, Math.floor(bs / 3)));
@@ -487,7 +721,6 @@ h1 {
 			c.fillStyle = p.lava[0]; c.fillRect(Math.floor(w * 0.08), gy, Math.floor(w * 0.16), Math.max(2, Math.floor(bs / 2)));
 			c.fillStyle = p.lava[1]; c.fillRect(Math.floor(w * 0.1), gy, Math.floor(w * 0.06), 1);
 		}
-		// trees (or Netherite pillars in the Nether)
 		var trees = Math.max(3, Math.floor(w / 26));
 		for (var t = 0; t < trees; t++) {
 			var tx = Math.floor((t + 0.3 + r() * 0.4) * w / trees), th = Math.floor(h * (0.12 + r() * 0.1));
@@ -507,156 +740,84 @@ h1 {
 			c.fillStyle = p.leaf[0];
 			c.fillRect(tx - Math.floor(lw / 3), gy - th - lh - 2, Math.floor(lw * 0.66), 3);
 		}
-		// flowers / petals / embers
 		for (var q = 0; q < w / 6; q++) {
 			c.fillStyle = p.flower[q % 3];
-			if (kind === "cherry" || kind === "nether") {
-				c.fillRect(Math.floor(r() * w), Math.floor(r() * h * 0.7), 1, 1);
+			if (kind === "cherry" || kind === "nether") c.fillRect(Math.floor(r() * w), Math.floor(r() * h * 0.7), 1, 1);
+			else c.fillRect(Math.floor(r() * w), gy - 1, 1, 1);
+		}
+	}
+
+	// ---------------- little pixel icons for mod categories ----------------
+	var CATS = {
+		HUD: { color: "#38bdf8", px: ["########", "#......#", "#.##...#", "#......#", "#.####.#", "#......#", "########", "..####.."] },
+		PvP: { color: "#f87171", px: ["......##", ".....###", "....###.", "#..###..", ".####...", "..##....", ".#.##...", "#...#..."] },
+		Render: { color: "#a78bfa", px: ["........", "..####..", ".#....#.", "#..##..#", "#..##..#", ".#....#.", "..####..", "........"] },
+		Performance: { color: "#facc15", px: ["....##..", "...##...", "..##....", ".######.", "....##..", "...##...", "..##....", ".#......"] },
+		Chat: { color: "#34d399", px: ["########", "#......#", "#.####.#", "#......#", "#.##...#", "########", ".##.....", "#......."] },
+		Utility: { color: "#fb923c", px: [".##.....", "#..#....", "#..#....", ".####...", "...###..", "....###.", ".....###", "......##"] },
+		Cosmetics: { color: "#f472b6", px: ["........", "#..##..#", "##.##.##", "########", "########", ".######.", "........", "........"] },
+		Misc: { color: "#94a3b8", px: ["...##...", "...##...", "########", ".######.", "..####..", ".##..##.", "##....##", "........"] }
+	};
+	var CAT_ORDER = ["HUD", "PvP", "Render", "Performance", "Chat", "Utility", "Cosmetics", "Misc"];
+	var iconCache = {};
+	function catIcon(cat) {
+		if (iconCache[cat]) return iconCache[cat];
+		var info = CATS[cat] || CATS.Misc, cv = document.createElement("canvas");
+		cv.width = cv.height = 12;
+		var c = cv.getContext("2d");
+		c.fillStyle = info.color; c.fillRect(0, 0, 12, 12);
+		c.fillStyle = "rgba(0,0,0,0.18)"; c.fillRect(0, 11, 12, 1); c.fillRect(11, 0, 1, 12);
+		c.fillStyle = "#ffffff";
+		for (var y = 0; y < 8; y++) for (var x = 0; x < 8; x++) if (info.px[y].charAt(x) === "#") c.fillRect(x + 2, y + 2, 1, 1);
+		return (iconCache[cat] = cv.toDataURL());
+	}
+	function catArt(cat) {
+		var col = (CATS[cat] || CATS.Misc).color;
+		return "radial-gradient(circle at 50% 55%, " + col + "66 0%, " + col + "22 38%, rgba(10,14,20,0.4) 75%), linear-gradient(135deg, " + col + "33, rgba(10,14,20,0.6))";
+	}
+
+	var ICONS = {
+		lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+		dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="1.8"/><circle cx="12" cy="6" r="1.8"/><circle cx="18" cy="6" r="1.8"/><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/><circle cx="6" cy="18" r="1.8"/><circle cx="12" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/></svg>',
+		check: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 1.8 3-.2 1 2.8 2.6 1.6-.6 2.9 1.4 2.6-2 2.2.1 3-2.9.8-1.6 2.6-2.9-.9-2.5 1.6-2-2.2-3-.3-.8-2.9-2.5-1.6.9-2.8L2 9.6l2.3-1.9-.1-3 3-.7L8.8 1.5l2.8 1z"/><path d="M8 12.5l2.6 2.6L16 9.6" stroke="#0b0f15" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+		clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+		play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 5v14l11-7z"/></svg>',
+		cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/><path d="M9 3v4"/><path d="M15 3v4"/></svg>',
+		rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.3-2 5-2 5s3.7-.5 5-2"/><path d="M9 15l-3-3a20 20 0 0 1 3-6c3-4 9-4 12-3 1 3 1 9-3 12a20 20 0 0 1-6 3z"/><circle cx="15" cy="9" r="1.5"/></svg>',
+		globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>'
+	};
+
+	// ---------------- screens ----------------
+	function showScreen(id) {
+		["loading", "setup", "launcher", "starting"].forEach(function (s) {
+			var el = $(s);
+			if (s === id) {
+				el.classList.add("on");
+				requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("shown"); }); });
 			} else {
-				c.fillRect(Math.floor(r() * w), gy - 1, 1, 1);
+				el.classList.remove("shown");
+				el.classList.remove("on");
 			}
-		}
-	}
-
-	// ---------------- page pieces ----------------
-	var $ = function (id) { return document.getElementById(id); };
-
-	function svgLock() {
-		return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-	}
-
-	function esc(s) {
-		return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; });
-	}
-
-	function renderCards() {
-		var box = $("cards");
-		box.innerHTML = "";
-		versions.forEach(function (v, i) {
-			var b = document.createElement("button");
-			b.className = "card" + (v.status === "ready" ? "" : " soon");
-			b.setAttribute("role", "listitem");
-			b.setAttribute("aria-pressed", i === selected ? "true" : "false");
-			b.setAttribute("aria-label", v.name + (v.status === "ready" ? ", plays now" : ", coming soon"));
-			var cv = document.createElement("canvas");
-			b.appendChild(cv);
-			drawScene(cv, v.art, 120, 64, 11 + i * 17);
-			b.insertAdjacentHTML("beforeend", '<div class="label"><b>' + esc(v.name) + "</b><span>" + esc(v.label) + "</span></div>"
-				+ (v.status === "ready" ? "" : '<span class="tag badge soon">Coming soon</span><div class="lock">' + svgLock() + "</div>"));
-			b.addEventListener("click", function () { select(i); });
-			b.addEventListener("dblclick", function () { if (v.status === "ready") launch(); });
-			box.appendChild(b);
 		});
-		var more = document.createElement("button");
-		more.className = "more";
-		more.setAttribute("aria-label", "All versions");
-		more.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
-		more.addEventListener("click", function () { showPage("versions"); });
-		box.appendChild(more);
+		$("aero").classList.toggle("blur", id !== "launcher");
 	}
 
-	function renderVersions() {
-		var box = $("vlist");
-		box.innerHTML = "";
-		versions.forEach(function (v, i) {
-			var d = document.createElement("article");
-			d.className = "vitem";
-			var cv = document.createElement("canvas");
-			d.appendChild(cv);
-			drawScene(cv, v.art, 160, 60, 23 + i * 13);
-			var points = (v.points || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
-			d.insertAdjacentHTML("beforeend", '<div class="body"><h3>' + esc(v.name) + ' <span class="badge' + (v.status === "ready" ? "" : " soon")
-				+ '">' + (v.status === "ready" ? "Plays now" : "Coming soon") + "</span></h3><p>" + esc(v.label) + "</p><ul>" + points + "</ul></div>");
-			var btn = document.createElement("button");
-			btn.className = v.status === "ready" ? "launch" : "ghost";
-			btn.textContent = v.status === "ready" ? "Launch " + v.name : "Coming soon";
-			btn.disabled = v.status !== "ready";
-			btn.addEventListener("click", function () { select(i); launch(); });
-			d.querySelector(".body").appendChild(btn);
-			box.appendChild(d);
-		});
-	}
-
-	function renderNews() {
-		var box = $("newslist");
-		box.innerHTML = "";
-		if (!build.news || !build.news.length) {
-			box.innerHTML = '<div class="entry"><h3>Updates show up here</h3><ul><li class="better">Open the game for its "What\'s new" list.</li></ul></div>';
-			return;
-		}
-		$("news-sub").textContent = "The latest updates to Aero Client" + (build.version ? " (now " + build.version + ")." : ".");
-		build.news.slice(0, 8).forEach(function (n) {
-			var items = n.items.map(function (it) {
-				return '<li class="' + (it.kind === "+" ? "add" : it.kind === "x" ? "fix" : "better") + '">' + esc(it.text) + "</li>";
-			}).join("");
-			box.insertAdjacentHTML("beforeend", '<div class="entry"><h3><span class="badge">' + esc(n.version) + "</span>"
-				+ esc(n.title) + "</h3><ul>" + items + "</ul></div>");
-		});
-	}
-
-	var sceneKind = "";
+	// ---------------- the background ----------------
+	var sceneKind = null, bgUrl = null;
 	function paintBackground(kind) {
 		if (kind === sceneKind) return;
-		var first = sceneKind === "";
+		var first = sceneKind === null;
 		sceneKind = kind;
+		var w = 240, h = Math.max(120, Math.round(240 * window.innerHeight / Math.max(1, window.innerWidth)));
 		var front = $("scene"), next = $("scene-next");
-		var w = 240, h = Math.max(100, Math.round(240 * window.innerHeight / Math.max(1, window.innerWidth)));
-		if (first) {
-			drawScene(front, kind, w, h, 101);
-			if (!bgUrl) bgThumbDefault();
-			return;
-		}
+		if (first) { drawScene(front, kind, w, h, 101); if (!bgUrl) bgThumbDefault(); return; }
 		drawScene(next, kind, w, h, 101);
 		next.style.opacity = "1";
-		setTimeout(function () {
-			drawScene(front, kind, w, h, 101);
-			next.style.opacity = "0";
-			if (!bgUrl) bgThumbDefault();
-		}, 620);
+		setTimeout(function () { drawScene(front, kind, w, h, 101); next.style.opacity = "0"; if (!bgUrl) bgThumbDefault(); }, 620);
 	}
 
-	function select(i) {
-		selected = Math.max(0, Math.min(versions.length - 1, i));
-		var v = versions[selected];
-		store("aeroLauncher.selected", v.id);
-		$("kicker").textContent = "Aero Client" + (build.version && v.status === "ready" ? " " + build.version : "");
-		$("title").textContent = v.name;
-		$("tagline").textContent = v.tagline || v.label;
-		var ready = v.status === "ready";
-		$("status").textContent = ready ? "Plays now" : "Coming soon";
-		$("status").className = "badge" + (ready ? "" : " soon");
-		$("launch").disabled = !ready;
-		$("launch").querySelector("span").textContent = ready ? "Launch" : "Coming soon";
-		$("note").textContent = ready ? "Tip: press Enter to launch." : "This version is still being built. It'll show up here when it's ready.";
-		document.querySelectorAll(".card").forEach(function (c, k) { c.setAttribute("aria-pressed", k === selected ? "true" : "false"); });
-		paintBackground(v.art);
-	}
-
-	function launch() {
-		var v = versions[selected];
-		if (!v || v.status !== "ready" || !v.url) return;
-		store("aeroLauncher.lastLaunch", v.id);
-		$("starting-text").textContent = "Starting Aero Client " + v.name;
-		$("starting").classList.add("on");
-		setTimeout(function () { window.location.href = v.url; }, 350);
-	}
-
-	function showPage(name) {
-		document.querySelectorAll(".page").forEach(function (p) { p.classList.toggle("on", p.id === name); });
-		document.querySelectorAll("nav button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.page === name ? "true" : "false"); });
-	}
-
-	function setLook(look) {
-		document.documentElement.classList.toggle("light", look === "light");
-		document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.look === look ? "true" : "false"); });
-		store("aeroLauncher.look", look);
-	}
-
-	// ---------------- your own background (kept in this browser only, never uploaded) ----------------
+	// your own background: kept in this browser only (IndexedDB), never uploaded
 	var BG_HINT = "Pick any picture from your computer. It stays in this browser only.";
-	var BG_MAX = 15 * 1024 * 1024;
-	var bgUrl = null;
-
 	function bgDb(done) {
 		try {
 			var req = indexedDB.open("aeroLauncher", 1);
@@ -686,13 +847,8 @@ h1 {
 			} catch (e) { done(false); }
 		});
 	}
-	function bgHint(text, bad) {
-		$("bg-hint").textContent = text;
-		$("bg-hint").classList.toggle("bad", !!bad);
-	}
-	function bgThumbDefault() {
-		try { $("bg-thumb").style.backgroundImage = 'url("' + $("scene").toDataURL() + '")'; } catch (e) {}
-	}
+	function bgHint(text, bad) { $("bg-hint").textContent = text; $("bg-hint").classList.toggle("bad", !!bad); }
+	function bgThumbDefault() { try { $("bg-thumb").style.backgroundImage = 'url("' + $("scene").toDataURL() + '")'; } catch (e) {} }
 	function showBackground(blob) {
 		if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = null; }
 		if (blob) {
@@ -710,7 +866,7 @@ h1 {
 	function pickBackground(file) {
 		if (!file) return;
 		if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) { bgHint("That isn't a picture. Pick a PNG, JPG, GIF or WebP file.", true); return; }
-		if (file.size > BG_MAX) { bgHint("That picture is too big (over 15 MB). Pick a smaller one.", true); return; }
+		if (file.size > 15 * 1024 * 1024) { bgHint("That picture is too big (over 15 MB). Pick a smaller one.", true); return; }
 		var check = new Image(), u = URL.createObjectURL(file);
 		check.onload = function () {
 			URL.revokeObjectURL(u);
@@ -723,76 +879,770 @@ h1 {
 		check.src = u;
 	}
 
-	function showAccount() {
-		// the game keeps the Aero account in this site's storage; the launcher only reads the name
-		var name = "";
-		try {
-			var raw = localStorage.getItem("_eaglercraftX.aeroaccount");
-			if (raw) {
-				var acc = JSON.parse(atob(raw));
-				if (acc && acc.token && /^[A-Za-z0-9_]{3,16}$/.test(acc.username || "")) name = acc.username;
-			}
-		} catch (e) { name = ""; }
-		$("account-name").textContent = name || "Guest";
-		$("account-hint").textContent = name ? "Aero account" : "Log in inside the game";
-		$("avatar").textContent = name ? name.charAt(0).toUpperCase() : "?";
+	function setLook(look) {
+		document.documentElement.classList.toggle("light", look === "light");
+		document.querySelectorAll("#look button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.look === look ? "true" : "false"); });
+		store("aeroLauncher.look", look);
 	}
 
-	// ---------------- wiring ----------------
-	document.querySelectorAll("nav button").forEach(function (b) { b.addEventListener("click", function () { showPage(b.dataset.page); }); });
-	$("launch").addEventListener("click", launch);
-	$("gear").addEventListener("click", function (e) {
-		e.stopPropagation();
-		var on = !$("pop").classList.contains("on");
-		$("pop").classList.toggle("on", on);
-		$("gear").setAttribute("aria-expanded", on ? "true" : "false");
-	});
-	document.addEventListener("click", function (e) { if (!$("pop").contains(e.target)) { $("pop").classList.remove("on"); $("gear").setAttribute("aria-expanded", "false"); } });
-	document.querySelectorAll(".seg button").forEach(function (b) { b.addEventListener("click", function () { setLook(b.dataset.look); }); });
-	$("bg-pick").addEventListener("click", function () { $("bg-file").click(); });
-	$("bg-file").addEventListener("change", function () { var f = this.files && this.files[0]; this.value = ""; pickBackground(f); });
-	$("bg-reset").addEventListener("click", function () { bgPut(null, function () { showBackground(null); bgHint(BG_HINT, false); }); });
-	document.addEventListener("keydown", function (e) {
-		if (!$("home").classList.contains("on")) return;
-		if (e.key === "Enter" && document.activeElement && document.activeElement.tagName !== "A") { launch(); }
-		else if (e.key === "ArrowRight") { select(selected + 1); }
-		else if (e.key === "ArrowLeft") { select(selected - 1); }
-		else if (e.key === "Escape") { $("pop").classList.remove("on"); }
-	});
-	window.addEventListener("resize", function () { var k = sceneKind; sceneKind = "-"; paintBackground(k); });
-	window.addEventListener("pageshow", function () { $("starting").classList.remove("on"); showAccount(); });
+	// ---------------- your Aero account ----------------
+	function account() { return eagJson("aeroaccount") || {}; }
+	function loggedIn() { var a = account(); return !!(a.token && a.username); }
+	function showAccount() {
+		var a = account(), name = loggedIn() ? a.username : "Guest";
+		var letter = loggedIn() ? name.charAt(0).toUpperCase() : "?";
+		[$("avatar"), $("acc-av")].forEach(function (el) { el.textContent = letter; el.classList.toggle("guest", !loggedIn()); });
+		$("acc-title").textContent = name;
+		$("acc-sub").textContent = loggedIn() ? "Logged in to your Aero account" : "Playing as a guest";
+		$("acc-login").hidden = loggedIn();
+		$("acc-logout").hidden = !loggedIn();
+		$("me").title = loggedIn() ? name + " (your Aero account)" : "Guest";
+	}
 
-	function start() {
-		var saved = store("aeroLauncher.selected");
-		var idx = 0;
-		versions.forEach(function (v, i) { if (v.id === saved) idx = i; });
-		renderCards();
+	function api(path, body, token) {
+		var url = serverUrl();
+		if (!url) return Promise.reject({ status: 0, error: "Aero accounts aren't set up on this copy of Aero Client yet." });
+		var headers = { "Content-Type": "application/json" };
+		if (token) headers.Authorization = "Bearer " + token;
+		return fetch(url + path, { method: "POST", headers: headers, body: JSON.stringify(body || {}) }).then(function (res) {
+			return res.json().catch(function () { return {}; }).then(function (data) {
+				if (!res.ok) throw { status: res.status, error: data.error || "Something went wrong (" + res.status + "). Try again." };
+				return data;
+			});
+		}, function () { throw { status: 0, error: "Couldn't reach the Aero server. Check your internet and try again." }; });
+	}
+
+	// ---------------- setup (the first time) ----------------
+	var setupPage = "welcome", accMode = "signup", pendingCode = "", setupFromLauncher = false;
+	var SETUP_DOTS = { welcome: 0, account: 1, forgot: 1, code: 1, done: 2 };
+	function setupPageShow(name) {
+		setupPage = name;
+		["welcome", "account", "forgot", "code", "done"].forEach(function (p) { $("s-" + p).classList.toggle("on", p === name); });
+		var dots = $("setup-dots").children;
+		for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("on", i === SETUP_DOTS[name]);
+		var over = { welcome: "Welcome to", account: "Let's set up your", forgot: "Get back into your", code: "Keep this safe:", done: "You're ready" };
+		var title = { welcome: "Aero Client", account: "Aero Account", forgot: "Aero Account", code: "Recovery Code", done: "All set" };
+		$("setup-over").textContent = over[name];
+		$("setup-title").textContent = title[name];
+		var back = $("setup-back"), next = $("setup-next");
+		back.hidden = name === "welcome" || name === "code" || name === "done";
+		back.textContent = name === "account" && setupFromLauncher ? "Cancel" : "Back";
+		if (name === "welcome") next.textContent = "Get started";
+		else if (name === "account") next.textContent = !serverUrl() ? "Play as a guest" : (accMode === "signup" ? "Make my account" : "Log in");
+		else if (name === "forgot") next.textContent = "Set new password";
+		else if (name === "code") next.textContent = "Next";
+		else next.textContent = setupFromLauncher ? "Back to the launcher" : "Open the launcher";
+		next.disabled = false;
+		if (name === "account") {
+			$("acc-off").hidden = !!serverUrl();
+			$("acc-form").hidden = !serverUrl();
+			$("acc-forgot").parentNode.hidden = !serverUrl() || accMode !== "login";
+			$("acc-confirm-row").hidden = accMode !== "signup";
+			$("acc-pass").setAttribute("autocomplete", accMode === "signup" ? "new-password" : "current-password");
+			document.querySelectorAll(".tabs2 button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mode === accMode ? "true" : "false"); });
+			document.querySelector(".tabs2").hidden = !serverUrl();
+			if (!setupFromLauncher) addGuestButton(); else removeGuestButton();
+			setTimeout(function () { if (serverUrl()) $("acc-name").focus(); }, 60);
+		} else {
+			removeGuestButton();
+		}
+	}
+	// "Play as a guest" sits in the middle of the footer on the account page
+	function addGuestButton() {
+		if ($("setup-guest") || !serverUrl()) return;
+		var b = document.createElement("button");
+		b.className = "btn"; b.id = "setup-guest"; b.type = "button"; b.textContent = "Play as a guest";
+		b.addEventListener("click", function () { saveGuest(); setupPageShow("done"); });
+		$("setup-dots").style.display = "none";
+		$("setup-dots").parentNode.insertBefore(b, $("setup-dots"));
+	}
+	function removeGuestButton() { var g = $("setup-guest"); if (g) g.parentNode.removeChild(g); $("setup-dots").style.display = ""; }
+
+	function saveGuest() {
+		var a = account();
+		if (!(a.token && a.username)) eagSave("aeroaccount", { username: "", token: "", guest: true });
+		showAccount();
+	}
+	function checkName(n) {
+		if (!/^[A-Za-z0-9_]{3,16}$/.test(n)) return "Usernames are 3 to 16 letters, numbers or _ (no spaces).";
+		return "";
+	}
+	function accSubmit() {
+		var name = $("acc-name").value.trim(), pass = $("acc-pass").value, err = $("acc-err");
+		err.textContent = "";
+		var bad = checkName(name);
+		if (bad) { err.textContent = bad; return; }
+		if (accMode === "signup") {
+			if (pass.length < 8) { err.textContent = "Passwords need at least 8 characters."; return; }
+			if (pass !== $("acc-confirm").value) { err.textContent = "The two passwords don't match."; return; }
+		} else if (!pass) { err.textContent = "Type your password."; return; }
+		var next = $("setup-next");
+		next.disabled = true; next.textContent = accMode === "signup" ? "Making your account..." : "Logging in...";
+		api(accMode === "signup" ? "/api/signup" : "/api/login", { username: name, password: pass }).then(function (d) {
+			eagSave("aeroaccount", { username: d.username, token: d.token, guest: false, useName: true });
+			$("acc-pass").value = ""; $("acc-confirm").value = "";
+			showAccount();
+			if (d.recoveryCode) { showCode(d.username, d.recoveryCode); } else { $("done-text").textContent = "Welcome back, " + d.username + "! Pick a version and press Launch."; setupPageShow("done"); }
+		}, function (e) {
+			err.textContent = e.error;
+			setupPageShow("account");
+		});
+	}
+	function showCode(name, code) {
+		pendingCode = code;
+		$("code-text").textContent = code;
+		$("code-saved").checked = false;
+		$("code-name").checked = true;
+		$("code-name-text").textContent = "Use " + name + " as my name in the game";
+		$("code-err").textContent = "";
+		$("done-text").textContent = "Thanks for choosing Aero Client, " + name + "! Pick a version in the launcher and press Launch.";
+		setupPageShow("code");
+	}
+	function forgotSubmit() {
+		var name = $("fg-name").value.trim(), code = $("fg-code").value, pass = $("fg-pass").value, err = $("fg-err");
+		err.textContent = "";
+		if (checkName(name)) { err.textContent = checkName(name); return; }
+		if (!code.trim()) { err.textContent = "Type the recovery code you saved."; return; }
+		if (pass.length < 8) { err.textContent = "Passwords need at least 8 characters."; return; }
+		var next = $("setup-next");
+		next.disabled = true; next.textContent = "Checking...";
+		api("/api/recover", { username: name, recoveryCode: code, newPassword: pass }).then(function (d) {
+			eagSave("aeroaccount", { username: d.username, token: d.token, guest: false, useName: true });
+			$("fg-pass").value = ""; $("fg-code").value = "";
+			showAccount();
+			showCode(d.username, d.recoveryCode);
+		}, function (e) { err.textContent = e.error; setupPageShow("forgot"); });
+	}
+	function setupNext() {
+		if (setupPage === "welcome") setupPageShow("account");
+		else if (setupPage === "account") { if (!serverUrl()) { saveGuest(); setupPageShow("done"); } else accSubmit(); }
+		else if (setupPage === "forgot") forgotSubmit();
+		else if (setupPage === "code") {
+			if (!$("code-saved").checked) { $("code-err").textContent = "Please save your recovery code first. It's the only way back in if you forget your password."; return; }
+			var a = account(); a.useName = $("code-name").checked; eagSave("aeroaccount", a);
+			pendingCode = ""; $("code-text").textContent = "";
+			setupPageShow("done");
+		} else finishSetup();
+	}
+	function setupBack() {
+		if (setupPage === "account") { if (setupFromLauncher) finishSetup(); else setupPageShow("welcome"); }
+		else if (setupPage === "forgot") setupPageShow("account");
+	}
+	function finishSetup() {
+		store("aeroLauncher.setupDone", "1");
+		openLauncher();
+	}
+	function openSetup(fromLauncher) {
+		setupFromLauncher = !!fromLauncher;
+		accMode = fromLauncher ? "login" : "signup";
+		$("acc-err").textContent = "";
+		setupPageShow(fromLauncher ? "account" : "welcome");
+		showScreen("setup");
+	}
+
+	// ---------------- the launcher ----------------
+	function current() { return versions[selected] || versions[0]; }
+	function cardHtml(v, extraClass) {
+		var chip = v.status === "ready" ? "" : '<span class="chip soon">Coming soon</span>';
+		return '<canvas></canvas>' + chip + (v.status === "ready" ? "" : '<span class="lock">' + ICONS.lock + '</span>') + '<span class="lbl">' + esc(extraClass === "vcard" ? "Version " + v.label : v.label) + '</span>';
+	}
+	function paintCard(el, v) { drawScene(el.querySelector("canvas"), v.art, 128, 72, 11 + versions.indexOf(v)); }
+	function renderHome() {
+		var box = $("cards");
+		box.innerHTML = "";
+		versions.forEach(function (v, i) {
+			var b = document.createElement("button");
+			b.className = "card"; b.setAttribute("role", "listitem"); b.setAttribute("aria-pressed", i === selected ? "true" : "false");
+			b.setAttribute("aria-label", v.name + (v.status === "ready" ? "" : ", coming soon"));
+			b.innerHTML = cardHtml(v);
+			paintCard(b, v);
+			b.addEventListener("click", function () { select(i); });
+			b.addEventListener("dblclick", function () { if (v.status === "ready") launch(); });
+			box.appendChild(b);
+		});
+		var more = document.createElement("button");
+		more.className = "card more"; more.setAttribute("aria-label", "All versions"); more.innerHTML = ICONS.dots;
+		more.addEventListener("click", function () { showPage("versions"); });
+		box.appendChild(more);
+	}
+	function updateHero() {
+		var v = current();
+		$("h-title").textContent = v.label;
+		$("h-code").textContent = v.status === "ready" ? v.name + (build.version ? " \u00b7 Aero Client " + build.version : "") : v.name + " \u00b7 coming soon";
+		$("h-launch").disabled = v.status !== "ready";
+		$("h-launch").textContent = v.status === "ready" ? "Launch" : "Coming soon";
+		$("h-note").textContent = v.status === "ready" ? (v.tagline || "") : "This version is still being built. 1.12.2 plays now.";
+		paintBackground(v.art);
+		document.querySelectorAll("#cards .card").forEach(function (c, k) { c.setAttribute("aria-pressed", k === selected ? "true" : "false"); });
+	}
+	function select(i) {
+		selected = i;
+		store("aeroLauncher.selected", versions[i].id);
+		updateHero();
+		renderVersions();
+	}
+	function renderVersions() {
+		var grid = $("vgrid");
+		grid.innerHTML = "";
+		versions.forEach(function (v, i) {
+			var b = document.createElement("button");
+			b.className = "card vcard"; b.setAttribute("aria-pressed", i === selected ? "true" : "false");
+			b.innerHTML = cardHtml(v, "vcard").replace('<canvas></canvas>', '<canvas></canvas><span class="chip" style="' + (v.status === "ready" ? "" : "display:none") + '">Eaglercraft</span>');
+			paintCard(b, v);
+			b.addEventListener("click", function () { select(i); });
+			b.addEventListener("dblclick", function () { if (v.status === "ready") launch(); });
+			grid.appendChild(b);
+		});
+		var v = current(), side = $("vside");
+		var tags = (v.tags || []).map(function (t) { return '<span class="chip plain">' + esc(t) + "</span>"; }).join("");
+		side.innerHTML = '<div class="art"><canvas></canvas></div><h3>' + esc(v.name) + '</h3><div class="tags">' + tags + "</div><p>" + esc(v.about || v.tagline || "") +
+			'</p><div class="vrow"><span>Version</span><select aria-label="Version"><option>' + esc(v.label) + "</option></select></div>" +
+			'<div class="two"><button class="btn primary" id="vs-launch"' + (v.status === "ready" ? "" : " disabled") + ">" + (v.status === "ready" ? "Launch" : "Coming soon") +
+			'</button><button class="btn" id="vs-view">View \u2192</button></div>';
+		drawScene(side.querySelector("canvas"), v.art, 160, 80, 11 + selected);
+		$("vs-launch").addEventListener("click", launch);
+		$("vs-view").addEventListener("click", function () { openVersion(); });
+	}
+	function openVersion() {
+		var v = current();
+		$("v-title").textContent = v.name;
+		$("v-about").textContent = v.about || v.tagline || "";
+		$("v-launch").disabled = v.status !== "ready";
+		$("v-launch").textContent = v.status === "ready" ? "Launch" : "Coming soon";
+		$("v-over-sub").textContent = "Play history and servers for " + v.label;
+		renderStats($("v-stats"), v.status === "ready");
+		renderVersionMods();
+		showPage("version");
+	}
+
+	var page = "home";
+	function showPage(name) {
+		page = name;
+		document.querySelectorAll(".page").forEach(function (p) { p.classList.toggle("on", p.id === "p-" + name); });
+		var nav = name === "version" ? "versions" : name;
+		document.querySelectorAll(".top nav button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.page === nav ? "true" : "false"); });
+		$("aero").classList.toggle("deep", name !== "home");
+		closePops();
+		if (name === "stats") renderStats($("s-stats"), true);
+		if (name === "browse") renderBrowse();
+	}
+
+	// ---------------- pop-ups ----------------
+	function closePops() { document.querySelectorAll(".pop").forEach(function (p) { p.classList.remove("on"); }); }
+	function togglePop(id) {
+		var el = $(id), was = el.classList.contains("on");
+		closePops();
+		if (!was) {
+			el.classList.add("on");
+			if (id === "pop-news") { store("aeroLauncher.seenNews", build.version || "x"); $("bell-dot").classList.remove("on"); }
+		}
+	}
+	function renderNews() {
+		var box = $("news");
+		if (!build.news || !build.news.length) { box.innerHTML = '<p class="hint">No news yet.</p>'; return; }
+		box.innerHTML = build.news.slice(0, 6).map(function (n) {
+			return '<div class="news-item"><b>' + esc(n.title || "Update") + "</b><small>Version " + esc(n.version) + "</small><ul>" +
+				n.items.map(function (it) { return "<li>" + esc(it.text) + "</li>"; }).join("") + "</ul></div>";
+		}).join("");
+		$("bell-dot").classList.toggle("on", !!build.version && store("aeroLauncher.seenNews") !== build.version);
+	}
+
+	// ---------------- mods: what's on (read from and written to the game's own settings) ----------------
+	function gameConfig() { return eagJson("aeroclient"); }
+	function activeMods(cfg) {
+		if (!cfg || !cfg.profiles) return null;
+		var p = cfg.profiles[cfg.activeProfile || "Default"] || cfg.profiles[Object.keys(cfg.profiles)[0]];
+		return p ? (p.modules || (p.modules = {})) : null;
+	}
+	function isOn(m, mods) {
+		if (!mods) return !!m.on;
+		var e = mods[m.name];
+		for (var i = 0; !e && m.old && i < m.old.length; i++) e = mods[m.old[i]];
+		return e && typeof e.enabled === "boolean" ? e.enabled : !!m.on;
+	}
+	function setOn(m, on) {
+		var cfg = gameConfig(), mods = activeMods(cfg);
+		if (!mods) return false;
+		var e = mods[m.name];
+		if (!e) {
+			for (var i = 0; !e && m.old && i < m.old.length; i++) if (mods[m.old[i]]) e = JSON.parse(JSON.stringify(mods[m.old[i]]));
+			e = e || {};
+			mods[m.name] = e;
+		}
+		e.enabled = !!on;
+		return eagSave("aeroclient", cfg);
+	}
+
+	var bState = { cat: "All", q: "", filter: "all", view: store("aeroLauncher.view") || "grid", page: 0 };
+	var PER_PAGE = 12;
+	function filteredMods(cat, q, filter, mods) {
+		q = (q || "").toLowerCase();
+		return modules.filter(function (m) {
+			if (cat !== "All" && m.category !== cat) return false;
+			if (q && (m.name + " " + m.description + " " + m.category).toLowerCase().indexOf(q) < 0) return false;
+			if (filter === "on" && !isOn(m, mods)) return false;
+			if (filter === "off" && isOn(m, mods)) return false;
+			return true;
+		});
+	}
+	function modCard(m, mods, editable) {
+		var on = isOn(m, mods);
+		var el = document.createElement("div");
+		el.className = "mcard panel"; el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", m.name);
+		el.innerHTML = '<div class="art" style="background:' + catArt(m.category) + '"><img alt="" src="' + catIcon(m.category) + '"></div>' +
+			'<div class="body"><div><h3>' + esc(m.name) + '</h3><div class="by">by Aero Client ' + ICONS.check + "</div><p>" + esc(m.description) + "</p></div>" +
+			'<div class="foot"><span class="chip plain">' + esc(m.category) + '</span><button class="switch" role="switch" aria-label="' + esc(m.name) + ' on or off" aria-checked="' +
+			(on ? "true" : "false") + '"' + (editable ? "" : " disabled title=\"Start the game once to change mods here\"") + "></button></div></div>";
+		var sw = el.querySelector(".switch");
+		sw.addEventListener("click", function (e) {
+			e.stopPropagation();
+			var now = sw.getAttribute("aria-checked") !== "true";
+			if (setOn(m, now)) sw.setAttribute("aria-checked", now ? "true" : "false");
+		});
+		el.addEventListener("click", function () { openMod(m); });
+		el.addEventListener("keydown", function (e) { if (e.key === "Enter") openMod(m); });
+		return el;
+	}
+	function renderBrowse() {
+		var mods = activeMods(gameConfig()), editable = !!mods;
+		var cats = $("cats");
+		var counts = { All: modules.length };
+		modules.forEach(function (m) { counts[m.category] = (counts[m.category] || 0) + 1; });
+		cats.innerHTML = "<h4>CATEGORIES</h4>";
+		["All"].concat(CAT_ORDER.filter(function (c) { return counts[c]; })).forEach(function (c) {
+			var b = document.createElement("button");
+			b.setAttribute("aria-pressed", bState.cat === c ? "true" : "false");
+			b.innerHTML = "<span>" + esc(c) + "</span><small>" + counts[c] + "</small>";
+			b.addEventListener("click", function () { bState.cat = c; bState.page = 0; renderBrowse(); });
+			cats.appendChild(b);
+		});
+		var list = filteredMods(bState.cat, bState.q, bState.filter, mods);
+		var pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+		bState.page = Math.min(bState.page, pages - 1);
+		var grid = $("mgrid");
+		grid.className = "mgrid" + (bState.view === "list" ? " list" : "");
+		grid.innerHTML = "";
+		list.slice(bState.page * PER_PAGE, (bState.page + 1) * PER_PAGE).forEach(function (m) { grid.appendChild(modCard(m, mods, editable)); });
+		if (!list.length) grid.innerHTML = '<div class="empty panel">No mods match that. Try another word.</div>';
+		document.querySelectorAll("[data-view]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.view === bState.view ? "true" : "false"); });
+		document.querySelectorAll("[data-filter]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.filter === bState.filter ? "true" : "false"); });
+		renderPager(pages);
+	}
+	function renderPager(pages) {
+		var p = $("pager"), cur = bState.page;
+		p.innerHTML = "";
+		function btn(label, to, opts) {
+			var b = document.createElement("button");
+			b.textContent = label;
+			if (opts && opts.current) b.setAttribute("aria-current", "true");
+			if (to < 0 || to >= pages || (opts && opts.current)) b.disabled = !(opts && opts.current);
+			if (opts && opts.aria) b.setAttribute("aria-label", opts.aria);
+			b.addEventListener("click", function () { if (to >= 0 && to < pages) { bState.page = to; renderBrowse(); $("p-browse").scrollTop = 0; } });
+			p.appendChild(b);
+		}
+		if (pages <= 1) return;
+		btn("\u00ab", 0, { aria: "First page" }); btn("\u2039", cur - 1, { aria: "Previous page" });
+		for (var i = 0; i < pages; i++) {
+			if (pages > 7 && i > 1 && i < pages - 1 && Math.abs(i - cur) > 1) { if (i === 2 || i === pages - 2) { var d = document.createElement("span"); d.textContent = "\u2026"; d.className = "hint"; d.style.alignSelf = "center"; p.appendChild(d); } continue; }
+			btn(String(i + 1), i, { current: i === cur });
+		}
+		btn("\u203a", cur + 1, { aria: "Next page" }); btn("\u00bb", pages - 1, { aria: "Last page" });
+	}
+	function renderVersionMods() {
+		var mods = activeMods(gameConfig()), editable = !!mods, box = $("v-mods");
+		var list = filteredMods("All", $("v-mods-q").value, "all", mods);
+		box.innerHTML = "";
+		list.forEach(function (m) { box.appendChild(modCard(m, mods, editable)); });
+		var on = modules.filter(function (m) { return isOn(m, mods); }).length;
+		$("v-mods-sub").textContent = modules.length + " mods built in, " + on + " on." + (editable ? " Turn them on or off here, or in the game with Right Shift." : " Start the game once, then you can turn them on or off here.");
+	}
+	var modalMod = null, modalFrom = null;
+	function openMod(m) {
+		modalMod = m; modalFrom = document.activeElement;
+		var mods = activeMods(gameConfig());
+		$("m-art").style.background = catArt(m.category);
+		$("m-icon").src = catIcon(m.category);
+		$("m-name").textContent = m.name;
+		$("m-cat").textContent = m.category + " \u00b7 built in";
+		$("m-desc").textContent = m.description;
+		var on = isOn(m, mods);
+		$("m-switch").setAttribute("aria-checked", on ? "true" : "false");
+		$("m-switch").disabled = !mods;
+		$("m-state").textContent = on ? "On" : "Off";
+		$("m-hint").textContent = mods ? "Change its settings in the game: press Right Shift and search for it." : "Start the game once, then you can turn mods on or off here.";
+		$("modal").classList.add("on");
+		$("m-close").focus();
+	}
+	function closeMod() {
+		$("modal").classList.remove("on");
+		if (page === "browse") renderBrowse(); else if (page === "version") renderVersionMods();
+		if (modalFrom && modalFrom.focus) try { modalFrom.focus(); } catch (e) {}
+	}
+
+	// ---------------- stats ----------------
+	function fmt(min) {
+		min = Math.round(min || 0);
+		if (min < 60) return min + "m";
+		var h = Math.floor(min / 60), m = min % 60;
+		return h >= 10 || !m ? h + "h" : h + "h " + m + "m";
+	}
+	function dayKey(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+	var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+	var WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], WEEK_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+	var chartState = { when: "day", range: 14, back: 0 };
+	function plot(values, labels, tips) {
+		var max = Math.max.apply(null, values.concat([1])), top = values.indexOf(Math.max.apply(null, values));
+		var html = '<div class="plot">';
+		[0, 0.5, 1].forEach(function (f) {
+			var y = (1 - f) * 172;
+			html += '<div class="grid" style="top:' + y + 'px"></div><span class="ylab" style="top:' + y + 'px">' + fmt(max * f) + "</span>";
+		});
+		html += '<div class="bars">';
+		values.forEach(function (v, i) {
+			html += '<i class="' + (v > 0 && i === top ? "top" : "") + '" style="height:' + Math.max(1, (v / max) * 100) + '%" data-t="' + esc(tips[i] + ": " + fmt(v)) + '"></i>';
+		});
+		html += '</div><div class="xl">' + labels.map(function (l) { return "<span>" + esc(l) + "</span>"; }).join("") + "</div></div>";
+		return html;
+	}
+	function renderStats(box, real) {
+		var s = eagJson("aerostats") || {};
+		var days = s.days || {}, minutes = s.minutes || 0, sessions = s.sessions || 0;
+		var active = Object.keys(days).filter(function (k) { return days[k] > 0; }).length;
+		var tiles = [["Total playtime", ICONS.clock, fmt(minutes)], ["Sessions", ICONS.play, String(sessions)], ["Avg / session", ICONS.cal, fmt(sessions ? minutes / sessions : 0)],
+			["Active days", ICONS.rocket, String(active)], ["Server joins", ICONS.globe, String(s.joins || 0)]];
+		var html = '<div class="tiles">' + tiles.map(function (t) { return '<div class="tile panel"><div class="k">' + t[1] + esc(t[0]) + '</div><div class="v">' + esc(real ? t[2] : "-") + "</div></div>"; }).join("") + "</div>";
+		if (!real) { box.innerHTML = html + '<div class="empty panel">This version is coming soon.</div>'; return; }
+		// when you play
+		var when = chartState.when, wv, wl, wt, sub;
+		if (when === "day") {
+			wv = (s.weekdays || [0, 0, 0, 0, 0, 0, 0]).slice(0, 7); wl = WEEK; wt = WEEK_LONG;
+			var best = wv.indexOf(Math.max.apply(null, wv));
+			sub = Math.max.apply(null, wv) > 0 ? "Most active on " + WEEK_LONG[best] : "No playtime yet";
+		} else {
+			wv = (s.hours || []).slice(0, 24); while (wv.length < 24) wv.push(0);
+			wl = wv.map(function (_, i) { return i % 6 === 0 ? (i === 0 ? "12a" : i === 12 ? "12p" : (i % 12) + (i < 12 ? "a" : "p")) : ""; });
+			wt = wv.map(function (_, i) { return (i % 12 || 12) + (i < 12 ? " AM" : " PM"); });
+			var bh = wv.indexOf(Math.max.apply(null, wv));
+			sub = Math.max.apply(null, wv) > 0 ? "Most active around " + wt[bh] : "No playtime yet";
+		}
+		// daily playtime
+		var n = chartState.range, end = new Date(); end.setHours(12, 0, 0, 0); end.setDate(end.getDate() - chartState.back * n);
+		var dv = [], dl = [], dt = [], total = 0, first = null;
+		for (var i = n - 1; i >= 0; i--) {
+			var d = new Date(end.getTime()); d.setDate(end.getDate() - i);
+			var v = days[dayKey(d)] || 0;
+			if (!first) first = d;
+			total += v; dv.push(v);
+			var label = MONTHS[d.getMonth()] + " " + d.getDate();
+			dt.push(label);
+			var every = n <= 14 ? 2 : n <= 31 ? 5 : 15;
+			dl.push((n - 1 - i) % every === 0 ? label : "");
+		}
+		var range = MONTHS[first.getMonth()] + " " + first.getDate() + " \u2013 " + MONTHS[end.getMonth()] + " " + end.getDate();
+		html += '<div class="charts"><div class="chart panel"><div class="ch"><div><h3>When you play</h3><small>' + esc(sub) + '</small></div>' +
+			'<div class="seg" data-chart="when"><button aria-pressed="' + (when === "day") + '" data-v="day">Day</button><button aria-pressed="' + (when === "hour") + '" data-v="hour">Hour</button></div></div>' +
+			plot(wv, wl, wt) + '</div><div class="chart panel"><div class="ch"><div><h3>Daily playtime</h3><small>' + esc(fmt(total) + " \u00b7 " + range) + '</small></div>' +
+			'<div class="keys"><button class="icon-btn" data-nav="1" aria-label="Earlier" style="width:30px;height:30px">\u00ab</button><button class="icon-btn" data-nav="-1" aria-label="Later" style="width:30px;height:30px"' +
+			(chartState.back === 0 ? " disabled" : "") + '>\u00bb</button><div class="seg" data-chart="range"><button aria-pressed="' + (n === 14) + '" data-v="14">2W</button><button aria-pressed="' + (n === 30) +
+			'" data-v="30">1M</button><button aria-pressed="' + (n === 90) + '" data-v="90">3M</button></div></div></div>' + plot(dv, dl, dt) + "</div></div>";
+		if (!minutes && !sessions) html += '<p class="hint" style="margin-top:12px">Play a world for a few minutes and your stats show up here.</p>';
+		box.innerHTML = html;
+		box.querySelectorAll("[data-chart] button").forEach(function (b) {
+			b.addEventListener("click", function () {
+				var which = b.parentNode.dataset.chart;
+				if (which === "when") chartState.when = b.dataset.v; else { chartState.range = +b.dataset.v; chartState.back = 0; }
+				renderStats(box, real);
+			});
+		});
+		box.querySelectorAll("[data-nav]").forEach(function (b) {
+			b.addEventListener("click", function () { chartState.back = Math.max(0, chartState.back + (+b.dataset.nav)); renderStats(box, real); });
+		});
+	}
+
+	// ---------------- starting the game ----------------
+	var fetches = { started: false, done: false, failed: false, files: [], urls: {}, waiters: [] };
+	function prefetch() {
+		if (BOOT !== "web" || fetches.started || !window.fetch || location.protocol === "file:") return;
+		fetches.started = true;
+		var list = [{ key: "classes", url: "classes.js", type: "text/javascript" }, { key: "assets", url: "assets.epk", type: "application/octet-stream" }];
+		var left = list.length;
+		list.forEach(function (f) {
+			f.got = 0; f.size = sizes[f.key] || 0;
+			fetches.files.push(f);
+			fetch(f.url).then(function (res) {
+				if (!res.ok) throw new Error("HTTP " + res.status);
+				if (!f.size) f.size = +(res.headers.get("Content-Length") || 0);
+				if (!res.body || !res.body.getReader) return res.blob();
+				var reader = res.body.getReader(), parts = [];
+				function pump() {
+					return reader.read().then(function (r) {
+						if (r.done) return new Blob(parts, { type: f.type });
+						parts.push(r.value); f.got += r.value.length; tell();
+						return pump();
+					});
+				}
+				return pump();
+			}).then(function (blob) {
+				f.got = f.size = Math.max(f.size, blob.size);
+				fetches.urls[f.key] = URL.createObjectURL(blob);
+				if (--left === 0) { fetches.done = true; tell(); }
+			}).catch(function () { fetches.failed = true; tell(); });
+		});
+	}
+	function fetchFraction() {
+		var got = 0, size = 0;
+		fetches.files.forEach(function (f) { got += f.got; size += Math.max(f.size, f.got, 1); });
+		return size ? Math.min(1, got / size) : 0;
+	}
+	function tell() { var w = fetches.waiters.slice(); w.forEach(function (fn) { fn(); }); }
+
+	var bootTimer = 0, revealTimer = 0;
+	function setStart(title, text, frac) {
+		if (title) $("st-title").textContent = title;
+		if (text != null) $("st-text").textContent = text;
+		$("st-bar-wrap").classList.toggle("busy", frac == null);
+		if (frac != null) $("st-bar").style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%";
+	}
+	function startFailed(msg) {
+		launching = false;
+		setStart("Couldn't start Eaglercraft 1.12", msg, 0);
+		$("st-acts").hidden = false;
+	}
+	function launch() {
+		var v = current();
+		if (launching || v.status !== "ready") return;
+		launching = true;
+		closePops();
+		$("st-acts").hidden = true;
+		$("st-small").textContent = "";
+		setStart("Loading Eaglercraft 1.12", "Getting the game ready", 0);
+		showScreen("starting");
+		document.title = "Aero Client " + v.label;
+		if (BOOT === "offline") {
+			// everything is already inside this file: just a moment to get going
+			var t0 = Date.now();
+			var iv = setInterval(function () {
+				var f = Math.min(1, (Date.now() - t0) / 700);
+				setStart(null, null, f);
+				if (f >= 1) { clearInterval(iv); startEngine(); }
+			}, 40);
+			return;
+		}
+		if (location.protocol === "file:") { startFailed("Open this page from a website, or download the offline file to play without one."); return; }
+		prefetch();
+		var t0 = Date.now();
+		var waiter = function () {
+			if (!launching) return;
+			if (fetches.done || fetches.failed) {
+				fetches.waiters.splice(fetches.waiters.indexOf(waiter), 1);
+				// even when it's already downloaded, show "Loading" for a moment so it doesn't flash by
+				var from = fetches.done ? fetchFraction() : 0, wait = Math.max(0, 900 - (Date.now() - t0)), s0 = Date.now();
+				setStart(null, fetches.done ? "Opening the game" : "Downloading the game", from);
+				var iv = setInterval(function () {
+					var k = wait ? Math.min(1, (Date.now() - s0) / wait) : 1;
+					setStart(null, null, from + (1 - from) * k);
+					if (k >= 1) {
+						clearInterval(iv);
+						setTimeout(function () { loadScript(fetches.done ? fetches.urls.classes : "classes.js", fetches.done ? fetches.urls.assets : "assets.epk"); }, 60);
+					}
+				}, 40);
+			} else {
+				var f = fetchFraction(), mb = 0, of = 0;
+				fetches.files.forEach(function (x) { mb += x.got; of += Math.max(x.size, x.got); });
+				setStart(null, "Downloading the game" + (of ? " (" + (mb / 1048576).toFixed(1) + " of " + (of / 1048576).toFixed(1) + " MB)" : ""), f);
+			}
+		};
+		fetches.waiters.push(waiter);
+		waiter();
+	}
+	function loadScript(classesUrl, assetsUrl) {
+		if (typeof window.main === "function") { startEngine(assetsUrl); return; }
+		var s = document.createElement("script");
+		s.src = classesUrl;
+		if (classesUrl.indexOf("blob:") === 0) window.eaglercraftXClientScriptURL = classesUrl; // for singleplayer's worker
+		s.onload = function () { startEngine(assetsUrl); };
+		s.onerror = function () { startFailed("The game didn't download. Check your internet and try again."); };
+		document.head.appendChild(s);
+	}
+	function startEngine(assetsUrl) {
+		setStart("Starting Up Eaglercraft 1.12", "Starting up", 0);
+		if (BOOT !== "offline") {
+			window.eaglercraftXOpts = {
+				demoMode: false, container: "game_frame", assetsURI: assetsUrl || "assets.epk", localesURI: "lang/", worldsDB: "worlds",
+				logInvalidCerts: true, crashOnUncaughtExceptions: true
+			};
+		} else {
+			window.eaglercraftXOpts = window.eaglercraftXOpts || {};
+			window.eaglercraftXOpts.container = "game_frame";
+		}
+		window.__aeroBoot = function (p, text) { if (!finished) { setStart(null, text ? text : null, p); if (p >= 1) revealSoon(1500); } };
+		window.__aeroReady = function () { revealSoon(250); };
+		window.__aeroNeedKey = function () { reveal(); }; // the game waits for a key or click: show it
+		window.addEventListener("error", onBootError);
+		// if the game never says it's ready (an old build, or it crashed), show it anyway
+		bootTimer = setTimeout(reveal, 90000);
+		setTimeout(function () {
+			try { window.main(); } catch (e) { startFailed("Something went wrong starting the game. Reload the page and try again."); }
+		}, 30);
+	}
+	function onBootError() { if (!finished) revealSoon(2500); }
+	function revealSoon(ms) { clearTimeout(revealTimer); revealTimer = setTimeout(reveal, ms); }
+	function reveal() {
+		if (finished) return;
+		finished = true;
+		clearTimeout(bootTimer); clearTimeout(revealTimer);
+		window.removeEventListener("error", onBootError);
+		document.removeEventListener("keydown", onKey, true);
+		window.removeEventListener("resize", onResize);
+		window.__aeroBoot = null; window.__aeroReady = null; window.__aeroNeedKey = null;
+		var root = $("aero");
+		root.classList.add("gone");
+		setTimeout(function () { if (root.parentNode) root.parentNode.removeChild(root); if (bgUrl) URL.revokeObjectURL(bgUrl); }, 650);
+	}
+
+	// ---------------- keys and clicks ----------------
+	function onKey(e) {
+		if (finished || launching) return;
+		if (e.key === "Escape") { if ($("modal").classList.contains("on")) closeMod(); else closePops(); return; }
+		if (!$("launcher").classList.contains("on")) {
+			if (e.key === "Enter" && $("setup").classList.contains("on") && e.target.tagName !== "BUTTON") { e.preventDefault(); setupNext(); }
+			return;
+		}
+		var typing = /INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+		if (page === "home" && !typing && !$("modal").classList.contains("on")) {
+			if (e.key === "Enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); launch(); }
+			else if (e.key === "ArrowRight") select((selected + 1) % versions.length);
+			else if (e.key === "ArrowLeft") select((selected + versions.length - 1) % versions.length);
+		}
+	}
+	function onResize() { var k = sceneKind; sceneKind = null; paintBackground(k || "forest"); }
+
+	function wire() {
+		document.addEventListener("keydown", onKey, true);
+		window.addEventListener("resize", onResize);
+		$("setup-next").addEventListener("click", setupNext);
+		$("setup-back").addEventListener("click", setupBack);
+		document.querySelectorAll(".tabs2 button").forEach(function (b) {
+			b.addEventListener("click", function () { accMode = b.dataset.mode; $("acc-err").textContent = ""; setupPageShow("account"); });
+		});
+		$("acc-forgot").addEventListener("click", function () { $("fg-name").value = $("acc-name").value; $("fg-err").textContent = ""; setupPageShow("forgot"); });
+		$("code-copy").addEventListener("click", function () {
+			var b = $("code-copy");
+			try { navigator.clipboard.writeText(pendingCode).then(function () { b.textContent = "Copied"; }, function () { b.textContent = "Select it and copy"; }); } catch (e) { b.textContent = "Select it and copy"; }
+			setTimeout(function () { b.textContent = "Copy"; }, 2000);
+		});
+		document.querySelectorAll(".top nav button").forEach(function (b) { b.addEventListener("click", function () { showPage(b.dataset.page); }); });
+		document.querySelectorAll("[data-go]").forEach(function (b) { b.addEventListener("click", function () { showPage(b.dataset.go); }); });
+		$("brand").addEventListener("click", function () { showPage("home"); });
+		$("h-launch").addEventListener("click", launch);
+		$("h-view").addEventListener("click", openVersion);
+		$("v-launch").addEventListener("click", launch);
+		document.querySelectorAll("[data-pop]").forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); togglePop(b.dataset.pop); }); });
+		document.addEventListener("click", function (e) {
+			var inside = false;
+			document.querySelectorAll(".pop").forEach(function (p) { if (p.contains(e.target)) inside = true; });
+			if (!inside) closePops();
+		});
+		document.querySelectorAll("#look button").forEach(function (b) { b.addEventListener("click", function () { setLook(b.dataset.look); }); });
+		$("bg-pick").addEventListener("click", function () { $("bg-file").click(); });
+		$("bg-file").addEventListener("change", function () { var f = this.files && this.files[0]; this.value = ""; pickBackground(f); });
+		$("bg-reset").addEventListener("click", function () { bgPut(null, function () { showBackground(null); bgHint(BG_HINT, false); }); });
+		$("acc-login").addEventListener("click", function () { closePops(); openSetup(true); });
+		$("acc-logout").addEventListener("click", function () {
+			var a = account();
+			if (a.token) api("/api/logout", {}, a.token).catch(function () {});
+			eagSave("aeroaccount", { username: "", token: "", guest: true });
+			showAccount(); closePops();
+		});
+		document.querySelectorAll(".tabbar button").forEach(function (b) {
+			b.addEventListener("click", function () {
+				document.querySelectorAll(".tabbar button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+				document.querySelectorAll(".tab").forEach(function (t) { t.classList.toggle("on", t.id === "t-" + b.dataset.tab); });
+				if (b.dataset.tab === "mods") renderVersionMods();
+			});
+		});
+		$("v-mods-q").addEventListener("input", renderVersionMods);
+		$("b-q").addEventListener("input", function () { bState.q = this.value; bState.page = 0; renderBrowse(); });
+		document.querySelectorAll("[data-view]").forEach(function (b) { b.addEventListener("click", function () { bState.view = b.dataset.view; store("aeroLauncher.view", bState.view); renderBrowse(); }); });
+		document.querySelectorAll("[data-filter]").forEach(function (b) { b.addEventListener("click", function () { bState.filter = b.dataset.filter; bState.page = 0; renderBrowse(); }); });
+		$("m-close").addEventListener("click", closeMod);
+		$("modal").addEventListener("click", function (e) { if (e.target === $("modal")) closeMod(); });
+		$("m-switch").addEventListener("click", function () {
+			var now = $("m-switch").getAttribute("aria-checked") !== "true";
+			if (modalMod && setOn(modalMod, now)) { $("m-switch").setAttribute("aria-checked", now ? "true" : "false"); $("m-state").textContent = now ? "On" : "Off"; }
+		});
+		$("set-setup").addEventListener("click", function () {
+			var cfg = gameConfig();
+			if (cfg && cfg.client) { cfg.client.setupSeen = false; eagSave("aeroclient", cfg); $("set-msg").textContent = "The setup shows the next time you launch."; }
+			else $("set-msg").textContent = "The setup already shows the first time you launch.";
+		});
+		$("set-stats").addEventListener("click", function () {
+			if (!window.confirm("Clear your play stats? Your worlds and settings aren't touched.")) return;
+			store("_eaglercraftX.aerostats", null);
+			renderStats($("v-stats"), true);
+			$("set-msg").textContent = "Play stats cleared.";
+		});
+		$("st-retry").addEventListener("click", function () { launching = false; fetches = { started: false, done: false, failed: false, files: [], urls: {}, waiters: [] }; launch(); });
+		$("st-back").addEventListener("click", function () { launching = false; openLauncher(); });
+	}
+
+	function openLauncher() {
+		showAccount();
+		renderHome();
+		updateHero();
 		renderVersions();
 		renderNews();
-		select(idx);
+		showPage(page === "version" ? "versions" : page);
+		showScreen("launcher");
+		prefetch(); // start downloading the game now, so Launch is quick
 	}
 
-	setLook(store("aeroLauncher.look") === "light" ? "light" : "dark");
-	showAccount();
+	// ---------------- loading bar, then setup or the launcher ----------------
+	function loadData(done) {
+		if (DATA) {
+			versions = DATA.versions || []; modules = DATA.modules || []; build = { version: DATA.version || "", news: DATA.news || [] }; sizes = DATA.sizes || {};
+			return done();
+		}
+		// a plain copy of this page (for testing): read the files next to it
+		function get(url) { return fetch(url, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+		Promise.all([get("versions.json"), get("modules.json"), get("build.json")]).then(function (r) {
+			versions = r[0] || []; modules = r[1] || []; build = r[2] || build; sizes = (r[2] && r[2].sizes) || {};
+			if (r[2] && r[2].server && !DATA) DATA = { server: r[2].server };
+			done();
+		});
+	}
+	function start() {
+		setLook(store("aeroLauncher.look") === "light" ? "light" : "dark");
+		paintBackground("forest");
+		bgGet(function (b) { if (b) showBackground(b); });
+		var t0 = Date.now(), ready = false, MIN = 1100;
+		loadData(function () {
+			if (!versions.length) versions = [{ id: "1.12.2", label: "1.12.2", name: "Eaglercraft 1.12.2", status: "ready", art: "forest" }];
+			var want = store("aeroLauncher.selected");
+			versions.forEach(function (v, i) { if (v.id === want) selected = i; });
+			if (versions[selected].status !== "ready") selected = 0;
+			$("ver").textContent = (build.version || "") + (DATA && DATA.built && DATA.built.charAt(0) !== "$" ? " (built " + DATA.built + ")" : "");
+			if (BOOT === "offline") $("offline-link").hidden = true;
+			wire();
+			ready = true;
+		});
+		var iv = setInterval(function () {
+			var f = Math.min(1, (Date.now() - t0) / MIN);
+			$("load-bar").style.width = Math.round((ready ? f : Math.min(f, 0.9)) * 100) + "%";
+			if (f >= 1 && ready) {
+				clearInterval(iv);
+				$("load-text").textContent = "Ready";
+				setTimeout(function () {
+					var a = account();
+					var setupDone = store("aeroLauncher.setupDone") === "1" || !!(a.token && a.username) || a.guest === true;
+					if (setupDone) openLauncher(); else openSetup(false);
+				}, 180);
+			}
+		}, 40);
+	}
 	start();
-	bgThumbDefault();
-	bgGet(function (b) { if (b) showBackground(b); });
-
-	// newer info from the site, if it's there (not needed to work)
-	function getJson(url, done) {
-		try {
-			fetch(url, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) done(j); }).catch(function () {});
-		} catch (e) {}
-	}
-	getJson("versions.json", function (j) {
-		if (j && Array.isArray(j.versions) && j.versions.length) { versions = j.versions; start(); }
-	});
-	getJson("build.json", function (j) {
-		build = j || build;
-		renderNews();
-		select(selected);
-	});
 })();
 </script>
+<!--AERO_GAME-->
 </body>
 </html>

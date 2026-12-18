@@ -7,6 +7,35 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [2.4.0] - 2026-12-18
+
+Step 34 (Part 2): the launcher, like OneClient's.
+
+### Added
+- **The new Aero Launcher**, in the website *and* the offline file:
+  a loading bar, then the first-time **setup** (make your Aero account or log
+  in on the website, save your recovery code, or play as a guest), then the
+  launcher. It never jumps straight into the game.
+- Launcher pages: **Home** (a big picture, the version, Launch and version
+  cards), **Versions** (cards and a side panel with Launch and View →), a
+  page for each version (**Overview**, **Mods**, **Settings**), **Browse**
+  (all 152 Aero mods: categories, search, cards or a list, and on/off
+  switches that change the game's own settings) and **Stats**.
+- **Stats:** total playtime, sessions, average session, active days, server
+  joins, and "When you play" (by day or hour) and "Daily playtime" (2 weeks,
+  a month or 3 months) charts. The game keeps them in this browser only.
+- **Launch** starts the game in the same page: "**Loading Eaglercraft
+  1.12**" (downloading, with the size), then "**Starting Up Eaglercraft
+  1.12**" with the game's own progress (fonts, textures...), then the game.
+  The launcher starts downloading the game in the background, so Launch is
+  quick.
+- A bell for What's new, and your account at the top right (log in, log out).
+
+### Changed
+- The game's own setup skips the account part when the launcher already did
+  it, and uses your account name in the game if you ticked that.
+- `play.html` is still there: the game on its own, without the launcher.
+
 ## [2.3.0] - 2026-12-18
 
 Step 33 (Part 2, step 3): Aero mods.

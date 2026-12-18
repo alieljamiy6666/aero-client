@@ -1412,6 +1412,7 @@ public class PlatformInput {
 	public static void pressAnyKeyScreen() {
 		IClientConfigAdapter cfgAdapter = PlatformRuntime.getClientConfigAdapter();
 		if(isLikelyMobileBrowser) {
+			AeroExtras.needKey(); // Aero Client: the launcher page gets out of the way of this screen
 			EarlyLoadScreen.paintEnable(PlatformOpenGL.checkVAOCapable());
 			try {
 				isOnMobilePressAnyKey = true;
@@ -1421,6 +1422,7 @@ public class PlatformInput {
 			}
 		}else {
 			if(mouseEvents.isEmpty() && keyEvents.isEmpty() && !hasBeenActiveTeaVM(false)) {
+				AeroExtras.needKey(); // Aero Client: the launcher page gets out of the way of this screen
 				EarlyLoadScreen.paintEnable(PlatformOpenGL.checkVAOCapable());
 				
 				while(mouseEvents.isEmpty() && keyEvents.isEmpty()) {

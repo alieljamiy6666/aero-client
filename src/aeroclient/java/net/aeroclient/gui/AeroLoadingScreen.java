@@ -60,6 +60,7 @@ public final class AeroLoadingScreen {
 		if (disabled) {
 			return;
 		}
+		net.lax1dude.eaglercraft.internal.AeroExtras.bootProgress(target, newStatus); // the launcher's "Starting Up" bar
 		try {
 			status = newStatus;
 			float start = shownProgress;
