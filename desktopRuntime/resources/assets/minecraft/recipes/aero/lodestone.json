@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "SSS",
+        "S#S",
+        "SSS"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:stonebrick",
+            "data": 3
+        },
+        "#": {
+            "item": "minecraft:netherite_ingot",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:lodestone",
+        "count": 1,
+        "data": 0
+    }
+}

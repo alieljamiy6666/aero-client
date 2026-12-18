@@ -98,6 +98,15 @@ public class Chunk {
 	 */
 	private boolean isModified;
 
+	/** Aero Client (1.20): this chunk has its deepslate layer (new, or converted when loaded). */
+	public boolean aeroDeepslate;
+
+	/**
+	 * Aero Client (Minecraft 1.20), Nether chunks: 0 = saved before the 1.20
+	 * biomes, 1 = has its biomes and ground but not yet its plants, 2 = done.
+	 */
+	public byte aeroNether120;
+
 	/**
 	 * Whether this Chunk has any Entities and thus requires saving on every tick
 	 */
@@ -884,6 +893,14 @@ public class Chunk {
 			if (generator.generateStructures(this, this.xPosition, this.zPosition)) {
 				this.setChunkModified();
 			}
+
+			// Aero Client (Minecraft 1.20): the plants of an old Nether chunk, once its neighbours are loaded
+			if (this.aeroNether120 == 1 && generator instanceof net.minecraft.world.gen.ChunkGeneratorHell) {
+				this.aeroNether120 = 2;
+				((net.minecraft.world.gen.ChunkGeneratorHell) generator).decorateOldChunk(this.xPosition,
+						this.zPosition);
+				this.setChunkModified();
+			}
 		} else {
 			this.checkLight();
 			generator.populate(this.xPosition, this.zPosition);
@@ -1048,7 +1065,56 @@ public class Chunk {
 		}
 
 		Biome biome1 = Biome.getBiome(k);
+
+		// Aero Client (Minecraft 1.20): underground biomes (Lush Caves)
+		Biome cave = net.minecraft.world.biome.AeroCaveBiomes.caveBiome(this, pos);
+
+		if (cave != null) {
+			return cave;
+		}
+
 		return biome1 == null ? Biomes.PLAINS : biome1;
+	}
+
+	/** Aero Client: which columns of this chunk have lush caves (0 = not worked out yet, 1 = no, 2 = yes). */
+	private final byte[] aeroLushColumns = new byte[256];
+	/** Aero Client: the ground height of lush columns + 1 (0 = not worked out yet). */
+	private final short[] aeroGround = new short[256];
+	private long aeroLushSeed;
+
+	/** The ground height of a column (see AeroCaveBiomes.isGround), worked out once. */
+	public int aeroGroundHeight(int lx, int lz) {
+		int i = lz << 4 | lx;
+
+		if (this.aeroGround[i] == 0) {
+			int y = this.getHeightValue(lx, lz);
+
+			while (y > 0 && !net.minecraft.world.biome.AeroCaveBiomes
+					.isGround(this.getBlockState(lx, y - 1, lz).getMaterial())) {
+				--y;
+			}
+
+			this.aeroGround[i] = (short) (y + 1);
+		}
+
+		return this.aeroGround[i] - 1;
+	}
+
+	public boolean isLushColumn(int lx, int lz, long lushSeed) {
+		if (this.aeroLushSeed != lushSeed) {
+			java.util.Arrays.fill(this.aeroLushColumns, (byte) 0);
+			java.util.Arrays.fill(this.aeroGround, (short) 0);
+			this.aeroLushSeed = lushSeed;
+		}
+
+		int i = lz << 4 | lx;
+
+		if (this.aeroLushColumns[i] == 0) {
+			this.aeroLushColumns[i] = (byte) (net.minecraft.world.biome.AeroCaveBiomes.lushArea(lushSeed,
+					this.xPosition * 16 + lx, this.zPosition * 16 + lz) ? 2 : 1);
+		}
+
+		return this.aeroLushColumns[i] == 2;
 	}
 
 	/**

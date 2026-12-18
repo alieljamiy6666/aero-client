@@ -58,15 +58,20 @@ public class BlockFenceGate extends BlockHorizontal {
 	 * Get the actual Block state of this Block at the given position. This applies
 	 * properties not visible in the metadata, such as fence connections.
 	 */
+	/** Aero Client: 1.20 walls (deepslate) lower a gate the same way cobblestone walls do. */
+	private static boolean isWall(Block b) {
+		return b == Blocks.COBBLESTONE_WALL || b instanceof BlockAeroWall;
+	}
+
 	public IBlockState getActualState(IBlockState state, IBlockAccess worldIn, BlockPos pos) {
 		EnumFacing.Axis enumfacing$axis = ((EnumFacing) state.getValue(FACING)).getAxis();
 
 		if (enumfacing$axis == EnumFacing.Axis.Z
-				&& (worldIn.getBlockState(pos.west()).getBlock() == Blocks.COBBLESTONE_WALL
-						|| worldIn.getBlockState(pos.east()).getBlock() == Blocks.COBBLESTONE_WALL)
+				&& (isWall(worldIn.getBlockState(pos.west()).getBlock())
+						|| isWall(worldIn.getBlockState(pos.east()).getBlock()))
 				|| enumfacing$axis == EnumFacing.Axis.X
-						&& (worldIn.getBlockState(pos.north()).getBlock() == Blocks.COBBLESTONE_WALL
-								|| worldIn.getBlockState(pos.south()).getBlock() == Blocks.COBBLESTONE_WALL)) {
+						&& (isWall(worldIn.getBlockState(pos.north()).getBlock())
+								|| isWall(worldIn.getBlockState(pos.south()).getBlock()))) {
 			state = state.withProperty(IN_WALL, Boolean.valueOf(true));
 		}
 

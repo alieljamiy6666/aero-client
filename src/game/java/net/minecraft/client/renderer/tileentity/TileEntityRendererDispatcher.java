@@ -72,6 +72,13 @@ public class TileEntityRendererDispatcher {
 		this.mapSpecialRenderers.put(TileEntityStructure.class, new TileEntityStructureRenderer());
 		this.mapSpecialRenderers.put(TileEntityShulkerBox.class, new TileEntityShulkerBoxRenderer(new ModelShulker()));
 		this.mapSpecialRenderers.put(TileEntityBed.class, new TileEntityBedRenderer());
+		// Aero Client (Minecraft 1.20)
+		this.mapSpecialRenderers.put(net.minecraft.tileentity.TileEntityDecoratedPot.class,
+				new TileEntityDecoratedPotRenderer());
+		this.mapSpecialRenderers.put(net.minecraft.tileentity.TileEntityHangingSign.class,
+				new TileEntityHangingSignRenderer());
+		this.mapSpecialRenderers.put(net.minecraft.tileentity.TileEntityCampfire.class,
+				new TileEntityCampfireRenderer());
 
 		for (TileEntitySpecialRenderer<?> tileentityspecialrenderer : this.mapSpecialRenderers.values()) {
 			tileentityspecialrenderer.setRendererDispatcher(this);

@@ -92,6 +92,33 @@ public class ItemDye extends Item {
 	public static boolean applyBonemeal(ItemStack stack, World worldIn, BlockPos target) {
 		IBlockState iblockstate = worldIn.getBlockState(target);
 
+		// Aero Client (Minecraft 1.20): netherrack next to nylium grows nylium
+		if (iblockstate.getBlock() == Blocks.NETHERRACK) {
+			if (!worldIn.isAirBlock(target.up())) {
+				return false;
+			}
+
+			boolean near = false;
+
+			for (BlockPos p : BlockPos.getAllInBox(target.add(-1, -1, -1), target.add(1, 1, 1))) {
+				if (worldIn.getBlockState(p).getBlock() instanceof net.minecraft.block.BlockNylium) {
+					near = true;
+					break;
+				}
+			}
+
+			if (!near) {
+				return false;
+			}
+
+			if (!worldIn.isRemote) {
+				net.minecraft.block.BlockNylium.growNetherrack(worldIn, target);
+				stack.func_190918_g(1);
+			}
+
+			return true;
+		}
+
 		if (iblockstate.getBlock() instanceof IGrowable) {
 			IGrowable igrowable = (IGrowable) iblockstate.getBlock();
 

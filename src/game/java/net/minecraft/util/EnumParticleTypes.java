@@ -22,7 +22,21 @@ public enum EnumParticleTypes {
 	BLOCK_CRACK("blockcrack", 37, false, 1), BLOCK_DUST("blockdust", 38, false, 1), WATER_DROP("droplet", 39, false),
 	ITEM_TAKE("take", 40, false), MOB_APPEARANCE("mobappearance", 41, true), DRAGON_BREATH("dragonbreath", 42, false),
 	END_ROD("endRod", 43, false), DAMAGE_INDICATOR("damageIndicator", 44, true), SWEEP_ATTACK("sweepAttack", 45, true),
-	FALLING_DUST("fallingdust", 46, false, 1), TOTEM("totem", 47, false), SPIT("spit", 48, true);
+	FALLING_DUST("fallingdust", 46, false, 1), TOTEM("totem", 47, false), SPIT("spit", 48, true),
+	// Aero Client (Minecraft 1.20); vanilla servers never send these
+	CAMPFIRE_COSY_SMOKE("campfire_cosy_smoke", 49, true), CAMPFIRE_SIGNAL_SMOKE("campfire_signal_smoke", 50, true),
+	DRIPPING_HONEY("dripping_honey", 51, false), FALLING_NECTAR("falling_nectar", 52, false),
+	SMALL_FLAME("small_flame", 53, false), GLOW("glow", 54, false), GLOW_SQUID_INK("glow_squid_ink", 55, false),
+	SQUID_INK("squid_ink", 56, false),
+	// Aero Client (Minecraft 1.20 batch 6)
+	SOUL_FIRE_FLAME("soul_fire_flame", 57, false), SOUL("soul", 58, false),
+	DRIPPING_OBSIDIAN_TEAR("dripping_obsidian_tear", 59, false),
+	FALLING_OBSIDIAN_TEAR("falling_obsidian_tear", 60, false),
+	LANDING_OBSIDIAN_TEAR("landing_obsidian_tear", 61, false), CRIMSON_SPORE("crimson_spore", 62, false),
+	WARPED_SPORE("warped_spore", 63, false), ASH("ash", 64, false), WHITE_ASH("white_ash", 65, false),
+	SPORE_BLOSSOM_AIR("spore_blossom_air", 66, false), FALLING_SPORE_BLOSSOM("falling_spore_blossom", 67, false),
+	// Aero Client (Minecraft 1.20 batch 7)
+	REVERSE_PORTAL("reverse_portal", 68, false);
 
 	private final String particleName;
 	private final int particleID;

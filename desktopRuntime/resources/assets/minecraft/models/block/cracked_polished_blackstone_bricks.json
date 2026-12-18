@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/cube_all",
+    "textures": {
+        "all": "blocks/cracked_polished_blackstone_bricks"
+    }
+}

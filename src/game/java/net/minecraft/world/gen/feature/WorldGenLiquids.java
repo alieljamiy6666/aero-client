@@ -16,31 +16,31 @@ public class WorldGenLiquids extends WorldGenerator {
 	}
 
 	public boolean generate(World worldIn, EaglercraftRandom rand, BlockPos position) {
-		if (worldIn.getBlockState(position.up()).getBlock() != Blocks.STONE) {
+		if (!isStone(worldIn.getBlockState(position.up()).getBlock())) {
 			return false;
-		} else if (worldIn.getBlockState(position.down()).getBlock() != Blocks.STONE) {
+		} else if (!isStone(worldIn.getBlockState(position.down()).getBlock())) {
 			return false;
 		} else {
 			IBlockState iblockstate = worldIn.getBlockState(position);
 
-			if (iblockstate.getMaterial() != Material.AIR && iblockstate.getBlock() != Blocks.STONE) {
+			if (iblockstate.getMaterial() != Material.AIR && !isStone(iblockstate.getBlock())) {
 				return false;
 			} else {
 				int i = 0;
 
-				if (worldIn.getBlockState(position.west()).getBlock() == Blocks.STONE) {
+				if (isStone(worldIn.getBlockState(position.west()).getBlock())) {
 					++i;
 				}
 
-				if (worldIn.getBlockState(position.east()).getBlock() == Blocks.STONE) {
+				if (isStone(worldIn.getBlockState(position.east()).getBlock())) {
 					++i;
 				}
 
-				if (worldIn.getBlockState(position.north()).getBlock() == Blocks.STONE) {
+				if (isStone(worldIn.getBlockState(position.north()).getBlock())) {
 					++i;
 				}
 
-				if (worldIn.getBlockState(position.south()).getBlock() == Blocks.STONE) {
+				if (isStone(worldIn.getBlockState(position.south()).getBlock())) {
 					++i;
 				}
 
@@ -71,5 +71,10 @@ public class WorldGenLiquids extends WorldGenerator {
 				return true;
 			}
 		}
+	}
+
+	/** Aero Client (1.20): springs also form in the deepslate layer. */
+	private static boolean isStone(net.minecraft.block.Block block) {
+		return block == Blocks.STONE || block == net.minecraft.block.AeroBlocks.DEEPSLATE;
 	}
 }

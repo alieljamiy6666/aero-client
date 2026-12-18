@@ -46,6 +46,9 @@ public class BiomeHills extends Biome {
 
 			if (worldIn.getBlockState(blockpos).getBlock() == Blocks.STONE) {
 				worldIn.setBlockState(blockpos, Blocks.EMERALD_ORE.getDefaultState(), 2);
+			} else if (worldIn.getBlockState(blockpos).getBlock() == net.minecraft.block.AeroBlocks.DEEPSLATE) {
+				// Aero Client (1.20): emeralds in the deepslate layer
+				worldIn.setBlockState(blockpos, net.minecraft.block.AeroBlocks.DEEPSLATE_EMERALD_ORE.getDefaultState(), 2);
 			}
 		}
 
@@ -54,6 +57,12 @@ public class BiomeHills extends Biome {
 			int l1 = rand.nextInt(64);
 			int i2 = rand.nextInt(16);
 			this.theWorldGenerator.generate(worldIn, rand, pos.add(k1, l1, i2));
+		}
+
+		// Aero Client (Minecraft 1.20): cherry groves, added after vanilla decoration
+		// so the same seed still gives the same vanilla mountains.
+		if (rand.nextInt(5) == 0) {
+			net.minecraft.world.gen.feature.WorldGenCherryTree.decorateGrove(worldIn, rand, pos);
 		}
 	}
 

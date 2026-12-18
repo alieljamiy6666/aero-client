@@ -56,6 +56,16 @@ public class ItemBucket extends Item {
 					IBlockState iblockstate = itemStackIn.getBlockState(blockpos);
 					Material material = iblockstate.getMaterial();
 
+					// Aero Client (Minecraft 1.20): take the water out of a waterlogged block
+					if (net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate)) {
+						itemStackIn.setBlockState(blockpos,
+								net.minecraft.block.AeroWaterlogging.withWaterlogged(iblockstate, false), 11);
+						worldIn.addStat(StatList.getObjectUseStats(this));
+						worldIn.playSound(SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
+						return new ActionResult<ItemStack>(EnumActionResult.SUCCESS,
+								this.fillBucket(itemstack, worldIn, Items.WATER_BUCKET));
+					}
+
 					if (material == Material.WATER
 							&& ((Integer) iblockstate.getValue(BlockLiquid.LEVEL)).intValue() == 0) {
 						itemStackIn.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 11);
@@ -75,6 +85,20 @@ public class ItemBucket extends Item {
 					}
 				}
 			} else {
+				// Aero Client (Minecraft 1.20): a water bucket waterlogs the block (a plant too) it's used on
+				RayTraceResult outline = this.containedBlock == Blocks.FLOWING_WATER ? this.aeroRayTraceOutline(itemStackIn, worldIn) : null;
+				BlockPos wetPos = outline != null && outline.typeOfHit == RayTraceResult.Type.BLOCK
+						&& net.minecraft.block.AeroWaterlogging.canHoldWater(itemStackIn.getBlockState(outline.getBlockPos()))
+								? outline.getBlockPos() : blockpos;
+
+				if (this.containedBlock == Blocks.FLOWING_WATER && worldIn.canPlayerEdit(wetPos, raytraceresult.sideHit, itemstack)
+						&& tryWaterlog(worldIn, itemStackIn, wetPos)) {
+					worldIn.addStat(StatList.getObjectUseStats(this));
+					return !worldIn.capabilities.isCreativeMode
+							? new ActionResult(EnumActionResult.SUCCESS, new ItemStack(Items.BUCKET))
+							: new ActionResult(EnumActionResult.SUCCESS, itemstack);
+				}
+
 				boolean flag1 = itemStackIn.getBlockState(blockpos).getBlock().isReplaceable(itemStackIn, blockpos);
 				BlockPos blockpos1 = flag1 && raytraceresult.sideHit == EnumFacing.UP ? blockpos
 						: blockpos.offset(raytraceresult.sideHit);
@@ -113,6 +137,38 @@ public class ItemBucket extends Item {
 				return emptyBuckets;
 			}
 		}
+	}
+
+	/**
+	 * Aero Client (Minecraft 1.20): fills a block that can hold water (not in
+	 * the Nether, where the water boils away).
+	 */
+	public static boolean tryWaterlog(@Nullable EntityPlayer player, World worldIn, BlockPos posIn) {
+		IBlockState s = worldIn.getBlockState(posIn);
+
+		if (!net.minecraft.block.AeroWaterlogging.canHoldWater(s) || net.minecraft.block.AeroWaterlogging.isWaterlogged(s)
+				|| worldIn.provider.doesWaterVaporize()) {
+			return false;
+		}
+
+		worldIn.setBlockState(posIn, net.minecraft.block.AeroWaterlogging.withWaterlogged(s, true), 11);
+		net.minecraft.block.AeroWaterlogging.flowOut(worldIn, posIn);
+		worldIn.playSound(player, posIn, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+		return true;
+	}
+
+	/** {@link #tryWaterlog} with no sound (the mob buckets play their own). */
+	public static boolean tryWaterlogQuietly(World worldIn, BlockPos posIn) {
+		IBlockState s = worldIn.getBlockState(posIn);
+
+		if (!net.minecraft.block.AeroWaterlogging.canHoldWater(s) || net.minecraft.block.AeroWaterlogging.isWaterlogged(s)
+				|| worldIn.provider.doesWaterVaporize()) {
+			return false;
+		}
+
+		worldIn.setBlockState(posIn, net.minecraft.block.AeroWaterlogging.withWaterlogged(s, true), 11);
+		net.minecraft.block.AeroWaterlogging.flowOut(worldIn, posIn);
+		return true;
 	}
 
 	public boolean tryPlaceContainedLiquid(@Nullable EntityPlayer player, World worldIn, BlockPos posIn) {

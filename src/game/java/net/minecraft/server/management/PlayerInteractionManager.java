@@ -269,6 +269,12 @@ public class PlayerInteractionManager {
 				this.theWorld.playEvent(this.thisPlayerMP, 2001, pos, Block.getStateId(iblockstate));
 				boolean flag1 = this.removeBlock(pos);
 
+				// Aero Client (1.20): piglins guard their gold
+				if (flag1 && (block == net.minecraft.init.Blocks.GOLD_BLOCK || block == net.minecraft.init.Blocks.GOLD_ORE
+						|| block == net.minecraft.block.AeroBlocks.GILDED_BLACKSTONE)) {
+					net.minecraft.entity.monster.EntityPiglin.angerNearby(this.thisPlayerMP);
+				}
+
 				if (this.isCreative()) {
 					this.thisPlayerMP.connection.sendPacket(new SPacketBlockChange(this.theWorld, pos));
 				} else {

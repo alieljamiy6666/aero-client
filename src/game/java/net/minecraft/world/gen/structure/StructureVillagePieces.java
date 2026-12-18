@@ -1978,6 +1978,21 @@ public class StructureVillagePieces {
 				}
 			}
 
+			// Aero Client (Minecraft 1.20): a camel waits on the road next to a desert village's well
+			if (this.structureType == 1) {
+				BlockPos at = new BlockPos(this.getXWithOffset(-2, 2), this.getYWithOffset(12), this.getZWithOffset(-2, 2));
+
+				if (structureBoundingBoxIn.isVecInside(at)) {
+					at = worldIn.getTopSolidOrLiquidBlock(at);
+					net.minecraft.entity.passive.EntityCamel camel = new net.minecraft.entity.passive.EntityCamel(worldIn);
+					camel.setLocationAndAngles((double) at.getX() + 0.5D, (double) at.getY(), (double) at.getZ() + 0.5D,
+							randomIn.nextFloat() * 360.0F, 0.0F);
+					camel.onInitialSpawn(worldIn.getDifficultyForLocation(at), (IEntityLivingData) null);
+					camel.enablePersistence();
+					worldIn.spawnEntityInWorld(camel);
+				}
+			}
+
 			return true;
 		}
 	}

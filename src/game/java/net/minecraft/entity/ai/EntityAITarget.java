@@ -75,6 +75,10 @@ public abstract class EntityAITarget extends EntityAIBase {
 			return false;
 		} else if (!entitylivingbase.isEntityAlive()) {
 			return false;
+		} else if (entitylivingbase instanceof net.minecraft.entity.passive.EntityAxolotl
+				&& ((net.minecraft.entity.passive.EntityAxolotl) entitylivingbase).isPlayingDead()) {
+			// (Aero Client, 1.20: an axolotl playing dead isn't seen as an enemy)
+			return false;
 		} else {
 			Team team = this.taskOwner.getTeam();
 			Team team1 = entitylivingbase.getTeam();
@@ -140,6 +144,9 @@ public abstract class EntityAITarget extends EntityAIBase {
 		} else if (target == attacker) {
 			return false;
 		} else if (!target.isEntityAlive()) {
+			return false;
+		} else if (target instanceof net.minecraft.entity.passive.EntityAxolotl
+				&& ((net.minecraft.entity.passive.EntityAxolotl) target).isPlayingDead()) {
 			return false;
 		} else if (!attacker.canAttackClass(target.getClass())) {
 			return false;

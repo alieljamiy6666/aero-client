@@ -22,7 +22,7 @@ public class ShulkerBoxRecipes {
 					if (Block.getBlockFromItem(itemstack.getItem()) instanceof BlockShulkerBox) {
 						++i;
 					} else {
-						if (itemstack.getItem() != Items.DYE) {
+						if (!net.minecraft.item.AeroDyes.isDye(itemstack)) {
 							return false;
 						}
 
@@ -48,13 +48,13 @@ public class ShulkerBoxRecipes {
 				if (!itemstack2.func_190926_b()) {
 					if (Block.getBlockFromItem(itemstack2.getItem()) instanceof BlockShulkerBox) {
 						itemstack = itemstack2;
-					} else if (itemstack2.getItem() == Items.DYE) {
+					} else if (net.minecraft.item.AeroDyes.isDye(itemstack2)) {
 						itemstack1 = itemstack2;
 					}
 				}
 			}
 
-			ItemStack itemstack3 = BlockShulkerBox.func_190953_b(EnumDyeColor.byDyeDamage(itemstack1.getMetadata()));
+			ItemStack itemstack3 = BlockShulkerBox.func_190953_b(net.minecraft.item.AeroDyes.colorOf(itemstack1));
 
 			if (itemstack.hasTagCompound()) {
 				itemstack3.setTagCompound(itemstack.getTagCompound().copy());

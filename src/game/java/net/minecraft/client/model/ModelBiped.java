@@ -184,6 +184,21 @@ public class ModelBiped extends ModelBase {
 		case ITEM:
 			this.bipedLeftArm.rotateAngleX = this.bipedLeftArm.rotateAngleX * 0.5F - ((float) Math.PI / 10F);
 			this.bipedLeftArm.rotateAngleY = 0.0F;
+			break;
+
+		case BRUSH:
+			this.bipedLeftArm.rotateAngleX = this.bipedLeftArm.rotateAngleX * 0.5F - ((float) Math.PI / 5F);
+			this.bipedLeftArm.rotateAngleY = 0.0F;
+			break;
+
+		case SPYGLASS:
+			this.bipedLeftArm.rotateAngleX = MathHelper.clamp(
+					this.bipedHead.rotateAngleX - 1.9198622F - (this.isSneak ? 0.2617994F : 0.0F), -2.4F, 3.3F);
+			this.bipedLeftArm.rotateAngleY = this.bipedHead.rotateAngleY + 0.2617994F;
+			break;
+
+		default:
+			break;
 		}
 
 		switch (this.rightArmPose) {
@@ -199,6 +214,21 @@ public class ModelBiped extends ModelBase {
 		case ITEM:
 			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - ((float) Math.PI / 10F);
 			this.bipedRightArm.rotateAngleY = 0.0F;
+			break;
+
+		case BRUSH:
+			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - ((float) Math.PI / 5F);
+			this.bipedRightArm.rotateAngleY = 0.0F;
+			break;
+
+		case SPYGLASS:
+			this.bipedRightArm.rotateAngleX = MathHelper.clamp(
+					this.bipedHead.rotateAngleX - 1.9198622F - (this.isSneak ? 0.2617994F : 0.0F), -2.4F, 3.3F);
+			this.bipedRightArm.rotateAngleY = this.bipedHead.rotateAngleY - 0.2617994F;
+			break;
+
+		default:
+			break;
 		}
 
 		if (this.swingProgress > 0.0F) {
@@ -266,7 +296,43 @@ public class ModelBiped extends ModelBase {
 			this.bipedLeftArm.rotateAngleX = -((float) Math.PI / 2F) + this.bipedHead.rotateAngleX;
 		}
 
+		// Aero Client (Minecraft 1.20): AnimationUtils.animateCrossbowCharge / animateCrossbowHold
+		if (this.rightArmPose == ModelBiped.ArmPose.CROSSBOW_CHARGE || this.leftArmPose == ModelBiped.ArmPose.CROSSBOW_CHARGE) {
+			this.crossbowCharge(this.rightArmPose == ModelBiped.ArmPose.CROSSBOW_CHARGE, entityIn);
+		} else if (this.rightArmPose == ModelBiped.ArmPose.CROSSBOW_HOLD || this.leftArmPose == ModelBiped.ArmPose.CROSSBOW_HOLD) {
+			this.crossbowHold(this.rightArmPose == ModelBiped.ArmPose.CROSSBOW_HOLD);
+		}
+
 		copyModelAngles(this.bipedHead, this.bipedHeadwear);
+	}
+
+	/** 1.20's AnimationUtils.animateCrossbowHold: both arms up, aiming where the head looks. */
+	public void crossbowHold(boolean rightHanded) {
+		ModelRenderer main = rightHanded ? this.bipedRightArm : this.bipedLeftArm;
+		ModelRenderer off = rightHanded ? this.bipedLeftArm : this.bipedRightArm;
+		main.rotateAngleY = (rightHanded ? -0.3F : 0.3F) + this.bipedHead.rotateAngleY;
+		off.rotateAngleY = (rightHanded ? 0.6F : -0.6F) + this.bipedHead.rotateAngleY;
+		main.rotateAngleX = -((float) Math.PI / 2F) + this.bipedHead.rotateAngleX + 0.1F;
+		off.rotateAngleX = -1.5F + this.bipedHead.rotateAngleX;
+	}
+
+	/** 1.20's AnimationUtils.animateCrossbowCharge: the other hand pulls the string back. */
+	public void crossbowCharge(boolean rightHanded, Entity entityIn) {
+		ModelRenderer main = rightHanded ? this.bipedRightArm : this.bipedLeftArm;
+		ModelRenderer off = rightHanded ? this.bipedLeftArm : this.bipedRightArm;
+		main.rotateAngleY = rightHanded ? -0.8F : 0.8F;
+		main.rotateAngleX = -0.97079635F;
+		off.rotateAngleX = main.rotateAngleX;
+		float progress = 0.0F;
+
+		if (entityIn instanceof net.minecraft.entity.EntityLivingBase) {
+			net.minecraft.entity.EntityLivingBase living = (net.minecraft.entity.EntityLivingBase) entityIn;
+			float duration = (float) net.minecraft.item.ItemCrossbow.chargeDuration(living.getActiveItemStack());
+			progress = MathHelper.clamp((float) living.getItemInUseMaxCount(), 0.0F, duration) / duration;
+		}
+
+		off.rotateAngleY = (0.4F + progress * 0.45F) * (float) (rightHanded ? 1 : -1);
+		off.rotateAngleX = off.rotateAngleX + progress * (-((float) Math.PI / 2F) - off.rotateAngleX);
 	}
 
 	public void setModelAttributes(ModelBase model) {
@@ -309,6 +375,14 @@ public class ModelBiped extends ModelBase {
 	}
 
 	public static enum ArmPose {
-		EMPTY, ITEM, BLOCK, BOW_AND_ARROW;
+		EMPTY, ITEM, BLOCK, BOW_AND_ARROW,
+		/** Aero Client (Minecraft 1.20): brushing */
+		BRUSH,
+		/** Aero Client (Minecraft 1.20): a spyglass held up to the eye */
+		SPYGLASS,
+		/** Aero Client (Minecraft 1.20): loading a crossbow */
+		CROSSBOW_CHARGE,
+		/** Aero Client (Minecraft 1.20): aiming a loaded crossbow */
+		CROSSBOW_HOLD;
 	}
 }

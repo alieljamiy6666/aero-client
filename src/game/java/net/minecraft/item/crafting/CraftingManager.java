@@ -49,7 +49,8 @@ public class CraftingManager {
 			if (!loadRecipeFiles(RecipeLoader.loadAeroRecipes())) {
 				return false;
 			}
-			func_193379_a("aero_netherite_upgrade", new RecipeNetheriteUpgrade());
+			// (armor trims and the Netherite upgrade are made in the Smithing Table, like 1.20)
+			func_193379_a("aero_decorated_pot", new RecipeDecoratedPot());
 			return true;
 		} catch (Throwable var1) {
 			return false;

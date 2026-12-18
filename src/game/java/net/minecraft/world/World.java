@@ -175,6 +175,9 @@ public abstract class World implements IBlockAccess {
 		return this;
 	}
 
+	/** Aero Client: on the client, the value the integrated server sent for lush caves (0 = unknown). */
+	public long aeroLushSeed;
+
 	public Biome getBiome(final BlockPos pos) {
 		if (this.isBlockLoaded(pos)) {
 			Chunk chunk = this.getChunkFromBlockCoords(pos);
@@ -350,6 +353,13 @@ public abstract class World implements IBlockAccess {
 			return false;
 		} else {
 			Chunk chunk = this.getChunkFromBlockCoords(pos);
+
+			// Aero Client (Minecraft 1.20): a waterlogged block leaves its water behind
+			if (newState.getMaterial() == Material.AIR
+					&& net.minecraft.block.AeroWaterlogging.isWaterlogged(chunk.getBlockState(pos))) {
+				newState = Blocks.WATER.getDefaultState();
+			}
+
 			Block block = newState.getBlock();
 			IBlockState iblockstate = chunk.setBlockState(pos, newState);
 
@@ -1716,7 +1726,8 @@ public abstract class World implements IBlockAccess {
 				for (int j4 = j3; j4 < k3; ++j4) {
 					IBlockState iblockstate1 = this.getBlockState(blockpos$pooledmutableblockpos.setPos(l3, i4, j4));
 
-					if (iblockstate1.getMaterial().isLiquid()) {
+					if (iblockstate1.getMaterial().isLiquid()
+							|| net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate1)) {
 						return true;
 					}
 				}
@@ -1776,7 +1787,9 @@ public abstract class World implements IBlockAccess {
 				for (int i4 = l2; i4 < i3; ++i4) {
 					for (int j4 = j3; j4 < k3; ++j4) {
 						blockpos$pooledmutableblockpos.setPos(l3, i4, j4);
-						IBlockState iblockstate1 = this.getBlockState(blockpos$pooledmutableblockpos);
+						// (Aero Client, 1.20: waterlogged blocks are water to entities)
+						IBlockState iblockstate1 = net.minecraft.block.AeroWaterlogging
+								.asFluid(this.getBlockState(blockpos$pooledmutableblockpos));
 						Block block = iblockstate1.getBlock();
 
 						if (iblockstate1.getMaterial() == materialIn) {
@@ -1819,7 +1832,8 @@ public abstract class World implements IBlockAccess {
 		for (int l3 = j2; l3 < k2; ++l3) {
 			for (int i4 = l2; i4 < i3; ++i4) {
 				for (int j4 = j3; j4 < k3; ++j4) {
-					if (this.getBlockState(blockpos$pooledmutableblockpos.setPos(l3, i4, j4))
+					if (net.minecraft.block.AeroWaterlogging
+							.asFluid(this.getBlockState(blockpos$pooledmutableblockpos.setPos(l3, i4, j4)))
 							.getMaterial() == materialIn) {
 						return true;
 					}
@@ -1893,7 +1907,8 @@ public abstract class World implements IBlockAccess {
 	public boolean extinguishFire(@Nullable EntityPlayer player, BlockPos pos, EnumFacing side) {
 		pos = pos.offset(side);
 
-		if (this.getBlockState(pos).getBlock() == Blocks.FIRE) {
+		if (this.getBlockState(pos).getBlock() == Blocks.FIRE
+				|| this.getBlockState(pos).getBlock() == net.minecraft.block.AeroBlocks.SOUL_FIRE) {
 			this.playEvent(player, 1009, pos, 0);
 			this.setBlockToAir(pos);
 			return true;

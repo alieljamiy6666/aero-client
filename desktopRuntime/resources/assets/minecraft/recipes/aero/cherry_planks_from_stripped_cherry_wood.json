@@ -1,0 +1,15 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:stripped_cherry_wood",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:cherry_planks",
+        "count": 4,
+        "data": 0
+    },
+    "group": "planks"
+}

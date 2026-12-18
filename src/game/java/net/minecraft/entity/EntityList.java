@@ -338,8 +338,40 @@ public class EntityList {
 		// Aero Client: invisible seat for 26.3 cushions (singleplayer only)
 		func_191303_a(210, "cushion_seat", net.minecraft.entity.item.EntityCushionSeat.class,
 				net.minecraft.entity.item.EntityCushionSeat::new, "CushionSeat");
+		// Aero Client (Minecraft 1.20): the bee (singleplayer only)
+		func_191303_a(211, "bee", net.minecraft.entity.passive.EntityBee.class,
+				net.minecraft.entity.passive.EntityBee::new, "Bee");
+		// Aero Client (Minecraft 1.20) batch 5 (singleplayer only)
+		func_191303_a(212, "glow_squid", net.minecraft.entity.passive.EntityGlowSquid.class,
+				net.minecraft.entity.passive.EntityGlowSquid::new, "GlowSquid");
+		func_191303_a(213, "glow_item_frame", net.minecraft.entity.item.EntityGlowItemFrame.class,
+				net.minecraft.entity.item.EntityGlowItemFrame::new, "GlowItemFrame");
+		func_191303_a(214, "camel", net.minecraft.entity.passive.EntityCamel.class,
+				net.minecraft.entity.passive.EntityCamel::new, "Camel");
+		func_191303_a(215, "sniffer", net.minecraft.entity.passive.EntitySniffer.class,
+				net.minecraft.entity.passive.EntitySniffer::new, "Sniffer");
+		func_191303_a(216, "bamboo_raft", net.minecraft.entity.item.EntityBambooRaft.class,
+				net.minecraft.entity.item.EntityBambooRaft::new, "BambooRaft");
+		func_191303_a(217, "piglin", net.minecraft.entity.monster.EntityPiglin.class,
+				net.minecraft.entity.monster.EntityPiglin::new, "Piglin");
+		func_191303_a(218, "piglin_brute", net.minecraft.entity.monster.EntityPiglinBrute.class,
+				net.minecraft.entity.monster.EntityPiglinBrute::new, "PiglinBrute");
+		func_191303_a(219, "hoglin", net.minecraft.entity.monster.EntityHoglin.class,
+				net.minecraft.entity.monster.EntityHoglin::new, "Hoglin");
+		func_191303_a(220, "strider", net.minecraft.entity.passive.EntityStrider.class,
+				net.minecraft.entity.passive.EntityStrider::new, "Strider");
+		func_191303_a(221, "zoglin", net.minecraft.entity.monster.EntityZoglin.class,
+				net.minecraft.entity.monster.EntityZoglin::new, "Zoglin");
+		// (batch 8)
+		func_191303_a(222, "axolotl", net.minecraft.entity.passive.EntityAxolotl.class,
+				net.minecraft.entity.passive.EntityAxolotl::new, "Axolotl");
+		func_191303_a(223, "tropical_fish", net.minecraft.entity.passive.EntityTropicalFish.class,
+				net.minecraft.entity.passive.EntityTropicalFish::new, "TropicalFish");
+		func_191305_a("axolotl", 16499171, 10890612);
 		func_191305_a("bat", 4996656, 986895);
+		func_191305_a("bee", 15582019, 4400155);
 		func_191305_a("blaze", 16167425, 16775294);
+		func_191305_a("camel", 16565097, 13341495);
 		func_191305_a("cave_spider", 803406, 11013646);
 		func_191305_a("chicken", 10592673, 16711680);
 		func_191305_a("cow", 4470310, 10592673);
@@ -350,6 +382,7 @@ public class EntityList {
 		func_191305_a("endermite", 1447446, 7237230);
 		func_191305_a("evocation_illager", 9804699, 1973274);
 		func_191305_a("ghast", 16382457, 12369084);
+		func_191305_a("glow_squid", 611926, 8778172);
 		func_191305_a("guardian", 5931634, 15826224);
 		func_191305_a("horse", 12623485, 15656192);
 		func_191305_a("husk", 7958625, 15125652);
@@ -371,6 +404,7 @@ public class EntityList {
 		func_191305_a("spider", 3419431, 11013646);
 		func_191305_a("squid", 2243405, 7375001);
 		func_191305_a("stray", 6387319, 14543594);
+		func_191305_a("tropical_fish", 15690005, 16775663);
 		func_191305_a("vex", 8032420, 15265265);
 		func_191305_a("villager", 5651507, 12422002);
 		func_191305_a("vindication_illager", 9804699, 2580065);
@@ -379,6 +413,12 @@ public class EntityList {
 		func_191305_a("wolf", 14144467, 13545366);
 		func_191305_a("zombie", 44975, 7969893);
 		func_191305_a("zombie_horse", 3232308, 9945732);
+		func_191305_a("sniffer", 8855049, 2468720);
+		func_191305_a("piglin", 10051392, 16380836);
+		func_191305_a("piglin_brute", 5843472, 16380836);
+		func_191305_a("hoglin", 13004373, 6251620);
+		func_191305_a("strider", 10236982, 5065037);
+		func_191305_a("zoglin", 13004373, 15132390);
 		func_191305_a("zombie_pigman", 15373203, 5009705);
 		func_191305_a("zombie_villager", 5651507, 7969893);
 		field_191309_d.add(field_191307_a);

@@ -65,6 +65,11 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 
 	/** The amount of knockback an arrow applies when it hits a mob. */
 	private int knockbackStrength;
+	/** Aero Client (1.20): Piercing on the crossbow that shot it: it goes through this many more mobs. */
+	public int pierceLevel;
+	private java.util.Set<Integer> piercedIds;
+	/** Aero Client (1.20): shot from a crossbow (plays the crossbow's hit sound). */
+	public boolean shotFromCrossbow;
 
 	public EntityArrow(World worldIn) {
 		super(worldIn);
@@ -348,6 +353,19 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 				damagesource = DamageSource.causeArrowDamage(this, this.shootingEntity);
 			}
 
+			if (this.pierceLevel > 0) {
+				if (this.piercedIds == null) {
+					this.piercedIds = new java.util.HashSet<Integer>();
+				}
+
+				if (this.piercedIds.size() >= this.pierceLevel + 1) {
+					this.setDead();
+					return;
+				}
+
+				this.piercedIds.add(Integer.valueOf(entity.getEntityId()));
+			}
+
 			if (this.isBurning() && !(entity instanceof EntityEnderman)) {
 				entity.setFire(5);
 			}
@@ -387,9 +405,9 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 					}
 				}
 
-				this.playSound(SoundEvents.ENTITY_ARROW_HIT, 1.0F, 1.2F / (this.rand.nextFloat() * 0.2F + 0.9F));
+				this.playSound(this.hitSound(), 1.0F, 1.2F / (this.rand.nextFloat() * 0.2F + 0.9F));
 
-				if (!(entity instanceof EntityEnderman)) {
+				if (!(entity instanceof EntityEnderman) && this.pierceLevel <= 0) {
 					this.setDead();
 				}
 			} else {
@@ -425,8 +443,9 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 			this.posX -= this.motionX / (double) f2 * 0.05000000074505806D;
 			this.posY -= this.motionY / (double) f2 * 0.05000000074505806D;
 			this.posZ -= this.motionZ / (double) f2 * 0.05000000074505806D;
-			this.playSound(SoundEvents.ENTITY_ARROW_HIT, 1.0F, 1.2F / (this.rand.nextFloat() * 0.2F + 0.9F));
+			this.playSound(this.hitSound(), 1.0F, 1.2F / (this.rand.nextFloat() * 0.2F + 0.9F));
 			this.inGround = true;
+			this.piercedIds = null;
 			this.arrowShake = 7;
 			this.setIsCritical(false);
 
@@ -452,6 +471,10 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 	protected void arrowHit(EntityLivingBase living) {
 	}
 
+	private net.minecraft.util.SoundEvent hitSound() {
+		return this.shotFromCrossbow ? net.minecraft.init.AeroSounds.CROSSBOW_HIT : SoundEvents.ENTITY_ARROW_HIT;
+	}
+
 	@Nullable
 	protected Entity findEntityOnPath(Vec3d start, Vec3d end) {
 		Entity entity = null;
@@ -463,7 +486,8 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 		for (int i = 0; i < list.size(); ++i) {
 			Entity entity1 = list.get(i);
 
-			if (entity1 != this.shootingEntity || this.ticksInAir >= 5) {
+			if ((entity1 != this.shootingEntity || this.ticksInAir >= 5)
+					&& (this.piercedIds == null || !this.piercedIds.contains(Integer.valueOf(entity1.getEntityId())))) {
 				AxisAlignedBB axisalignedbb = entity1.getEntityBoundingBox().expandXyz(0.30000001192092896D);
 				RayTraceResult raytraceresult = axisalignedbb.calculateIntercept(start, end);
 
@@ -492,6 +516,8 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 	 * (abstract) Protected helper method to write subclass entity data to NBT.
 	 */
 	public void writeEntityToNBT(NBTTagCompound compound) {
+		compound.setByte("PierceLevel", (byte) this.pierceLevel);
+		compound.setBoolean("ShotFromCrossbow", this.shotFromCrossbow);
 		compound.setInteger("xTile", this.xTile);
 		compound.setInteger("yTile", this.yTile);
 		compound.setInteger("zTile", this.zTile);
@@ -510,6 +536,8 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 	 * (abstract) Protected helper method to read subclass entity data from NBT.
 	 */
 	public void readEntityFromNBT(NBTTagCompound compound) {
+		this.pierceLevel = compound.getByte("PierceLevel");
+		this.shotFromCrossbow = compound.getBoolean("ShotFromCrossbow");
 		this.xTile = compound.getInteger("xTile");
 		this.yTile = compound.getInteger("yTile");
 		this.zTile = compound.getInteger("zTile");

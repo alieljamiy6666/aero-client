@@ -1162,6 +1162,12 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		public void func_190888_a(IMerchant p_190888_1_, MerchantRecipeList p_190888_2_,
 				EaglercraftRandom p_190888_3_) {
 			Enchantment enchantment = (Enchantment) Enchantment.REGISTRY.getRandomObject(p_190888_3_);
+
+			// Aero Client (1.20): villagers don't sell Soul Speed
+			while (!enchantment.isDiscoverable()) {
+				enchantment = (Enchantment) Enchantment.REGISTRY.getRandomObject(p_190888_3_);
+			}
+
 			int i = MathHelper.getInt(p_190888_3_, enchantment.getMinLevel(), enchantment.getMaxLevel());
 			ItemStack itemstack = ItemEnchantedBook.getEnchantedItemStack(new EnchantmentData(enchantment, i));
 			int j = 2 + p_190888_3_.nextInt(5 + i * 10) + 3 * i;

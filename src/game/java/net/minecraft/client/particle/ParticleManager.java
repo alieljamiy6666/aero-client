@@ -120,6 +120,27 @@ public class ParticleManager {
 				new ParticleCrit.DamageIndicatorFactory());
 		this.registerParticle(EnumParticleTypes.SWEEP_ATTACK.getParticleID(), new ParticleSweepAttack.Factory());
 		this.registerParticle(EnumParticleTypes.TOTEM.getParticleID(), new ParticleTotem.Factory());
+		// Aero Client (Minecraft 1.20)
+		this.registerParticle(EnumParticleTypes.CAMPFIRE_COSY_SMOKE.getParticleID(), new ParticleCampfireSmoke.CosyFactory());
+		this.registerParticle(EnumParticleTypes.CAMPFIRE_SIGNAL_SMOKE.getParticleID(), new ParticleCampfireSmoke.SignalFactory());
+		this.registerParticle(EnumParticleTypes.DRIPPING_HONEY.getParticleID(), new ParticleAeroDrip.HoneyFactory());
+		this.registerParticle(EnumParticleTypes.FALLING_NECTAR.getParticleID(), new ParticleAeroDrip.NectarFactory());
+		this.registerParticle(EnumParticleTypes.SMALL_FLAME.getParticleID(), new ParticleAero120.SmallFlameFactory());
+		this.registerParticle(EnumParticleTypes.GLOW.getParticleID(), new ParticleAero120.GlowFactory());
+		this.registerParticle(EnumParticleTypes.GLOW_SQUID_INK.getParticleID(), new ParticleAero120.GlowInkFactory());
+		this.registerParticle(EnumParticleTypes.SQUID_INK.getParticleID(), new ParticleAero120.InkFactory());
+		this.registerParticle(EnumParticleTypes.SOUL_FIRE_FLAME.getParticleID(), new ParticleAero120b.SoulFlameFactory());
+		this.registerParticle(EnumParticleTypes.SOUL.getParticleID(), new ParticleAero120b.SoulFactory());
+		this.registerParticle(EnumParticleTypes.DRIPPING_OBSIDIAN_TEAR.getParticleID(), new ParticleAero120b.TearFactory(0));
+		this.registerParticle(EnumParticleTypes.FALLING_OBSIDIAN_TEAR.getParticleID(), new ParticleAero120b.TearFactory(1));
+		this.registerParticle(EnumParticleTypes.LANDING_OBSIDIAN_TEAR.getParticleID(), new ParticleAero120b.TearFactory(2));
+		this.registerParticle(EnumParticleTypes.CRIMSON_SPORE.getParticleID(), new ParticleAero120b.SpeckFactory(0));
+		this.registerParticle(EnumParticleTypes.WARPED_SPORE.getParticleID(), new ParticleAero120b.SpeckFactory(1));
+		this.registerParticle(EnumParticleTypes.ASH.getParticleID(), new ParticleAero120b.SpeckFactory(2));
+		this.registerParticle(EnumParticleTypes.WHITE_ASH.getParticleID(), new ParticleAero120b.SpeckFactory(3));
+		this.registerParticle(EnumParticleTypes.SPORE_BLOSSOM_AIR.getParticleID(), new ParticleAero120b.SpeckFactory(4));
+		this.registerParticle(EnumParticleTypes.FALLING_SPORE_BLOSSOM.getParticleID(), new ParticleAero120b.SpeckFactory(5));
+		this.registerParticle(EnumParticleTypes.REVERSE_PORTAL.getParticleID(), new ParticleReversePortal.Factory());
 	}
 
 	public void registerParticle(int id, IParticleFactory particleFactory) {

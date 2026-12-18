@@ -1,0 +1,18 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "##",
+        "##"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:basalt",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:polished_basalt",
+        "count": 4,
+        "data": 0
+    }
+}

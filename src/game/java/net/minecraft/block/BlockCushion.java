@@ -31,9 +31,9 @@ import net.minecraft.world.World;
 public class BlockCushion extends Block {
 	public static final PropertyEnum<EnumDyeColor> COLOR = PropertyEnum.<EnumDyeColor>create("color",
 			EnumDyeColor.class);
-	public static final double HEIGHT = 5.0D / 16.0D;
-	protected static final AxisAlignedBB CUSHION_AABB = new AxisAlignedBB(1.0D / 16.0D, 0.0D, 1.0D / 16.0D,
-			15.0D / 16.0D, HEIGHT, 15.0D / 16.0D);
+	/** The 26.3 cushion is a full-width pad, 4 pixels tall. */
+	public static final double HEIGHT = 4.0D / 16.0D;
+	protected static final AxisAlignedBB CUSHION_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, HEIGHT, 1.0D);
 
 	public BlockCushion() {
 		super(Material.CLOTH);

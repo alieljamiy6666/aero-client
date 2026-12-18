@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/template_torch_wall",
+    "textures": {
+        "torch": "blocks/soul_torch"
+    }
+}

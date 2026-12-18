@@ -1,0 +1,18 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:cherry_planks",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:cherry_slab",
+        "count": 6,
+        "data": 0
+    },
+    "group": "wooden_slab"
+}

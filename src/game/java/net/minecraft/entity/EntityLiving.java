@@ -64,7 +64,7 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 	/** The experience points the Entity gives. */
 	protected int experienceValue;
-	private final EntityLookHelper lookHelper;
+	protected EntityLookHelper lookHelper; // (Aero Client: not final, so the axolotl can have its own)
 	protected EntityMoveHelper moveHelper;
 
 	/** Entity jumping helper */
@@ -1308,6 +1308,10 @@ public abstract class EntityLiving extends EntityLivingBase {
 	}
 
 	public static enum SpawnPlacementType {
-		ON_GROUND, IN_AIR, IN_WATER;
+		ON_GROUND, IN_AIR, IN_WATER,
+		/** Aero Client (1.20): striders spawn on lava. */
+		IN_LAVA,
+		/** Aero Client (1.20): 1.20's IN_WATER (1.12's also needs water below): axolotls, tropical fish. */
+		IN_WATER_120;
 	}
 }

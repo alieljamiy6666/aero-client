@@ -20,6 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.scoreboard.Score;
 import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
@@ -73,6 +74,22 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 		}
 	}
 
+	/** 1.20's PlayerRenderer.getArmPose for crossbows: loading, or held up when loaded. */
+	private static ModelBiped.ArmPose crossbowPose(AbstractClientPlayer player, net.minecraft.item.ItemStack stack,
+			EnumHand hand, ModelBiped.ArmPose pose) {
+		if (!(stack.getItem() instanceof net.minecraft.item.ItemCrossbow)) {
+			return pose;
+		}
+
+		if (player.isHandActive() && player.getActiveHand() == hand) {
+			return ModelBiped.ArmPose.CROSSBOW_CHARGE;
+		}
+
+		return !player.isSwingInProgress && net.minecraft.item.ItemCrossbow.isCharged(stack)
+				? ModelBiped.ArmPose.CROSSBOW_HOLD
+				: pose;
+	}
+
 	private void setModelVisibilities(AbstractClientPlayer clientPlayer) {
 		ModelBiped modelplayer = this.getMainModel();
 
@@ -107,6 +124,10 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 						modelbiped$armpose = ModelBiped.ArmPose.BLOCK;
 					} else if (enumaction == EnumAction.BOW) {
 						modelbiped$armpose = ModelBiped.ArmPose.BOW_AND_ARROW;
+					} else if (enumaction == EnumAction.BRUSH) {
+						modelbiped$armpose = ModelBiped.ArmPose.BRUSH;
+					} else if (enumaction == EnumAction.SPYGLASS) {
+						modelbiped$armpose = ModelBiped.ArmPose.SPYGLASS;
 					}
 				}
 			}
@@ -119,9 +140,17 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 
 					if (enumaction1 == EnumAction.BLOCK) {
 						modelbiped$armpose1 = ModelBiped.ArmPose.BLOCK;
+					} else if (enumaction1 == EnumAction.BRUSH) {
+						modelbiped$armpose1 = ModelBiped.ArmPose.BRUSH;
+					} else if (enumaction1 == EnumAction.SPYGLASS) {
+						modelbiped$armpose1 = ModelBiped.ArmPose.SPYGLASS;
 					}
 				}
 			}
+
+			// Aero Client (Minecraft 1.20): crossbows are held up with both hands
+			modelbiped$armpose = crossbowPose(clientPlayer, itemstack, EnumHand.MAIN_HAND, modelbiped$armpose);
+			modelbiped$armpose1 = crossbowPose(clientPlayer, itemstack1, EnumHand.OFF_HAND, modelbiped$armpose1);
 
 			if (clientPlayer.getPrimaryHand() == EnumHandSide.RIGHT) {
 				modelplayer.rightArmPose = modelbiped$armpose;

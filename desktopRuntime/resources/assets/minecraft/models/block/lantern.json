@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/template_lantern",
+    "textures": {
+        "lantern": "blocks/lantern"
+    }
+}

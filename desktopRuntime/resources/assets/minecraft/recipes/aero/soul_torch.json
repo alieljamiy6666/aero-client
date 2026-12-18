@@ -1,0 +1,39 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "X",
+        "#",
+        "S"
+    ],
+    "key": {
+        "X": [
+            {
+                "item": "minecraft:coal",
+                "data": 0
+            },
+            {
+                "item": "minecraft:coal",
+                "data": 1
+            }
+        ],
+        "#": {
+            "item": "minecraft:stick",
+            "data": 0
+        },
+        "S": [
+            {
+                "item": "minecraft:soul_sand",
+                "data": 0
+            },
+            {
+                "item": "minecraft:soul_soil",
+                "data": 0
+            }
+        ]
+    },
+    "result": {
+        "item": "minecraft:soul_torch",
+        "count": 4,
+        "data": 0
+    }
+}

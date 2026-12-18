@@ -37,7 +37,9 @@ public enum BannerPattern {
 	GRADIENT_UP("gradient_up", "gru", " # ", " # ", "# #"), BRICKS("bricks", "bri", new ItemStack(Blocks.BRICK_BLOCK)),
 	SKULL("skull", "sku", new ItemStack(Items.SKULL, 1, 1)),
 	FLOWER("flower", "flo", new ItemStack(Blocks.RED_FLOWER, 1, BlockFlower.EnumFlowerType.OXEYE_DAISY.getMeta())),
-	MOJANG("mojang", "moj", new ItemStack(Items.GOLDEN_APPLE, 1, 1));
+	MOJANG("mojang", "moj", new ItemStack(Items.GOLDEN_APPLE, 1, 1)),
+	/** Aero Client (Minecraft 1.20): the snout, from the piglin banner pattern (which isn't used up). */
+	PIGLIN("piglin", "pig");
 
 	private final String field_191014_N;
 	private final String field_191015_O;
@@ -77,15 +79,24 @@ public enum BannerPattern {
 	}
 
 	public boolean func_191000_d() {
-		return !this.field_191017_Q.func_190926_b() || this.field_191016_P[0] != null;
+		return !this.func_190998_f().func_190926_b() || this.field_191016_P[0] != null;
 	}
 
 	public boolean func_190999_e() {
-		return !this.field_191017_Q.func_190926_b();
+		return !this.func_190998_f().func_190926_b();
 	}
 
 	public ItemStack func_190998_f() {
+		if (this == PIGLIN && this.field_191017_Q.func_190926_b() && net.minecraft.item.AeroItems.PIGLIN_BANNER_PATTERN != null) {
+			this.field_191017_Q = new ItemStack(net.minecraft.item.AeroItems.PIGLIN_BANNER_PATTERN);
+		}
+
 		return this.field_191017_Q;
+	}
+
+	/** Aero Client (Minecraft 1.20): banner pattern items stay in the grid, like in 1.20's loom. */
+	public static boolean isPatternItem(ItemStack stack) {
+		return !stack.func_190926_b() && stack.getItem() == net.minecraft.item.AeroItems.PIGLIN_BANNER_PATTERN;
 	}
 
 	@Nullable

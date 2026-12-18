@@ -5,4 +5,11 @@ public class BiomeRiver extends Biome {
 		super(properties);
 		this.spawnableCreatureList.clear();
 	}
+
+	public void decorate(net.minecraft.world.World worldIn, net.lax1dude.eaglercraft.EaglercraftRandom rand,
+			net.minecraft.util.math.BlockPos pos) {
+		super.decorate(worldIn, rand, pos);
+		// Aero Client (Minecraft 1.20): suspicious gravel in the river floor (own random numbers)
+		net.minecraft.world.gen.feature.AeroArchaeology.seafloor(worldIn, pos, 2, 6);
+	}
 }

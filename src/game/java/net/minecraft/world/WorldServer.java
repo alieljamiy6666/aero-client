@@ -438,6 +438,13 @@ public class WorldServer extends World implements IThreadListener {
 	}
 
 	protected BlockPos adjustPosToNearbyEntity(BlockPos pos) {
+		// Aero Client (1.20): a lightning rod within 128 blocks takes the strike
+		BlockPos rod = net.minecraft.block.BlockLightningRod.findRod(this, pos);
+
+		if (rod != null) {
+			return rod;
+		}
+
 		BlockPos blockpos = this.getPrecipitationHeight(pos);
 		AxisAlignedBB axisalignedbb = (new AxisAlignedBB(blockpos,
 				new BlockPos(blockpos.getX(), this.getHeight(), blockpos.getZ()))).expandXyz(3.0D);

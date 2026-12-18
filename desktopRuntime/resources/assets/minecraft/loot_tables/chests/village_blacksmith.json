@@ -155,6 +155,20 @@
                     "weight": 1
                 }
             ]
+        },
+        {
+            "rolls": 1,
+            "entries": [
+                {
+                    "type": "item",
+                    "name": "minecraft:coast_armor_trim_smithing_template",
+                    "weight": 15
+                },
+                {
+                    "type": "empty",
+                    "weight": 85
+                }
+            ]
         }
     ]
 }

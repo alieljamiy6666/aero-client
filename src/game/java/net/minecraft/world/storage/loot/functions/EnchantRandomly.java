@@ -36,7 +36,7 @@ public class EnchantRandomly extends LootFunction {
 			List<Enchantment> list = Lists.<Enchantment>newArrayList();
 
 			for (Enchantment enchantment1 : Enchantment.REGISTRY) {
-				if (stack.getItem() == Items.BOOK || enchantment1.canApply(stack)) {
+				if ((stack.getItem() == Items.BOOK || enchantment1.canApply(stack)) && enchantment1.isDiscoverable()) {
 					list.add(enchantment1);
 				}
 			}

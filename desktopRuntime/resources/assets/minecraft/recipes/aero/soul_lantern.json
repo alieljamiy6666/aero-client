@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "XXX",
+        "X#X",
+        "XXX"
+    ],
+    "key": {
+        "X": {
+            "item": "minecraft:iron_nugget",
+            "data": 0
+        },
+        "#": {
+            "item": "minecraft:soul_torch",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:soul_lantern",
+        "count": 1,
+        "data": 0
+    }
+}

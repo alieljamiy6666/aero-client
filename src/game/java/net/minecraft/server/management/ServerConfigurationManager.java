@@ -127,6 +127,10 @@ public abstract class ServerConfigurationManager {
 				worldinfo.getTerrainType(), worldserver.getGameRules().getBoolean("reducedDebugInfo")));
 		nethandlerplayserver.sendPacket(new SPacketCustomPayload("MC|Brand",
 				(new PacketBuffer(Unpooled.buffer())).writeString(this.getServerInstance().getServerModName())));
+		// Aero Client (Minecraft 1.20): what the client needs to know where Lush Caves are
+		PacketBuffer lush = new PacketBuffer(Unpooled.buffer());
+		lush.writeLong(net.minecraft.world.biome.AeroCaveBiomes.lushSeed(this.mcServer.worldServerForDimension(0)));
+		nethandlerplayserver.sendPacket(new SPacketCustomPayload(net.minecraft.world.biome.AeroCaveBiomes.CHANNEL, lush));
 		nethandlerplayserver
 				.sendPacket(new SPacketServerDifficulty(worldinfo.getDifficulty(), worldinfo.isDifficultyLocked()));
 		nethandlerplayserver.sendPacket(new SPacketPlayerAbilities(playerIn.capabilities));
@@ -431,6 +435,19 @@ public abstract class ServerConfigurationManager {
 		this.mcServer.worldServerForDimension(playerIn.dimension).removeEntityDangerously(playerIn);
 		BlockPos blockpos = playerIn.getBedLocation();
 		boolean flag = playerIn.isSpawnForced();
+		// Aero Client (Minecraft 1.20): a respawn point in the Nether (respawn anchor) brings you back there
+		boolean netherSpawn = blockpos != null && playerIn.aeroSpawnDimension == -1 && dimension == 0;
+		net.minecraft.util.math.Vec3d anchorSpot = netherSpawn
+				? net.minecraft.block.BlockRespawnAnchor.findRespawn(this.mcServer.worldServerForDimension(-1), blockpos,
+						flag, conqueredEnd)
+				: null;
+		boolean deplete = anchorSpot != null && !conqueredEnd && this.mcServer.worldServerForDimension(-1)
+				.getBlockState(blockpos).getBlock() instanceof net.minecraft.block.BlockRespawnAnchor;
+
+		if (anchorSpot != null) {
+			dimension = -1;
+		}
+
 		playerIn.dimension = dimension;
 		PlayerInteractionManager playerinteractionmanager = new PlayerInteractionManager(
 				this.mcServer.worldServerForDimension(playerIn.dimension));
@@ -453,7 +470,14 @@ public abstract class ServerConfigurationManager {
 		WorldServer worldserver = this.mcServer.worldServerForDimension(playerIn.dimension);
 		this.setPlayerGameTypeBasedOnOther(entityplayermp, playerIn, worldserver);
 
-		if (blockpos != null) {
+		if (anchorSpot != null) {
+			entityplayermp.setLocationAndAngles(anchorSpot.xCoord, anchorSpot.yCoord, anchorSpot.zCoord, 0.0F, 0.0F);
+			entityplayermp.setSpawnPoint(blockpos, flag);
+			entityplayermp.aeroSpawnDimension = -1;
+		} else if (netherSpawn) {
+			// no charged anchor (or no room by it): the world spawn
+			entityplayermp.connection.sendPacket(new SPacketChangeGameState(0, 0.0F));
+		} else if (blockpos != null) {
 			BlockPos blockpos1 = EntityPlayer
 					.getBedSpawnLocation(this.mcServer.worldServerForDimension(playerIn.dimension), blockpos, flag);
 
@@ -484,6 +508,12 @@ public abstract class ServerConfigurationManager {
 		entityplayermp.connection.sendPacket(new SPacketSpawnPosition(blockpos2));
 		entityplayermp.connection.sendPacket(new SPacketSetExperience(entityplayermp.experience,
 				entityplayermp.experienceTotal, entityplayermp.experienceLevel));
+
+		if (deplete) {
+			entityplayermp.connection.sendPacket(new net.minecraft.network.play.server.SPacketSoundEffect(
+					net.minecraft.init.AeroSounds.RESPAWN_ANCHOR_DEPLETE, net.minecraft.util.SoundCategory.BLOCKS,
+					(double) blockpos.getX(), (double) blockpos.getY(), (double) blockpos.getZ(), 1.0F, 1.0F));
+		}
 		this.updateTimeAndWeatherForPlayer(entityplayermp, worldserver);
 		this.updatePermissionLevel(entityplayermp);
 		worldserver.getPlayerChunkMap().addPlayer(entityplayermp);

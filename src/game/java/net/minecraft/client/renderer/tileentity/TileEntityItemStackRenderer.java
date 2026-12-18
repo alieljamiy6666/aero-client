@@ -35,6 +35,7 @@ public class TileEntityItemStackRenderer {
 	private final TileEntityBed field_193843_g = new TileEntityBed();
 	private final TileEntitySkull skull = new TileEntitySkull();
 	private final ModelShield modelShield = new ModelShield();
+	private final net.minecraft.tileentity.TileEntityDecoratedPot decoratedPot = new net.minecraft.tileentity.TileEntityDecoratedPot();
 
 	public void renderByItem(ItemStack itemStackIn) {
 		this.func_192838_a(itemStackIn, 1.0F);
@@ -90,6 +91,11 @@ public class TileEntityItemStackRenderer {
 				GlStateManager.enableCull();
 				GlStateManager.popMatrix();
 			}
+		} else if (item == Item.getItemFromBlock(net.minecraft.block.AeroBlocks.DECORATED_POT)) {
+			// Aero Client (Minecraft 1.20): decorated pot with its sherds
+			this.decoratedPot.readFromItem(p_192838_1_);
+			TileEntityRendererDispatcher.instance.func_192855_a(this.decoratedPot, 0.0D, 0.0D, 0.0D, 0.0F,
+					p_192838_2_);
 		} else if (item == Item.getItemFromBlock(Blocks.ENDER_CHEST)) {
 			TileEntityRendererDispatcher.instance.func_192855_a(this.enderChest, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
 		} else if (item == Item.getItemFromBlock(Blocks.TRAPPED_CHEST)) {

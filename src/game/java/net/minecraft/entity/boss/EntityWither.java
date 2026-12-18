@@ -378,7 +378,8 @@ public class EntityWither extends EntityMob implements IRangedAttackMob {
 	}
 
 	public static boolean canDestroyBlock(Block blockIn) {
-		return blockIn != Blocks.BEDROCK && blockIn != Blocks.END_PORTAL && blockIn != Blocks.END_PORTAL_FRAME
+		// (Aero Client, 1.20: reinforced deepslate is wither_immune)
+		return blockIn != net.minecraft.block.AeroBlocks120c.REINFORCED_DEEPSLATE && blockIn != Blocks.BEDROCK && blockIn != Blocks.END_PORTAL && blockIn != Blocks.END_PORTAL_FRAME
 				&& blockIn != Blocks.COMMAND_BLOCK && blockIn != Blocks.REPEATING_COMMAND_BLOCK
 				&& blockIn != Blocks.CHAIN_COMMAND_BLOCK && blockIn != Blocks.BARRIER
 				&& blockIn != Blocks.STRUCTURE_BLOCK && blockIn != Blocks.STRUCTURE_VOID

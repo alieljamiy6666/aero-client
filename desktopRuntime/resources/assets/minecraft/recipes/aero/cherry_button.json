@@ -1,0 +1,15 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:cherry_planks",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:cherry_button",
+        "count": 1,
+        "data": 0
+    },
+    "group": "wooden_button"
+}

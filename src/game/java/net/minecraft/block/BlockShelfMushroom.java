@@ -2,7 +2,9 @@ package net.minecraft.block;
 
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.lax1dude.eaglercraft.EaglercraftRandom;
 import net.minecraft.block.properties.IProperty;
+import net.minecraft.block.properties.PropertyInteger;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
@@ -19,42 +21,68 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 
 /**
- * Aero Client (26.3 backport): Shelf Mushroom. A thin bracket fungus that
- * grows on the side of any log. FACING is the direction it sticks out; the log
- * it hangs on is behind it. Landing on it bounces entities back up (sneak to
- * stand on it normally), and it never causes fall damage.
+ * Aero Client (26.3 backport): Shelf Mushroom. A bracket fungus that grows on
+ * the side of any log, in two stages (AGE 0 small, AGE 1 large; it grows by
+ * itself over time or with bone meal). FACING is the direction it sticks out;
+ * the log it hangs on is behind it. Landing on it bounces entities back up
+ * (sneak to stand on it normally), and it never causes fall damage.
  */
-public class BlockShelfMushroom extends BlockHorizontal {
-	private static final double LOW = 7.0D / 16.0D;
-	private static final double HIGH = 10.0D / 16.0D;
-	private static final double DEPTH = 7.0D / 16.0D;
-	private static final double S = 1.0D / 16.0D;
-	protected static final AxisAlignedBB SOUTH_AABB = new AxisAlignedBB(S, LOW, 0.0D, 1.0D - S, HIGH, DEPTH);
-	protected static final AxisAlignedBB NORTH_AABB = new AxisAlignedBB(S, LOW, 1.0D - DEPTH, 1.0D - S, HIGH,
-			1.0D);
-	protected static final AxisAlignedBB EAST_AABB = new AxisAlignedBB(0.0D, LOW, S, DEPTH, HIGH, 1.0D - S);
-	protected static final AxisAlignedBB WEST_AABB = new AxisAlignedBB(1.0D - DEPTH, LOW, S, 1.0D, HIGH, 1.0D - S);
+public class BlockShelfMushroom extends BlockHorizontal implements IGrowable {
+	public static final PropertyInteger AGE = PropertyInteger.create("age", 0, 1);
+
+	/** Hitboxes of Mojang's 26.3 models, for a mushroom sticking out to the north (in 1/16ths). */
+	private static final AxisAlignedBB[] NORTH_BY_AGE = { box(3, 8, 9, 13, 11, 16), box(1, 6, 6, 15, 11, 16) };
+
+	private static AxisAlignedBB box(double x1, double y1, double z1, double x2, double y2, double z2) {
+		return new AxisAlignedBB(x1 / 16.0D, y1 / 16.0D, z1 / 16.0D, x2 / 16.0D, y2 / 16.0D, z2 / 16.0D);
+	}
+
+	/** Turns a north-facing box to face the given way (around the block's center). */
+	private static AxisAlignedBB turn(AxisAlignedBB b, EnumFacing f) {
+		switch (f) {
+		case SOUTH:
+			return new AxisAlignedBB(1 - b.maxX, b.minY, 1 - b.maxZ, 1 - b.minX, b.maxY, 1 - b.minZ);
+		case EAST:
+			return new AxisAlignedBB(1 - b.maxZ, b.minY, b.minX, 1 - b.minZ, b.maxY, b.maxX);
+		case WEST:
+			return new AxisAlignedBB(b.minZ, b.minY, 1 - b.maxX, b.maxZ, b.maxY, 1 - b.minX);
+		default:
+			return b;
+		}
+	}
 
 	/** Upward speed given when an entity lands on the mushroom. */
 	private static final double BOUNCE = 0.62D;
 
 	public BlockShelfMushroom() {
 		super(Material.WOOD, MapColor.ADOBE);
-		this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
+		this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH)
+				.withProperty(AGE, Integer.valueOf(0)));
 		this.setCreativeTab(CreativeTabs.DECORATIONS);
+		this.setTickRandomly(true);
 	}
 
 	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
-		switch ((EnumFacing) state.getValue(FACING)) {
-		case SOUTH:
-			return SOUTH_AABB;
-		case EAST:
-			return EAST_AABB;
-		case WEST:
-			return WEST_AABB;
-		default:
-			return NORTH_AABB;
+		return turn(NORTH_BY_AGE[((Integer) state.getValue(AGE)).intValue()], (EnumFacing) state.getValue(FACING));
+	}
+
+	public void updateTick(World worldIn, BlockPos pos, IBlockState state, EaglercraftRandom rand) {
+		if (!worldIn.isRemote && ((Integer) state.getValue(AGE)).intValue() == 0 && rand.nextInt(12) == 0
+				&& canHangAt(worldIn, pos, (EnumFacing) state.getValue(FACING))) {
+			worldIn.setBlockState(pos, state.withProperty(AGE, Integer.valueOf(1)), 2);
 		}
+	}
+
+	public boolean canGrow(World worldIn, BlockPos pos, IBlockState state, boolean isClient) {
+		return ((Integer) state.getValue(AGE)).intValue() == 0;
+	}
+
+	public boolean canUseBonemeal(World worldIn, EaglercraftRandom rand, BlockPos pos, IBlockState state) {
+		return true;
+	}
+
+	public void grow(World worldIn, EaglercraftRandom rand, BlockPos pos, IBlockState state) {
+		worldIn.setBlockState(pos, state.withProperty(AGE, Integer.valueOf(1)), 2);
 	}
 
 	public boolean isOpaqueCube(IBlockState state) {
@@ -138,11 +166,17 @@ public class BlockShelfMushroom extends BlockHorizontal {
 	}
 
 	public IBlockState getStateFromMeta(int meta) {
-		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta));
+		return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3))
+				.withProperty(AGE, Integer.valueOf((meta >> 2) & 1));
 	}
 
 	public int getMetaFromState(IBlockState state) {
-		return ((EnumFacing) state.getValue(FACING)).getHorizontalIndex();
+		return ((EnumFacing) state.getValue(FACING)).getHorizontalIndex()
+				| ((Integer) state.getValue(AGE)).intValue() << 2;
+	}
+
+	public int damageDropped(IBlockState state) {
+		return 0;
 	}
 
 	public IBlockState withRotation(IBlockState state, Rotation rot) {
@@ -154,6 +188,6 @@ public class BlockShelfMushroom extends BlockHorizontal {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { FACING });
+		return new BlockStateContainer(this, new IProperty[] { FACING, AGE });
 	}
 }

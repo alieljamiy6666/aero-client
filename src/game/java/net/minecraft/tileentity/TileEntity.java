@@ -308,5 +308,13 @@ public abstract class TileEntity {
 		func_190560_a("command_block", TileEntityCommandBlock.class, TileEntityCommandBlock::new);
 		func_190560_a("shulker_box", TileEntityShulkerBox.class, TileEntityShulkerBox::new);
 		func_190560_a("bed", TileEntityBed.class, TileEntityBed::new);
+		// Aero Client (Minecraft 1.20)
+		func_190560_a("brushable_block", TileEntityBrushable.class, TileEntityBrushable::new);
+		func_190560_a("decorated_pot", TileEntityDecoratedPot.class, TileEntityDecoratedPot::new);
+		func_190560_a("chiseled_bookshelf", TileEntityChiseledBookshelf.class, TileEntityChiseledBookshelf::new);
+		func_190560_a("hanging_sign", TileEntityHangingSign.class, TileEntityHangingSign::new);
+		func_190560_a("lightning_rod", TileEntityLightningRod.class, TileEntityLightningRod::new);
+		func_190560_a("beehive", TileEntityBeehive.class, TileEntityBeehive::new);
+		func_190560_a("campfire", TileEntityCampfire.class, TileEntityCampfire::new);
 	}
 }

@@ -177,6 +177,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		this.biomesForGeneration = this.worldObj.getBiomeProvider().getBiomes(this.biomesForGeneration, x * 16, z * 16,
 				16, 16);
 		this.replaceBiomeBlocks(x, z, chunkprimer, this.biomesForGeneration);
+		// Aero Client (1.20): the deepslate layer at the bottom of the world
+		net.minecraft.world.gen.feature.AeroDeepslate.convertChunk(this.worldObj.getSeed(), x, z, chunkprimer);
 
 		if (this.settings.useCaves) {
 			this.caveGenerator.generate(this.worldObj, x, z, chunkprimer);
@@ -213,6 +215,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		}
 
 		Chunk chunk = new Chunk(this.worldObj, chunkprimer, x, z);
+		// Aero Client: made with the deepslate layer
+		chunk.aeroDeepslate = !net.minecraft.world.gen.feature.AeroDeepslate.testMakeOldChunks;
 		byte[] abyte = chunk.getBiomeArray();
 
 		for (int i = 0; i < abyte.length; ++i) {
@@ -399,6 +403,20 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		}
 
 		biome.decorate(this.worldObj, this.rand, new BlockPos(i, 0, j));
+
+		// Aero Client (Minecraft 1.20): lush caves (moss, azaleas, cave vines and
+		// spore blossoms) under some areas. Its own random, so the rest of the
+		// world generates exactly as before for the same seed.
+		if (!net.minecraft.world.gen.feature.AeroDeepslate.testMakeOldChunks) {
+			net.lax1dude.eaglercraft.EaglercraftRandom lushRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
+					this.worldObj.getSeed() ^ ((long) x * 0x2f9b3c4dL + (long) z * 0x6c1e5a37L) ^ 0x4c757368L);
+			net.minecraft.world.gen.feature.WorldGenLush.decorate(this.worldObj, lushRand, x, z);
+			// glow lichen in the caves (1.20), with a random of its own too
+			net.lax1dude.eaglercraft.EaglercraftRandom lichenRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
+					this.worldObj.getSeed() ^ ((long) x * 0x5d1e3a27L + (long) z * 0x3b8f1c59L) ^ 0x676c6f77L);
+			net.minecraft.world.gen.feature.WorldGenLush.glowLichen(this.worldObj, lichenRand, x, z);
+		}
+
 		WorldEntitySpawner.performWorldGenSpawning(this.worldObj, biome, i + 8, j + 8, 16, 16, this.rand);
 		blockpos = blockpos.add(8, 0, 8);
 

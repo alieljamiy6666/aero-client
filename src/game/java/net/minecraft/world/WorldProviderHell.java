@@ -12,7 +12,8 @@ public class WorldProviderHell extends WorldProvider {
 	 * creates a new world chunk manager for WorldProvider
 	 */
 	public void createBiomeProvider() {
-		this.biomeProvider = new BiomeProviderSingle(Biomes.HELL);
+		// Aero Client (Minecraft 1.20): the five 1.20 Nether biomes
+		this.biomeProvider = new net.minecraft.world.biome.BiomeProviderNether(this.worldObj.getSeed());
 		this.isHellWorld = true;
 		this.hasNoSky = true;
 	}

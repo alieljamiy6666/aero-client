@@ -1,0 +1,16 @@
+{
+    "variants": {
+        "axis=x": {
+            "model": "bamboo_block_x"
+        },
+        "axis=y": {
+            "model": "bamboo_block_y"
+        },
+        "axis=z": {
+            "model": "bamboo_block_z"
+        },
+        "axis=none": {
+            "model": "bamboo_block_bark"
+        }
+    }
+}

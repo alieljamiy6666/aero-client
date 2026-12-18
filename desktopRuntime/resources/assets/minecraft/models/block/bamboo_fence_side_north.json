@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/custom_fence_side_north",
+    "textures": {
+        "texture": "blocks/bamboo_fence"
+    }
+}

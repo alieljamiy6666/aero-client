@@ -203,7 +203,7 @@ public class MapGenCaves extends MapGenBase {
 	}
 
 	protected boolean canReplaceBlock(IBlockState p_175793_1_, IBlockState p_175793_2_) {
-		if (p_175793_1_.getBlock() == Blocks.STONE) {
+		if (p_175793_1_.getBlock() == Blocks.STONE || p_175793_1_.getBlock() == net.minecraft.block.AeroBlocks.DEEPSLATE) {
 			return true;
 		} else if (p_175793_1_.getBlock() == Blocks.DIRT) {
 			return true;

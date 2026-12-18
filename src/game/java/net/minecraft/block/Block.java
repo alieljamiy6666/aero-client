@@ -1619,6 +1619,20 @@ public class Block {
 					int k = REGISTRY.getIDForObject(block16) << 4 | block16.getMetaFromState(iblockstate);
 					BLOCK_STATE_IDS.put(iblockstate, k);
 				}
+
+				// Aero Client: several states of a block can share one meta value (e.g. a hanging
+				// sign's odd rotations, a chiseled bookshelf's book slots, which come from its block
+				// entity). Make each id decode (network, saves) to the state getStateFromMeta gives,
+				// not to whichever state happened to be registered last.
+				int aeroId = REGISTRY.getIDForObject(block16);
+				if (aeroId >= AeroBlocks.FIRST_ID) {
+					for (int m = 0; m < 16; ++m) {
+						IBlockState canonical = block16.getStateFromMeta(m);
+						if (canonical.getBlock() == block16 && block16.getMetaFromState(canonical) == m) {
+							BLOCK_STATE_IDS.put(canonical, aeroId << 4 | m);
+						}
+					}
+				}
 			}
 		}
 	}

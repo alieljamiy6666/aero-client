@@ -39,6 +39,18 @@
       },
       {
         "item": "minecraft:poplar_planks"
+      },
+      {
+        "item": "minecraft:cherry_planks"
+      },
+      {
+        "item": "minecraft:bamboo_planks"
+      },
+      {
+        "item": "minecraft:crimson_planks"
+      },
+      {
+        "item": "minecraft:warped_planks"
       }
     ],
     "X": {

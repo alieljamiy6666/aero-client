@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/template_wall_hanging_sign",
+    "textures": {
+        "all": "blocks/birch_hanging_sign",
+        "particle": "blocks/stripped_birch_log"
+    }
+}

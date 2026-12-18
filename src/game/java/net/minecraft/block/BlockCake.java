@@ -55,6 +55,25 @@ public class BlockCake extends Block {
 
 	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state, EntityPlayer playerIn,
 			EnumHand hand, EnumFacing heldItem, float side, float hitX, float hitY) {
+		// Aero Client (1.20): a candle on an uneaten cake makes a candle cake
+		ItemStack held = playerIn.getHeldItem(hand);
+		Block candle = Block.getBlockFromItem(held.getItem());
+
+		if (candle instanceof BlockCandle && ((BlockCandle) candle).cake != null
+				&& ((Integer) state.getValue(BITES)).intValue() == 0) {
+			if (!worldIn.isRemote) {
+				if (!playerIn.capabilities.isCreativeMode) {
+					held.func_190918_g(1);
+				}
+
+				worldIn.playSound((EntityPlayer) null, pos, net.minecraft.init.AeroSounds.CAKE_ADD_CANDLE,
+						net.minecraft.util.SoundCategory.BLOCKS, 1.0F, 1.0F);
+				worldIn.setBlockState(pos, ((BlockCandle) candle).cake.getDefaultState(), 3);
+			}
+
+			return true;
+		}
+
 		if (!worldIn.isRemote) {
 			return this.eatCake(worldIn, pos, state, playerIn);
 		} else {

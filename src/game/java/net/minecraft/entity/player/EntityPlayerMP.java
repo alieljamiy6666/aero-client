@@ -778,7 +778,7 @@ public class EntityPlayerMP extends EntityPlayer implements IContainerListener {
 			IBlockState iblockstate1 = this.world.getBlockState(blockpos1);
 			Block block = iblockstate1.getBlock();
 
-			if (block instanceof BlockFence || block instanceof BlockWall || block instanceof BlockFenceGate) {
+			if (block instanceof BlockFence || block instanceof BlockWall || block instanceof net.minecraft.block.BlockAeroWall || block instanceof BlockFenceGate) {
 				blockpos = blockpos1;
 				iblockstate = iblockstate1;
 			}
@@ -818,6 +818,13 @@ public class EntityPlayerMP extends EntityPlayer implements IContainerListener {
 	 * Displays the GUI for interacting with a chest inventory.
 	 */
 	public void displayGUIChest(IInventory chestInventory) {
+		// Aero Client (1.20): opening a chest near piglins makes them attack
+		if (chestInventory instanceof net.minecraft.tileentity.TileEntity
+				|| chestInventory instanceof net.minecraft.inventory.InventoryLargeChest
+				|| chestInventory instanceof net.minecraft.inventory.InventoryEnderChest) {
+			net.minecraft.entity.monster.EntityPiglin.angerNearby(this);
+		}
+
 		if (chestInventory instanceof ILootContainer && ((ILootContainer) chestInventory).getLootTable() != null
 				&& this.isSpectator()) {
 			this.addChatComponentMessage((new TextComponentTranslation("container.spectatorCantOpen", new Object[0]))

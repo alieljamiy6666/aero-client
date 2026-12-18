@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/template_wall_sign",
+    "textures": {
+        "all": "blocks/warped_sign",
+        "particle": "blocks/warped_planks"
+    }
+}

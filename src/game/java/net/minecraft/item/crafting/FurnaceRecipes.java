@@ -122,6 +122,42 @@ public class FurnaceRecipes {
 		this.addSmeltingRecipeForBlock(Blocks.ANCIENT_DEBRIS, new ItemStack(Items.NETHERITE_SCRAP), 2.0F);
 		this.addSmeltingRecipeForBlock(Blocks.POPLAR_LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
 		this.addSmeltingRecipeForBlock(Blocks.STRIPPED_POPLAR_LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
+
+		// Aero Client (Minecraft 1.20): copper, and more logs to charcoal
+		this.addSmelting(net.minecraft.item.AeroItems.RAW_COPPER,
+				new ItemStack(net.minecraft.item.AeroItems.COPPER_INGOT), 0.7F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.COPPER_ORE,
+				new ItemStack(net.minecraft.item.AeroItems.COPPER_INGOT), 0.7F);
+
+		for (Block log : net.minecraft.block.AeroBlocks.STRIPPED_LOGS) {
+			this.addSmeltingRecipeForBlock(log, new ItemStack(Items.COAL, 1, 1), 0.15F);
+		}
+
+		net.minecraft.block.AeroBlocks.WoodSet cherry = net.minecraft.block.AeroBlocks.CHERRY;
+
+		for (Block log : new Block[] { cherry.log, cherry.strippedLog, cherry.wood, cherry.strippedWood }) {
+			this.addSmeltingRecipeForBlock(log, new ItemStack(Items.COAL, 1, 1), 0.15F);
+		}
+
+		// Aero Client (Minecraft 1.20): deepslate and the deepslate ores
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.COBBLED_DEEPSLATE,
+				new ItemStack(net.minecraft.block.AeroBlocks.DEEPSLATE), 0.1F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.DEEPSLATE_BRICKS,
+				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_DEEPSLATE_BRICKS), 0.1F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.DEEPSLATE_TILES,
+				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_DEEPSLATE_TILES), 0.1F);
+		// Aero Client (Minecraft 1.20) batch 5
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.POLISHED_BLACKSTONE_BRICKS,
+				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_POLISHED_BLACKSTONE_BRICKS), 0.1F);
+
+		for (java.util.Map.Entry<Block, Block> e : net.minecraft.block.AeroBlocks.DEEPSLATE_ORES.entrySet()) {
+			ItemStack fromStone = this.getSmeltingResult(new ItemStack(e.getKey()));
+
+			if (!fromStone.func_190926_b()) {
+				this.addSmeltingRecipeForBlock(e.getValue(), fromStone.copy(),
+						this.getSmeltingExperience(fromStone));
+			}
+		}
 	}
 
 	/**

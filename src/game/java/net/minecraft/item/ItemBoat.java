@@ -74,10 +74,9 @@ public class ItemBoat extends Item {
 			} else {
 				Block block = itemStackIn.getBlockState(raytraceresult.getBlockPos()).getBlock();
 				boolean flag1 = block == Blocks.WATER || block == Blocks.FLOWING_WATER;
-				EntityBoat entityboat = new EntityBoat(itemStackIn, raytraceresult.hitVec.xCoord,
+				EntityBoat entityboat = this.createBoat(itemStackIn, raytraceresult.hitVec.xCoord,
 						flag1 ? raytraceresult.hitVec.yCoord - 0.12D : raytraceresult.hitVec.yCoord,
 						raytraceresult.hitVec.zCoord);
-				entityboat.setBoatType(this.type);
 				entityboat.rotationYaw = worldIn.rotationYaw;
 
 				if (!itemStackIn.getCollisionBoxes(entityboat, entityboat.getEntityBoundingBox().expandXyz(-0.1D))
@@ -97,5 +96,12 @@ public class ItemBoat extends Item {
 				}
 			}
 		}
+	}
+
+	/** Aero Client: the boat this item places (the bamboo raft items place rafts). */
+	protected EntityBoat createBoat(World world, double x, double y, double z) {
+		EntityBoat boat = new EntityBoat(world, x, y, z);
+		boat.setBoatType(this.type);
+		return boat;
 	}
 }

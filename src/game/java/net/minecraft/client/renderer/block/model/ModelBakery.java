@@ -67,7 +67,17 @@ public class ModelBakery {
 			new ResourceLocation("blocks/shulker_top_silver"), new ResourceLocation("blocks/shulker_top_cyan"),
 			new ResourceLocation("blocks/shulker_top_purple"), new ResourceLocation("blocks/shulker_top_blue"),
 			new ResourceLocation("blocks/shulker_top_brown"), new ResourceLocation("blocks/shulker_top_green"),
-			new ResourceLocation("blocks/shulker_top_red"), new ResourceLocation("blocks/shulker_top_black"));
+			new ResourceLocation("blocks/shulker_top_red"), new ResourceLocation("blocks/shulker_top_black"),
+			// Aero Client (1.20): the smithing screen's empty-slot icons
+			new ResourceLocation("items/empty_slot_smithing_template_armor_trim"),
+			new ResourceLocation("items/empty_slot_smithing_template_netherite_upgrade"),
+			new ResourceLocation("items/empty_slot_sword"), new ResourceLocation("items/empty_slot_pickaxe"),
+			new ResourceLocation("items/empty_slot_axe"), new ResourceLocation("items/empty_slot_hoe"),
+			new ResourceLocation("items/empty_slot_shovel"), new ResourceLocation("items/empty_slot_ingot"),
+			new ResourceLocation("items/empty_slot_redstone_dust"), new ResourceLocation("items/empty_slot_quartz"),
+			new ResourceLocation("items/empty_slot_emerald"), new ResourceLocation("items/empty_slot_diamond"),
+			new ResourceLocation("items/empty_slot_lapis_lazuli"),
+			new ResourceLocation("items/empty_slot_amethyst_shard"));
 	private static final Logger LOGGER = LogManager.getLogger();
 	protected static final ModelResourceLocation MODEL_MISSING = new ModelResourceLocation("builtin/missing",
 			"missing");
@@ -181,6 +191,11 @@ public class ModelBakery {
 		ModelBlockDefinition modelblockdefinition = this.getModelBlockDefinition(resourcelocation);
 		this.registerVariant(modelblockdefinition, new ModelResourceLocation(resourcelocation, "normal"));
 		this.registerVariant(modelblockdefinition, new ModelResourceLocation(resourcelocation, "map"));
+		// Aero Client (Minecraft 1.20): the glow item frame
+		ResourceLocation glow = new ResourceLocation("glow_item_frame");
+		ModelBlockDefinition glowDefinition = this.getModelBlockDefinition(glow);
+		this.registerVariant(glowDefinition, new ModelResourceLocation(glow, "normal"));
+		this.registerVariant(glowDefinition, new ModelResourceLocation(glow, "map"));
 	}
 
 	private void registerVariant(ModelBlockDefinition blockstateDefinition, ModelResourceLocation location) {

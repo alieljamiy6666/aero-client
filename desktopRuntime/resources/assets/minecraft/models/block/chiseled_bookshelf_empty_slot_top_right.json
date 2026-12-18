@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/template_chiseled_bookshelf_slot_top_right",
+    "textures": {
+        "texture": "blocks/chiseled_bookshelf_empty"
+    }
+}

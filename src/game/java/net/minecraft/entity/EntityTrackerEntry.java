@@ -491,6 +491,10 @@ public class EntityTrackerEntry {
 		} else if (this.trackedEntity instanceof EntityMinecart) {
 			EntityMinecart entityminecart = (EntityMinecart) this.trackedEntity;
 			return new SPacketSpawnObject(this.trackedEntity, 10, entityminecart.getType().getId());
+		} else if (this.trackedEntity instanceof net.minecraft.entity.item.EntityBambooRaft) {
+			// Aero Client (1.20): the bamboo raft is object 121, the chest raft 122
+			return new SPacketSpawnObject(this.trackedEntity,
+					((net.minecraft.entity.item.EntityBambooRaft) this.trackedEntity).hasChest() ? 122 : 121);
 		} else if (this.trackedEntity instanceof EntityBoat) {
 			return new SPacketSpawnObject(this.trackedEntity, 1);
 		} else if (this.trackedEntity instanceof EntityXPOrb) {
@@ -566,7 +570,9 @@ public class EntityTrackerEntry {
 			return new SPacketSpawnObject(this.trackedEntity, 78);
 		} else if (this.trackedEntity instanceof EntityItemFrame) {
 			EntityItemFrame entityitemframe = (EntityItemFrame) this.trackedEntity;
-			return new SPacketSpawnObject(this.trackedEntity, 71, entityitemframe.facingDirection.getHorizontalIndex(),
+			// Aero Client (1.20): the glow item frame is object 123
+			return new SPacketSpawnObject(this.trackedEntity,
+					this.trackedEntity instanceof net.minecraft.entity.item.EntityGlowItemFrame ? 123 : 71, entityitemframe.facingDirection.getHorizontalIndex(),
 					entityitemframe.getHangingPosition());
 		} else if (this.trackedEntity instanceof EntityLeashKnot) {
 			EntityLeashKnot entityleashknot = (EntityLeashKnot) this.trackedEntity;

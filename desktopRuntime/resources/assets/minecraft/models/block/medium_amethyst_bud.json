@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/cross",
+    "textures": {
+        "cross": "blocks/medium_amethyst_bud"
+    }
+}

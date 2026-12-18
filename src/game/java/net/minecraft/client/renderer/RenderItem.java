@@ -266,6 +266,18 @@ public class RenderItem implements IResourceManagerReloadListener {
 		if (!stack.func_190926_b() && entitylivingbaseIn != null) {
 			IBakedModel ibakedmodel = this.getItemModelWithOverrides(stack, entitylivingbaseIn.world,
 					entitylivingbaseIn);
+
+			if (stack.getItem() instanceof net.minecraft.item.ItemSpyglass) {
+				// Aero Client (1.20): the 3D spyglass in hands, the flat icon everywhere else
+				IBakedModel inHand = this.itemModelMesher.getModelManager().getModel(
+						new net.minecraft.client.renderer.block.model.ModelResourceLocation("spyglass_in_hand",
+								"inventory"));
+
+				if (inHand != null && inHand != this.itemModelMesher.getModelManager().getMissingModel()) {
+					ibakedmodel = inHand;
+				}
+			}
+
 			this.renderItemModel(stack, ibakedmodel, transform, leftHanded);
 		}
 	}

@@ -2,10 +2,16 @@
   "type": "crafting_shapeless",
   "group": "wool",
   "ingredients": [
-    {
-      "item": "minecraft:dye",
-      "data": 3
-    },
+    [
+      {
+        "item": "minecraft:dye",
+        "data": 3
+      },
+      {
+        "item": "minecraft:brown_dye",
+        "data": 0
+      }
+    ],
     {
       "item": "minecraft:wool",
       "data": 0

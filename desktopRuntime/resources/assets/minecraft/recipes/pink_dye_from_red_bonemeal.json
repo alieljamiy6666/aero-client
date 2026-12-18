@@ -6,10 +6,16 @@
       "item": "minecraft:dye",
       "data": 1
     },
-    {
-      "item": "minecraft:dye",
-      "data": 15
-    }
+    [
+      {
+        "item": "minecraft:dye",
+        "data": 15
+      },
+      {
+        "item": "minecraft:white_dye",
+        "data": 0
+      }
+    ]
   ],
   "result": {
     "item": "minecraft:dye",
