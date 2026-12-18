@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aero Launcher</title>
+<meta name="description" content="Aero Client: a fast, fair-play Eaglercraft client for your browser. Pick a version and play.">
+<meta property="og:title" content="Aero Launcher">
+<meta property="og:description" content="A fast, fair-play Eaglercraft client for your browser">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root {
+	--bg: #0b0f15;
+	--panel: rgba(17, 23, 32, 0.72);
+	--panel-solid: #131a24;
+	--line: rgba(148, 163, 184, 0.16);
+	--text: #e8edf3;
+	--faded: #93a0b2;
+	--dim: #5f6b7c;
+	--accent: #38bdf8;
+	--accent-2: #7dd3fc;
+	--on-accent: #06121d;
+	--shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+	--radius: 14px;
+	color-scheme: dark;
+}
+:root.light {
+	--bg: #e9eef5;
+	--panel: rgba(255, 255, 255, 0.74);
+	--panel-solid: #ffffff;
+	--line: rgba(15, 23, 42, 0.12);
+	--text: #0f1722;
+	--faded: #4b5667;
+	--dim: #8a95a5;
+	--accent: #0284c7;
+	--accent-2: #0369a1;
+	--on-accent: #ffffff;
+	--shadow: 0 18px 50px rgba(15, 23, 42, 0.18);
+	color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+	background: var(--bg);
+	color: var(--text);
+	font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+	overflow: hidden;
+	-webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+a { color: var(--accent-2); }
+
+/* the scene behind everything */
+#scene, #scene-next {
+	position: fixed; inset: 0; width: 100%; height: 100%;
+	image-rendering: pixelated; image-rendering: crisp-edges;
+	transition: opacity 600ms ease;
+}
+#scene-next { opacity: 0; }
+.shade {
+	position: fixed; inset: 0; pointer-events: none;
+	background:
+		linear-gradient(90deg, rgba(5, 8, 12, 0.86) 0%, rgba(5, 8, 12, 0.55) 38%, rgba(5, 8, 12, 0.05) 70%),
+		linear-gradient(0deg, rgba(5, 8, 12, 0.92) 0%, rgba(5, 8, 12, 0.35) 34%, rgba(5, 8, 12, 0) 55%),
+		linear-gradient(180deg, rgba(5, 8, 12, 0.55) 0%, rgba(5, 8, 12, 0) 18%);
+}
+:root.light .shade {
+	background:
+		linear-gradient(90deg, rgba(233, 238, 245, 0.92) 0%, rgba(233, 238, 245, 0.6) 38%, rgba(233, 238, 245, 0.05) 70%),
+		linear-gradient(0deg, rgba(233, 238, 245, 0.95) 0%, rgba(233, 238, 245, 0.4) 34%, rgba(233, 238, 245, 0) 55%),
+		linear-gradient(180deg, rgba(233, 238, 245, 0.6) 0%, rgba(233, 238, 245, 0) 18%);
+}
+
+.app { position: relative; height: 100%; display: flex; flex-direction: column; }
+
+/* top bar */
+.top {
+	display: flex; align-items: center; gap: 28px;
+	padding: 16px 28px;
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand img { height: 30px; image-rendering: pixelated; display: block; }
+nav { display: flex; gap: 6px; }
+nav button {
+	background: none; border: 0; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+	color: var(--faded); font-weight: 600; letter-spacing: 0.01em; position: relative;
+}
+nav button:hover { color: var(--text); }
+nav button[aria-selected="true"] { color: var(--text); }
+nav button[aria-selected="true"]::after {
+	content: ""; position: absolute; left: 50%; bottom: 0; width: 18px; height: 3px; margin-left: -9px;
+	border-radius: 3px; background: var(--accent);
+}
+.spacer { flex: 1; }
+.chip {
+	display: flex; align-items: center; gap: 9px; padding: 5px 12px 5px 5px; border-radius: 999px;
+	background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+	font-weight: 600; font-size: 14px;
+}
+.avatar {
+	width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+	background: var(--accent); color: var(--on-accent); font-weight: 800; font-size: 13px;
+}
+.chip small { display: block; font-weight: 500; color: var(--faded); font-size: 11.5px; line-height: 1.1; }
+.icon-btn {
+	width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+	background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.icon-btn:hover { border-color: var(--accent); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* pages */
+.page { flex: 1; min-height: 0; display: none; }
+.page.on { display: flex; }
+
+/* home */
+#home { flex-direction: column; justify-content: flex-end; padding: 0 28px 26px; gap: 30px; }
+.hero { max-width: 620px; }
+.kicker {
+	font-size: 12.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-2);
+	display: flex; align-items: center; gap: 10px;
+}
+.badge {
+	font-size: 11px; letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; font-weight: 700;
+	background: rgba(56, 189, 248, 0.14); color: var(--accent-2); border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.badge.soon { background: rgba(251, 191, 36, 0.14); color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
+h1 {
+	margin: 8px 0 4px; font-size: clamp(48px, 9vw, 96px); line-height: 0.95; font-weight: 800; letter-spacing: -0.03em;
+}
+.tagline { color: var(--faded); font-size: 16.5px; margin: 6px 0 18px; max-width: 520px; }
+.actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.launch {
+	display: inline-flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+	padding: 13px 30px 13px 24px; border-radius: 12px; font-weight: 800; font-size: 16px; letter-spacing: 0.01em;
+	background: var(--accent); color: var(--on-accent);
+	box-shadow: 0 10px 30px rgba(56, 189, 248, 0.35); transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms;
+}
+.launch:hover { transform: translateY(-1px); filter: brightness(1.07); box-shadow: 0 14px 34px rgba(56, 189, 248, 0.45); }
+.launch:active { transform: translateY(1px); }
+.launch[disabled] { background: #2b3646; color: #8794a6; box-shadow: none; cursor: not-allowed; transform: none; filter: none; }
+:root.light .launch[disabled] { background: #cfd7e2; color: #6b7686; }
+.launch svg { width: 18px; height: 18px; }
+.ghost {
+	display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none;
+	padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 14.5px; color: var(--text);
+	background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.ghost:hover { border-color: var(--accent); }
+.ghost svg { width: 16px; height: 16px; }
+.note { color: var(--dim); font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+/* version cards */
+.cards { display: flex; gap: 16px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
+.card {
+	position: relative; flex: 0 0 auto; width: 300px; height: 160px; border-radius: var(--radius); overflow: hidden;
+	border: 2px solid transparent; cursor: pointer; padding: 0; background: #111;
+	box-shadow: var(--shadow); transition: transform 160ms ease, border-color 160ms ease;
+}
+.card:hover { transform: translateY(-3px); }
+.card[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22), var(--shadow); }
+.card canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.card::after {
+	content: ""; position: absolute; inset: 0;
+	background: linear-gradient(0deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.1) 52%, rgba(0, 0, 0, 0) 70%);
+}
+.card .label { position: absolute; left: 16px; bottom: 12px; z-index: 1; text-align: left; color: #fff; }
+.card .label b { display: block; font-size: 27px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+.card .label span { font-size: 12.5px; color: rgba(255, 255, 255, 0.78); font-weight: 600; }
+.card .tag { position: absolute; right: 10px; top: 10px; z-index: 1; background: rgba(12, 10, 4, 0.72); }
+.card.soon canvas { filter: saturate(0.55) brightness(0.8); }
+.card .lock {
+	position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none;
+}
+.card .lock svg { width: 30px; height: 30px; color: rgba(255, 255, 255, 0.9); filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5)); }
+.more {
+	flex: 0 0 auto; width: 92px; height: 160px; border-radius: var(--radius); cursor: pointer;
+	display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line);
+	backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.more:hover { border-color: var(--accent); }
+.more svg { width: 34px; height: 34px; color: var(--text); }
+
+/* versions + news pages */
+.sheet {
+	margin: 4px 28px 26px; flex: 1; min-height: 0; overflow: auto;
+	background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+	backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: var(--shadow);
+}
+.sheet h2 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.02em; }
+.sheet .sub { color: var(--faded); margin: 0 0 18px; }
+.vlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.vitem { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--panel-solid); }
+.vitem canvas { width: 100%; height: 120px; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+.vitem .body { padding: 14px 16px 16px; }
+.vitem h3 { margin: 0 0 2px; font-size: 20px; display: flex; align-items: center; gap: 8px; }
+.vitem p { margin: 4px 0 10px; color: var(--faded); font-size: 14px; }
+.vitem ul { margin: 0 0 14px; padding-left: 18px; color: var(--text); font-size: 14px; }
+.vitem .ghost, .vitem .launch { padding: 9px 16px; font-size: 14px; }
+.news { display: grid; gap: 14px; max-width: 760px; }
+.entry { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; background: var(--panel-solid); }
+.entry h3 { margin: 0 0 6px; font-size: 17px; display: flex; gap: 10px; align-items: center; }
+.entry ul { margin: 0; padding-left: 0; list-style: none; }
+.entry li { padding: 2px 0 2px 22px; position: relative; color: var(--text); font-size: 14px; }
+.entry li::before { position: absolute; left: 2px; top: 1px; font-weight: 800; }
+.entry li.add::before { content: "+"; color: #34d399; }
+.entry li.better::before { content: "\2191"; color: var(--accent-2); }
+.entry li.fix::before { content: "\2713"; color: #fbbf24; }
+
+/* settings pop-over */
+.pop {
+	position: fixed; right: 24px; top: 66px; width: 290px; z-index: 20; display: none;
+	background: var(--panel-solid); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow);
+}
+.pop.on { display: block; }
+.pop h4 { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faded); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 12px; margin-bottom: 14px; }
+.seg button { border: 0; padding: 8px; border-radius: 9px; cursor: pointer; background: none; font-weight: 700; color: var(--faded); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.pop a.row { display: flex; gap: 10px; align-items: center; padding: 9px 8px; border-radius: 10px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 14px; }
+.pop a.row:hover { background: var(--bg); }
+.pop a.row svg { width: 16px; height: 16px; color: var(--accent-2); }
+.pop .credit { color: var(--dim); font-size: 12px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* starting overlay */
+.starting {
+	position: fixed; inset: 0; z-index: 50; display: none; place-items: center;
+	background: rgba(5, 8, 12, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.starting.on { display: grid; }
+.starting .box { text-align: center; color: #e8edf3; }
+.starting img { width: 64px; image-rendering: pixelated; animation: float 1.6s ease-in-out infinite; }
+.starting p { margin: 14px 0 0; font-weight: 700; font-size: 18px; }
+.starting small { color: #93a0b2; }
+@keyframes float { 50% { transform: translateY(-6px); } }
+
+@media (max-width: 720px) {
+	.top { gap: 12px; padding: 12px 14px; flex-wrap: wrap; }
+	nav { order: 3; width: 100%; }
+	.chip small { display: none; }
+	#home { padding: 0 14px 16px; gap: 18px; }
+	.card { width: 230px; height: 128px; }
+	.more { height: 128px; }
+	.sheet { margin: 4px 14px 16px; padding: 16px; }
+}
+@media (max-height: 560px) {
+	.card { height: 118px; width: 220px; }
+	.more { height: 118px; }
+	h1 { font-size: 54px; }
+	.tagline { margin-bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	* { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="scene-next" aria-hidden="true"></canvas>
+<div class="shade"></div>
+
+<div class="app">
+	<header class="top">
+		<a class="brand" href="#" title="Aero Client"><img src="logo.png" alt="Aero Client" width="93" height="30"></a>
+		<nav role="tablist" aria-label="Launcher pages">
+			<button role="tab" aria-selected="true" data-page="home">Home</button>
+			<button role="tab" aria-selected="false" data-page="versions">Versions</button>
+			<button role="tab" aria-selected="false" data-page="news">What's new</button>
+		</nav>
+		<div class="spacer"></div>
+		<div class="chip" id="account" title="Your Aero account (log in inside the game)">
+			<div class="avatar" id="avatar">?</div>
+			<div><span id="account-name">Guest</span><small id="account-hint">Log in inside the game</small></div>
+		</div>
+		<button class="icon-btn" id="gear" aria-label="Launcher settings" aria-expanded="false">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+		</button>
+	</header>
+
+	<main class="page on" id="home" role="tabpanel">
+		<section class="hero" aria-live="polite">
+			<div class="kicker"><span id="kicker">Aero Client</span><span class="badge" id="status">Plays now</span></div>
+			<h1 id="title">1.12.2</h1>
+			<p class="tagline" id="tagline"></p>
+			<div class="actions">
+				<button class="launch" id="launch">
+					<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.52.85l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+					<span>Launch</span>
+				</button>
+				<a class="ghost" id="offline" href="https://github.com/alieljamiy6666/aero-client/releases/latest" target="_blank" rel="noopener">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+					Offline file
+				</a>
+			</div>
+			<div class="note" id="note"></div>
+		</section>
+		<div class="cards" id="cards" role="list"></div>
+	</main>
+
+	<main class="page" id="versions" role="tabpanel">
+		<section class="sheet">
+			<h2>Versions</h2>
+			<p class="sub">Every Aero Client version for Eaglercraft. Your worlds and settings are shared between them.</p>
+			<div class="vlist" id="vlist"></div>
+		</section>
+	</main>
+
+	<main class="page" id="news" role="tabpanel">
+		<section class="sheet">
+			<h2>What's new</h2>
+			<p class="sub" id="news-sub">The latest updates to Aero Client.</p>
+			<div class="news" id="newslist"></div>
+		</section>
+	</main>
+</div>
+
+<div class="pop" id="pop" role="dialog" aria-label="Launcher settings">
+	<h4>Look</h4>
+	<div class="seg">
+		<button data-look="dark" aria-pressed="true">Dark</button>
+		<button data-look="light" aria-pressed="false">Light</button>
+	</div>
+	<h4>Links</h4>
+	<a class="row" href="https://github.com/alieljamiy6666/aero-client/releases/latest" target="_blank" rel="noopener">
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+		Download the offline file
+	</a>
+	<a class="row" href="https://github.com/alieljamiy6666/aero-client/issues" target="_blank" rel="noopener">
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.5"/></svg>
+		Report a problem
+	</a>
+	<div class="credit">Made by AliEljamiy6666. Based on Eaglercraft 1.12 by PeytonPlayz595. Not affiliated with Mojang or Microsoft.</div>
+</div>
+
+<div class="starting" id="starting" role="status">
+	<div class="box">
+		<img src="emblem.png" alt="">
+		<p id="starting-text">Starting Aero Client</p>
+		<small>Loading the game...</small>
+	</div>
+</div>
+
+<script>
+"use strict";
+(function () {
+	// ---------------- versions (versions.json can change these) ----------------
+	var DEFAULT_VERSIONS = [
+		{ id: "1.12.2", name: "1.12.2", label: "Eaglercraft 1.12.2", status: "ready", url: "play.html", art: "forest",
+			tagline: "150 fair-play modules, fast in any browser.",
+			points: ["The full Aero Client", "Singleplayer and servers", "Your worlds stay in this browser"] },
+		{ id: "1.20", name: "1.20", label: "Newer blocks on 1.12", status: "soon", art: "cherry",
+			tagline: "Cherry groves, the Nether update and more, on Aero Client.",
+			points: ["1.20 blocks, mobs and biomes", "Being built", "Comes here when it's ready"] },
+		{ id: "26.3", name: "26.3", label: "Netherite and 26.3 items", status: "soon", art: "nether",
+			tagline: "Netherite and the newest items, on Aero Client.",
+			points: ["Netherite gear", "26.3 blocks and items", "Comes here when it's ready"] }
+	];
+	var versions = DEFAULT_VERSIONS.slice();
+	var build = { version: "", news: [] };
+	var selected = 0;
+
+	function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+	// ---------------- pixel art scenes (our own, drawn in code) ----------------
+	function rng(seed) {
+		var a = seed >>> 0;
+		return function () {
+			a = (a + 0x6D2B79F5) >>> 0;
+			var t = Math.imul(a ^ (a >>> 15), 1 | a);
+			t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+			return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+		};
+	}
+	var PALETTES = {
+		forest: { sky: ["#4f9cf0", "#7cb9f7", "#a7d3fb", "#cfe7fd"], sun: "#fff3b0", cloud: "#ffffff", far: "#7fb4a0", mid: "#5d9a63",
+			near: "#4b8a3c", grass: "#5fb043", dirt: "#7a5233", dirt2: "#5e3d25", trunk: "#6b4a2b", leaf: ["#3f8f2f", "#4fa33a", "#2f7a24"],
+			flower: ["#ffd84a", "#ff5d5d", "#ffffff"] },
+		cherry: { sky: ["#d9b8f2", "#eac4ec", "#f7d3e6", "#fde6ef"], sun: "#fff6d8", cloud: "#fff7fb", far: "#c9a7cf", mid: "#86b07a",
+			near: "#6fa25a", grass: "#7cc05a", dirt: "#8a5a3c", dirt2: "#6a412b", trunk: "#4a2b3a", leaf: ["#f7a8cc", "#fbc2dc", "#ee8fbb"],
+			flower: ["#ffb3d1", "#ffffff", "#f48fb1"] },
+		nether: { sky: ["#1a0707", "#2b0b0b", "#3d1010", "#541717"], sun: "#ffb347", cloud: "#5a1a1a", far: "#4a1414", mid: "#6b1d1d",
+			near: "#7d2323", grass: "#8f2a2a", dirt: "#6b1d1d", dirt2: "#521515", trunk: "#3b3434", leaf: ["#4a4140", "#5a504d", "#2f2a29"],
+			flower: ["#ff9a2e", "#ffd36b", "#ff6a1a"], lava: ["#ff7a1a", "#ffb02e", "#ff5a0a"] },
+		night: { sky: ["#070b14", "#0b1222", "#101a30", "#16233e"], sun: "#dfe8f5", cloud: "#1d2a44", far: "#15223a", mid: "#101b2f",
+			near: "#0c1526", grass: "#0f1c30", dirt: "#0a1220", dirt2: "#08101b", trunk: "#0a1424", leaf: ["#0c1a2e", "#0e1f36", "#0a1628"],
+			flower: ["#1b2c48", "#1b2c48", "#1b2c48"] }
+	};
+
+	function drawScene(canvas, kind, w, h, seed) {
+		canvas.width = w; canvas.height = h;
+		var c = canvas.getContext("2d");
+		var p = PALETTES[kind] || PALETTES.forest, r = rng(seed || 7);
+		// sky in soft bands
+		for (var i = 0; i < 4; i++) {
+			c.fillStyle = p.sky[i];
+			c.fillRect(0, Math.floor(h * 0.62 * i / 4), w, Math.ceil(h * 0.62 / 4) + 1);
+		}
+		c.fillStyle = p.sky[3]; c.fillRect(0, Math.floor(h * 0.62), w, h);
+		// stars or sun
+		if (kind === "night" || kind === "nether") {
+			for (var s = 0; s < w * h / 90; s++) {
+				c.fillStyle = kind === "night" ? (r() < 0.2 ? "#ffffff" : "#8fa3c4") : (r() < 0.5 ? "#ff8a3d" : "#7a2a1a");
+				c.fillRect(Math.floor(r() * w), Math.floor(r() * h * 0.55), 1, 1);
+			}
+		}
+		var sx = Math.floor(w * (kind === "nether" ? 0.18 : 0.76)), sy = Math.floor(h * 0.16), sr = Math.max(3, Math.floor(h * 0.07));
+		c.fillStyle = p.sun;
+		c.globalAlpha = kind === "nether" ? 0.35 : 1;
+		c.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+		c.globalAlpha = 0.25; c.fillRect(sx - sr - 2, sy - sr - 2, sr * 2 + 4, sr * 2 + 4); c.globalAlpha = 1;
+		// clouds
+		if (kind !== "nether") {
+			c.fillStyle = p.cloud;
+			for (var k = 0; k < 4; k++) {
+				var cx = Math.floor(r() * w), cy = Math.floor(h * (0.08 + r() * 0.25)), cw = Math.floor(w * (0.08 + r() * 0.1));
+				c.globalAlpha = kind === "night" ? 0.35 : 0.9;
+				c.fillRect(cx, cy, cw, 3); c.fillRect(cx + 3, cy - 2, Math.floor(cw * 0.6), 2);
+			}
+			c.globalAlpha = 1;
+		}
+		// three hill layers
+		function hills(color, base, amp, step) {
+			c.fillStyle = color;
+			var y = base, x = 0;
+			while (x < w) {
+				var seg = step + Math.floor(r() * step);
+				y = Math.max(base - amp, Math.min(base + amp, y + Math.floor((r() - 0.5) * amp)));
+				c.fillRect(x, Math.floor(h * y), seg, h);
+				x += seg;
+			}
+		}
+		hills(p.far, 0.5, 0.08, Math.max(4, Math.floor(w / 24)));
+		hills(p.mid, 0.6, 0.06, Math.max(3, Math.floor(w / 30)));
+		// lava falls in the Nether
+		if (kind === "nether") {
+			for (var f = 0; f < 3; f++) {
+				var lx = Math.floor(w * (0.35 + f * 0.22 + r() * 0.05));
+				c.fillStyle = p.lava[f % 3];
+				c.fillRect(lx, Math.floor(h * 0.3), 2, Math.floor(h * 0.42));
+				c.fillStyle = p.lava[0]; c.fillRect(lx - 3, Math.floor(h * 0.71), 8, 2);
+			}
+		}
+		// ground: grass on top, dirt below, block lines
+		var gy = Math.floor(h * 0.72), bs = Math.max(4, Math.floor(h / 13));
+		c.fillStyle = p.dirt; c.fillRect(0, gy, w, h - gy);
+		c.fillStyle = p.grass; c.fillRect(0, gy, w, Math.max(2, Math.floor(bs / 3)));
+		c.fillStyle = p.dirt2;
+		for (var bx = 0; bx < w; bx += bs) {
+			for (var by = gy + bs; by < h; by += bs) {
+				c.fillRect(bx, by, bs, 1);
+				if (r() < 0.25) c.fillRect(bx + Math.floor(r() * bs), by + Math.floor(r() * (bs - 1)), 1, 1);
+			}
+			c.fillRect(bx, gy + Math.floor(bs / 3), 1, h);
+		}
+		if (kind === "nether") {
+			c.fillStyle = p.lava[0]; c.fillRect(Math.floor(w * 0.08), gy, Math.floor(w * 0.16), Math.max(2, Math.floor(bs / 2)));
+			c.fillStyle = p.lava[1]; c.fillRect(Math.floor(w * 0.1), gy, Math.floor(w * 0.06), 1);
+		}
+		// trees (or Netherite pillars in the Nether)
+		var trees = Math.max(3, Math.floor(w / 26));
+		for (var t = 0; t < trees; t++) {
+			var tx = Math.floor((t + 0.3 + r() * 0.4) * w / trees), th = Math.floor(h * (0.12 + r() * 0.1));
+			var tw = Math.max(2, Math.floor(bs / 2));
+			if (kind === "nether") {
+				c.fillStyle = p.trunk; c.fillRect(tx, gy - th, tw + 2, th);
+				c.fillStyle = "#6e5d55"; c.fillRect(tx, gy - th, 1, th);
+				c.fillStyle = p.flower[1]; c.fillRect(tx + 1, gy - th - 2, tw, 2);
+				continue;
+			}
+			c.fillStyle = p.trunk; c.fillRect(tx, gy - th, tw, th);
+			var lw = tw * 4 + Math.floor(r() * 4), lh = Math.floor(th * 0.7);
+			for (var l = 0; l < 3; l++) {
+				c.fillStyle = p.leaf[l];
+				c.fillRect(tx - Math.floor(lw / 2) + tw / 2 + l, gy - th - lh + l * 2, lw - l * 2, Math.floor(lh * (0.7 - l * 0.15)));
+			}
+			c.fillStyle = p.leaf[0];
+			c.fillRect(tx - Math.floor(lw / 3), gy - th - lh - 2, Math.floor(lw * 0.66), 3);
+		}
+		// flowers / petals / embers
+		for (var q = 0; q < w / 6; q++) {
+			c.fillStyle = p.flower[q % 3];
+			if (kind === "cherry" || kind === "nether") {
+				c.fillRect(Math.floor(r() * w), Math.floor(r() * h * 0.7), 1, 1);
+			} else {
+				c.fillRect(Math.floor(r() * w), gy - 1, 1, 1);
+			}
+		}
+	}
+
+	// ---------------- page pieces ----------------
+	var $ = function (id) { return document.getElementById(id); };
+
+	function svgLock() {
+		return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+	}
+
+	function esc(s) {
+		return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; });
+	}
+
+	function renderCards() {
+		var box = $("cards");
+		box.innerHTML = "";
+		versions.forEach(function (v, i) {
+			var b = document.createElement("button");
+			b.className = "card" + (v.status === "ready" ? "" : " soon");
+			b.setAttribute("role", "listitem");
+			b.setAttribute("aria-pressed", i === selected ? "true" : "false");
+			b.setAttribute("aria-label", v.name + (v.status === "ready" ? ", plays now" : ", coming soon"));
+			var cv = document.createElement("canvas");
+			b.appendChild(cv);
+			drawScene(cv, v.art, 120, 64, 11 + i * 17);
+			b.insertAdjacentHTML("beforeend", '<div class="label"><b>' + esc(v.name) + "</b><span>" + esc(v.label) + "</span></div>"
+				+ (v.status === "ready" ? "" : '<span class="tag badge soon">Coming soon</span><div class="lock">' + svgLock() + "</div>"));
+			b.addEventListener("click", function () { select(i); });
+			b.addEventListener("dblclick", function () { if (v.status === "ready") launch(); });
+			box.appendChild(b);
+		});
+		var more = document.createElement("button");
+		more.className = "more";
+		more.setAttribute("aria-label", "All versions");
+		more.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="12" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+		more.addEventListener("click", function () { showPage("versions"); });
+		box.appendChild(more);
+	}
+
+	function renderVersions() {
+		var box = $("vlist");
+		box.innerHTML = "";
+		versions.forEach(function (v, i) {
+			var d = document.createElement("article");
+			d.className = "vitem";
+			var cv = document.createElement("canvas");
+			d.appendChild(cv);
+			drawScene(cv, v.art, 160, 60, 23 + i * 13);
+			var points = (v.points || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("");
+			d.insertAdjacentHTML("beforeend", '<div class="body"><h3>' + esc(v.name) + ' <span class="badge' + (v.status === "ready" ? "" : " soon")
+				+ '">' + (v.status === "ready" ? "Plays now" : "Coming soon") + "</span></h3><p>" + esc(v.label) + "</p><ul>" + points + "</ul></div>");
+			var btn = document.createElement("button");
+			btn.className = v.status === "ready" ? "launch" : "ghost";
+			btn.textContent = v.status === "ready" ? "Launch " + v.name : "Coming soon";
+			btn.disabled = v.status !== "ready";
+			btn.addEventListener("click", function () { select(i); launch(); });
+			d.querySelector(".body").appendChild(btn);
+			box.appendChild(d);
+		});
+	}
+
+	function renderNews() {
+		var box = $("newslist");
+		box.innerHTML = "";
+		if (!build.news || !build.news.length) {
+			box.innerHTML = '<div class="entry"><h3>Updates show up here</h3><ul><li class="better">Open the game for its "What\'s new" list.</li></ul></div>';
+			return;
+		}
+		$("news-sub").textContent = "The latest updates to Aero Client" + (build.version ? " (now " + build.version + ")." : ".");
+		build.news.slice(0, 8).forEach(function (n) {
+			var items = n.items.map(function (it) {
+				return '<li class="' + (it.kind === "+" ? "add" : it.kind === "x" ? "fix" : "better") + '">' + esc(it.text) + "</li>";
+			}).join("");
+			box.insertAdjacentHTML("beforeend", '<div class="entry"><h3><span class="badge">' + esc(n.version) + "</span>"
+				+ esc(n.title) + "</h3><ul>" + items + "</ul></div>");
+		});
+	}
+
+	var sceneKind = "";
+	function paintBackground(kind) {
+		if (kind === sceneKind) return;
+		var first = sceneKind === "";
+		sceneKind = kind;
+		var front = $("scene"), next = $("scene-next");
+		var w = 240, h = Math.max(100, Math.round(240 * window.innerHeight / Math.max(1, window.innerWidth)));
+		if (first) {
+			drawScene(front, kind, w, h, 101);
+			return;
+		}
+		drawScene(next, kind, w, h, 101);
+		next.style.opacity = "1";
+		setTimeout(function () {
+			drawScene(front, kind, w, h, 101);
+			next.style.opacity = "0";
+		}, 620);
+	}
+
+	function select(i) {
+		selected = Math.max(0, Math.min(versions.length - 1, i));
+		var v = versions[selected];
+		store("aeroLauncher.selected", v.id);
+		$("kicker").textContent = "Aero Client" + (build.version && v.status === "ready" ? " " + build.version : "");
+		$("title").textContent = v.name;
+		$("tagline").textContent = v.tagline || v.label;
+		var ready = v.status === "ready";
+		$("status").textContent = ready ? "Plays now" : "Coming soon";
+		$("status").className = "badge" + (ready ? "" : " soon");
+		$("launch").disabled = !ready;
+		$("launch").querySelector("span").textContent = ready ? "Launch" : "Coming soon";
+		$("note").textContent = ready ? "Tip: press Enter to launch." : "This version is still being built. It'll show up here when it's ready.";
+		document.querySelectorAll(".card").forEach(function (c, k) { c.setAttribute("aria-pressed", k === selected ? "true" : "false"); });
+		paintBackground(v.art);
+	}
+
+	function launch() {
+		var v = versions[selected];
+		if (!v || v.status !== "ready" || !v.url) return;
+		store("aeroLauncher.lastLaunch", v.id);
+		$("starting-text").textContent = "Starting Aero Client " + v.name;
+		$("starting").classList.add("on");
+		setTimeout(function () { window.location.href = v.url; }, 350);
+	}
+
+	function showPage(name) {
+		document.querySelectorAll(".page").forEach(function (p) { p.classList.toggle("on", p.id === name); });
+		document.querySelectorAll("nav button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.page === name ? "true" : "false"); });
+	}
+
+	function setLook(look) {
+		document.documentElement.classList.toggle("light", look === "light");
+		document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.look === look ? "true" : "false"); });
+		store("aeroLauncher.look", look);
+	}
+
+	function showAccount() {
+		// the game keeps the Aero account in this site's storage; the launcher only reads the name
+		var name = "";
+		try {
+			var raw = localStorage.getItem("_eaglercraftX.aeroaccount");
+			if (raw) {
+				var acc = JSON.parse(atob(raw));
+				if (acc && acc.token && /^[A-Za-z0-9_]{3,16}$/.test(acc.username || "")) name = acc.username;
+			}
+		} catch (e) { name = ""; }
+		$("account-name").textContent = name || "Guest";
+		$("account-hint").textContent = name ? "Aero account" : "Log in inside the game";
+		$("avatar").textContent = name ? name.charAt(0).toUpperCase() : "?";
+	}
+
+	// ---------------- wiring ----------------
+	document.querySelectorAll("nav button").forEach(function (b) { b.addEventListener("click", function () { showPage(b.dataset.page); }); });
+	$("launch").addEventListener("click", launch);
+	$("gear").addEventListener("click", function (e) {
+		e.stopPropagation();
+		var on = !$("pop").classList.contains("on");
+		$("pop").classList.toggle("on", on);
+		$("gear").setAttribute("aria-expanded", on ? "true" : "false");
+	});
+	document.addEventListener("click", function (e) { if (!$("pop").contains(e.target)) { $("pop").classList.remove("on"); $("gear").setAttribute("aria-expanded", "false"); } });
+	document.querySelectorAll(".seg button").forEach(function (b) { b.addEventListener("click", function () { setLook(b.dataset.look); }); });
+	document.addEventListener("keydown", function (e) {
+		if (!$("home").classList.contains("on")) return;
+		if (e.key === "Enter" && document.activeElement && document.activeElement.tagName !== "A") { launch(); }
+		else if (e.key === "ArrowRight") { select(selected + 1); }
+		else if (e.key === "ArrowLeft") { select(selected - 1); }
+		else if (e.key === "Escape") { $("pop").classList.remove("on"); }
+	});
+	window.addEventListener("resize", function () { var k = sceneKind; sceneKind = "-"; paintBackground(k); });
+	window.addEventListener("pageshow", function () { $("starting").classList.remove("on"); showAccount(); });
+
+	function start() {
+		var saved = store("aeroLauncher.selected");
+		var idx = 0;
+		versions.forEach(function (v, i) { if (v.id === saved) idx = i; });
+		renderCards();
+		renderVersions();
+		renderNews();
+		select(idx);
+	}
+
+	setLook(store("aeroLauncher.look") === "light" ? "light" : "dark");
+	showAccount();
+	start();
+
+	// newer info from the site, if it's there (not needed to work)
+	function getJson(url, done) {
+		try {
+			fetch(url, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) done(j); }).catch(function () {});
+		} catch (e) {}
+	}
+	getJson("versions.json", function (j) {
+		if (j && Array.isArray(j.versions) && j.versions.length) { versions = j.versions; start(); }
+	});
+	getJson("build.json", function (j) {
+		build = j || build;
+		renderNews();
+		select(selected);
+	});
+})();
+</script>
+</body>
+</html>

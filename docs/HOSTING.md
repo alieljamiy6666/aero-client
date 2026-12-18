@@ -1,7 +1,8 @@
 # Hosting Aero Client
 
-Aero Client is just files: an `index.html` page, the game (`classes.js`), its
-textures and sounds (`assets.epk`), an icon and a language file. Any website
+Aero Client is just files: the Aero Launcher (`index.html`), the game page
+(`play.html`) with the game (`classes.js`), its textures and sounds
+(`assets.epk`), an icon and a language file. Any website
 host that can serve files works, and you don't need a server program. This
 guide covers the free way that's already set up (GitHub Pages) and other ways
 to get Aero Client to players.
@@ -88,13 +89,22 @@ Upload these files from the web build (the `aero-client-web` download on any
 **Actions** run, or the `_Web.zip` on the Releases page) to the same folder:
 
 ```
-index.html
+index.html      (the Aero Launcher)
+play.html       (the game page)
+versions.json   (the launcher's version list)
+build.json      (the launcher's version number and "What's new")
+logo.png
+emblem.png
 classes.js
 assets.epk
 favicon.png
 lang/en_us.lang
 ```
 
-The page must be opened over `http://` or `https://`. Opening `index.html`
+To add a version to the launcher (for example when 1.20 is ready), put its
+web build in its own folder (like `1.20/`) and change its entry in
+`site/versions.json` to `"status": "ready"` with `"url": "1.20/play.html"`.
+
+The pages must be opened over `http://` or `https://`. Opening `play.html`
 straight from a computer's disk doesn't work (it shows a message); that's what
 the offline file is for.

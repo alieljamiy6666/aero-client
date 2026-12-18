@@ -149,7 +149,7 @@ everything else works as normal.
   scrambled (hashed), never as text. You can delete your account.
 - Not a Microsoft account: Eaglercraft doesn't use one.
 
-## Step 32 (your Step 2): Aero Launcher → v2.2.0
+## Step 32 (your Step 2): Aero Launcher → v2.2.0 ✅ done
 
 - The website opens a launcher first: big version cards, a Launch button,
   news. **1.12.2** plays now; **1.20** and **26.3** show "Coming soon" until

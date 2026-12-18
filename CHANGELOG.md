@@ -7,6 +7,25 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [2.2.0] - 2026-12-18
+
+Step 32 (Part 2, step 2): the Aero Launcher.
+
+### Added
+- **Aero Launcher:** the website now opens a launcher first. Pick a version
+  from the cards at the bottom and press **Launch** (or Enter). It remembers
+  the version you picked.
+- Versions: **1.12.2** plays now. **1.20** and **26.3** show as **Coming
+  soon** until they're finished.
+- **Versions** and **What's new** pages, a light look, your Aero account name
+  at the top (from the game), and a link to the offline file.
+- Our own pixel-art pictures for each version (drawn by the launcher, not
+  Minecraft's official art).
+
+### Changed
+- The game page moved to `play.html` (the launcher is `index.html`). Worlds
+  and settings are kept, because they belong to the website, not the page.
+
 ## [2.1.0] - 2026-12-18
 
 Step 31 (Part 2, step 1): a setup screen and Aero accounts.

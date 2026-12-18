@@ -1,0 +1,32 @@
+{
+  "versions": [
+    {
+      "id": "1.12.2",
+      "name": "1.12.2",
+      "label": "Eaglercraft 1.12.2",
+      "status": "ready",
+      "url": "play.html",
+      "art": "forest",
+      "tagline": "150 fair-play modules, fast in any browser.",
+      "points": ["The full Aero Client", "Singleplayer and servers", "Your worlds stay in this browser"]
+    },
+    {
+      "id": "1.20",
+      "name": "1.20",
+      "label": "Newer blocks on 1.12",
+      "status": "soon",
+      "art": "cherry",
+      "tagline": "Cherry groves, the Nether update and more, on Aero Client.",
+      "points": ["1.20 blocks, mobs and biomes", "Being built", "Comes here when it's ready"]
+    },
+    {
+      "id": "26.3",
+      "name": "26.3",
+      "label": "Netherite and 26.3 items",
+      "status": "soon",
+      "art": "nether",
+      "tagline": "Netherite and the newest items, on Aero Client.",
+      "points": ["Netherite gear", "26.3 blocks and items", "Comes here when it's ready"]
+    }
+  ]
+}

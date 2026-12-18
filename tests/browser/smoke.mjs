@@ -13,7 +13,9 @@
 // Usage: node tests/browser/smoke.mjs <url> [browser names...]
 import { chromium, firefox, webkit } from 'playwright';
 
-const URL = process.argv[2] || 'http://localhost:8080/index.html';
+const URL = process.argv[2] || 'http://localhost:8080/play.html';
+// the Aero Launcher sits next to the game page
+const LAUNCHER_URL = URL.replace(/play\.html$/, 'index.html');
 // Set JOIN_FEATURED=1 to also join Youth Center SMP once in Chrome (only when started by hand, never on every push).
 const JOIN_FEATURED = process.env.JOIN_FEATURED === '1';
 const OFFLINE_FILE = process.env.OFFLINE_FILE || '';
@@ -312,6 +314,22 @@ async function setupSignUp(page, logs, name) {
   return 'account made';
 }
 
+/** The Aero Launcher: version cards show, and Launch opens the game page. */
+async function launcherTest(page, name) {
+  try {
+    await page.goto(LAUNCHER_URL, { waitUntil: 'load', timeout: 60000 });
+    await sleep(1500);
+    await shot(page, `${name} 0 launcher`);
+    const cards = await page.locator('.card').count();
+    const soon = await page.locator('.card.soon').count();
+    await page.click('#launch');
+    await page.waitForURL(/play\.html$/, { timeout: 15000 });
+    return `launcher: ${cards} versions (${soon} coming soon), Launch works`;
+  } catch (e) {
+    return 'LAUNCHER PROBLEM: ' + e.message.split('\n')[0];
+  }
+}
+
 /** From the title screen: makes a new singleplayer world (cheats on). True once the player is in it. */
 async function makeWorld(page, logs) {
   await click(page, AT.singleplayer, 4000); // the world list takes a moment to load
@@ -387,6 +405,9 @@ async function testBrowser(b) {
   const { context, page, logs } = await openTab(browser, result, AERO_TEST_SERVER);
 
   try {
+    if (b.name === 'Chrome' && LAUNCHER_URL !== URL) {
+      result.notes.push(await launcherTest(page, b.name));
+    }
     result.started = await firstStart(page, logs, b.name, result, URL, true);
     const gl = await page.evaluate(() => {
       const c = document.createElement('canvas');

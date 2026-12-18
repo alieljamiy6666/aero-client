@@ -518,3 +518,19 @@ The browser test now goes through the setup screen, and in each browser makes
 a real account on a test server, so the web request code is checked in
 Chrome, Edge, Firefox and Safari's engine.
 
+## Version 2.2.0 (Step 32): the Aero Launcher
+
+Chrome (1280x720 and a phone-sized 420x800), from a local copy of the site:
+
+| What | Result |
+| --- | --- |
+| Opening the site | The launcher: 1.12.2 picked, "Plays now", Launch, Offline file, and three version cards; no errors |
+| Clicking the 1.20 card | The background fades to the cherry picture; "Coming soon"; Launch is greyed out |
+| Versions page | Three versions with what's in each; only 1.12.2 can launch |
+| What's new page | The latest entries from the in-game changelog |
+| Light look | The whole launcher turns light |
+| Phone size | The menu moves under the logo; the cards scroll sideways |
+
+The browser test (every build) opens the launcher in Chrome, counts the
+version cards, clicks Launch and checks the game page opens.
+
