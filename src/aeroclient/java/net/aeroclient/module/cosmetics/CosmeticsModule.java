@@ -124,6 +124,12 @@ public class CosmeticsModule extends Module {
 		}
 	}
 
+	/** The cape another player shares: through the server's plugin (when Cosmetics is on) or Aero+. */
+	private static String sharedCape(AbstractClientPlayer player) {
+		String id = active() ? CosmeticsSync.capeOf(player.getUniqueID()) : null;
+		return id != null ? id : AeroPlusModule.capeOf(player);
+	}
+
 	/** The chosen cape, or null for none. */
 	public static Cape selected() {
 		return Capes.get(selectedId());
@@ -136,7 +142,7 @@ public class CosmeticsModule extends Module {
 		}
 		Cape c = player == instance.mc.player
 				|| (instance.mc.player != null && player.getUniqueID().equals(instance.mc.player.getUniqueID()))
-						? selected() : Capes.get(CosmeticsSync.capeOf(player.getUniqueID()));
+						? selected() : Capes.get(sharedCape(player));
 		return c == null ? null : c.elytraTexture();
 	}
 
@@ -145,15 +151,18 @@ public class CosmeticsModule extends Module {
 	 * You get your chosen cape; other players get the one the server shared.
 	 */
 	public static ResourceLocation capeFor(AbstractClientPlayer player) {
-		if (!active()) {
+		if (instance == null) {
 			return null;
 		}
 		if (player == instance.mc.player
 				|| (instance.mc.player != null && player.getUniqueID().equals(instance.mc.player.getUniqueID()))) {
+			if (!active()) {
+				return null;
+			}
 			Cape c = selected();
 			return c == null ? null : c.texture();
 		}
-		String shared = CosmeticsSync.capeOf(player.getUniqueID());
+		String shared = sharedCape(player);
 		if (shared != null) {
 			Cape c = Capes.get(shared);
 			return c == null ? null : c.texture();

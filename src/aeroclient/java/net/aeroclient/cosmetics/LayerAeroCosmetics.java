@@ -14,8 +14,8 @@ import net.minecraft.util.math.MathHelper;
 
 /**
  * Draws your hat and wings on your own player model (in third person, the
- * inventory and the Wardrobe). Other players never see them, and you don't
- * see them on other players.
+ * inventory and the Wardrobe), and other Aero players' hats and wings when
+ * Aero+ tells us what they're wearing.
  */
 public class LayerAeroCosmetics implements LayerRenderer<AbstractClientPlayer> {
 
@@ -30,11 +30,13 @@ public class LayerAeroCosmetics implements LayerRenderer<AbstractClientPlayer> {
 	@Override
 	public void doRenderLayer(AbstractClientPlayer player, float limbSwing, float limbSwingAmount, float partialTicks,
 			float ageInTicks, float netHeadYaw, float headPitch, float scale) {
-		if (player != Minecraft.getMinecraft().player || player.isInvisible()) {
+		if (player.isInvisible()) {
 			return;
 		}
-		String hat = HatsModule.current();
-		String wings = WingsModule.current();
+		boolean self = player == Minecraft.getMinecraft().player;
+		// other Aero players' cosmetics come from Aero+
+		String hat = self ? HatsModule.current() : net.aeroclient.module.cosmetics.AeroPlusModule.hatOf(player);
+		String wings = self ? WingsModule.current() : net.aeroclient.module.cosmetics.AeroPlusModule.wingsOf(player);
 		if (hat == null && wings == null) {
 			return;
 		}

@@ -57,6 +57,12 @@ a { color: var(--accent-2); }
 	transition: opacity 600ms ease;
 }
 #scene-next { opacity: 0; }
+/* your own background picture (kept in this browser only) */
+#custom-bg {
+	position: fixed; inset: 0; opacity: 0; pointer-events: none;
+	background: center / cover no-repeat; transition: opacity 500ms ease;
+}
+#custom-bg.on { opacity: 1; }
 .shade {
 	position: fixed; inset: 0; pointer-events: none;
 	background:
@@ -220,6 +226,20 @@ h1 {
 .pop a.row { display: flex; gap: 10px; align-items: center; padding: 9px 8px; border-radius: 10px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 14px; }
 .pop a.row:hover { background: var(--bg); }
 .pop a.row svg { width: 16px; height: 16px; color: var(--accent-2); }
+.bgrow { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.bgthumb {
+	width: 72px; height: 44px; flex: none; border-radius: 9px; border: 1px solid var(--line);
+	background: var(--bg) center / cover no-repeat; image-rendering: auto;
+}
+.bgbtns { display: grid; gap: 6px; flex: 1; }
+.pop button.small {
+	border: 0; border-radius: 9px; padding: 7px 10px; cursor: pointer; font-weight: 700; font-size: 13px;
+	background: var(--accent); color: var(--on-accent);
+}
+.pop button.small.plain { background: var(--bg); color: var(--text); }
+.pop button.small:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.pop .hint { margin: 0 0 14px; color: var(--dim); font-size: 12px; line-height: 1.4; }
+.pop .hint.bad { color: #f87171; }
 .pop .credit { color: var(--dim); font-size: 12px; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
 
 /* starting overlay */
@@ -257,6 +277,7 @@ h1 {
 <body>
 <canvas id="scene" aria-hidden="true"></canvas>
 <canvas id="scene-next" aria-hidden="true"></canvas>
+<div id="custom-bg" aria-hidden="true"></div>
 <div class="shade"></div>
 
 <div class="app">
@@ -320,6 +341,16 @@ h1 {
 		<button data-look="dark" aria-pressed="true">Dark</button>
 		<button data-look="light" aria-pressed="false">Light</button>
 	</div>
+	<h4>Background</h4>
+	<div class="bgrow">
+		<div class="bgthumb" id="bg-thumb" aria-hidden="true"></div>
+		<div class="bgbtns">
+			<button class="small" id="bg-pick">Your background</button>
+			<button class="small plain" id="bg-reset" hidden>Use the default</button>
+		</div>
+	</div>
+	<input type="file" id="bg-file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+	<p class="hint" id="bg-hint">Pick any picture from your computer. It stays in this browser only.</p>
 	<h4>Links</h4>
 	<a class="row" href="https://github.com/alieljamiy6666/aero-client/releases/latest" target="_blank" rel="noopener">
 		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
@@ -346,7 +377,7 @@ h1 {
 	// ---------------- versions (versions.json can change these) ----------------
 	var DEFAULT_VERSIONS = [
 		{ id: "1.12.2", name: "1.12.2", label: "Eaglercraft 1.12.2", status: "ready", url: "play.html", art: "forest",
-			tagline: "150 fair-play modules, fast in any browser.",
+			tagline: "152 fair-play modules, fast in any browser.",
 			points: ["The full Aero Client", "Singleplayer and servers", "Your worlds stay in this browser"] },
 		{ id: "1.20", name: "1.20", label: "Newer blocks on 1.12", status: "soon", art: "cherry",
 			tagline: "Cherry groves, the Nether update and more, on Aero Client.",
@@ -572,6 +603,7 @@ h1 {
 		var w = 240, h = Math.max(100, Math.round(240 * window.innerHeight / Math.max(1, window.innerWidth)));
 		if (first) {
 			drawScene(front, kind, w, h, 101);
+			if (!bgUrl) bgThumbDefault();
 			return;
 		}
 		drawScene(next, kind, w, h, 101);
@@ -579,6 +611,7 @@ h1 {
 		setTimeout(function () {
 			drawScene(front, kind, w, h, 101);
 			next.style.opacity = "0";
+			if (!bgUrl) bgThumbDefault();
 		}, 620);
 	}
 
@@ -619,6 +652,77 @@ h1 {
 		store("aeroLauncher.look", look);
 	}
 
+	// ---------------- your own background (kept in this browser only, never uploaded) ----------------
+	var BG_HINT = "Pick any picture from your computer. It stays in this browser only.";
+	var BG_MAX = 15 * 1024 * 1024;
+	var bgUrl = null;
+
+	function bgDb(done) {
+		try {
+			var req = indexedDB.open("aeroLauncher", 1);
+			req.onupgradeneeded = function () { req.result.createObjectStore("files"); };
+			req.onsuccess = function () { done(req.result); };
+			req.onerror = function () { done(null); };
+		} catch (e) { done(null); }
+	}
+	function bgGet(done) {
+		bgDb(function (db) {
+			if (!db) return done(null);
+			try {
+				var g = db.transaction("files").objectStore("files").get("background");
+				g.onsuccess = function () { done(g.result instanceof Blob ? g.result : null); };
+				g.onerror = function () { done(null); };
+			} catch (e) { done(null); }
+		});
+	}
+	function bgPut(blob, done) {
+		bgDb(function (db) {
+			if (!db) return done(false);
+			try {
+				var tx = db.transaction("files", "readwrite");
+				if (blob) tx.objectStore("files").put(blob, "background"); else tx.objectStore("files").delete("background");
+				tx.oncomplete = function () { done(true); };
+				tx.onerror = tx.onabort = function () { done(false); };
+			} catch (e) { done(false); }
+		});
+	}
+	function bgHint(text, bad) {
+		$("bg-hint").textContent = text;
+		$("bg-hint").classList.toggle("bad", !!bad);
+	}
+	function bgThumbDefault() {
+		try { $("bg-thumb").style.backgroundImage = 'url("' + $("scene").toDataURL() + '")'; } catch (e) {}
+	}
+	function showBackground(blob) {
+		if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = null; }
+		if (blob) {
+			bgUrl = URL.createObjectURL(blob);
+			$("custom-bg").style.backgroundImage = 'url("' + bgUrl + '")';
+			$("bg-thumb").style.backgroundImage = 'url("' + bgUrl + '")';
+			$("custom-bg").classList.add("on");
+		} else {
+			$("custom-bg").classList.remove("on");
+			$("custom-bg").style.backgroundImage = "";
+			bgThumbDefault();
+		}
+		$("bg-reset").hidden = !blob;
+	}
+	function pickBackground(file) {
+		if (!file) return;
+		if (!/^image\/(png|jpeg|gif|webp)$/.test(file.type)) { bgHint("That isn't a picture. Pick a PNG, JPG, GIF or WebP file.", true); return; }
+		if (file.size > BG_MAX) { bgHint("That picture is too big (over 15 MB). Pick a smaller one.", true); return; }
+		var check = new Image(), u = URL.createObjectURL(file);
+		check.onload = function () {
+			URL.revokeObjectURL(u);
+			showBackground(file);
+			bgPut(file, function (ok) {
+				bgHint(ok ? "Saved in this browser only. Nobody else sees it." : "It shows now, but this browser won't let the page keep it for next time.", !ok);
+			});
+		};
+		check.onerror = function () { URL.revokeObjectURL(u); bgHint("That picture couldn't be opened. Try another one.", true); };
+		check.src = u;
+	}
+
 	function showAccount() {
 		// the game keeps the Aero account in this site's storage; the launcher only reads the name
 		var name = "";
@@ -645,6 +749,9 @@ h1 {
 	});
 	document.addEventListener("click", function (e) { if (!$("pop").contains(e.target)) { $("pop").classList.remove("on"); $("gear").setAttribute("aria-expanded", "false"); } });
 	document.querySelectorAll(".seg button").forEach(function (b) { b.addEventListener("click", function () { setLook(b.dataset.look); }); });
+	$("bg-pick").addEventListener("click", function () { $("bg-file").click(); });
+	$("bg-file").addEventListener("change", function () { var f = this.files && this.files[0]; this.value = ""; pickBackground(f); });
+	$("bg-reset").addEventListener("click", function () { bgPut(null, function () { showBackground(null); bgHint(BG_HINT, false); }); });
 	document.addEventListener("keydown", function (e) {
 		if (!$("home").classList.contains("on")) return;
 		if (e.key === "Enter" && document.activeElement && document.activeElement.tagName !== "A") { launch(); }
@@ -668,6 +775,8 @@ h1 {
 	setLook(store("aeroLauncher.look") === "light" ? "light" : "dark");
 	showAccount();
 	start();
+	bgThumbDefault();
+	bgGet(function (b) { if (b) showBackground(b); });
 
 	// newer info from the site, if it's there (not needed to work)
 	function getJson(url, done) {

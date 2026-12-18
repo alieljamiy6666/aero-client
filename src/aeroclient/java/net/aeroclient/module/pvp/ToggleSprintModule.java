@@ -33,8 +33,9 @@ public class ToggleSprintModule extends TextHudModule {
 	private boolean sprintOn = false, sneakOn = false;
 
 	public ToggleSprintModule() {
-		super("Toggle Sprint", "Tap once to keep sprinting or sneaking, with a label showing your state.",
+		super("AeroSprint", "Tap once to keep sprinting or sneaking, with a label showing your state.",
 				Category.PVP, 0, Anchor.BOTTOM_LEFT, 0.008F, 0.2F);
+		renamedFrom("Toggle Sprint");
 		listen(KeyEvent.class, this::onKey);
 		listen(TickEvent.class, e -> holdKeys());
 		listen(WorldLoadEvent.class, e -> this.sneakOn = false); // don't arrive in a new world stuck sneaking

@@ -14,7 +14,7 @@ import net.minecraft.world.biome.Biome;
  * Shows the weather with a small picture: clear (a sun, or a moon at night),
  * rain, snow or a thunderstorm. Where you are matters: in a desert the rain
  * doesn't reach you, and up a cold mountain it snows instead. It shows the
- * real weather even when Weather Toggle hides the rain.
+ * real weather even when AeroWeather shows something else.
  */
 public class WeatherDisplayModule extends HudModule {
 
@@ -106,12 +106,12 @@ public class WeatherDisplayModule extends HudModule {
 		}
 		long dayTime = Math.abs(TimeChangerModule.realWorldTime(this.mc.world)) % 24000L;
 		this.night = dayTime >= 13000L && dayTime < 23000L;
-		float rain = this.mc.world.getRainStrength(1.0F);
+		float rain = net.aeroclient.module.render.WeatherToggleModule.realRain(this.mc.world);
 		if (rain < 0.2F) {
 			this.state = CLEAR;
 			return;
 		}
-		boolean thunder = this.mc.world.getThunderStrength(1.0F) > 0.9F;
+		boolean thunder = net.aeroclient.module.render.WeatherToggleModule.realThunder(this.mc.world) > 0.9F;
 		this.pos.setPos(MathHelper.floor(this.mc.player.posX), MathHelper.floor(this.mc.player.posY),
 				MathHelper.floor(this.mc.player.posZ));
 		Biome biome = this.mc.world.getBiome(this.pos);

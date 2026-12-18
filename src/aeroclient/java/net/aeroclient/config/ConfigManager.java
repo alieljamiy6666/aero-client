@@ -367,6 +367,11 @@ public final class ConfigManager {
 			try {
 				m.resetToDefaults();
 				JSONObject mod = modules == null ? null : modules.optJSONObject(m.getName());
+				boolean old = false;
+				for (int a = 0; mod == null && modules != null && a < m.getOldNames().length; a++) {
+					mod = modules.optJSONObject(m.getOldNames()[a]); // saved before it was renamed
+					old = mod != null;
+				}
 				if (mod == null) {
 					if (m.isEnabledByDefault()) {
 						m.setEnabled(true); // never saved: use the module's default
@@ -390,6 +395,13 @@ public final class ConfigManager {
 								// one bad value: keep the default for this setting only
 							}
 						}
+					}
+				}
+				if (old) {
+					try {
+						m.aeroLoadOldSettings(settings == null ? new JSONObject() : settings);
+					} catch (Throwable t) {
+						// keep what was loaded
 					}
 				}
 				JSONObject extra = mod.optJSONObject("extra");

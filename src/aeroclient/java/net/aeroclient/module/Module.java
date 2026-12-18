@@ -37,6 +37,8 @@ public abstract class Module {
 	protected final Minecraft mc = Minecraft.getMinecraft();
 
 	private final String name;
+	/** Names this module had before (so settings saved under them still load). */
+	private String[] oldNames = new String[0];
 	private final String description;
 	private final Category category;
 	private int keybind;
@@ -187,6 +189,28 @@ public abstract class Module {
 
 	public final String getName() {
 		return this.name;
+	}
+
+	/** Names this module had before it was renamed. */
+	public String[] getOldNames() {
+		return this.oldNames;
+	}
+
+	/** Call in the constructor of a renamed module: its old names, so saved settings carry over. */
+	protected void renamedFrom(String... names) {
+		this.oldNames = names;
+	}
+
+	/**
+	 * Called after settings saved under an old name were loaded, so a renamed
+	 * module can carry over settings that changed shape. Does nothing by default.
+	 */
+	protected void loadOldSettings(org.json.JSONObject settings) {
+	}
+
+	/** Used by the settings loader (see {@link #loadOldSettings}). */
+	public final void aeroLoadOldSettings(org.json.JSONObject settings) {
+		loadOldSettings(settings);
 	}
 
 	public final String getDescription() {

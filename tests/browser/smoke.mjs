@@ -322,9 +322,17 @@ async function launcherTest(page, name) {
     await shot(page, `${name} 0 launcher`);
     const cards = await page.locator('.card').count();
     const soon = await page.locator('.card.soon').count();
+    // "Your background": pick a small picture, check it shows, then go back to the default
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAFUlEQVR4XmMMWPCBAQaY4CwGBjwcAF4kAejQsFFLAAAAAElFTkSuQmCC', 'base64');
+    await page.setInputFiles('#bg-file', { name: 'mine.png', mimeType: 'image/png', buffer: png });
+    await page.waitForFunction(() => document.getElementById('custom-bg').classList.contains('on'), null, { timeout: 5000 });
+    await page.click('#gear');
+    await page.click('#bg-reset');
+    await page.waitForFunction(() => !document.getElementById('custom-bg').classList.contains('on'), null, { timeout: 5000 });
+    await page.keyboard.press('Escape');
     await page.click('#launch');
     await page.waitForURL(/play\.html$/, { timeout: 15000 });
-    return `launcher: ${cards} versions (${soon} coming soon), Launch works`;
+    return `launcher: ${cards} versions (${soon} coming soon), your background works, Launch works`;
   } catch (e) {
     return 'LAUNCHER PROBLEM: ' + e.message.split('\n')[0];
   }

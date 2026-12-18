@@ -5,8 +5,9 @@
 import {
 	checkPassword, checkSecret, checkUsername, hashSecret, newRecoveryCode, newToken, normalizeCode, sha256
 } from "./accounts.js";
+import { forgetPresence, presence, PRESENCE_SCHEMA } from "./presence.js";
 
-export const SERVER_VERSION = 1;
+export const SERVER_VERSION = 2;
 
 const DAY = 24 * 60 * 60 * 1000;
 const SESSION_DAYS = 60;
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS limits (
 function ready(hub) {
 	if (!hub.schemaReady) {
 		hub.sql.exec(SCHEMA);
+		hub.sql.exec(PRESENCE_SCHEMA);
 		hub.schemaReady = true;
 	}
 }
@@ -196,8 +198,20 @@ export async function handleApi(hub, request) {
 			const me = await who(hub, request);
 			if (me) {
 				hub.sql.exec("DELETE FROM sessions WHERE token_hash = ?", me.tokenHash);
+				forgetPresence(hub, me.id);
 			}
 			return json(200, { ok: true });
+		}
+		case "POST /api/presence": {
+			const me = await who(hub, request);
+			if (!me) {
+				return fail(401, "Please log in again.");
+			}
+			if (!allow(hub, "presence:" + me.id, 20, 10 * 60 * 1000)) {
+				return fail(429, "Slow down a little.");
+			}
+			const r = presence(hub, me, body, now(hub));
+			return json(r.status, r.data);
 		}
 		case "POST /api/password":
 			return changePassword(hub, request, body);
@@ -312,6 +326,7 @@ async function deleteAccount(hub, request, body) {
 		return fail(401, "Wrong password.");
 	}
 	hub.sql.exec("DELETE FROM sessions WHERE account_id = ?", account.id);
+	forgetPresence(hub, account.id);
 	hub.sql.exec("DELETE FROM accounts WHERE id = ?", account.id);
 	return json(200, { ok: true });
 }

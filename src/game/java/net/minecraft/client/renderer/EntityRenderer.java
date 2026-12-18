@@ -1346,7 +1346,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				IBlockState iblockstate = world.getBlockState(blockpos2);
 
 				if (blockpos1.getY() <= blockpos.getY() + 10 && blockpos1.getY() >= blockpos.getY() - 10
-						&& biome.canRain() && biome.getFloatTemperature(blockpos1) >= 0.15F) {
+						&& net.aeroclient.module.render.WeatherToggleModule.canRain(biome) // Aero Client: AeroWeather
+						&& net.aeroclient.module.render.WeatherToggleModule.temperature(biome.getFloatTemperature(blockpos1)) >= 0.15F) {
 					double d3 = this.random.nextDouble();
 					double d4 = this.random.nextDouble();
 					AxisAlignedBB axisalignedbb = iblockstate.getBoundingBox(world, blockpos2);
@@ -1436,7 +1437,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					blockpos$mutableblockpos.setPos(l1, 0, k1);
 					Biome biome = world.getBiome(blockpos$mutableblockpos);
 
-					if (biome.canRain() || biome.getEnableSnow()) {
+					if (net.aeroclient.module.render.WeatherToggleModule.canRain(biome) || biome.getEnableSnow()) { // Aero Client: AeroWeather
 						int j2 = world.getPrecipitationHeight(blockpos$mutableblockpos).getY();
 						int k2 = j - i1;
 						int l2 = j + i1;
@@ -1459,9 +1460,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 							this.random
 									.setSeed((long) (l1 * l1 * 3121 + l1 * 45238971 ^ k1 * k1 * 418711 + k1 * 13761));
 							blockpos$mutableblockpos.setPos(l1, k2, k1);
-							float f2 = biome.getFloatTemperature(blockpos$mutableblockpos);
+							float f2 = net.aeroclient.module.render.WeatherToggleModule
+									.temperature(biome.getFloatTemperature(blockpos$mutableblockpos)); // Aero Client: AeroWeather
 
-							if (world.getBiomeProvider().getTemperatureAtHeight(f2, j2) >= 0.15F) {
+							if (net.aeroclient.module.render.WeatherToggleModule
+									.temperature(world.getBiomeProvider().getTemperatureAtHeight(f2, j2)) >= 0.15F) {
 								if (j1 != 0) {
 									if (j1 >= 0) {
 										tessellator.draw();
@@ -1863,6 +1866,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		GlStateManager.depthMask(true);
 		fontRendererIn.drawString(str, -fontRendererIn.getStringWidth(str) / 2, verticalShift,
 				isSneaking ? 553648127 : -1);
+		if (net.aeroclient.module.cosmetics.AeroPlusModule.badgeNext()) { // Aero Client: Aero+ badge
+			Minecraft.getMinecraft().entityRenderer.disableLightmap();
+			net.aeroclient.module.cosmetics.AeroPlusModule.drawBadge(fontRendererIn, -i - 1, verticalShift - 1);
+			Minecraft.getMinecraft().entityRenderer.enableLightmap();
+		}
 		GlStateManager.enableLighting();
 		GlStateManager.disableBlend();
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);

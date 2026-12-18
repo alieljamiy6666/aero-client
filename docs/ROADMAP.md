@@ -156,12 +156,25 @@ everything else works as normal.
   those branches are finished (they belong to other sessions; not touched).
 - Our own pictures for the cards (not Minecraft's official art).
 
-## Step 33 (your Step 3): Aero mods (Poly → Aero) → v2.3.0
+## Step 33 (your Step 3): Aero mods (Poly → Aero) → v2.3.0 ✅ done
 
 Mods named Poly-something in OneClient get an Aero version: AeroHitbox,
 AeroNametag, AeroTime, AeroWeather, AeroBlur, AeroSprint, Aero+. Existing
 modules that already do the same job are upgraded and renamed (your settings
 carry over).
+
+- **AeroHitbox** (was Hitbox Colors): show always, with a key, on hover or
+  never; a toggle and color for each kind of thing; hover and "just hit"
+  colors; see-through sides. Real-size boxes only, hidden behind walls.
+- **AeroNametag** (was Nametags): any background color, fade far away.
+- **AeroTime** (was Time Changer): adds Real Time and Fast Day.
+- **AeroWeather** (was Weather Toggle): Clear, Rain, Snow or Thunder.
+- **AeroSprint** (was Toggle Sprint).
+- **AeroBlur** (new): blurs the world behind menus (not chat).
+- **Aero+** (new): Aero players on the same server see each other's capes,
+  hats, wings and a blue Aero badge, through the Aero server.
+- Also asked for: a **Your background** button in the launcher's gear menu
+  (your own picture, kept in your browser only).
 
 ## Step 34 (your Step 4): New main menu → v2.4.0
 

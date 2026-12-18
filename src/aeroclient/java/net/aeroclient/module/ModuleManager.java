@@ -86,6 +86,7 @@ import net.aeroclient.module.chat.ChatTimestampsModule;
 import net.aeroclient.module.cosmetics.CosmeticsModule;
 import net.aeroclient.module.cosmetics.HatsModule;
 import net.aeroclient.module.cosmetics.WingsModule;
+import net.aeroclient.module.cosmetics.AeroPlusModule;
 import net.aeroclient.module.cosmetics.CompanionPetModule;
 import net.aeroclient.module.cosmetics.NameColorModule;
 import net.aeroclient.module.cosmetics.TrailsModule;
@@ -133,6 +134,7 @@ import net.aeroclient.module.render.TimeChangerModule;
 import net.aeroclient.module.render.WeatherToggleModule;
 import net.aeroclient.module.render.ZoomModule;
 import net.aeroclient.module.render.MotionBlurModule;
+import net.aeroclient.module.render.MenuBlurModule;
 import net.aeroclient.module.render.ItemPhysicsModule;
 import net.aeroclient.module.render.GlintColorModule;
 import net.aeroclient.module.render.CustomSkyModule;
@@ -236,6 +238,7 @@ public final class ModuleManager {
 		register(new TimeChangerModule());
 		register(new WeatherToggleModule());
 		register(new MotionBlurModule());
+		register(new MenuBlurModule());
 		register(new ItemPhysicsModule());
 		register(new GlintColorModule());
 		register(new CustomSkyModule());
@@ -329,6 +332,7 @@ public final class ModuleManager {
 		register(new CosmeticsModule());
 		register(new HatsModule());
 		register(new WingsModule());
+		register(new AeroPlusModule());
 		register(new CompanionPetModule());
 		register(new NameColorModule());
 		register(new TrailsModule());
@@ -380,6 +384,13 @@ public final class ModuleManager {
 		for (Module m : modules) {
 			if (m.getName().equalsIgnoreCase(name)) {
 				return m;
+			}
+		}
+		for (Module m : modules) { // a name from before a module was renamed (like "Toggle Sprint")
+			for (String old : m.getOldNames()) {
+				if (old.equalsIgnoreCase(name)) {
+					return m;
+				}
 			}
 		}
 		return null;

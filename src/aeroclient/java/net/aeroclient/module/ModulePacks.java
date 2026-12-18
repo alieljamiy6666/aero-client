@@ -102,7 +102,7 @@ public final class ModulePacks {
 
 	public static final Pack[] PACKS = {
 			new Pack("PvP", "For fights: your keys and clicks, armor, combos, a clear crosshair and hit effects.",
-					null, "Toggle Sprint", "Custom Crosshair", "Keystrokes", "CPS Counter", "Armor Status",
+					null, "AeroSprint", "Custom Crosshair", "Keystrokes", "CPS Counter", "Armor Status",
 					"Potion Effects", "Combo Counter", "Hit Color", "Low Fire & Shield", "Attack Cooldown Style",
 					"Bow Charge Indicator", "Hit Sounds", "Kill Counter", "Totem Pop Effect"),
 			new Pack("Builder", "For building: where you are, light levels, chunk borders, block outlines and waypoints.",

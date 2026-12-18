@@ -47,13 +47,23 @@ After that, GitHub updates the server by itself whenever `worker/` changes.
   username every 15 minutes, 30 per internet address) and to limit new
   accounts (5 per internet address per hour).
 
+- **Aero+ (who's on which server):** while a logged-in player is on a
+  multiplayer server, the game sends one request a minute with a scrambled
+  code for the server's address (the address itself is never sent), the
+  player's in-game name and the built-in cosmetics they're wearing. It's kept
+  for 3 minutes, and only other Aero players on the same server get it back.
+  Turning off **Share My Look** removes it straight away; logging out or
+  deleting the account removes it too.
+
 Players can change their password, log out, or **delete their account for
 good** in Aero Settings → Aero Account.
 
 ## Free plan limits
 
 Cloudflare's free plan allows 100,000 requests a day, which is plenty for a
-community: a login is one request. If a limit is ever reached, requests fail
+community: a login is one request. Aero+ adds one request a minute for each
+player on a multiplayer server (about 60 an hour), so 100,000 a day covers
+around 70 players online all day. If a limit is ever reached, requests fail
 until midnight (UTC) and then work again. Nothing is charged on the free plan.
 
 ## Testing on your own computer

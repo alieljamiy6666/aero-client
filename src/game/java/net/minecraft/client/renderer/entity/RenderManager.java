@@ -413,7 +413,8 @@ public class RenderManager {
 							CrashReport.makeCrashReport(throwable2, "Post-rendering entity in world"));
 				}
 
-				if (this.debugBoundingBox && !entityIn.isInvisible() && !p_188391_10_
+				if (net.aeroclient.module.render.HitboxColorsModule.shouldDraw(entityIn, this.debugBoundingBox) // Aero Client: AeroHitbox
+						&& !entityIn.isInvisible() && !p_188391_10_
 						&& !Minecraft.getMinecraft().isReducedDebug()) {
 					try {
 						this.renderDebugBoundingBox(entityIn, x, y, z, yaw, partialTicks);
@@ -470,7 +471,7 @@ public class RenderManager {
 	 */
 	private void renderDebugBoundingBox(Entity entityIn, double x, double y, double z, float entityYaw,
 			float partialTicks) {
-		if (net.aeroclient.module.render.HitboxColorsModule.hide(entityIn)) { // Aero Client: Hitbox Colors
+		if (net.aeroclient.module.render.HitboxColorsModule.hide(entityIn)) { // Aero Client: AeroHitbox
 			return;
 		}
 		int aeroBox = net.aeroclient.module.render.HitboxColorsModule.color(entityIn);
@@ -481,7 +482,18 @@ public class RenderManager {
 		GlStateManager.disableBlend();
 		float f = entityIn.width / 2.0F;
 		AxisAlignedBB axisalignedbb = entityIn.getEntityBoundingBox();
-		RenderGlobal.drawBoundingBox(axisalignedbb.minX - entityIn.posX + x, axisalignedbb.minY - entityIn.posY + y,
+		if (net.aeroclient.module.render.HitboxColorsModule.fillSides()) { // Aero Client: AeroHitbox (see-through sides)
+			GlStateManager.enableBlend();
+			GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+			net.aeroclient.module.render.HitboxColorsModule.fillBox(axisalignedbb.minX - entityIn.posX + x,
+					axisalignedbb.minY - entityIn.posY + y, axisalignedbb.minZ - entityIn.posZ + z,
+					axisalignedbb.maxX - entityIn.posX + x, axisalignedbb.maxY - entityIn.posY + y,
+					axisalignedbb.maxZ - entityIn.posZ + z, ((aeroBox >> 16) & 255) / 255.0F,
+					((aeroBox >> 8) & 255) / 255.0F, (aeroBox & 255) / 255.0F, 0.22F);
+			GlStateManager.disableBlend();
+		}
+		net.aeroclient.module.render.HitboxColorsModule.lineBox( // Aero Client: no diagonal lines
+				axisalignedbb.minX - entityIn.posX + x, axisalignedbb.minY - entityIn.posY + y,
 				axisalignedbb.minZ - entityIn.posZ + z, axisalignedbb.maxX - entityIn.posX + x,
 				axisalignedbb.maxY - entityIn.posY + y, axisalignedbb.maxZ - entityIn.posZ + z,
 				((aeroBox >> 16) & 255) / 255.0F, ((aeroBox >> 8) & 255) / 255.0F, (aeroBox & 255) / 255.0F, 1.0F);
@@ -493,7 +505,8 @@ public class RenderManager {
 				double d1 = (entity.posY - entity.prevPosY) * (double) partialTicks;
 				double d2 = (entity.posZ - entity.prevPosZ) * (double) partialTicks;
 				AxisAlignedBB axisalignedbb1 = entity.getEntityBoundingBox();
-				RenderGlobal.drawBoundingBox(axisalignedbb1.minX - this.renderPosX + d0,
+				net.aeroclient.module.render.HitboxColorsModule.lineBox( // Aero Client: no diagonal lines
+				axisalignedbb1.minX - this.renderPosX + d0,
 						axisalignedbb1.minY - this.renderPosY + d1, axisalignedbb1.minZ - this.renderPosZ + d2,
 						axisalignedbb1.maxX - this.renderPosX + d0, axisalignedbb1.maxY - this.renderPosY + d1,
 						axisalignedbb1.maxZ - this.renderPosZ + d2, 0.25F, 1.0F, 0.0F, 1.0F);
@@ -502,7 +515,8 @@ public class RenderManager {
 
 		if (entityIn instanceof EntityLivingBase && net.aeroclient.module.render.HitboxColorsModule.showEyes()) {
 			float f1 = 0.01F;
-			RenderGlobal.drawBoundingBox(x - (double) f, y + (double) entityIn.getEyeHeight() - 0.009999999776482582D,
+			net.aeroclient.module.render.HitboxColorsModule.lineBox( // Aero Client: no diagonal lines
+				x - (double) f, y + (double) entityIn.getEyeHeight() - 0.009999999776482582D,
 					z - (double) f, x + (double) f, y + (double) entityIn.getEyeHeight() + 0.009999999776482582D,
 					z + (double) f, 1.0F, 0.0F, 0.0F, 1.0F);
 		}
@@ -516,7 +530,7 @@ public class RenderManager {
 		bufferbuilder.pos(x + vec3d.xCoord * 2.0D, y + (double) entityIn.getEyeHeight() + vec3d.yCoord * 2.0D,
 				z + vec3d.zCoord * 2.0D).color(0, 0, 255, 255).endVertex();
 		tessellator.draw();
-		} // Aero Client: Hitbox Colors (look line)
+		} // Aero Client: AeroHitbox (look line)
 		GlStateManager.enableTexture2D();
 		GlStateManager.enableLighting();
 		GlStateManager.enableCull();

@@ -361,8 +361,10 @@ public abstract class Render<T extends Entity> {
 			boolean flag1 = this.renderManager.options.thirdPersonView == 2;
 			float f2 = entityIn.height + 0.5F - (flag ? 0.25F : 0.0F);
 			int i = "deadmau5".equals(str) ? -10 : 0;
+			net.aeroclient.module.cosmetics.AeroPlusModule.beforeNameTag(entityIn, str); // Aero Client: Aero+ badge
 			EntityRenderer.drawNameplate(this.getFontRendererFromRenderManager(), str, (float) x, (float) y + f2,
 					(float) z, i, f, f1, flag1, flag);
+			net.aeroclient.module.cosmetics.AeroPlusModule.afterNameTag(); // Aero Client: Aero+ badge
 		}
 	}
 

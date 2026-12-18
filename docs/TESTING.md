@@ -280,7 +280,7 @@ Desktop runtime, survival and creative, with most of the new modules on:
 | Hand View | Size 70%, down 10 | Smaller sword, lower |
 | Hotbar Style | Switched slots | Rounded dark bar; the blue highlight slides |
 | Damage Numbers | `/effect @e[type=pig] instant_damage` | "-6" floats up over the pig and fades |
-| Hitbox Colors | F3+B | White boxes for mobs, red eye line, blue look line |
+| Hitbox Colors (now AeroHitbox) | F3+B | White boxes for mobs, red eye line, blue look line |
 | Break Progress | Mined a block in survival | "78%" and a bar under the crosshair |
 
 The shader for Color Filter and Motion Blur compiled with no errors, and the
@@ -534,3 +534,29 @@ Chrome (1280x720 and a phone-sized 420x800), from a local copy of the site:
 The browser test (every build) opens the launcher in Chrome, counts the
 version cards, clicks Launch and checks the game page opens.
 
+## Version 2.3.0 (Step 33): Aero mods and Your background
+
+Desktop test build, a creative world with a cow, a creeper, a villager named
+Bob, an armor stand and a dropped diamond:
+
+| What | Did | Result |
+| --- | --- | --- |
+| Settings carry over | Started with settings saved under the old names | Hitbox Colors' colors, Nametags, Time Changer and Toggle Sprint's settings and HUD spot all loaded under the new names; Hitbox Colors users stay on "Toggled" (F3+B), as before |
+| AeroHitbox | Show Condition: Always | Boxes on everything without F3+B: creeper red, cow and villager white, diamond yellow, armor stand off until turned on |
+| AeroHitbox | Sides, Hover Color, Armor Stands on | See-through sides; the creeper turned green while looked at; purple box on the armor stand; no stray diagonal lines |
+| AeroNametag | Background Color dark blue | Bob's name on a blue box, the same brightness at night |
+| AeroWeather | Snow, Thunder, Clear | Snow falls in a rainy forest; Thunder darkens the sky; Clear hides it. Weather Display still shows the real weather |
+| AeroTime | Real Time, Fast Day (30 seconds a day) | Morning at 8 AM; day to night in a few seconds |
+| AeroBlur | Pause menu, inventory, chat | The world behind the menu and the inventory is blurred; chat is not |
+| Aero+ | Two Aero accounts on a test server, "SamPlays" next to you on the same server | SamPlays shows the blue Aero badge, a crown and angel wings; the server sees your look; Share My Look off removes you right away; Show Aero Badge off hides the badge |
+| All 152 modules on | Pause menu, inventory, third person | "152 on, 0 failed", no errors |
+
+Server tests: `node --test test/*.test.mjs` passes 17 of 17 (5 new for Aero+:
+same server only, opt-out, gone after 3 minutes, needs a login, checks what
+it's sent, rate limit, forgotten on logout and delete).
+
+Launcher (Chrome): **Your background** in the gear menu. A picked picture
+shows behind the launcher and in the small preview, stays after reloading,
+a text file is refused ("That isn't a picture..."), and **Use the default**
+brings the pixel scene back. The browser test now does this too, before
+clicking Launch.

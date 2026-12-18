@@ -2,6 +2,14 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.3.0 | Aero mods
++ AeroBlur: blurs the world behind menus
++ Aero+: see other Aero players' cosmetics and badge
++ Your background: your own picture in the launcher
+* AeroHitbox: when to show, a color for each kind
+* AeroTime, AeroWeather, AeroNametag, AeroSprint
+x Hitboxes lost their stray diagonal lines
+
 # 2.2.0 | The Aero Launcher
 + The website opens the Aero Launcher: pick a version and Launch
 + 1.12.2 plays now; 1.20 and 26.3 are coming soon

@@ -50,8 +50,20 @@ public final class Favorites {
 		names.clear();
 		for (String n : saved) {
 			if (n != null && !n.isEmpty()) {
-				names.add(n);
+				names.add(renamed(n));
 			}
 		}
+	}
+
+	/** A module's name now, for a name saved before the module was renamed. */
+	private static String renamed(String saved) {
+		for (Module m : net.aeroclient.AeroClient.MODULES.getModules()) {
+			for (String old : m.getOldNames()) {
+				if (old.equals(saved)) {
+					return m.getName();
+				}
+			}
+		}
+		return saved;
 	}
 }

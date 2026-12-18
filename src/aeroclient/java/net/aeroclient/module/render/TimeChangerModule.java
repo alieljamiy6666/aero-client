@@ -7,9 +7,11 @@ import net.aeroclient.module.setting.ModeSetting;
 import net.aeroclient.module.setting.NumberSetting;
 
 /**
- * Pick a time of day just for yourself: always noon, always sunset, always
- * night... Only your screen changes; the server's time (and everyone
- * else's) stays the same. Turning it off puts the real time straight back.
+ * AeroTime (was "Time Changer"): pick a time of day just for yourself:
+ * always noon, always sunset, always night, the time on your computer's clock,
+ * or a fast day that keeps going round. Only your screen changes; the server's
+ * time (and everyone else's) stays the same. Turning it off puts the real time
+ * straight back.
  *
  * The game tells this module the server's time with {@link #receiveServerTime}
  * instead of applying it while the module is on.
@@ -18,18 +20,23 @@ public class TimeChangerModule extends Module {
 
 	private static TimeChangerModule instance;
 
-	private final ModeSetting time = add(new ModeSetting("Time", "Which time of day to show.", "Noon", "Morning",
-			"Noon", "Sunset", "Night", "Midnight", "Custom"));
+	private final ModeSetting time = add(new ModeSetting("Time", "Which time of day to show. Real Time follows your "
+			+ "computer's clock; Fast Day keeps going round.", "Noon", "Morning", "Noon", "Sunset", "Night", "Midnight",
+			"Custom", "Real Time", "Fast Day"));
 	private final NumberSetting customHour = add(
 			new NumberSetting("Custom Hour", "The hour to show, from 0 to 24 (13.5 = 1:30 PM).", 12, 0, 24, 0.5));
+	private final NumberSetting daySpeed = add(new NumberSetting("Day Length", "Minutes for one whole day in Fast Day.",
+			2, 0.5, 20, 0.5));
 
 	private long serverTime = -1L; // the real time from the server, kept for when this turns off
 	private long serverTimeAt = 0L; // when it came
 
 	public TimeChangerModule() {
-		super("Time Changer", "Pick a time of day just for yourself.", Category.RENDER, 0);
+		super("AeroTime", "Pick a time of day just for yourself, or follow your clock.", Category.RENDER, 0);
+		renamedFrom("Time Changer");
 		instance = this;
 		this.customHour.visibleWhen(() -> this.time.is("Custom"));
+		this.daySpeed.visibleWhen(() -> this.time.is("Fast Day"));
 		listen(TickEvent.class, e -> apply());
 	}
 
@@ -46,6 +53,15 @@ public class TimeChangerModule extends Module {
 			return 18000L;
 		case "Custom":
 			return (long) ((((this.customHour.get() - 6.0D) % 24.0D) + 24.0D) % 24.0D * 1000.0D);
+		case "Real Time": {
+			java.util.Calendar now = java.util.Calendar.getInstance();
+			double hour = now.get(java.util.Calendar.HOUR_OF_DAY) + now.get(java.util.Calendar.MINUTE) / 60.0D;
+			return (long) ((((hour - 6.0D) % 24.0D) + 24.0D) % 24.0D * 1000.0D);
+		}
+		case "Fast Day": {
+			double dayMs = this.daySpeed.get() * 60000.0D;
+			return (long) ((System.currentTimeMillis() % (long) dayMs) / dayMs * 24000.0D);
+		}
 		default:
 			return 6000L;
 		}

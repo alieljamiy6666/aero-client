@@ -33,11 +33,27 @@ public final class AeroPostEffects {
 			+ "	vec3 c = EAGLER_TEXTURE_2D(u_inputTexture, v_position2f).rgb;\n" //
 			+ "	EAGLER_FRAG_COLOR = vec4(clamp(u_colorMatrix3f * c + u_colorOffset3f, 0.0, 1.0), u_alpha1f);\n" //
 			+ "}\n";
+	// AeroBlur: one direction of a soft blur (9 pixels wide, using 5 smooth reads)
+	private static final String BLUR = "EAGLER_IN(vec2, v_position2f)\n" //
+			+ "EAGLER_FRAG_OUT()\n" //
+			+ "uniform sampler2D u_inputTexture;\n" //
+			+ "uniform vec2 u_step2f;\n" //
+			+ "void main() {\n" //
+			+ "	vec3 c = EAGLER_TEXTURE_2D(u_inputTexture, v_position2f).rgb * 0.2270270;\n" //
+			+ "	c += EAGLER_TEXTURE_2D(u_inputTexture, v_position2f + u_step2f * 1.3846154).rgb * 0.3162162;\n" //
+			+ "	c += EAGLER_TEXTURE_2D(u_inputTexture, v_position2f - u_step2f * 1.3846154).rgb * 0.3162162;\n" //
+			+ "	c += EAGLER_TEXTURE_2D(u_inputTexture, v_position2f + u_step2f * 3.2307692).rgb * 0.0702703;\n" //
+			+ "	c += EAGLER_TEXTURE_2D(u_inputTexture, v_position2f - u_step2f * 3.2307692).rgb * 0.0702703;\n" //
+			+ "	EAGLER_FRAG_COLOR = vec4(c, 1.0);\n" //
+			+ "}\n";
 	private static final String PRECISION = "precision lowp int;\nprecision mediump float;\nprecision mediump sampler2D;\n";
 
 	private static IProgramGL program = null;
 	private static IUniformGL uTexture, uMatrix, uOffset, uAlpha;
 	private static boolean failed = false;
+	private static IProgramGL blurProgram = null;
+	private static IUniformGL uBlurTexture, uBlurStep;
+	private static boolean blurFailed = false;
 	private static FloatBuffer matrixBuffer = null;
 
 	private AeroPostEffects() {
@@ -54,28 +70,8 @@ public final class AeroPostEffects {
 			if (DrawUtils.vshLocal == null) {
 				DrawUtils.init();
 			}
-			IShaderGL frag = _wglCreateShader(GL_FRAGMENT_SHADER);
-			_wglShaderSource(frag, GLSLHeader.getFragmentHeaderCompat(FRAGMENT, PRECISION));
-			_wglCompileShader(frag);
-			if (_wglGetShaderi(frag, GL_COMPILE_STATUS) != GL_TRUE) {
-				LOGGER.error("Screen effects shader didn't compile: {}", _wglGetShaderInfoLog(frag));
-				_wglDeleteShader(frag);
-				failed = true;
-				return false;
-			}
-			IProgramGL p = _wglCreateProgram();
-			_wglAttachShader(p, DrawUtils.vshLocal);
-			_wglAttachShader(p, frag);
-			if (EaglercraftGPU.checkOpenGLESVersion() == 200) {
-				VSHInputLayoutParser.applyLayout(p, DrawUtils.vshLocalLayout);
-			}
-			_wglLinkProgram(p);
-			_wglDetachShader(p, DrawUtils.vshLocal);
-			_wglDetachShader(p, frag);
-			_wglDeleteShader(frag);
-			if (_wglGetProgrami(p, GL_LINK_STATUS) != GL_TRUE) {
-				LOGGER.error("Screen effects shader didn't link: {}", _wglGetProgramInfoLog(p));
-				_wglDeleteProgram(p);
+			IProgramGL p = compile(FRAGMENT);
+			if (p == null) {
 				failed = true;
 				return false;
 			}
@@ -94,6 +90,80 @@ public final class AeroPostEffects {
 			failed = true;
 			return false;
 		}
+	}
+
+	/** Builds a full-screen shader program, or returns null (and logs why) if it doesn't work here. */
+	private static IProgramGL compile(String fragment) {
+		if (DrawUtils.vshLocal == null) {
+			DrawUtils.init();
+		}
+		IShaderGL frag = _wglCreateShader(GL_FRAGMENT_SHADER);
+		_wglShaderSource(frag, GLSLHeader.getFragmentHeaderCompat(fragment, PRECISION));
+		_wglCompileShader(frag);
+		if (_wglGetShaderi(frag, GL_COMPILE_STATUS) != GL_TRUE) {
+			LOGGER.error("Screen effects shader didn't compile: {}", _wglGetShaderInfoLog(frag));
+			_wglDeleteShader(frag);
+			return null;
+		}
+		IProgramGL p = _wglCreateProgram();
+		_wglAttachShader(p, DrawUtils.vshLocal);
+		_wglAttachShader(p, frag);
+		if (EaglercraftGPU.checkOpenGLESVersion() == 200) {
+			VSHInputLayoutParser.applyLayout(p, DrawUtils.vshLocalLayout);
+		}
+		_wglLinkProgram(p);
+		_wglDetachShader(p, DrawUtils.vshLocal);
+		_wglDetachShader(p, frag);
+		_wglDeleteShader(frag);
+		if (_wglGetProgrami(p, GL_LINK_STATUS) != GL_TRUE) {
+			LOGGER.error("Screen effects shader didn't link: {}", _wglGetProgramInfoLog(p));
+			_wglDeleteProgram(p);
+			return null;
+		}
+		return p;
+	}
+
+	/** True if the blur shader (AeroBlur) works in this browser. */
+	public static boolean blurAvailable() {
+		if (blurProgram != null) {
+			return true;
+		}
+		if (blurFailed) {
+			return false;
+		}
+		try {
+			IProgramGL p = compile(BLUR);
+			if (p == null) {
+				blurFailed = true;
+				return false;
+			}
+			blurProgram = p;
+			EaglercraftGPU.bindGLShaderProgram(p);
+			uBlurTexture = _wglGetUniformLocation(p, "u_inputTexture");
+			uBlurStep = _wglGetUniformLocation(p, "u_step2f");
+			_wglUniform1i(uBlurTexture, 0);
+			return true;
+		} catch (Throwable t) {
+			LOGGER.error("Menu blur isn't available here");
+			LOGGER.error(t);
+			blurFailed = true;
+			return false;
+		}
+	}
+
+	/**
+	 * Draws the texture over the whole viewport, blurred in one direction.
+	 * (stepX, stepY) is one pixel of the texture in that direction, in 0-1 units.
+	 */
+	public static void drawBlur(int texture, float stepX, float stepY) {
+		if (!blurAvailable()) {
+			return;
+		}
+		EaglercraftGPU.bindGLShaderProgram(blurProgram);
+		_wglUniform2f(uBlurStep, stepX, stepY);
+		GlStateManager.setActiveTexture(GL_TEXTURE0);
+		GlStateManager.bindTexture(texture);
+		DrawUtils.drawStandardQuad2D();
 	}
 
 	/** True if the shader works in this browser. */

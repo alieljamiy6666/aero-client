@@ -10,8 +10,8 @@ import net.lax1dude.eaglercraft.opengl.EaglercraftGPU;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
 
 /**
- * Puts the finished picture of the world on the screen through Color Filter
- * and Motion Blur. Render Scale draws the world into an off-screen picture
+ * Puts the finished picture of the world on the screen through Color Filter,
+ * Motion Blur and AeroBlur (the blur behind menus). Render Scale draws the world into an off-screen picture
  * whenever one of these is on, then hands it here instead of copying it
  * straight to the screen.
  */
@@ -25,12 +25,18 @@ public final class ScreenEffects {
 	private static int blurTexture = -1, blurW = -1, blurH = -1;
 	private static boolean blurFresh = true;
 
+	// AeroBlur: half-size and two quarter-size pictures
+	private static final IFramebufferGL[] menuFb = new IFramebufferGL[3];
+	private static final int[] menuTex = { -1, -1, -1 };
+	private static int menuW = -1, menuH = -1;
+
 	private ScreenEffects() {
 	}
 
 	/** True when the world should be drawn off-screen so effects can be added. */
 	public static boolean wanted() {
-		return (MotionBlurModule.isActive() || ColorFilterModule.isActive()) && AeroPostEffects.available();
+		return (MotionBlurModule.isActive() || ColorFilterModule.isActive() || MenuBlurModule.wanted())
+				&& AeroPostEffects.available();
 	}
 
 	/**
@@ -62,16 +68,95 @@ public final class ScreenEffects {
 			destroyBlur(); // give the memory back when Motion Blur is turned off
 		}
 		GlStateManager.disableBlend();
-		if (ColorFilterModule.isActive()) {
+		int blurred = -1;
+		float blurAmount = 0.0F;
+		if (MenuBlurModule.wanted()) {
+			blurAmount = MenuBlurModule.amount();
+			blurred = menuBlur(source, w, h);
+			_wglBindFramebuffer(FRAMEBUFFER, null);
+			GlStateManager.viewport(0, 0, screenW, screenH);
+		} else if (menuFb[0] != null) {
+			destroyMenuBlur(); // the menu closed: give the memory back
+		}
+		GlStateManager.disableBlend();
+		boolean filter = ColorFilterModule.isActive();
+		if (filter) {
 			ColorFilterModule.update();
-			AeroPostEffects.draw(source, ColorFilterModule.matrix(), ColorFilterModule.offR(), ColorFilterModule.offG(),
-					ColorFilterModule.offB(), 1.0F);
-		} else {
-			AeroPostEffects.draw(source, IDENTITY, 0.0F, 0.0F, 0.0F, 1.0F);
+		}
+		float[] matrix = filter ? ColorFilterModule.matrix() : IDENTITY;
+		float offR = filter ? ColorFilterModule.offR() : 0.0F;
+		float offG = filter ? ColorFilterModule.offG() : 0.0F;
+		float offB = filter ? ColorFilterModule.offB() : 0.0F;
+		if (blurred == -1 || blurAmount < 0.999F) {
+			AeroPostEffects.draw(source, matrix, offR, offG, offB, 1.0F);
+		}
+		if (blurred != -1) {
+			if (blurAmount < 0.999F) {
+				GlStateManager.enableBlend();
+				GlStateManager.blendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			}
+			AeroPostEffects.draw(blurred, matrix, offR, offG, offB, blurAmount);
+			GlStateManager.disableBlend();
 		}
 		GlStateManager.enableCull();
 		GlStateManager.depthMask(true);
 		GlStateManager.enableDepth();
+	}
+
+	/** Blurs the picture on small copies and returns the texture of the blurred copy. */
+	private static int menuBlur(int source, int w, int h) {
+		int hw = Math.max(1, w / 2), hh = Math.max(1, h / 2);
+		int qw = Math.max(1, w / 4), qh = Math.max(1, h / 4);
+		if (menuFb[0] == null || menuW != w || menuH != h) {
+			destroyMenuBlur();
+			menuW = w;
+			menuH = h;
+			int[][] sizes = { { hw, hh }, { qw, qh }, { qw, qh } };
+			for (int i = 0; i < 3; i++) {
+				menuFb[i] = _wglCreateFramebuffer();
+				menuTex[i] = GlStateManager.generateTexture();
+				GlStateManager.bindTexture(menuTex[i]);
+				_wglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+				_wglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+				_wglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+				_wglTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+				EaglercraftGPU.glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, sizes[i][0], sizes[i][1], 0, GL_RGBA,
+						GL_UNSIGNED_BYTE, (ByteBuffer) null);
+				_wglBindFramebuffer(FRAMEBUFFER, menuFb[i]);
+				_wglFramebufferTexture2D(FRAMEBUFFER, COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+						EaglercraftGPU.getNativeTexture(menuTex[i]), 0);
+			}
+		}
+		GlStateManager.disableBlend();
+		// shrink to half, then to a quarter (each step averages 2x2 pixels, so nothing flickers)
+		_wglBindFramebuffer(FRAMEBUFFER, menuFb[0]);
+		GlStateManager.viewport(0, 0, hw, hh);
+		AeroPostEffects.draw(source, IDENTITY, 0.0F, 0.0F, 0.0F, 1.0F);
+		_wglBindFramebuffer(FRAMEBUFFER, menuFb[1]);
+		GlStateManager.viewport(0, 0, qw, qh);
+		AeroPostEffects.draw(menuTex[0], IDENTITY, 0.0F, 0.0F, 0.0F, 1.0F);
+		// blur across, then down, a few times (wider each time)
+		int passes = MenuBlurModule.passes();
+		for (int i = 0; i < passes; i++) {
+			float spread = 1.0F + i * 0.5F;
+			_wglBindFramebuffer(FRAMEBUFFER, menuFb[2]);
+			AeroPostEffects.drawBlur(menuTex[1], spread / qw, 0.0F);
+			_wglBindFramebuffer(FRAMEBUFFER, menuFb[1]);
+			AeroPostEffects.drawBlur(menuTex[2], 0.0F, spread / qh);
+		}
+		return menuTex[1];
+	}
+
+	private static void destroyMenuBlur() {
+		for (int i = 0; i < 3; i++) {
+			if (menuFb[i] != null) {
+				_wglDeleteFramebuffer(menuFb[i]);
+				GlStateManager.deleteTexture(menuTex[i]);
+				menuFb[i] = null;
+				menuTex[i] = -1;
+			}
+		}
+		menuW = menuH = -1;
 	}
 
 	private static void ensureBlur(int w, int h) {

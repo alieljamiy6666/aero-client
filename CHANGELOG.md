@@ -7,6 +7,48 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [2.3.0] - 2026-12-18
+
+Step 33 (Part 2, step 3): Aero mods.
+
+### Added
+- **AeroBlur:** blurs the world behind menus and inventories so they're easier
+  to read (chat and the HUD editor are never blurred). Strength, fade-in, and
+  whether to blur behind inventories. Cheap: the blur is worked out on a
+  quarter-size picture, only while a menu is open.
+- **Aero+:** Aero players on the same multiplayer server see each other's
+  capes, hats, wings and a small blue Aero badge by their name. Needs an Aero
+  account; one small request a minute while you're on a server. The server's
+  address is scrambled before it's sent. **Share My Look** off hides you (you
+  still see others). Only built-in cosmetics are shared, never your own cape
+  picture.
+- **Your background** in the launcher's gear menu: pick any picture from your
+  computer and it goes behind the launcher. It's kept in your browser only
+  and never uploaded. **Use the default** brings the pixel scene back.
+
+### Changed
+- **AeroHitbox** (was Hitbox Colors): show hitboxes always, with a toggle key,
+  only on what you're looking at, or never; turn each kind of thing on or off
+  with its own color (players, you, mobs, monsters, projectiles, items, XP,
+  armor stands and frames); a color for what you're looking at and for mobs
+  that were just hit; see-through sides; eye and look lines can be hidden.
+  Boxes are the real size and hidden behind walls, and servers that turn off
+  debug info turn them off too.
+- **AeroNametag** (was Nametags): any background color, and tags can fade a
+  little when far away. Name tags keep the same brightness at night.
+- **AeroTime** (was Time Changer): new **Real Time** (your computer's clock)
+  and **Fast Day** (a whole day in a few minutes).
+- **AeroWeather** (was Weather Toggle): pick Clear, Rain, Snow or Thunder,
+  just for your screen, with a strength. Weather Display still shows the real
+  weather.
+- **AeroSprint** (was Toggle Sprint).
+- Renamed modules keep your settings, keybinds, favorites and HUD positions.
+  Hitbox Colors users stay on F3+B (Show Condition: Toggled).
+- 152 modules.
+
+### Fixed
+- Hitboxes no longer show faint diagonal lines across their sides.
+
 ## [2.2.0] - 2026-12-18
 
 Step 32 (Part 2, step 2): the Aero Launcher.
