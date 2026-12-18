@@ -123,3 +123,86 @@ Trails. New feature: a **Wardrobe** screen to try them on.
 - **Theme maker:** your own colors, and a light mode.
 - **Crosshair editor:** draw your own pixel crosshair.
 - A full test of all 150 modules together, then release 2.0.0.
+
+---
+
+# Part 2: Aero Client 3.0 (Steps 31-38)
+
+A new look inspired by OneClient's layout (not its logo, name or pictures),
+Aero accounts, a launcher, and playing together with friends. Same rules as
+before: one step at a time, tested, then released.
+
+**Server:** accounts, friends, chat, calls and world invites run on a small
+Aero server on Cloudflare's free plan (Workers + Durable Objects). The owner
+makes a free Cloudflare account and adds 2 codes to GitHub once; GitHub puts
+the server online. Until then, those features say "not set up yet" and
+everything else works as normal.
+
+## Step 31 (your Step 1): Setup screen and Aero accounts → v2.1.0
+
+- A first-time setup: Welcome → your **Aero account** (make one, log in, or
+  play as a guest) → **pick what you play** (instead of "bring over your
+  Minecraft files": PvP, Building, Low-end PC, Recording...) → pick a look →
+  done.
+- Aero accounts: username + password, no email. At sign-up you get a
+  **recovery code** for when you forget your password. Passwords are stored
+  scrambled (hashed), never as text. You can delete your account.
+- Not a Microsoft account: Eaglercraft doesn't use one.
+
+## Step 32 (your Step 2): Aero Launcher → v2.2.0
+
+- The website opens a launcher first: big version cards, a Launch button,
+  news. **1.12.2** plays now; **1.20** and **26.3** show "Coming soon" until
+  those branches are finished (they belong to other sessions; not touched).
+- Our own pictures for the cards (not Minecraft's official art).
+
+## Step 33 (your Step 3): Aero mods (Poly → Aero) → v2.3.0
+
+Mods named Poly-something in OneClient get an Aero version: AeroHitbox,
+AeroNametag, AeroTime, AeroWeather, AeroBlur, AeroSprint, Aero+. Existing
+modules that already do the same job are upgraded and renamed (your settings
+carry over).
+
+## Step 34 (your Step 4): New main menu → v2.4.0
+
+Quickplay servers on the left, your player and account on the right with
+Host World, Social and Cosmetics, Singleplayer/Multiplayer/Settings/Mods in
+the middle, and small buttons in the corner (theme, notifications,
+fullscreen, quit).
+
+## Step 35 (your Step 5): New mods menu and more mods → v2.5.0
+
+- The Aero menu becomes a mods page like the photos: a sidebar (Edit HUD,
+  Mods, Profiles, Keybinds, Themes, Cosmetics, Preferences, Changelog,
+  Credits), category chips, mod tiles with icons, and settings pages with tabs
+  and a line explaining each setting.
+- Aero versions of the mods in the photos and video that make sense in
+  Eaglercraft 1.12 and are fair play (for example chat tweaks, overlay tweaks,
+  block overlay, better screens, particle tweaks, better grass, smooth
+  scrolling, zoom tweaks, 3D skin layers, wavy capes, TNT countdown, armor bar
+  details, loot beams, dynamic lights, FOV changer, a music widget).
+- Skipped: Freelook (many servers ban it), Hypixel-only mods (Eaglercraft
+  can't join Hypixel), and fixes for problems 1.12 doesn't have.
+
+## Step 36 (your Step 6): HUD Design Studio and themes → v2.6.0
+
+- The HUD editor gets a side panel (Settings and Designer tabs: position,
+  scale, background, text color, shadow, where it shows) and a small toolbar
+  under the picked element (settings, hide, lock, delete).
+- A Themes page with 4 themes: **Aero Glass Dark**, **Aero Glass Light**,
+  **Minecraft Dark**, **Minecraft Light**, plus accent color and animations.
+
+## Step 37 (your Step 7): Friends, chat, calls → v2.7.0
+
+Friend requests and a friends list (online, playing, offline), direct
+messages and group chats, **voice calls** and **screen share**, all usable
+while playing singleplayer or multiplayer. Safety built in: only friends can
+message or call you, block and report buttons, and calls go through a relay
+so nobody sees your IP address.
+
+## Step 38 (your Step 8): Play your world with friends → v3.0.0
+
+**Host World** from a singleplayer world: pick who can join (friends or
+invite only), game mode, difficulty, cheats and resource pack, then invite
+friends; they get an invite and join with one click. Built on Eaglercraft's
+shared worlds. Then a full test and release **3.0.0**.
