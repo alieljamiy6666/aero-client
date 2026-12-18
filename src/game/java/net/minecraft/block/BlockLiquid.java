@@ -61,6 +61,11 @@ public abstract class BlockLiquid extends Block {
 	}
 
 	protected int getDepth(IBlockState p_189542_1_) {
+		// (Aero Client, Minecraft 1.20: a waterlogged block is a water source)
+		if (this.blockMaterial == Material.WATER && AeroWaterlogging.isWaterlogged(p_189542_1_)) {
+			return 0;
+		}
+
 		return p_189542_1_.getMaterial() == this.blockMaterial ? ((Integer) p_189542_1_.getValue(LEVEL)).intValue()
 				: -1;
 	}
@@ -164,6 +169,8 @@ public abstract class BlockLiquid extends Block {
 	}
 
 	protected Vec3d getFlow(IBlockAccess p_189543_1_, BlockPos p_189543_2_) {
+		// (Aero Client, Minecraft 1.20: a waterlogged block is a water source here)
+		p_189543_1_ = AeroWaterlogging.fluidView(p_189543_1_);
 		Vec3d vec3 = new Vec3d(0.0D, 0.0D, 0.0D);
 		int i = this.getEffectiveFlowDecay(p_189543_1_, p_189543_2_);
 

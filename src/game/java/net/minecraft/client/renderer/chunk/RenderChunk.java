@@ -157,6 +157,21 @@ public class RenderChunk {
 
 					aboolean[j] |= blockrendererdispatcher.renderBlock(iblockstate, blockpos$mutableblockpos, regionrendercache, bufferbuilder);
 				}
+
+				// Aero Client (Minecraft 1.20): the water in a waterlogged block
+				if (net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate)) {
+					BlockRenderLayer wl = BlockRenderLayer.TRANSLUCENT;
+					int wj = wl.ordinal();
+					WorldRenderer wb = generator.getRegionRenderCacheBuilder().getWorldRendererByLayerId(wj);
+
+					if (!compiledChunk.isLayerStarted(wl)) {
+						compiledChunk.setLayerStarted(wl);
+						this.preRenderBlocks(wb, blockpos);
+					}
+
+					aboolean[wj] |= blockrendererdispatcher.renderBlock(net.minecraft.init.Blocks.WATER.getDefaultState(),
+							blockpos$mutableblockpos, regionrendercache, wb);
+				}
 			}
 
 			BlockRenderLayer[] layers = BlockRenderLayer._VALUES;

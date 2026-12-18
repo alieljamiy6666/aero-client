@@ -100,6 +100,12 @@ public class Explosion {
 										? this.exploder.getExplosionResistance(this, this.worldObj, blockpos,
 												iblockstate)
 										: iblockstate.getBlock().getExplosionResistance((Entity) null);
+
+								// (Aero Client, 1.20: the water in a waterlogged block shields it like water)
+								if (net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate)) {
+									f2 = Math.max(f2, net.minecraft.init.Blocks.WATER.getExplosionResistance((Entity) null));
+								}
+
 								f -= (f2 + 0.3F) * 0.3F;
 							}
 

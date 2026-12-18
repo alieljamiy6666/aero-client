@@ -73,7 +73,7 @@ public final class WorldEntitySpawner {
 				if ((!enumcreaturetype.getPeacefulCreature() || spawnPeacefulMobs)
 						&& (enumcreaturetype.getPeacefulCreature() || spawnHostileMobs)
 						&& (!enumcreaturetype.getAnimal() || spawnOnSetTickRate)) {
-					int k4 = worldServerIn.countEntities(enumcreaturetype.getCreatureClass());
+					int k4 = countForCap(worldServerIn, enumcreaturetype);
 					int l4 = enumcreaturetype.getMaxNumberOfCreature() * i / MOB_COUNT_DIV;
 
 					if (k4 <= l4) {
@@ -195,6 +195,23 @@ public final class WorldEntitySpawner {
 		}
 	}
 
+	/**
+	 * Aero Client (Minecraft 1.20): the mobs counted against a spawn cap.
+	 * Axolotls (animals in 1.12) and tropical fish (water mobs) count only for
+	 * their own caps, like 1.20's categories.
+	 */
+	private static int countForCap(WorldServer world, EnumCreatureType type) {
+		int n = world.countEntities(type.getCreatureClass());
+
+		if (type == EnumCreatureType.CREATURE) {
+			n -= world.countEntities(net.minecraft.entity.passive.EntityAxolotl.class);
+		} else if (type == EnumCreatureType.WATER_CREATURE) {
+			n -= world.countEntities(net.minecraft.entity.passive.EntityTropicalFish.class);
+		}
+
+		return n;
+	}
+
 	public static boolean canCreatureTypeSpawnAtLocation(EntityLiving.SpawnPlacementType spawnPlacementTypeIn,
 			World worldIn, BlockPos pos) {
 		if (!worldIn.getWorldBorder().contains(pos)) {
@@ -205,6 +222,10 @@ public final class WorldEntitySpawner {
 			if (spawnPlacementTypeIn == EntityLiving.SpawnPlacementType.IN_LAVA) {
 				return iblockstate.getMaterial() == Material.LAVA
 						&& net.minecraft.entity.passive.EntityStrider.canSpawnAt(worldIn, pos);
+			} else if (spawnPlacementTypeIn == EntityLiving.SpawnPlacementType.IN_WATER_120) {
+				// 1.20's IN_WATER: water here (a waterlogged block too), nothing solid above
+				return net.minecraft.block.AeroWaterlogging.asFluid(iblockstate).getMaterial() == Material.WATER
+						&& !worldIn.getBlockState(pos.up()).isNormalCube();
 			} else if (spawnPlacementTypeIn == EntityLiving.SpawnPlacementType.IN_WATER) {
 				return iblockstate.getMaterial() == Material.WATER
 						&& worldIn.getBlockState(pos.down()).getMaterial() == Material.WATER

@@ -547,7 +547,8 @@ public class EntityDragon extends EntityLiving implements IEntityMultiPart, IMob
 					if (iblockstate.getMaterial() != Material.AIR && iblockstate.getMaterial() != Material.FIRE) {
 						if (!this.world.getGameRules().getBoolean("mobGriefing")) {
 							flag = true;
-						} else if (block != Blocks.BARRIER && block != Blocks.OBSIDIAN && block != Blocks.END_STONE
+						} else if (block != net.minecraft.block.AeroBlocks120c.REINFORCED_DEEPSLATE // (1.20: dragon_immune)
+								&& block != Blocks.BARRIER && block != Blocks.OBSIDIAN && block != Blocks.END_STONE
 								&& block != Blocks.BEDROCK && block != Blocks.END_PORTAL
 								&& block != Blocks.END_PORTAL_FRAME) {
 							if (block != Blocks.COMMAND_BLOCK && block != Blocks.REPEATING_COMMAND_BLOCK

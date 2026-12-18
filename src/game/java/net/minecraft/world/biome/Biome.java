@@ -116,6 +116,9 @@ public abstract class Biome {
 	protected List<Biome.SpawnListEntry> spawnableCreatureList = Lists.<Biome.SpawnListEntry>newArrayList();
 	protected List<Biome.SpawnListEntry> spawnableWaterCreatureList = Lists.<Biome.SpawnListEntry>newArrayList();
 	protected List<Biome.SpawnListEntry> spawnableCaveCreatureList = Lists.<Biome.SpawnListEntry>newArrayList();
+	/** Aero Client (Minecraft 1.20): axolotls and tropical fish (lush caves only: 1.12 has no warm oceans). */
+	protected List<Biome.SpawnListEntry> aeroAxolotlList = Lists.<Biome.SpawnListEntry>newArrayList();
+	protected List<Biome.SpawnListEntry> aeroWaterAmbientList = Lists.<Biome.SpawnListEntry>newArrayList();
 
 	public static int getIdForBiome(Biome biome) {
 		return REGISTRY.getIDForObject(biome);
@@ -209,6 +212,12 @@ public abstract class Biome {
 
 		case AMBIENT:
 			return this.spawnableCaveCreatureList;
+
+		case AXOLOTLS:
+			return this.aeroAxolotlList;
+
+		case WATER_AMBIENT:
+			return this.aeroWaterAmbientList;
 
 		default:
 			return Collections.<Biome.SpawnListEntry>emptyList();

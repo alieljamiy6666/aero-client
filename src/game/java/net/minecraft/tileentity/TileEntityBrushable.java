@@ -147,7 +147,9 @@ public class TileEntityBrushable extends TileEntity {
 						{ Item.getByNameOrId("wayfinder_armor_trim_smithing_template"), 1 },
 						{ Item.getByNameOrId("raiser_armor_trim_smithing_template"), 1 },
 						{ Item.getByNameOrId("shaper_armor_trim_smithing_template"), 1 },
-						{ Item.getByNameOrId("host_armor_trim_smithing_template"), 1 } }
+						{ Item.getByNameOrId("host_armor_trim_smithing_template"), 1 },
+						// (1.20's trail_ruins_rare also has the Relic disc, weight 1)
+						{ Item.getByNameOrId("music_disc_relic"), 1 } }
 				: new Object[][] { { "archer", 3 }, { "miner", 3 }, { "prize", 3 }, { "skull", 3 }, { "arms_up", 2 },
 						{ "brewer", 2 }, { Items.DIAMOND, 1 }, { Items.EMERALD, 2 }, { Items.GUNPOWDER, 2 },
 						{ Item.getItemFromBlock(Blocks.TNT), 1 }, { Items.BRICK, 2 }, { Items.STICK, 2 } };

@@ -362,6 +362,12 @@ public class EntityList {
 				net.minecraft.entity.passive.EntityStrider::new, "Strider");
 		func_191303_a(221, "zoglin", net.minecraft.entity.monster.EntityZoglin.class,
 				net.minecraft.entity.monster.EntityZoglin::new, "Zoglin");
+		// (batch 8)
+		func_191303_a(222, "axolotl", net.minecraft.entity.passive.EntityAxolotl.class,
+				net.minecraft.entity.passive.EntityAxolotl::new, "Axolotl");
+		func_191303_a(223, "tropical_fish", net.minecraft.entity.passive.EntityTropicalFish.class,
+				net.minecraft.entity.passive.EntityTropicalFish::new, "TropicalFish");
+		func_191305_a("axolotl", 16499171, 10890612);
 		func_191305_a("bat", 4996656, 986895);
 		func_191305_a("bee", 15582019, 4400155);
 		func_191305_a("blaze", 16167425, 16775294);
@@ -398,6 +404,7 @@ public class EntityList {
 		func_191305_a("spider", 3419431, 11013646);
 		func_191305_a("squid", 2243405, 7375001);
 		func_191305_a("stray", 6387319, 14543594);
+		func_191305_a("tropical_fish", 15690005, 16775663);
 		func_191305_a("vex", 8032420, 15265265);
 		func_191305_a("villager", 5651507, 12422002);
 		func_191305_a("vindication_illager", 9804699, 2580065);

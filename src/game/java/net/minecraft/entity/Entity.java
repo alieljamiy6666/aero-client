@@ -1336,7 +1336,7 @@ public abstract class Entity implements ICommandSender {
 		} else {
 			double d0 = this.posY + (double) this.getEyeHeight();
 			BlockPos blockpos = new BlockPos(this.posX, d0, this.posZ);
-			IBlockState iblockstate = this.world.getBlockState(blockpos);
+			IBlockState iblockstate = net.minecraft.block.AeroWaterlogging.asFluid(this.world.getBlockState(blockpos));
 
 			if (iblockstate.getMaterial() == materialIn) {
 				float f = BlockLiquid.getLiquidHeightPercent(iblockstate.getBlock().getMetaFromState(iblockstate))

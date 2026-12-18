@@ -45,10 +45,12 @@ public final class AeroSounds {
 			CAVE_VINES_PICK_BERRIES, STRIDER_AMBIENT, STRIDER_DEATH, STRIDER_EAT, STRIDER_HAPPY, STRIDER_HURT,
 			STRIDER_RETREAT, STRIDER_SADDLE, STRIDER_STEP, STRIDER_STEP_LAVA, CROSSBOW_HIT, CROSSBOW_LOADING_END,
 			CROSSBOW_LOADING_MIDDLE, CROSSBOW_LOADING_START, CROSSBOW_QUICK_CHARGE_1, CROSSBOW_QUICK_CHARGE_2,
-			CROSSBOW_QUICK_CHARGE_3, CROSSBOW_SHOOT, LODESTONE_COMPASS_LOCK, MUSIC_DISC_PIGSTEP, SOUL_ESCAPE,
+			CROSSBOW_QUICK_CHARGE_3, CROSSBOW_SHOOT, LODESTONE_COMPASS_LOCK, MUSIC_DISC_PIGSTEP, MUSIC_DISC_RELIC, SOUL_ESCAPE,
 			BIG_DRIPLEAF_TILT_DOWN, BIG_DRIPLEAF_TILT_UP, RESPAWN_ANCHOR_AMBIENT, RESPAWN_ANCHOR_CHARGE,
 			RESPAWN_ANCHOR_DEPLETE, RESPAWN_ANCHOR_SET_SPAWN, ZOGLIN_AMBIENT, ZOGLIN_ANGRY, ZOGLIN_ATTACK, ZOGLIN_DEATH,
-			ZOGLIN_HURT, ZOGLIN_STEP, HOGLIN_CONVERTED_TO_ZOMBIFIED;
+			ZOGLIN_HURT, ZOGLIN_STEP, HOGLIN_CONVERTED_TO_ZOMBIFIED, AXOLOTL_ATTACK, AXOLOTL_DEATH, AXOLOTL_HURT,
+			AXOLOTL_IDLE_AIR, AXOLOTL_IDLE_WATER, AXOLOTL_SPLASH, AXOLOTL_SWIM, TROPICAL_FISH_DEATH, TROPICAL_FISH_FLOP,
+			TROPICAL_FISH_HURT, FISH_SWIM, BUCKET_EMPTY_AXOLOTL, BUCKET_EMPTY_FISH, BUCKET_FILL_AXOLOTL, BUCKET_FILL_FISH;
 
 	/** Minecraft 1.20 batch 7: the Nether biomes' ambience (loop, mood, additions) and music, by biome kind. */
 	public static SoundEvent[] NETHER_LOOP, NETHER_MOOD, NETHER_ADDITIONS, NETHER_MUSIC;
@@ -263,6 +265,7 @@ public final class AeroSounds {
 		CROSSBOW_SHOOT = sound("item.crossbow.shoot");
 		LODESTONE_COMPASS_LOCK = sound("item.lodestone_compass.lock");
 		MUSIC_DISC_PIGSTEP = sound("music_disc.pigstep");
+		MUSIC_DISC_RELIC = sound("music_disc.relic");
 		SOUL_ESCAPE = sound("particle.soul_escape");
 		// Minecraft 1.20 batch 7
 		GLOW_LICHEN = type("sculk_vein");
@@ -281,6 +284,22 @@ public final class AeroSounds {
 		ZOGLIN_HURT = sound("entity.zoglin.hurt");
 		ZOGLIN_STEP = sound("entity.zoglin.step");
 		HOGLIN_CONVERTED_TO_ZOMBIFIED = sound("entity.hoglin.converted_to_zombified");
+		// Minecraft 1.20 batch 8: axolotls, tropical fish, their buckets
+		AXOLOTL_ATTACK = sound("entity.axolotl.attack");
+		AXOLOTL_DEATH = sound("entity.axolotl.death");
+		AXOLOTL_HURT = sound("entity.axolotl.hurt");
+		AXOLOTL_IDLE_AIR = sound("entity.axolotl.idle_air");
+		AXOLOTL_IDLE_WATER = sound("entity.axolotl.idle_water");
+		AXOLOTL_SPLASH = sound("entity.axolotl.splash");
+		AXOLOTL_SWIM = sound("entity.axolotl.swim");
+		TROPICAL_FISH_DEATH = sound("entity.tropical_fish.death");
+		TROPICAL_FISH_FLOP = sound("entity.tropical_fish.flop");
+		TROPICAL_FISH_HURT = sound("entity.tropical_fish.hurt");
+		FISH_SWIM = sound("entity.fish.swim");
+		BUCKET_EMPTY_AXOLOTL = sound("item.bucket.empty_axolotl");
+		BUCKET_EMPTY_FISH = sound("item.bucket.empty_fish");
+		BUCKET_FILL_AXOLOTL = sound("item.bucket.fill_axolotl");
+		BUCKET_FILL_FISH = sound("item.bucket.fill_fish");
 		// (by BiomeNether120.Kind: wastes, soul sand valley, crimson forest, warped forest, basalt deltas)
 		NETHER_LOOP = new SoundEvent[5];
 		NETHER_MOOD = new SoundEvent[5];

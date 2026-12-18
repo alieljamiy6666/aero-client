@@ -22,7 +22,8 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
  *
  * Ore veins that reach into deepslate become the deepslate ores there; the
  * andesite blobs (1 in 4 of them) become tuff (granite and diorite stay out of deepslate, like
- * 1.20); dirt and gravel blobs are the same in both. Caves, ravines, springs
+ * 1.20); the silverfish blobs of the mountains become infested deepslate (1.20's ore_infested);
+ * dirt and gravel blobs are the same in both. Caves, ravines, springs
  * and lava lakes treat deepslate like stone.
  *
  * Chunks saved before this get the same layer when they're loaded (like
@@ -119,6 +120,9 @@ public final class AeroDeepslate {
 						storage.set(x, y, z, AeroBlocks.LIT_DEEPSLATE_REDSTONE_ORE.getDefaultState());
 					} else if (AeroBlocks.DEEPSLATE_ORES.containsKey(b)) {
 						storage.set(x, y, z, AeroBlocks.DEEPSLATE_ORES.get(b).getDefaultState());
+					} else if (b == Blocks.MONSTER_EGG && here.getValue(net.minecraft.block.BlockSilverfish.VARIANT)
+							== net.minecraft.block.BlockSilverfish.EnumType.STONE) {
+						storage.set(x, y, z, net.minecraft.block.AeroBlocks120c.INFESTED_DEEPSLATE.getDefaultState());
 					}
 				}
 			}
@@ -149,6 +153,12 @@ public final class AeroDeepslate {
 
 		if (b == Blocks.DIRT || b == Blocks.GRAVEL) {
 			return ore;
+		}
+
+		// 1.20's ore_infested: infested deepslate where it meets deepslate
+		if (b == Blocks.MONSTER_EGG && ore.getValue(net.minecraft.block.BlockSilverfish.VARIANT)
+				== net.minecraft.block.BlockSilverfish.EnumType.STONE && net.minecraft.block.AeroBlocks120c.INFESTED_DEEPSLATE != null) {
+			return net.minecraft.block.AeroBlocks120c.INFESTED_DEEPSLATE.getDefaultState();
 		}
 
 		return null;

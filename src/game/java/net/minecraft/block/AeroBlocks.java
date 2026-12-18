@@ -1051,7 +1051,7 @@ public final class AeroBlocks {
 
 	/** Aero Client (1.20): blocks a pickaxe mines fast that aren't rock or metal (amethyst buds). */
 	public static boolean isPickaxeBlock(Block block) {
-		return block instanceof BlockAmethystCluster;
+		return block instanceof BlockAmethystCluster || block instanceof BlockInfestedDeepslate;
 	}
 
 	/** One wood type's blocks (Minecraft 1.20 Cherry and Bamboo). */

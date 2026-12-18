@@ -29,8 +29,8 @@ public class MusicTicker implements ITickable {
 					&& !(musicticker$musictype == MusicType.GAME && this.mc.player != null
 							&& this.mc.player.world.provider instanceof net.minecraft.world.WorldProviderHell);
 
-			if (!musicticker$musictype.getMusicLocation().getSoundName().equals(this.currentMusic.getSoundLocation())
-					&& replace) {
+			if (replace && musicticker$musictype.getMusicLocation() != null
+					&& !musicticker$musictype.getMusicLocation().getSoundName().equals(this.currentMusic.getSoundLocation())) {
 				this.mc.getSoundHandler().stopSound(this.currentMusic);
 				this.timeUntilNextMusic = MathHelper.getInt(this.rand, 0, musicticker$musictype.getMinDelay() / 2);
 			}
@@ -54,6 +54,13 @@ public class MusicTicker implements ITickable {
 	 * Plays a music track for the maximum allowable period of time
 	 */
 	public void playMusic(MusicTicker.MusicType requestedMusicType) {
+		if (requestedMusicType.getMusicLocation() == null) {
+			// Aero Client (Minecraft 1.20): a place with no music (the warped forest's music event is empty)
+			this.timeUntilNextMusic = MathHelper.getInt(this.rand, requestedMusicType.getMinDelay(),
+					requestedMusicType.getMaxDelay());
+			return;
+		}
+
 		this.aeroPlayingType = requestedMusicType;
 		this.currentMusic = PositionedSoundRecord.getMusicRecord(requestedMusicType.getMusicLocation());
 		this.mc.getSoundHandler().playSound(this.currentMusic);
@@ -73,8 +80,10 @@ public class MusicTicker implements ITickable {
 		CREATIVE(SoundEvents.MUSIC_CREATIVE, 1200, 3600, true), CREDITS(SoundEvents.MUSIC_CREDITS, 0, 0, true),
 		NETHER(SoundEvents.MUSIC_NETHER, 1200, 3600, true), END_BOSS(SoundEvents.MUSIC_DRAGON, 0, 0, true),
 		END(SoundEvents.MUSIC_END, 6000, 24000, true),
-		// Aero Client (Minecraft 1.20): the Nether biomes' music (the warped forest plays GAME, like 1.20)
+		// Aero Client (Minecraft 1.20): the Nether biomes' music. In 1.20 the warped forest's music event
+		// ("music.nether.warped_forest") has no sounds, so it plays nothing (music already playing goes on)
 		NETHER_WASTES(net.minecraft.init.AeroSounds.NETHER_MUSIC[0], 12000, 24000, false),
+		WARPED_FOREST(null, 12000, 24000, false),
 		SOUL_SAND_VALLEY(net.minecraft.init.AeroSounds.NETHER_MUSIC[1], 12000, 24000, false),
 		CRIMSON_FOREST(net.minecraft.init.AeroSounds.NETHER_MUSIC[2], 12000, 24000, false),
 		BASALT_DELTAS(net.minecraft.init.AeroSounds.NETHER_MUSIC[4], 12000, 24000, false);
@@ -100,7 +109,7 @@ public class MusicTicker implements ITickable {
 			case CRIMSON_FOREST:
 				return CRIMSON_FOREST;
 			case WARPED_FOREST:
-				return GAME;
+				return WARPED_FOREST;
 			case BASALT_DELTAS:
 				return BASALT_DELTAS;
 			default:

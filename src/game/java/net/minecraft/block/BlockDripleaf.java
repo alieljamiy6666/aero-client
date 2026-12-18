@@ -53,6 +53,8 @@ public final class BlockDripleaf {
 			.<BlockDoublePlant.EnumBlockHalf>create("half", BlockDoublePlant.EnumBlockHalf.class);
 
 	public static BigLeaf BIG_DRIPLEAF;
+	/** The big dripleaf holding water (a block of its own: the dry one's data is full). */
+	public static BigLeaf BIG_DRIPLEAF_WET;
 	public static Stem BIG_DRIPLEAF_STEM;
 	public static Small SMALL_DRIPLEAF;
 
@@ -100,6 +102,11 @@ public final class BlockDripleaf {
 		return s.getMaterial() == Material.AIR || s.getMaterial() == Material.WATER || s.getBlock() == SMALL_DRIPLEAF;
 	}
 
+	/** {@code state}, holding water if there is a water source at {@code pos} now (1.20). */
+	static IBlockState wetIfWater(World world, BlockPos pos, IBlockState state) {
+		return AeroWaterlogging.withWaterlogged(state, AeroWaterlogging.isWaterSource(world, pos));
+	}
+
 	/**
 	 * 1.20's placeWithRandomHeight: a big dripleaf 2-5 blocks tall from
 	 * {@code pos} up, as tall as there is room for.
@@ -118,16 +125,18 @@ public final class BlockDripleaf {
 	/** A big dripleaf of {@code height} blocks (stems and the leaf on top). */
 	public static void placeColumn(World world, BlockPos pos, int height, EnumFacing facing) {
 		for (int i = 0; i < height - 1; ++i) {
-			world.setBlockState(pos.up(i), BIG_DRIPLEAF_STEM.getDefaultState().withProperty(FACING, facing), 2);
+			BlockPos p = pos.up(i);
+			world.setBlockState(p, wetIfWater(world, p, BIG_DRIPLEAF_STEM.getDefaultState().withProperty(FACING, facing)), 2);
 		}
 
 		if (height > 0) {
-			world.setBlockState(pos.up(height - 1), BIG_DRIPLEAF.getDefaultState().withProperty(FACING, facing), 2);
+			BlockPos p = pos.up(height - 1);
+			world.setBlockState(p, wetIfWater(world, p, BIG_DRIPLEAF.getDefaultState().withProperty(FACING, facing)), 2);
 		}
 	}
 
 	private static boolean isBigPart(Block b) {
-		return b == BIG_DRIPLEAF || b == BIG_DRIPLEAF_STEM;
+		return b instanceof BigLeaf || b == BIG_DRIPLEAF_STEM;
 	}
 
 	/** The leaf at the top of the plant the stem at {@code pos} belongs to (or null). */
@@ -139,7 +148,7 @@ public final class BlockDripleaf {
 			p = p.up();
 		}
 
-		return world.getBlockState(p).getBlock() == BIG_DRIPLEAF ? p : null;
+		return world.getBlockState(p).getBlock() instanceof BigLeaf ? p : null;
 	}
 
 	/** Bone meal on a big dripleaf leaf: it moves up a block, leaving a stem. */
@@ -150,13 +159,14 @@ public final class BlockDripleaf {
 	private static void growLeaf(World world, BlockPos leaf) {
 		IBlockState s = world.getBlockState(leaf);
 
-		if (s.getBlock() != BIG_DRIPLEAF || !canGrowInto(world, leaf.up())) {
+		if (!(s.getBlock() instanceof BigLeaf) || !canGrowInto(world, leaf.up())) {
 			return;
 		}
 
 		EnumFacing f = (EnumFacing) s.getValue(FACING);
-		world.setBlockState(leaf, BIG_DRIPLEAF_STEM.getDefaultState().withProperty(FACING, f), 2);
-		world.setBlockState(leaf.up(), BIG_DRIPLEAF.getDefaultState().withProperty(FACING, f), 2);
+		boolean wet = AeroWaterlogging.isWaterlogged(s);
+		world.setBlockState(leaf.up(), wetIfWater(world, leaf.up(), BIG_DRIPLEAF.getDefaultState().withProperty(FACING, f)), 2);
+		world.setBlockState(leaf, BIG_DRIPLEAF_STEM.getDefaultState().withProperty(FACING, f).withProperty(AeroWaterlogging.WATERLOGGED, Boolean.valueOf(wet)), 2);
 	}
 
 	/**
@@ -202,6 +212,15 @@ public final class BlockDripleaf {
 
 		protected abstract boolean canStay(World world, BlockPos pos);
 
+		/** Holding water, it dims light like water. */
+		public int getLightOpacity(IBlockState state) {
+			return AeroWaterlogging.isWaterlogged(state) ? 3 : 0;
+		}
+
+		public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
+			AeroWaterlogging.flowOut(worldIn, pos);
+		}
+
 		public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {
 			return super.canPlaceBlockAt(worldIn, pos) && this.canStay(worldIn, pos);
 		}
@@ -209,17 +228,32 @@ public final class BlockDripleaf {
 
 	// ================================================================== big dripleaf (the leaf)
 
-	public static class BigLeaf extends Plant implements IGrowable {
+	public static class BigLeaf extends Plant implements IGrowable, AeroWaterlogging.Waterloggable {
 		private static final AxisAlignedBB LEAF = new AxisAlignedBB(0.0D, 0.6875D, 0.0D, 1.0D, 0.9375D, 1.0D);
 		private static final AxisAlignedBB LEAF_PARTIAL = new AxisAlignedBB(0.0D, 0.6875D, 0.0D, 1.0D, 0.8125D, 1.0D);
 		private static final AxisAlignedBB OUTLINE = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.9375D, 1.0D);
 
-		public BigLeaf() {
+		/** Whether this is the block of big dripleaves holding water. */
+		public final boolean wet;
+
+		public BigLeaf(boolean wet) {
 			super(MapColor.FOLIAGE);
+			this.wet = wet;
 			this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH)
 					.withProperty(TILT, Tilt.NONE));
 			this.setHardness(0.1F);
-			this.setCreativeTab(CreativeTabs.DECORATIONS);
+
+			if (!wet) {
+				this.setCreativeTab(CreativeTabs.DECORATIONS);
+			}
+		}
+
+		public boolean isWaterlogged(IBlockState state) {
+			return this.wet;
+		}
+
+		public IBlockState withWaterlogged(IBlockState state, boolean wet) {
+			return (wet ? BIG_DRIPLEAF_WET : BIG_DRIPLEAF).getStateFromMeta(this.getMetaFromState(state));
 		}
 
 		public IBlockState getStateFromMeta(int meta) {
@@ -254,7 +288,8 @@ public final class BlockDripleaf {
 		}
 
 		public boolean isPassable(IBlockAccess worldIn, BlockPos pos) {
-			return worldIn.getBlockState(pos).getValue(TILT) == Tilt.FULL;
+			IBlockState s = worldIn.getBlockState(pos);
+			return s.getBlock() instanceof BigLeaf && s.getValue(TILT) == Tilt.FULL;
 		}
 
 		protected boolean canStay(World world, BlockPos pos) {
@@ -263,22 +298,25 @@ public final class BlockDripleaf {
 		}
 
 		/** On top of another big dripleaf: it takes its facing (1.20). */
-		public IBlockState getStateForPlacement(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY,
+		public IBlockState onBlockPlaced(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY,
 				float hitZ, int meta, EntityLivingBase placer) {
 			IBlockState below = worldIn.getBlockState(pos.down());
 			EnumFacing f = isBigPart(below.getBlock()) ? (EnumFacing) below.getValue(FACING)
 					: placer.getHorizontalFacing().getOpposite();
-			return this.getDefaultState().withProperty(FACING, f);
+			return wetIfWater(worldIn, pos, BIG_DRIPLEAF.getDefaultState().withProperty(FACING, f));
 		}
 
-		/** A leaf under the new one becomes a stem. */
+		/** A leaf under the new one becomes a stem (keeping its water). */
 		public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
 			IBlockState below = worldIn.getBlockState(pos.down());
 
-			if (below.getBlock() == this) {
-				worldIn.setBlockState(pos.down(),
-						BIG_DRIPLEAF_STEM.getDefaultState().withProperty(FACING, below.getValue(FACING)), 2);
+			if (below.getBlock() instanceof BigLeaf) {
+				worldIn.setBlockState(pos.down(), BIG_DRIPLEAF_STEM.getDefaultState()
+						.withProperty(FACING, below.getValue(FACING))
+						.withProperty(AeroWaterlogging.WATERLOGGED, Boolean.valueOf(AeroWaterlogging.isWaterlogged(below))), 2);
 			}
+
+			AeroWaterlogging.flowOut(worldIn, pos);
 		}
 
 		public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
@@ -286,6 +324,8 @@ public final class BlockDripleaf {
 				this.breakIfLoose(worldIn, pos, state);
 				return;
 			}
+
+			AeroWaterlogging.flowOut(worldIn, pos);
 
 			if (!worldIn.isRemote && worldIn.isBlockPowered(pos) && state.getValue(TILT) != Tilt.NONE) {
 				resetTilt(worldIn, pos, state);
@@ -376,7 +416,7 @@ public final class BlockDripleaf {
 
 	// ================================================================== big dripleaf stem
 
-	public static class Stem extends Plant implements IGrowable {
+	public static class Stem extends Plant implements IGrowable, AeroWaterlogging.Waterloggable {
 		/** By horizontal index (south, west, north, east): 1.20's stem shapes. */
 		private static final AxisAlignedBB[] SHAPES = {
 				new AxisAlignedBB(0.3125D, 0.0D, 0.0625D, 0.6875D, 1.0D, 0.4375D),
@@ -386,20 +426,30 @@ public final class BlockDripleaf {
 
 		public Stem() {
 			super(MapColor.FOLIAGE);
-			this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
+			this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH)
+					.withProperty(AeroWaterlogging.WATERLOGGED, Boolean.FALSE));
 			this.setHardness(0.1F);
 		}
 
+		public boolean isWaterlogged(IBlockState state) {
+			return ((Boolean) state.getValue(AeroWaterlogging.WATERLOGGED)).booleanValue();
+		}
+
+		public IBlockState withWaterlogged(IBlockState state, boolean wet) {
+			return state.withProperty(AeroWaterlogging.WATERLOGGED, Boolean.valueOf(wet));
+		}
+
 		public IBlockState getStateFromMeta(int meta) {
-			return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3));
+			return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3))
+					.withProperty(AeroWaterlogging.WATERLOGGED, Boolean.valueOf((meta & 4) != 0));
 		}
 
 		public int getMetaFromState(IBlockState state) {
-			return ((EnumFacing) state.getValue(FACING)).getHorizontalIndex();
+			return ((EnumFacing) state.getValue(FACING)).getHorizontalIndex() | (this.isWaterlogged(state) ? 4 : 0);
 		}
 
 		protected BlockStateContainer createBlockState() {
-			return new BlockStateContainer(this, new IProperty[] { FACING });
+			return new BlockStateContainer(this, new IProperty[] { FACING, AeroWaterlogging.WATERLOGGED });
 		}
 
 		public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
@@ -425,6 +475,8 @@ public final class BlockDripleaf {
 		public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
 			if (!this.canStay(worldIn, pos)) {
 				worldIn.scheduleUpdate(pos, this, 1);
+			} else {
+				AeroWaterlogging.flowOut(worldIn, pos);
 			}
 		}
 
@@ -465,29 +517,40 @@ public final class BlockDripleaf {
 
 	// ================================================================== small dripleaf
 
-	public static class Small extends Plant implements IGrowable {
+	public static class Small extends Plant implements IGrowable, AeroWaterlogging.Waterloggable {
 		private static final AxisAlignedBB SHAPE = new AxisAlignedBB(0.125D, 0.0D, 0.125D, 0.875D, 0.8125D, 0.875D);
 
 		public Small() {
 			super(MapColor.FOLIAGE);
 			this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH)
-					.withProperty(HALF, BlockDoublePlant.EnumBlockHalf.LOWER));
+					.withProperty(HALF, BlockDoublePlant.EnumBlockHalf.LOWER)
+					.withProperty(AeroWaterlogging.WATERLOGGED, Boolean.FALSE));
 			this.setHardness(0.0F);
 			this.setCreativeTab(CreativeTabs.DECORATIONS);
 		}
 
+		public boolean isWaterlogged(IBlockState state) {
+			return ((Boolean) state.getValue(AeroWaterlogging.WATERLOGGED)).booleanValue();
+		}
+
+		public IBlockState withWaterlogged(IBlockState state, boolean wet) {
+			return state.withProperty(AeroWaterlogging.WATERLOGGED, Boolean.valueOf(wet));
+		}
+
 		public IBlockState getStateFromMeta(int meta) {
-			return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3)).withProperty(HALF,
-					(meta & 4) != 0 ? BlockDoublePlant.EnumBlockHalf.UPPER : BlockDoublePlant.EnumBlockHalf.LOWER);
+			return this.getDefaultState().withProperty(FACING, EnumFacing.getHorizontal(meta & 3))
+					.withProperty(HALF, (meta & 4) != 0 ? BlockDoublePlant.EnumBlockHalf.UPPER : BlockDoublePlant.EnumBlockHalf.LOWER)
+					.withProperty(AeroWaterlogging.WATERLOGGED, Boolean.valueOf((meta & 8) != 0));
 		}
 
 		public int getMetaFromState(IBlockState state) {
 			return ((EnumFacing) state.getValue(FACING)).getHorizontalIndex()
-					| (state.getValue(HALF) == BlockDoublePlant.EnumBlockHalf.UPPER ? 4 : 0);
+					| (state.getValue(HALF) == BlockDoublePlant.EnumBlockHalf.UPPER ? 4 : 0)
+					| (this.isWaterlogged(state) ? 8 : 0);
 		}
 
 		protected BlockStateContainer createBlockState() {
-			return new BlockStateContainer(this, new IProperty[] { FACING, HALF });
+			return new BlockStateContainer(this, new IProperty[] { FACING, HALF, AeroWaterlogging.WATERLOGGED });
 		}
 
 		public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
@@ -518,25 +581,27 @@ public final class BlockDripleaf {
 		}
 
 		public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {
+			// (the top half goes where a block could be placed: air, water, grass...)
 			return pos.getY() < 255 && super.canPlaceBlockAt(worldIn, pos)
-					&& worldIn.getBlockState(pos.up()).getBlock().isReplaceable(worldIn, pos.up());
+					&& worldIn.getBlockState(pos.up()).getMaterial().isReplaceable();
 		}
 
-		public IBlockState getStateForPlacement(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY,
+		public IBlockState onBlockPlaced(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY,
 				float hitZ, int meta, EntityLivingBase placer) {
-			return this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite());
+			return wetIfWater(worldIn, pos, this.getDefaultState().withProperty(FACING, placer.getHorizontalFacing().getOpposite()));
 		}
 
 		public void onBlockPlacedBy(World worldIn, BlockPos pos, IBlockState state, EntityLivingBase placer,
 				ItemStack stack) {
-			worldIn.setBlockState(pos.up(), state.withProperty(HALF, BlockDoublePlant.EnumBlockHalf.UPPER), 2);
+			worldIn.setBlockState(pos.up(), wetIfWater(worldIn, pos.up(),
+					state.withProperty(HALF, BlockDoublePlant.EnumBlockHalf.UPPER)), 2);
 		}
 
 		/** Places both halves (world generation). */
 		public static void place(World world, BlockPos pos, EnumFacing facing) {
 			IBlockState s = SMALL_DRIPLEAF.getDefaultState().withProperty(FACING, facing);
-			world.setBlockState(pos, s, 2);
-			world.setBlockState(pos.up(), s.withProperty(HALF, BlockDoublePlant.EnumBlockHalf.UPPER), 2);
+			world.setBlockState(pos, wetIfWater(world, pos, s), 2);
+			world.setBlockState(pos.up(), wetIfWater(world, pos.up(), s.withProperty(HALF, BlockDoublePlant.EnumBlockHalf.UPPER)), 2);
 		}
 
 		public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
@@ -552,6 +617,8 @@ public final class BlockDripleaf {
 
 			if (!ok) {
 				worldIn.setBlockToAir(pos);
+			} else {
+				AeroWaterlogging.flowOut(worldIn, pos);
 			}
 		}
 

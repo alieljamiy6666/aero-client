@@ -246,6 +246,13 @@ public class Bootstrap {
 				ItemBucket itembucket = (ItemBucket) stack.getItem();
 				BlockPos blockpos = source.getBlockPos()
 						.offset((EnumFacing) source.getBlockState().getValue(BlockDispenser.FACING));
+
+				// Aero Client (Minecraft 1.20): water fills a block that holds water
+				if (stack.getItem() == Items.WATER_BUCKET
+						&& ItemBucket.tryWaterlog((EntityPlayer) null, source.getWorld(), blockpos)) {
+					return new ItemStack(Items.BUCKET);
+				}
+
 				return itembucket.tryPlaceContainedLiquid((EntityPlayer) null, source.getWorld(), blockpos)
 						? new ItemStack(Items.BUCKET)
 						: this.dispenseBehavior.dispense(source, stack);
@@ -253,6 +260,28 @@ public class Bootstrap {
 		};
 		BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(Items.LAVA_BUCKET, ibehaviordispenseitem);
 		BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(Items.WATER_BUCKET, ibehaviordispenseitem);
+		// Aero Client (Minecraft 1.20): the mob buckets pour out their water and their mob
+		IBehaviorDispenseItem mobBucket = new BehaviorDefaultDispenseItem() {
+			private final BehaviorDefaultDispenseItem dispenseBehavior = new BehaviorDefaultDispenseItem();
+
+			public ItemStack dispenseStack(IBlockSource source, ItemStack stack) {
+				net.minecraft.item.ItemMobBucket bucket = (net.minecraft.item.ItemMobBucket) stack.getItem();
+				World world = source.getWorld();
+				BlockPos blockpos = source.getBlockPos()
+						.offset((EnumFacing) source.getBlockState().getValue(BlockDispenser.FACING));
+
+				if (ItemBucket.tryWaterlogQuietly(world, blockpos) || net.minecraft.item.ItemMobBucket.pourWater(world, blockpos)) {
+					world.playSound((EntityPlayer) null, blockpos, bucket.getEmptySound(), net.minecraft.util.SoundCategory.NEUTRAL,
+							1.0F, 1.0F);
+					bucket.spawnMob(world, stack, blockpos);
+					return new ItemStack(Items.BUCKET);
+				}
+
+				return this.dispenseBehavior.dispense(source, stack);
+			}
+		};
+		BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(net.minecraft.item.AeroItems.AXOLOTL_BUCKET, mobBucket);
+		BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(net.minecraft.item.AeroItems.TROPICAL_FISH_BUCKET, mobBucket);
 		BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(Items.BUCKET, new BehaviorDefaultDispenseItem() {
 			private final BehaviorDefaultDispenseItem dispenseBehavior = new BehaviorDefaultDispenseItem();
 
@@ -265,7 +294,21 @@ public class Bootstrap {
 				Material material = iblockstate.getMaterial();
 				Item item;
 
-				if (Material.WATER.equals(material) && block instanceof BlockLiquid
+				if (net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate)) {
+					// Aero Client (Minecraft 1.20): the water from a waterlogged block
+					world.setBlockState(blockpos, net.minecraft.block.AeroWaterlogging.withWaterlogged(iblockstate, false), 3);
+					stack.func_190918_g(1);
+
+					if (stack.func_190926_b()) {
+						return new ItemStack(Items.WATER_BUCKET);
+					}
+
+					if (((TileEntityDispenser) source.getBlockTileEntity()).addItemStack(new ItemStack(Items.WATER_BUCKET)) < 0) {
+						this.dispenseBehavior.dispense(source, new ItemStack(Items.WATER_BUCKET));
+					}
+
+					return stack;
+				} else if (Material.WATER.equals(material) && block instanceof BlockLiquid
 						&& ((Integer) iblockstate.getValue(BlockLiquid.LEVEL)).intValue() == 0) {
 					item = Items.WATER_BUCKET;
 				} else {

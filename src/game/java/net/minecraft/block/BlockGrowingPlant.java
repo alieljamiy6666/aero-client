@@ -159,6 +159,12 @@ public abstract class BlockGrowingPlant extends Block implements IGrowable {
 		return this.headBlock.getDefaultState().withProperty(AGE, Integer.valueOf(worldIn.rand.nextInt(this.maxAge())));
 	}
 
+	/** (1.12's name for it, which ItemBlock calls.) */
+	public IBlockState onBlockPlaced(World worldIn, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ,
+			int meta, EntityLivingBase placer) {
+		return this.getStateForPlacement(worldIn, pos, facing, hitX, hitY, hitZ, meta, placer);
+	}
+
 	// ---------------------------------------------------------------- growing
 
 	public void updateTick(World worldIn, BlockPos pos, IBlockState state, EaglercraftRandom rand) {

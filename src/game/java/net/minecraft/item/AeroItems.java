@@ -38,6 +38,8 @@ public final class AeroItems {
 	public static Item GLOW_ITEM_FRAME, BAMBOO_RAFT, BAMBOO_CHEST_RAFT;
 	/** Minecraft 1.20 batch 6 (items 2011-2017). */
 	public static Item CROSSBOW, GLOW_BERRIES, MUSIC_DISC_PIGSTEP, PIGLIN_BANNER_PATTERN, WARPED_FUNGUS_ON_A_STICK;
+	/** Batch 8: the Relic disc, axolotl and tropical fish buckets. */
+	public static Item MUSIC_DISC_RELIC, AXOLOTL_BUCKET, TROPICAL_FISH_BUCKET;
 
 	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
 	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
@@ -175,6 +177,8 @@ public final class AeroItems {
 		Item.registerItemBlock(net.minecraft.block.BlockDripleaf.BIG_DRIPLEAF);
 		Item.registerItemBlock(net.minecraft.block.BlockDripleaf.SMALL_DRIPLEAF);
 		Item.registerItemBlock(net.minecraft.block.AeroBlocks120c.RESPAWN_ANCHOR);
+		Item.registerItemBlock(net.minecraft.block.AeroBlocks120c.INFESTED_DEEPSLATE);
+		Item.registerItemBlock(net.minecraft.block.AeroBlocks120c.REINFORCED_DEEPSLATE);
 		Item.registerItem(469, "brush", (new ItemBrush()).setUnlocalizedName("brush"));
 		SHERD_ITEMS.clear();
 		for (int i = 0; i < SHERDS.length; ++i) {
@@ -274,6 +278,16 @@ public final class AeroItems {
 		Item.registerItem(2014, "piglin_banner_pattern", PIGLIN_BANNER_PATTERN);
 		WARPED_FUNGUS_ON_A_STICK = new ItemAero120b.WarpedFungusOnAStick();
 		Item.registerItem(2017, "warped_fungus_on_a_stick", WARPED_FUNGUS_ON_A_STICK);
+
+		// ---- batch 8: the axolotl and tropical fish buckets, the Relic disc ----
+		AXOLOTL_BUCKET = new ItemMobBucket(net.minecraft.entity.passive.EntityAxolotl::new,
+				net.minecraft.init.AeroSounds.BUCKET_EMPTY_AXOLOTL).setUnlocalizedName("axolotlBucket");
+		Item.registerItem(2018, "axolotl_bucket", AXOLOTL_BUCKET);
+		TROPICAL_FISH_BUCKET = new ItemMobBucket(net.minecraft.entity.passive.EntityTropicalFish::new,
+				net.minecraft.init.AeroSounds.BUCKET_EMPTY_FISH).setUnlocalizedName("tropicalFishBucket");
+		Item.registerItem(2019, "tropical_fish_bucket", TROPICAL_FISH_BUCKET);
+		MUSIC_DISC_RELIC = new ItemAero120b.Record("relic", net.minecraft.init.AeroSounds.MUSIC_DISC_RELIC);
+		Item.registerItem(2020, "music_disc_relic", MUSIC_DISC_RELIC);
 	}
 
 	private static ItemAeroDye dye(int id, String name, EnumDyeColor color) {

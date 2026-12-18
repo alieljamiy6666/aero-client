@@ -286,6 +286,22 @@ public final class WorldGenLush {
 			}
 		}
 
+		// water in low parts of the caves (1.20's aquifers flood lush caves; see caveLake): as deep as
+		// 2-5 blocks where the cave holds it (1.12's caves are small: most tries land in rock)
+		for (int i = 0; i < 48; ++i) {
+			BlockPos p = floorBelow(w, new BlockPos(bx + rand.nextInt(16), 4 + rand.nextInt(maxY - 4), bz + rand.nextInt(16)));
+
+			if (p != null && inLushCaves(w, p)) {
+				p = lowestFloor(w, p, bx, bz);
+
+				for (int level = p.getY() + 1 + rand.nextInt(4); level >= p.getY() + 1; --level) {
+					if (caveLake(w, p, level, bx, bz)) {
+						break;
+					}
+				}
+			}
+		}
+
 		// moss on the ceilings, cave vines hanging from them
 		for (int i = 0; i < 125; ++i) {
 			BlockPos p = ceilingAbove(w, new BlockPos(bx + rand.nextInt(16), 4 + rand.nextInt(maxY - 4), bz + rand.nextInt(16)));
@@ -354,6 +370,131 @@ public final class WorldGenLush {
 				wallVine(w, p);
 			}
 		}
+	}
+
+	/**
+	 * A lake in a low part of a lush cave, up to {@code level}. 1.20's lush
+	 * caves have water because its aquifers flood the caves below a water
+	 * level; 1.12's caves have none. This floods the cave air connected to
+	 * {@code start} (the air on the cave floor) up to {@code level}, only when
+	 * all of it is 12 or more blocks under the ground, inside the chunks being
+	 * decorated (the 2x2 chunks around {@code bx, bz}, less a block), and held
+	 * in by solid blocks (so no water spills out), and not too big. It is where tropical
+	 * fish can live (they need water above and below them).
+	 */
+	/**
+	 * Down the slope of the cave floor from {@code p} (the air on the floor) to
+	 * the bottom of a dip, where water would collect.
+	 */
+	private static BlockPos lowestFloor(World w, BlockPos p, int bx, int bz) {
+		for (int step = 0; step < 64; ++step) {
+			BlockPos best = null;
+
+			for (EnumFacing f : EnumFacing.Plane.HORIZONTAL) {
+				BlockPos n = p.offset(f);
+
+				if (n.getX() < bx - 7 || n.getX() > bx + 22 || n.getZ() < bz - 7 || n.getZ() > bz + 22 || !isAir(w, n)) {
+					continue;
+				}
+
+				for (int k = 0; k < 8 && n.getY() > 1 && isAir(w, n.down()); ++k) {
+					n = n.down();
+				}
+
+				if (n.getY() < p.getY() && sturdy(w, n.down(), EnumFacing.UP) && (best == null || n.getY() < best.getY())) {
+					best = n;
+				}
+			}
+
+			if (best == null) {
+				return p;
+			}
+
+			p = best;
+		}
+
+		return p;
+	}
+
+	static boolean caveLake(World w, BlockPos start, int level, int bx, int bz) {
+		java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<BlockPos>();
+		java.util.Set<BlockPos> lake = new java.util.HashSet<BlockPos>();
+		// (the top of the lush caves in each column, or -1 where it isn't lush)
+		java.util.Map<Long, Integer> top = new java.util.HashMap<Long, Integer>();
+		todo.add(start);
+		lake.add(start);
+
+		while (!todo.isEmpty()) {
+			BlockPos p = todo.poll();
+
+			for (EnumFacing f : EnumFacing.values()) {
+				if (f == EnumFacing.UP) {
+					continue;
+				}
+
+				BlockPos n = p.offset(f);
+
+				if (lake.contains(n)) {
+					continue;
+				}
+
+				IBlockState s = w.getBlockState(n);
+				Material m = s.getMaterial();
+
+				if (m == Material.WATER || (m.blocksMovement() && m != Material.LEAVES && m.isSolid())) {
+					continue; // holds the water in
+				}
+
+				if (m != Material.AIR) {
+					return false; // (it would wash something away, or meet lava)
+				}
+
+				// it would spill out of the chunks, or be too near the surface
+				if (n.getX() < bx - 7 || n.getX() > bx + 22 || n.getZ() < bz - 7 || n.getZ() > bz + 22 || n.getY() < 1) {
+					return false;
+				}
+
+				if (!deepUnderground(w, n, top) || w.canSeeSky(n)) {
+					return false;
+				}
+
+				lake.add(n);
+
+				if (lake.size() > 2000) {
+					return false;
+				}
+
+				todo.add(n);
+			}
+
+			// up, as long as it is under the water level
+			BlockPos up = p.up();
+
+			if (up.getY() <= level && !lake.contains(up)) {
+				IBlockState s = w.getBlockState(up);
+
+				if (s.getMaterial() == Material.AIR) {
+					if (!deepUnderground(w, up, top)) {
+						return false;
+					}
+
+					lake.add(up);
+					todo.add(up);
+				} else if (!s.getMaterial().blocksMovement() && s.getMaterial() != Material.WATER) {
+					return false;
+				}
+			}
+		}
+
+		if (lake.size() < 4) {
+			return false;
+		}
+
+		for (BlockPos p : lake) {
+			w.setBlockState(p, Blocks.WATER.getDefaultState(), 2);
+		}
+
+		return true;
 	}
 
 	/** 1.20's VinesFeature: a vine on the first full side (or ceiling) next to {@code p}. */
@@ -431,6 +572,24 @@ public final class WorldGenLush {
 		return p.getY() >= 1 && isLush(w, p.getX(), p.getZ())
 				&& p.getY() < net.minecraft.world.biome.AeroCaveBiomes.groundHeight(w, p.getX(), p.getZ())
 						- net.minecraft.world.biome.AeroCaveBiomes.DEPTH;
+	}
+
+	/**
+	 * Whether {@code p} is as deep as the lush caves (12 blocks under the
+	 * ground): a lake may reach a bit past the edge of a lush area, like 1.20's
+	 * aquifers, but never near the surface.
+	 */
+	private static boolean deepUnderground(World w, BlockPos p, java.util.Map<Long, Integer> cache) {
+		long key = ((long) p.getX() << 32) ^ (p.getZ() & 0xFFFFFFFFL);
+		Integer t = cache.get(key);
+
+		if (t == null) {
+			t = net.minecraft.world.biome.AeroCaveBiomes.groundHeight(w, p.getX(), p.getZ())
+					- net.minecraft.world.biome.AeroCaveBiomes.DEPTH;
+			cache.put(key, t);
+		}
+
+		return p.getY() >= 1 && p.getY() < t.intValue();
 	}
 
 	/** 1.20's environment_scan down 12 blocks through air to a solid block (that block, or null). */

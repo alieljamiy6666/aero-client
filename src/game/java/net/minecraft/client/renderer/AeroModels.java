@@ -35,6 +35,11 @@ public final class AeroModels {
 	/** Called at the end of {@link BlockModelShapes#registerAllBlocks()}. */
 	static void registerStateMappers(BlockModelShapes shapes) {
 		StateMap leaves = (new StateMap.Builder()).ignore(BlockLeaves.CHECK_DECAY, BlockLeaves.DECAYABLE).build();
+		// (batch 8) the water in a waterlogged block isn't part of its model
+		shapes.registerBlockWithStateMapper(net.minecraft.block.BlockDripleaf.BIG_DRIPLEAF_STEM,
+				(new StateMap.Builder()).ignore(net.minecraft.block.AeroWaterlogging.WATERLOGGED).build());
+		shapes.registerBlockWithStateMapper(net.minecraft.block.BlockDripleaf.SMALL_DRIPLEAF,
+				(new StateMap.Builder()).ignore(net.minecraft.block.AeroWaterlogging.WATERLOGGED).build());
 		shapes.registerBlockWithStateMapper(AeroBlocks.RED_POPLAR_LEAVES, leaves);
 		shapes.registerBlockWithStateMapper(AeroBlocks.ORANGE_POPLAR_LEAVES, leaves);
 		shapes.registerBlockWithStateMapper(AeroBlocks.YELLOW_POPLAR_LEAVES, leaves);
@@ -170,6 +175,9 @@ public final class AeroModels {
 		more.add(net.minecraft.block.BlockDripleaf.BIG_DRIPLEAF);
 		more.add(net.minecraft.block.BlockDripleaf.SMALL_DRIPLEAF);
 		more.add(net.minecraft.block.AeroBlocks120c.RESPAWN_ANCHOR);
+		// batch 8: infested and reinforced deepslate
+		more.add(net.minecraft.block.AeroBlocks120c.INFESTED_DEEPSLATE);
+		more.add(net.minecraft.block.AeroBlocks120c.REINFORCED_DEEPSLATE);
 		for (Block block : more) {
 			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
 		}
@@ -204,6 +212,9 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.MUSIC_DISC_PIGSTEP);
 		moreItems.add(net.minecraft.item.AeroItems.PIGLIN_BANNER_PATTERN);
 		moreItems.add(net.minecraft.item.AeroItems.WARPED_FUNGUS_ON_A_STICK);
+		moreItems.add(net.minecraft.item.AeroItems.AXOLOTL_BUCKET);
+		moreItems.add(net.minecraft.item.AeroItems.TROPICAL_FISH_BUCKET);
+		moreItems.add(net.minecraft.item.AeroItems.MUSIC_DISC_RELIC);
 		moreItems.add(Item.getByNameOrId("crimson_door"));
 		moreItems.add(Item.getByNameOrId("warped_door"));
 		for (Item item : moreItems) {

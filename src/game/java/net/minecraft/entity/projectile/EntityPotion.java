@@ -146,6 +146,12 @@ public class EntityPotion extends EntityThrowable {
 				}
 			}
 		}
+
+		// Aero Client (Minecraft 1.20): splash water rehydrates axolotls
+		for (net.minecraft.entity.passive.EntityAxolotl axolotl : this.world.getEntitiesWithinAABB(
+				net.minecraft.entity.passive.EntityAxolotl.class, axisalignedbb)) {
+			axolotl.rehydrate();
+		}
 	}
 
 	private void func_190543_a(RayTraceResult p_190543_1_, List<PotionEffect> p_190543_2_) {

@@ -14670,5 +14670,284 @@
         "pitch": 1.2
       }
     ]
+  },
+  "music_disc.relic": {
+    "sounds": [
+      {
+        "name": "records/relic",
+        "stream": true
+      }
+    ]
+  },
+  "entity.axolotl.attack": {
+    "sounds": [
+      {
+        "name": "mob/axolotl/attack1",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/axolotl/attack2",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/axolotl/attack3",
+        "volume": 0.5
+      },
+      {
+        "name": "mob/axolotl/attack4",
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.entity.axolotl.attack"
+  },
+  "entity.axolotl.death": {
+    "sounds": [
+      {
+        "name": "mob/axolotl/death1"
+      },
+      {
+        "name": "mob/axolotl/death2"
+      }
+    ],
+    "subtitle": "subtitles.entity.axolotl.death"
+  },
+  "entity.axolotl.hurt": {
+    "sounds": [
+      {
+        "name": "mob/axolotl/hurt1"
+      },
+      {
+        "name": "mob/axolotl/hurt2"
+      },
+      {
+        "name": "mob/axolotl/hurt3"
+      },
+      {
+        "name": "mob/axolotl/hurt4"
+      }
+    ],
+    "subtitle": "subtitles.entity.axolotl.hurt"
+  },
+  "entity.axolotl.idle_air": {
+    "sounds": [
+      {
+        "name": "mob/axolotl/idle_air1"
+      },
+      {
+        "name": "mob/axolotl/idle_air2"
+      },
+      {
+        "name": "mob/axolotl/idle_air3",
+        "volume": 0.8,
+        "pitch": 1.2
+      },
+      {
+        "name": "mob/axolotl/idle_air4"
+      },
+      {
+        "name": "mob/axolotl/idle_air5"
+      }
+    ],
+    "subtitle": "subtitles.entity.axolotl.idle_air"
+  },
+  "entity.axolotl.idle_water": {
+    "sounds": [
+      {
+        "name": "mob/axolotl/idle1"
+      },
+      {
+        "name": "mob/axolotl/idle2"
+      },
+      {
+        "name": "mob/axolotl/idle3"
+      },
+      {
+        "name": "mob/axolotl/idle4"
+      },
+      {
+        "name": "mob/axolotl/idle5"
+      }
+    ],
+    "subtitle": "subtitles.entity.axolotl.idle_water"
+  },
+  "entity.axolotl.splash": {
+    "sounds": [
+      {
+        "name": "mob/dolphin/splash1",
+        "volume": 0.9,
+        "pitch": 1.2
+      },
+      {
+        "name": "mob/dolphin/splash2",
+        "volume": 0.9,
+        "pitch": 1.2
+      },
+      {
+        "name": "mob/dolphin/splash3",
+        "volume": 0.9,
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subtitles.entity.axolotl.splash"
+  },
+  "entity.axolotl.swim": {
+    "sounds": [
+      {
+        "name": "entity/fish/swim5"
+      },
+      {
+        "name": "entity/fish/swim6"
+      },
+      {
+        "name": "entity/fish/swim7"
+      },
+      {
+        "name": "mob/dolphin/swim1"
+      },
+      {
+        "name": "mob/dolphin/swim2"
+      },
+      {
+        "name": "mob/dolphin/swim3"
+      }
+    ],
+    "subtitle": "subtitles.entity.axolotl.swim"
+  },
+  "entity.tropical_fish.death": {
+    "sounds": [
+      {
+        "name": "entity/fish/hurt1",
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/hurt2",
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/hurt3",
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/hurt4",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.tropical_fish.death"
+  },
+  "entity.tropical_fish.flop": {
+    "sounds": [
+      {
+        "name": "entity/fish/flop1",
+        "volume": 0.3
+      },
+      {
+        "name": "entity/fish/flop2",
+        "volume": 0.3
+      },
+      {
+        "name": "entity/fish/flop3",
+        "volume": 0.3
+      },
+      {
+        "name": "entity/fish/flop4",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.entity.tropical_fish.flop"
+  },
+  "entity.tropical_fish.hurt": {
+    "sounds": [
+      {
+        "name": "entity/fish/hurt1"
+      },
+      {
+        "name": "entity/fish/hurt2"
+      },
+      {
+        "name": "entity/fish/hurt3"
+      },
+      {
+        "name": "entity/fish/hurt4"
+      }
+    ],
+    "subtitle": "subtitles.entity.tropical_fish.hurt"
+  },
+  "entity.fish.swim": {
+    "sounds": [
+      {
+        "name": "entity/fish/swim1"
+      },
+      {
+        "name": "entity/fish/swim2"
+      },
+      {
+        "name": "entity/fish/swim3"
+      },
+      {
+        "name": "entity/fish/swim4"
+      },
+      {
+        "name": "entity/fish/swim5"
+      },
+      {
+        "name": "entity/fish/swim6"
+      }
+    ]
+  },
+  "item.bucket.empty_axolotl": {
+    "sounds": [
+      {
+        "name": "item/bucket/empty_fish1"
+      },
+      {
+        "name": "item/bucket/empty_fish2"
+      },
+      {
+        "name": "item/bucket/empty_fish3"
+      }
+    ],
+    "subtitle": "subtitles.item.bucket.empty"
+  },
+  "item.bucket.empty_fish": {
+    "sounds": [
+      {
+        "name": "item/bucket/empty_fish1"
+      },
+      {
+        "name": "item/bucket/empty_fish2"
+      },
+      {
+        "name": "item/bucket/empty_fish3"
+      }
+    ],
+    "subtitle": "subtitles.item.bucket.empty"
+  },
+  "item.bucket.fill_axolotl": {
+    "sounds": [
+      {
+        "name": "item/bucket/fill_axolotl1"
+      },
+      {
+        "name": "item/bucket/fill_axolotl2"
+      },
+      {
+        "name": "item/bucket/fill_axolotl3"
+      }
+    ],
+    "subtitle": "subtitles.item.bucket.fill_axolotl"
+  },
+  "item.bucket.fill_fish": {
+    "sounds": [
+      {
+        "name": "item/bucket/fill_fish1"
+      },
+      {
+        "name": "item/bucket/fill_fish2"
+      },
+      {
+        "name": "item/bucket/fill_fish3"
+      }
+    ],
+    "subtitle": "subtitles.item.bucket.fill_fish"
   }
 }
