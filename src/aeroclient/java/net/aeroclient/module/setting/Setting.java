@@ -25,6 +25,7 @@ public abstract class Setting<T> {
 	private T value;
 	private BooleanSupplier visibility = () -> true;
 	private String tab = "General";
+	private String section = null; // a heading above it on the settings page, like "POSITION"
 	private java.util.function.Consumer<T> listener;
 
 	protected Setting(String name, String description, T defaultValue) {
@@ -45,6 +46,15 @@ public abstract class Setting<T> {
 	/** Which tab of the module's settings page this setting is on ("General" unless the module says otherwise). */
 	public final String getTab() {
 		return tab;
+	}
+
+	/** The heading it sits under on the settings page, or null. */
+	public final String getSection() {
+		return section;
+	}
+
+	public final void setSection(String section) {
+		this.section = section;
 	}
 
 	public final void setTab(String tab) {

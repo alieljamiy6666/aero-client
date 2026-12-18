@@ -235,13 +235,23 @@ You sent photos of OneClient's launcher and asked for the same order:
   slow in a browser on school Chromebooks; maybe later as "Quality" options),
   and fixes for problems 1.12 doesn't have.
 
-## Step 37 (your Step 6): HUD Design Studio and themes → v2.7.0
+## Step 37 (your Step 6): HUD Design Studio and themes → v2.7.0 ✅ done
 
-- The HUD editor gets a side panel (Settings and Designer tabs: position,
-  scale, background, text color, shadow, where it shows) and a small toolbar
-  under the picked element (settings, hide, lock, delete).
-- A Themes page with 4 themes: **Aero Glass Dark**, **Aero Glass Light**,
-  **Minecraft Dark**, **Minecraft Light**, plus accent color and animations.
+- The HUD editor gets the **HUD Design Studio** from your photo: click (or
+  right-click) an element and a side panel opens with close, search, the
+  title and the element's name, and **Settings** / **Designer** tabs.
+  Settings: Position (Reset, Lock), Scale, Background, Appearance, Visibility
+  (F3 screen, player list, menus, chat), then the element's own settings.
+  Designer: colors (background, labels, text) and shape (corner rounding,
+  border).
+- A small toolbar under the picked element (settings, hide, lock, remove),
+  and a label with its name, size and scale.
+- A **Themes** page in the mods menu with 4 looks (**Aero Glass Dark**,
+  **Aero Glass Light**, **Minecraft Dark**, **Minecraft Light**), the accent
+  color (or Custom... for the Theme Maker) and an Animations switch.
+- Not done: the photo's movable vanilla parts (chat, title, action bar, boss
+  bar, player list as boxes you drag). That's a bigger change to the game's
+  own screen drawing; it can be a later step if you want it.
 
 ## Step 38 (your Step 7): Friends, chat, calls → v2.8.0
 

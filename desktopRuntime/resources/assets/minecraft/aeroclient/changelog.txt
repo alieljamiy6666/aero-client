@@ -2,6 +2,12 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.7.0 | HUD Design Studio and themes
++ HUD Design Studio: Settings and Designer tabs
++ Toolbar under an element: settings, hide, lock, remove
++ Lock, colors, borders and when each element shows
++ Themes page: 4 looks, accent color, animations
+
 # 2.6.0 | New mods menu and 7 more mods
 + Mods menu like OneClient: sidebar, chips, tiles
 + Back and forward arrows, settings pages with tabs

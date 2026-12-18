@@ -9,6 +9,7 @@ import net.aeroclient.gui.HudEditorScreen;
 import net.aeroclient.module.Category;
 import net.aeroclient.module.Module;
 import net.aeroclient.module.setting.BooleanSetting;
+import net.aeroclient.module.setting.ButtonSetting;
 import net.aeroclient.module.setting.ColorSetting;
 import net.aeroclient.module.setting.NumberSetting;
 import net.aeroclient.util.RenderUtil;
@@ -39,6 +40,16 @@ public abstract class HudModule extends Module {
 	protected final NumberSetting scale;
 	protected final BooleanSetting background;
 	protected final ColorSetting backgroundColor;
+
+	// the Designer tab (HUD Design Studio): where it is, and when it shows
+	protected final BooleanSetting lockPosition;
+	protected final BooleanSetting showInF3;
+	protected final BooleanSetting showWithTab;
+	protected final BooleanSetting showInMenus;
+	protected final BooleanSetting showWhileChatting;
+	protected final NumberSetting cornerRounding;
+	protected final BooleanSetting border;
+	protected final ColorSetting borderColor;
 
 	private final Anchor defaultAnchor;
 	private final float defaultX, defaultY;
@@ -72,6 +83,13 @@ public abstract class HudModule extends Module {
 	protected HudModule(String name, String description, Category category, int keybind, Anchor anchor,
 			float offsetX, float offsetY, boolean backgroundOn) {
 		super(name, description, category, keybind);
+		// the HUD Design Studio's "Settings" tab, in its order: position, scale, background, (appearance), visibility
+		ButtonSetting resetPos = add(new ButtonSetting("Reset Position", "Put it back where it started.", () -> {
+			resetPosition();
+			net.aeroclient.config.ConfigManager.markDirty();
+		}));
+		this.lockPosition = add(new BooleanSetting("Lock Position",
+				"Stop it from being moved or resized by accident in the HUD editor.", false));
 		this.scale = add(new NumberSetting("Scale",
 				"How big it is on screen. You can also scroll over it in the HUD editor.", 1.0D, 0.5D, 3.0D, 0.05D));
 		this.background = add(new BooleanSetting("Background", "Draw a dark box behind it.", backgroundOn));
@@ -82,12 +100,57 @@ public abstract class HudModule extends Module {
 		this.defaultY = offsetY;
 		resetPosition();
 		this.backgroundColor.visibleWhen(this.background::isOn);
+		this.showInF3 = add(new BooleanSetting("Show on F3 Screen",
+				"Keep showing it while the F3 debug screen is open.", false));
+		this.showWithTab = add(new BooleanSetting("Show With Player List",
+				"Keep showing it while you hold Tab to see the players.", true));
+		this.showInMenus = add(new BooleanSetting("Show in Menus",
+				"Keep showing it behind your inventory, chests and the pause menu.", true));
+		this.showWhileChatting = add(new BooleanSetting("Show While Chatting",
+				"Keep showing it while the chat box is open.", true));
+		section("POSITION", resetPos, this.lockPosition);
+		section("SCALE", this.scale);
+		section("BACKGROUND", this.background);
+		section("VISIBILITY", this.showInF3, this.showWithTab, this.showInMenus, this.showWhileChatting);
+		// the "Designer" tab: colors and shape
+		this.cornerRounding = add(new NumberSetting("Corner Rounding", "How round the background's corners are.",
+				3.0D, 0.0D, 8.0D, 0.5D));
+		this.border = add(new BooleanSetting("Border", "A thin line around the background.", false));
+		this.borderColor = add(new ColorSetting("Border Color", "The color of the line around it.", 0xCC38BDF8, true));
+		this.borderColor.visibleWhen(this.border::isOn);
+		section("COLORS", this.backgroundColor);
+		section("SHAPE", this.cornerRounding, this.border, this.borderColor);
+		tab("Designer", this.backgroundColor, this.cornerRounding, this.border, this.borderColor);
 		listen(Render2DEvent.class, e -> {
-			// The HUD editor draws HUD elements itself, and they step aside for the F3 screen.
-			if (!(this.mc.currentScreen instanceof HudEditorScreen) && !this.mc.gameSettings.showDebugInfo) {
+			// The HUD editor draws HUD elements itself
+			if (!(this.mc.currentScreen instanceof HudEditorScreen) && isShownNow()) {
 				render(e.getWidth(), e.getHeight(), false);
 			}
 		});
+	}
+
+	/** The Designer tab's "when it shows" choices, for right now. */
+	private boolean isShownNow() {
+		if (this.mc.gameSettings.showDebugInfo && !this.showInF3.isOn()) {
+			return false; // steps aside for the F3 screen
+		}
+		if (!this.showWithTab.isOn() && this.mc.gameSettings.keyBindPlayerList.isKeyDown()
+				&& this.mc.player != null && this.mc.player.connection != null // the player list is showing
+				&& (!this.mc.isIntegratedServerRunning() || this.mc.player.connection.getPlayerInfoMap().size() > 1)) {
+			return false;
+		}
+		if (this.mc.currentScreen != null) {
+			boolean chat = this.mc.currentScreen instanceof net.minecraft.client.gui.GuiChat;
+			if (chat ? !this.showWhileChatting.isOn() : !this.showInMenus.isOn()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** True when the HUD editor shouldn't move or resize it. */
+	public boolean isLocked() {
+		return this.lockPosition.isOn();
 	}
 
 	// ---------------- what each HUD module fills in ----------------
@@ -127,7 +190,19 @@ public abstract class HudModule extends Module {
 
 	/** Draws the box behind the content. HUD modules can change this (e.g. to add a border). */
 	protected void drawBackground(float width, float height) {
-		RenderUtil.roundedRect(0, 0, width, height, 3.0F, this.backgroundColor.getColor());
+		float r = this.cornerRounding.get().floatValue();
+		RenderUtil.roundedRect(0, 0, width, height, r, this.backgroundColor.getColor());
+		if (this.border.isOn()) {
+			int c = this.borderColor.getColor();
+			if (r < 1.5F) { // square corners: four thin lines
+				RenderUtil.rect(0, 0, width, 1, c);
+				RenderUtil.rect(0, height - 1, width, height, c);
+				RenderUtil.rect(0, 1, 1, height - 1, c);
+				RenderUtil.rect(width - 1, 1, width, height - 1, c);
+			} else {
+				RenderUtil.roundedOutline(0, 0, width, height, r, 1.0F, c);
+			}
+		}
 	}
 
 	/** Space between the background's edge and the content. HUD modules can change it. */

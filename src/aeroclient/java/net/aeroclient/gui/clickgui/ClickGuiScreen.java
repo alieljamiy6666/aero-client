@@ -54,7 +54,7 @@ import net.minecraft.client.gui.GuiTextField;
  * grows in when it opens, darkens the game behind it, and fits small screens
  * (the sidebar shrinks to icons).
  */
-public class ClickGuiScreen extends GuiScreen {
+public class ClickGuiScreen extends GuiScreen implements PanelHost {
 
 	/** Right Shift opens and closes the menu. */
 	public static final int MENU_KEY = 54;
@@ -88,25 +88,26 @@ public class ClickGuiScreen extends GuiScreen {
 
 	/** The page you were looking at last time, so the menu reopens there. */
 	private static Category lastCategory = Category.ALL;
-	private static boolean lastPacks = false;
+	private static final int PAGE_MODS = 0, PAGE_PACKS = 1, PAGE_THEMES = 2;
+	private static int lastPage = PAGE_MODS;
 	private static boolean installed = false;
 
 	/** One place in the menu, for the back and forward arrows. */
 	private static final class View {
-		final boolean packs;
+		final int page;
 		final Category category;
 		final String query;
 		final Module module;
 
-		View(boolean packs, Category category, String query, Module module) {
-			this.packs = packs;
+		View(int page, Category category, String query, Module module) {
+			this.page = page;
 			this.category = category;
 			this.query = query;
 			this.module = module;
 		}
 
 		boolean same(View o) {
-			return o != null && o.packs == this.packs && o.category == this.category && o.query.equals(this.query)
+			return o != null && o.page == this.page && o.category == this.category && o.query.equals(this.query)
 					&& o.module == this.module;
 		}
 	}
@@ -125,7 +126,7 @@ public class ClickGuiScreen extends GuiScreen {
 	private final ArrayDeque<View> backStack = new ArrayDeque<>(), forwardStack = new ArrayDeque<>();
 
 	private Category category = lastCategory;
-	private boolean packsPage = lastPacks;
+	private int page = lastPage;
 	private GuiTextField search;
 	private String query = "";
 	private boolean closing = false, finished = false;
@@ -192,7 +193,7 @@ public class ClickGuiScreen extends GuiScreen {
 		}
 		if (this.category == Category.PACKS) { // from before Packs moved to the sidebar
 			this.category = Category.ALL;
-			this.packsPage = true;
+			this.page = PAGE_PACKS;
 		}
 	}
 
@@ -204,7 +205,7 @@ public class ClickGuiScreen extends GuiScreen {
 	/** Opens the menu with one module's settings already showing (used by the HUD editor's right-click). */
 	public static void openSettings(GuiScreen parent, Module module) {
 		ClickGuiScreen gui = new ClickGuiScreen(parent);
-		gui.packsPage = false;
+		gui.page = PAGE_MODS;
 		gui.panel.open(module);
 		Minecraft.getMinecraft().displayGuiScreen(gui);
 	}
@@ -283,7 +284,12 @@ public class ClickGuiScreen extends GuiScreen {
 	}
 
 	private boolean showingPacks() {
-		return this.packsPage && this.query.trim().isEmpty();
+		return this.page == PAGE_PACKS && this.query.trim().isEmpty();
+	}
+
+	/** The Themes page: the look, the accent color and animations. */
+	private boolean showingThemes() {
+		return this.page == PAGE_THEMES && this.query.trim().isEmpty();
 	}
 
 	/** Where the cards start: lower when search shortcuts take a row above them. */
@@ -294,7 +300,7 @@ public class ClickGuiScreen extends GuiScreen {
 	/** Rebuilds the list of cards for the current page and search, and places them in the grid. */
 	private void refilter(boolean resetScroll) {
 		String q = this.query.trim().toLowerCase();
-		this.gridTop = this.contentY + (showingPacks() ? 2.0F : CHIP_H + 6.0F);
+		this.gridTop = this.contentY + (showingPacks() || showingThemes() ? 2.0F : CHIP_H + 6.0F);
 		this.shownCards.clear();
 		this.shortcuts.clear();
 		if (!q.isEmpty()) {
@@ -319,7 +325,7 @@ public class ClickGuiScreen extends GuiScreen {
 					}
 				}
 			}
-			if (match && !showingPacks()) {
+			if (match && !showingPacks() && !showingThemes()) {
 				this.shownCards.add(card);
 			}
 		}
@@ -352,14 +358,18 @@ public class ClickGuiScreen extends GuiScreen {
 		}
 
 		int n = this.shownCards.size();
-		this.title = !q.isEmpty() ? "Search" : this.packsPage ? "Packs" : "Mods";
-		this.subtitle = showingPacks() ? ModulePacks.PACKS.length + " packs" : Integer.toString(n);
+		this.title = !q.isEmpty() ? "Search" : this.page == PAGE_PACKS ? "Packs" : this.page == PAGE_THEMES ? "Themes" : "Mods";
+		this.subtitle = showingPacks() ? ModulePacks.PACKS.length + " packs" : showingThemes() ? "" : Integer.toString(n);
+		if (showingThemes()) {
+			this.maxScroll = 0.0F;
+			this.scroll = this.scrollTarget = 0.0F;
+		}
 	}
 
 	// ---------------- pages, back and forward ----------------
 
 	private View currentView() {
-		return new View(this.packsPage, this.category, this.query, this.panel.isOpen() ? this.panel.getModule() : null);
+		return new View(this.page, this.category, this.query, this.panel.isOpen() ? this.panel.getModule() : null);
 	}
 
 	/** Goes somewhere in the menu, remembering where you were for the back arrow. */
@@ -377,10 +387,10 @@ public class ClickGuiScreen extends GuiScreen {
 	}
 
 	private void show(View v) {
-		boolean listChanged = v.packs != this.packsPage || v.category != this.category || !v.query.equals(this.query);
-		this.packsPage = v.packs;
+		boolean listChanged = v.page != this.page || v.category != this.category || !v.query.equals(this.query);
+		this.page = v.page;
 		this.category = v.category;
-		lastPacks = v.packs;
+		lastPage = v.page;
 		lastCategory = v.category;
 		if (!v.query.equals(this.query)) {
 			this.query = v.query;
@@ -398,7 +408,8 @@ public class ClickGuiScreen extends GuiScreen {
 	}
 
 	/** The back arrow (also the back button on a module's settings, and Escape there). */
-	void goBack() {
+	@Override
+	public void goBack() {
 		if (this.backStack.isEmpty()) {
 			if (this.panel.isOpen()) { // opened straight to a module's settings
 				this.forwardStack.push(currentView());
@@ -418,7 +429,7 @@ public class ClickGuiScreen extends GuiScreen {
 	}
 
 	private void selectCategory(Category c) {
-		go(new View(false, c, "", null));
+		go(new View(PAGE_MODS, c, "", null));
 	}
 
 	private void scrollChipIntoView() {
@@ -436,17 +447,23 @@ public class ClickGuiScreen extends GuiScreen {
 
 	// ---------------- small helpers used by the other parts ----------------
 
-	boolean isClosing() {
+	@Override
+	public boolean isClosing() {
 		return this.closing;
 	}
 
 	/** Fraction to move toward a target this frame: frame-rate independent smoothing. */
-	float smoothing(float speed) {
+	@Override
+	public float smoothing(float speed) {
+		if (!Animation.enabled) {
+			return 1.0F;
+		}
 		return 1.0F - (float) Math.exp(-speed * this.frameSeconds);
 	}
 
 	/** Something under the mouse that has a tooltip; it shows after a short wait. */
-	void offerTooltip(Object key, String text) {
+	@Override
+	public void offerTooltip(Object key, String text) {
 		this.tipKeyThisFrame = key;
 		this.tipTextThisFrame = text;
 	}
@@ -513,7 +530,7 @@ public class ClickGuiScreen extends GuiScreen {
 		drawSidebar(mx, my, a);
 		drawHeader(mx, my, a);
 		drawGrid(mx, my, a);
-		if (!showingPacks()) {
+		if (!showingPacks() && !showingThemes()) {
 			drawChips(mx, my, a);
 		}
 		this.panel.draw(this.fontRendererObj, mx, my, a);
@@ -643,7 +660,7 @@ public class ClickGuiScreen extends GuiScreen {
 		}
 
 		// the list
-		int selected = this.packsPage ? NAV_PACKS : NAV_MODS;
+		int selected = this.page == PAGE_PACKS ? NAV_PACKS : this.page == PAGE_THEMES ? NAV_THEMES : NAV_MODS;
 		float target = navY(selected);
 		this.selectionY = this.selectionY < 0 ? target
 				: this.selectionY + (target - this.selectionY) * smoothing(18.0F);
@@ -716,10 +733,10 @@ public class ClickGuiScreen extends GuiScreen {
 	private void navClicked(int i) {
 		switch (i) {
 		case NAV_MODS:
-			go(new View(false, this.category, "", null));
+			go(new View(PAGE_MODS, this.category, "", null));
 			break;
 		case NAV_PACKS:
-			go(new View(true, this.category, "", null));
+			go(new View(PAGE_PACKS, this.category, "", null));
 			break;
 		case NAV_PROFILES:
 			this.mc.displayGuiScreen(new AeroProfilesScreen(this));
@@ -731,7 +748,7 @@ public class ClickGuiScreen extends GuiScreen {
 			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroBenchmarkScreen(this, false));
 			break;
 		case NAV_THEMES:
-			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroThemeScreen(this));
+			go(new View(PAGE_THEMES, this.category, "", null));
 			break;
 		case NAV_COSMETICS:
 			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroWardrobeScreen(this));
@@ -952,6 +969,10 @@ public class ClickGuiScreen extends GuiScreen {
 			drawPacks(mx, my, a, ga);
 			return;
 		}
+		if (showingThemes()) {
+			drawThemes(mx, my, a, ga);
+			return;
+		}
 		drawShortcuts(mx, my, a);
 
 		if (this.shownCards.isEmpty()) {
@@ -1133,6 +1154,203 @@ public class ClickGuiScreen extends GuiScreen {
 		}
 	}
 
+	// ---------------- the Themes page ----------------
+
+	private static final String[] THEME_NAMES = { "Aero Glass Dark", "Aero Glass Light", "Minecraft Dark",
+			"Minecraft Light" };
+	private static final float THEME_PREVIEW_H = 52.0F, THEME_CARD_H = 70.0F, THEME_ROW_H = 34.0F;
+	private final Animation.Fader[] themeHover = { new Animation.Fader(120.0F), new Animation.Fader(120.0F),
+			new Animation.Fader(120.0F), new Animation.Fader(120.0F) };
+	private final Animation.Fader customHover = new Animation.Fader(120.0F);
+	private final Animation.Fader animHover = new Animation.Fader(120.0F);
+	private final Animation.Fader animOn = new Animation.Fader(160.0F);
+
+	private int themeColumns() {
+		return this.contentW - PAD * 2 >= 4 * 80 + 3 * 8 ? 4 : 2;
+	}
+
+	private float themeCardW() {
+		int cols = themeColumns();
+		return (float) Math.floor((this.contentW - PAD * 2 - 8 * (cols - 1)) / cols);
+	}
+
+	private float themeCardX(int i) {
+		return this.contentX + PAD + (i % themeColumns()) * (themeCardW() + 8);
+	}
+
+	private float themeCardY(int i) {
+		return this.gridTop + 6 + (i / themeColumns()) * (THEME_CARD_H + 8);
+	}
+
+	/** Where the rows under the cards start: Accent Color, then Animations. */
+	private float themeRowsY() {
+		int rows = (THEME_NAMES.length + themeColumns() - 1) / themeColumns();
+		return this.gridTop + 6 + rows * (THEME_CARD_H + 8) + 2;
+	}
+
+	private static boolean themeIsCurrent(int i) {
+		boolean light = i == 1 || i == 3, glass = i < 2;
+		return net.aeroclient.theme.Theme.lightMode == light && net.aeroclient.gui.AeroButtonStyle.enabled == glass;
+	}
+
+	private float swatchX(int i) {
+		float right = this.winX + this.winW - PAD - 8 - customW() - 10;
+		return right - (Theme.ACCENT_COLORS.length - 1 - i) * 15;
+	}
+
+	private float customW() {
+		return this.fontRendererObj.getStringWidth("Custom...") + 12;
+	}
+
+	private void drawThemes(float mx, float my, float a, float ga) {
+		boolean interactive = !this.closing && !this.panel.isShowing();
+		float cw = themeCardW();
+		for (int i = 0; i < THEME_NAMES.length; i++) {
+			float x = themeCardX(i), y = themeCardY(i);
+			boolean over = interactive && Widgets.inside(mx, my, x, y, cw, THEME_CARD_H);
+			float h = this.themeHover[i].update(over);
+			boolean cur = themeIsCurrent(i);
+			if (over) {
+				Widgets.handCursor();
+			}
+			int edge = cur ? Theme.accent : Theme.mix(0xFF29323F, 0xFF3D4A5E, h);
+			Widgets.panel(x, y - h * 1.5F, cw, THEME_CARD_H, 7.0F, edge, Theme.mix(0xFF1A222D, 0xFF202A37, h),
+					0xFF141A22, 4.0F, cur ? Widgets.fade(Theme.accent, 0.18F) : 0, ga);
+			drawThemePreview(i, x + 5, y + 5 - h * 1.5F, cw - 10, THEME_PREVIEW_H - 6, ga);
+			Widgets.textCentered(this.fontRendererObj, TextUtil.trim(this.fontRendererObj, THEME_NAMES[i], (int) cw - 6),
+					x + cw / 2.0F, y + THEME_PREVIEW_H + 4 - h * 1.5F, cur ? Theme.accentLight : Theme.text, ga);
+		}
+
+		// Accent Color
+		float rx = this.contentX + PAD, rw = this.contentW - PAD * 2, ry = themeRowsY();
+		Widgets.panel(rx, ry, rw, THEME_ROW_H - 4, 7.0F, 0xFF29323F, 0xFF1A222D, 0xFF141A22, 3.0F, 0, ga);
+		PixelIcons.PALETTE.draw(rx + 9, ry + 11, 1.0F, Widgets.fade(Theme.accentLight, ga));
+		Widgets.text(this.fontRendererObj, "Accent Color", rx + 24, ry + 6, Theme.text, ga);
+		Widgets.text(this.fontRendererObj, TextUtil.trim(this.fontRendererObj, "The color of buttons, switches and highlights",
+				(int) (swatchX(0) - rx - 34)), rx + 24, ry + 16, Theme.textFaded, ga);
+		int sel = Theme.accentPresetIndex();
+		for (int i = 0; i < Theme.ACCENT_COLORS.length; i++) {
+			float sx = swatchX(i), sy = ry + 15;
+			boolean over = interactive && Widgets.inside(mx, my, sx - 6, sy - 6, 12, 12);
+			if (over) {
+				Widgets.handCursor();
+				offerTooltip("swatch" + i, Theme.ACCENT_NAMES[i]);
+			}
+			if (i == sel) {
+				RenderUtil.circle(sx, sy, 6.5F, Widgets.fade(0xFFFFFFFF, ga));
+			}
+			RenderUtil.circle(sx, sy, over ? 5.5F : 5.0F, Widgets.fade(Theme.ACCENT_COLORS[i], ga));
+		}
+		float bx = this.winX + this.winW - PAD - 8 - customW(), by = ry + 8;
+		boolean overCustom = interactive && Widgets.inside(mx, my, bx, by, customW(), 14);
+		float ch = this.customHover.update(overCustom);
+		if (overCustom) {
+			Widgets.handCursor();
+			offerTooltip("custom", "The Theme Maker: any color, panel tints and more");
+		}
+		RenderUtil.roundedRect(bx, by, customW(), 14, 5.0F,
+				Widgets.fade(sel < 0 ? Theme.accent : Theme.mix(0xFF29323F, 0xFF3D4A5E, ch), ga));
+		Widgets.textCentered(this.fontRendererObj, "Custom...", bx + customW() / 2.0F, by + 3, 0xFFFFFFFF, ga);
+
+		// Animations
+		float ay = ry + THEME_ROW_H;
+		Widgets.panel(rx, ay, rw, THEME_ROW_H - 4, 7.0F, 0xFF29323F, 0xFF1A222D, 0xFF141A22, 3.0F, 0, ga);
+		PixelIcons.PLAY.draw(rx + 9, ay + 11, 1.0F, Widgets.fade(Theme.accentLight, ga));
+		Widgets.text(this.fontRendererObj, "Animations", rx + 24, ay + 6, Theme.text, ga);
+		Widgets.text(this.fontRendererObj, TextUtil.trim(this.fontRendererObj,
+				"Smooth sliding and fading in Aero's menus (off: everything snaps)", (int) rw - 60), rx + 24, ay + 16,
+				Theme.textFaded, ga);
+		float swx = rx + rw - 10 - Widgets.SWITCH_W, swy = ay + 10;
+		boolean overSwitch = interactive && Widgets.inside(mx, my, swx - 3, swy - 3, Widgets.SWITCH_W + 6, Widgets.SWITCH_H + 6);
+		if (overSwitch) {
+			Widgets.handCursor();
+		}
+		Widgets.drawSwitch(swx, swy, this.animOn.update(Animation.enabled), this.animHover.update(overSwitch), ga);
+	}
+
+	/** A tiny picture of the menu in one of the four looks (drawn in its real colors, even in light mode). */
+	private void drawThemePreview(int i, float x, float y, float w, float h, float a) {
+		boolean light = i == 1 || i == 3, glass = i < 2;
+		Theme.pause();
+		try {
+			int bg = light ? 0xFFF1F4F8 : 0xFF141A22, side = light ? 0xFFE2E8F0 : 0xFF0E1218;
+			int tile = light ? 0xFFFFFFFF : 0xFF1F2834, line = light ? 0xFFCBD5E1 : 0xFF2B3646;
+			float r = glass ? 5.0F : 0.0F;
+			if (glass) {
+				RenderUtil.roundedRect(x, y, w, h, r, Widgets.fade(bg, a));
+				RenderUtil.roundedRect(x + 2, y + 2, w * 0.28F, h - 4, 4.0F, Widgets.fade(side, a));
+			} else {
+				RenderUtil.rect(x, y, x + w, y + h, Widgets.fade(line, a));
+				RenderUtil.rect(x + 1, y + 1, x + w - 1, y + h - 1, Widgets.fade(bg, a));
+				RenderUtil.rect(x + 2, y + 2, x + 2 + w * 0.28F, y + h - 2, Widgets.fade(side, a));
+			}
+			// the sidebar's lines (the first is the "Edit HUD" button)
+			float sx = x + 5, sw = w * 0.28F - 6;
+			for (int k = 0; k < 5; k++) {
+				float ly = y + 6 + k * 7;
+				int c = k == 0 ? Theme.accent : k == 1 ? Theme.mix(Theme.accent, bg, 0.6F) : line;
+				if (glass) {
+					RenderUtil.roundedRect(sx, ly, sw, k == 0 ? 5 : 3, 1.5F, Widgets.fade(c, a));
+				} else {
+					RenderUtil.rect(sx, ly, sx + sw, ly + (k == 0 ? 5 : 3), Widgets.fade(c, a));
+				}
+			}
+			// the tiles: a picture and a name bar
+			float gx = x + w * 0.28F + 6, gw = w - (gx - x) - 4;
+			float tw = (gw - 4) / 3.0F, th = (h - 12) / 2.0F;
+			for (int k = 0; k < 6; k++) {
+				float tx = gx + (k % 3) * (tw + 2), ty = y + 4 + (k / 3) * (th + 3);
+				int bar = k % 2 == 0 ? Theme.accent : line;
+				if (glass) {
+					RenderUtil.roundedRect(tx, ty, tw, th, 3.0F, Widgets.fade(tile, a));
+					RenderUtil.roundedRect(tx + 1.5F, ty + th - 5, tw - 3, 3.5F, 1.5F, Widgets.fade(bar, a));
+				} else { // square, with the Minecraft button's light and dark edges
+					RenderUtil.rect(tx, ty, tx + tw, ty + th, Widgets.fade(light ? 0xFF9CA3AF : 0xFF3A3A3A, a));
+					RenderUtil.rect(tx + 1, ty + 1, tx + tw - 1, ty + th - 1, Widgets.fade(tile, a));
+					RenderUtil.rect(tx + 1, ty + th - 5, tx + tw - 1, ty + th - 1.5F, Widgets.fade(bar, a));
+				}
+			}
+		} finally {
+			Theme.resume();
+		}
+	}
+
+	private void themesClicked(float mx, float my) {
+		float cw = themeCardW();
+		for (int i = 0; i < THEME_NAMES.length; i++) {
+			if (Widgets.inside(mx, my, themeCardX(i), themeCardY(i), cw, THEME_CARD_H)) {
+				Theme.lightMode = i == 1 || i == 3;
+				net.aeroclient.gui.AeroButtonStyle.enabled = i < 2;
+				Theme.themeChanged();
+				net.aeroclient.config.ConfigManager.markDirty();
+				Widgets.click(1.0F);
+				showToast(THEME_NAMES[i]);
+				return;
+			}
+		}
+		float ry = themeRowsY();
+		for (int i = 0; i < Theme.ACCENT_COLORS.length; i++) {
+			if (Widgets.inside(mx, my, swatchX(i) - 6, ry + 9, 12, 12)) {
+				Theme.setAccent(Theme.ACCENT_COLORS[i]);
+				net.aeroclient.config.ConfigManager.markDirty();
+				Widgets.click(1.0F);
+				return;
+			}
+		}
+		float bx = this.winX + this.winW - PAD - 8 - customW();
+		if (Widgets.inside(mx, my, bx, ry + 8, customW(), 14)) {
+			Widgets.click(1.0F);
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroThemeScreen(this));
+			return;
+		}
+		float rx = this.contentX + PAD, rw = this.contentW - PAD * 2, ay = ry + THEME_ROW_H;
+		if (Widgets.inside(mx, my, rx, ay, rw, THEME_ROW_H - 4)) {
+			Animation.enabled = !Animation.enabled;
+			net.aeroclient.config.ConfigManager.markDirty();
+			Widgets.click(Animation.enabled ? 1.1F : 0.9F);
+		}
+	}
+
 	// ---------------- mouse ----------------
 
 	@Override
@@ -1201,7 +1419,7 @@ public class ClickGuiScreen extends GuiScreen {
 		}
 
 		// chips
-		if (!showingPacks() && mouseButton == 0) {
+		if (!showingPacks() && !showingThemes() && mouseButton == 0) {
 			int c = chipAt(mx, my);
 			if (c >= 0) {
 				Widgets.click(1.0F);
@@ -1233,6 +1451,14 @@ public class ClickGuiScreen extends GuiScreen {
 					return;
 				}
 			}
+		}
+
+		// themes
+		if (showingThemes()) {
+			if (mouseButton == 0 && isInGrid(mx, my)) {
+				themesClicked(mx, my);
+			}
+			return;
 		}
 
 		// packs
@@ -1277,7 +1503,7 @@ public class ClickGuiScreen extends GuiScreen {
 					}
 				} else if (mouseButton == 1 || (mouseButton == 0 && card.isOverGear(mx, my, this.scroll))
 						|| (mouseButton == 0 && card.matchedSetting != null)) {
-					go(new View(this.packsPage, this.category, this.query, card.module));
+					go(new View(this.page, this.category, this.query, card.module));
 					if (card.matchedSetting != null) {
 						this.panel.open(card.module, card.matchedSetting);
 					}
@@ -1330,7 +1556,7 @@ public class ClickGuiScreen extends GuiScreen {
 		if (this.panel.isOpen()) {
 			return;
 		}
-		if (!showingPacks() && this.chipMax > 0.0F && my >= chipsY() - 2 && my < chipsY() + CHIP_H + 2
+		if (!showingPacks() && !showingThemes() && this.chipMax > 0.0F && my >= chipsY() - 2 && my < chipsY() + CHIP_H + 2
 				&& mx >= this.contentX) {
 			this.chipScrollTarget = Math.max(0.0F, Math.min(this.chipMax, this.chipScrollTarget - direction * 40.0F));
 			return;
@@ -1405,7 +1631,7 @@ public class ClickGuiScreen extends GuiScreen {
 		Keyboard.enableRepeatEvents(false);
 		this.panel.cancelInput();
 		lastCategory = this.category;
-		lastPacks = this.packsPage;
+		lastPage = this.page;
 	}
 
 	@Override

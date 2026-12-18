@@ -11,7 +11,7 @@ final class ButtonRow extends SettingRow {
 	private final ButtonSetting button;
 
 	ButtonRow(SettingsPanel panel, ButtonSetting button) {
-		super(panel, button.getName(), button.getDescription(), null);
+		super(panel, button.getName(), button.getDescription(), button); // kept for its tab, heading and search
 		this.button = button;
 	}
 

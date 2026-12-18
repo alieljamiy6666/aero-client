@@ -44,7 +44,7 @@ abstract class SettingRow {
 		int nl = first.indexOf('\n');
 		this.description = nl >= 0 ? first.substring(0, nl) : first;
 		String tip = description == null ? "" : description;
-		if (setting != null) {
+		if (setting != null && !(setting instanceof ButtonSetting)) { // a button has nothing to reset
 			tip = tip + (tip.isEmpty() ? "" : "\n") + "§7Right-click to reset";
 		}
 		this.tooltip = tip;
@@ -81,7 +81,7 @@ abstract class SettingRow {
 
 	/** Returns true if the click was used. */
 	boolean mouseClicked(float mx, float my, int button) {
-		if (button == 1 && this.setting != null && isOverLine(mx, my)) {
+		if (button == 1 && this.setting != null && !(this.setting instanceof ButtonSetting) && isOverLine(mx, my)) {
 			this.setting.reset();
 			Widgets.click(0.8F);
 			return true;

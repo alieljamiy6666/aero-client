@@ -154,6 +154,7 @@ public final class ConfigManager {
 		client.put("setupSeen", Onboarding.setupSeen);
 		client.put("lastSeenVersion", Onboarding.lastSeenVersion);
 		client.put("lightMode", Theme.lightMode);
+		client.put("animations", net.aeroclient.theme.Animation.enabled);
 		client.put("panelTint", Theme.TINT_NAMES[Math.max(0, Math.min(Theme.TINT_NAMES.length - 1, Theme.tint))]);
 		client.put("favorites", new JSONArray(Favorites.names()));
 		JSONObject auto = new JSONObject();
@@ -330,6 +331,7 @@ public final class ConfigManager {
 		Onboarding.lastSeenVersion = client.optString("lastSeenVersion", "");
 		Onboarding.setupSeen = client.optBoolean("setupSeen", false);
 		Theme.lightMode = client.optBoolean("lightMode", false);
+		net.aeroclient.theme.Animation.enabled = client.optBoolean("animations", true);
 		String tint = client.optString("panelTint", "");
 		Theme.tint = 0;
 		for (int i = 0; i < Theme.TINT_NAMES.length; i++) {

@@ -7,6 +7,36 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+## [2.7.0] - 2026-12-18
+
+Step 37 (Part 2): the HUD Design Studio and the Themes page, from your
+OneClient photos.
+
+### Added
+- **HUD Design Studio:** click a HUD element in the HUD editor (or
+  right-click it) and a panel opens on the side, like your photo: close and
+  search at the top, "HUD Design Studio" and the element's name, then two
+  tabs.
+  - **Settings:** *Position* (Reset Position, Lock Position), *Scale*,
+    *Background*, *Appearance* (text shadow), *Visibility* (show on the F3
+    screen, with the player list, in menus, while chatting), then the
+    element's own settings under *General*.
+  - **Designer:** *Colors* (background, label and text colors) and *Shape*
+    (corner rounding, a border and its color).
+  - The panel moves to the other side when the element is on the right.
+- **A toolbar under the picked element:** settings, hide/show, lock and
+  remove. Its label shows its name, size and scale. Locked elements can't be
+  dragged or resized by accident.
+- **Themes page** in the mods menu: four looks to pick from (**Aero Glass
+  Dark**, **Aero Glass Light**, **Minecraft Dark**, **Minecraft Light**) with
+  little pictures of each, **Accent Color** (six colors, or Custom... for the
+  Theme Maker) and an **Animations** switch.
+- Settings pages can have headings (like "POSITION") and a search box.
+
+### Changed
+- The Right Shift menu's settings pages show the same headings and tabs.
+- Every HUD element's settings now come in the same order.
+
 ## [2.6.0] - 2026-12-18
 
 Step 36 (Part 2): the mods menu from your OneClient photos, and 7 more mods

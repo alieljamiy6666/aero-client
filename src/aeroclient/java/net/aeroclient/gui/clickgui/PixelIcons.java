@@ -193,6 +193,43 @@ public final class PixelIcons {
 			".##..",
 			"##...");
 
+	public static final Icon LOCK = new Icon(
+			"..###..",
+			".#...#.",
+			".#...#.",
+			"#######",
+			"###.###",
+			"###.###",
+			"#######");
+
+	public static final Icon UNLOCK = new Icon(
+			"..###..",
+			".#...#.",
+			".....#.",
+			"#######",
+			"###.###",
+			"###.###",
+			"#######");
+
+	public static final Icon TRASH = new Icon(
+			"..###..",
+			"#######",
+			".#####.",
+			".#.#.#.",
+			".#.#.#.",
+			".#.#.#.",
+			"..###..");
+
+	public static final Icon EYE_OFF = new Icon(
+			"......#.",
+			"..####..",
+			".#..##..",
+			"#..##..#",
+			"#.##...#",
+			".##...#.",
+			"#.####..",
+			"........");
+
 	public static final Icon BOOK = new Icon(
 			"###.###",
 			"#..#..#",

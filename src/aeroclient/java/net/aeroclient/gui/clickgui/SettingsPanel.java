@@ -20,15 +20,17 @@ import net.minecraft.client.gui.FontRenderer;
  * Settings with a "show only when" rule appear and disappear as you change
  * the setting they depend on.
  */
-final class SettingsPanel {
+public final class SettingsPanel {
 
 	private static final float HEADER_H = 26.0F;
 	private static final float ROW_GAP = 2.0F;
 	/** The description line under each setting. */
 	private static final float DESC_H = 10.0F;
 	private static final float TAB_H = 15.0F;
+	/** A heading above a group of settings ("POSITION", "VISIBILITY"...). */
+	private static final float SECTION_H = 14.0F;
 
-	private final ClickGuiScreen gui;
+	private final PanelHost gui;
 	private final List<SettingRow> rows = new ArrayList<>();
 	private final Animation.Fader slide = new Animation.Fader(200.0F);
 	private final Animation.Fader backHover = new Animation.Fader(120.0F);
@@ -41,6 +43,11 @@ final class SettingsPanel {
 	// tabs (like "General", "Players", "Mobs"): shown when a module has more than one
 	private final List<String> tabs = new ArrayList<>();
 	private String tab = "General";
+	private String generalName = "General"; // what the first tab is called ("Settings" in the HUD Design Studio)
+	// the HUD Design Studio's look: no back/name/switch header, room at the top for the studio's own title
+	private boolean showHeader = true;
+	private float topInset = 0.0F;
+	private String filter = ""; // only settings whose name has this (the studio's search box)
 	private final List<float[]> tabBoxes = new ArrayList<>();
 
 	// where the gui wants the panel (set every frame) and where it actually is (while sliding)
@@ -59,13 +66,13 @@ final class SettingsPanel {
 	private TextRow editing;
 	private DropdownRow openDropdown;
 
-	SettingsPanel(ClickGuiScreen gui) {
+	public SettingsPanel(PanelHost gui) {
 		this.gui = gui;
 	}
 
 	// ---------------- opening and closing ----------------
 
-	void open(Module module) {
+	public void open(Module module) {
 		if (this.module != module) {
 			this.module = module;
 			this.rows.clear();
@@ -76,6 +83,22 @@ final class SettingsPanel {
 				if (row != null) {
 					this.rows.add(row);
 				}
+			}
+			boolean headings = false;
+			for (Setting<?> s : module.getSettings()) {
+				headings |= s.getSection() != null;
+			}
+			if (headings) { // the toggle key goes with the module's own settings, after the headed groups
+				SettingRow key = this.rows.remove(0);
+				int at = this.rows.size();
+				for (int i = 0; i < this.rows.size(); i++) {
+					SettingRow r = this.rows.get(i);
+					if (r.setting != null && r.setting.getSection() == null && "General".equals(r.setting.getTab())) {
+						at = i;
+						break;
+					}
+				}
+				this.rows.add(at, key);
 			}
 			this.rows.add(new ResetRow(this, module));
 			this.tabs.clear();
@@ -90,7 +113,7 @@ final class SettingsPanel {
 	}
 
 	/** Opens a module's settings and points out one setting (from searching for it). */
-	void open(Module module, String settingName) {
+	public void open(Module module, String settingName) {
 		open(module);
 		this.highlight = null;
 		if (settingName == null) {
@@ -102,9 +125,18 @@ final class SettingsPanel {
 			}
 		}
 		float offset = 0.0F;
+		String prev = null;
+		boolean headings = tabHasHeadings();
 		for (SettingRow row : this.rows) {
 			if (!shown(row)) {
 				continue;
+			}
+			String sec = sectionOf(row, headings);
+			if (sec != null && !sec.equals(prev)) {
+				offset += SECTION_H;
+			}
+			if (sec != null) {
+				prev = sec;
 			}
 			if (row.setting != null && row.setting.getName().equals(settingName)) {
 				this.highlight = row;
@@ -116,10 +148,63 @@ final class SettingsPanel {
 		}
 	}
 
+	/** Calls the first tab something else (the HUD Design Studio says "Settings", like OneClient). */
+	public void setGeneralTabName(String name) {
+		this.generalName = name;
+	}
+
+	/** Hides the back arrow, name, switch and description (the HUD Design Studio draws its own title). */
+	public void setShowHeader(boolean show) {
+		this.showHeader = show;
+	}
+
+	/** Leaves this much room at the top of the panel for the host to draw in. */
+	public void setTopInset(float inset) {
+		this.topInset = inset;
+	}
+
+	/** Shows only settings whose name contains this (empty for all). */
+	public void setFilter(String text) {
+		String f = text == null ? "" : text.trim().toLowerCase();
+		if (!f.equals(this.filter)) {
+			this.filter = f;
+			this.scroll = this.scrollTarget = 0.0F;
+		}
+	}
+
+	/** Where the panel is drawn this frame (it slides in from the side). */
+	public float getDrawX() {
+		return this.drawX;
+	}
+
+	/** Shows one tab, if the module has it (like "Designer"). */
+	public void showTab(String name) {
+		if (this.tabs.contains(name) && !name.equals(this.tab)) {
+			this.tab = name;
+			this.scroll = this.scrollTarget = 0.0F;
+			cancelInput();
+		}
+	}
+
+	/**
+	 * Escape inside the panel: closes an open dropdown or stops waiting for a
+	 * key or for typing. True if there was something to close.
+	 */
+	public boolean dismissOverlay() {
+		if (this.openDropdown != null || this.listening != null || this.editing != null) {
+			cancelInput();
+			return true;
+		}
+		return false;
+	}
+
 	/** True if the row is on the tab that's showing (and its "show only when" rule allows it). */
 	private boolean shown(SettingRow row) {
 		if (!row.isVisible()) {
 			return false;
+		}
+		if (!this.filter.isEmpty()) { // searching: every tab, matching names only
+			return row.setting != null && row.setting.getName().toLowerCase().contains(this.filter);
 		}
 		if (this.tabs.size() <= 1) {
 			return true;
@@ -130,18 +215,37 @@ final class SettingsPanel {
 		return row.setting == null ? this.tab.equals(this.tabs.get(0)) : row.setting.getTab().equals(this.tab);
 	}
 
+	/** True when some setting on the tab that's showing has a heading. */
+	private boolean tabHasHeadings() {
+		for (SettingRow row : this.rows) {
+			if (row.setting != null && row.setting.getSection() != null && shown(row)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The heading a row sits under (rows without one go under "GENERAL" when others have one). */
+	private static String sectionOf(SettingRow row, boolean headings) {
+		if (row instanceof ResetRow || !headings) {
+			return null;
+		}
+		String s = row.setting == null ? null : row.setting.getSection();
+		return s != null ? s : "GENERAL";
+	}
+
 	/** A row's height plus the description line under it. */
 	private float rowHeight(SettingRow row) {
 		return row.getHeight() + (row.description.isEmpty() ? 0.0F : DESC_H);
 	}
 
-	void close() {
+	public void close() {
 		this.open = false;
 		cancelInput();
 	}
 
 	/** Stops any drag, key listening or open dropdown. */
-	void cancelInput() {
+	public void cancelInput() {
 		if (this.dragging != null) {
 			this.dragging.mouseReleased();
 			this.dragging = null;
@@ -153,20 +257,20 @@ final class SettingsPanel {
 		setOpenDropdown(null);
 	}
 
-	boolean isOpen() {
+	public boolean isOpen() {
 		return this.open;
 	}
 
 	/** True while the panel is open or still sliding away. */
-	boolean isShowing() {
+	public boolean isShowing() {
 		return this.module != null && (this.open || this.slide.get() > 0.0F);
 	}
 
-	float getProgress() {
+	public float getProgress() {
 		return this.slide.get();
 	}
 
-	Module getModule() {
+	public Module getModule() {
 		return this.module;
 	}
 
@@ -181,7 +285,7 @@ final class SettingsPanel {
 		this.dragging = row;
 	}
 
-	KeybindRow getListening() {
+	public KeybindRow getListening() {
 		return this.listening;
 	}
 
@@ -203,11 +307,11 @@ final class SettingsPanel {
 		this.editing = row;
 	}
 
-	DropdownRow getOpenDropdown() {
+	public DropdownRow getOpenDropdown() {
 		return this.openDropdown;
 	}
 
-	void setOpenDropdown(DropdownRow row) {
+	public void setOpenDropdown(DropdownRow row) {
 		if (this.openDropdown != null && this.openDropdown != row) {
 			this.openDropdown.resetAnimation();
 		}
@@ -229,14 +333,14 @@ final class SettingsPanel {
 
 	// ---------------- layout and drawing ----------------
 
-	void setBounds(float x, float y, float w, float h) {
+	public void setBounds(float x, float y, float w, float h) {
 		this.x = x;
 		this.y = y;
 		this.w = w;
 		this.h = h;
 	}
 
-	boolean contains(float mx, float my) {
+	public boolean contains(float mx, float my) {
 		return isShowing() && Widgets.inside(mx, my, this.drawX, this.y, this.w, this.h);
 	}
 
@@ -256,7 +360,7 @@ final class SettingsPanel {
 		return Widgets.inside(mx, my, switchX() - 4, this.y + 4, Widgets.SWITCH_W + 8, 18);
 	}
 
-	void draw(FontRenderer font, float mx, float my, float alpha) {
+	public void draw(FontRenderer font, float mx, float my, float alpha) {
 		float p = this.slide.update(this.open);
 		if (this.module == null || p <= 0.0F) {
 			if (!this.open) {
@@ -270,8 +374,10 @@ final class SettingsPanel {
 
 		Widgets.panel(px, py, pw, ph, 9.0F, 0xFF2B3646, 0xFF171E29, 0xFF10151C, 12.0F, 0, a);
 
-		// header: back arrow, name, on/off switch
 		boolean interactive = isInteractive();
+		float divY;
+		if (this.showHeader) {
+		// header: back arrow, name, on/off switch
 		float bh = this.backHover.update(interactive && overBack(mx, my));
 		if (bh > 0.01F) {
 			RenderUtil.circle(backX(), py + 13, 8.0F, Widgets.fade(0x1FFFFFFF, bh * a));
@@ -299,16 +405,21 @@ final class SettingsPanel {
 		for (int i = 0; i < this.descLines.size(); i++) {
 			Widgets.text(font, this.descLines.get(i), px + 12, dy + i * 10, Theme.textFaded, a);
 		}
-		float divY = dy + this.descLines.size() * 10 + 3;
+		divY = dy + this.descLines.size() * 10 + 3;
 		RenderUtil.rect(px + 10, divY, px + pw - 10, divY + 1, Widgets.fade(0x1AFFFFFF, a));
+		} else {
+			divY = py + this.topInset - 5;
+		}
 
 		// tabs, when the module has more than one
 		this.tabBoxes.clear();
 		float tabsBottom = divY;
-		if (this.tabs.size() > 1) {
+		if (this.tabs.size() > 1 && this.filter.isEmpty()) {
 			float tx = px + 10, ty = divY + 5;
 			for (String t : this.tabs) {
-				float tw = font.getStringWidth(t) + 14;
+				String label = "General".equals(t) ? this.generalName : t;
+				PixelIcons.Icon icon = "Settings".equals(label) ? PixelIcons.GEAR : "Designer".equals(label) ? PixelIcons.PALETTE : null;
+				float tw = font.getStringWidth(label) + 14 + (icon != null ? 11 : 0);
 				if (tx + tw > px + pw - 10) {
 					tx = px + 10; // wrap to another line
 					ty += TAB_H + 3;
@@ -320,7 +431,13 @@ final class SettingsPanel {
 				}
 				RenderUtil.roundedRect(tx, ty, tw, TAB_H, 5.0F, Widgets.fade(sel ? Theme.accent
 						: over ? 0x33FFFFFF : 0x14FFFFFF, a));
-				Widgets.textCentered(font, t, tx + tw / 2.0F, ty + 4, sel ? 0xFFFFFFFF : 0xFFB8C2D0, a);
+				int tc = sel ? 0xFFFFFFFF : 0xFFB8C2D0;
+				if (icon != null) {
+					icon.draw(tx + 7, ty + 4, 1.0F, Widgets.fade(tc, a));
+					Widgets.text(font, label, tx + 18, ty + 4, tc, a);
+				} else {
+					Widgets.textCentered(font, label, tx + tw / 2.0F, ty + 4, tc, a);
+				}
 				this.tabBoxes.add(new float[] { tx, ty, tw });
 				tx += tw + 4;
 			}
@@ -342,10 +459,24 @@ final class SettingsPanel {
 		float ry = this.rowsTop + 4 - this.scroll;
 		boolean mouseInRows = my >= this.rowsTop && my < this.rowsBottom;
 		float rmx = mouseInRows ? mx : -10000.0F, rmy = mouseInRows ? my : -10000.0F;
+		String prevSection = null;
+		boolean headings = tabHasHeadings();
 		for (int i = 0; i < this.rows.size(); i++) {
 			SettingRow row = this.rows.get(i);
 			if (!shown(row)) {
 				continue;
+			}
+			String sec = sectionOf(row, headings);
+			if (sec != null && !sec.equals(prevSection)) { // a heading above this group
+				if (ry + SECTION_H > this.rowsTop - 2 && ry < this.rowsBottom + 2) {
+					Widgets.text(font, sec, rowX, ry + 3, 0xFF6B7585, a);
+					RenderUtil.rect(rowX + font.getStringWidth(sec) + 5, ry + 6.5F, rowX + rowW, ry + 7.5F,
+							Widgets.fade(0x12FFFFFF, a));
+				}
+				ry += SECTION_H;
+			}
+			if (sec != null) {
+				prevSection = sec;
 			}
 			row.x = rowX;
 			row.y = ry;
@@ -373,6 +504,9 @@ final class SettingsPanel {
 			}
 			ry += rh + ROW_GAP;
 		}
+		if (!this.filter.isEmpty() && ry == this.rowsTop + 4 - this.scroll) {
+			Widgets.text(font, "No settings found", rowX, ry + 2, Theme.textFaded, a);
+		}
 		RenderUtil.popClip();
 
 		if (bar) {
@@ -390,11 +524,23 @@ final class SettingsPanel {
 
 	private float contentHeight() {
 		float total = 8.0F;
+		String prev = null;
+		boolean headings = tabHasHeadings();
 		for (int i = 0; i < this.rows.size(); i++) {
 			SettingRow row = this.rows.get(i);
 			if (shown(row)) {
+				String sec = sectionOf(row, headings);
+				if (sec != null && !sec.equals(prev)) {
+					total += SECTION_H;
+				}
+				if (sec != null) {
+					prev = sec;
+				}
 				total += rowHeight(row) + ROW_GAP;
 			}
+		}
+		if (total <= 8.0F && !this.filter.isEmpty()) {
+			total += 12.0F; // room for "No settings found"
 		}
 		return total;
 	}
@@ -405,7 +551,7 @@ final class SettingsPanel {
 	 * Clicks that must be handled before anything else: while a dropdown is
 	 * open or a key button is waiting for a key. Returns true if the click was used.
 	 */
-	boolean overlayClicked(float mx, float my) {
+	public boolean overlayClicked(float mx, float my) {
 		if (this.openDropdown != null) {
 			this.openDropdown.listClicked(mx, my);
 			setOpenDropdown(null); // any click closes the list (picking a choice or clicking away)
@@ -421,16 +567,16 @@ final class SettingsPanel {
 		return false;
 	}
 
-	void mouseClicked(float mx, float my, int button) {
+	public void mouseClicked(float mx, float my, int button) {
 		if (!this.open) {
 			return;
 		}
-		if (button == 0 && overBack(mx, my)) {
+		if (button == 0 && this.showHeader && overBack(mx, my)) {
 			this.gui.goBack(); // the same as the menu's back arrow
 			Widgets.click(1.0F);
 			return;
 		}
-		if (button == 0 && overSwitch(mx, my)) {
+		if (button == 0 && this.showHeader && overSwitch(mx, my)) {
 			this.module.toggle();
 			Widgets.click(this.module.isEnabled() ? 1.1F : 0.9F);
 			return;
@@ -460,13 +606,13 @@ final class SettingsPanel {
 		}
 	}
 
-	void mouseDragged(float mx, float my) {
+	public void mouseDragged(float mx, float my) {
 		if (this.dragging != null) {
 			this.dragging.mouseDragged(mx, my);
 		}
 	}
 
-	void mouseReleased() {
+	public void mouseReleased() {
 		if (this.dragging != null) {
 			this.dragging.mouseReleased();
 			this.dragging = null;
@@ -474,7 +620,7 @@ final class SettingsPanel {
 	}
 
 	/** Mouse wheel over the panel. Returns true if the panel used it. */
-	boolean mouseWheel(float mx, float my, int direction) {
+	public boolean mouseWheel(float mx, float my, int direction) {
 		if (!this.open || !contains(mx, my)) {
 			return false;
 		}
@@ -485,7 +631,7 @@ final class SettingsPanel {
 	}
 
 	/** Typing goes to the text box being edited. Returns true if used. */
-	boolean textTyped(char c, int key) {
+	public boolean textTyped(char c, int key) {
 		if (this.editing != null) {
 			this.editing.typed(c, key);
 			return true;
@@ -494,7 +640,7 @@ final class SettingsPanel {
 	}
 
 	/** Keys go to a key button that's waiting for one. Returns true if used. */
-	boolean keyTyped(int key) {
+	public boolean keyTyped(int key) {
 		if (this.listening != null) {
 			this.listening.keyPressed(key);
 			return true;

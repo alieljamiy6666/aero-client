@@ -637,3 +637,22 @@ Desktop test build (1166x518, GUI scale 2, like the browser test):
 The browser test's clicks for the menu moved with the new layout: search
 clear (1046, 40), first tile (378, 200), close (1094, 40), Benchmark
 (124, 259) and Preferences (124, 365) in the sidebar.
+
+## Version 2.7.0 (Step 37): HUD Design Studio and the Themes page
+
+Desktop test build (1166x518, GUI scale 2):
+
+| What | Result |
+| --- | --- |
+| Click Keystrokes in the HUD editor | The studio opens on the right: close, search, "HUD Design Studio", "Keystrokes / Aero Client", Settings and Designer tabs |
+| Settings tab | POSITION (Reset Position, Lock Position), SCALE, BACKGROUND, VISIBILITY (4 switches), GENERAL (Keystrokes' own settings, its toggle key) |
+| Designer tab | SHAPE (Corner Rounding, Border); COLORS shows when the background is on |
+| Search "show" | Only the settings with "show" in their name, from both tabs, under their headings |
+| Toolbar | Settings, hide, lock, remove under the element; lock hides the resize corner and stops dragging |
+| Escape | Leaves the search box, then closes the studio, then leaves the editor |
+| Themes page | 4 looks with pictures in their real colors; Aero Glass Light turns the menu light; the accent swatches and Animations switch work |
+| All 159 modules on | "159 on, 0 failed", settings tests all OK, no errors |
+
+Found while testing: the Test Module already had a setting called "Border
+Color", so the client refused to start with the new HUD settings. It's now
+called "Frame Color" (the client checks for twin setting names at startup).

@@ -30,9 +30,9 @@ public class TestModule extends HudModule {
 	private static final int KEY_K = 37;
 	private static final String TITLE = "Test Module";
 
-	private final BooleanSetting showBorder = add(new BooleanSetting("Show Border", "Draw a colored border.", true));
+	private final BooleanSetting showBorder = add(new BooleanSetting("Show Frame", "Draw a colored frame around it.", true));
 	private final ColorSetting borderColor = add(
-			new ColorSetting("Border Color", "The border's color.", 0xFF38BDF8, true));
+			new ColorSetting("Frame Color", "The frame's color.", 0xFF38BDF8, true));
 	private final KeybindSetting resetKey = add(
 			new KeybindSetting("Reset Key", "Press this to reset the counters.", 36)); // J
 

@@ -14,6 +14,7 @@ import net.aeroclient.theme.Animation;
 import net.aeroclient.theme.Theme;
 import net.aeroclient.util.RenderUtil;
 import net.aeroclient.util.TextUtil;
+import net.lax1dude.eaglercraft.Keyboard;
 import net.lax1dude.eaglercraft.Mouse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
@@ -35,7 +36,7 @@ import net.minecraft.client.gui.GuiScreen;
  * Positions are saved as a corner or edge to stick to plus a fraction of the
  * screen size, so the layout still fits after the window is resized.
  */
-public class HudEditorScreen extends GuiScreen {
+public class HudEditorScreen extends GuiScreen implements net.aeroclient.gui.clickgui.PanelHost {
 
 	/** Snap elements while dragging (saved with the client settings). */
 	public static boolean snapping = true;
@@ -47,7 +48,8 @@ public class HudEditorScreen extends GuiScreen {
 	private static final long SCALE_LABEL_MS = 900L;
 	private static final int BTN_RESET = 0, BTN_SNAP = 1, BTN_DONE = 2, BUTTONS = 3;
 	private static final String HINT_1 = "Drag to move  -  Scroll or drag the corner to resize";
-	private static final String HINT_2 = "Right-click for settings  -  Hold Shift to move freely";
+	private static final String HINT_2 = "Click one to design it  -  Hold Shift to move freely";
+	private static final long TOOLTIP_DELAY_MS = 450L;
 
 	private final GuiScreen parent;
 	private final List<HudModule> elements = new ArrayList<>();
@@ -68,6 +70,21 @@ public class HudEditorScreen extends GuiScreen {
 
 	/** The layout when the editor opened, to tell whether anything changed. */
 	private final String layoutAtStart = layoutSnapshot();
+
+	// the HUD Design Studio: the picked element's settings and designer, in a panel on the side
+	private final net.aeroclient.gui.clickgui.SettingsPanel studio = new net.aeroclient.gui.clickgui.SettingsPanel(this);
+	private final Animation.Fader studioCloseHover = new Animation.Fader(120.0F);
+	private float studioX, studioY, studioW, studioH;
+	private boolean studioLeft = false; // on the left when the picked element is on the right
+	private boolean panelDragging = false;
+	private net.minecraft.client.gui.GuiTextField studioSearch;
+	private HudModule pressedOn; // a click (not a drag) on an element opens the studio for it
+	private float pressX, pressY;
+	private long lastFrame = -1L;
+	private float frameSeconds = 0.0F;
+	private Object tipKey, tipKeyThisFrame;
+	private String tipText, tipTextThisFrame;
+	private long tipSince;
 
 	public HudEditorScreen(GuiScreen parent) {
 		this.parent = parent;
@@ -104,6 +121,277 @@ public class HudEditorScreen extends GuiScreen {
 			x += this.buttonW[i] + 6;
 		}
 		this.buttonY = Math.round(this.height / 2.0F + 10);
+		this.studio.setGeneralTabName("Settings");
+		this.studio.setShowHeader(false); // the studio draws its own title
+		this.studio.setTopInset(54.0F);
+		placeStudio();
+	}
+
+	// ---------------- HUD Design Studio ----------------
+
+	/** Puts the studio on the right, or on the left when the picked element is on the right. */
+	private void placeStudio() {
+		this.studioW = Math.min(220.0F, Math.max(160.0F, this.width * 0.38F));
+		this.studioH = this.height - 16;
+		this.studioY = 8;
+		if (this.selected != null) {
+			float ex = this.selected.getX(this.width), ew = this.selected.getWidth();
+			this.studioLeft = ex + ew / 2.0F > this.width / 2.0F;
+		}
+		this.studioX = this.studioLeft ? 8.0F : this.width - 8.0F - this.studioW;
+		this.studio.setBounds(this.studioX, this.studioY, this.studioW, this.studioH);
+		float sw = Math.min(100.0F, this.studioW - 60.0F);
+		String text = this.studioSearch == null ? "" : this.studioSearch.getText();
+		boolean focused = this.studioSearch != null && this.studioSearch.isFocused();
+		this.studioSearch = new net.minecraft.client.gui.GuiTextField(7, this.fontRendererObj,
+				(int) (this.studioX + this.studioW - 10 - sw + 16), (int) (this.studioY + 10), (int) sw - 20, 10);
+		this.studioSearch.setEnableBackgroundDrawing(false);
+		this.studioSearch.setMaxStringLength(24);
+		this.studioSearch.setText(text);
+		this.studioSearch.setFocused(focused);
+	}
+
+	private float searchBoxX() {
+		return this.studioX + this.studioW - 10 - Math.min(100.0F, this.studioW - 60.0F);
+	}
+
+	/** Opens the studio for one element. */
+	private void openStudio(HudModule e) {
+		this.selected = e;
+		placeStudio();
+		if (!this.studio.isOpen() || this.studio.getModule() != e) {
+			if (this.studio.getModule() != e) { // a new element: start without a search
+				this.studioSearch.setText("");
+				this.studio.setFilter("");
+			}
+			this.studio.open(e);
+		}
+	}
+
+	private boolean overStudio(float mx, float my) {
+		return this.studio.isOpen() && Widgets.inside(mx, my, this.studioX, this.studioY, this.studioW, this.studioH);
+	}
+
+	private float studioCloseX() {
+		return this.studioX + 14;
+	}
+
+	private float studioCloseY() {
+		return this.studioY + 13;
+	}
+
+	private boolean overStudioClose(float mx, float my) {
+		float dx = mx - studioCloseX(), dy = my - studioCloseY();
+		return this.studio.isOpen() && dx * dx + dy * dy <= 8.0F * 8.0F;
+	}
+
+	private boolean overStudioSearch(float mx, float my) {
+		return this.studio.isOpen() && Widgets.inside(mx, my, searchBoxX(), this.studioY + 6, this.studioX + this.studioW - 10 - searchBoxX(), 15);
+	}
+
+	/**
+	 * The HUD Design Studio, like OneClient's: close and search along the top,
+	 * the title and the element's name, then the Settings and Designer tabs
+	 * (drawn by the settings panel, which fills the whole side).
+	 */
+	private void drawStudio(float mx, float my, float a) {
+		if (!this.studio.isShowing()) {
+			return;
+		}
+		this.studio.draw(this.fontRendererObj, mx, my, a); // the panel, its tabs and settings
+		float p = this.studio.getProgress() * a;
+		float x = this.studio.getDrawX(), y = this.studioY, w = this.studioW;
+		// close
+		boolean over = overStudioClose(mx, my);
+		float ch = this.studioCloseHover.update(over);
+		if (over) {
+			Widgets.handCursor();
+			offerTooltip("studioClose", "Close the studio");
+		}
+		if (ch > 0.01F) {
+			RenderUtil.circle(x + 14, y + 13, 8.0F, Widgets.fade(0x1FFFFFFF, ch * p));
+		}
+		net.aeroclient.gui.clickgui.PixelIcons.CLOSE.drawCentered(x + 14, y + 13, 1.0F,
+				Widgets.fade(Theme.mix(0xFF8B95A5, 0xFFFFFFFF, ch), p));
+		// search
+		float sx = searchBoxX() - (this.studioX - x), sw = x + w - 10 - sx;
+		boolean focused = this.studioSearch.isFocused();
+		boolean overSearch = overStudioSearch(mx, my);
+		if (overSearch) {
+			Widgets.textCursor();
+		}
+		RenderUtil.roundedRect(sx, y + 6, sw, 15, 7.0F,
+				Widgets.fade(focused ? Theme.accent : (overSearch ? 0xFF3D4A5E : 0xFF2B3646), p));
+		RenderUtil.roundedRect(sx + 1, y + 7, sw - 2, 13, 6.0F, Widgets.fade(0xFF0C1117, p));
+		net.aeroclient.gui.clickgui.PixelIcons.SEARCH.draw(sx + 5, y + 10, 1.0F, Widgets.fade(Theme.textFaded, p));
+		if (this.studioSearch.getText().isEmpty() && !focused) {
+			Widgets.text(this.fontRendererObj, "Search...", sx + 16, y + 10, 0xFF5B6575, p);
+		}
+		this.studioSearch.xPosition = (int) (sx + 16);
+		this.studioSearch.setTextColor(Widgets.fade(0xFFE5E7EB, p));
+		if (p > 0.05F) {
+			this.studioSearch.drawTextBox();
+		}
+		// title: a grip, "HUD Design Studio", and which element
+		for (int k = 0; k < 3; k++) {
+			RenderUtil.rect(x + 11, y + 29 + k * 3, x + 12, y + 30 + k * 3, Widgets.fade(0xFF5B6575, p));
+			RenderUtil.rect(x + 14, y + 29 + k * 3, x + 15, y + 30 + k * 3, Widgets.fade(0xFF5B6575, p));
+		}
+		Widgets.text(this.fontRendererObj, "HUD Design Studio", x + 20, y + 28, 0xFFFFFFFF, p);
+		Module m = this.studio.getModule();
+		if (m != null) {
+			Widgets.text(this.fontRendererObj, net.aeroclient.util.TextUtil.trim(this.fontRendererObj,
+					m.getName() + " / Aero Client", (int) w - 30), x + 20, y + 39, Theme.textFaded, p);
+		}
+	}
+
+	// ---------------- the little toolbar under the picked element ----------------
+
+	private static final int TOOL_STUDIO = 0, TOOL_HIDE = 1, TOOL_LOCK = 2, TOOL_REMOVE = 3, TOOLS = 4;
+	private static final String[] TOOL_TIPS = { "Settings (HUD Design Studio)", "Hide it (turn it off)",
+			"Lock its position", "Remove it from the HUD" };
+	private final Animation.Fader[] toolHover = { new Animation.Fader(120.0F), new Animation.Fader(120.0F),
+			new Animation.Fader(120.0F), new Animation.Fader(120.0F) };
+
+	private float toolsX(HudModule e) {
+		float w = TOOLS * 13 + 2;
+		float x = e.getX(this.width) + e.getWidth() / 2.0F - w / 2.0F;
+		return Math.max(2, Math.min(this.width - w - 2, x));
+	}
+
+	private float toolsY(HudModule e) {
+		float y = e.getY(this.height) + e.getHeight() + 3;
+		if (y + 13 > this.height - 2) {
+			y = e.getY(this.height) - 16; // no room below: above it
+		}
+		return y;
+	}
+
+	private int toolAt(float mx, float my) {
+		HudModule e = this.selected;
+		if (e == null || this.dragging != null || this.resizing != null) {
+			return -1;
+		}
+		float x = toolsX(e), y = toolsY(e);
+		for (int i = 0; i < TOOLS; i++) {
+			if (Widgets.inside(mx, my, x + 1 + i * 13, y, 13, 13)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	private void drawTools(float mx, float my, float a) {
+		HudModule e = this.selected;
+		if (e == null || this.dragging != null || this.resizing != null) {
+			return;
+		}
+		float x = toolsX(e), y = toolsY(e);
+		RenderUtil.roundedRect(x, y, TOOLS * 13 + 2, 13, 4.0F, Widgets.fade(0xE6101722, a));
+		int over = toolAt(mx, my);
+		for (int i = 0; i < TOOLS; i++) {
+			float h = this.toolHover[i].update(i == over);
+			float cx = x + 1 + i * 13 + 6.5F, cy = y + 6.5F;
+			if (h > 0.01F) {
+				RenderUtil.roundedRect(cx - 6, cy - 6, 12, 12, 3.0F, Widgets.fade(i == TOOL_REMOVE ? Theme.danger : Theme.accent, 0.3F * h * a));
+			}
+			net.aeroclient.gui.clickgui.PixelIcons.Icon icon = i == TOOL_STUDIO ? net.aeroclient.gui.clickgui.PixelIcons.GEAR
+					: i == TOOL_HIDE ? (e.isEnabled() ? net.aeroclient.gui.clickgui.PixelIcons.RENDER : net.aeroclient.gui.clickgui.PixelIcons.EYE_OFF)
+					: i == TOOL_LOCK ? (e.isLocked() ? net.aeroclient.gui.clickgui.PixelIcons.LOCK : net.aeroclient.gui.clickgui.PixelIcons.UNLOCK)
+					: net.aeroclient.gui.clickgui.PixelIcons.TRASH;
+			int c = i == TOOL_LOCK && e.isLocked() ? Theme.accentLight : Theme.mix(0xFFB8C2D0, 0xFFFFFFFF, h);
+			icon.drawCentered(cx, cy, 1.0F, Widgets.fade(c, a));
+			if (i == over) {
+				Widgets.handCursor();
+				String tip = i == TOOL_HIDE && !e.isEnabled() ? "Show it again (turn it on)"
+						: i == TOOL_LOCK && e.isLocked() ? "Unlock its position" : TOOL_TIPS[i];
+				offerTooltip("tool" + i, tip);
+			}
+		}
+	}
+
+	private void toolPressed(int i) {
+		HudModule e = this.selected;
+		if (e == null) {
+			return;
+		}
+		Widgets.click(1.0F);
+		switch (i) {
+		case TOOL_STUDIO:
+			if (this.studio.isOpen() && this.studio.getModule() == e) {
+				this.studio.close();
+			} else {
+				openStudio(e);
+			}
+			break;
+		case TOOL_HIDE:
+			e.toggle(); // stays in the editor (faded) so it can be turned back on
+			break;
+		case TOOL_LOCK:
+			for (net.aeroclient.module.setting.Setting<?> st : e.getSettings()) {
+				if (st.getName().equals("Lock Position") && st instanceof net.aeroclient.module.setting.BooleanSetting) {
+					((net.aeroclient.module.setting.BooleanSetting) st).set(Boolean.valueOf(!e.isLocked()));
+				}
+			}
+			ConfigManager.markDirty();
+			break;
+		default: // remove: off, and out of the editor
+			if (e.isEnabled()) {
+				e.toggle();
+			}
+			if (this.studio.getModule() == e) {
+				this.studio.close();
+			}
+			this.selected = null;
+			int k = this.elements.indexOf(e);
+			if (k >= 0) {
+				this.elements.remove(k);
+				this.elementHover.remove(k);
+			}
+			net.aeroclient.toast.Toasts.info(e.getName() + " removed", "Turn it back on in the Mods menu (Right Shift).");
+			break;
+		}
+	}
+
+	@Override
+	public boolean isClosing() {
+		return false;
+	}
+
+	@Override
+	public float smoothing(float speed) {
+		if (!Animation.enabled) {
+			return 1.0F;
+		}
+		return 1.0F - (float) Math.exp(-speed * this.frameSeconds);
+	}
+
+	@Override
+	public void offerTooltip(Object key, String text) {
+		this.tipKeyThisFrame = key;
+		this.tipTextThisFrame = text;
+	}
+
+	/** The studio's back button: closes it. */
+	@Override
+	public void goBack() {
+		this.studio.close();
+	}
+
+	private void drawTooltip(float mx, float my, float a, long now) {
+		if (this.tipKeyThisFrame != this.tipKey) {
+			this.tipKey = this.tipKeyThisFrame;
+			this.tipSince = now;
+		}
+		this.tipText = this.tipTextThisFrame;
+		if (this.tipKey == null || this.tipText == null) {
+			return;
+		}
+		long shown = now - this.tipSince - TOOLTIP_DELAY_MS;
+		if (shown > 0) {
+			Widgets.tooltip(this.fontRendererObj, this.tipText, (int) mx, (int) my, this.width, this.height, false,
+					Animation.easeOut(shown / 120.0F) * a);
+		}
 	}
 
 	private boolean isResetArmed() {
@@ -163,6 +451,11 @@ public class HudEditorScreen extends GuiScreen {
 
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+		long now = Minecraft.getSystemTime();
+		this.frameSeconds = this.lastFrame < 0L ? 0.0F : Math.min(0.1F, (now - this.lastFrame) / 1000.0F);
+		this.lastFrame = now;
+		this.tipKeyThisFrame = null;
+		this.tipTextThisFrame = null;
 		net.aeroclient.hud.HudLayout.nextFrame(this.width, this.height);
 		float a = this.appear.update(true);
 		if (this.mc.world == null) {
@@ -175,8 +468,10 @@ public class HudEditorScreen extends GuiScreen {
 		RenderUtil.rect(cx - px / 2, 0, cx + px / 2, this.height, Widgets.fade(0x1FFFFFFF, a));
 		RenderUtil.rect(0, cy - px / 2, this.width, cy + px / 2, Widgets.fade(0x1FFFFFFF, a));
 
+		boolean inStudio = overStudio(mouseX, mouseY);
+		boolean onTools = toolAt(mouseX, mouseY) >= 0;
 		HudModule active = this.dragging != null ? this.dragging
-				: (this.resizing != null ? this.resizing : elementAt(mouseX, mouseY));
+				: (this.resizing != null ? this.resizing : inStudio || onTools ? null : elementAt(mouseX, mouseY));
 		boolean overHandle = false;
 		for (int i = 0; i < this.elements.size(); i++) {
 			HudModule e = this.elements.get(i);
@@ -187,14 +482,17 @@ public class HudEditorScreen extends GuiScreen {
 				RenderUtil.rect(x, y, x + w, y + eh, Widgets.fade(Theme.accent, 0.12F * h * a));
 			}
 			e.render(this.width, this.height, true);
+			if (!e.isEnabled()) { // hidden with the eye: faded, so it can be shown again
+				RenderUtil.rect(x, y, x + w, y + eh, Widgets.fade(0xAA0A0E14, a));
+			}
 			outline(x, y, w, eh, px, Widgets.fade(Theme.mix(0x55FFFFFF, Theme.accent, h), a));
-			if (h > 0.01F) { // resize handle in the bottom-right corner
+			if (h > 0.01F && !e.isLocked()) { // resize handle in the bottom-right corner
 				RenderUtil.roundedRect(x + w - HANDLE + 1, y + eh - HANDLE + 1, HANDLE, HANDLE, 2.0F,
 						Widgets.fade(Theme.accent, h * a));
 				RenderUtil.roundedRect(x + w - HANDLE + 3, y + eh - HANDLE + 3, HANDLE - 4, HANDLE - 4, 1.0F,
 						Widgets.fade(0xFFFFFFFF, h * a));
 			}
-			if (e == active && this.dragging == null && isOverHandle(e, mouseX, mouseY)) {
+			if (e == active && this.dragging == null && !e.isLocked() && isOverHandle(e, mouseX, mouseY)) {
 				overHandle = true;
 			}
 		}
@@ -222,8 +520,15 @@ public class HudEditorScreen extends GuiScreen {
 		// toolbar and hints (they get out of the way while you drag)
 		float t = this.toolbar.update(this.dragging == null && this.resizing == null) * a;
 		drawToolbar(mouseX, mouseY, t);
+		// in front of the HUD's item pictures (they're drawn a little toward the camera)
+		net.lax1dude.eaglercraft.opengl.GlStateManager.pushMatrix();
+		net.lax1dude.eaglercraft.opengl.GlStateManager.translate(0.0F, 0.0F, 400.0F);
+		drawTools(mouseX, mouseY, a);
+		drawStudio(mouseX, mouseY, a);
+		drawTooltip(mouseX, mouseY, a, now);
+		net.lax1dude.eaglercraft.opengl.GlStateManager.popMatrix();
 
-		if (active != null || overHandle || buttonAt(mouseX, mouseY) >= 0) {
+		if (active != null || overHandle || (!inStudio && buttonAt(mouseX, mouseY) >= 0)) {
 			Widgets.handCursor();
 		}
 	}
@@ -248,7 +553,8 @@ public class HudEditorScreen extends GuiScreen {
 	}
 
 	private void drawLabel(HudModule e, float a) {
-		String text = e.getName() + "  " + Math.round(e.getScale() * 100.0F) + "%";
+		String text = e.getName() + "  " + Math.round(e.getWidth()) + " x " + Math.round(e.getHeight()) + "  "
+				+ Math.round(e.getScale() * 100.0F) + "%" + (e.isLocked() ? "  (locked)" : "");
 		float tw = this.fontRendererObj.getStringWidth(text) + 10;
 		float x = e.getX(this.width) + (e.getWidth() - tw) / 2.0F, y = e.getY(this.height) - 15;
 		if (y < 2) {
@@ -374,6 +680,32 @@ public class HudEditorScreen extends GuiScreen {
 
 	@Override
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+		// the HUD Design Studio first
+		if (this.studio.overlayClicked(mouseX, mouseY)) {
+			return; // closed a dropdown or cancelled "press a key"
+		}
+		if (overStudio(mouseX, mouseY)) {
+			boolean search = overStudioSearch(mouseX, mouseY);
+			this.studioSearch.setFocused(search);
+			if (search) {
+				this.studioSearch.mouseClicked(mouseX, mouseY, mouseButton);
+			} else if (mouseButton == 0 && overStudioClose(mouseX, mouseY)) {
+				Widgets.click(1.0F);
+				this.studio.close();
+			} else if (this.studio.contains(mouseX, mouseY)) {
+				this.studio.mouseClicked(mouseX, mouseY, mouseButton);
+				this.panelDragging = true;
+			}
+			return;
+		}
+		this.studioSearch.setFocused(false);
+		if (mouseButton == 0) {
+			int tool = toolAt(mouseX, mouseY);
+			if (tool >= 0) {
+				toolPressed(tool);
+				return;
+			}
+		}
 		if (mouseButton == 0) {
 			int b = buttonAt(mouseX, mouseY);
 			if (b >= 0) {
@@ -385,7 +717,7 @@ public class HudEditorScreen extends GuiScreen {
 		// resize handles first (top-most element first), then the elements themselves
 		for (int i = this.elements.size() - 1; i >= 0; i--) {
 			HudModule e = this.elements.get(i);
-			if (mouseButton == 0 && (e == this.selected || isOver(e, mouseX, mouseY))
+			if (mouseButton == 0 && !e.isLocked() && (e == this.selected || isOver(e, mouseX, mouseY))
 					&& isOverHandle(e, mouseX, mouseY)) {
 				this.resizing = e;
 				this.selected = e;
@@ -399,16 +731,22 @@ public class HudEditorScreen extends GuiScreen {
 		HudModule e = elementAt(mouseX, mouseY);
 		if (e == null) {
 			this.selected = null;
+			this.studio.close();
 			return;
 		}
 		this.selected = e;
-		if (mouseButton == 0) {
+		if (mouseButton == 1) {
+			Widgets.click(1.0F);
+			openStudio(e);
+		} else if (mouseButton == 0) {
+			this.pressedOn = e;
+			this.pressX = mouseX;
+			this.pressY = mouseY;
+		}
+		if (mouseButton == 0 && !e.isLocked()) {
 			this.dragging = e;
 			this.grabX = mouseX - e.getX(this.width);
 			this.grabY = mouseY - e.getY(this.height);
-		} else if (mouseButton == 1) {
-			Widgets.click(1.0F);
-			ClickGuiScreen.openSettings(this, e); // its settings, in the Right Shift menu
 		}
 	}
 
@@ -444,6 +782,10 @@ public class HudEditorScreen extends GuiScreen {
 
 	@Override
 	protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+		if (this.panelDragging) {
+			this.studio.mouseDragged(mouseX, mouseY);
+			return;
+		}
 		if (this.dragging != null) {
 			float x = mouseX - this.grabX, y = mouseY - this.grabY;
 			this.guideX = this.guideY = Float.NaN;
@@ -461,6 +803,19 @@ public class HudEditorScreen extends GuiScreen {
 
 	@Override
 	protected void mouseReleased(int mouseX, int mouseY, int state) {
+		if (this.panelDragging) {
+			this.panelDragging = false;
+			this.studio.mouseReleased();
+		}
+		if (this.pressedOn != null) {
+			if (distance(mouseX, mouseY, this.pressX, this.pressY) < 3.0F) {
+				Widgets.click(1.0F);
+				openStudio(this.pressedOn); // a click: design it
+			} else if (this.studio.isOpen()) {
+				placeStudio(); // dragged: keep the studio out of its way
+			}
+			this.pressedOn = null;
+		}
 		if (this.resizing != null) {
 			this.scaleLabelFor = this.resizing;
 			this.scaleLabelAt = Minecraft.getSystemTime();
@@ -479,8 +834,12 @@ public class HudEditorScreen extends GuiScreen {
 		}
 		int mx = Mouse.getEventX() * this.width / this.mc.displayWidth;
 		int my = this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1;
+		if (overStudio(mx, my)) {
+			this.studio.mouseWheel(mx, my, wheel > 0 ? 1 : -1);
+			return;
+		}
 		HudModule e = elementAt(mx, my);
-		if (e == null) {
+		if (e == null || e.isLocked()) {
 			return;
 		}
 		// grow or shrink around the element's middle
@@ -500,6 +859,7 @@ public class HudEditorScreen extends GuiScreen {
 			net.aeroclient.config.ConfigManager.markDirty();
 			net.aeroclient.toast.Toasts.success("HUD layout saved", "It stays like this, even after a reload.");
 		}
+		this.studio.cancelInput();
 		this.mc.displayGuiScreen(this.parent);
 	}
 
@@ -518,11 +878,36 @@ public class HudEditorScreen extends GuiScreen {
 
 	@Override
 	protected void keyTyped(char typedChar, int keyCode) throws IOException {
-		if (keyCode == 1) { // Escape
+		if (this.studio.isOpen() && this.studioSearch.isFocused()) {
+			if (keyCode == 1) { // Escape leaves the search box first
+				this.studioSearch.setFocused(false);
+				return;
+			}
+			if (this.studioSearch.textboxKeyTyped(typedChar, keyCode)) {
+				this.studio.setFilter(this.studioSearch.getText());
+			}
+			return;
+		}
+		if (this.studio.isOpen()) {
+			if (this.studio.textTyped(typedChar, keyCode)) {
+				return; // typing in a text setting
+			}
+			if (keyCode != 0 && !Keyboard.isRepeatEvent() && this.studio.keyTyped(keyCode)) {
+				return; // a key button was waiting for a key
+			}
+		}
+		if (keyCode == 1) { // Escape steps back: a dropdown, then the studio, then the editor
+			if (this.studio.dismissOverlay()) {
+				return;
+			}
+			if (this.studio.isOpen()) {
+				this.studio.close();
+				return;
+			}
 			leave();
 			return;
 		}
-		if (this.selected == null) {
+		if (this.selected == null || this.selected.isLocked()) {
 			return;
 		}
 		int step = isShiftKeyDown() ? 10 : 1;
@@ -531,6 +916,13 @@ public class HudEditorScreen extends GuiScreen {
 		if (dx != 0 || dy != 0) {
 			this.selected.setPosition(this.selected.getX(this.width) + dx, this.selected.getY(this.height) + dy,
 					this.width, this.height);
+		}
+	}
+
+	@Override
+	public void updateScreen() {
+		if (this.studioSearch != null) {
+			this.studioSearch.updateCursorCounter();
 		}
 	}
 

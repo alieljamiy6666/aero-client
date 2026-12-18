@@ -3,6 +3,7 @@ package net.aeroclient.hud;
 import net.aeroclient.module.Category;
 import net.aeroclient.module.performance.FastTextModule;
 import net.aeroclient.module.setting.BooleanSetting;
+import net.aeroclient.module.setting.ColorSetting;
 import net.aeroclient.theme.Theme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -26,6 +27,14 @@ public abstract class TextHudModule extends HudModule {
 
 	protected final BooleanSetting textShadow = add(
 			new BooleanSetting("Text Shadow", "Draw a soft shadow under the text.", true));
+	protected final BooleanSetting customLabel = add(new BooleanSetting("Custom Label Color",
+			"Pick the label's color (like \"FPS: \") instead of using the accent color.", false));
+	protected final ColorSetting labelColor = add(new ColorSetting("Label Color", "The color of the labels.",
+			0xFF7DD3FC, false));
+	protected final BooleanSetting customText = add(new BooleanSetting("Custom Text Color",
+			"Pick the color of the values (colored values, like green ping, keep their color).", false));
+	protected final ColorSetting textColor = add(new ColorSetting("Text Color", "The color of the values.",
+			0xFFFFFFFF, false));
 
 	private final String[] labels = new String[MAX_LINES];
 	private final String[] values = new String[MAX_LINES];
@@ -45,6 +54,12 @@ public abstract class TextHudModule extends HudModule {
 	protected TextHudModule(String name, String description, Category category, int keybind, Anchor anchor,
 			float offsetX, float offsetY) {
 		super(name, description, category, keybind, anchor, offsetX, offsetY, true);
+		this.labelColor.visibleWhen(this.customLabel::isOn);
+		this.textColor.visibleWhen(this.customText::isOn);
+		section("APPEARANCE", this.textShadow); // on the Settings tab, like OneClient
+		placeBefore(this.showInF3, this.textShadow); // appearance comes before visibility
+		section("COLORS", this.customLabel, this.labelColor, this.customText, this.textColor);
+		tab("Designer", this.customLabel, this.labelColor, this.customText, this.textColor);
 		for (int i = 0; i < MAX_LINES; i++) {
 			this.labels[i] = "";
 			this.values[i] = "";
@@ -131,6 +146,8 @@ public abstract class TextHudModule extends HudModule {
 		update();
 		FontRenderer font = this.mc.fontRendererObj;
 		boolean shadow = this.textShadow.isOn();
+		int labelColor = this.customLabel.isOn() ? this.labelColor.get() : Theme.accentLight;
+		boolean customValue = this.customText.isOn();
 		int column = getAnchor().column;
 		// Fast Text: all lines of this element become one draw call (the lines and widths above are cached
 		// and only rebuilt when the text changes)
@@ -141,9 +158,13 @@ public abstract class TextHudModule extends HudModule {
 						: (column == 1 ? (this.width - this.lineWidths[i]) / 2.0F : this.width - this.lineWidths[i]);
 				float y = i * LINE_H;
 				if (!this.labels[i].isEmpty()) {
-					font.drawString(this.labels[i], x, y, Theme.accentLight, shadow);
+					font.drawString(this.labels[i], x, y, labelColor, shadow);
 				}
-				font.drawString(this.values[i], x + this.labelWidths[i], y, this.valueColors[i], shadow);
+				int vc = this.valueColors[i];
+				if (customValue && vc == Theme.text) { // only the plain ones: colored values keep their meaning
+					vc = this.textColor.get();
+				}
+				font.drawString(this.values[i], x + this.labelWidths[i], y, vc, shadow);
 			}
 		} finally {
 			if (batch) {

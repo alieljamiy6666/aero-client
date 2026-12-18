@@ -38,6 +38,9 @@ public final class Animation {
 	 * A value that glides between 0 and 1 over a set time, for hover effects,
 	 * fades and slides. Call {@link #update} once per frame.
 	 */
+	/** Off: Aero's menus snap instead of sliding and fading (the Themes page's "Animations" switch). */
+	public static boolean enabled = true;
+
 	public static final class Fader {
 		private final float durationMs;
 		private float progress = 0.0F;
@@ -54,6 +57,9 @@ public final class Animation {
 				lastTime = now;
 			}
 			float step = Math.min(100L, now - lastTime) / durationMs; // cap big gaps (tab switches)
+			if (!enabled) {
+				step = 1.0F; // no animations: straight there
+			}
 			lastTime = now;
 			progress = clamp01(progress + (on ? step : -step));
 			return easeInOut(progress);

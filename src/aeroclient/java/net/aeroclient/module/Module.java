@@ -76,6 +76,27 @@ public abstract class Module {
 		}
 	}
 
+	/** Moves settings to just before another one on the settings page (they keep their own order). */
+	protected final void placeBefore(Setting<?> anchor, Setting<?>... moving) {
+		for (Setting<?> s : moving) {
+			this.settings.remove(s);
+		}
+		int at = this.settings.indexOf(anchor);
+		if (at < 0) {
+			at = this.settings.size();
+		}
+		for (int i = 0; i < moving.length; i++) {
+			this.settings.add(at + i, moving[i]);
+		}
+	}
+
+	/** Puts settings under a heading on their tab (like "POSITION" or "VISIBILITY"). */
+	protected final void section(String name, Setting<?>... settings) {
+		for (Setting<?> s : settings) {
+			s.setSection(name);
+		}
+	}
+
 	/** The tabs of this module's settings page, in order ("General" first when it has settings). */
 	public final java.util.List<String> getTabs() {
 		java.util.List<String> tabs = new java.util.ArrayList<>();
