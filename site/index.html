@@ -616,12 +616,13 @@ button:disabled { cursor: default; }
 	}
 	function b64dec(s) { return decodeURIComponent(escape(atob(s))); }
 	function b64enc(s) { return btoa(unescape(encodeURIComponent(s))); }
-	// the game keeps its things as base64 under "_eaglercraftX.<name>"
+	// the game keeps its things as base64 under "<namespace>.<name>" (namespace "_eaglercraft_1.12")
+	function ns() { return (DATA && DATA.ns) || "_eaglercraft_1.12"; }
 	function eagJson(name) {
-		try { var v = localStorage.getItem("_eaglercraftX." + name); return v ? JSON.parse(b64dec(v)) : null; } catch (e) { return null; }
+		try { var v = localStorage.getItem(ns() + "." + name); return v ? JSON.parse(b64dec(v)) : null; } catch (e) { return null; }
 	}
 	function eagSave(name, obj) {
-		try { localStorage.setItem("_eaglercraftX." + name, b64enc(JSON.stringify(obj))); return true; } catch (e) { return false; }
+		try { localStorage.setItem(ns() + "." + name, b64enc(JSON.stringify(obj))); return true; } catch (e) { return false; }
 	}
 	function esc(s) {
 		return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; });
@@ -1578,7 +1579,7 @@ button:disabled { cursor: default; }
 		});
 		$("set-stats").addEventListener("click", function () {
 			if (!window.confirm("Clear your play stats? Your worlds and settings aren't touched.")) return;
-			store("_eaglercraftX.aerostats", null);
+			store(ns() + ".aerostats", null);
 			renderStats($("v-stats"), true);
 			$("set-msg").textContent = "Play stats cleared.";
 		});

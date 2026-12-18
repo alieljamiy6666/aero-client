@@ -69,8 +69,16 @@ def versions():
         return json.load(f)
 
 
+def namespace():
+    """Where the game keeps its things in the browser's storage (the launcher reads and writes some of them)."""
+    with open(os.path.join(ROOT, "src/main/java/net/lax1dude/eaglercraft/EaglercraftVersion.java"), encoding="utf-8") as f:
+        m = re.search(r'localStorageNamespace\s*=\s*"([^"]+)"', f.read())
+    return m.group(1) if m else "_eaglercraft_1.12"
+
+
 def data(boot, sizes=None, built=""):
-    d = {"boot": boot, "version": version(), "news": news(), "versions": versions(), "modules": modules(), "server": server()}
+    d = {"boot": boot, "version": version(), "news": news(), "versions": versions(), "modules": modules(), "server": server(),
+         "ns": namespace()}
     if sizes:
         d["sizes"] = sizes
     if built:
