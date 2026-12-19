@@ -2,6 +2,12 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.8.0 | Aero Social
++ Social: chats, friends, group chats up to 24
++ Voice messages, pictures, GIFs and emoji
++ Voice calls and screen share with friends
++ Press P in game to open Social
+
 # 2.7.0 | HUD Design Studio and themes
 + HUD Design Studio: Settings and Designer tabs
 + Toolbar under an element: settings, hide, lock, remove

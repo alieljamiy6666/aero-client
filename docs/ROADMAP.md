@@ -253,15 +253,39 @@ You sent photos of OneClient's launcher and asked for the same order:
   bar, player list as boxes you drag). That's a bigger change to the game's
   own screen drawing; it can be a later step if you want it.
 
-## Step 38 (your Step 7): Friends, chat, calls → v2.8.0
+## Step 38 (your Step 7): Friends, chat, calls → v2.8.0 ✅ done
 
-Friend requests and a friends list (online, playing, offline), direct
-messages and group chats, **voice calls** and **screen share**, all usable
-while playing singleplayer or multiplayer. Safety built in: only friends can
-message or call you, block and report buttons, and calls go through a relay
-so nobody sees your IP address.
+- **Aero Social** (the Social button, or **P** while playing): the chat list
+  from your photo on the left (Search Chats, a + for a new group, faces and
+  the last message, unread counts), the open chat on the right with the call,
+  screen share and ... buttons, and "It's lonely in here..." in a new chat.
+- **Friends** page: Online, All, Pending, Blocked and a green **Add Friend**
+  (send a request, set your status). Requests can be accepted from a pop-up.
+- **Group chats** up to 24 people, with the **Create group chat** window from
+  your photo (search, tick boxes, "N selected (N/24)", green Create). Add
+  people, see members, rename, leave.
+- The message bar: **voice messages** (up to a minute), **pictures, GIFs and
+  memes** (PNG, JPG, GIF, WebP, up to 1.5 MB; GIFs move), an **emoji** picker
+  in your computer's own emoji style (Windows, Mac, ChromeOS), and Send.
+- **Voice calls** and **screen share** with friends, from the menu or in
+  game (a call bar at the top shows mute, share and hang up).
+- Safety: only friends can message or call you, block and report on every
+  friend, and calls go through a relay so nobody sees your IP address.
+- Messages and pictures are kept on the Aero server for 30 days (the newest
+  200 per chat); deleting your account deletes them.
+- Calls need the relay set up once on your Aero server (docs/SERVER.md,
+  "Voice calls and screen share"). Chat and pictures work without it.
 
-## Step 39 (your Step 8): Play your world with friends → v3.0.0
+## Step 39: Friends Party → v2.9.0
+
+From your photo: a **party bar** at the bottom left (your friends' faces,
+mute and invite buttons, "Press P to open Social"), and a panel at the bottom
+right with **Singleplayer | Multiplayer** tabs: the server, players online,
+ping, a big **Play** button that takes the whole party, and recent servers.
+The party has its own voice chat. The Singleplayer tab plays your world with
+the party, so it needs Step 40.
+
+## Step 40 (your Step 8): Play your world with friends → v3.0.0
 
 **Host World** from a singleplayer world: pick who can join (friends or
 invite only), game mode, difficulty, cheats and resource pack, then invite

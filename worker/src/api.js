@@ -6,8 +6,13 @@ import {
 	checkPassword, checkSecret, checkUsername, hashSecret, newRecoveryCode, newToken, normalizeCode, sha256
 } from "./accounts.js";
 import { forgetPresence, presence, PRESENCE_SCHEMA } from "./presence.js";
+import {
+	addToGroup, answerRequest, block, cancelRequest, canSeeChat, createGroup, forgetSocial, leaveGroup, overview,
+	readMessages, removeFriend, renameGroup, report, sendMessage, sendRequest, setStatus, SOCIAL_SCHEMA, unblock
+} from "./social.js";
+import { download, forgetMedia, MAX_MEDIA, MEDIA_SCHEMA, upload } from "./media.js";
 
-export const SERVER_VERSION = 2;
+export const SERVER_VERSION = 3;
 
 const DAY = 24 * 60 * 60 * 1000;
 const SESSION_DAYS = 60;
@@ -35,10 +40,12 @@ CREATE TABLE IF NOT EXISTS limits (
 	reset_at INTEGER NOT NULL
 );`;
 
-function ready(hub) {
+export function ready(hub) {
 	if (!hub.schemaReady) {
 		hub.sql.exec(SCHEMA);
 		hub.sql.exec(PRESENCE_SCHEMA);
+		hub.sql.exec(SOCIAL_SCHEMA);
+		hub.sql.exec(MEDIA_SCHEMA);
 		hub.schemaReady = true;
 	}
 }
@@ -112,7 +119,15 @@ async function who(hub, request) {
 	if (!m) {
 		return null;
 	}
-	const hash = await sha256(m[1]);
+	return whoToken(hub, m[1]);
+}
+
+/** The account a session token belongs to, or null (the live connection sends its token this way). */
+export async function whoToken(hub, token) {
+	if (typeof token !== "string" || !/^[A-Za-z0-9_-]{20,100}$/.test(token)) {
+		return null;
+	}
+	const hash = await sha256(token);
 	const row = hub.sql.exec("SELECT s.account_id AS id, s.last_used AS last_used, a.username AS username, a.created AS "
 		+ "created FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token_hash = ?", hash).toArray()[0];
 	if (!row) {
@@ -150,9 +165,9 @@ async function slowNo(hub, secret) {
 
 // ---------------- the API ----------------
 
-async function readBody(request) {
+async function readBody(request, max = MAX_BODY) {
 	const text = await request.text();
-	if (text.length > MAX_BODY) {
+	if (text.length > max) {
 		throw new Error("too big");
 	}
 	return text ? JSON.parse(text) : {};
@@ -174,7 +189,8 @@ export async function handleApi(hub, request) {
 	let body = {};
 	if (request.method === "POST") {
 		try {
-			body = await readBody(request);
+			// uploads (pictures, voice messages) may be big; everything else is small
+			body = await readBody(request, path === "/api/media/upload" ? Math.ceil(MAX_MEDIA * 4 / 3) + 1024 : MAX_BODY);
 		} catch (e) {
 			return fail(400, "That request didn't make sense.");
 		}
@@ -215,10 +231,126 @@ export async function handleApi(hub, request) {
 		}
 		case "POST /api/password":
 			return changePassword(hub, request, body);
+		case "GET /api/turn":
+			return turn(hub, request);
 		case "POST /api/delete":
 			return deleteAccount(hub, request, body);
 		default:
-			return fail(404, "Not found.");
+			return social(hub, request, path, url, body);
+	}
+}
+
+// ---------------- friends, groups and messages ----------------
+
+const SOCIAL_POSTS = {
+	"/api/friends/request": (hub, me, b, t) => sendRequest(hub, me, b, t),
+	"/api/friends/accept": (hub, me, b, t) => answerRequest(hub, me, b, true, t),
+	"/api/friends/decline": (hub, me, b, t) => answerRequest(hub, me, b, false, t),
+	"/api/friends/cancel": (hub, me, b) => cancelRequest(hub, me, b),
+	"/api/friends/remove": (hub, me, b) => removeFriend(hub, me, b),
+	"/api/block": (hub, me, b, t) => block(hub, me, b, t),
+	"/api/unblock": (hub, me, b) => unblock(hub, me, b),
+	"/api/report": (hub, me, b, t) => report(hub, me, b, t),
+	"/api/status": (hub, me, b, t) => setStatus(hub, me, b, t),
+	"/api/groups/create": (hub, me, b, t) => createGroup(hub, me, b, t),
+	"/api/groups/add": (hub, me, b, t) => addToGroup(hub, me, b, t),
+	"/api/groups/leave": (hub, me, b, t) => leaveGroup(hub, me, b, t),
+	"/api/groups/rename": (hub, me, b, t) => renameGroup(hub, me, b, t),
+	"/api/messages/send": (hub, me, b, t) => sendMessage(hub, me, b, t),
+	"/api/media/upload": (hub, me, b, t) => ({ ...upload(hub, me, b, t), notify: [] }),
+};
+
+// how many of each a player may do (per window), so nobody can flood others
+const SOCIAL_LIMITS = {
+	"/api/friends/request": [30, DAY],
+	"/api/report": [10, DAY],
+	"/api/groups/create": [10, DAY],
+	"/api/messages/send": [40, 60 * 1000],
+	"/api/media/upload": [30, 60 * 60 * 1000],
+};
+
+async function social(hub, request, path, url, body) {
+	const isPost = request.method === "POST" && SOCIAL_POSTS[path];
+	const isGet = request.method === "GET" && (path === "/api/social" || path === "/api/messages" || path === "/api/media");
+	if (!isPost && !isGet) {
+		return fail(404, "Not found.");
+	}
+	const me = await who(hub, request);
+	if (!me) {
+		return fail(401, "Please log in again.");
+	}
+	const t = now(hub);
+	if (!allow(hub, "social:" + me.id, 300, 60 * 1000)) {
+		return fail(429, "Slow down a little.");
+	}
+	if (path === "/api/social") {
+		return json(200, overview(hub, me, id => hub.socketCount ? hub.socketCount(id) > 0 : false));
+	}
+	if (path === "/api/media") {
+		const r = download(hub, me, url.searchParams.get("id"), chat => canSeeChat(hub, me.id, chat));
+		return json(r.status, r.data);
+	}
+	if (path === "/api/messages") {
+		const r = readMessages(hub, me, {
+			with: url.searchParams.get("with"),
+			group: url.searchParams.get("group"),
+			before: url.searchParams.get("before"),
+		});
+		return json(r.status, r.data);
+	}
+	const lim = SOCIAL_LIMITS[path];
+	if (lim && !allow(hub, path + ":" + me.id, lim[0], lim[1])) {
+		return fail(429, path === "/api/messages/send" ? "You're sending messages too fast." : "That's too many for today.");
+	}
+	const r = SOCIAL_POSTS[path](hub, me, body, t);
+	if (r.status === 200 && hub.liveSend) {
+		for (const n of r.notify) {
+			hub.liveSend(n.to, n.event);
+		}
+	}
+	return json(r.status, r.data);
+}
+
+// ---------------- calls: the TURN relay ----------------
+
+/**
+ * Short-lived TURN relay logins for a call. Calls only ever go through the
+ * relay (so no one sees anyone's IP address); when the server has no TURN
+ * key set up, calls are off.
+ */
+async function turn(hub, request) {
+	const me = await who(hub, request);
+	if (!me) {
+		return fail(401, "Please log in again.");
+	}
+	if (!allow(hub, "turn:" + me.id, 30, 60 * 60 * 1000)) {
+		return fail(429, "Too many calls. Wait a little.");
+	}
+	const env = hub.env || {};
+	if (env.TURN_TEST === "direct") { // local tests only (no relay on a test computer)
+		return json(200, { iceServers: [], policy: "all", test: true });
+	}
+	if (!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) {
+		return fail(503, "Voice calls and screen sharing aren't turned on for this Aero server yet.");
+	}
+	try {
+		const res = await fetch("https://rtc.live.cloudflare.com/v1/turn/keys/" + encodeURIComponent(env.TURN_KEY_ID)
+			+ "/credentials/generate-ice-servers", {
+			method: "POST",
+			headers: { "Authorization": "Bearer " + env.TURN_KEY_API_TOKEN, "Content-Type": "application/json" },
+			body: JSON.stringify({ ttl: 4 * 60 * 60 }),
+		});
+		if (!res.ok) {
+			return fail(502, "The call relay didn't answer. Try again in a minute.");
+		}
+		const data = await res.json();
+		// browsers can't use port 53, so leave those addresses out
+		const servers = (data.iceServers || []).map(s => ({
+			...s, urls: (Array.isArray(s.urls) ? s.urls : [s.urls]).filter(u => !/:53\b/.test(u))
+		})).filter(s => s.urls.length);
+		return json(200, { iceServers: servers, policy: "relay" });
+	} catch (e) {
+		return fail(502, "The call relay didn't answer. Try again in a minute.");
 	}
 }
 
@@ -327,6 +459,8 @@ async function deleteAccount(hub, request, body) {
 	}
 	hub.sql.exec("DELETE FROM sessions WHERE account_id = ?", account.id);
 	forgetPresence(hub, account.id);
+	forgetSocial(hub, account.id);
+	forgetMedia(hub, account.id);
 	hub.sql.exec("DELETE FROM accounts WHERE id = ?", account.id);
 	return json(200, { ok: true });
 }

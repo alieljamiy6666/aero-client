@@ -223,4 +223,168 @@ public class AeroExtras {
 			return null;
 		}
 	}
+
+	// ---------------- calls (voice and screen sharing) ----------------
+	// The call engine is aeroclient/calls.js from the game's files (run once);
+	// these just talk to window.AeroCalls.
+
+	@JSBody(params = { "code" }, script = "try { if (!window.AeroCalls) { (new Function(code))(); } } catch (e) {}")
+	private static native void callsInstallImpl(String code);
+
+	public static void callsInstall(String code) {
+		try {
+			callsInstallImpl(code);
+		} catch (Throwable t) {
+		}
+	}
+
+	@JSBody(script = "try { return !!(window.AeroCalls && window.AeroCalls.supported()); } catch (e) { return false; }")
+	private static native boolean callsSupportedImpl();
+
+	public static boolean callsSupported() {
+		try {
+			return callsSupportedImpl();
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	@JSBody(script = "try { return !!(window.AeroCalls && window.AeroCalls.canShare()); } catch (e) { return false; }")
+	private static native boolean callCanShareImpl();
+
+	public static boolean callCanShare() {
+		try {
+			return callCanShareImpl();
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	@JSBody(params = { "json" }, script = "try { window.AeroCalls.start(json); } catch (e) {}")
+	public static native void callStart(String json);
+
+	@JSBody(params = { "json" }, script = "try { window.AeroCalls.signal(json); } catch (e) {}")
+	public static native void callSignal(String json);
+
+	@JSBody(script = "try { return window.AeroCalls ? window.AeroCalls.take() : null; } catch (e) { return null; }")
+	public static native String callTake();
+
+	@JSBody(script = "try { return window.AeroCalls ? String(window.AeroCalls.state()) : \"idle\"; } catch (e) { return \"idle\"; }")
+	public static native String callState();
+
+	@JSBody(params = { "on" }, script = "try { window.AeroCalls.mute(on); } catch (e) {}")
+	public static native void callMute(boolean on);
+
+	@JSBody(params = { "on" }, script = "try { window.AeroCalls.share(on); } catch (e) {}")
+	public static native void callShare(boolean on);
+
+	@JSBody(script = "try { window.AeroCalls.prepareShare(); } catch (e) {}")
+	public static native void callPrepareShare();
+
+	@JSBody(script = "try { return !!(window.AeroCalls && window.AeroCalls.sharing()); } catch (e) { return false; }")
+	public static native boolean callSharing();
+
+	@JSBody(script = "try { return !!(window.AeroCalls && window.AeroCalls.watching()); } catch (e) { return false; }")
+	public static native boolean callWatching();
+
+	@JSBody(script = "try { return !!(window.AeroCalls && window.AeroCalls.noMic()); } catch (e) { return false; }")
+	public static native boolean callNoMic();
+
+	@JSBody(script = "try { window.AeroCalls.showViewer(); } catch (e) {}")
+	public static native void callShowViewer();
+
+	@JSBody(script = "try { if (window.AeroCalls) window.AeroCalls.hangup(); } catch (e) {}")
+	public static native void callHangup();
+
+	// ---------------- emoji and voice messages (Aero Social) ----------------
+
+	@JSBody(params = { "text", "size" }, script = "try { var c = window.__aeroEmojiCanvas || (window.__aeroEmojiCanvas = document.createElement(\"canvas\"));"
+			+ "c.width = size; c.height = size; var g = c.getContext(\"2d\", { willReadFrequently: true }); g.clearRect(0, 0, size, size);"
+			+ "g.textAlign = \"center\"; g.textBaseline = \"middle\";"
+			+ "g.font = Math.floor(size * 0.84) + \"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Twemoji Mozilla','Segoe UI Symbol',sans-serif\";"
+			+ "g.fillText(text, size / 2, size / 2 + size * 0.07); var d = g.getImageData(0, 0, size, size).data; var o = new Int32Array(size * size);"
+			+ "for (var i = 0; i < size * size; i++) { o[i] = (d[i * 4 + 3] << 24) | (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]; }"
+			+ "return o; } catch (e) { return null; }")
+	private static native org.teavm.jso.typedarrays.Int32Array emojiImpl(String text, int size);
+
+	/** A picture of an emoji in this computer's own emoji style (ARGB, size x size), or null. */
+	public static int[] emojiPixels(String text, int size) {
+		try {
+			org.teavm.jso.typedarrays.Int32Array a = emojiImpl(text, size);
+			return a == null ? null : TeaVMUtils.wrapIntArray(a);
+		} catch (Throwable t) {
+			return null;
+		}
+	}
+
+	@JSBody(script = "return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);")
+	private static native boolean voiceSupportedImpl();
+
+	public static boolean voiceSupported() {
+		try {
+			return voiceSupportedImpl();
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	@JSBody(script = "var g = window.__aeroRec; if (g && g.rec && g.rec.state === \"recording\") { return; }"
+			+ "g = window.__aeroRec = { state: 0, chunks: [], mime: \"\", started: 0, bytes: null, cancel: false };"
+			+ "navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (s) {"
+			+ "if (g !== window.__aeroRec || g.cancel) { s.getTracks().forEach(function (t) { t.stop(); }); return; }"
+			+ "var types = [\"audio/webm;codecs=opus\", \"audio/ogg;codecs=opus\", \"audio/mp4\", \"audio/webm\"], mime = \"\";"
+			+ "for (var i = 0; i < types.length; i++) { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(types[i])) { mime = types[i]; break; } }"
+			+ "var r = new MediaRecorder(s, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : {}); g.rec = r; g.stream = s;"
+			+ "r.ondataavailable = function (e) { if (e.data && e.data.size) g.chunks.push(e.data); };"
+			+ "r.onstop = function () { s.getTracks().forEach(function (t) { t.stop(); }); g.mime = r.mimeType || mime || \"audio/webm\";"
+			+ "if (g.cancel) { g.state = 0; return; } new Blob(g.chunks).arrayBuffer().then(function (b) { g.bytes = b; g.state = 2; }); };"
+			+ "r.start(250); g.started = Date.now(); g.state = 1; g.timer = setTimeout(function () { if (r.state === \"recording\") r.stop(); }, 60000);"
+			+ "}).catch(function () { g.state = 3; });")
+	public static native void voiceRecStart();
+
+	@JSBody(params = { "cancel" }, script = "var g = window.__aeroRec; if (!g) return; g.cancel = cancel; if (g.timer) clearTimeout(g.timer);"
+			+ "if (g.rec && g.rec.state === \"recording\") { g.rec.stop(); } else if (cancel) { g.state = 0; }")
+	public static native void voiceRecStop(boolean cancel);
+
+	/** 0 = not recording, 1 = recording, 2 = done (bytes ready), 3 = no microphone. */
+	@JSBody(script = "var g = window.__aeroRec; return g ? g.state : 0;")
+	public static native int voiceRecState();
+
+	@JSBody(script = "var g = window.__aeroRec; return g && g.started ? Date.now() - g.started : 0;")
+	public static native double voiceRecMillisImpl();
+
+	public static long voiceRecMillis() {
+		return (long) voiceRecMillisImpl();
+	}
+
+	@JSBody(script = "var g = window.__aeroRec; return g && g.mime ? g.mime : \"audio/webm\";")
+	public static native String voiceRecMime();
+
+	@JSBody(script = "var g = window.__aeroRec; var b = g ? g.bytes : null; if (g) { g.bytes = null; g.state = 0; } return b;")
+	private static native ArrayBuffer voiceRecTake();
+
+	/** The finished recording (once, then it's forgotten), or null. */
+	public static byte[] voiceRecBytes() {
+		ArrayBuffer b = voiceRecTake();
+		return b == null ? null : TeaVMUtils.wrapByteArrayBuffer(b);
+	}
+
+	@JSBody(params = { "buf", "mime" }, script = "var g = window.__aeroVoice; if (g && g.a) { try { g.a.pause(); URL.revokeObjectURL(g.url); } catch (e) {} }"
+			+ "var url = URL.createObjectURL(new Blob([buf], { type: mime })); g = window.__aeroVoice = { a: new Audio(url), url: url, ended: false };"
+			+ "g.a.onended = function () { g.ended = true; }; var p = g.a.play(); if (p && p.catch) p.catch(function () { g.ended = true; });")
+	private static native void voicePlayImpl(ArrayBuffer buf, String mime);
+
+	public static void voicePlay(byte[] data, String mime) {
+		try {
+			voicePlayImpl(TeaVMUtils.unwrapArrayBuffer(data), mime);
+		} catch (Throwable t) {
+		}
+	}
+
+	@JSBody(script = "var g = window.__aeroVoice; if (g && g.a) { g.a.pause(); g.ended = true; }")
+	public static native void voiceStop();
+
+	/** Where the voice message playing now is, 0..1 (or -1 when nothing is playing). */
+	@JSBody(script = "var g = window.__aeroVoice; if (!g || !g.a || g.ended) return -1; var d = g.a.duration; return isFinite(d) && d > 0 ? g.a.currentTime / d : 0;")
+	public static native double voiceProgress();
 }

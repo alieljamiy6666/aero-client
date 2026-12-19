@@ -1,6 +1,6 @@
 # The Aero server (accounts, friends, chat)
 
-Aero accounts, and later friends, chat, calls and world invites, need a small
+Aero accounts, friends, chat and calls (and later world invites) need a small
 server that's always online. Aero Client's server runs on **Cloudflare's free
 plan** (Workers + Durable Objects). The code is in [`worker/`](../worker).
 GitHub tests it and puts it online by itself; you only set it up once.
@@ -55,8 +55,50 @@ After that, GitHub updates the server by itself whenever `worker/` changes.
   Turning off **Share My Look** removes it straight away; logging out or
   deleting the account removes it too.
 
+- **Aero Social (friends and chat):** friends, friend requests, who you
+  blocked, group chats (up to 24 people) and their members, your status line
+  and which built-in skin you use (for your face in friends' lists).
+  **Messages** are kept for 30 days, and only the newest 200 in each chat.
+  **Pictures, GIFs and voice messages** (up to 1.5 MB each) are kept with
+  their message and deleted with it; uploads that were never sent are deleted
+  after an hour. Only the people in a chat can see its pictures.
+- **Reports:** when someone reports a player, the report keeps that player's
+  last 20 messages to the reporter, so it can be checked.
+- **Calls** aren't kept: the server only passes the "ringing" and connection
+  details between two friends. The sound and the screen go through
+  Cloudflare's relay, encrypted, so neither friend sees the other's IP address.
+- **Live connection:** while the game is open and you're logged in, it keeps
+  one connection to the server (for new messages, who's online and calls),
+  with a tiny "still here" message every 25 seconds.
+
 Players can change their password, log out, or **delete their account for
 good** in Aero Settings → Aero Account.
+Deleting an account also deletes its friends, its direct messages and its
+pictures and voice messages, and takes it out of its group chats.
+
+## Voice calls and screen share (one more setup, about 5 minutes)
+
+Chat, pictures and voice messages work as soon as the server is online. Calls
+and screen share also need a **relay** (a TURN server), so friends never
+connect straight to each other and never see each other's IP address.
+Cloudflare's relay is free for the first 1,000 GB a month (a voice call uses
+very little; screen share uses more).
+
+Until this is done, the call buttons say "Voice calls and screen sharing aren't
+turned on for this Aero server yet."
+
+1. In the Cloudflare dashboard, open **Realtime** (it may be called **Calls**)
+   → **TURN Server** → **Create**. Give it any name, like `aero-calls`.
+2. Cloudflare shows a **Turn Token ID** and an **API Token**. Keep that page
+   open; the API Token is shown only once.
+3. Open **Workers & Pages** → **aero-client-server** → **Settings** →
+   **Variables and Secrets** → **Add**. Pick **Secret** as the type and add two:
+   - `TURN_KEY_ID` = the Turn Token ID
+   - `TURN_KEY_API_TOKEN` = the API Token
+   Then click **Deploy**. Never paste them into a file, a chat or an issue.
+4. That's it: calls work straight away (no new build needed). GitHub's updates
+   to the server keep these secrets.
+
 
 ## Free plan limits
 
@@ -66,9 +108,18 @@ player on a multiplayer server (about 60 an hour), so 100,000 a day covers
 around 70 players online all day. If a limit is ever reached, requests fail
 until midnight (UTC) and then work again. Nothing is charged on the free plan.
 
+Aero Social adds a few requests: opening the friends list, sending a message
+or a picture is one request each, and the live connection counts a little for
+each player with the game open. The limits on messages (40 a minute), friend
+requests (30 a day) and uploads (30 pictures or voice messages an hour) keep
+any one player from using it all up.
+
 ## Testing on your own computer
 
 `cd worker && node --test test/*.test.mjs` runs the server's tests with plain
-Node.js (22 or newer). `node test/devserver.mjs` runs a test server on
+Node.js (22 or newer), including friends, chat, pictures, groups and calls. `node test/devserver.mjs` runs a test server on
 http://localhost:8787 (the desktop test runtime uses it with
-`-Daero.server=http://localhost:8787`).
+`-Daero.server=http://localhost:8787`). The test server also does the live
+connection, and lets calls connect without a relay (only on your own computer).
+`node tests/browser/calls.mjs http://localhost:8788` (with a test server on
+port 8788) calls between two Chrome pages.

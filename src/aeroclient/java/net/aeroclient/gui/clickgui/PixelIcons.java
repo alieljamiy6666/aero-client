@@ -230,6 +230,77 @@ public final class PixelIcons {
 			"#.####..",
 			"........");
 
+	public static final Icon PHONE = new Icon(
+			"##.....",
+			"###....",
+			".#.....",
+			".##....",
+			"..##.##",
+			"...####",
+			"....###");
+
+	public static final Icon SCREEN = new Icon(
+			"#######",
+			"#.....#",
+			"#.....#",
+			"#.....#",
+			"#######",
+			"...#...",
+			"..###..");
+
+	public static final Icon SEND = new Icon(
+			"#......",
+			"###....",
+			"#####..",
+			"#######",
+			"#####..",
+			"###....",
+			"#......");
+
+	public static final Icon PLUS = new Icon(
+			"..#..",
+			"..#..",
+			"#####",
+			"..#..",
+			"..#..");
+
+	public static final Icon USERS = new Icon(
+			".#...#.",
+			"###.###",
+			".#...#.",
+			"...#...",
+			"..###..",
+			".#####.",
+			"#######");
+
+	public static final Icon MIC = new Icon(
+			"..###..",
+			"..###..",
+			"..###..",
+			"#.###.#",
+			"#..#..#",
+			".#####.",
+			"...#...",
+			"..###..");
+
+	public static final Icon PICTURE = new Icon(
+			"#######",
+			"#.....#",
+			"#.#...#",
+			"#.....#",
+			"#..#..#",
+			"#.###.#",
+			"#######");
+
+	public static final Icon SMILE = new Icon(
+			".#####.",
+			"#.....#",
+			"#.#.#.#",
+			"#.....#",
+			"#.#.#.#",
+			"#..#..#",
+			".#####.");
+
 	public static final Icon BOOK = new Icon(
 			"###.###",
 			"#..#..#",

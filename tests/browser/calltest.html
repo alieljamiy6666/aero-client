@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Aero Client call test</title></head>
+<body style="background:#223;color:#fff;font:14px sans-serif">
+<!-- A stand-in for the game in tests/browser/calls.mjs: it does what the
+     game's Java code does (net.aeroclient.social.Calls), so the call engine
+     (calls.js) and the Aero server's live connection are tested together. -->
+<button id="call">call</button> <button id="answer">answer</button> <button id="share">share</button>
+<pre id="log"></pre>
+<script src="calls.js"></script>
+<script>
+var q = new URLSearchParams(location.search);
+var server = q.get("server"), token = q.get("token"), peer = q.get("peer");
+var callId = null, iceJson = null, events = [];
+function log(s) { events.push(s); document.getElementById("log").textContent += s + "\n"; }
+var ws = new WebSocket(server.replace(/^http/, "ws") + "/api/live?t=" + token);
+ws.onopen = function () { log("live"); };
+function send(o) { ws.send(JSON.stringify(o)); }
+function relay(then) {
+	fetch(server + "/api/turn", { headers: { Authorization: "Bearer " + token } }).then(function (r) { return r.json(); })
+		.then(function (j) { then(j); });
+}
+ws.onmessage = function (e) {
+	var m = JSON.parse(e.data);
+	if (m.type !== "rtc" && m.type !== "pong") log("got " + m.type + (m.accept !== undefined ? " " + m.accept : ""));
+	if (m.type === "call") { callId = m.id; }
+	if (m.type === "call-answer" && m.accept) {
+		relay(function (j) { AeroCalls.start({ id: callId, peer: peer, caller: true, kind: "screen", iceServers: j.iceServers, policy: j.policy }); });
+	}
+	if (m.type === "rtc") { AeroCalls.signal(m.data); }
+	if (m.type === "call-end") { AeroCalls.hangup(); }
+};
+setInterval(function () {
+	var s;
+	while (callId && (s = AeroCalls.take()) !== null) send({ type: "rtc", to: peer, id: callId, data: JSON.parse(s) });
+}, 20);
+document.getElementById("call").onclick = function () {
+	callId = "test" + Math.random().toString(36).slice(2, 12);
+	AeroCalls.prepareShare(); // picks the screen while the click counts, like the game does
+	send({ type: "call", to: peer, id: callId, kind: "screen" });
+};
+document.getElementById("answer").onclick = function () {
+	relay(function (j) {
+		send({ type: "call-answer", to: peer, id: callId, accept: true, kind: "screen" });
+		AeroCalls.start({ id: callId, peer: peer, caller: false, kind: "screen", iceServers: j.iceServers, policy: j.policy });
+	});
+};
+window.hangUp = function () { send({ type: "call-end", to: peer, id: callId }); AeroCalls.hangup(); };
+</script>
+</body>
+</html>

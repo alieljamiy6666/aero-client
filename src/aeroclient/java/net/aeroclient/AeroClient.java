@@ -22,7 +22,7 @@ public final class AeroClient {
 	public static final String NAME = "Aero Client";
 
 	/** The client's version. Raise it for every release: 1.0.1, 1.1.0, and so on. */
-	public static final String VERSION = "2.7.0";
+	public static final String VERSION = "2.8.0";
 
 	/** Who made Aero Client. */
 	public static final String AUTHOR = "AliEljamiy6666";
@@ -63,6 +63,7 @@ public final class AeroClient {
 			ClickTracker.install(); // counts clicks per second for Keystrokes and CPS
 			net.aeroclient.account.AeroAccount.check(); // is the saved Aero login still good?
 			net.aeroclient.stats.PlayStats.install(); // playtime for the launcher's Stats page (this browser only)
+			net.aeroclient.social.Social.install(); // friends, chats and calls with the Aero account
 			LOGGER.info(NAME + " " + VERSION + " loaded");
 		} catch (Throwable t) {
 			LOGGER.error("Aero Client failed to start. The game will keep running without it.");

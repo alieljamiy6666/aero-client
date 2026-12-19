@@ -27,6 +27,11 @@ export function makeSql(file = ":memory:") {
 export function makeHub(env = {}, file) {
 	const hub = { sql: makeSql(file), env: { PBKDF2_ITERATIONS: "2000", ...env }, clock: Date.now() };
 	hub.now = () => hub.clock;
+	// live connections, pretend: who's "online", and the events that would be sent to each account
+	hub.online = new Set();
+	hub.sent = [];
+	hub.socketCount = id => (hub.online.has(id) ? 1 : 0);
+	hub.liveSend = (id, obj) => hub.sent.push({ to: id, ...obj });
 	hub.call = async (method, path, body, token, ip = "1.2.3.4") => {
 		const headers = { "CF-Connecting-IP": ip };
 		if (body !== undefined) {

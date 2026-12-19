@@ -12,6 +12,12 @@
 //
 // Usage: node tests/browser/smoke.mjs <url> [browser names...]
 import { chromium, firefox, webkit } from 'playwright';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(HERE, '..', '..');
 
 const URL = process.argv[2] || 'http://localhost:8080/play.html';
 // the Aero Launcher sits next to the game page
@@ -60,9 +66,18 @@ const AT = {
   menuSearchClear: [1046, 40], // the x in the Aero menu's search box (also just focuses it when empty)
   firstResultToggle: [378, 200], // the first module tile in the Aero menu (a click turns it on/off)
   menuClose: [1094, 40], // the x at the top right of the Aero menu
+  socialButton: [1037, 315], // Social on the main menu (right side)
+  socialPending: [679, 40], // the Pending tab on the Friends page
+  socialAccept: [1061, 138], // the green tick on the first friend request
+  socialFirstChat: [190, 95], // the first chat in the list on the left
+  socialEmoji: [1067, 474], // the smiley in the message bar
+  socialFirstEmoji: [775, 252], // the first emoji in the picker
+  socialCall: [995, 43], // the phone at the top of a chat with a friend
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** The Aero account each browser made in the setup (for the Social test). */
+const accountOf = {};
 
 async function shot(page, label) {
   try {
@@ -301,6 +316,7 @@ async function firstStart(page, logs, name, result, url = URL, signUp = false, v
  */
 async function setupSignUp(page, logs, name) {
   const user = ('T' + name.replace(/[^A-Za-z]/g, '').slice(0, 7) + Math.floor(Math.random() * 100000)).slice(0, 16);
+  accountOf[name] = user;
   const before = logs.length;
   await click(page, AT.setupName, 400);
   await page.keyboard.type(user, { delay: 40 });
@@ -441,6 +457,140 @@ async function launcherTest(browser, name) {
   }
 }
 
+// ---------------- Aero Social (Step 38) ----------------
+
+const SMOKE_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAGAAAAA8CAIAAAAWtijjAAABLUlEQVR42u3aKxLCMBCAYbrTw1RXo1FoDoEAyxGwGA5RhUCh0eieAMUhEJgOw2O3002a9F8HZMjsN8lm02mxae4z4nsIBAABBBBAAAGUa5R5p3eo192P29vR+g9Fro3iG01vJpmazt9f8wfS5K83cgGa75dj1jGNFCediEajPua7LuGNTMVFOb503VavL6+789RX0O/FkvR2kzAlOV0jCXZgJWrUv5PunbBrSTLVaU1LLeE7nbSWkkTJ0M9If89SjpRYucU10jsaapBTSk4laajbvBbItXD4le1Az4MClNXRdtvmY766rIaau100PJPmNg8QQARAAAEEEEAAAQQQAZA5yvZhu51Xw81tnTqNF6hONVuMAAgggAACCCCAACIAAggggAACCCCAACI+xxPAxlh+IcvmIwAAAABJRU5ErkJggg==';
+const SMOKE_GIF = 'R0lGODlhIAAgAIEAAB4jMlrI/wAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQADAAAACwAAAAAIAAgAAAITgABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzBti4MSMAjiAxghxpcaTJiiZJUkwZciXLji5flmQp8qTGlh5z6tzJs6fPn0CDCu0ZEAAh+QQBDAACACwCAAoAEQALAIEeIzJayP8AAAAAAAAIPQAFCARAkKCAAAgRClxYsODBhAoHNgSwEKLCiRQXPoSIUePGhB01WgwQsqLFkgJHCiipUmLDjxEZvrS4MCAAIfkEAQwAAgAsCAAKABEACwCBHiMyWsj/AAAAAAAACD0ABQgEQJCggAAIEQpcWLDgwYQKBzYEsBCiwokUFz6EiFHjxoQdNVoMELKixZICRwooqVJiw48RGb60uDAgACH5BAEMAAIALA4ACgARAAsAgR4jMlrI/wAAAAAAAAg9AAUIBECQoIAACBEKXFiw4MGECgc2BLAQosKJFBc+hIhR48aEHTVaDBCyosWSAkcKKKlSYsOPERm+tLgwIAA7';
+let buddy = null;
+
+/** A web request to the test server as the helper account (from its own pretend IP, so it has its own sign-up limit). */
+async function api(method, path, body, token) {
+  const r = await fetch(AERO_TEST_SERVER + path, { method, headers: { 'Content-Type': 'application/json',
+    'CF-Connecting-IP': '10.38.0.1', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    body: body ? JSON.stringify(body) : undefined });
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  return { status: r.status, data };
+}
+
+/**
+ * Friends, live messages, pictures and emoji, in a real browser: a helper
+ * account sends this browser's account a friend request, the game accepts it
+ * from the Friends page, the helper sends a message, a picture and a GIF, and
+ * the game opens the chat and sends back an emoji from the picker plus some text.
+ */
+async function socialTest(page, logs, name) {
+  const user = accountOf[name];
+  if (!AERO_TEST_SERVER || !user) return 'social: skipped (no account)';
+  try {
+    if (!buddy) {
+      const nameB = 'Buddy' + Math.floor(Math.random() * 100000);
+      const r = await api('POST', '/api/signup', { username: nameB, password: 'buddy-password-1' });
+      if (r.status !== 200) return 'SOCIAL: helper sign-up failed ' + r.status;
+      buddy = { name: nameB, token: r.data.token };
+    }
+    const req = await api('POST', '/api/friends/request', { name: user }, buddy.token);
+    if (req.status !== 200) return 'SOCIAL: friend request failed ' + req.status + ' ' + (req.data.error || '');
+    await click(page, AT.socialButton, 3000);
+    await shot(page, `${name} S1 social`);
+    await click(page, AT.socialPending, 800);
+    await shot(page, `${name} S2 pending`);
+    await click(page, AT.socialAccept, 1500);
+    let friends = false;
+    for (let i = 0; i < 16 && !friends; i++) {
+      const o = await api('GET', '/api/social', null, buddy.token);
+      friends = (o.data.friends || []).some((f) => f.name.toLowerCase() === user.toLowerCase());
+      if (!friends) await sleep(500);
+    }
+    if (!friends) return 'SOCIAL: accepting the friend request from the game did not work';
+    const online = await api('GET', '/api/social', null, buddy.token);
+    const seenOnline = (online.data.friends || []).some((f) => f.name.toLowerCase() === user.toLowerCase() && f.online);
+    await api('POST', '/api/messages/send', { with: user, text: 'hi from the test 👋' }, buddy.token);
+    const up1 = await api('POST', '/api/media/upload', { kind: 'image', mime: 'image/png', data: SMOKE_PNG, w: 96, h: 60 }, buddy.token);
+    await api('POST', '/api/messages/send', { with: user, text: 'my house', media: up1.data.id }, buddy.token);
+    const up2 = await api('POST', '/api/media/upload', { kind: 'gif', mime: 'image/gif', data: SMOKE_GIF, w: 32, h: 32 }, buddy.token);
+    await api('POST', '/api/messages/send', { with: user, text: '', media: up2.data.id }, buddy.token);
+    await sleep(2500);
+    await click(page, AT.socialFirstChat, 3500); // the newest chat is at the top: the helper's
+    await shot(page, `${name} S3 chat with picture and GIF`);
+    await click(page, AT.socialEmoji, 1500);
+    await shot(page, `${name} S4 emoji picker`);
+    await click(page, AT.socialFirstEmoji, 500);
+    await page.keyboard.type(' hello from ' + name.split(' ')[0], { delay: 40 });
+    await page.keyboard.press('Enter');
+    await sleep(2500);
+    await shot(page, `${name} S5 sent`);
+    const back = await api('GET', '/api/messages?with=' + encodeURIComponent(user), null, buddy.token);
+    const list = back.data.messages || [];
+    const last = list.length ? list[list.length - 1] : null;
+    const gotIt = last && last.from && last.from.toLowerCase() === user.toLowerCase() && /hello from/.test(last.text || '');
+    const emoji = gotIt && /\p{Extended_Pictographic}/u.test(last.text);
+    const callNote = name === 'Chrome' ? '; ' + await gameCallTest(page, user) : '';
+    for (let i = 0; i < 3; i++) { // picker, then the Social screen, back to the title screen
+      await page.keyboard.press('Escape');
+      await sleep(600);
+    }
+    await sleep(800);
+    return `social: request accepted in the game, ${seenOnline ? 'shown online' : 'NOT SHOWN ONLINE'}, `
+      + (gotIt ? `reply came through${emoji ? ' with an emoji' : ' (NO EMOJI)'}` : 'REPLY DID NOT COME THROUGH') + callNote;
+  } catch (e) {
+    return 'SOCIAL PROBLEM: ' + e.message.split('\n')[0];
+  }
+}
+
+/**
+ * A voice call from the game to the helper account. The helper is
+ * tests/browser/calltest.html (it does what the game's call code does) in its
+ * own window, with Chrome's pretend microphone. Goes through the test server's
+ * live connection and relay settings, like a real call.
+ */
+async function gameCallTest(page, user) {
+  const origin = URL.match(/^https?:\/\/[^/]+/)[0];
+  let friendCtx = null;
+  try {
+    await page.context().grantPermissions(['microphone'], { origin });
+    const callsJs = fs.readFileSync(path.join(ROOT, 'desktopRuntime/resources/assets/minecraft/aeroclient/calls.js'), 'utf8');
+    const html = fs.readFileSync(path.join(HERE, 'calltest.html'), 'utf8')
+      .replace('<script src="calls.js"></script>', () => '<script>' + callsJs + '</script>');
+    friendCtx = await page.context().browser().newContext({ permissions: ['microphone'] });
+    const friend = await friendCtx.newPage();
+    const errors = [];
+    friend.on('pageerror', (e) => errors.push(e.message));
+    await friend.route(origin + '/__aero_calltest.html*', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: html }));
+    await friend.goto(origin + '/__aero_calltest.html?server=' + encodeURIComponent(AERO_TEST_SERVER) + '&token='
+      + buddy.token + '&peer=' + encodeURIComponent(user));
+    await friend.waitForFunction(() => events.includes('live'), null, { timeout: 10000 });
+    await page.bringToFront();
+    await sleep(2500); // the game hears that the friend came online
+    await click(page, AT.socialCall, 1000);
+    const rang = await friend.waitForFunction(() => events.includes('got call'), null, { timeout: 10000 }).then(() => true, () => false);
+    await shot(page, 'Chrome S6 calling');
+    if (!rang) return 'CALL: the friend never rang';
+    await friend.evaluate(() => document.getElementById('answer').click());
+    const connected = await page.waitForFunction(() => window.AeroCalls && window.AeroCalls.state() === 'connected', null,
+      { timeout: 20000 }).then(() => true, () => false);
+    if (!connected) {
+      await shot(page, 'Chrome S6b call failed');
+      return 'CALL DID NOT CONNECT (game: ' + await page.evaluate(() => window.AeroCalls ? window.AeroCalls.state() : 'no call engine') + ')';
+    }
+    await friend.waitForFunction(() => !!document.querySelector('audio'), null, { timeout: 10000 }).catch(() => {});
+    const sound = await friend.evaluate(() => !!document.querySelector('audio'));
+    await sleep(1500);
+    await shot(page, 'Chrome S7 in a call');
+    await friend.evaluate(() => hangUp());
+    const ended = await page.waitForFunction(() => window.AeroCalls.state() !== 'connected', null, { timeout: 10000 })
+      .then(() => true, () => false);
+    await sleep(1200);
+    await shot(page, 'Chrome S8 call ended');
+    return 'voice call connected' + (sound ? ' with sound' : ' (NO SOUND ON THE OTHER SIDE)')
+      + (ended ? ', hanging up ended it' : ', HANGING UP DID NOT END IT') + (errors.length ? ', FRIEND PAGE ERRORS: ' + errors.join(' | ') : '');
+  } catch (e) {
+    return 'CALL PROBLEM: ' + e.message.split('\n')[0];
+  } finally {
+    if (friendCtx) await friendCtx.close().catch(() => {});
+  }
+}
+
 /** From the title screen: makes a new singleplayer world (cheats on). True once the player is in it. */
 async function makeWorld(page, logs) {
   await click(page, AT.singleplayer, 4000); // the world list takes a moment to load
@@ -508,7 +658,9 @@ async function testBrowser(b) {
   let browser;
   try {
     browser = await b.type.launch({ ...b.opts, headless: false,
-      args: b.type === chromium ? ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] : [] });
+      args: b.type === chromium ? ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required',
+        // a pretend microphone, and no "allow microphone?" question, for the voice call test
+        '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] : [] });
   } catch (e) {
     result.notes.push('could not start: ' + e.message.split('\n')[0]);
     return result;
@@ -530,6 +682,7 @@ async function testBrowser(b) {
       result.notes.push('page says: ' + text.replace(/\s+/g, ' '));
       return result;
     }
+    result.notes.push(await socialTest(page, logs, b.name));
     await click(page, AT.aeroSettings, 1200);
     await shot(page, `${b.name} 5 aero settings`);
     await click(page, AT.settingsDone, 1200);

@@ -160,6 +160,15 @@ jobs:
           OFFLINE_FILE: ${{ github.workspace }}/offline/Aero_Client_1.12_Offline_en_US.html
           AERO_TEST_SERVER: http://localhost:8787
 
+      # Two Chrome pages call each other through a test Aero server of their own (so its
+      # sign-up limit isn't shared with the test above): ringing, the call connecting,
+      # sound both ways, screen sharing on and off, hanging up, and strangers can't call.
+      - name: Test voice calls and screen sharing
+        run: |
+          (cd worker && node test/devserver.mjs 8788 > /tmp/aero-call-server.log 2>&1 &)
+          sleep 2
+          xvfb-run -a node tests/browser/calls.mjs http://localhost:8788
+
   # Puts the tested web build online with GitHub Pages, free:
   #   https://alieljamiy6666.github.io/aero-client/
   # Only builds of main that passed the browser tests go online.

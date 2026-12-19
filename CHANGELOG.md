@@ -7,6 +7,66 @@ Version numbers go **MAJOR.MINOR.PATCH**: a fix raises the last number
 big change, like a new Minecraft version, raises the first one (→ 2.0.0).
 How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
+### Changed
+- 
+
+### Fixed
+- 
+
+## [2.8.0] - 2026-12-19
+
+Step 38 (Part 2): Aero Social, with friends, chats, group chats, voice
+messages, pictures, emoji, voice calls and screen share, looking like your
+OneClient photos.
+
+### Added
+- **Aero Social** (the Social button on the main menu, or **P** while
+  playing; you can change the key in the Aero Social mod):
+  - **Chat list** on the left like your photo: Search Chats, a **+** for a
+    new group chat, each chat with faces, the last message and an unread
+    count, and your own face, name and status at the bottom.
+  - **Chats** on the right: the friend's face, name and online status at the
+    top with **call**, **screen share** and **...** (remove, block, report)
+    buttons. A new chat says "It's lonely in here... Be the first to send a
+    message!".
+  - **Friends** page: Online, All, Pending (accept or decline requests),
+    Blocked, and a green **Add Friend** where you send requests and set your
+    status line.
+  - **Group chats** of up to **24 people**, made with the **Create group
+    chat** window from your photo (search, tick boxes, "N selected (N/24)",
+    green Create). Add people, see members, rename, leave.
+- **The message bar:** your face, the text box, then **voice message** (click
+  the microphone and talk for up to a minute, then Send; the X throws it away), **picture** (PNG, JPG, GIF
+  or WebP up to 1.5 MB: pictures, GIFs and memes; GIFs move), **emoji** (a
+  picker with 7 tabs, drawn in your computer's own emoji style: Windows, Mac
+  or ChromeOS) and **Send**. Emoji show inside messages too.
+- **Voice calls and screen share** with friends, from Social or while
+  playing. A call bar at the top of the screen in game: mute, share your
+  screen, see theirs, hang up. Their screen shows in a small window you can
+  move.
+- Pop-ups in game for new messages, friend requests (accept from the pop-up)
+  and calls. Each can be turned off in the Aero Social mod.
+- **Aero Social** mod (160 mods now): open key, message / online / request
+  pop-ups, call bar.
+- Server: friends, chats, pictures and the live connection (new messages, who's
+  online and calls arrive straight away). See docs/SERVER.md.
+
+### Safety
+- Only friends can message or call you. Block and report on every friend.
+  Blocked players can't find or message you.
+- Calls go through a relay (Cloudflare's), so nobody sees your IP address.
+- Messages are kept for 30 days (the newest 200 per chat). Deleting your
+  account deletes your friends, messages and pictures.
+
+### For the server owner
+- Calls and screen share need the free relay set up once:
+  docs/SERVER.md → "Voice calls and screen share". Chat works without it.
+
+### Tests
+- 16 new server tests (33 in all), a two-browser call test, and the browser
+  test now accepts a friend request, gets a picture and a GIF, sends an emoji
+  back and (in Chrome) makes a voice call from the game.
+
 ## [2.7.0] - 2026-12-18
 
 Step 37 (Part 2): the HUD Design Studio and the Themes page, from your

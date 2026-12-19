@@ -656,3 +656,47 @@ Desktop test build (1166x518, GUI scale 2):
 Found while testing: the Test Module already had a setting called "Border
 Color", so the client refused to start with the new HUD settings. It's now
 called "Frame Color" (the client checks for twin setting names at startup).
+
+## Version 2.8.0 (Step 38): Aero Social, group chats, calls
+
+Server (`cd worker && node --test test/*.test.mjs`): 33 tests pass, 16 of them
+new: friend requests (and a request back accepts it), blocking (looks like the
+player isn't there), direct messages and the 200-message limit, the message
+rate limit, group chats (24 people at most, leaving, renaming), reports,
+deleting an account, status and skin, previews, calls (only friends, only when
+online), the relay settings, and pictures (who can see them, fake files and
+files that are too big are refused).
+
+Desktop test build (1166x518, GUI scale 2) with a local test server and bot
+accounts:
+
+| What | Result |
+| --- | --- |
+| Social button | The chat list (Search Chats, +, faces, last message, unread badges), and the Friends page on the right |
+| Friends page | Online / All / Pending tabs, the green Add Friend, message / call / ... on each friend, 12 px from the edge |
+| Open a chat | Header with face, name, status, call / screen / ... buttons; messages with faces, names, times; long ones wrap |
+| A group chat | Header with add / members / rename / leave; "AliTest made the group" note |
+| Emoji picker | 7 tabs, 9 across; a click puts the emoji in the message box; the message shows it inline in the chat and the list |
+| Picture and GIF from a bot | The picture shows in the chat (click: big view, click again: closed); the GIF moves; the list says [GIF] |
+| + (new group) | Create group chat window: search, tick boxes, "2 selected (3/24)", green Create; the new group opens and its name is the members' names |
+| Accept a request, then chat | Accepting from Pending makes the bot a friend; its message, picture and GIF come in live; the reply with an emoji gets to the bot |
+| P in a world | Opens Social; P again closes it |
+| All 160 modules on | "160 on, 0 failed", settings tests all OK, no errors |
+
+Browser (Chrome, with Chrome's pretend microphone and screen): the emoji come
+out in the computer's own color emoji style. `tests/browser/calls.mjs` (two
+pages, same live connection and relay settings as the game): ringing, both
+sides connect, the shared screen shows, sound both ways, stopping the share,
+hanging up, and a stranger can't call: passed 3 times in a row. The browser
+test on GitHub now also accepts a friend request in the game, gets a message,
+picture and GIF, sends an emoji back (every browser), and makes a voice call
+from the game (Chrome).
+
+Found while testing:
+- Emoji and GIFs came out with red and blue swapped (the game's textures want
+  the other order); fixed.
+- Stopping a screen share sometimes took more than 10 seconds to disappear on
+  the other side (2 of 3 runs); the sharer now tells the friend straight away.
+- A new group didn't open by itself when the list was still loading; it now
+  opens as soon as the list has it.
+- The "Send Friend Request" button was narrower than its words; it fits now.

@@ -133,4 +133,125 @@ public class AeroExtras {
 	/** Only the browser build has a launcher to go back to (the caller closes the game instead). */
 	public static void backToLauncher() {
 	}
+
+	// ---------------- calls (voice and screen sharing): browser only ----------------
+
+	public static void callsInstall(String code) {
+	}
+
+	public static boolean callsSupported() {
+		return false;
+	}
+
+	public static boolean callCanShare() {
+		return false;
+	}
+
+	public static void callStart(String json) {
+	}
+
+	public static void callSignal(String json) {
+	}
+
+	/** The next connection detail to send to the friend, or null. */
+	public static String callTake() {
+		return null;
+	}
+
+	public static String callState() {
+		return "idle";
+	}
+
+	public static void callMute(boolean on) {
+	}
+
+	public static void callShare(boolean on) {
+	}
+
+	public static void callPrepareShare() {
+	}
+
+	public static boolean callSharing() {
+		return false;
+	}
+
+	public static boolean callWatching() {
+		return false;
+	}
+
+	public static boolean callNoMic() {
+		return false;
+	}
+
+	public static void callShowViewer() {
+	}
+
+	public static void callHangup() {
+	}
+
+	// ---------------- emoji and voice messages ----------------
+
+	/** A picture of an emoji (ARGB, size x size), drawn with Java's fonts, or null. */
+	public static int[] emojiPixels(String text, int size) {
+		try {
+			java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+			java.awt.Graphics2D g = img.createGraphics();
+			g.setRenderingHint(java.awt.RenderingHints.KEY_TEXT_ANTIALIASING, java.awt.RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+			java.awt.Font font = null;
+			for (String name : new String[] { "Noto Color Emoji", "Segoe UI Emoji", "Apple Color Emoji", "Noto Emoji", "Symbola" }) {
+				java.awt.Font f = new java.awt.Font(name, java.awt.Font.PLAIN, (int) (size * 0.8F));
+				if (f.getFamily().equals(name) && f.canDisplayUpTo(text) == -1) {
+					font = f;
+					break;
+				}
+			}
+			if (font == null) {
+				font = new java.awt.Font(java.awt.Font.DIALOG, java.awt.Font.PLAIN, (int) (size * 0.8F));
+			}
+			g.setFont(font);
+			g.setColor(new java.awt.Color(0xFFD54F));
+			java.awt.FontMetrics fm = g.getFontMetrics();
+			g.drawString(text, (size - fm.stringWidth(text)) / 2, (size - fm.getHeight()) / 2 + fm.getAscent());
+			g.dispose();
+			return img.getRGB(0, 0, size, size, null, 0, size);
+		} catch (Throwable t) {
+			return null;
+		}
+	}
+
+	public static boolean voiceSupported() {
+		return false;
+	}
+
+	public static void voiceRecStart() {
+	}
+
+	public static void voiceRecStop(boolean cancel) {
+	}
+
+	public static int voiceRecState() {
+		return 0;
+	}
+
+	public static long voiceRecMillis() {
+		return 0L;
+	}
+
+	public static String voiceRecMime() {
+		return "audio/webm";
+	}
+
+	public static byte[] voiceRecBytes() {
+		return null;
+	}
+
+	public static void voicePlay(byte[] data, String mime) {
+	}
+
+	public static void voiceStop() {
+	}
+
+	public static double voiceProgress() {
+		return -1;
+	}
 }

@@ -185,7 +185,7 @@ public class AeroMainMenu extends GuiMainMenu {
 					"Inviting friends into your worlds comes in a later update.");
 			break;
 		case ID_SOCIAL:
-			this.mc.displayGuiScreen(new AeroFriendsScreen(this));
+			this.mc.displayGuiScreen(new net.aeroclient.social.AeroSocialScreen(this));
 			break;
 		case ID_COSMETICS:
 			this.mc.displayGuiScreen(new AeroWardrobeScreen(this));

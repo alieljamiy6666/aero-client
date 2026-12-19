@@ -59,6 +59,7 @@ import net.aeroclient.module.chat.QuickRepliesModule;
 import net.aeroclient.module.utility.WaypointsModule;
 import net.aeroclient.module.utility.NotepadModule;
 import net.aeroclient.module.utility.CommandHotkeysModule;
+import net.aeroclient.social.SocialModule;
 import net.aeroclient.module.render.FovChangerModule;
 import net.aeroclient.module.render.OverlayTweaksModule;
 import net.aeroclient.module.render.TntTimerModule;
@@ -352,6 +353,7 @@ public final class ModuleManager {
 		register(new TntTimerModule());
 		register(new LootBeamsModule());
 		register(new SmoothScrollingModule());
+		register(new SocialModule()); // Step 38: Aero Social
 
 		AeroClient.EVENTS.subscribe(KeyEvent.class, this::onKey);
 		AeroClient.LOGGER.info("Registered " + modules.size() + " module(s)");
