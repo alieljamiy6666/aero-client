@@ -62,6 +62,11 @@ After that, GitHub updates the server by itself whenever `worker/` changes.
   **Pictures, GIFs and voice messages** (up to 1.5 MB each) are kept with
   their message and deleted with it; uploads that were never sent are deleted
   after an hour. Only the people in a chat can see its pictures.
+- **Friends Party:** who's in which party, who leads it, who's in its voice
+  chat and muted, and party invites (they run out after 10 minutes). A party
+  is gone when the last person leaves; someone offline for 10 minutes leaves
+  by themselves. The party voice chat isn't kept: like calls, the server only
+  passes the connection details between people in the same party.
 - **Reports:** when someone reports a player, the report keeps that player's
   last 20 messages to the reporter, so it can be checked.
 - **Calls** aren't kept: the server only passes the "ringing" and connection
@@ -78,8 +83,8 @@ pictures and voice messages, and takes it out of its group chats.
 
 ## Voice calls and screen share (one more setup, about 5 minutes)
 
-Chat, pictures and voice messages work as soon as the server is online. Calls
-and screen share also need a **relay** (a TURN server), so friends never
+Chat, pictures, voice messages and parties work as soon as the server is
+online. Calls, screen share and the party voice chat also need a **relay** (a TURN server), so friends never
 connect straight to each other and never see each other's IP address.
 Cloudflare's relay is free for the first 1,000 GB a month (a voice call uses
 very little; screen share uses more).
@@ -122,4 +127,5 @@ http://localhost:8787 (the desktop test runtime uses it with
 `-Daero.server=http://localhost:8787`). The test server also does the live
 connection, and lets calls connect without a relay (only on your own computer).
 `node tests/browser/calls.mjs http://localhost:8788` (with a test server on
-port 8788) calls between two Chrome pages.
+port 8788) calls between two Chrome pages, and `node tests/browser/party.mjs
+http://localhost:8788` puts three Chrome pages in a party voice chat.

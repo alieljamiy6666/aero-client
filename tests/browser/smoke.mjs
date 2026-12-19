@@ -74,6 +74,7 @@ const AT = {
   socialEmoji: [1067, 474], // the smiley in the message bar
   socialFirstEmoji: [775, 252], // the first emoji in the picker
   socialCall: [995, 43], // the phone at the top of a chat with a friend
+  socialPartyJoin: [274, 421], // the green tick on a party invite, above your name in Social
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -526,6 +527,21 @@ async function socialTest(page, logs, name) {
     const last = list.length ? list[list.length - 1] : null;
     const gotIt = last && last.from && last.from.toLowerCase() === user.toLowerCase() && /hello from/.test(last.text || '');
     const emoji = gotIt && /\p{Extended_Pictographic}/u.test(last.text);
+    // Friends Party (Step 39): the helper invites this browser's account, the game joins from Social
+    let partyNote = '';
+    const inv = await api('POST', '/api/party/invite', { name: user }, buddy.token);
+    if (inv.status !== 200) {
+      partyNote = '; PARTY INVITE FAILED ' + inv.status;
+    } else {
+      await sleep(2000);
+      await shot(page, `${name} S6 party invite`);
+      await click(page, AT.socialPartyJoin, 2000);
+      const pv = await api('GET', '/api/party', null, buddy.token);
+      const n = pv.data.party ? pv.data.party.members.length : 0;
+      await shot(page, `${name} S7 in a party`);
+      partyNote = n === 2 ? '; joined the party from the game' : '; PARTY JOIN DID NOT WORK (' + n + ' in it)';
+      await api('POST', '/api/party/leave', {}, buddy.token); // the next browser gets a fresh party
+    }
     const callNote = name === 'Chrome' ? '; ' + await gameCallTest(page, user) : '';
     for (let i = 0; i < 3; i++) { // picker, then the Social screen, back to the title screen
       await page.keyboard.press('Escape');
@@ -533,7 +549,7 @@ async function socialTest(page, logs, name) {
     }
     await sleep(800);
     return `social: request accepted in the game, ${seenOnline ? 'shown online' : 'NOT SHOWN ONLINE'}, `
-      + (gotIt ? `reply came through${emoji ? ' with an emoji' : ' (NO EMOJI)'}` : 'REPLY DID NOT COME THROUGH') + callNote;
+      + (gotIt ? `reply came through${emoji ? ' with an emoji' : ' (NO EMOJI)'}` : 'REPLY DID NOT COME THROUGH') + partyNote + callNote;
   } catch (e) {
     return 'SOCIAL PROBLEM: ' + e.message.split('\n')[0];
   }
@@ -565,24 +581,24 @@ async function gameCallTest(page, user) {
     await sleep(2500); // the game hears that the friend came online
     await click(page, AT.socialCall, 1000);
     const rang = await friend.waitForFunction(() => events.includes('got call'), null, { timeout: 10000 }).then(() => true, () => false);
-    await shot(page, 'Chrome S6 calling');
+    await shot(page, 'Chrome S8 calling');
     if (!rang) return 'CALL: the friend never rang';
     await friend.evaluate(() => document.getElementById('answer').click());
     const connected = await page.waitForFunction(() => window.AeroCalls && window.AeroCalls.state() === 'connected', null,
       { timeout: 20000 }).then(() => true, () => false);
     if (!connected) {
-      await shot(page, 'Chrome S6b call failed');
+      await shot(page, 'Chrome S8b call failed');
       return 'CALL DID NOT CONNECT (game: ' + await page.evaluate(() => window.AeroCalls ? window.AeroCalls.state() : 'no call engine') + ')';
     }
     await friend.waitForFunction(() => !!document.querySelector('audio'), null, { timeout: 10000 }).catch(() => {});
     const sound = await friend.evaluate(() => !!document.querySelector('audio'));
     await sleep(1500);
-    await shot(page, 'Chrome S7 in a call');
+    await shot(page, 'Chrome S9 in a call');
     await friend.evaluate(() => hangUp());
     const ended = await page.waitForFunction(() => window.AeroCalls.state() !== 'connected', null, { timeout: 10000 })
       .then(() => true, () => false);
     await sleep(1200);
-    await shot(page, 'Chrome S8 call ended');
+    await shot(page, 'Chrome S10 call ended');
     return 'voice call connected' + (sound ? ' with sound' : ' (NO SOUND ON THE OTHER SIDE)')
       + (ended ? ', hanging up ended it' : ', HANGING UP DID NOT END IT') + (errors.length ? ', FRIEND PAGE ERRORS: ' + errors.join(' | ') : '');
   } catch (e) {

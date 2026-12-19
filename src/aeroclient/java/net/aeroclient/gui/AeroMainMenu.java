@@ -57,6 +57,9 @@ public class AeroMainMenu extends GuiMainMenu {
 	private int mojangTextX, mojangTextWidth;
 	private String mojangText = "Resources copyright Mojang AB";
 	private boolean quickOpen = false, accountOpen = false;
+	/** Step 39: the Friends Party bar (bottom left) and the play panel (bottom right), like the photo. */
+	private net.aeroclient.social.PartyBar partyBar;
+	private PlayPanel playPanel;
 	private GuiButton quickButton, accountButton;
 	private final List<Object[]> quickRows = new ArrayList<>(); // {label, detail, ServerData or null for the featured server}
 	private int previewX, previewY;
@@ -124,6 +127,13 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.buttonList.add(new GuiButton(ID_HOST, rx, ay + 22, sw, 18, "Host World"));
 		this.buttonList.add(new GuiButton(ID_SOCIAL, rx, ay + 42, sw, 18, "Social"));
 		this.buttonList.add(new GuiButton(ID_COSMETICS, rx, ay + 62, sw, 18, "Cosmetics"));
+
+		// the bottom: the Friends Party bar (left) and the play panel (right)
+		this.partyBar = new net.aeroclient.social.PartyBar(this);
+		if (this.playPanel != null) {
+			this.playPanel.close();
+		}
+		this.playPanel = new PlayPanel(this);
 
 		// the bottom middle: language
 		this.buttonList.add(new AeroButton(ID_LANGUAGE, cx - 9, this.height - 24, 18, 18, "", AeroButton.ICON_GLOBE));
@@ -202,9 +212,20 @@ public class AeroMainMenu extends GuiMainMenu {
 	}
 
 	@Override
+	public void onGuiClosed() {
+		super.onGuiClosed();
+		if (this.playPanel != null) {
+			this.playPanel.close();
+		}
+	}
+
+	@Override
 	public void updateScreen() {
 		super.updateScreen();
 		net.aeroclient.server.ServerStatus.FEATURED.update(); // live player count for Quickplay
+		if (this.playPanel != null) {
+			this.playPanel.update();
+		}
 	}
 
 	@Override
@@ -212,6 +233,11 @@ public class AeroMainMenu extends GuiMainMenu {
 		if (keyCode == 1 && (this.quickOpen || this.accountOpen)) { // Escape closes an open list first
 			this.quickOpen = false;
 			this.accountOpen = false;
+		} else if (keyCode == 1 && this.partyBar != null && (this.partyBar.popupOpen() || this.playPanel.listOpen())) {
+			this.partyBar.closePopup();
+			this.playPanel.closeList();
+		} else if (keyCode == net.aeroclient.social.SocialModule.openKeyCode()) { // "Press P to open Social"
+			this.mc.displayGuiScreen(new net.aeroclient.social.AeroSocialScreen(this));
 		} else if (keyCode == 20) { // T opens the theme test screen
 			this.mc.displayGuiScreen(new AeroThemeTestScreen(this));
 		} else if (keyCode == net.aeroclient.gui.clickgui.ClickGuiScreen.MENU_KEY
@@ -239,6 +265,11 @@ public class AeroMainMenu extends GuiMainMenu {
 
 	@Override
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+		if (mouseButton == 0 && !this.quickOpen && !this.accountOpen && this.partyBar != null) {
+			if (this.partyBar.click(mouseX, mouseY) || this.playPanel.click(mouseX, mouseY)) {
+				return;
+			}
+		}
 		if (mouseButton == 0 && this.quickOpen) {
 			for (int i = 0; i < this.quickRows.size(); i++) {
 				if (Widgets.inside(mouseX, mouseY, this.quickButton.xPosition, quickRowY(i), this.quickButton.width, 20)) {
@@ -359,6 +390,13 @@ public class AeroMainMenu extends GuiMainMenu {
 			drawAccountMenu(mouseX, mouseY);
 		}
 
+		// the party bar and the play panel, under the buttons
+		int bandTop = this.height / 2 + 66;
+		this.partyBar.draw(8, this.height - 23, this.width / 2 - 22, mouseX, mouseY);
+		float pw = Math.min(220, this.width - 8 - (this.width / 2 + 14));
+		float ph = Math.max(34, Math.min(48, this.height - 15 - bandTop));
+		this.playPanel.draw(this.width - 8 - pw, this.height - 15 - ph, pw, ph, mouseX, mouseY);
+
 		AeroBranding.drawVersionText(this.fontRendererObj, this.height);
 		if (isOverVersion(mouseX, mouseY)) { // underline it and say what a click does
 			int w = versionTextWidth();
@@ -366,6 +404,9 @@ public class AeroMainMenu extends GuiMainMenu {
 			net.aeroclient.gui.clickgui.Widgets.handCursor();
 		}
 		this.fontRendererObj.drawStringWithShadow(this.mojangText, this.mojangTextX, this.height - 10, 0xFFB0B0B0);
+
+		this.partyBar.drawPopup(mouseX, mouseY, this.width, this.height);
+		this.playPanel.drawOverlay(mouseX, mouseY, this.width, this.height);
 
 		if (a < 1.0F) { // gentle fade-in when the menu opens
 			Gui.drawRect(0, 0, this.width, this.height, Theme.withAlpha(Theme.background, 1.0F - a));

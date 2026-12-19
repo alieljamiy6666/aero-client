@@ -1,0 +1,464 @@
+package net.aeroclient.social;
+
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import net.aeroclient.AeroClient;
+import net.aeroclient.account.AeroAccount;
+import net.aeroclient.account.AeroHttp;
+import net.aeroclient.toast.Toasts;
+import net.lax1dude.eaglercraft.internal.AeroExtras;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.ResourceLocation;
+
+/**
+ * Friends Party (Step 39): a few friends who play together. Up to 8 people,
+ * one leader. Anyone in it can invite their own friends; the leader picks a
+ * server and presses Play, and everyone's game follows. The party has a voice
+ * chat (party.js in the browser): everyone hears everyone, through the relay.
+ *
+ * The party itself lives on the Aero server; this keeps the game's copy up to
+ * date from the live connection ("party" events) and runs the voice chat.
+ */
+public final class Party {
+
+	/** Someone in the party. */
+	public static final class Member {
+		public final String name;
+		public int skin;
+		public boolean online, voice, muted;
+
+		Member(String name) {
+			this.name = name;
+		}
+	}
+
+	/** An invite waiting for you. */
+	public static final class Invite {
+		public final int party, size;
+		public final String from;
+
+		Invite(int party, String from, int size) {
+			this.party = party;
+			this.from = from;
+			this.size = size;
+		}
+	}
+
+	private static final ResourceLocation ENGINE = new ResourceLocation("aeroclient/party.js");
+
+	private static int id = 0; // 0: not in a party
+	private static String leader = "";
+	private static final List<Member> members = new ArrayList<>();
+	private static final List<Invite> invites = new ArrayList<>();
+	private static int max = 8;
+	private static boolean loading = false;
+
+	// the voice chat
+	private static boolean engineLoaded = false;
+	private static boolean inVoice = false, joiningVoice = false, voiceUnavailable = false, leftVoiceByHand = false;
+	private static boolean muted = false, mutedSet = false;
+	private static String sentPeers = "";
+	private static final Set<String> talking = new HashSet<>();
+	private static long lastTalkPoll = 0L;
+
+	private Party() {
+	}
+
+	// ---------------- what the menus show ----------------
+
+	public static boolean inParty() {
+		return id != 0;
+	}
+
+	public static int id() {
+		return id;
+	}
+
+	public static String leader() {
+		return leader;
+	}
+
+	public static boolean isLeader() {
+		return inParty() && leader.equalsIgnoreCase(me());
+	}
+
+	public static List<Member> members() {
+		return Collections.unmodifiableList(members);
+	}
+
+	public static List<Invite> invites() {
+		return Collections.unmodifiableList(invites);
+	}
+
+	public static int max() {
+		return max;
+	}
+
+	public static String me() {
+		return AeroAccount.getUsername();
+	}
+
+	public static boolean isMember(String name) {
+		for (Member m : members) {
+			if (m.name.equalsIgnoreCase(name)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** True when this browser can do the party voice chat (the desktop test build can't). */
+	public static boolean voiceSupported() {
+		loadEngine();
+		return AeroExtras.partySupported();
+	}
+
+	public static boolean inVoice() {
+		return inVoice;
+	}
+
+	public static boolean muted() {
+		return muted;
+	}
+
+	public static boolean noMic() {
+		return inVoice && AeroExtras.partyNoMic();
+	}
+
+	public static boolean isTalking(String name) {
+		return talking.contains(name.toLowerCase());
+	}
+
+	/** Everyone talking right now (for the in-game list). */
+	public static List<String> talkingNow() {
+		List<String> out = new ArrayList<>();
+		for (Member m : members) {
+			if (talking.contains(m.name.toLowerCase())) {
+				out.add(m.name);
+			}
+		}
+		return out;
+	}
+
+	// ---------------- keeping up to date ----------------
+
+	/** Gets the party (and invites) from the server. */
+	static void load() {
+		if (!Social.available() || loading) {
+			return;
+		}
+		loading = true;
+		AeroHttp.request("/api/party", null, AeroAccount.getToken(), (status, json) -> {
+			loading = false;
+			if (status != 200) {
+				return;
+			}
+			apply(json.optJSONObject("party"));
+			max = json.optInt("max", 8);
+			invites.clear();
+			JSONArray a = json.optJSONArray("invites");
+			for (int i = 0; a != null && i < a.length(); i++) {
+				JSONObject o = a.optJSONObject(i);
+				if (o != null && o.optInt("party") != id) {
+					invites.add(new Invite(o.optInt("party"), o.optString("from", ""), o.optInt("size", 1)));
+				}
+			}
+			Social.changed();
+		});
+	}
+
+	/** The party as the server sees it (null: not in one). */
+	private static void apply(JSONObject p) {
+		if (p == null) {
+			id = 0;
+			leader = "";
+			members.clear();
+			stopVoice(false);
+			Social.changed();
+			return;
+		}
+		id = p.optInt("id");
+		leader = p.optString("leader", "");
+		max = p.optInt("max", max);
+		members.clear();
+		JSONArray a = p.optJSONArray("members");
+		for (int i = 0; a != null && i < a.length(); i++) {
+			JSONObject o = a.optJSONObject(i);
+			if (o == null) {
+				continue;
+			}
+			Member m = new Member(o.optString("name", ""));
+			m.skin = o.optInt("skin", 0);
+			m.online = o.optBoolean("online");
+			m.voice = o.optBoolean("voice");
+			m.muted = o.optBoolean("muted");
+			members.add(m);
+			Social.skins.put(m.name, m.skin); // their face, even if they're not your friend
+		}
+		for (int i = invites.size() - 1; i >= 0; i--) {
+			if (invites.get(i).party == id) {
+				invites.remove(i);
+			}
+		}
+		if (inVoice) {
+			sendPeers();
+		}
+		Social.changed();
+	}
+
+	static void reset() {
+		stopVoice(false);
+		id = 0;
+		leader = "";
+		members.clear();
+		invites.clear();
+		voiceUnavailable = false;
+		leftVoiceByHand = false;
+	}
+
+	/** Events from the live connection. */
+	static void handle(JSONObject e) {
+		switch (e.optString("type", "")) {
+		case "party": {
+			boolean was = inParty();
+			String oldLeader = leader;
+			apply(e.optJSONObject("party"));
+			if (e.optBoolean("kicked")) {
+				Toasts.warning("Out of the party", e.optString("by", "The leader") + " took you out of the party.");
+			} else if (!e.optString("left", "").isEmpty() && inParty()) {
+				Toasts.show(Toasts.Kind.INFO, "party", e.optString("left") + " left the party", "", 3000L);
+			} else if (was && inParty() && !oldLeader.equalsIgnoreCase(leader) && isLeader()) {
+				Toasts.info("You lead the party now", "You pick where the party plays.");
+			}
+			break;
+		}
+		case "party-invite": {
+			int pid = e.optInt("party");
+			for (int i = invites.size() - 1; i >= 0; i--) {
+				if (invites.get(i).party == pid) {
+					invites.remove(i);
+				}
+			}
+			invites.add(0, new Invite(pid, e.optString("from", ""), e.optInt("size", 1)));
+			SocialModule.notifyPartyInvite(e.optString("from", ""));
+			Social.changed();
+			break;
+		}
+		case "party-declined":
+			Toasts.show(Toasts.Kind.INFO, "party", e.optString("name") + " can't join right now", "", 3000L);
+			break;
+		case "party-play":
+			SocialModule.followParty(e.optString("by", ""), e.optString("address", ""), e.optString("name", ""));
+			break;
+		case "party-rtc": {
+			JSONObject data = e.optJSONObject("data");
+			if (inVoice && data != null) {
+				AeroExtras.partySignal(e.optString("from", ""), data.toString());
+			}
+			break;
+		}
+		default:
+			break;
+		}
+	}
+
+	/** Every game tick (from Social): the voice chat. */
+	static void tick() {
+		if (!inParty() || members.size() < 2) {
+			if (inVoice) {
+				stopVoice(false);
+			}
+			if (!inParty()) {
+				leftVoiceByHand = false;
+			}
+			return;
+		}
+		if (!inVoice && !joiningVoice && !voiceUnavailable && !leftVoiceByHand && SocialModule.partyVoiceOn()
+				&& Social.isLive() && voiceSupported()) {
+			startVoice();
+		}
+		if (inVoice) {
+			String s;
+			int n = 0;
+			while ((s = AeroExtras.partyTake()) != null && n++ < 50) {
+				try {
+					JSONObject o = new JSONObject(s);
+					Social.liveSend(new JSONObject().put("type", "party-rtc").put("to", o.optString("to"))
+							.put("data", o.optJSONObject("data")));
+				} catch (Throwable t) {
+				}
+			}
+			long now = System.currentTimeMillis();
+			if (now - lastTalkPoll > 150L) {
+				lastTalkPoll = now;
+				talking.clear();
+				try {
+					JSONArray a = new JSONArray(AeroExtras.partyTalking());
+					for (int i = 0; i < a.length(); i++) {
+						talking.add(a.optString(i).toLowerCase());
+					}
+				} catch (Throwable t) {
+				}
+			}
+		}
+	}
+
+	private static void loadEngine() {
+		if (engineLoaded) {
+			return;
+		}
+		engineLoaded = true;
+		try (InputStream in = Minecraft.getMinecraft().getResourceManager().getResource(ENGINE).getInputStream()) {
+			java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+			byte[] buf = new byte[8192];
+			int r;
+			while ((r = in.read(buf)) > 0) {
+				out.write(buf, 0, r);
+			}
+			AeroExtras.callsInstall(new String(out.toByteArray(), StandardCharsets.UTF_8));
+		} catch (Throwable t) {
+			AeroClient.LOGGER.warn("Couldn't load the party voice engine: " + t);
+		}
+	}
+
+	private static void startVoice() {
+		joiningVoice = true;
+		if (!mutedSet) {
+			muted = SocialModule.partyStartMuted();
+			mutedSet = true;
+		}
+		AeroHttp.request("/api/turn", null, AeroAccount.getToken(), (status, json) -> {
+			joiningVoice = false;
+			if (!inParty()) {
+				return;
+			}
+			if (status != 200) {
+				if (status == 503) {
+					voiceUnavailable = true; // this Aero server has no relay: no voice chat (the party still works)
+					Toasts.show(Toasts.Kind.INFO, "partyvoice", "No party voice chat",
+							"Voice chat isn't turned on for this Aero server yet.", 4000L);
+				}
+				return;
+			}
+			JSONArray servers = json.optJSONArray("iceServers");
+			JSONObject o = new JSONObject().put("me", me()).put("muted", muted)
+					.put("iceServers", servers == null ? new JSONArray() : servers)
+					.put("policy", json.optString("policy", "relay"));
+			AeroExtras.partyJoin(o.toString());
+			inVoice = true;
+			sentPeers = "";
+			post("/api/party/voice", new JSONObject().put("voice", true).put("muted", muted), null);
+			sendPeers();
+		});
+	}
+
+	/** Leaves the voice chat (byHand: the player pressed leave, so don't join again by itself). */
+	private static void stopVoice(boolean byHand) {
+		if (byHand) {
+			leftVoiceByHand = true;
+		}
+		if (!inVoice) {
+			return;
+		}
+		inVoice = false;
+		sentPeers = "";
+		talking.clear();
+		AeroExtras.partyLeave();
+		if (inParty()) {
+			post("/api/party/voice", new JSONObject().put("voice", false), null);
+		}
+	}
+
+	/** Tells party.js who else is in the voice chat. */
+	private static void sendPeers() {
+		JSONArray a = new JSONArray();
+		for (Member m : members) {
+			if (m.voice && m.online && !m.name.equalsIgnoreCase(me())) {
+				a.put(m.name);
+			}
+		}
+		String s = a.toString();
+		if (!s.equals(sentPeers)) {
+			sentPeers = s;
+			AeroExtras.partyPeers(s);
+		}
+	}
+
+	// ---------------- things the player does ----------------
+
+	private static void post(String path, JSONObject body, Social.Done done) {
+		AeroHttp.request(path, body, AeroAccount.getToken(), (status, json) -> {
+			boolean ok = status == 200;
+			String msg = ok ? "" : status == 0 ? "Couldn't reach the Aero server." : json.optString("error", "Something went wrong.");
+			if (ok && json.has("party")) {
+				apply(json.optJSONObject("party"));
+			}
+			if (done != null) {
+				done.done(ok, msg, json);
+			}
+		});
+	}
+
+	public static void invite(String name, Social.Done done) {
+		post("/api/party/invite", new JSONObject().put("name", name), done);
+	}
+
+	public static void accept(Invite inv, Social.Done done) {
+		invites.remove(inv);
+		leftVoiceByHand = false;
+		post("/api/party/accept", new JSONObject().put("party", inv.party), done);
+	}
+
+	public static void decline(Invite inv) {
+		invites.remove(inv);
+		Social.changed();
+		post("/api/party/decline", new JSONObject().put("party", inv.party), null);
+	}
+
+	public static void leave(Social.Done done) {
+		stopVoice(false);
+		post("/api/party/leave", new JSONObject(), done);
+	}
+
+	public static void kick(String name, Social.Done done) {
+		post("/api/party/kick", new JSONObject().put("name", name), done);
+	}
+
+	public static void promote(String name, Social.Done done) {
+		post("/api/party/promote", new JSONObject().put("name", name), done);
+	}
+
+	/** The leader pressed Play: everyone else gets sent to the same server. */
+	public static void play(String address, String name, Social.Done done) {
+		post("/api/party/play", new JSONObject().put("address", address).put("name", name), done);
+	}
+
+	public static void setMuted(boolean on) {
+		muted = on;
+		mutedSet = true;
+		AeroExtras.partyMute(on);
+		if (inVoice) {
+			post("/api/party/voice", new JSONObject().put("muted", on), null);
+		}
+	}
+
+	/** The voice chat button: join it again, or leave it (and stay out until pressed again). */
+	public static void toggleVoice() {
+		if (inVoice) {
+			stopVoice(true);
+		} else {
+			leftVoiceByHand = false;
+			voiceUnavailable = false;
+		}
+		Social.changed();
+	}
+}

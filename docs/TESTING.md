@@ -700,3 +700,35 @@ Found while testing:
 - A new group didn't open by itself when the list was still loading; it now
   opens as soon as the list has it.
 - The "Send Friend Request" button was narrower than its words; it fits now.
+
+## Version 2.9.0 (Step 39): Friends Party
+
+Server: 40 tests pass, 7 of them new: inviting (friends only), joining, the
+8-person limit, leaving and the next leader, kick and promote (leader only),
+the leader's Play (only real server addresses, sent to everyone else), voice
+details only between people in the party's voice chat, going offline (out of
+voice, shown offline), dropping out after 10 minutes offline, invites running
+out, declining, and deleting an account.
+
+Browser (`tests/browser/party.mjs`, three Chrome pages with Chrome's pretend
+microphone): everyone connects to everyone, B hears A talking, muting A
+makes A quiet, C leaving drops C for the others, C comes back, someone not in
+the party can't reach it, no page errors. Passed 3 times in a row.
+
+Desktop test build (1166x518, GUI scale 2) with a local test server and bots:
+
+| What | Result |
+| --- | --- |
+| Main menu | Party bar bottom left with "Press P to open Social"; play panel bottom right with Singleplayer / Multiplayer, the server, its status, Play and Recent |
+| SamBot invites you | The bar shows "SamBot invited you" with join and no; join puts you in the party (bar: SamBot with the leader line, you) |
+| + on the bar | A list of online friends who aren't in the party; picking ZoeBot invites her; she joins and her face shows up |
+| SamBot (leader) presses Play | "Joining Test Server with the party" and the game goes there by itself (from the menu) |
+| Same, while you're in a world | A pop-up says where the party went; Play on the main menu is set to that server |
+| SamBot makes you leader | "You lead the party now"; the Play tooltip says it takes your whole party |
+| Recent | The list opens upward; All servers... opens the server list |
+| P on the main menu | Opens Social; the party shows above your name; ... on a friend says "Invite to party" (or "In your party") |
+| Invite in Social | "SamBot's party" with join and no above your name; join works |
+| All 160 modules on | "160 on, 0 failed", settings tests all OK, no errors |
+
+The browser test on GitHub now also has the helper invite each browser's
+account to a party and joins it from the game.

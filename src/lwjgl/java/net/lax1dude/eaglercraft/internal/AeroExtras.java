@@ -134,6 +134,47 @@ public class AeroExtras {
 	public static void backToLauncher() {
 	}
 
+	// ---------------- the Friends Party voice chat (browser only) ----------------
+
+	public static boolean partySupported() {
+		return false;
+	}
+
+	public static void partyJoin(String json) {
+	}
+
+	public static void partyPeers(String json) {
+	}
+
+	public static void partySignal(String from, String json) {
+	}
+
+	public static String partyTake() {
+		return null;
+	}
+
+	public static void partyMute(boolean on) {
+	}
+
+	public static void partyLeave() {
+	}
+
+	public static String partyState() {
+		return "off";
+	}
+
+	public static String partyTalking() {
+		return "[]";
+	}
+
+	public static String partyConnected() {
+		return "[]";
+	}
+
+	public static boolean partyNoMic() {
+		return false;
+	}
+
 	// ---------------- calls (voice and screen sharing): browser only ----------------
 
 	public static void callsInstall(String code) {

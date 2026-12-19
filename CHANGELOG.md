@@ -13,6 +13,41 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [2.9.0] - 2026-12-19
+
+Step 39 (Part 2): the Friends Party, from your photo.
+
+### Added
+- **Friends Party:** play together with up to **8 friends**. Anyone in the
+  party can invite their own friends; one person leads.
+- **The party bar** at the bottom left of the main menu, like your photo:
+  everyone's faces (a yellow line on the leader, a green ring around whoever
+  is talking, a red dot when someone is muted), then **invite** (pick an
+  online friend), the **microphone** and **leave**, with "Press P to open
+  Social" above it. Click a face to message them, or (if you lead) make them
+  leader or take them out. A party invite shows right there with join and
+  no buttons.
+- **The play panel** at the bottom right, like your photo:
+  **Singleplayer | Multiplayer** tabs, the server with its picture, players
+  online and ping, a big green **Play** button, and **Recent** servers.
+  When you lead a party, Play takes **the whole party** to the server: their
+  games follow by themselves (if they're on a menu; if they're in a world,
+  they get told and Play takes them there).
+- **Party voice chat:** everyone in the party hears everyone (through the
+  relay, so nobody sees anyone's IP address). Mute with the microphone
+  button. While playing, a small list on the left shows who's talking.
+- Social: your party above your name (faces, voice, leave), invites to answer
+  there too, and **Invite to party** in every friend's ... menu.
+- **P on the main menu** opens Social too.
+- Aero Social mod settings: Party Voice Chat, Start Muted, Follow The Party,
+  Party Invite Pop-ups, Who's Talking.
+
+### Notes
+- Playing your singleplayer world with the party comes with Host World
+  (Step 40). For now the Singleplayer tab opens your worlds just for you.
+- Someone who closes the game leaves the voice chat; after 10 minutes offline
+  they leave the party too.
+
 ## [2.8.1] - 2026-12-19
 
 ### Fixed

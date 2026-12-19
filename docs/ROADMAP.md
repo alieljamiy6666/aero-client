@@ -276,14 +276,18 @@ You sent photos of OneClient's launcher and asked for the same order:
 - Calls need the relay set up once on your Aero server (docs/SERVER.md,
   "Voice calls and screen share"). Chat and pictures work without it.
 
-## Step 39: Friends Party → v2.9.0
+## Step 39: Friends Party → v2.9.0 ✅ done
 
-From your photo: a **party bar** at the bottom left (your friends' faces,
-mute and invite buttons, "Press P to open Social"), and a panel at the bottom
-right with **Singleplayer | Multiplayer** tabs: the server, players online,
-ping, a big **Play** button that takes the whole party, and recent servers.
-The party has its own voice chat. The Singleplayer tab plays your world with
-the party, so it needs Step 40.
+- A party of up to 8 friends with a leader; anyone in it can invite their
+  own friends. Invites, leaving, making someone leader, taking someone out.
+- The **party bar** at the bottom left of the main menu from your photo
+  (faces with who's talking, invite, microphone, leave, "Press P to open
+  Social"), and the **play panel** at the bottom right (Singleplayer |
+  Multiplayer, the server, players online, ping, Play, Recent servers).
+- The leader's **Play** takes the whole party to the server.
+- **Party voice chat** for everyone in the party, through the relay; a "who's
+  talking" list while playing.
+- The Singleplayer tab plays your worlds alone until Step 40.
 
 ## Step 40 (your Step 8): Play your world with friends → v3.0.0
 

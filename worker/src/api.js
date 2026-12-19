@@ -11,8 +11,11 @@ import {
 	readMessages, removeFriend, renameGroup, report, sendMessage, sendRequest, setStatus, SOCIAL_SCHEMA, unblock
 } from "./social.js";
 import { download, forgetMedia, MAX_MEDIA, MEDIA_SCHEMA, upload } from "./media.js";
+import { accept as partyAccept, decline as partyDecline, forgetParty, invite as partyInvite, kick as partyKick,
+	leave as partyLeave, myParty, PARTY_SCHEMA, play as partyPlay, promote as partyPromote, voice as partyVoice
+} from "./party.js";
 
-export const SERVER_VERSION = 3;
+export const SERVER_VERSION = 4;
 
 const DAY = 24 * 60 * 60 * 1000;
 const SESSION_DAYS = 60;
@@ -46,6 +49,7 @@ export function ready(hub) {
 		hub.sql.exec(PRESENCE_SCHEMA);
 		hub.sql.exec(SOCIAL_SCHEMA);
 		hub.sql.exec(MEDIA_SCHEMA);
+		hub.sql.exec(PARTY_SCHEMA);
 		hub.schemaReady = true;
 	}
 }
@@ -258,7 +262,21 @@ const SOCIAL_POSTS = {
 	"/api/groups/rename": (hub, me, b, t) => renameGroup(hub, me, b, t),
 	"/api/messages/send": (hub, me, b, t) => sendMessage(hub, me, b, t),
 	"/api/media/upload": (hub, me, b, t) => ({ ...upload(hub, me, b, t), notify: [] }),
+	// Friends Party (Step 39)
+	"/api/party/invite": (hub, me, b, t) => partyInvite(hub, me, b, t, online(hub)),
+	"/api/party/accept": (hub, me, b, t) => partyAccept(hub, me, b, t, online(hub)),
+	"/api/party/decline": (hub, me, b) => partyDecline(hub, me, b),
+	"/api/party/leave": (hub, me, b, t) => partyLeave(hub, me, b, t, online(hub)),
+	"/api/party/kick": (hub, me, b, t) => partyKick(hub, me, b, t, online(hub)),
+	"/api/party/promote": (hub, me, b, t) => partyPromote(hub, me, b, t, online(hub)),
+	"/api/party/play": (hub, me, b, t) => partyPlay(hub, me, b, t, online(hub)),
+	"/api/party/voice": (hub, me, b, t) => partyVoice(hub, me, b, t, online(hub)),
 };
+
+/** Who has the game open (a live connection) right now. */
+function online(hub) {
+	return id => hub.socketCount ? hub.socketCount(id) > 0 : false;
+}
 
 // how many of each a player may do (per window), so nobody can flood others
 const SOCIAL_LIMITS = {
@@ -267,11 +285,15 @@ const SOCIAL_LIMITS = {
 	"/api/groups/create": [10, DAY],
 	"/api/messages/send": [40, 60 * 1000],
 	"/api/media/upload": [30, 60 * 60 * 1000],
+	"/api/party/invite": [60, DAY],
+	"/api/party/play": [30, 60 * 60 * 1000],
+	"/api/party/voice": [120, 60 * 60 * 1000],
 };
 
 async function social(hub, request, path, url, body) {
 	const isPost = request.method === "POST" && SOCIAL_POSTS[path];
-	const isGet = request.method === "GET" && (path === "/api/social" || path === "/api/messages" || path === "/api/media");
+	const isGet = request.method === "GET" && (path === "/api/social" || path === "/api/messages" || path === "/api/media"
+		|| path === "/api/party");
 	if (!isPost && !isGet) {
 		return fail(404, "Not found.");
 	}
@@ -285,6 +307,9 @@ async function social(hub, request, path, url, body) {
 	}
 	if (path === "/api/social") {
 		return json(200, overview(hub, me, id => hub.socketCount ? hub.socketCount(id) > 0 : false));
+	}
+	if (path === "/api/party") {
+		return json(200, myParty(hub, me, online(hub), t));
 	}
 	if (path === "/api/media") {
 		const r = download(hub, me, url.searchParams.get("id"), chat => canSeeChat(hub, me.id, chat));
@@ -459,6 +484,11 @@ async function deleteAccount(hub, request, body) {
 	}
 	hub.sql.exec("DELETE FROM sessions WHERE account_id = ?", account.id);
 	forgetPresence(hub, account.id);
+	for (const n of forgetParty(hub, account.id, online(hub))) {
+		if (hub.liveSend) {
+			hub.liveSend(n.to, n.event);
+		}
+	}
 	forgetSocial(hub, account.id);
 	forgetMedia(hub, account.id);
 	hub.sql.exec("DELETE FROM accounts WHERE id = ?", account.id);

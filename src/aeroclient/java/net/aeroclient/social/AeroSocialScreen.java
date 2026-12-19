@@ -195,6 +195,12 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 
 	// ---------------- pages ----------------
 
+	/** Opens the chat with a friend (from the party bar's "Message"). */
+	public void openChatWith(String name) {
+		this.openWhenLoaded = null;
+		openChat(Social.dmKey(name));
+	}
+
 	private void openChat(String key) {
 		if (key.startsWith("g:")) {
 			try {
@@ -247,22 +253,7 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 
 	/** A player's face (their preset skin; yours is your own skin). */
 	private void head(String name, float x, float y, float size) {
-		ResourceLocation skin;
-		if (name.equalsIgnoreCase(AeroAccount.getUsername())) {
-			skin = EaglerProfile.getActiveSkinResourceLocation();
-		} else {
-			Integer id = Social.skins.get(name);
-			skin = DefaultSkins.getSkinFromId(id == null ? 0 : id).location;
-		}
-		this.mc.getTextureManager().bindTexture(skin);
-		GlStateManager.enableBlend();
-		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-		GlStateManager.pushMatrix();
-		GlStateManager.translate(x, y, 0.0F);
-		GlStateManager.scale(size / 8.0F, size / 8.0F, 1.0F);
-		Gui.drawScaledCustomSizeModalRect(0, 0, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
-		Gui.drawScaledCustomSizeModalRect(0, 0, 40.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
-		GlStateManager.popMatrix();
+		Social.drawHead(name, x, y, size);
 	}
 
 	/** A group's picture: two faces on top of each other. */
@@ -607,7 +598,8 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 			focusOnly(this.pickSearch);
 		});
 
-		float top = this.winY + 30, bottom = this.winY + this.winH - 30;
+		boolean partyStrip = Party.inParty() || !Party.invites().isEmpty();
+		float top = this.winY + 30, bottom = this.winY + this.winH - 30 - (partyStrip ? 24 : 0);
 		float rowH = 26, y = top - this.listScroll;
 		List<Row> rows = rows();
 		RenderUtil.pushClip(this.winX + 3, top, this.rightX - 2, bottom);
@@ -653,6 +645,10 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		RenderUtil.popClip();
 		this.listMax = Math.max(0, (y + this.listScroll) - bottom + 4);
 
+		if (partyStrip) {
+			drawPartyStrip(mx, my, x, bottom + 2, w);
+		}
+
 		// you, and the Friends button
 		float by = this.winY + this.winH - 26;
 		RenderUtil.rect(x, by - 3, x + w, by - 2, 0x12FFFFFF);
@@ -669,6 +665,63 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		if (!Social.incoming.isEmpty()) {
 			badge(x + w + 3, by + 2, Social.incoming.size());
 		}
+	}
+
+	/** Your Friends Party (Step 39) above your name: faces, voice and leave; or an invite to answer. */
+	private void drawPartyStrip(float mx, float my, float x, float y, float w) {
+		RenderUtil.roundedRect(x - 2, y, w + 4, 20, 6.0F, 0x1A3B82F6);
+		if (!Party.invites().isEmpty()) {
+			Party.Invite inv = Party.invites().get(0);
+			head(inv.from, x + 2, y + 4, 12);
+			this.fontRendererObj.drawString(TextUtil.trim(this.fontRendererObj, inv.from + "'s party", (int) w - 58), x + 18,
+					y + 6, 0xFFFFFFFF, false);
+			button(mx, my, x + w - 38, y + 2, 18, 16, "", PixelIcons.CHECK, B_GREEN, "Join the party",
+					() -> Party.accept(inv, (ok, msg, j) -> say(ok ? "You joined " + inv.from + "'s party." : msg)));
+			button(mx, my, x + w - 18, y + 2, 18, 16, "", PixelIcons.CLOSE, B_NORMAL, "Not now", () -> Party.decline(inv));
+			return;
+		}
+		float hx = x + 2;
+		int shown = 0;
+		int room = (int) ((w - 44) / 13);
+		for (Party.Member m : Party.members()) {
+			if (shown >= room) {
+				this.fontRendererObj.drawString("+" + (Party.members().size() - shown), hx, y + 6, 0xFF94A3B8, false);
+				break;
+			}
+			if (Party.isTalking(m.name)) {
+				RenderUtil.roundedRect(hx - 1.5F, y + 2.5F, 15, 15, 3.0F, 0xFF22C55E);
+			}
+			head(m.name, hx, y + 4, 12);
+			if (!m.online) {
+				RenderUtil.rect(hx, y + 4, hx + 12, y + 16, 0x99000000);
+			}
+			if (m.name.equalsIgnoreCase(Party.leader())) {
+				RenderUtil.rect(hx + 3, y + 2, hx + 9, y + 3.5F, 0xFFFACC15);
+			}
+			if (Widgets.inside(mx, my, hx, y + 4, 12, 12)) {
+				this.tip = m.name + (m.name.equalsIgnoreCase(Party.leader()) ? " (leader)" : "")
+						+ (!m.online ? " - offline" : m.voice ? (m.muted ? " - muted" : " - in voice") : "");
+			}
+			hx += 13;
+			shown++;
+		}
+		if (shown == Party.members().size() && hx + 30 < x + w - 40) {
+			this.fontRendererObj.drawString("Party", hx + 3, y + 6, 0xFF8B95A5, false);
+		}
+		if (Party.members().size() >= 2 && Party.voiceSupported()) {
+			boolean v = Party.inVoice();
+			button(mx, my, x + w - 38, y + 2, 18, 16, "", PixelIcons.MIC, !v ? B_NORMAL : Party.muted() ? B_DANGER : B_GREEN,
+					!v ? "Join the voice chat" : Party.muted() ? "Unmute" : "Mute", () -> {
+						if (!Party.inVoice()) {
+							Party.toggleVoice();
+						} else {
+							Party.setMuted(!Party.muted());
+						}
+					});
+		}
+		button(mx, my, x + w - 18, y + 2, 18, 16, "", PixelIcons.BACK, B_NORMAL, "Leave the party",
+				() -> confirm("Leave the party?", new String[] { "Leave", "Cancel" },
+						new Runnable[] { () -> Party.leave(null), null }));
 	}
 
 	// ---------------- a chat ----------------
@@ -1058,7 +1111,10 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 	}
 
 	private void friendMenu(String name) {
-		confirm(name, new String[] { "Remove friend", "Block", "Report", "Cancel" }, new Runnable[] {
+		boolean inMine = Party.isMember(name);
+		confirm(name, new String[] { inMine ? "In your party" : "Invite to party", "Remove friend", "Block", "Report", "Cancel" },
+				new Runnable[] { inMine ? null : () -> Party.invite(name, (ok, msg, j) -> say(ok ? "Invited " + name
+						+ " to your party." : msg)),
 				() -> confirm("Remove " + name + " from your friends?", new String[] { "Remove", "Cancel" },
 						new Runnable[] { () -> Social.removeFriend(name, (ok, m, j) -> goFriends(TAB_ONLINE)), null }),
 				() -> confirm("Block " + name + "? They can't message, call or find you (they aren't told).",

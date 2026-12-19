@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Aero Client party voice test</title></head>
+<body style="background:#223;color:#fff;font:14px sans-serif">
+<!-- A stand-in for the game in tests/browser/party.mjs: it does what the
+     game's Java code does (net.aeroclient.social.Party) for the party's voice
+     chat, so party.js and the Aero server are tested together. -->
+<pre id="log"></pre>
+<script src="party.js"></script>
+<script>
+var q = new URLSearchParams(location.search);
+var server = q.get("server"), token = q.get("token"), me = q.get("me");
+var events = [], party = null;
+function log(s) { events.push(s); document.getElementById("log").textContent += s + "\n"; }
+var ws = new WebSocket(server.replace(/^http/, "ws") + "/api/live?t=" + token);
+ws.onopen = function () { log("live"); };
+function post(path, body) {
+	return fetch(server + path, { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+		body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); });
+}
+function voicePeers() {
+	if (!party) return [];
+	return party.members.filter(function (m) { return m.voice && m.online; }).map(function (m) { return m.name; });
+}
+ws.onmessage = function (e) {
+	var m = JSON.parse(e.data);
+	if (m.type === "party") {
+		party = m.party;
+		log("party " + (party ? voicePeers().join(",") : "none"));
+		AeroParty.peers(voicePeers());
+	}
+	if (m.type === "party-rtc") { AeroParty.signal(m.from, m.data); }
+};
+setInterval(function () {
+	var s;
+	while ((s = AeroParty.take()) !== null) {
+		var o = JSON.parse(s);
+		ws.send(JSON.stringify({ type: "party-rtc", to: o.to, data: o.data }));
+	}
+}, 50);
+// what the game does when you join the party's voice chat
+function joinVoice() {
+	return fetch(server + "/api/turn", { headers: { Authorization: "Bearer " + token } }).then(function (r) { return r.json(); })
+		.then(function (j) {
+			AeroParty.join({ me: me, iceServers: j.iceServers, policy: j.policy });
+			return post("/api/party/voice", { voice: true, muted: false });
+		}).then(function (r) { party = r.party; AeroParty.peers(voicePeers()); log("in voice"); });
+}
+function leaveVoice() {
+	AeroParty.leave();
+	return post("/api/party/voice", { voice: false });
+}
+</script>
+</body>
+</html>

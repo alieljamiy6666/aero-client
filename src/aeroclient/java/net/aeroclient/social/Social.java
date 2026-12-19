@@ -216,6 +216,26 @@ public final class Social {
 		return null;
 	}
 
+	/** Draws someone's face (their built-in skin; yours is your own skin). */
+	public static void drawHead(String name, float x, float y, float size) {
+		net.minecraft.util.ResourceLocation skin;
+		if (name.equalsIgnoreCase(AeroAccount.getUsername())) {
+			skin = net.lax1dude.eaglercraft.profile.EaglerProfile.getActiveSkinResourceLocation();
+		} else {
+			Integer id = skins.get(name);
+			skin = net.lax1dude.eaglercraft.profile.DefaultSkins.getSkinFromId(id == null ? 0 : id).location;
+		}
+		net.minecraft.client.Minecraft.getMinecraft().getTextureManager().bindTexture(skin);
+		net.lax1dude.eaglercraft.opengl.GlStateManager.enableBlend();
+		net.lax1dude.eaglercraft.opengl.GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		net.lax1dude.eaglercraft.opengl.GlStateManager.pushMatrix();
+		net.lax1dude.eaglercraft.opengl.GlStateManager.translate(x, y, 0.0F);
+		net.lax1dude.eaglercraft.opengl.GlStateManager.scale(size / 8.0F, size / 8.0F, 1.0F);
+		net.minecraft.client.gui.Gui.drawScaledCustomSizeModalRect(0, 0, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
+		net.minecraft.client.gui.Gui.drawScaledCustomSizeModalRect(0, 0, 40.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
+		net.lax1dude.eaglercraft.opengl.GlStateManager.popMatrix();
+	}
+
 	public static String dmKey(String name) {
 		return "dm:" + name.toLowerCase();
 	}
@@ -257,6 +277,7 @@ public final class Social {
 					liveUp = true;
 					liveBackoff = 3000L;
 					refresh(); // catch up on anything that happened while we weren't connected
+					Party.load();
 				}
 				IWebSocketFrame f;
 				while ((f = live.getNextStringFrame()) != null) {
@@ -278,6 +299,7 @@ public final class Social {
 			refresh();
 		}
 		Calls.tick();
+		Party.tick();
 	}
 
 	private static void openLive(String token) {
@@ -340,6 +362,7 @@ public final class Social {
 		sentSkin = -2;
 		loadedOnce = false;
 		Calls.reset();
+		Party.reset();
 		changed();
 	}
 
@@ -399,6 +422,13 @@ public final class Social {
 		case "call-failed":
 		case "rtc":
 			Calls.handle(e);
+			break;
+		case "party":
+		case "party-invite":
+		case "party-declined":
+		case "party-play":
+		case "party-rtc":
+			Party.handle(e);
 			break;
 		default:
 			break;

@@ -165,11 +165,13 @@ jobs:
       # Two Chrome pages call each other through a test Aero server of their own (so its
       # sign-up limit isn't shared with the test above): ringing, the call connecting,
       # sound both ways, screen sharing on and off, hanging up, and strangers can't call.
-      - name: Test voice calls and screen sharing
+      - name: Test voice calls, screen sharing and party voice chat
         run: |
           (cd worker && node test/devserver.mjs 8788 > /tmp/aero-call-server.log 2>&1 &)
           sleep 2
           xvfb-run -a node tests/browser/calls.mjs http://localhost:8788
+          # Friends Party voice chat: three Chrome pages, everyone hears everyone, mute, leave, rejoin
+          xvfb-run -a node tests/browser/party.mjs http://localhost:8788
 
   # Puts the tested web build online with GitHub Pages, free:
   #   https://alieljamiy6666.github.io/aero-client/

@@ -296,6 +296,41 @@ public class AeroExtras {
 	@JSBody(script = "try { if (window.AeroCalls) window.AeroCalls.hangup(); } catch (e) {}")
 	public static native void callHangup();
 
+	// ---------------- the Friends Party voice chat (party.js) ----------------
+
+	@JSBody(script = "try { return !!(window.AeroParty && window.AeroParty.supported()); } catch (e) { return false; }")
+	public static native boolean partySupported();
+
+	@JSBody(params = { "json" }, script = "try { window.AeroParty.join(json); } catch (e) {}")
+	public static native void partyJoin(String json);
+
+	@JSBody(params = { "json" }, script = "try { window.AeroParty.peers(json); } catch (e) {}")
+	public static native void partyPeers(String json);
+
+	@JSBody(params = { "from", "json" }, script = "try { window.AeroParty.signal(from, json); } catch (e) {}")
+	public static native void partySignal(String from, String json);
+
+	@JSBody(script = "try { return window.AeroParty ? window.AeroParty.take() : null; } catch (e) { return null; }")
+	public static native String partyTake();
+
+	@JSBody(params = { "on" }, script = "try { window.AeroParty.mute(on); } catch (e) {}")
+	public static native void partyMute(boolean on);
+
+	@JSBody(script = "try { if (window.AeroParty) window.AeroParty.leave(); } catch (e) {}")
+	public static native void partyLeave();
+
+	@JSBody(script = "try { return window.AeroParty ? String(window.AeroParty.state()) : \"off\"; } catch (e) { return \"off\"; }")
+	public static native String partyState();
+
+	@JSBody(script = "try { return window.AeroParty ? window.AeroParty.talking() : \"[]\"; } catch (e) { return \"[]\"; }")
+	public static native String partyTalking();
+
+	@JSBody(script = "try { return window.AeroParty ? window.AeroParty.connected() : \"[]\"; } catch (e) { return \"[]\"; }")
+	public static native String partyConnected();
+
+	@JSBody(script = "try { return !!(window.AeroParty && window.AeroParty.noMic()); } catch (e) { return false; }")
+	public static native boolean partyNoMic();
+
 	// ---------------- emoji and voice messages (Aero Social) ----------------
 
 	@JSBody(params = { "text", "size" }, script = "try { var c = window.__aeroEmojiCanvas || (window.__aeroEmojiCanvas = document.createElement(\"canvas\"));"

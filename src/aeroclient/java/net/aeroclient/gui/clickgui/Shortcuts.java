@@ -80,7 +80,7 @@ final class Shortcuts {
 			new Shortcut("Waypoints", AeroWaypointsScreen::new, "waypoint", "places", "home"),
 			new Shortcut("Notepad", AeroNotepadScreen::new, "notes", "write"),
 			new Shortcut("Aero Social", net.aeroclient.social.AeroSocialScreen::new, "social", "friends", "chat", "call",
-					"message", "group", "voice", "screen share"),
+					"message", "group", "voice", "screen share", "party"),
 			new Shortcut("Name Tag Friends", AeroFriendsScreen::new, "friends", "buddies", "nametag"),
 			new Shortcut("Screenshots", AeroScreenshotsScreen::new, "screenshot", "gallery", "pictures", "photos"),
 			new Shortcut("What's New", p -> new AeroChangelogScreen(p, false), "changelog", "new", "update", "version"),

@@ -2,6 +2,7 @@ package net.aeroclient.social;
 
 import net.aeroclient.event.KeyEvent;
 import net.aeroclient.event.Render2DEvent;
+import net.aeroclient.event.TickEvent;
 import net.aeroclient.gui.clickgui.PixelIcons;
 import net.aeroclient.gui.clickgui.Widgets;
 import net.aeroclient.module.Category;
@@ -17,10 +18,11 @@ import net.minecraft.client.gui.GuiChat;
 
 /**
  * Aero Social: friends, chats, group chats, voice calls and screen sharing
- * with your Aero account, in menus and while you play. Press O to open it.
+ * with your Aero account, in menus and while you play. Press P to open it.
  *
- * This module holds its settings (the key, which pop-ups to show) and draws
- * the small call bar at the top of the screen while you're in a call.
+ * This module holds its settings (the key, which pop-ups to show, the Friends
+ * Party) and draws the small call bar at the top of the screen while you're in
+ * a call, and who's talking in your party's voice chat.
  */
 public class SocialModule extends Module {
 
@@ -35,13 +37,31 @@ public class SocialModule extends Module {
 			"Show a pop-up when someone sends you a friend request.", true));
 	private final BooleanSetting callBar = add(new BooleanSetting("Call Bar",
 			"Show who you're in a call with at the top of the screen.", true));
+	private final BooleanSetting partyVoice = add(new BooleanSetting("Party Voice Chat",
+			"Join your Friends Party's voice chat by yourself.", true));
+	private final BooleanSetting partyMuted = add(new BooleanSetting("Start Muted",
+			"Your microphone starts muted in the party's voice chat.", false));
+	private final BooleanSetting followParty = add(new BooleanSetting("Follow The Party",
+			"When the party leader picks a server from the menu, go there too.", true));
+	private final BooleanSetting partyPopups = add(new BooleanSetting("Party Invite Pop-ups",
+			"Show a pop-up when a friend invites you to their party.", true));
+	private final BooleanSetting talkingList = add(new BooleanSetting("Who's Talking",
+			"While you play, show who's talking in the party's voice chat.", true));
+
+	/** Where the party leader went, waiting to follow (from the menus). */
+	private static String followAddress = null, followName = null;
+	private static long followAt = 0L;
 
 	public SocialModule() {
 		super("Aero Social", "Friends, chats, voice calls and screen sharing. Press P to open.", Category.CHAT, 0);
 		instance = this;
 		enabledByDefault();
 		listen(KeyEvent.class, this::onKey);
-		listen(Render2DEvent.class, e -> drawCallBar(e.getWidth()));
+		listen(Render2DEvent.class, e -> {
+			drawCallBar(e.getWidth());
+			drawTalking(e.getHeight());
+		});
+		listen(TickEvent.class, e -> tickFollow());
 	}
 
 	private void onKey(KeyEvent e) {
@@ -103,6 +123,78 @@ public class SocialModule extends Module {
 
 	static void notifyError(String message) {
 		Toasts.error("Aero Social", message);
+	}
+
+	// ---------------- the Friends Party ----------------
+
+	static boolean partyVoiceOn() {
+		return instance == null || instance.partyVoice.isOn();
+	}
+
+	static boolean partyStartMuted() {
+		return instance != null && instance.partyMuted.isOn();
+	}
+
+	static void notifyPartyInvite(String from) {
+		if (on() && instance.partyPopups.isOn()) {
+			Toasts.show(Toasts.Kind.INFO, "partyinvite", from + " invited you to their party",
+					"Join from the main menu, or press " + keyName() + ".", 8000L);
+		}
+	}
+
+	/** The party leader pressed Play on a server. */
+	static void followParty(String by, String address, String name) {
+		if (instance == null || address.isEmpty()) {
+			return;
+		}
+		boolean inWorld = instance.mc.world != null;
+		if (!instance.followParty.isOn() || inWorld) {
+			net.aeroclient.gui.PlayPanel.pick(name, address); // Play on the main menu takes you there
+			Toasts.info(by + " is playing " + name, "Your party went there. Press Play on the main menu to follow them.");
+			return;
+		}
+		followAddress = address;
+		followName = name;
+		followAt = System.currentTimeMillis() + 1500L; // a moment to see where you're going
+		Toasts.show(Toasts.Kind.INFO, "partyplay", "Joining " + name + " with the party", by + " picked it.", 3000L);
+	}
+
+	private void tickFollow() {
+		if (followAddress == null || System.currentTimeMillis() < followAt) {
+			return;
+		}
+		String address = followAddress, name = followName;
+		followAddress = null;
+		if (this.mc.world != null || this.mc.currentScreen instanceof net.minecraft.client.multiplayer.GuiConnecting) {
+			return; // already somewhere
+		}
+		if (net.aeroclient.server.YouthCenter.isAddress(address)) {
+			net.aeroclient.server.YouthCenter.join(this.mc, this.mc.currentScreen);
+		} else {
+			net.aeroclient.server.Servers.connect(this.mc, new net.minecraft.client.multiplayer.ServerData(name, address, false));
+		}
+	}
+
+	/** While playing: who's talking in the party's voice chat (left side, like a voice app's overlay). */
+	private void drawTalking(int screenH) {
+		if (!this.talkingList.isOn() || !Party.inVoice() || this.mc.gameSettings.hideGUI
+				|| this.mc.currentScreen instanceof AeroSocialScreen) {
+			return;
+		}
+		java.util.List<String> who = Party.talkingNow();
+		if (who.isEmpty()) {
+			return;
+		}
+		FontRenderer font = this.mc.fontRendererObj;
+		float y = screenH / 2.0F - who.size() * 7;
+		for (String name : who) {
+			float w = font.getStringWidth(name) + 22;
+			RenderUtil.roundedRect(2, y, w, 13, 6.5F, 0xB00E1218);
+			RenderUtil.roundedRect(3.5F, y + 1.5F, 10, 10, 2.5F, 0xFF22C55E);
+			Social.drawHead(name, 4.5F, y + 2.5F, 8);
+			font.drawString(name, 17, y + 3, 0xFFE5E7EB, false);
+			y += 15;
+		}
 	}
 
 	// ---------------- the call bar ----------------

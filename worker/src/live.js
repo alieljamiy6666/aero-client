@@ -9,6 +9,7 @@
 // nobody sees anyone else's IP address.
 
 import { areFriends, blockedEitherWay, friendsOf, accountByName, touchSeen } from "./social.js";
+import { partyOffline, partyOnline, samePartyVoice } from "./party.js";
 
 const MAX_FRAME = 16 * 1024; // a WebRTC offer is a few KB
 const BURST = 200; // messages per 10 seconds per connection (connection details come in bursts)
@@ -21,6 +22,13 @@ export function liveOpened(hub, me) {
 		for (const f of friendsOf(hub, me.id)) {
 			hub.liveSend(f, { type: "presence", name: me.username, online: true });
 		}
+		send(hub, partyOnline(hub, me.id, id => hub.socketCount(id) > 0));
+	}
+}
+
+function send(hub, notify) {
+	for (const n of notify) {
+		hub.liveSend(n.to, n.event);
 	}
 }
 
@@ -31,6 +39,8 @@ export function liveClosed(hub, me, remaining) {
 		for (const f of friendsOf(hub, me.id)) {
 			hub.liveSend(f, { type: "presence", name: me.username, online: false });
 		}
+		// out of the party's voice chat (still in the party for a while, shown offline)
+		send(hub, partyOffline(hub, me.id, id => id !== me.id && hub.socketCount(id) > 0));
 	}
 }
 
@@ -88,6 +98,15 @@ export function liveMessage(hub, conn, text) {
 				out.data = m.data;
 			}
 			hub.liveSend(them.id, out);
+			return;
+		}
+		case "party-rtc": {
+			// party voice chat: connection details, only between two people in the same party's voice chat
+			const them = accountByName(hub, m.to);
+			if (!them || !m.data || typeof m.data !== "object" || !samePartyVoice(hub, me.id, them.id)) {
+				return;
+			}
+			hub.liveSend(them.id, { type: "party-rtc", from: me.username, data: m.data });
 			return;
 		}
 		default:
