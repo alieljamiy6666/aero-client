@@ -300,7 +300,8 @@ public class AeroExtras {
 
 	@JSBody(params = { "text", "size" }, script = "try { var c = window.__aeroEmojiCanvas || (window.__aeroEmojiCanvas = document.createElement(\"canvas\"));"
 			+ "c.width = size; c.height = size; var g = c.getContext(\"2d\", { willReadFrequently: true }); g.clearRect(0, 0, size, size);"
-			+ "g.textAlign = \"center\"; g.textBaseline = \"middle\";"
+			// white, so a computer without a color emoji font still shows a plain (white) emoji, not a black one on the dark menus
+			+ "g.textAlign = \"center\"; g.textBaseline = \"middle\"; g.fillStyle = \"#ffffff\";"
 			+ "g.font = Math.floor(size * 0.84) + \"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Twemoji Mozilla','Segoe UI Symbol',sans-serif\";"
 			+ "g.fillText(text, size / 2, size / 2 + size * 0.07); var d = g.getImageData(0, 0, size, size).data; var o = new Int32Array(size * size);"
 			+ "for (var i = 0; i < size * size; i++) { o[i] = (d[i * 4 + 3] << 24) | (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]; }"

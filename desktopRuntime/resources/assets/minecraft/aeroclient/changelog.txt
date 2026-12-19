@@ -2,6 +2,9 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.8.1 | Emoji fix
+x Emoji show on computers without color emoji
+
 # 2.8.0 | Aero Social
 + Social: chats, friends, group chats up to 24
 + Voice messages, pictures, GIFs and emoji

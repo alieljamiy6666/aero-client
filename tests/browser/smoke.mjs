@@ -13,6 +13,7 @@
 // Usage: node tests/browser/smoke.mjs <url> [browser names...]
 import { chromium, firefox, webkit } from 'playwright';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -547,19 +548,19 @@ async function socialTest(page, logs, name) {
 async function gameCallTest(page, user) {
   const origin = URL.match(/^https?:\/\/[^/]+/)[0];
   let friendCtx = null;
+  let friend = null;
   try {
     await page.context().grantPermissions(['microphone'], { origin });
-    const callsJs = fs.readFileSync(path.join(ROOT, 'desktopRuntime/resources/assets/minecraft/aeroclient/calls.js'), 'utf8');
-    const html = fs.readFileSync(path.join(HERE, 'calltest.html'), 'utf8')
-      .replace('<script src="calls.js"></script>', () => '<script>' + callsJs + '</script>');
     friendCtx = await page.context().browser().newContext({ permissions: ['microphone'] });
-    const friend = await friendCtx.newPage();
+    friend = await friendCtx.newPage();
     const errors = [];
     friend.on('pageerror', (e) => errors.push(e.message));
-    await friend.route(origin + '/__aero_calltest.html*', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: html }));
-    await friend.goto(origin + '/__aero_calltest.html?server=' + encodeURIComponent(AERO_TEST_SERVER) + '&token='
+    // served by a real local web server: Chrome won't let a page that came from page.route()
+    // talk to localhost (its "local network access" check), so the live connection would fail
+    await friend.goto((await callPageUrl()) + '?server=' + encodeURIComponent(AERO_TEST_SERVER) + '&token='
       + buddy.token + '&peer=' + encodeURIComponent(user));
-    await friend.waitForFunction(() => events.includes('live'), null, { timeout: 10000 });
+    const live = await friend.waitForFunction(() => events.includes('live'), null, { timeout: 10000 }).then(() => true, () => false);
+    if (!live) return 'CALL: the friend page could not connect to the test server' + (errors.length ? ' (' + errors.join(' | ') + ')' : '');
     await page.bringToFront();
     await sleep(2500); // the game hears that the friend came online
     await click(page, AT.socialCall, 1000);
@@ -585,10 +586,29 @@ async function gameCallTest(page, user) {
     return 'voice call connected' + (sound ? ' with sound' : ' (NO SOUND ON THE OTHER SIDE)')
       + (ended ? ', hanging up ended it' : ', HANGING UP DID NOT END IT') + (errors.length ? ', FRIEND PAGE ERRORS: ' + errors.join(' | ') : '');
   } catch (e) {
-    return 'CALL PROBLEM: ' + e.message.split('\n')[0];
+    const log = friend ? await friend.evaluate(() => events.join(', ')).catch(() => '') : '';
+    return 'CALL PROBLEM: ' + e.message.split('\n')[0] + (log ? ' (friend saw: ' + log + ')' : '');
   } finally {
     if (friendCtx) await friendCtx.close().catch(() => {});
   }
+}
+
+let callPageServer = null;
+
+/** tests/browser/calltest.html with calls.js put inside it, from a little local web server. */
+async function callPageUrl() {
+  if (!callPageServer) {
+    const callsJs = fs.readFileSync(path.join(ROOT, 'desktopRuntime/resources/assets/minecraft/aeroclient/calls.js'), 'utf8');
+    const html = fs.readFileSync(path.join(HERE, 'calltest.html'), 'utf8')
+      .replace('<script src="calls.js"></script>', () => '<script>' + callsJs + '</script>');
+    callPageServer = http.createServer((req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(html);
+    });
+    await new Promise((resolve) => callPageServer.listen(8094, resolve));
+    callPageServer.unref(); // doesn't keep the test running at the end
+  }
+  return 'http://localhost:8094/calltest.html';
 }
 
 /** From the title screen: makes a new singleplayer world (cheats on). True once the player is in it. */

@@ -13,6 +13,18 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [2.8.1] - 2026-12-19
+
+### Fixed
+- Emoji: on a computer without a color emoji font, emoji were drawn black on
+  the dark menus (so you couldn't see them). They now show in white there.
+  Windows, Mac and ChromeOS have color emoji, so they look the same as before.
+
+### Tests
+- The browser test computer gets a color emoji font, like real computers.
+- The in-game voice call test now opens its friend page from a real local web
+  server (Chrome blocked the old way from reaching the test server).
+
 ## [2.8.0] - 2026-12-19
 
 Step 38 (Part 2): Aero Social, with friends, chats, group chats, voice
