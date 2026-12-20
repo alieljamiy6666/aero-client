@@ -112,7 +112,7 @@ public abstract class BlockStoneSlab extends BlockSlab {
 
 	protected BlockStateContainer createBlockState() {
 		return this.isDouble() ? new BlockStateContainer(this, new IProperty[] { SEAMLESS, VARIANT })
-				: new BlockStateContainer(this, new IProperty[] { HALF, VARIANT });
+				: AeroWaterlogging.container(this, HALF, VARIANT);
 	}
 
 	/**

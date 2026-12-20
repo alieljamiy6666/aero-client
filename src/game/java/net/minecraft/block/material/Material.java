@@ -77,6 +77,12 @@ public class Material {
 	private EnumPushReaction mobilityFlag = EnumPushReaction.NORMAL;
 	private boolean isAdventureModeExempt;
 
+	/** Aero Client (Minecraft 1.20): kelp (1.20's WATER_PLANT): no collision, breaks when pushed. */
+	public static final Material AERO_WATER_PLANT = (new MaterialLogic(MapColor.WATER)).setNoPushMobility();
+	/** Aero Client (Minecraft 1.20): seagrass (1.20's REPLACEABLE_WATER_PLANT). */
+	public static final Material AERO_REPLACEABLE_WATER_PLANT = (new MaterialLogic(MapColor.WATER)).setNoPushMobility()
+			.setReplaceable();
+
 	public Material(MapColor color) {
 		this.materialMapColor = color;
 	}

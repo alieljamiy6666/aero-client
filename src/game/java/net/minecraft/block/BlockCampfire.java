@@ -121,7 +121,7 @@ public class BlockCampfire extends BlockContainer {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { FACING, LIT, SIGNAL_FIRE });
+		return AeroWaterlogging.container(this, FACING, LIT, SIGNAL_FIRE);
 	}
 
 	public IBlockState withRotation(IBlockState state, Rotation rot) {
@@ -179,21 +179,13 @@ public class BlockCampfire extends BlockContainer {
 			}
 		}
 
-		// put it out: a shovel or a water bucket
-		if (lit && (held.getItem() instanceof ItemSpade || held.getItem() == Items.WATER_BUCKET)) {
-			if (held.getItem() == Items.WATER_BUCKET) {
-				worldIn.playSound(playerIn, pos, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+		// put it out: a shovel (a water bucket waterlogs it, which puts it out: ItemBucket)
+		if (lit && held.getItem() instanceof ItemSpade) {
+			worldIn.playSound(playerIn, pos, SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE, SoundCategory.BLOCKS, 1.0F,
+					1.0F);
 
-				if (!worldIn.isRemote && !playerIn.capabilities.isCreativeMode) {
-					playerIn.setHeldItem(hand, new ItemStack(Items.BUCKET));
-				}
-			} else {
-				worldIn.playSound(playerIn, pos, SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE, SoundCategory.BLOCKS, 1.0F,
-						1.0F);
-
-				if (!worldIn.isRemote) {
-					held.damageItem(1, playerIn);
-				}
+			if (!worldIn.isRemote) {
+				held.damageItem(1, playerIn);
 			}
 
 			if (worldIn.isRemote) {
@@ -207,8 +199,9 @@ public class BlockCampfire extends BlockContainer {
 			return true;
 		}
 
-		// light it: flint and steel or a fire charge
-		if (!lit && (held.getItem() == Items.FLINT_AND_STEEL || held.getItem() == Items.FIRE_CHARGE)) {
+		// light it: flint and steel or a fire charge (not under water, 1.20)
+		if (!lit && !AeroWaterlogging.isWaterlogged(state)
+				&& (held.getItem() == Items.FLINT_AND_STEEL || held.getItem() == Items.FIRE_CHARGE)) {
 			if (held.getItem() == Items.FLINT_AND_STEEL) {
 				worldIn.playSound(playerIn, pos, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, 1.0F,
 						worldIn.rand.nextFloat() * 0.4F + 0.8F);
@@ -239,7 +232,7 @@ public class BlockCampfire extends BlockContainer {
 	public void onEntityCollidedWithBlock(World worldIn, BlockPos pos, IBlockState state, Entity entityIn) {
 		boolean lit = ((Boolean) state.getValue(LIT)).booleanValue();
 
-		if (!lit && entityIn instanceof EntityArrow && entityIn.isBurning()) {
+		if (!lit && entityIn instanceof EntityArrow && entityIn.isBurning() && !AeroWaterlogging.isWaterlogged(state)) {
 			if (!worldIn.isRemote) {
 				worldIn.setBlockState(pos, state.withProperty(LIT, Boolean.valueOf(true)), 11);
 			}

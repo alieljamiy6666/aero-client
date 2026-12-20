@@ -58,6 +58,17 @@ public class ItemDye extends Item {
 
 					return EnumActionResult.SUCCESS;
 				}
+
+				// Aero Client (Minecraft 1.20): on a floor under water it grows seagrass (and coral in warm oceans)
+				if (playerIn.getBlockState(worldIn).func_193401_d(playerIn, worldIn,
+						hand) == net.minecraft.block.state.BlockFaceShape.SOLID
+						&& ItemAeroOcean.growWaterPlant(itemstack, playerIn, worldIn.offset(hand), hand)) {
+					if (!playerIn.isRemote) {
+						playerIn.playEvent(2005, worldIn.offset(hand), 0);
+					}
+
+					return EnumActionResult.SUCCESS;
+				}
 			} else if (enumdyecolor == EnumDyeColor.BROWN) {
 				IBlockState iblockstate = playerIn.getBlockState(worldIn);
 				Block block = iblockstate.getBlock();

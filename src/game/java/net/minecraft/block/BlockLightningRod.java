@@ -208,6 +208,6 @@ public class BlockLightningRod extends BlockDirectional implements ITileEntityPr
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { FACING, POWERED });
+		return AeroWaterlogging.container(this, FACING, POWERED);
 	}
 }

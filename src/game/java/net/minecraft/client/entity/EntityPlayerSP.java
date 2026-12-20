@@ -783,7 +783,36 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 	 * For example, zombies and skeletons use this to react to sunlight and start to
 	 * burn.
 	 */
+	/** Aero Client (Minecraft 1.20): how long the eyes have been under water (0-600 ticks), for 1.20's water vision. */
+	public int aeroWaterVisionTime;
+
+	/**
+	 * Aero Client (Minecraft 1.20): LocalPlayer.getWaterVision: how well the
+	 * player sees under water: 0 at first, 0.6 after 5 seconds, 1 after 30.
+	 */
+	public float aeroGetWaterVision() {
+		if (!this.isInsideOfMaterial(net.minecraft.block.material.Material.WATER)) {
+			return 0.0F;
+		}
+
+		if (this.aeroWaterVisionTime >= 600) {
+			return 1.0F;
+		}
+
+		float f2 = MathHelper.clamp((float) this.aeroWaterVisionTime / 100.0F, 0.0F, 1.0F);
+		float f3 = this.aeroWaterVisionTime < 100 ? 0.0F
+				: MathHelper.clamp(((float) this.aeroWaterVisionTime - 100.0F) / 500.0F, 0.0F, 1.0F);
+		return f2 * 0.6F + f3 * 0.39999998F;
+	}
+
 	public void onLivingUpdate() {
+		// Aero Client (Minecraft 1.20): eyes get used to the water
+		if (this.isInsideOfMaterial(net.minecraft.block.material.Material.WATER)) {
+			this.aeroWaterVisionTime = MathHelper.clamp(this.aeroWaterVisionTime + (this.isSpectator() ? 10 : 1), 0, 600);
+		} else if (this.aeroWaterVisionTime > 0) {
+			this.aeroWaterVisionTime = MathHelper.clamp(this.aeroWaterVisionTime - 10, 0, 600);
+		}
+
 		++this.sprintingTicksLeft;
 
 		if (this.sprintToggleTimer > 0) {

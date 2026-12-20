@@ -148,7 +148,7 @@ public class BlockWall extends Block {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { UP, NORTH, EAST, WEST, SOUTH, VARIANT });
+		return AeroWaterlogging.container(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
 	}
 
 	public BlockFaceShape func_193383_a(IBlockAccess p_193383_1_, IBlockState p_193383_2_, BlockPos p_193383_3_,

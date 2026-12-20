@@ -22,9 +22,12 @@ import net.minecraft.world.biome.Biome;
 public class StructureOceanMonument extends MapGenStructure {
 	private int spacing;
 	private int separation;
+	// Aero Client (Minecraft 1.20): and 1.13's oceans (monuments in every deep ocean)
 	public static final List<Biome> WATER_BIOMES = Arrays.<Biome>asList(Biomes.OCEAN, Biomes.DEEP_OCEAN, Biomes.RIVER,
-			Biomes.FROZEN_OCEAN, Biomes.FROZEN_RIVER);
-	public static final List<Biome> SPAWN_BIOMES = Arrays.<Biome>asList(Biomes.DEEP_OCEAN);
+			Biomes.FROZEN_OCEAN, Biomes.FROZEN_RIVER, Biome.getBiome(44), Biome.getBiome(45), Biome.getBiome(46),
+			Biome.getBiome(48), Biome.getBiome(49), Biome.getBiome(50));
+	public static final List<Biome> SPAWN_BIOMES = Arrays.<Biome>asList(Biomes.DEEP_OCEAN, Biome.getBiome(48),
+			Biome.getBiome(49), Biome.getBiome(50));
 	private static final List<Biome.SpawnListEntry> MONUMENT_ENEMIES = Lists.<Biome.SpawnListEntry>newArrayList();
 
 	public StructureOceanMonument(boolean scramble) {

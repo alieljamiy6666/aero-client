@@ -5,5 +5,7 @@ public enum EnumAction {
 	/** Aero Client (Minecraft 1.20): brushing with a Brush */
 	BRUSH,
 	/** Aero Client (Minecraft 1.20): looking through a Spyglass */
-	SPYGLASS;
+	SPYGLASS,
+	/** Aero Client (Minecraft 1.20): a trident raised to throw */
+	SPEAR;
 }

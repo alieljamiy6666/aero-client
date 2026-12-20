@@ -150,6 +150,12 @@ public class FurnaceRecipes {
 		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.POLISHED_BLACKSTONE_BRICKS,
 				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_POLISHED_BLACKSTONE_BRICKS), 0.1F);
 
+		// Aero Client (Minecraft 1.20) batch 9: kelp dries, sea pickles make lime dye
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroOceanBlocks.KELP,
+				new ItemStack(net.minecraft.item.AeroItems.DRIED_KELP), 0.1F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroOceanBlocks.SEA_PICKLE,
+				new ItemStack(Items.DYE, 1, EnumDyeColor.LIME.getDyeDamage()), 0.1F);
+
 		for (java.util.Map.Entry<Block, Block> e : net.minecraft.block.AeroBlocks.DEEPSLATE_ORES.entrySet()) {
 			ItemStack fromStone = this.getSmeltingResult(new ItemStack(e.getKey()));
 

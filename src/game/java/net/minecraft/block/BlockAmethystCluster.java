@@ -183,6 +183,6 @@ public class BlockAmethystCluster extends BlockDirectional {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { FACING });
+		return AeroWaterlogging.container(this, FACING);
 	}
 }

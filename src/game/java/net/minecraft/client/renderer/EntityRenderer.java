@@ -1635,29 +1635,22 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.fogColorGreen = (float) vec3d3.yCoord;
 			this.fogColorBlue = (float) vec3d3.zCoord;
 		} else if (iblockstate.getMaterial() == Material.WATER) {
-			float f12 = 0.0F;
-			if (entity instanceof EntityLivingBase) {
-				f12 = (float)EnchantmentHelper.getRespirationModifier((EntityLivingBase)entity) * 0.2F;
-				
-				if(((EntityLivingBase)entity).isPotionActive(MobEffects.WATER_BREATHING)) {
-					f12 = f12 * 0.3F + 0.6F;
-				}
-			}
-			
-			this.fogColorRed = 0.02F + f12;
-			this.fogColorGreen = 0.02F + f12;
-			this.fogColorBlue = 0.2F + f12;
+			// Aero Client (Minecraft 1.20): the biome's water fog color, fading over 5 seconds between biomes
+			this.aeroWaterFogColor(world, entity, partialTicks);
 		} else if (iblockstate.getMaterial() == Material.LAVA) {
 			this.fogColorRed = 0.6F;
 			this.fogColorGreen = 0.1F;
 			this.fogColorBlue = 0.0F;
 		}
-		
-		
-		float f13 = this.fogColor2 + (this.fogColor1 - this.fogColor2) * partialTicks;
-		this.fogColorRed *= f13;
-		this.fogColorGreen *= f13;
-		this.fogColorBlue *= f13;
+
+		boolean aeroWater = !this.cloudFog && iblockstate.getMaterial() == Material.WATER;
+
+		if (!aeroWater) { // (1.20 doesn't darken water fog by the light where you are)
+			float f13 = this.fogColor2 + (this.fogColor1 - this.fogColor2) * partialTicks;
+			this.fogColorRed *= f13;
+			this.fogColorGreen *= f13;
+			this.fogColorBlue *= f13;
+		}
 		double d1 = (entity.lastTickPosY + (entity.posY - entity.lastTickPosY) * (double) partialTicks)
 				* world.provider.getVoidFogYFactor();
 
@@ -1690,7 +1683,19 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.fogColorBlue = this.fogColorBlue * (1.0F - f14) + this.fogColorBlue * 0.6F * f14;
 		}
 
-		if (entity instanceof EntityLivingBase && ((EntityLivingBase) entity).isPotionActive(MobEffects.NIGHT_VISION)) {
+		if (aeroWater) {
+			// Aero Client (Minecraft 1.20): the fog brightens as the eyes get used to the water
+			float f15 = entity instanceof net.minecraft.client.entity.EntityPlayerSP
+					? ((net.minecraft.client.entity.EntityPlayerSP) entity).aeroGetWaterVision()
+					: 1.0F;
+
+			if (this.fogColorRed != 0.0F && this.fogColorGreen != 0.0F && this.fogColorBlue != 0.0F) {
+				float f6 = Math.min(1.0F / this.fogColorRed, Math.min(1.0F / this.fogColorGreen, 1.0F / this.fogColorBlue));
+				this.fogColorRed = this.fogColorRed * (1.0F - f15) + this.fogColorRed * f6 * f15;
+				this.fogColorGreen = this.fogColorGreen * (1.0F - f15) + this.fogColorGreen * f6 * f15;
+				this.fogColorBlue = this.fogColorBlue * (1.0F - f15) + this.fogColorBlue * f6 * f15;
+			}
+		} else if (entity instanceof EntityLivingBase && ((EntityLivingBase) entity).isPotionActive(MobEffects.NIGHT_VISION)) {
 			float f15 = this.getNightVisionBrightness((EntityLivingBase) entity, partialTicks);
 			float f6 = 1.0F / this.fogColorRed;
 
@@ -1717,6 +1722,39 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		}
 
 		GlStateManager.clearColor(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 0.0F);
+	}
+
+	private int aeroTargetBiomeFog, aeroPreviousBiomeFog;
+	private long aeroBiomeChangedTime = -1L;
+
+	/** Aero Client (Minecraft 1.20): FogRenderer's water fog color: the biome's, fading over 5 seconds. */
+	private void aeroWaterFogColor(World world, Entity entity, float partialTicks) {
+		long now = net.lax1dude.eaglercraft.EagRuntime.steadyTimeMillis();
+		BlockPos at = new BlockPos(entity.posX, entity.posY + (double) entity.getEyeHeight(), entity.posZ);
+		int j = world.getBiome(at).aeroWaterFogColor;
+
+		if (this.aeroBiomeChangedTime < 0L) {
+			this.aeroTargetBiomeFog = j;
+			this.aeroPreviousBiomeFog = j;
+			this.aeroBiomeChangedTime = now;
+		}
+
+		float f = MathHelper.clamp((float) (now - this.aeroBiomeChangedTime) / 5000.0F, 0.0F, 1.0F);
+		float r = (float) (this.aeroPreviousBiomeFog >> 16 & 255)
+				+ f * (float) ((this.aeroTargetBiomeFog >> 16 & 255) - (this.aeroPreviousBiomeFog >> 16 & 255));
+		float g = (float) (this.aeroPreviousBiomeFog >> 8 & 255)
+				+ f * (float) ((this.aeroTargetBiomeFog >> 8 & 255) - (this.aeroPreviousBiomeFog >> 8 & 255));
+		float b = (float) (this.aeroPreviousBiomeFog & 255)
+				+ f * (float) ((this.aeroTargetBiomeFog & 255) - (this.aeroPreviousBiomeFog & 255));
+		this.fogColorRed = r / 255.0F;
+		this.fogColorGreen = g / 255.0F;
+		this.fogColorBlue = b / 255.0F;
+
+		if (this.aeroTargetBiomeFog != j) {
+			this.aeroTargetBiomeFog = j;
+			this.aeroPreviousBiomeFog = MathHelper.floor(r) << 16 | MathHelper.floor(g) << 8 | MathHelper.floor(b);
+			this.aeroBiomeChangedTime = now;
+		}
 	}
 
 	/**
@@ -1752,17 +1790,21 @@ public class EntityRenderer implements IResourceManagerReloadListener {
             GlStateManager.setFog(RealOpenGLEnums.GL_EXP);
             GlStateManager.setFogDensity(0.1F);
         } else if (iblockstate.getMaterial() == Material.WATER) {
-            GlStateManager.setFog(RealOpenGLEnums.GL_EXP);
-            
-            if (entity instanceof EntityLivingBase) {
-                if (((EntityLivingBase)entity).isPotionActive(MobEffects.WATER_BREATHING)) {
-                    GlStateManager.setFogDensity(0.01F);
-                } else {
-                    GlStateManager.setFogDensity(0.1F - (float)EnchantmentHelper.getRespirationModifier((EntityLivingBase)entity) * 0.03F);
+            // Aero Client (Minecraft 1.20): linear fog to 96 blocks (less until the eyes get used to the water)
+            GlStateManager.setFog(RealOpenGLEnums.GL_LINEAR);
+            float end = 96.0F;
+
+            if (entity instanceof net.minecraft.client.entity.EntityPlayerSP) {
+                end *= Math.max(0.25F, ((net.minecraft.client.entity.EntityPlayerSP) entity).aeroGetWaterVision());
+
+                if (this.mc.world.getBiome(new BlockPos(entity)).aeroCloserWaterFog) {
+                    end *= 0.85F;
                 }
-            } else {
-                GlStateManager.setFogDensity(0.1F);
             }
+
+            end = Math.min(end, Math.max(this.farPlaneDistance, 32.0F));
+            GlStateManager.setFogStart(-8.0F);
+            GlStateManager.setFogEnd(end);
         } else if (iblockstate.getMaterial() == Material.LAVA) {
             GlStateManager.setFog(RealOpenGLEnums.GL_EXP);
             GlStateManager.setFogDensity(2.0F);

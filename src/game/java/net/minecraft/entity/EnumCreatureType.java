@@ -13,7 +13,7 @@ public enum EnumCreatureType {
 	WATER_CREATURE(EntityWaterMob.class, 5, Material.WATER, true, false),
 	/** Aero Client (Minecraft 1.20): axolotls and tropical fish have spawn caps of their own. */
 	AXOLOTLS(net.minecraft.entity.passive.EntityAxolotl.class, 5, Material.WATER, true, false),
-	WATER_AMBIENT(net.minecraft.entity.passive.EntityTropicalFish.class, 20, Material.WATER, true, false);
+	WATER_AMBIENT(net.minecraft.entity.passive.EntityAeroWaterAmbient.class, 20, Material.WATER, true, false);
 
 	private final Class<? extends IAnimals> creatureClass;
 	private final int maxNumberOfCreature;

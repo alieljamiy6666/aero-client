@@ -191,6 +191,11 @@ public class ModelBiped extends ModelBase {
 			this.bipedLeftArm.rotateAngleY = 0.0F;
 			break;
 
+		case THROW_SPEAR:
+			this.bipedLeftArm.rotateAngleX = this.bipedLeftArm.rotateAngleX * 0.5F - (float) Math.PI;
+			this.bipedLeftArm.rotateAngleY = 0.0F;
+			break;
+
 		case SPYGLASS:
 			this.bipedLeftArm.rotateAngleX = MathHelper.clamp(
 					this.bipedHead.rotateAngleX - 1.9198622F - (this.isSneak ? 0.2617994F : 0.0F), -2.4F, 3.3F);
@@ -218,6 +223,11 @@ public class ModelBiped extends ModelBase {
 
 		case BRUSH:
 			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - ((float) Math.PI / 5F);
+			this.bipedRightArm.rotateAngleY = 0.0F;
+			break;
+
+		case THROW_SPEAR:
+			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - (float) Math.PI;
 			this.bipedRightArm.rotateAngleY = 0.0F;
 			break;
 
@@ -383,6 +393,8 @@ public class ModelBiped extends ModelBase {
 		/** Aero Client (Minecraft 1.20): loading a crossbow */
 		CROSSBOW_CHARGE,
 		/** Aero Client (Minecraft 1.20): aiming a loaded crossbow */
-		CROSSBOW_HOLD;
+		CROSSBOW_HOLD,
+		/** Aero Client (Minecraft 1.20): a trident raised to throw */
+		THROW_SPEAR;
 	}
 }

@@ -30,6 +30,7 @@ public class ItemScaffolding extends ItemBlock {
 
 		if (!BlockScaffolding.isScaffolding(clicked)) {
 			BlockPos at = clicked.getBlock().isReplaceable(world, pos) ? pos : pos.offset(face);
+			// (water: 1.20's scaffolding holds it)
 
 			if (!BlockScaffolding.isScaffolding(world.getBlockState(at))) {
 				return BlockScaffolding.getDistance(world, at) >= BlockScaffolding.MAX_DISTANCE ? null : at;
@@ -50,7 +51,7 @@ public class ItemScaffolding extends ItemBlock {
 			IBlockState s = world.getBlockState(m);
 
 			if (!BlockScaffolding.isScaffolding(s)) {
-				return s.getBlock().isReplaceable(world, m) ? m : null;
+				return s.getBlock().isReplaceable(world, m) || s.getMaterial().isReplaceable() ? m : null;
 			}
 
 			m = m.offset(dir);
@@ -71,8 +72,8 @@ public class ItemScaffolding extends ItemBlock {
 			return EnumActionResult.FAIL;
 		}
 
-		// the spot is air (or replaceable), so ItemBlock places right there
-		return super.onItemUse(player, world, at, hand, facing, hitX, hitY, hitZ);
+		// the spot is air, water or replaceable: place right there
+		return this.aeroPlaceAt(player, world, at, hand, facing, hitX, hitY, hitZ);
 	}
 
 	public boolean canPlaceBlockOnSide(World worldIn, BlockPos pos, EnumFacing side, EntityPlayer player,

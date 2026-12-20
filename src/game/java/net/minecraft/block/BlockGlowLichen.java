@@ -121,13 +121,23 @@ public class BlockGlowLichen extends Block implements IGrowable {
 
 	/** 1.20's isValidStateForPlacement: {@code state} (at {@code pos}) can get the face. */
 	public static boolean canAddFace(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
-		boolean replaceable = state.getMaterial() == Material.AIR || state.getBlock() instanceof BlockGlowLichen;
+		// (1.20: glow lichen also grows into water, holding it)
+		boolean replaceable = state.getMaterial() == Material.AIR || state.getBlock() instanceof BlockGlowLichen
+				|| state.getBlock() instanceof BlockLiquid && AeroWaterlogging.isWaterSource(state);
 		return replaceable && !hasFace(state, face) && canAttach(world, pos, face);
 	}
 
 	/** {@code state} with one more face (or a new glow lichen when it isn't one yet). */
 	public static IBlockState addFace(IBlockState state, EnumFacing face) {
-		return withMask(mask(state) | (1 << face.getIndex()));
+		return keepWater(state, withMask(mask(state) | (1 << face.getIndex())));
+	}
+
+	/** {@code next} with the water {@code before} held, if any. */
+	@Nullable
+	static IBlockState keepWater(IBlockState before, @Nullable IBlockState next) {
+		return next != null && AeroWaterlogging.isWaterSource(before)
+				? next.withProperty(AeroWaterlogging.WATERLOGGED, Boolean.TRUE)
+				: next;
 	}
 
 	// ------------------------------------------------------------ block
@@ -144,7 +154,7 @@ public class BlockGlowLichen extends Block implements IGrowable {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { DOWN, UP, NORTH, SOUTH, WEST, EAST });
+		return AeroWaterlogging.container(this, DOWN, UP, NORTH, SOUTH, WEST, EAST);
 	}
 
 	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
@@ -210,7 +220,7 @@ public class BlockGlowLichen extends Block implements IGrowable {
 		}
 
 		if (kept != m) {
-			IBlockState next = withMask(kept);
+			IBlockState next = keepWater(state, withMask(kept));
 
 			if (next == null) {
 				worldIn.setBlockToAir(pos);
@@ -248,7 +258,7 @@ public class BlockGlowLichen extends Block implements IGrowable {
 			}
 		}
 
-		return withMask(out);
+		return keepWater(state, withMask(out));
 	}
 
 	public IBlockState withMirror(IBlockState state, Mirror mirrorIn) {
@@ -260,7 +270,7 @@ public class BlockGlowLichen extends Block implements IGrowable {
 			}
 		}
 
-		return withMask(out);
+		return keepWater(state, withMask(out));
 	}
 
 	// ------------------------------------------------------------ spreading (1.20's MultifaceSpreader)
@@ -360,7 +370,9 @@ public class BlockGlowLichen extends Block implements IGrowable {
 	 * them spread a little.
 	 */
 	public static boolean generate(World world, EaglercraftRandom rand, BlockPos origin) {
-		if (!world.isAirBlock(origin)) {
+		IBlockState o = world.getBlockState(origin);
+
+		if (!world.isAirBlock(origin) && !(o.getBlock() instanceof BlockLiquid && AeroWaterlogging.isWaterSource(o))) {
 			return false;
 		}
 
@@ -375,7 +387,8 @@ public class BlockGlowLichen extends Block implements IGrowable {
 			BlockPos p = origin.offset(d);
 			IBlockState s = world.getBlockState(p);
 
-			if (s.getMaterial() != Material.AIR && !(s.getBlock() instanceof BlockGlowLichen)) {
+			if (s.getMaterial() != Material.AIR && !(s.getBlock() instanceof BlockGlowLichen)
+					&& !(s.getBlock() instanceof BlockLiquid && AeroWaterlogging.isWaterSource(s))) {
 				continue;
 			}
 

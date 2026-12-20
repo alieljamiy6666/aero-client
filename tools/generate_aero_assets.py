@@ -469,6 +469,22 @@ BATCH8_ITEM_TEXTURES = ["axolotl_bucket", "tropical_fish_bucket", "music_disc_re
 BATCH8_OTHER_TEXTURES = (["entity/axolotl/axolotl_%s" % v for v in ("lucy", "wild", "gold", "cyan", "blue")]
                          + ["entity/fish/tropical_a", "entity/fish/tropical_b"]
                          + ["entity/fish/tropical_%s_pattern_%d" % (k, i) for k in "ab" for i in range(1, 7)])
+# Minecraft 1.20 batch 9: cod, salmon, pufferfish and their buckets, drowned, the trident, the nautilus shell
+BATCH9_ITEM_TEXTURES = ["cod_bucket", "salmon_bucket", "pufferfish_bucket", "trident", "nautilus_shell"]
+CORAL_KINDS = ["tube", "brain", "bubble", "fire", "horn"]
+OCEAN_BLOCKS = ([d + c + s for c in CORAL_KINDS for d in ("", "dead_")
+                 for s in ("_coral_block", "_coral", "_coral_fan", "_coral_wall_fan")]
+                + ["sea_pickle", "seagrass", "tall_seagrass", "kelp", "kelp_plant", "dried_kelp_block", "blue_ice"])
+BATCH9_BLOCK_TEXTURES = ([d + c + s for c in CORAL_KINDS for d in ("", "dead_")
+                          for s in ("_coral_block", "_coral", "_coral_fan")]
+                         + ["sea_pickle", "seagrass", "tall_seagrass_bottom", "tall_seagrass_top", "kelp",
+                            "kelp_plant", "dried_kelp_top", "dried_kelp_side", "dried_kelp_bottom", "blue_ice"])
+BATCH9_ITEM_TEXTURES += ["dried_kelp", "kelp", "sea_pickle", "seagrass"]
+# 1.20's water is a grey texture tinted by each biome's water color (1.12's is blue, tinted white)
+BATCH9_BLOCK_TEXTURES += ["water_still", "water_flow", "water_overlay"]
+BATCH9_OTHER_TEXTURES = ["entity/fish/cod", "entity/fish/salmon", "entity/fish/pufferfish", "entity/zombie/drowned",
+                         "entity/zombie/drowned_outer_layer", "entity/trident", "entity/trident_riptide"]
+BATCH9_OTHER_TEXTURES += ["misc/underwater"]
 # the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
 SMITHING_SLOT_ICONS = ["empty_slot_smithing_template_armor_trim", "empty_slot_smithing_template_netherite_upgrade",
                        "empty_slot_sword", "empty_slot_pickaxe", "empty_slot_axe", "empty_slot_hoe",
@@ -576,6 +592,12 @@ def real_texture_map():
     for i in BATCH8_ITEM_TEXTURES:
         m["items/" + i] = "item/" + i
     for t in BATCH8_OTHER_TEXTURES:
+        m[t] = t
+    for b in BATCH9_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH9_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH9_OTHER_TEXTURES:
         m[t] = t
     return m
 
@@ -1619,6 +1641,37 @@ def make_batch8():
         import_modern_item_model(i)
 
 
+def make_batch9():
+    """Minecraft 1.20 batch 9: the cod, salmon and pufferfish buckets, the trident (flat in the
+    inventory, 3D in hand, turned round while charging), the nautilus shell, the drowned's loot."""
+    for i in ("cod_bucket", "salmon_bucket", "pufferfish_bucket", "nautilus_shell", "trident", "trident_throwing"):
+        import_modern_item_model(i)
+    import_modern_item_model("trident_in_hand", overrides=True)
+    # the ocean blocks (water in them is drawn by the game; a sea pickle out of water is the dead one)
+    for b in OCEAN_BLOCKS:
+        import_modern_blockstate(b)
+        if "wall_fan" not in b and b not in ("tall_seagrass", "kelp_plant"):
+            import_modern_item_model(b)
+    import_modern_item_model("dried_kelp")
+    # cauldron water is tinted by the biome's water color, as in 1.20 (the texture is grey now)
+    for lvl in (1, 2, 3):
+        rel = "models/block/cauldron_level%d.json" % lvl
+        js = read_json(rel)
+        for el in js.get("elements", []):
+            for face in el.get("faces", {}).values():
+                if face.get("texture") == "#water":
+                    face["tintindex"] = 0
+        model("cauldron_level%d" % lvl, js)
+    write_json("loot_tables/entities/drowned.json", {"pools": [
+        {"rolls": 1, "entries": [{"type": "item", "name": "minecraft:rotten_flesh", "weight": 1, "functions": [
+            {"function": "set_count", "count": {"min": 0, "max": 2}},
+            {"function": "looting_enchant", "count": {"min": 0, "max": 1}}]}]},
+        {"rolls": 1, "conditions": [{"condition": "killed_by_player"},
+                                    {"condition": "random_chance_with_looting", "chance": 0.11,
+                                     "looting_multiplier": 0.02}],
+         "entries": [{"type": "item", "name": "minecraft:copper_ingot", "weight": 1}]}]}, "recipes")
+
+
 def aero_sound_names():
     """Every sound event AeroSounds.java registers."""
     import re
@@ -2056,6 +2109,11 @@ def make_recipes():
     for w in SIGN_WOODS:
         shaped(w + "_sign", ["###", "###", " X "], {"#": sign_planks[w], "X": it("stick")}, w + "_sign", 3,
                group="wooden_sign")
+    # Minecraft 1.20 batch 9: the ocean
+    shaped("dried_kelp_block", ["###", "###", "###"], {"#": it("dried_kelp")}, "dried_kelp_block")
+    shapeless("dried_kelp", [it("dried_kelp_block")], "dried_kelp", 9)
+    shaped("blue_ice", ["###", "###", "###"], {"#": it("packed_ice")}, "blue_ice")
+    shaped("packed_ice", ["###", "###", "###"], {"#": it("ice")}, "packed_ice")
     shaped("respawn_anchor", ["OOO", "GGG", "OOO"], {"O": it("crying_obsidian"), "G": it("glowstone")},
            "respawn_anchor")
 
@@ -2379,6 +2437,25 @@ def make_lang():
           "tile.reinforcedDeepslate.name=Reinforced Deepslate", "item.fish.clownfish.raw.name=Tropical Fish",
           "death.attack.dryout=%1$s died from dehydration",
           "death.attack.dryout.player=%1$s died from dehydration whilst trying to escape %2$s"]
+    # Minecraft 1.20 batch 9
+    L += ["entity.Cod.name=Cod", "entity.Salmon.name=Salmon", "entity.Pufferfish.name=Pufferfish",
+          "entity.Drowned.name=Drowned", "entity.ThrownTrident.name=Trident",
+          "item.codBucket.name=Bucket of Cod", "item.salmonBucket.name=Bucket of Salmon",
+          "item.pufferfishBucket.name=Bucket of Pufferfish", "item.trident.name=Trident",
+          "item.nautilusShell.name=Nautilus Shell", "enchantment.loyalty=Loyalty", "enchantment.impaling=Impaling",
+          "enchantment.riptide=Riptide", "enchantment.channeling=Channeling",
+          "item.fish.cod.raw.name=Raw Cod", "item.fish.cod.cooked.name=Cooked Cod",
+          "death.attack.trident=%1$s was impaled by %2$s",
+          "death.attack.trident.item=%1$s was impaled by %2$s with %3$s"]
+    for c in CORAL_KINDS:
+        C = c.capitalize()
+        for d, D in (("", ""), ("dead_", "Dead ")):
+            for suf, S in (("_coral_block", " Coral Block"), ("_coral", " Coral"), ("_coral_fan", " Coral Fan")):
+                key = "".join(w.capitalize() if i else w for i, w in enumerate((d + c + suf).split("_")))
+                L.append("tile.%s.name=%s%s%s" % (key, D, C, S))
+    L += ["tile.seaPickle.name=Sea Pickle", "tile.seagrass.name=Seagrass", "tile.tallSeagrass.name=Tall Seagrass",
+          "tile.kelp.name=Kelp", "tile.driedKelpBlock.name=Dried Kelp Block", "tile.blueIce.name=Blue Ice",
+          "item.driedKelp.name=Dried Kelp"]
     for i, name in enumerate(TROPICAL_FISH_NAMES):
         L.append("entity.minecraft.tropical_fish.predefined.%d=%s" % (i, name))
     for t in ("kob", "sunstreak", "snooper", "dasher", "brinely", "spotty", "flopper", "stripey", "glitter",
@@ -2459,6 +2536,7 @@ def main():
     make_batch6()
     make_batch7()
     make_batch8()
+    make_batch9()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

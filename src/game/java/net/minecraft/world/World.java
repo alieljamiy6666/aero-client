@@ -346,6 +346,25 @@ public abstract class World implements IBlockAccess {
 	 * prevents the block from being re-rendered, if this is a client world. Flags
 	 * can be added together.
 	 */
+	/**
+	 * Aero Client (Minecraft 1.20): while true, {@link #setBlockState} sets
+	 * exactly the state it's given (no water left behind or filled in): for
+	 * chunk changes from the server, pistons and commands.
+	 */
+	public boolean aeroRawSet;
+
+	/** {@link #setBlockState} with {@link #aeroRawSet} (for commands, like 1.20's /setblock and /fill). */
+	public boolean aeroSetRaw(BlockPos pos, IBlockState newState, int flags) {
+		boolean raw = this.aeroRawSet;
+		this.aeroRawSet = true;
+
+		try {
+			return this.setBlockState(pos, newState, flags);
+		} finally {
+			this.aeroRawSet = raw;
+		}
+	}
+
 	public boolean setBlockState(BlockPos pos, IBlockState newState, int flags) {
 		if (this.isOutsideBuildHeight(pos)) {
 			return false;
@@ -354,10 +373,28 @@ public abstract class World implements IBlockAccess {
 		} else {
 			Chunk chunk = this.getChunkFromBlockCoords(pos);
 
-			// Aero Client (Minecraft 1.20): a waterlogged block leaves its water behind
-			if (newState.getMaterial() == Material.AIR
-					&& net.minecraft.block.AeroWaterlogging.isWaterlogged(chunk.getBlockState(pos))) {
-				newState = Blocks.WATER.getDefaultState();
+			// Aero Client (Minecraft 1.20): a waterlogged block leaves its water behind, and a
+			// block that can hold water fills with it when it's put where water is (placed,
+			// grown or generated). Not for chunk changes from the server, pistons or commands.
+			if (!this.aeroRawSet) {
+				if (newState.getMaterial() == Material.AIR) {
+					if (net.minecraft.block.AeroWaterlogging.isWaterlogged(chunk.getBlockState(pos))) {
+						newState = Blocks.WATER.getDefaultState();
+					}
+				} else if (newState.getBlock().aeroWetMode != net.minecraft.block.AeroWaterlogging.NONE
+						&& net.minecraft.block.AeroWaterlogging.waterlogsWhenPlaced(newState)) {
+					IBlockState there = chunk.getBlockState(pos);
+
+					// (a change to the same block, like a bucket taking its water, stays as asked)
+					if (there.getBlock() != newState.getBlock()
+							&& net.minecraft.block.AeroWaterlogging.isWaterSource(there)) {
+						IBlockState wet = net.minecraft.block.AeroWaterlogging.withWaterlogged(newState, true);
+
+						if (wet != null && wet.getBlock() != there.getBlock()) {
+							newState = wet;
+						}
+					}
+				}
 			}
 
 			Block block = newState.getBlock();
@@ -373,6 +410,12 @@ public abstract class World implements IBlockAccess {
 
 				if ((flags & 2) != 0 && (!this.isRemote || (flags & 4) == 0) && chunk.isPopulated()) {
 					this.notifyBlockUpdate(pos, iblockstate, newState, flags);
+				}
+
+				// Aero Client (Minecraft 1.20): water flows out of a waterlogged block
+				if (!this.isRemote && (flags & 1) != 0 && newState.getBlock().aeroWetMode != 0
+						&& net.minecraft.block.AeroWaterlogging.isWaterlogged(newState)) {
+					net.minecraft.block.AeroWaterlogging.scheduleFlow(this, pos);
 				}
 
 				if (!this.isRemote && (flags & 1) != 0) {
@@ -519,6 +562,11 @@ public abstract class World implements IBlockAccess {
 	public void func_190524_a(BlockPos p_190524_1_, final Block p_190524_2_, BlockPos p_190524_3_) {
 		if (!this.isRemote) {
 			IBlockState iblockstate = this.getBlockState(p_190524_1_);
+
+			// Aero Client (Minecraft 1.20): water flows out of a waterlogged block into new space
+			if (iblockstate.getBlock().aeroWetMode != 0 && net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate)) {
+				net.minecraft.block.AeroWaterlogging.scheduleFlow(this, p_190524_1_);
+			}
 
 			try {
 				iblockstate.neighborChanged(this, p_190524_1_, p_190524_2_, p_190524_3_);

@@ -42,7 +42,7 @@ public class BlockConcretePowder extends BlockFalling {
 			if (enumfacing != EnumFacing.DOWN) {
 				BlockPos blockpos = p_192425_2_.offset(enumfacing);
 
-				if (p_192425_1_.getBlockState(blockpos).getMaterial() == Material.WATER) {
+				if (AeroWaterlogging.asFluid(p_192425_1_.getBlockState(blockpos)).getMaterial() == Material.WATER) {
 					flag = true;
 					break;
 				}

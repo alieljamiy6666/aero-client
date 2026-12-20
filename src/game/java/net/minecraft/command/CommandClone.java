@@ -142,11 +142,11 @@ public class CommandClone extends CommandBase {
 										((IInventory) tileentity1).clear();
 									}
 
-									world.setBlockState(blockpos6, Blocks.BARRIER.getDefaultState(), 2);
+									world.aeroSetRaw(blockpos6, Blocks.BARRIER.getDefaultState(), 2);
 								}
 
 								for (BlockPos blockpos7 : deque) {
-									world.setBlockState(blockpos7, Blocks.AIR.getDefaultState(), 3);
+									world.aeroSetRaw(blockpos7, Blocks.AIR.getDefaultState(), 3);
 								}
 							}
 
@@ -164,14 +164,14 @@ public class CommandClone extends CommandBase {
 									((IInventory) tileentity2).clear();
 								}
 
-								world.setBlockState(commandclone$staticclonedata.pos, Blocks.BARRIER.getDefaultState(),
+								world.aeroSetRaw(commandclone$staticclonedata.pos, Blocks.BARRIER.getDefaultState(),
 										2);
 							}
 
 							i = 0;
 
 							for (CommandClone.StaticCloneData commandclone$staticclonedata1 : list3) {
-								if (world.setBlockState(commandclone$staticclonedata1.pos,
+								if (world.aeroSetRaw(commandclone$staticclonedata1.pos,
 										commandclone$staticclonedata1.blockState, 2)) {
 									++i;
 								}
@@ -191,7 +191,7 @@ public class CommandClone extends CommandBase {
 									tileentity3.markDirty();
 								}
 
-								world.setBlockState(commandclone$staticclonedata2.pos,
+								world.aeroSetRaw(commandclone$staticclonedata2.pos,
 										commandclone$staticclonedata2.blockState, 2);
 							}
 

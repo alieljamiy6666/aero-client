@@ -60,7 +60,7 @@ public class BlockChain extends BlockRotatedPillar {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { AXIS });
+		return AeroWaterlogging.container(this, AXIS);
 	}
 
 	public boolean isOpaqueCube(IBlockState state) {

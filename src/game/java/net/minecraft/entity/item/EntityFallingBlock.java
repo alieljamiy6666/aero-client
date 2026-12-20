@@ -48,7 +48,7 @@ public class EntityFallingBlock extends Entity {
 
 	public EntityFallingBlock(World worldIn, double x, double y, double z, IBlockState fallingBlockState) {
 		super(worldIn);
-		this.fallTile = fallingBlockState;
+		this.fallTile = net.minecraft.block.AeroWaterlogging.dry(fallingBlockState); // (1.20: water stays behind)
 		this.preventEntitySpawning = true;
 		this.setSize(0.98F, 0.98F);
 		this.setPosition(x, y + (double) ((1.0F - this.height) / 2.0F), z);

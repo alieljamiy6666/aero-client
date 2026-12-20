@@ -332,7 +332,7 @@ public abstract class BlockLiquid extends Block {
 		for (int i = 0; i < facings.length; i++) {
 			EnumFacing facing = facings[i];
 			if (facing != EnumFacing.DOWN
-					&& worldIn.getBlockState(pos.offset(facing)).getMaterial() == Material.WATER) {
+					&& AeroWaterlogging.asFluid(worldIn.getBlockState(pos.offset(facing))).getMaterial() == Material.WATER) {
 				waterNeighborCount++;
 				hasWaterNeighbor = true;
 			}

@@ -14949,5 +14949,614 @@
       }
     ],
     "subtitle": "subtitles.item.bucket.fill_fish"
+  },
+  "entity.cod.death": {
+    "sounds": [
+      {
+        "name": "entity/fish/hurt1"
+      },
+      {
+        "name": "entity/fish/hurt2"
+      },
+      {
+        "name": "entity/fish/hurt3"
+      },
+      {
+        "name": "entity/fish/hurt4"
+      }
+    ],
+    "subtitle": "subtitles.entity.cod.death"
+  },
+  "entity.cod.flop": {
+    "sounds": [
+      {
+        "name": "entity/fish/flop1",
+        "volume": 0.3
+      },
+      {
+        "name": "entity/fish/flop2",
+        "volume": 0.3
+      },
+      {
+        "name": "entity/fish/flop3",
+        "volume": 0.3
+      },
+      {
+        "name": "entity/fish/flop4",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.entity.cod.flop"
+  },
+  "entity.cod.hurt": {
+    "sounds": [
+      {
+        "name": "entity/fish/hurt1"
+      },
+      {
+        "name": "entity/fish/hurt2"
+      },
+      {
+        "name": "entity/fish/hurt3"
+      },
+      {
+        "name": "entity/fish/hurt4"
+      }
+    ],
+    "subtitle": "subtitles.entity.cod.hurt"
+  },
+  "entity.salmon.death": {
+    "sounds": [
+      {
+        "name": "entity/fish/hurt1",
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/hurt2",
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/hurt3",
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/hurt4",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.salmon.death"
+  },
+  "entity.salmon.flop": {
+    "sounds": [
+      {
+        "name": "entity/fish/flop1",
+        "volume": 0.3,
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/flop2",
+        "volume": 0.3,
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/flop3",
+        "volume": 0.3,
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/flop4",
+        "volume": 0.3,
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.salmon.flop"
+  },
+  "entity.salmon.hurt": {
+    "sounds": [
+      {
+        "name": "entity/fish/hurt1",
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/hurt2",
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/hurt3",
+        "pitch": 0.8
+      },
+      {
+        "name": "entity/fish/hurt4",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.salmon.hurt"
+  },
+  "entity.puffer_fish.blow_out": {
+    "sounds": [
+      {
+        "name": "entity/pufferfish/blow_out1",
+        "volume": 0.7
+      },
+      {
+        "name": "entity/pufferfish/blow_out2",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.entity.puffer_fish.blow_out"
+  },
+  "entity.puffer_fish.blow_up": {
+    "sounds": [
+      {
+        "name": "entity/pufferfish/blow_up1",
+        "volume": 0.45
+      },
+      {
+        "name": "entity/pufferfish/blow_up2",
+        "volume": 0.45
+      }
+    ],
+    "subtitle": "subtitles.entity.puffer_fish.blow_up"
+  },
+  "entity.puffer_fish.death": {
+    "sounds": [
+      {
+        "name": "entity/pufferfish/death1"
+      },
+      {
+        "name": "entity/pufferfish/death2"
+      }
+    ],
+    "subtitle": "subtitles.entity.puffer_fish.death"
+  },
+  "entity.puffer_fish.flop": {
+    "sounds": [
+      {
+        "name": "entity/pufferfish/flop1",
+        "volume": 0.3
+      },
+      {
+        "name": "entity/pufferfish/flop2",
+        "volume": 0.3
+      },
+      {
+        "name": "entity/pufferfish/flop3",
+        "volume": 0.3
+      },
+      {
+        "name": "entity/pufferfish/flop4",
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.entity.puffer_fish.flop"
+  },
+  "entity.puffer_fish.hurt": {
+    "sounds": [
+      {
+        "name": "entity/pufferfish/hurt1"
+      },
+      {
+        "name": "entity/pufferfish/hurt2"
+      }
+    ],
+    "subtitle": "subtitles.entity.puffer_fish.hurt"
+  },
+  "entity.puffer_fish.sting": {
+    "sounds": [
+      {
+        "name": "entity/pufferfish/sting1"
+      },
+      {
+        "name": "entity/pufferfish/sting2"
+      }
+    ],
+    "subtitle": "subtitles.entity.puffer_fish.sting"
+  },
+  "entity.drowned.ambient": {
+    "sounds": [
+      {
+        "name": "mob/drowned/idle1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/idle2",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/idle3",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/idle4",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/idle5",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.drowned.ambient"
+  },
+  "entity.drowned.ambient_water": {
+    "sounds": [
+      {
+        "name": "mob/drowned/water/idle1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/water/idle2",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/water/idle3",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/water/idle4",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.drowned.ambient_water"
+  },
+  "entity.drowned.death": {
+    "sounds": [
+      {
+        "name": "mob/drowned/death1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/death2",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.drowned.death"
+  },
+  "entity.drowned.death_water": {
+    "sounds": [
+      {
+        "name": "mob/drowned/water/death1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/water/death2",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.drowned.death"
+  },
+  "entity.drowned.hurt": {
+    "sounds": [
+      {
+        "name": "mob/drowned/hurt1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/hurt2",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/hurt3",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.drowned.hurt"
+  },
+  "entity.drowned.hurt_water": {
+    "sounds": [
+      {
+        "name": "mob/drowned/water/hurt1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/water/hurt2",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/drowned/water/hurt3",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.drowned.hurt"
+  },
+  "entity.drowned.shoot": {
+    "sounds": [
+      {
+        "name": "item/trident/throw1"
+      },
+      {
+        "name": "item/trident/throw2"
+      }
+    ],
+    "subtitle": "subtitles.entity.drowned.shoot"
+  },
+  "entity.drowned.step": {
+    "sounds": [
+      {
+        "name": "mob/drowned/step1"
+      },
+      {
+        "name": "mob/drowned/step2"
+      },
+      {
+        "name": "mob/drowned/step3"
+      },
+      {
+        "name": "mob/drowned/step4"
+      },
+      {
+        "name": "mob/drowned/step5"
+      }
+    ],
+    "subtitle": "subtitles.entity.drowned.step"
+  },
+  "entity.drowned.swim": {
+    "sounds": [
+      {
+        "name": "liquid/swim1"
+      },
+      {
+        "name": "liquid/swim2"
+      },
+      {
+        "name": "liquid/swim3"
+      },
+      {
+        "name": "liquid/swim4"
+      },
+      {
+        "name": "liquid/swim5"
+      }
+    ],
+    "subtitle": "subtitles.entity.drowned.swim"
+  },
+  "entity.zombie.converted_to_drowned": {
+    "sounds": [
+      {
+        "name": "mob/drowned/convert1"
+      },
+      {
+        "name": "mob/drowned/convert2"
+      },
+      {
+        "name": "mob/drowned/convert3"
+      }
+    ],
+    "subtitle": "subtitles.entity.zombie.converted_to_drowned"
+  },
+  "item.trident.hit": {
+    "sounds": [
+      {
+        "name": "item/trident/pierce1"
+      },
+      {
+        "name": "item/trident/pierce2"
+      },
+      {
+        "name": "item/trident/pierce3"
+      }
+    ],
+    "subtitle": "subtitles.item.trident.hit"
+  },
+  "item.trident.hit_ground": {
+    "sounds": [
+      {
+        "name": "item/trident/ground_impact1",
+        "volume": 0.9
+      },
+      {
+        "name": "item/trident/ground_impact2",
+        "volume": 0.9
+      },
+      {
+        "name": "item/trident/ground_impact3",
+        "volume": 0.9
+      },
+      {
+        "name": "item/trident/ground_impact4",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.item.trident.hit_ground"
+  },
+  "item.trident.return": {
+    "sounds": [
+      {
+        "name": "item/trident/return1",
+        "volume": 0.8
+      },
+      {
+        "name": "item/trident/return2",
+        "volume": 0.8
+      },
+      {
+        "name": "item/trident/return2",
+        "volume": 0.8,
+        "pitch": 0.8
+      },
+      {
+        "name": "item/trident/return2",
+        "volume": 0.8,
+        "pitch": 1.2
+      },
+      {
+        "name": "item/trident/return2",
+        "volume": 0.8,
+        "pitch": 1.2
+      },
+      {
+        "name": "item/trident/return3",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.item.trident.return"
+  },
+  "item.trident.riptide_1": {
+    "sounds": [
+      {
+        "name": "item/trident/riptide1"
+      }
+    ],
+    "subtitle": "subtitles.item.trident.riptide"
+  },
+  "item.trident.riptide_2": {
+    "sounds": [
+      {
+        "name": "item/trident/riptide2"
+      }
+    ],
+    "subtitle": "subtitles.item.trident.riptide"
+  },
+  "item.trident.riptide_3": {
+    "sounds": [
+      {
+        "name": "item/trident/riptide3"
+      }
+    ],
+    "subtitle": "subtitles.item.trident.riptide"
+  },
+  "item.trident.throw": {
+    "sounds": [
+      {
+        "name": "item/trident/throw1"
+      },
+      {
+        "name": "item/trident/throw2"
+      }
+    ],
+    "subtitle": "subtitles.item.trident.throw"
+  },
+  "item.trident.thunder": {
+    "sounds": [
+      {
+        "name": "item/trident/thunder1"
+      },
+      {
+        "name": "item/trident/thunder2"
+      }
+    ],
+    "subtitle": "subtitles.item.trident.thunder"
+  },
+  "entity.husk.converted_to_zombie": {
+    "sounds": [
+      {
+        "name": "mob/husk/convert1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/husk/convert2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.husk.converted_to_zombie"
+  },
+  "block.wet_grass.break": {
+    "sounds": [
+      {
+        "name": "dig/wet_grass1",
+        "volume": 0.8
+      },
+      {
+        "name": "dig/wet_grass2",
+        "volume": 0.8
+      },
+      {
+        "name": "dig/wet_grass3",
+        "volume": 0.8
+      },
+      {
+        "name": "dig/wet_grass4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.break"
+  },
+  "block.wet_grass.step": {
+    "sounds": [
+      {
+        "name": "step/wet_grass1"
+      },
+      {
+        "name": "step/wet_grass2"
+      },
+      {
+        "name": "step/wet_grass3"
+      },
+      {
+        "name": "step/wet_grass4"
+      },
+      {
+        "name": "step/wet_grass5"
+      },
+      {
+        "name": "step/wet_grass6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.footsteps"
+  },
+  "block.wet_grass.place": {
+    "sounds": [
+      {
+        "name": "dig/wet_grass1",
+        "volume": 0.8
+      },
+      {
+        "name": "dig/wet_grass2",
+        "volume": 0.8
+      },
+      {
+        "name": "dig/wet_grass3",
+        "volume": 0.8
+      },
+      {
+        "name": "dig/wet_grass4",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.block.generic.place"
+  },
+  "block.wet_grass.hit": {
+    "sounds": [
+      {
+        "name": "step/wet_grass1"
+      },
+      {
+        "name": "step/wet_grass2"
+      },
+      {
+        "name": "step/wet_grass3"
+      },
+      {
+        "name": "step/wet_grass4"
+      },
+      {
+        "name": "step/wet_grass5"
+      },
+      {
+        "name": "step/wet_grass6"
+      }
+    ],
+    "subtitle": "subtitles.block.generic.hit"
+  },
+  "block.wet_grass.fall": {
+    "sounds": [
+      {
+        "name": "step/wet_grass1"
+      },
+      {
+        "name": "step/wet_grass2"
+      },
+      {
+        "name": "step/wet_grass3"
+      },
+      {
+        "name": "step/wet_grass4"
+      },
+      {
+        "name": "step/wet_grass5"
+      },
+      {
+        "name": "step/wet_grass6"
+      }
+    ]
   }
 }

@@ -78,7 +78,7 @@ public class BlockAeroLeaves extends BlockLeaves {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { CHECK_DECAY, DECAYABLE });
+		return AeroWaterlogging.container(this, CHECK_DECAY, DECAYABLE);
 	}
 
 	public void harvestBlock(World worldIn, EntityPlayer player, BlockPos pos, IBlockState state,

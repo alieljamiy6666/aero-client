@@ -464,7 +464,43 @@ public class ItemRenderer {
 					GlStateManager.translate(f6 * 0.0F, f6 * 0.0F, f6 * 0.04F);
 					GlStateManager.scale(1.0F, 1.0F, 1.0F + f6 * 0.2F);
 					GlStateManager.rotate((float) j * 45.0F, 0.0F, -1.0F, 0.0F);
+					break;
+
+				case SPEAR:
+					// Aero Client (Minecraft 1.20): a trident drawn back to throw
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					GlStateManager.translate((float) j * -0.5F, 0.7F, 0.1F);
+					GlStateManager.rotate(-55.0F, 1.0F, 0.0F, 0.0F);
+					GlStateManager.rotate((float) j * 35.3F, 0.0F, 1.0F, 0.0F);
+					GlStateManager.rotate((float) j * -9.785F, 0.0F, 0.0F, 1.0F);
+					float s5 = (float) p_187457_6_.getMaxItemUseDuration()
+							- ((float) this.mc.player.getItemInUseCount() - p_187457_2_ + 1.0F);
+					float s6 = s5 / 10.0F;
+
+					if (s6 > 1.0F) {
+						s6 = 1.0F;
+					}
+
+					if (s6 > 0.1F) {
+						float s7 = MathHelper.sin((s5 - 0.1F) * 1.3F) * (s6 - 0.1F);
+						GlStateManager.translate(0.0F, s7 * 0.004F, 0.0F);
+					}
+
+					GlStateManager.translate(0.0F, 0.0F, s6 * 0.2F);
+					GlStateManager.scale(1.0F, 1.0F, 1.0F + s6 * 0.2F);
+					GlStateManager.rotate((float) j * 45.0F, 0.0F, -1.0F, 0.0F);
+					break;
+
+				default:
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
 				}
+			} else if (p_187457_1_.aeroIsSpinAttacking()) {
+				// Aero Client (Minecraft 1.20): the trident held out while spinning from Riptide
+				this.transformSideFirstPerson(enumhandside, p_187457_7_);
+				int j = flag1 ? 1 : -1;
+				GlStateManager.translate((float) j * -0.4F, 0.8F, 0.3F);
+				GlStateManager.rotate((float) j * 65.0F, 0.0F, 1.0F, 0.0F);
+				GlStateManager.rotate((float) j * -85.0F, 0.0F, 0.0F, 1.0F);
 			} else if (net.aeroclient.module.pvp.OldAnimationsModule.isSwordBlocking(p_187457_1_, p_187457_4_,
 					p_187457_6_)) { // Aero Client: 1.7-style sword block pose (looks only)
 				this.transformSideFirstPerson(enumhandside, p_187457_7_);
@@ -570,7 +606,7 @@ public class ItemRenderer {
 		Tessellator tessellator = Tessellator.getInstance();
 		WorldRenderer bufferbuilder = tessellator.getBuffer();
 		float f = this.mc.player.getBrightness();
-		GlStateManager.color(f, f, f, 0.5F);
+		GlStateManager.color(f, f, f, 0.1F); // Aero Client (Minecraft 1.20): a faint overlay
 		GlStateManager.enableBlend();
 		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
 				RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);

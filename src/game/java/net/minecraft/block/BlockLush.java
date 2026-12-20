@@ -259,6 +259,19 @@ public final class BlockLush {
 			this.setCreativeTab(CreativeTabs.DECORATIONS);
 		}
 
+		/** (1.20: hanging roots can hold water) */
+		protected net.minecraft.block.state.BlockStateContainer createBlockState() {
+			return AeroWaterlogging.container(this);
+		}
+
+		public IBlockState getStateFromMeta(int meta) {
+			return this.getDefaultState();
+		}
+
+		public int getMetaFromState(IBlockState state) {
+			return 0;
+		}
+
 		public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
 			return SHAPE;
 		}

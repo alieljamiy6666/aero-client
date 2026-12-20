@@ -629,6 +629,11 @@ public class WorldServer extends World implements IThreadListener {
 							nextticklistentry1.position.add(0, 0, 0))) {
 						IBlockState iblockstate = this.getBlockState(nextticklistentry1.position);
 
+						// Aero Client (Minecraft 1.20): a waterlogged block's water tick
+						if (nextticklistentry1.getBlock() == Blocks.FLOWING_WATER && iblockstate.getBlock().aeroWetMode != 0
+								&& net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate)) {
+							net.minecraft.block.AeroWaterlogging.flowOut(this, nextticklistentry1.position);
+						} else
 						if (iblockstate.getMaterial() != Material.AIR
 								&& Block.isEqualTo(iblockstate.getBlock(), nextticklistentry1.getBlock())) {
 							try {

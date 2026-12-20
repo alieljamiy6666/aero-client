@@ -95,7 +95,7 @@ public class BlockColors {
 					int tintIndex) {
 				return worldIn != null && pos != null ? BiomeColorHelper.getWaterColorAtPos(worldIn, pos) : -1;
 			}
-		}, Blocks.WATER, Blocks.FLOWING_WATER);
+		}, Blocks.WATER, Blocks.FLOWING_WATER, Blocks.CAULDRON); // (Aero Client, 1.20: cauldron water too)
 		blockcolors.registerBlockColorHandler(new IBlockColor() {
 			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
 					int tintIndex) {

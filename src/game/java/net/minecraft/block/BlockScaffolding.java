@@ -179,14 +179,15 @@ public class BlockScaffolding extends Block {
 
 	/** 1.20's ScaffoldingBlock.tick: too far from support → it falls (or breaks, dropping itself). */
 	public void updateTick(World worldIn, BlockPos pos, IBlockState state, EaglercraftRandom rand) {
-		IBlockState now = this.stateFor(worldIn, pos);
+		IBlockState now = this.stateFor(worldIn, pos).withProperty(AeroWaterlogging.WATERLOGGED,
+				state.getValue(AeroWaterlogging.WATERLOGGED));
 		int d = ((Integer) now.getValue(DISTANCE)).intValue();
 
 		if (d == MAX_DISTANCE) {
 			if (((Integer) state.getValue(DISTANCE)).intValue() == MAX_DISTANCE) {
 				if (BlockFalling.canFallThrough(worldIn.getBlockState(pos.down()))) {
 					EntityFallingBlock falling = new EntityFallingBlock(worldIn, (double) pos.getX() + 0.5D,
-							(double) pos.getY(), (double) pos.getZ() + 0.5D, now);
+							(double) pos.getY(), (double) pos.getZ() + 0.5D, AeroWaterlogging.dry(now));
 					worldIn.spawnEntityInWorld(falling);
 				}
 			} else {
@@ -223,6 +224,6 @@ public class BlockScaffolding extends Block {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { DISTANCE, BOTTOM });
+		return AeroWaterlogging.container(this, DISTANCE, BOTTOM);
 	}
 }

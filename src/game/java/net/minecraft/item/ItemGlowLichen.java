@@ -67,7 +67,9 @@ public class ItemGlowLichen extends ItemBlock {
 		IBlockState there = world.getBlockState(target);
 		boolean lichen = there.getBlock() instanceof BlockGlowLichen;
 
-		if (!lichen && !there.getBlock().isReplaceable(world, target) || !player.canPlayerEdit(target, facing, stack)) {
+		// (water too: 1.20's glow lichen holds it)
+		if (!lichen && !there.getBlock().isReplaceable(world, target) && !there.getMaterial().isReplaceable()
+				|| !player.canPlayerEdit(target, facing, stack)) {
 			return EnumActionResult.FAIL;
 		}
 

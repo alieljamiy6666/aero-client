@@ -92,7 +92,7 @@ public class BlockFarmland extends Block {
 	private boolean hasWater(World worldIn, BlockPos pos) {
 		for (BlockPos blockpos$mutableblockpos : BlockPos.getAllInBoxMutable(pos.add(-4, 0, -4),
 				pos.add(4, 1, 4))) {
-			if (worldIn.getBlockState(blockpos$mutableblockpos).getMaterial() == Material.WATER) {
+			if (AeroWaterlogging.asFluid(worldIn.getBlockState(blockpos$mutableblockpos)).getMaterial() == Material.WATER) {
 				return true;
 			}
 		}

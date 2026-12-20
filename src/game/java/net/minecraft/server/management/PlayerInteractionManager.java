@@ -236,7 +236,8 @@ public class PlayerInteractionManager {
 	 */
 	public boolean tryHarvestBlock(BlockPos pos) {
 		if (this.gameType.isCreative() && !this.thisPlayerMP.getHeldItemMainhand().func_190926_b()
-				&& this.thisPlayerMP.getHeldItemMainhand().getItem() instanceof ItemSword) {
+				&& (this.thisPlayerMP.getHeldItemMainhand().getItem() instanceof ItemSword
+						|| this.thisPlayerMP.getHeldItemMainhand().getItem() instanceof net.minecraft.item.ItemTrident)) {
 			return false;
 		} else {
 			IBlockState iblockstate = this.theWorld.getBlockState(pos);

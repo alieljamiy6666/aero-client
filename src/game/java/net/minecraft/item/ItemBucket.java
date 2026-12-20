@@ -152,6 +152,7 @@ public class ItemBucket extends Item {
 		}
 
 		worldIn.setBlockState(posIn, net.minecraft.block.AeroWaterlogging.withWaterlogged(s, true), 11);
+		net.minecraft.block.AeroWaterlogging.onFilled(worldIn, posIn, s);
 		net.minecraft.block.AeroWaterlogging.flowOut(worldIn, posIn);
 		worldIn.playSound(player, posIn, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
 		return true;
@@ -167,6 +168,7 @@ public class ItemBucket extends Item {
 		}
 
 		worldIn.setBlockState(posIn, net.minecraft.block.AeroWaterlogging.withWaterlogged(s, true), 11);
+		net.minecraft.block.AeroWaterlogging.onFilled(worldIn, posIn, s);
 		net.minecraft.block.AeroWaterlogging.flowOut(worldIn, posIn);
 		return true;
 	}

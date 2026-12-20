@@ -106,4 +106,101 @@ public final class EnchantmentAero120 {
 			return super.canApplyTogether(ench) && !(ench instanceof Multishot);
 		}
 	}
+
+	/** Loyalty: a thrown trident flies back to its thrower (1.20: 5 + 7 per level to 50). */
+	public static class Loyalty extends Enchantment {
+		public Loyalty() {
+			super(Enchantment.Rarity.UNCOMMON, EnumEnchantmentType.TRIDENT,
+					new EntityEquipmentSlot[] { EntityEquipmentSlot.MAINHAND });
+			this.setName("loyalty");
+		}
+
+		public int getMinEnchantability(int level) {
+			return 5 + level * 7;
+		}
+
+		public int getMaxEnchantability(int level) {
+			return 50;
+		}
+
+		public int getMaxLevel() {
+			return 3;
+		}
+	}
+
+	/** Impaling: 2.5 more damage per level to water animals (1.20 Java). */
+	public static class Impaling extends Enchantment {
+		public Impaling() {
+			super(Enchantment.Rarity.RARE, EnumEnchantmentType.TRIDENT,
+					new EntityEquipmentSlot[] { EntityEquipmentSlot.MAINHAND });
+			this.setName("impaling");
+		}
+
+		public int getMinEnchantability(int level) {
+			return 1 + (level - 1) * 8;
+		}
+
+		public int getMaxEnchantability(int level) {
+			return this.getMinEnchantability(level) + 20;
+		}
+
+		public int getMaxLevel() {
+			return 5;
+		}
+
+		public float calcDamageByCreature(int level, net.minecraft.entity.EnumCreatureAttribute creatureType) {
+			return creatureType == net.minecraft.entity.EnumCreatureAttribute.WATER ? (float) level * 2.5F : 0.0F;
+		}
+	}
+
+	/** Riptide: in water or rain the trident launches its thrower instead of flying off. */
+	public static class Riptide extends Enchantment {
+		public Riptide() {
+			super(Enchantment.Rarity.RARE, EnumEnchantmentType.TRIDENT,
+					new EntityEquipmentSlot[] { EntityEquipmentSlot.MAINHAND });
+			this.setName("riptide");
+		}
+
+		public int getMinEnchantability(int level) {
+			return 10 + level * 7;
+		}
+
+		public int getMaxEnchantability(int level) {
+			return 50;
+		}
+
+		public int getMaxLevel() {
+			return 3;
+		}
+
+		protected boolean canApplyTogether(Enchantment ench) {
+			return super.canApplyTogether(ench) && !(ench instanceof Loyalty) && !(ench instanceof Channeling);
+		}
+	}
+
+	/** Channeling: in a thunderstorm a thrown trident calls down lightning on what it hits. */
+	public static class Channeling extends Enchantment {
+		public Channeling() {
+			super(Enchantment.Rarity.VERY_RARE, EnumEnchantmentType.TRIDENT,
+					new EntityEquipmentSlot[] { EntityEquipmentSlot.MAINHAND });
+			this.setName("channeling");
+		}
+
+		public int getMinEnchantability(int level) {
+			return 25;
+		}
+
+		public int getMaxEnchantability(int level) {
+			return 50;
+		}
+
+		public int getMaxLevel() {
+			return 1;
+		}
+	}
+
+	public static int level(String name, net.minecraft.item.ItemStack stack) {
+		Enchantment e = Enchantment.getEnchantmentByLocation(name);
+		return e == null ? 0 : EnchantmentHelper.getEnchantmentLevel(e, stack);
+	}
 }

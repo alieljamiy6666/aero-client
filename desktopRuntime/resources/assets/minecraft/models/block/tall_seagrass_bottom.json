@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/template_seagrass",
+    "textures": {
+        "texture": "blocks/tall_seagrass_bottom"
+    }
+}

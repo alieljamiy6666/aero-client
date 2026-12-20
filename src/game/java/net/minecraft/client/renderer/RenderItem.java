@@ -278,6 +278,20 @@ public class RenderItem implements IResourceManagerReloadListener {
 				}
 			}
 
+			if (stack.getItem() instanceof net.minecraft.item.ItemTrident) {
+				// Aero Client (1.20): the 3D trident in hands (turned round while charging), the flat icon elsewhere
+				IBakedModel inHand = this.itemModelMesher.getModelManager().getModel(
+						new net.minecraft.client.renderer.block.model.ModelResourceLocation("trident_in_hand",
+								"inventory"));
+
+				if (inHand != null && inHand != this.itemModelMesher.getModelManager().getMissingModel()) {
+					ResourceLocation thrown = inHand.getOverrides().applyOverride(stack, entitylivingbaseIn.world,
+							entitylivingbaseIn);
+					ibakedmodel = thrown == null ? inHand
+							: this.itemModelMesher.getModelManager().getModel(new ModelResourceLocation(thrown, "inventory"));
+				}
+			}
+
 			this.renderItemModel(stack, ibakedmodel, transform, leftHanded);
 		}
 	}

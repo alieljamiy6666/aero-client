@@ -367,6 +367,17 @@ public class EntityList {
 				net.minecraft.entity.passive.EntityAxolotl::new, "Axolotl");
 		func_191303_a(223, "tropical_fish", net.minecraft.entity.passive.EntityTropicalFish.class,
 				net.minecraft.entity.passive.EntityTropicalFish::new, "TropicalFish");
+		// (batch 9)
+		func_191303_a(224, "cod", net.minecraft.entity.passive.EntityCod.class,
+				net.minecraft.entity.passive.EntityCod::new, "Cod");
+		func_191303_a(225, "salmon", net.minecraft.entity.passive.EntitySalmon.class,
+				net.minecraft.entity.passive.EntitySalmon::new, "Salmon");
+		func_191303_a(226, "pufferfish", net.minecraft.entity.passive.EntityPufferfish.class,
+				net.minecraft.entity.passive.EntityPufferfish::new, "Pufferfish");
+		func_191303_a(227, "drowned", net.minecraft.entity.monster.EntityDrowned.class,
+				net.minecraft.entity.monster.EntityDrowned::new, "Drowned");
+		func_191303_a(228, "trident", net.minecraft.entity.projectile.EntityTrident.class,
+				net.minecraft.entity.projectile.EntityTrident::new, "ThrownTrident");
 		func_191305_a("axolotl", 16499171, 10890612);
 		func_191305_a("bat", 4996656, 986895);
 		func_191305_a("bee", 15582019, 4400155);
@@ -374,9 +385,11 @@ public class EntityList {
 		func_191305_a("camel", 16565097, 13341495);
 		func_191305_a("cave_spider", 803406, 11013646);
 		func_191305_a("chicken", 10592673, 16711680);
+		func_191305_a("cod", 12691306, 15058059);
 		func_191305_a("cow", 4470310, 10592673);
 		func_191305_a("creeper", 894731, 0);
 		func_191305_a("donkey", 5457209, 8811878);
+		func_191305_a("drowned", 9433559, 7969893);
 		func_191305_a("elder_guardian", 13552826, 7632531);
 		func_191305_a("enderman", 1447446, 0);
 		func_191305_a("endermite", 1447446, 7237230);
@@ -394,7 +407,9 @@ public class EntityList {
 		func_191305_a("parrot", 894731, 16711680);
 		func_191305_a("pig", 15771042, 14377823);
 		func_191305_a("polar_bear", 15921906, 9803152);
+		func_191305_a("pufferfish", 16167425, 3654642);
 		func_191305_a("rabbit", 10051392, 7555121);
+		func_191305_a("salmon", 10489616, 951412);
 		func_191305_a("sheep", 15198183, 16758197);
 		func_191305_a("shulker", 9725844, 5060690);
 		func_191305_a("silverfish", 7237230, 3158064);

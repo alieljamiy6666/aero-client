@@ -50,7 +50,7 @@ public class BlockCandle extends Block {
 			box(5, 5, 11, 10) };
 
 	/** 1.20's CandleBlock.PARTICLE_OFFSETS: where the wicks are. */
-	private static final Vec3d[][] WICKS = { { new Vec3d(0.5D, 0.5D, 0.5D) },
+	static final Vec3d[][] WICKS = { { new Vec3d(0.5D, 0.5D, 0.5D) },
 			{ new Vec3d(0.375D, 0.44D, 0.5D), new Vec3d(0.625D, 0.5D, 0.44D) },
 			{ new Vec3d(0.5D, 0.313D, 0.625D), new Vec3d(0.375D, 0.44D, 0.5D), new Vec3d(0.56D, 0.5D, 0.44D) },
 			{ new Vec3d(0.44D, 0.313D, 0.56D), new Vec3d(0.625D, 0.44D, 0.56D), new Vec3d(0.5D, 0.313D, 0.375D),
@@ -166,7 +166,7 @@ public class BlockCandle extends Block {
 			return true;
 		}
 
-		if (!lit && lightWith(worldIn, pos, playerIn, held)) {
+		if (!lit && !AeroWaterlogging.isWaterlogged(state) && lightWith(worldIn, pos, playerIn, held)) {
 			if (!worldIn.isRemote) {
 				worldIn.setBlockState(pos, state.withProperty(LIT, Boolean.valueOf(true)), 11);
 			}
@@ -246,7 +246,7 @@ public class BlockCandle extends Block {
 	/** A burning arrow lights unlit candles (1.20's onProjectileHit). */
 	public void onEntityCollidedWithBlock(World worldIn, BlockPos pos, IBlockState state, Entity entityIn) {
 		if (!((Boolean) state.getValue(LIT)).booleanValue() && entityIn instanceof EntityArrow && entityIn.isBurning()
-				&& !worldIn.isRemote) {
+				&& !worldIn.isRemote && !AeroWaterlogging.isWaterlogged(state)) {
 			worldIn.setBlockState(pos, state.withProperty(LIT, Boolean.valueOf(true)), 11);
 		}
 	}
@@ -295,6 +295,6 @@ public class BlockCandle extends Block {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { CANDLES, LIT });
+		return AeroWaterlogging.container(this, CANDLES, LIT);
 	}
 }

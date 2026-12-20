@@ -129,6 +129,6 @@ public class BlockHangingSign extends BlockHangingSignBase {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { ATTACHED, ROTATION });
+		return AeroWaterlogging.container(this, ATTACHED, ROTATION);
 	}
 }

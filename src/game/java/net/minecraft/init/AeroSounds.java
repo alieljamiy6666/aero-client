@@ -23,7 +23,7 @@ public final class AeroSounds {
 			LANTERN, SOUL_SOIL, SOUL_SAND, LODESTONE, NETHER_GOLD_ORE, SHROOMLIGHT, WART_BLOCK, NYLIUM, FUNGUS, ROOTS,
 			WEEPING_VINES, NETHER_SPROUTS, MOSS, MOSS_CARPET, AZALEA, FLOWERING_AZALEA, AZALEA_LEAVES, CAVE_VINES,
 			SPORE_BLOSSOM, ROOTED_DIRT, HANGING_ROOTS, NETHER_WOOD, STEM, NETHER_WOOD_HANGING_SIGN, NETHERRACK,
-			NETHER_BRICKS, BONE_BLOCK, NETHER_ORE, GLOW_LICHEN, BIG_DRIPLEAF, SMALL_DRIPLEAF;
+			NETHER_BRICKS, BONE_BLOCK, NETHER_ORE, GLOW_LICHEN, BIG_DRIPLEAF, SMALL_DRIPLEAF, WET_GRASS;
 
 	public static SoundEvent AMETHYST_BLOCK_CHIME, CHISELED_BOOKSHELF_INSERT, CHISELED_BOOKSHELF_INSERT_ENCHANTED,
 			CHISELED_BOOKSHELF_PICKUP, CHISELED_BOOKSHELF_PICKUP_ENCHANTED, DECORATED_POT_SHATTER, SMITHING_TABLE_USE,
@@ -50,7 +50,13 @@ public final class AeroSounds {
 			RESPAWN_ANCHOR_DEPLETE, RESPAWN_ANCHOR_SET_SPAWN, ZOGLIN_AMBIENT, ZOGLIN_ANGRY, ZOGLIN_ATTACK, ZOGLIN_DEATH,
 			ZOGLIN_HURT, ZOGLIN_STEP, HOGLIN_CONVERTED_TO_ZOMBIFIED, AXOLOTL_ATTACK, AXOLOTL_DEATH, AXOLOTL_HURT,
 			AXOLOTL_IDLE_AIR, AXOLOTL_IDLE_WATER, AXOLOTL_SPLASH, AXOLOTL_SWIM, TROPICAL_FISH_DEATH, TROPICAL_FISH_FLOP,
-			TROPICAL_FISH_HURT, FISH_SWIM, BUCKET_EMPTY_AXOLOTL, BUCKET_EMPTY_FISH, BUCKET_FILL_AXOLOTL, BUCKET_FILL_FISH;
+			TROPICAL_FISH_HURT, FISH_SWIM, BUCKET_EMPTY_AXOLOTL, BUCKET_EMPTY_FISH, BUCKET_FILL_AXOLOTL, BUCKET_FILL_FISH,
+			COD_DEATH, COD_FLOP, COD_HURT, SALMON_DEATH, SALMON_FLOP, SALMON_HURT, PUFFER_FISH_BLOW_OUT,
+			PUFFER_FISH_BLOW_UP, PUFFER_FISH_DEATH, PUFFER_FISH_FLOP, PUFFER_FISH_HURT, PUFFER_FISH_STING,
+			DROWNED_AMBIENT, DROWNED_AMBIENT_WATER, DROWNED_DEATH, DROWNED_DEATH_WATER, DROWNED_HURT,
+			DROWNED_HURT_WATER, DROWNED_SHOOT, DROWNED_STEP, DROWNED_SWIM, ZOMBIE_CONVERTED_TO_DROWNED, TRIDENT_HIT,
+			TRIDENT_HIT_GROUND, TRIDENT_RETURN, TRIDENT_RIPTIDE_1, TRIDENT_RIPTIDE_2, TRIDENT_RIPTIDE_3, TRIDENT_THROW,
+			TRIDENT_THUNDER, HUSK_CONVERTED_TO_ZOMBIE;
 
 	/** Minecraft 1.20 batch 7: the Nether biomes' ambience (loop, mood, additions) and music, by biome kind. */
 	public static SoundEvent[] NETHER_LOOP, NETHER_MOOD, NETHER_ADDITIONS, NETHER_MUSIC;
@@ -269,6 +275,7 @@ public final class AeroSounds {
 		SOUL_ESCAPE = sound("particle.soul_escape");
 		// Minecraft 1.20 batch 7
 		GLOW_LICHEN = type("sculk_vein");
+		WET_GRASS = type("wet_grass");
 		BIG_DRIPLEAF = type("big_dripleaf");
 		SMALL_DRIPLEAF = type("small_dripleaf");
 		BIG_DRIPLEAF_TILT_DOWN = sound("block.big_dripleaf.tilt_down");
@@ -300,6 +307,38 @@ public final class AeroSounds {
 		BUCKET_EMPTY_FISH = sound("item.bucket.empty_fish");
 		BUCKET_FILL_AXOLOTL = sound("item.bucket.fill_axolotl");
 		BUCKET_FILL_FISH = sound("item.bucket.fill_fish");
+		// Minecraft 1.20 batch 9: cod, salmon, pufferfish, drowned, the trident
+		COD_DEATH = sound("entity.cod.death");
+		COD_FLOP = sound("entity.cod.flop");
+		COD_HURT = sound("entity.cod.hurt");
+		SALMON_DEATH = sound("entity.salmon.death");
+		SALMON_FLOP = sound("entity.salmon.flop");
+		SALMON_HURT = sound("entity.salmon.hurt");
+		PUFFER_FISH_BLOW_OUT = sound("entity.puffer_fish.blow_out");
+		PUFFER_FISH_BLOW_UP = sound("entity.puffer_fish.blow_up");
+		PUFFER_FISH_DEATH = sound("entity.puffer_fish.death");
+		PUFFER_FISH_FLOP = sound("entity.puffer_fish.flop");
+		PUFFER_FISH_HURT = sound("entity.puffer_fish.hurt");
+		PUFFER_FISH_STING = sound("entity.puffer_fish.sting");
+		DROWNED_AMBIENT = sound("entity.drowned.ambient");
+		DROWNED_AMBIENT_WATER = sound("entity.drowned.ambient_water");
+		DROWNED_DEATH = sound("entity.drowned.death");
+		DROWNED_DEATH_WATER = sound("entity.drowned.death_water");
+		DROWNED_HURT = sound("entity.drowned.hurt");
+		DROWNED_HURT_WATER = sound("entity.drowned.hurt_water");
+		DROWNED_SHOOT = sound("entity.drowned.shoot");
+		DROWNED_STEP = sound("entity.drowned.step");
+		DROWNED_SWIM = sound("entity.drowned.swim");
+		ZOMBIE_CONVERTED_TO_DROWNED = sound("entity.zombie.converted_to_drowned");
+		TRIDENT_HIT = sound("item.trident.hit");
+		TRIDENT_HIT_GROUND = sound("item.trident.hit_ground");
+		TRIDENT_RETURN = sound("item.trident.return");
+		TRIDENT_RIPTIDE_1 = sound("item.trident.riptide_1");
+		TRIDENT_RIPTIDE_2 = sound("item.trident.riptide_2");
+		TRIDENT_RIPTIDE_3 = sound("item.trident.riptide_3");
+		TRIDENT_THROW = sound("item.trident.throw");
+		TRIDENT_THUNDER = sound("item.trident.thunder");
+		HUSK_CONVERTED_TO_ZOMBIE = sound("entity.husk.converted_to_zombie");
 		// (by BiomeNether120.Kind: wastes, soul sand valley, crimson forest, warped forest, basalt deltas)
 		NETHER_LOOP = new SoundEvent[5];
 		NETHER_MOOD = new SoundEvent[5];

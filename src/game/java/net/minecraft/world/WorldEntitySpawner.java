@@ -206,7 +206,7 @@ public final class WorldEntitySpawner {
 		if (type == EnumCreatureType.CREATURE) {
 			n -= world.countEntities(net.minecraft.entity.passive.EntityAxolotl.class);
 		} else if (type == EnumCreatureType.WATER_CREATURE) {
-			n -= world.countEntities(net.minecraft.entity.passive.EntityTropicalFish.class);
+			n -= world.countEntities(net.minecraft.entity.passive.EntityAeroWaterAmbient.class);
 		}
 
 		return n;

@@ -273,7 +273,14 @@ public class WorldClient extends World {
 		int j = pos.getY();
 		int k = pos.getZ();
 		this.invalidateBlockReceiveRegion(i, j, k, i, j, k);
-		return super.setBlockState(pos, state, 3);
+		boolean raw = this.aeroRawSet;
+		this.aeroRawSet = true; // (Aero Client: the server already decided where water goes)
+
+		try {
+			return super.setBlockState(pos, state, 3);
+		} finally {
+			this.aeroRawSet = raw;
+		}
 	}
 
 	/**

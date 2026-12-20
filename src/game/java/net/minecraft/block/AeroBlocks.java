@@ -847,8 +847,9 @@ public final class AeroBlocks {
 		// standing and wall signs of the other woods (880-899)
 		AeroWoodSigns.register(880);
 		AeroBlocks120c.register();
+		// ---------------- Minecraft 1.20 batch 9: the ocean blocks (911-957) ----------------
+		AeroOceanBlocks.register();
 	}
-
 	/**
 	 * A Nether wood set at ids first .. first+13: stem, stripped stem, hyphae,
 	 * stripped hyphae, planks, stairs, slab (+double), fence, fence gate, door,
@@ -1051,7 +1052,10 @@ public final class AeroBlocks {
 
 	/** Aero Client (1.20): blocks a pickaxe mines fast that aren't rock or metal (amethyst buds). */
 	public static boolean isPickaxeBlock(Block block) {
-		return block instanceof BlockAmethystCluster || block instanceof BlockInfestedDeepslate;
+		return block instanceof BlockAmethystCluster || block instanceof BlockInfestedDeepslate
+				|| block instanceof BlockAeroOcean.CoralBlock || block instanceof BlockAeroOcean.CoralPlant
+						&& ((BlockAeroOcean.CoralPlant) block).dead
+				|| block instanceof BlockAeroBlueIce;
 	}
 
 	/** One wood type's blocks (Minecraft 1.20 Cherry and Bamboo). */
@@ -1190,6 +1194,7 @@ public final class AeroBlocks {
 	public static void registerFireInfo() {
 		BlockFire fire = Blocks.FIRE;
 		AeroBlocks120c.registerFireInfo(fire);
+		AeroOceanBlocks.registerFireInfo(fire);
 		fire.setFireInfo(POPLAR_PLANKS, 5, 20);
 		fire.setFireInfo(POPLAR_SLAB, 5, 20);
 		fire.setFireInfo(DOUBLE_POPLAR_SLAB, 5, 20);

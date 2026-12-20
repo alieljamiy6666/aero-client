@@ -2330,8 +2330,16 @@ public abstract class EntityLivingBase extends Entity {
 		this.field_191988_bg *= 0.98F;
 		this.randomYawVelocity *= 0.9F;
 		this.updateElytra();
+		net.minecraft.util.math.AxisAlignedBB aeroBefore = this.getEntityBoundingBox();
 		this.func_191986_a(this.moveStrafing, this.moveForward, this.field_191988_bg);
 		this.collideWithNearbyEntities();
+
+		if (this.aeroSpinAttackTicks > 0) {
+			--this.aeroSpinAttackTicks;
+			this.aeroCheckSpinAttack(aeroBefore, this.getEntityBoundingBox());
+		} else if (!this.world.isRemote && this.aeroIsSpinAttacking()) {
+			this.aeroSetHandFlag(4, false);
+		}
 	}
 
 	/**
@@ -2620,8 +2628,65 @@ public abstract class EntityLivingBase extends Entity {
 					i |= 2;
 				}
 
-				this.dataManager.set(HAND_STATES, Byte.valueOf((byte) i));
+				this.dataManager.set(HAND_STATES, Byte.valueOf((byte) (i | this.aeroHandFlags() & 4)));
 			}
+		}
+	}
+
+	// ------------------------------------------------------------------ Aero Client (Minecraft 1.20): Riptide
+
+	/** Ticks left of a Riptide spin attack (1.20's autoSpinAttackTicks). */
+	public int aeroSpinAttackTicks;
+
+	private int aeroHandFlags() {
+		return ((Byte) this.dataManager.get(HAND_STATES)).byteValue();
+	}
+
+	private void aeroSetHandFlag(int bit, boolean on) {
+		int f = this.aeroHandFlags();
+		this.dataManager.set(HAND_STATES, Byte.valueOf((byte) (on ? f | bit : f & ~bit)));
+	}
+
+	/** 1.20's startAutoSpinAttack: spinning (and hitting what it touches) for {@code ticks}. */
+	public void aeroStartSpinAttack(int ticks) {
+		this.aeroSpinAttackTicks = ticks;
+
+		if (!this.world.isRemote) {
+			this.aeroSetHandFlag(4, true);
+		}
+	}
+
+	/** Whether it is spinning from Riptide (synced: 1.20's living entity flag 4). */
+	public boolean aeroIsSpinAttacking() {
+		return (this.aeroHandFlags() & 4) != 0;
+	}
+
+	/** 1.20's checkAutoSpinAttack: the first living thing it sweeps through is hit, and it bounces back. */
+	private void aeroCheckSpinAttack(net.minecraft.util.math.AxisAlignedBB before, net.minecraft.util.math.AxisAlignedBB after) {
+		net.minecraft.util.math.AxisAlignedBB box = before.union(after);
+		boolean hit = false;
+
+		for (Entity e : this.world.getEntitiesWithinAABBExcludingEntity(this, box)) {
+			if (e instanceof EntityLivingBase) {
+				if (!this.world.isRemote && this instanceof net.minecraft.entity.player.EntityPlayer) {
+					((net.minecraft.entity.player.EntityPlayer) this).attackTargetEntityWithCurrentItem(e);
+				}
+
+				this.aeroSpinAttackTicks = 0;
+				this.motionX *= -0.2D;
+				this.motionY *= -0.2D;
+				this.motionZ *= -0.2D;
+				hit = true;
+				break;
+			}
+		}
+
+		if (!hit && this.isCollidedHorizontally) {
+			this.aeroSpinAttackTicks = 0;
+		}
+
+		if (!this.world.isRemote && this.aeroSpinAttackTicks <= 0) {
+			this.aeroSetHandFlag(4, false);
 		}
 	}
 
@@ -2715,7 +2780,7 @@ public abstract class EntityLivingBase extends Entity {
 
 	public void resetActiveHand() {
 		if (!this.world.isRemote) {
-			this.dataManager.set(HAND_STATES, Byte.valueOf((byte) 0));
+			this.dataManager.set(HAND_STATES, Byte.valueOf((byte) (this.aeroHandFlags() & 4)));
 		}
 
 		this.activeItemStack = ItemStack.field_190927_a;

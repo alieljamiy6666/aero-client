@@ -109,6 +109,6 @@ public class BlockLantern extends Block {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { HANGING });
+		return AeroWaterlogging.container(this, HANGING);
 	}
 }

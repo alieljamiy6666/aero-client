@@ -36,7 +36,6 @@ import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.pathfinding.PathNavigate;
-import net.minecraft.pathfinding.PathNavigateSwimmer;
 import net.minecraft.pathfinding.PathNodeType;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.DamageSource;
@@ -63,8 +62,8 @@ import net.minecraft.world.World;
  * mobs stop seeing it). It breeds with a bucket of tropical fish (giving back
  * the water bucket), and a water bucket scoops it up.
  *
- * 1.12 has no amphibious pathfinding: it uses swimming paths in water and
- * walking paths on land.
+ * It finds its way with 1.20's amphibious paths, which swim and walk, so it
+ * follows a player, its parent, its mate or its prey out of the water.
  */
 public class EntityAxolotl extends EntityAnimal implements AeroBucketable {
 	private static final DataParameter<Integer> VARIANT = EntityDataManager.<Integer>createKey(13, DataSerializers.VARINT);
@@ -81,9 +80,6 @@ public class EntityAxolotl extends EntityAnimal implements AeroBucketable {
 	public float[] modelAngles;
 	private int playDeadTicks;
 	private int huntingCooldown;
-	private final PathNavigate groundNavigator;
-	private final PathNavigate swimNavigator;
-	private boolean swimming;
 	@Nullable
 	private EntityLivingBase lastTarget;
 
@@ -94,9 +90,17 @@ public class EntityAxolotl extends EntityAnimal implements AeroBucketable {
 		this.setPathPriority(PathNodeType.WATER, 0.0F);
 		this.moveHelper = new MoveHelper(this);
 		this.lookHelper = new LookHelper(this);
-		this.groundNavigator = this.navigator;
-		this.swimNavigator = new PathNavigateSwimmer(this, worldIn);
 		this.setAir(MAX_AIR);
+	}
+
+	/** Aero Client (Minecraft 1.20): a water animal (Impaling hurts it more). */
+	public net.minecraft.entity.EnumCreatureAttribute getCreatureAttribute() {
+		return net.minecraft.entity.EnumCreatureAttribute.WATER;
+	}
+
+	/** (1.20's AmphibiousPathNavigation: one path can swim and walk, so it can leave the water) */
+	protected PathNavigate getNewNavigator(World worldIn) {
+		return new net.minecraft.pathfinding.AeroPathNavigateAmphibious(this, worldIn, false);
 	}
 
 	protected void entityInit() {
@@ -306,15 +310,6 @@ public class EntityAxolotl extends EntityAnimal implements AeroBucketable {
 
 	public void onLivingUpdate() {
 		if (!this.world.isRemote) {
-			// swimming paths in water, walking paths on land
-			boolean water = this.isInWater();
-
-			if (water != this.swimming) {
-				this.navigator.clearPathEntity();
-				this.navigator = water ? this.swimNavigator : this.groundNavigator;
-				this.swimming = water;
-			}
-
 			if (this.playDeadTicks > 0) {
 				--this.playDeadTicks;
 			}
@@ -500,14 +495,15 @@ public class EntityAxolotl extends EntityAnimal implements AeroBucketable {
 
 	// ------------------------------------------------------------------ targets
 
-	/** axolotl_hunt_targets (1.12 has tropical fish here, squid and glow squid; no cod, salmon, pufferfish or tadpoles). */
+	/** 1.20's axolotl_hunt_targets: tropical fish, pufferfish, salmon, cod, squid, glow squid, tadpoles. */
 	public static boolean isHuntTarget(Entity e) {
-		return e instanceof EntityTropicalFish || e instanceof EntitySquid;
+		return e instanceof EntityTropicalFish || e instanceof EntityAeroFish || e instanceof EntitySquid
+				|| e.getClass().getSimpleName().equals("EntityTadpole");
 	}
 
-	/** axolotl_always_hostiles (no drowned in 1.12). */
+	/** 1.20's axolotl_always_hostiles: drowned, guardians and elder guardians. */
 	public static boolean isHostileTarget(Entity e) {
-		return e instanceof EntityGuardian;
+		return e instanceof EntityGuardian || e instanceof net.minecraft.entity.monster.EntityDrowned;
 	}
 
 	/** 1.20's AxolotlAi speed modifiers: in water, or 0.15 on land. */

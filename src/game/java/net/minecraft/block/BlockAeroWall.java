@@ -259,6 +259,6 @@ public class BlockAeroWall extends Block {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { UP, NORTH, EAST, WEST, SOUTH });
+		return AeroWaterlogging.container(this, UP, NORTH, EAST, WEST, SOUTH);
 	}
 }

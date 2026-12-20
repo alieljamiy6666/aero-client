@@ -121,7 +121,7 @@ public class CommandFill extends CommandBase {
 								} else if (j1 != blockpos2.getX() && j1 != blockpos3.getX() && i1 != blockpos2.getY()
 										&& i1 != blockpos3.getY() && l != blockpos2.getZ() && l != blockpos3.getZ()) {
 									if ("hollow".equals(args[8])) {
-										world.setBlockState(blockpos4, Blocks.AIR.getDefaultState(), 2);
+										world.aeroSetRaw(blockpos4, Blocks.AIR.getDefaultState(), 2);
 										list.add(blockpos4);
 									}
 
@@ -135,7 +135,7 @@ public class CommandFill extends CommandBase {
 								((IInventory) tileentity1).clear();
 							}
 
-							if (world.setBlockState(blockpos4, iblockstate, 2)) {
+							if (world.aeroSetRaw(blockpos4, iblockstate, 2)) {
 								list.add(blockpos4);
 								++i;
 

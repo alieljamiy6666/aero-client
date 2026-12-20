@@ -45,7 +45,7 @@ import net.minecraft.world.World;
  * so here they live in the lush caves (where 1.20 lets them spawn at any
  * height).
  */
-public class EntityTropicalFish extends EntityWaterMob implements AeroBucketable {
+public class EntityTropicalFish extends EntityAeroWaterAmbient implements AeroBucketable {
 	private static final DataParameter<Boolean> FROM_BUCKET = EntityDataManager.<Boolean>createKey(12, DataSerializers.BOOLEAN);
 	private static final DataParameter<Integer> VARIANT = EntityDataManager.<Integer>createKey(13, DataSerializers.VARINT);
 

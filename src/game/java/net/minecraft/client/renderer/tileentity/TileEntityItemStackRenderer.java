@@ -28,6 +28,7 @@ import org.apache.commons.lang3.StringUtils;
 public class TileEntityItemStackRenderer {
 	private static final TileEntityShulkerBox[] field_191274_b = new TileEntityShulkerBox[16];
 	public static TileEntityItemStackRenderer instance;
+	private final net.minecraft.client.model.ModelTrident aeroTrident = new net.minecraft.client.model.ModelTrident();
 	private final TileEntityChest chestBasic = new TileEntityChest(BlockChest.Type.BASIC);
 	private final TileEntityChest chestTrap = new TileEntityChest(BlockChest.Type.TRAP);
 	private final TileEntityEnderChest enderChest = new TileEntityEnderChest();
@@ -44,7 +45,13 @@ public class TileEntityItemStackRenderer {
 	public void func_192838_a(ItemStack p_192838_1_, float p_192838_2_) {
 		Item item = p_192838_1_.getItem();
 
-		if (item == Items.BANNER) {
+		if (item instanceof net.minecraft.item.ItemTrident) {
+			// Aero Client (1.20): the trident in hand
+			GlStateManager.pushMatrix();
+			GlStateManager.scale(1.0F, -1.0F, -1.0F);
+			this.aeroTrident.renderWithGlint(p_192838_1_.hasEffect());
+			GlStateManager.popMatrix();
+		} else if (item == Items.BANNER) {
 			this.banner.setItemValues(p_192838_1_, false);
 			TileEntityRendererDispatcher.instance.func_192855_a(this.banner, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
 		} else if (item == Items.BED) {

@@ -41,7 +41,11 @@ public abstract class BlockGrowingPlant extends Block implements IGrowable {
 	protected Block headBlock, bodyBlock;
 
 	protected BlockGrowingPlant(boolean head, EnumFacing growth, MapColor color) {
-		super(Material.PLANTS, color);
+		this(head, growth, color, Material.PLANTS);
+	}
+
+	protected BlockGrowingPlant(boolean head, EnumFacing growth, MapColor color, Material material) {
+		super(material, color);
 		this.head = head;
 		this.growth = growth;
 		this.setTickRandomly(head);
@@ -175,9 +179,14 @@ public abstract class BlockGrowingPlant extends Block implements IGrowable {
 		BlockPos next = pos.offset(this.growth);
 
 		if (((Integer) state.getValue(AGE)).intValue() < this.maxAge() && (double) rand.nextFloat() < this.growChance()
-				&& worldIn.isAirBlock(next)) {
+				&& this.canGrowInto(worldIn, next)) {
 			worldIn.setBlockState(next, this.grownHead(state, rand), 3);
 		}
+	}
+
+	/** Where the tip can grow to (kelp: water). */
+	protected boolean canGrowInto(World world, BlockPos pos) {
+		return world.isAirBlock(pos);
 	}
 
 	/** The tip of the plant this block belongs to. */
@@ -204,7 +213,7 @@ public abstract class BlockGrowingPlant extends Block implements IGrowable {
 
 	public boolean canGrow(World worldIn, BlockPos pos, IBlockState state, boolean isClient) {
 		BlockPos h = this.findHead(worldIn, pos);
-		return h != null && worldIn.isAirBlock(h.offset(this.growth));
+		return h != null && this.canGrowInto(worldIn, h.offset(this.growth));
 	}
 
 	public boolean canUseBonemeal(World worldIn, EaglercraftRandom rand, BlockPos pos, IBlockState state) {
@@ -235,7 +244,7 @@ public abstract class BlockGrowingPlant extends Block implements IGrowable {
 		for (int i = 0; i < steps; ++i) {
 			BlockPos next = h.offset(this.growth);
 
-			if (!worldIn.isAirBlock(next)) {
+			if (!this.canGrowInto(worldIn, next)) {
 				break;
 			}
 

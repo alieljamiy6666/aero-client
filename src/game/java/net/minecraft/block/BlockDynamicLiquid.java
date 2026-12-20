@@ -209,11 +209,10 @@ public class BlockDynamicLiquid extends BlockLiquid {
 	private boolean isBlocked(World worldIn, BlockPos pos, IBlockState state) {
 		Block block = worldIn.getBlockState(pos).getBlock();
 
-		// (Aero Client, Minecraft 1.20: dripleaves and glow lichen can hold water in 1.20, so flowing
-		// liquids stop at them instead of washing them away)
+		// (Aero Client, Minecraft 1.20: blocks that can hold water stop flowing liquids
+		// instead of being washed away, like rails, glow lichen, dripleaves and candles)
 		if (!(block instanceof BlockDoor) && !(block instanceof BlockStandingSign) && block != Blocks.LADDER
-				&& block != Blocks.REEDS && !(block instanceof BlockDripleaf.Plant)
-				&& !(block instanceof BlockGlowLichen)) {
+				&& block != Blocks.REEDS && block.aeroWetMode == AeroWaterlogging.NONE) {
 			return block.blockMaterial != Material.PORTAL && block.blockMaterial != Material.STRUCTURE_VOID
 					? block.blockMaterial.blocksMovement()
 					: true;

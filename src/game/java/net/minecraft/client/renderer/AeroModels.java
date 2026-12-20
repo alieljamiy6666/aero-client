@@ -76,6 +76,9 @@ public final class AeroModels {
 				AeroBlocks.CAVE_VINES_PLANT }) {
 			shapes.registerBlockWithStateMapper(vine, noAge);
 		}
+		// batch 9: kelp's age doesn't change how it looks
+		shapes.registerBlockWithStateMapper(net.minecraft.block.AeroOceanBlocks.KELP, noAge);
+		shapes.registerBlockWithStateMapper(net.minecraft.block.AeroOceanBlocks.KELP_PLANT, noAge);
 	}
 
 	private static String colorName(int meta) {
@@ -97,6 +100,8 @@ public final class AeroModels {
 		variantNames.put(Item.getItemFromBlock(AeroBlocks.CONCRETE_SLAB2), slabNames("concrete", 8));
 		// the spyglass: the flat icon, and the 3D one drawn in hands (see RenderItem)
 		variantNames.put(net.minecraft.item.AeroItems.SPYGLASS, Lists.newArrayList("spyglass", "spyglass_in_hand"));
+		variantNames.put(net.minecraft.item.AeroItems.TRIDENT,
+				Lists.newArrayList("trident", "trident_in_hand", "trident_throwing"));
 	}
 
 	private static List<String> slabNames(String material, int firstColor) {
@@ -178,6 +183,20 @@ public final class AeroModels {
 		// batch 8: infested and reinforced deepslate
 		more.add(net.minecraft.block.AeroBlocks120c.INFESTED_DEEPSLATE);
 		more.add(net.minecraft.block.AeroBlocks120c.REINFORCED_DEEPSLATE);
+		// batch 9: the ocean blocks
+		for (int i = 0; i < 5; ++i) {
+			more.add(net.minecraft.block.AeroOceanBlocks.CORAL_BLOCKS[i]);
+			more.add(net.minecraft.block.AeroOceanBlocks.DEAD_CORAL_BLOCKS[i]);
+			more.add(net.minecraft.block.AeroOceanBlocks.CORALS[i]);
+			more.add(net.minecraft.block.AeroOceanBlocks.DEAD_CORALS[i]);
+			more.add(net.minecraft.block.AeroOceanBlocks.CORAL_FANS[i]);
+			more.add(net.minecraft.block.AeroOceanBlocks.DEAD_CORAL_FANS[i]);
+		}
+		more.add(net.minecraft.block.AeroOceanBlocks.SEA_PICKLE);
+		more.add(net.minecraft.block.AeroOceanBlocks.SEAGRASS);
+		more.add(net.minecraft.block.AeroOceanBlocks.KELP);
+		more.add(net.minecraft.block.AeroOceanBlocks.DRIED_KELP_BLOCK);
+		more.add(net.minecraft.block.AeroOceanBlocks.BLUE_ICE);
 		for (Block block : more) {
 			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
 		}
@@ -215,6 +234,13 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.AXOLOTL_BUCKET);
 		moreItems.add(net.minecraft.item.AeroItems.TROPICAL_FISH_BUCKET);
 		moreItems.add(net.minecraft.item.AeroItems.MUSIC_DISC_RELIC);
+		// batch 9: the fish buckets, the trident, the nautilus shell
+		moreItems.add(net.minecraft.item.AeroItems.COD_BUCKET);
+		moreItems.add(net.minecraft.item.AeroItems.SALMON_BUCKET);
+		moreItems.add(net.minecraft.item.AeroItems.PUFFERFISH_BUCKET);
+		moreItems.add(net.minecraft.item.AeroItems.TRIDENT);
+		moreItems.add(net.minecraft.item.AeroItems.NAUTILUS_SHELL);
+		moreItems.add(net.minecraft.item.AeroItems.DRIED_KELP);
 		moreItems.add(Item.getByNameOrId("crimson_door"));
 		moreItems.add(Item.getByNameOrId("warped_door"));
 		for (Item item : moreItems) {

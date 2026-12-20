@@ -256,14 +256,27 @@ public abstract class Biome {
 	 * Gets a floating point representation of this biome's temperature
 	 */
 	public final float getFloatTemperature(BlockPos pos) {
+		float t = this.aeroTemperatureAt(pos);
+
 		if (pos.getY() > 64) {
 			float f = (float) (TEMPERATURE_NOISE.getValue((double) ((float) pos.getX() / 8.0F),
 					(double) ((float) pos.getZ() / 8.0F)) * 4.0D);
-			return this.getTemperature() - (f + (float) pos.getY() - 64.0F) * 0.05F / 30.0F;
+			return t - (f + (float) pos.getY() - 64.0F) * 0.05F / 30.0F;
 		} else {
-			return this.getTemperature();
+			return t;
 		}
 	}
+
+	/** Aero Client (Minecraft 1.20): the temperature before height (1.20's temperature modifiers). */
+	protected float aeroTemperatureAt(BlockPos pos) {
+		return this.getTemperature();
+	}
+
+	/** Aero Client (Minecraft 1.20): 1.20's water colors (tints the grey water texture) and under-water fog. */
+	public int aeroWaterColor = 4159204;
+	public int aeroWaterFogColor = 329011;
+	/** (swamps: 1.20's has_closer_water_fog) */
+	public boolean aeroCloserWaterFog;
 
 	public void decorate(World worldIn, EaglercraftRandom rand, BlockPos pos) {
 		this.theBiomeDecorator.decorate(worldIn, rand, this, pos);
@@ -417,7 +430,7 @@ public abstract class Biome {
 	}
 
 	public final int getWaterColor() {
-		return this.waterColor;
+		return this.aeroWaterColor; // Aero Client (Minecraft 1.20)
 	}
 
 	public final boolean isSnowyBiome() {
@@ -616,12 +629,16 @@ public abstract class Biome {
 						(new Biome.BiomeProperties("Mesa Plateau M")).setBaseBiome("mesa_clear_rock")
 								.setBaseHeight(0.45F).setHeightVariation(0.3F).setTemperature(2.0F).setRainfall(0.0F)
 								.setRainDisabled()));
+		// Aero Client (Minecraft 1.20): the oceans of 1.13+ (warm, lukewarm and cold, and their deep forms)
+		AeroOceans.register();
+		AeroWaterSpawns.apply(); // (Aero Client, Minecraft 1.20: cod, salmon and drowned)
+		AeroOceans.waterColors();
 	}
 
 	/**
 	 * Registers a new biome into the registry.
 	 */
-	private static void registerBiome(int id, String name, Biome biome) {
+	static void registerBiome(int id, String name, Biome biome) {
 		REGISTRY.register(id, new ResourceLocation(name), biome);
 
 		if (biome.isMutation()) {

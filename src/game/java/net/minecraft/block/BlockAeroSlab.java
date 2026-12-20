@@ -68,7 +68,7 @@ public abstract class BlockAeroSlab extends BlockSlab {
 
 	protected BlockStateContainer createBlockState() {
 		return this.isDouble() ? new BlockStateContainer(this, new IProperty[] { VARIANT })
-				: new BlockStateContainer(this, new IProperty[] { HALF, VARIANT });
+				: AeroWaterlogging.container(this, HALF, VARIANT);
 	}
 
 	public String getUnlocalizedName(int meta) {

@@ -445,6 +445,10 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		case 91:
 			entity = new EntitySpectralArrow(this.clientWorldController, d0, d1, d2);
 			break;
+		case 124:
+			// Aero Client (1.20): a thrown trident
+			entity = new net.minecraft.entity.projectile.EntityTrident(this.clientWorldController, d0, d1, d2);
+			break;
 		case 61:
 			entity = new EntitySnowball(this.clientWorldController, d0, d1, d2);
 			break;
@@ -559,7 +563,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			this.clientWorldController.addEntityToWorld(packetIn.getEntityID(), entity);
 
 			if (packetIn.getData() > 0) {
-				if (packetIn.getType() == 60 || packetIn.getType() == 91) {
+				if (packetIn.getType() == 60 || packetIn.getType() == 91 || packetIn.getType() == 124) {
 					Entity entity3 = this.clientWorldController.getEntityByID(packetIn.getData() - 1);
 
 					if (entity3 instanceof EntityLivingBase && entity instanceof EntityArrow) {

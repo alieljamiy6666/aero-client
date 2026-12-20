@@ -360,7 +360,7 @@ public class WalkNodeProcessor extends NodeProcessor {
 		return this.getPathNodeType(entitylivingIn, pos.getX(), pos.getY(), pos.getZ());
 	}
 
-	private PathNodeType getPathNodeType(EntityLiving entitylivingIn, int x, int y, int z) {
+	protected PathNodeType getPathNodeType(EntityLiving entitylivingIn, int x, int y, int z) {
 		return this.getPathNodeType(this.blockaccess, x, y, z, entitylivingIn, this.entitySizeX, this.entitySizeY,
 				this.entitySizeZ, this.getCanBreakDoors(), this.getCanEnterDoors());
 	}
@@ -446,7 +446,13 @@ public class WalkNodeProcessor extends NodeProcessor {
 				} else if (material == Material.LAVA) {
 					return PathNodeType.LAVA;
 				} else {
-					return block.isPassable(p_189553_1_, blockpos) ? PathNodeType.OPEN : PathNodeType.BLOCKED;
+					if (!block.isPassable(p_189553_1_, blockpos)) {
+						return PathNodeType.BLOCKED;
+					}
+
+					// Aero Client (Minecraft 1.20): seagrass, kelp, coral... with water in them are water
+					return net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate) ? PathNodeType.WATER
+							: PathNodeType.OPEN;
 				}
 			} else {
 				return PathNodeType.FENCE;

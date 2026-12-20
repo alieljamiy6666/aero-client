@@ -47,6 +47,7 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 		this.addLayer(new LayerCustomHead(this.getMainModel().bipedHead));
 		this.addLayer(new LayerElytra(this));
 		this.addLayer(new LayerEntityOnShoulder(renderManager));
+		this.addLayer(new net.minecraft.client.renderer.entity.layers.LayerRiptide(this));
 	}
 
 	protected RenderPlayer(RenderManager renderManager, ModelBase modelBase, float size) {
@@ -128,6 +129,8 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 						modelbiped$armpose = ModelBiped.ArmPose.BRUSH;
 					} else if (enumaction == EnumAction.SPYGLASS) {
 						modelbiped$armpose = ModelBiped.ArmPose.SPYGLASS;
+					} else if (enumaction == EnumAction.SPEAR) {
+						modelbiped$armpose = ModelBiped.ArmPose.THROW_SPEAR;
 					}
 				}
 			}
@@ -144,6 +147,8 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 						modelbiped$armpose1 = ModelBiped.ArmPose.BRUSH;
 					} else if (enumaction1 == EnumAction.SPYGLASS) {
 						modelbiped$armpose1 = ModelBiped.ArmPose.SPYGLASS;
+					} else if (enumaction1 == EnumAction.SPEAR) {
+						modelbiped$armpose1 = ModelBiped.ArmPose.THROW_SPEAR;
 					}
 				}
 			}
@@ -258,6 +263,11 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 			GlStateManager.rotate(entityLiving.getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
 			GlStateManager.rotate(this.getDeathMaxRotation(entityLiving), 0.0F, 0.0F, 1.0F);
 			GlStateManager.rotate(270.0F, 0.0F, 1.0F, 0.0F);
+		} else if (entityLiving.aeroIsSpinAttacking()) {
+			// Aero Client (Minecraft 1.20): spinning head first from Riptide
+			super.rotateCorpse(entityLiving, p_77043_2_, p_77043_3_, partialTicks);
+			GlStateManager.rotate(-90.0F - entityLiving.rotationPitch, 1.0F, 0.0F, 0.0F);
+			GlStateManager.rotate(((float) entityLiving.ticksExisted + partialTicks) * -75.0F, 0.0F, 1.0F, 0.0F);
 		} else if (entityLiving.isElytraFlying()) {
 			super.rotateCorpse(entityLiving, p_77043_2_, p_77043_3_, partialTicks);
 			float f = (float) entityLiving.getTicksElytraFlying() + partialTicks;

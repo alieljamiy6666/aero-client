@@ -85,6 +85,12 @@ public enum EnumEnchantmentType {
 		public boolean canEnchantItem(Item itemIn) {
 			return itemIn instanceof net.minecraft.item.ItemCrossbow;
 		}
+	},
+	/** Aero Client (1.20): Loyalty, Impaling, Riptide, Channeling. */
+	TRIDENT {
+		public boolean canEnchantItem(Item itemIn) {
+			return itemIn instanceof net.minecraft.item.ItemTrident;
+		}
 	};
 
 	private EnumEnchantmentType() {

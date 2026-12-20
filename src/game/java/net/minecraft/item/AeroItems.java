@@ -39,7 +39,8 @@ public final class AeroItems {
 	/** Minecraft 1.20 batch 6 (items 2011-2017). */
 	public static Item CROSSBOW, GLOW_BERRIES, MUSIC_DISC_PIGSTEP, PIGLIN_BANNER_PATTERN, WARPED_FUNGUS_ON_A_STICK;
 	/** Batch 8: the Relic disc, axolotl and tropical fish buckets. */
-	public static Item MUSIC_DISC_RELIC, AXOLOTL_BUCKET, TROPICAL_FISH_BUCKET;
+	public static Item MUSIC_DISC_RELIC, AXOLOTL_BUCKET, TROPICAL_FISH_BUCKET, COD_BUCKET, SALMON_BUCKET, PUFFERFISH_BUCKET, TRIDENT,
+			NAUTILUS_SHELL, DRIED_KELP;
 
 	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
 	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
@@ -288,6 +289,49 @@ public final class AeroItems {
 		Item.registerItem(2019, "tropical_fish_bucket", TROPICAL_FISH_BUCKET);
 		MUSIC_DISC_RELIC = new ItemAero120b.Record("relic", net.minecraft.init.AeroSounds.MUSIC_DISC_RELIC);
 		Item.registerItem(2020, "music_disc_relic", MUSIC_DISC_RELIC);
+
+		// ---- batch 9: the cod, salmon and pufferfish buckets ----
+		COD_BUCKET = new ItemMobBucket(net.minecraft.entity.passive.EntityCod::new,
+				net.minecraft.init.AeroSounds.BUCKET_EMPTY_FISH).setUnlocalizedName("codBucket");
+		Item.registerItem(2021, "cod_bucket", COD_BUCKET);
+		SALMON_BUCKET = new ItemMobBucket(net.minecraft.entity.passive.EntitySalmon::new,
+				net.minecraft.init.AeroSounds.BUCKET_EMPTY_FISH).setUnlocalizedName("salmonBucket");
+		Item.registerItem(2022, "salmon_bucket", SALMON_BUCKET);
+		PUFFERFISH_BUCKET = new ItemMobBucket(net.minecraft.entity.passive.EntityPufferfish::new,
+				net.minecraft.init.AeroSounds.BUCKET_EMPTY_FISH).setUnlocalizedName("pufferfishBucket");
+		Item.registerItem(2023, "pufferfish_bucket", PUFFERFISH_BUCKET);
+		// ---- batch 9: the trident and the nautilus shell (drowned) ----
+		TRIDENT = new ItemTrident().setUnlocalizedName("trident");
+		Item.registerItem(2024, "trident", TRIDENT);
+		NAUTILUS_SHELL = new Item().setUnlocalizedName("nautilusShell").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(2025, "nautilus_shell", NAUTILUS_SHELL);
+		// ---- batch 9: the ocean blocks' items, dried kelp ----
+		for (int i = 0; i < 5; ++i) {
+			Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.CORAL_BLOCKS[i]);
+			Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.DEAD_CORAL_BLOCKS[i]);
+			Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.CORALS[i]);
+			Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.DEAD_CORALS[i]);
+			Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.CORAL_FANS[i],
+					new ItemAeroOcean.CoralFan(net.minecraft.block.AeroOceanBlocks.CORAL_FANS[i],
+							net.minecraft.block.AeroOceanBlocks.CORAL_WALL_FANS[i]));
+			Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.DEAD_CORAL_FANS[i],
+					new ItemAeroOcean.CoralFan(net.minecraft.block.AeroOceanBlocks.DEAD_CORAL_FANS[i],
+							net.minecraft.block.AeroOceanBlocks.DEAD_CORAL_WALL_FANS[i]));
+		}
+
+		Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.SEA_PICKLE,
+				new ItemAeroOcean.SeaPickle(net.minecraft.block.AeroOceanBlocks.SEA_PICKLE));
+		Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.SEAGRASS);
+		Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.KELP);
+		Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.DRIED_KELP_BLOCK);
+		Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.BLUE_ICE);
+		// (1.20: 1 hunger, eaten in 0.8 seconds)
+		DRIED_KELP = new ItemFood(1, 0.3F, false) {
+			public int getMaxItemUseDuration(ItemStack stack) {
+				return 16;
+			}
+		}.setUnlocalizedName("driedKelp");
+		Item.registerItem(2026, "dried_kelp", DRIED_KELP);
 	}
 
 	private static ItemAeroDye dye(int id, String name, EnumDyeColor color) {

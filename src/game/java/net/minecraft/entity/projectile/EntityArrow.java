@@ -226,7 +226,7 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 			} else {
 				++this.ticksInGround;
 
-				if (this.ticksInGround >= 1200) {
+				if (this.ticksInGround >= 1200 && this.aeroDespawns()) {
 					this.setDead();
 				}
 			}
@@ -310,7 +310,7 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 							this.motionY, this.motionZ);
 				}
 
-				f1 = 0.6F;
+				f1 = this.aeroWaterDrag();
 			}
 
 			if (this.isWet()) {
@@ -471,7 +471,7 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 	protected void arrowHit(EntityLivingBase living) {
 	}
 
-	private net.minecraft.util.SoundEvent hitSound() {
+	protected net.minecraft.util.SoundEvent hitSound() {
 		return this.shotFromCrossbow ? net.minecraft.init.AeroSounds.CROSSBOW_HIT : SoundEvents.ENTITY_ARROW_HIT;
 	}
 
@@ -589,6 +589,16 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 	}
 
 	protected abstract ItemStack getArrowStack();
+
+	/** Aero Client (Minecraft 1.20): how much of its speed it keeps each tick in water (a trident: 0.99). */
+	protected float aeroWaterDrag() {
+		return 0.6F;
+	}
+
+	/** Aero Client (Minecraft 1.20): whether it vanishes after a minute in the ground (not a Loyalty trident). */
+	protected boolean aeroDespawns() {
+		return true;
+	}
 
 	/**
 	 * returns if this entity triggers Block.onEntityWalking on the blocks they walk

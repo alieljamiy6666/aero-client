@@ -604,7 +604,7 @@ public class BlockStairs extends Block {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { FACING, HALF, SHAPE });
+		return AeroWaterlogging.container(this, FACING, HALF, SHAPE);
 	}
 
 	public static enum EnumHalf implements IStringSerializable {
