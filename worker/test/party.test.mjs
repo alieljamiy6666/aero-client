@@ -167,6 +167,20 @@ test("party: someone offline for 10 minutes drops out; invites run out", async (
 	assert.equal((await hub.call("POST", "/api/party/accept", { party: pid }, Zoe.token)).status, 404);
 });
 
+test("party: someone who never opened the game isn't dropped straight away", async () => {
+	const hub = makeHub();
+	const { Ali, Sam } = await people(hub, "Ali", "Sam");
+	await befriend(hub, Ali, Sam);
+	hub.online.delete(Ali.id); // Ali only used the website, never the live connection
+	const pid = (await hub.call("POST", "/api/party/invite", { name: "Sam" }, Ali.token)).data.party.id;
+	await hub.call("POST", "/api/party/accept", { party: pid }, Sam.token);
+	let p = await hub.call("GET", "/api/party", undefined, Ali.token);
+	assert.deepEqual(p.data.party.members.map(m => m.name), ["Ali", "Sam"]);
+	hub.clock += 11 * 60 * 1000;
+	p = await hub.call("GET", "/api/party", undefined, Sam.token);
+	assert.deepEqual(p.data.party.members.map(m => m.name), ["Sam"], "after 10 minutes offline, out");
+});
+
 test("party: declining tells the inviter; deleting an account leaves the party", async () => {
 	const hub = makeHub();
 	const { Ali, Sam, Zoe } = await people(hub, "Ali", "Sam", "Zoe");

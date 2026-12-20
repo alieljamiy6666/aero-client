@@ -2,6 +2,12 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.9.1 | The party, like the photo
+* Party bar: your card, faces, invite, leave
+* Play panel: big server picture, Play, Recent
+* Host World, Social, Cosmetics moved left
+x Emoji pictures in the browser
+
 # 2.9.0 | Friends Party
 + Party up to 8 friends: invite, lead, voice chat
 + Party bar on the main menu: faces, mute, invite

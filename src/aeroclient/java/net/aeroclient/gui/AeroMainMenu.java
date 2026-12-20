@@ -110,13 +110,17 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.buttonList.add(new GuiButton(ID_OPTIONS, cx - 95, y + 72, 93, 20, I18n.format("menu.options").replace("...", "")));
 		this.buttonList.add(new GuiButton(ID_MODS, cx + 2, y + 72, 93, 20, "Mods"));
 
-		// the left: Quickplay
+		// the left: Quickplay, Host World, Social, Cosmetics (the Friends Party sits under them)
 		int sw = sideW();
-		this.quickButton = new GuiButton(ID_QUICKPLAY, 8, this.height / 2 - 40, sw, 18, "Quickplay");
+		int ly = this.height / 2 - 40;
+		this.quickButton = new GuiButton(ID_QUICKPLAY, 8, ly, sw, 18, "Quickplay");
 		this.buttonList.add(this.quickButton);
 		buildQuickRows();
+		this.buttonList.add(new GuiButton(ID_HOST, 8, ly + 22, sw, 18, "Host World"));
+		this.buttonList.add(new GuiButton(ID_SOCIAL, 8, ly + 42, sw, 18, "Social"));
+		this.buttonList.add(new GuiButton(ID_COSMETICS, 8, ly + 62, sw, 18, "Cosmetics"));
 
-		// the right: your player, your account, Host World, Social, Cosmetics
+		// the right: your player, your account, and the play panel under them (like the party photo)
 		int rx = this.width - 8 - sw;
 		int ay = this.height / 2 - 22; // the account button, under your player
 		this.previewY = ay - 4;
@@ -124,9 +128,6 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.previewX = rx + sw / 2;
 		this.accountButton = new GuiButton(ID_ACCOUNT, rx, ay, sw, 18, EaglerProfile.getName());
 		this.buttonList.add(this.accountButton);
-		this.buttonList.add(new GuiButton(ID_HOST, rx, ay + 22, sw, 18, "Host World"));
-		this.buttonList.add(new GuiButton(ID_SOCIAL, rx, ay + 42, sw, 18, "Social"));
-		this.buttonList.add(new GuiButton(ID_COSMETICS, rx, ay + 62, sw, 18, "Cosmetics"));
 
 		// the bottom: the Friends Party bar (left) and the play panel (right)
 		this.partyBar = new net.aeroclient.social.PartyBar(this);
@@ -382,6 +383,13 @@ public class AeroMainMenu extends GuiMainMenu {
 			button.func_191745_a(this.mc, mouseX, mouseY, partialTicks);
 		}
 		drawButtonIcons();
+		// the Friends Party (bottom left) and the play panel (bottom right, under your account), like the photo
+		this.partyBar.draw(8, this.height - 24, this.width / 2 - 22, mouseX, mouseY);
+		int sw = sideW();
+		float pw = sw, px = this.width - 8 - pw;
+		float py = this.accountButton.yPosition + 24, ph = this.height - 15 - py;
+		this.playPanel.draw(px, py, pw, ph, mouseX, mouseY);
+
 		drawCorner(mouseX, mouseY);
 		if (this.quickOpen) {
 			drawQuickplay(mouseX, mouseY);
@@ -389,13 +397,6 @@ public class AeroMainMenu extends GuiMainMenu {
 		if (this.accountOpen) {
 			drawAccountMenu(mouseX, mouseY);
 		}
-
-		// the party bar and the play panel, under the buttons
-		int bandTop = this.height / 2 + 66;
-		this.partyBar.draw(8, this.height - 23, this.width / 2 - 22, mouseX, mouseY);
-		float pw = Math.min(220, this.width - 8 - (this.width / 2 + 14));
-		float ph = Math.max(34, Math.min(48, this.height - 15 - bandTop));
-		this.playPanel.draw(this.width - 8 - pw, this.height - 15 - ph, pw, ph, mouseX, mouseY);
 
 		AeroBranding.drawVersionText(this.fontRendererObj, this.height);
 		if (isOverVersion(mouseX, mouseY)) { // underline it and say what a click does

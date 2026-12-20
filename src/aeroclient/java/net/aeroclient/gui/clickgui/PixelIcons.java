@@ -283,6 +283,42 @@ public final class PixelIcons {
 			"...#...",
 			"..###..");
 
+	public static final Icon USER_PLUS = new Icon(
+			".##.....",
+			"####....",
+			"####..#.",
+			".##..###",
+			"......#.",
+			"####....",
+			"#####...");
+
+	public static final Icon SPEAKER = new Icon(
+			"...#....",
+			"..##..#.",
+			"####.#.#",
+			"####.#.#",
+			"####.#.#",
+			"..##..#.",
+			"...#....");
+
+	public static final Icon SPEAKER_OFF = new Icon(
+			"...#....",
+			"..##....",
+			"####.#.#",
+			"####..#.",
+			"####.#.#",
+			"..##....",
+			"...#....");
+
+	public static final Icon EXIT = new Icon(
+			"####...",
+			"#......",
+			"#...#..",
+			"#.#####",
+			"#...#..",
+			"#......",
+			"####...");
+
 	public static final Icon PICTURE = new Icon(
 			"#######",
 			"#.....#",

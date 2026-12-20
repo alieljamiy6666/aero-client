@@ -10,24 +10,27 @@ import net.aeroclient.gui.clickgui.Widgets;
 import net.aeroclient.theme.Theme;
 import net.aeroclient.toast.Toasts;
 import net.aeroclient.util.RenderUtil;
+import net.aeroclient.util.TextUtil;
+import net.lax1dude.eaglercraft.opengl.GlStateManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiScreen;
 
 /**
- * The Friends Party bar at the bottom left of the main menu (Step 39), like
- * the photo: your party's faces (a ring around whoever is talking), then
- * invite, the microphone and leave, with "Press P to open Social" above it.
- * An invite waiting for you shows here with join and no buttons.
+ * The Friends Party at the bottom left of the main menu (Step 39), like the
+ * OneClient party photo: a "Press P to open Social" box, and under it the
+ * party bar: your card (face, name, "You", your microphone), your party's
+ * faces (a green ring around whoever is talking), invite and leave. An invite
+ * waiting for you shows in the bar with join and no buttons.
  */
 public final class PartyBar {
 
-	private static final int H = 18, HEAD = 12;
+	private static final int H = 22, HEAD = 14, HINT_H = 14, GAP = 3;
 
 	private final Minecraft mc = Minecraft.getMinecraft();
 	private final GuiScreen screen;
 
-	private float x, y, w;
+	private float x, y, w, hintY;
 	private final List<Object[]> hits = new ArrayList<>(); // x, y, w, h, Runnable, tooltip
 	private String tip = null;
 
@@ -57,9 +60,48 @@ public final class PartyBar {
 		this.popup = null;
 	}
 
+	private void small(String s, float sx, float sy, int color) {
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(sx, sy, 0.0F);
+		GlStateManager.scale(0.75F, 0.75F, 1.0F);
+		font().drawStringWithShadow(s, 0, 0, color);
+		GlStateManager.popMatrix();
+	}
+
+	/** A card: a face, a name, a small line under it (and room for one button at its right end). */
+	private float cardWidth(String name, String sub, boolean button) {
+		FontRenderer f = font();
+		return 4 + HEAD + 4 + Math.max(f.getStringWidth(name), f.getStringWidth(sub) * 0.75F) + 5 + (button ? 16 : 0);
+	}
+
+	private void card(float cx, String name, String sub, float cw, boolean talking, boolean dim) {
+		float cy = this.y + 2;
+		RenderUtil.roundedRect(cx, cy, cw, H - 4, 5.0F, 0xFF1A2230);
+		if (talking) {
+			RenderUtil.roundedRect(cx + 2.5F, cy + 0.5F, HEAD + 3, HEAD + 3, 3.0F, 0xFF22C55E);
+		}
+		Social.drawHead(name, cx + 4, cy + 2, HEAD);
+		if (dim) {
+			RenderUtil.rect(cx + 4, cy + 2, cx + 4 + HEAD, cy + 2 + HEAD, 0x99000000);
+		}
+		font().drawStringWithShadow(name, cx + 4 + HEAD + 4, cy + 1.5F, 0xFFFFFFFF);
+		small(sub, cx + 4 + HEAD + 4, cy + 10.5F, 0xFF8B95A5);
+	}
+
+	/** A square icon button inside the bar. */
+	private void iconButton(float bx, PixelIcons.Icon icon, int bg, int fg, String tooltip, int mouseX, int mouseY, Runnable r) {
+		float by = this.y + 3, s = H - 6;
+		boolean hover = Widgets.inside(mouseX, mouseY, bx, by, s, s);
+		if (bg != 0 || hover) {
+			RenderUtil.roundedRect(bx, by, s, s, 4.0F, hover ? Theme.mix(bg == 0 ? 0xFF1A2230 : bg, 0xFFFFFFFF, 0.15F) : bg);
+		}
+		icon.drawCentered(bx + s / 2.0F, by + s / 2.0F, 1.0F, fg);
+		hit(bx, by, s, s, r, tooltip);
+	}
+
 	/**
-	 * Draws the bar with its bottom-left corner at (left, bottom), at most maxW
-	 * wide. Pop-ups are drawn by {@link #drawPopup}, after everything else.
+	 * Draws the hint box and the bar with the bar's bottom-left corner at
+	 * (left, bottom), at most maxW wide. Pop-ups are drawn by {@link #drawPopup}.
 	 */
 	public void draw(int left, int bottom, int maxW, int mouseX, int mouseY) {
 		this.hits.clear();
@@ -67,131 +109,129 @@ public final class PartyBar {
 		FontRenderer f = font();
 		this.x = left;
 		this.y = bottom - H;
+		String me = AeroAccount.isLoggedIn() ? AeroAccount.getUsername() : net.lax1dude.eaglercraft.profile.EaglerProfile.getName();
 
-		// the hint above the bar, like the photo
-		String hint = "Press " + SocialModule.keyName() + " to open Social";
-		f.drawStringWithShadow(hint, left + 2, this.y - 11, 0xFFB8C0CC);
-
+		// work out what goes in the bar first, so the hint box can match its width
+		List<Runnable> parts = new ArrayList<>();
+		float bw;
 		if (!AeroServer.isSetUp() || !AeroAccount.isLoggedIn()) {
-			String s = AeroServer.isSetUp() ? "Log in to play with friends" : "Party: needs the Aero server";
-			this.w = Math.min(maxW, f.getStringWidth(s) + 30);
-			boolean hover = Widgets.inside(mouseX, mouseY, this.x, this.y, this.w, H);
-			RenderUtil.roundedRect(this.x, this.y, this.w, H, 6.0F, hover ? 0xE0222B38 : 0xCC161D27);
-			PixelIcons.USERS.draw(this.x + 6, this.y + 5, 1.0F, Theme.accentLight);
-			f.drawStringWithShadow(s, this.x + 18, this.y + 5, 0xFFD6DCE4);
-			if (AeroServer.isSetUp()) {
-				hit(this.x, this.y, this.w, H, () -> this.mc.displayGuiScreen(new net.aeroclient.gui.setup.AeroAccountScreen(this.screen)),
-						"Your Aero account: friends, parties and chat");
-			}
-			finish(mouseX, mouseY);
-			return;
-		}
-
-		// an invite waiting: it takes the bar until it's answered
-		if (!Party.invites().isEmpty() && this.popup == null) {
-			Party.Invite inv = Party.invites().get(0);
-			String s = inv.from + " invited you";
-			this.w = Math.min(maxW, f.getStringWidth(s) + 18 + 4 + 40 + 6);
-			RenderUtil.roundedRect(this.x, this.y, this.w, H, 6.0F, 0xE0182233);
-			RenderUtil.roundedOutline(this.x, this.y, this.w, H, 6.0F, 1.0F, Theme.withAlpha(Theme.accent, 0.8F));
-			Social.drawHead(inv.from, this.x + 3, this.y + 3, HEAD);
-			f.drawStringWithShadow(s, this.x + 18, this.y + 5, 0xFFFFFFFF);
-			float bx = this.x + this.w - 42;
-			iconButton(bx, PixelIcons.CHECK, 0xFF16A34A, "Join " + inv.from + "'s party", mouseX, mouseY,
-					() -> Party.accept(inv, (ok, msg, j) -> {
-						if (!ok) {
-							Toasts.warning("Couldn't join the party", msg);
-						}
-					}));
-			iconButton(bx + 20, PixelIcons.CLOSE, 0xFF334155, "Not now", mouseX, mouseY, () -> Party.decline(inv));
-			finish(mouseX, mouseY);
-			return;
-		}
-
-		// your party: faces, then the buttons
-		List<String> faces = new ArrayList<>();
-		if (Party.inParty()) {
-			for (Party.Member m : Party.members()) {
-				faces.add(m.name);
-			}
-		} else {
-			faces.add(AeroAccount.getUsername());
-		}
-		int buttons = Party.inParty() ? (Party.members().size() >= 2 ? 3 : 2) : 1;
-		float facesW = faces.size() * (HEAD + 3) + 3;
-		String label = Party.inParty() ? "" : "Party";
-		float labelW = label.isEmpty() ? 0 : f.getStringWidth(label) + 6;
-		this.w = Math.min(maxW, facesW + labelW + buttons * 18 + 6);
-		RenderUtil.roundedRect(this.x, this.y, this.w, H, 6.0F, 0xCC161D27);
-		float fx = this.x + 3;
-		for (String name : faces) {
-			Party.Member m = member(name);
-			boolean off = m != null && !m.online;
-			if (Party.isTalking(name)) {
-				RenderUtil.roundedRect(fx - 1.5F, this.y + 1.5F, HEAD + 3, HEAD + 3, 3.0F, 0xFF22C55E);
-			}
-			Social.drawHead(name, fx, this.y + 3, HEAD);
-			if (off) {
-				RenderUtil.rect(fx, this.y + 3, fx + HEAD, this.y + 3 + HEAD, 0x99000000);
-			}
-			if (Party.inParty() && name.equalsIgnoreCase(Party.leader())) {
-				RenderUtil.rect(fx + 3, this.y + 1, fx + HEAD - 3, this.y + 2.5F, 0xFFFACC15); // a little crown line
-			}
-			if (m != null && m.voice && m.muted) {
-				RenderUtil.circle(fx + HEAD - 1, this.y + HEAD + 1, 2.5F, 0xFFEF4444);
-			}
-			final String who = name;
-			String t = name + (Party.inParty() && name.equalsIgnoreCase(Party.leader()) ? " (leader)" : "")
-					+ (off ? " - offline" : m != null && m.voice ? (m.muted ? " - muted" : " - in voice") : "");
-			hit(fx, this.y + 3, HEAD, HEAD, () -> openMember(who), t);
-			fx += HEAD + 3;
-		}
-		if (!label.isEmpty()) {
-			f.drawStringWithShadow(label, fx + 1, this.y + 5, 0xFFB8C0CC);
-			fx += labelW;
-		}
-		float bx = this.x + this.w - buttons * 18 - 2;
-		iconButton(bx, PixelIcons.PLUS, 0xFF2563EB, "Invite friends", mouseX, mouseY, this::openInvite);
-		bx += 18;
-		if (Party.inParty() && Party.members().size() >= 2) {
-			boolean voice = Party.inVoice();
-			String t = !Party.voiceSupported() ? "Voice chat works in the browser" : !voice ? "Join the voice chat"
-					: Party.noMic() ? "No microphone: you can listen" : Party.muted() ? "Unmute" : "Mute";
-			iconButton(bx, PixelIcons.MIC, !voice ? 0xFF334155 : Party.muted() ? 0xFFDC2626 : 0xFF16A34A, t, mouseX, mouseY, () -> {
-				if (!Party.voiceSupported()) {
-					return;
-				}
-				if (!Party.inVoice()) {
-					Party.toggleVoice();
-				} else {
-					Party.setMuted(!Party.muted());
+			String sub = AeroServer.isSetUp() ? "Log in for parties" : "Parties need the Aero server";
+			float cw = cardWidth(me, sub, false);
+			bw = 2 + cw + 2;
+			parts.add(() -> {
+				card(this.x + 2, me, sub, cw, false, false);
+				if (AeroServer.isSetUp()) {
+					hit(this.x + 2, this.y + 2, cw, H - 4, () -> this.mc.displayGuiScreen(
+							new net.aeroclient.gui.setup.AeroAccountScreen(this.screen)), "Your Aero account: friends, parties and chat");
 				}
 			});
-			bx += 18;
-		}
-		if (Party.inParty()) {
-			iconButton(bx, PixelIcons.BACK, 0xFF334155, "Leave the party", mouseX, mouseY, () -> Party.leave(null));
-		}
-		finish(mouseX, mouseY);
-	}
-
-	private Party.Member member(String name) {
-		for (Party.Member m : Party.members()) {
-			if (m.name.equalsIgnoreCase(name)) {
-				return m;
+		} else if (!Party.invites().isEmpty() && this.popup == null) {
+			Party.Invite inv = Party.invites().get(0);
+			float cw = cardWidth(inv.from, "invited you to their party", false);
+			bw = 2 + cw + 3 + 18 + 2 + 18 + 2;
+			parts.add(() -> {
+				card(this.x + 2, inv.from, "invited you to their party", cw, false, false);
+				float bx = this.x + 2 + cw + 3;
+				iconButton(bx, PixelIcons.CHECK, 0xFF16A34A, 0xFFFFFFFF, "Join " + inv.from + "'s party", mouseX, mouseY,
+						() -> Party.accept(inv, (ok, msg, j) -> {
+							if (!ok) {
+								Toasts.warning("Couldn't join the party", msg);
+							}
+						}));
+				iconButton(bx + 18, PixelIcons.CLOSE, 0xFF2B3646, 0xFFFFFFFF, "Not now", mouseX, mouseY, () -> Party.decline(inv));
+			});
+		} else {
+			boolean inParty = Party.inParty();
+			boolean voiceRoom = inParty && Party.members().size() >= 2;
+			String sub = inParty && Party.isLeader() && voiceRoom ? "You \u00b7 leader" : "You";
+			float cw = cardWidth(me, sub, true);
+			List<Party.Member> others = new ArrayList<>();
+			for (Party.Member m : Party.members()) {
+				if (!m.name.equalsIgnoreCase(me)) {
+					others.add(m);
+				}
 			}
+			int room = (int) Math.max(0, (maxW - (2 + cw + 4 + 18 + 18 + 4)) / (HEAD + 3));
+			int shown = Math.min(others.size(), room);
+			bw = 2 + cw + 4 + shown * (HEAD + 3) + (others.size() > shown ? 12 : 0) + 18 + (inParty ? 18 : 0) + 2;
+			parts.add(() -> {
+				Party.Member mine = null;
+				for (Party.Member m : Party.members()) {
+					if (m.name.equalsIgnoreCase(me)) {
+						mine = m;
+					}
+				}
+				card(this.x + 2, me, sub, cw, Party.isTalking(me), false);
+				hit(this.x + 2, this.y + 2, cw - 16, H - 4, () -> openMember(me), null);
+				// your microphone, in your card (like the photo)
+				boolean voice = Party.inVoice();
+				int fg = !voiceRoom || !Party.voiceSupported() ? 0xFF64748B : !voice ? 0xFF94A3B8 : Party.muted() ? 0xFFEF4444
+						: 0xFF4ADE80;
+				String t = !inParty ? "Voice chat starts when a friend joins your party"
+						: !voiceRoom ? "Voice chat starts when someone joins"
+								: !Party.voiceSupported() ? "Voice chat works in the browser"
+										: !voice ? "Join the voice chat" : Party.noMic() ? "No microphone: you can listen" : Party.muted() ? "Unmute" : "Mute";
+				iconButton(this.x + 2 + cw - 17, voice && Party.muted() ? PixelIcons.SPEAKER_OFF : PixelIcons.SPEAKER, 0, fg, t, mouseX,
+						mouseY, () -> {
+							if (!voiceRoom || !Party.voiceSupported()) {
+								return;
+							}
+							if (!Party.inVoice()) {
+								Party.toggleVoice();
+							} else {
+								Party.setMuted(!Party.muted());
+							}
+						});
+				float hx = this.x + 2 + cw + 4;
+				for (int i = 0; i < shown; i++) {
+					Party.Member m = others.get(i);
+					float hy = this.y + (H - HEAD) / 2.0F;
+					if (Party.isTalking(m.name)) {
+						RenderUtil.roundedRect(hx - 1.5F, hy - 1.5F, HEAD + 3, HEAD + 3, 3.0F, 0xFF22C55E);
+					}
+					Social.drawHead(m.name, hx, hy, HEAD);
+					if (!m.online) {
+						RenderUtil.rect(hx, hy, hx + HEAD, hy + HEAD, 0x99000000);
+					}
+					if (m.name.equalsIgnoreCase(Party.leader())) {
+						RenderUtil.rect(hx + 3, hy - 2.5F, hx + HEAD - 3, hy - 1, 0xFFFACC15); // the leader's line
+					}
+					if (m.voice && m.muted) {
+						RenderUtil.circle(hx + HEAD - 1, hy + HEAD - 1, 2.5F, 0xFFEF4444);
+					}
+					final String who = m.name;
+					hit(hx, hy, HEAD, HEAD, () -> openMember(who), m.name + (m.name.equalsIgnoreCase(Party.leader()) ? " (leader)" : "")
+							+ (!m.online ? " - offline" : m.voice ? (m.muted ? " - muted" : " - in voice") : ""));
+					hx += HEAD + 3;
+				}
+				if (others.size() > shown) {
+					f.drawStringWithShadow("+" + (others.size() - shown), hx, this.y + 7, 0xFF94A3B8);
+					hx += 12;
+				}
+				iconButton(hx, PixelIcons.USER_PLUS, 0, 0xFFD6DCE4, inParty ? "Invite friends" : "Start a party: invite friends", mouseX,
+						mouseY, this::openInvite);
+				hx += 18;
+				if (inParty) {
+					iconButton(hx, PixelIcons.EXIT, 0, 0xFFD6DCE4, "Leave the party", mouseX, mouseY, () -> Party.leave(null));
+				}
+			});
 		}
-		return null;
-	}
 
-	private void iconButton(float bx, PixelIcons.Icon icon, int color, String tooltip, int mouseX, int mouseY, Runnable r) {
-		boolean hover = Widgets.inside(mouseX, mouseY, bx, this.y + 2, 16, 14);
-		RenderUtil.roundedRect(bx, this.y + 2, 16, 14, 4.0F, hover ? Theme.mix(color, 0xFFFFFFFF, 0.15F) : color);
-		icon.drawCentered(bx + 8, this.y + 9, 1.0F, 0xFFFFFFFF);
-		hit(bx, this.y + 2, 16, 14, r, tooltip);
-	}
+		// the "Press P to open Social" box, like the photo
+		String hint = "Press " + SocialModule.keyName() + " to open Social";
+		this.w = Math.min(maxW, Math.max(bw, f.getStringWidth(hint) + 24));
+		this.hintY = this.y - GAP - HINT_H;
+		boolean hoverHint = Widgets.inside(mouseX, mouseY, this.x, this.hintY, this.w, HINT_H);
+		RenderUtil.roundedRect(this.x, this.hintY, this.w, HINT_H, 5.0F, hoverHint ? 0xE0222B38 : 0xCC111823);
+		PixelIcons.CHAT.draw(this.x + 6, this.hintY + 3, 1.0F, 0xFFB8C0CC);
+		f.drawStringWithShadow(TextUtil.trim(f, hint, (int) this.w - 22), this.x + 18, this.hintY + 3, 0xFFD6DCE4);
+		hit(this.x, this.hintY, this.w, HINT_H, () -> this.mc.displayGuiScreen(new AeroSocialScreen(this.screen)), null);
 
-	private void finish(int mouseX, int mouseY) {
+		// the bar
+		RenderUtil.roundedRect(this.x, this.y, Math.max(this.w, bw), H, 6.0F, 0xCC111823);
+		for (Runnable r : parts) {
+			r.run();
+		}
 		for (Object[] h : this.hits) {
 			if (Widgets.inside(mouseX, mouseY, (Float) h[0], (Float) h[1], (Float) h[2], (Float) h[3])) {
 				this.tip = (String) h[5];
@@ -276,7 +316,7 @@ public final class PartyBar {
 			this.popW = rw + 16;
 			this.popH = this.popRows.size() * 14 + 6;
 			this.popX = this.x;
-			this.popY = this.y - 14 - this.popH;
+			this.popY = this.hintY - 3 - this.popH;
 			RenderUtil.shadow(this.popX, this.popY, this.popW, this.popH, 6.0F, 6.0F, 0x80000000);
 			RenderUtil.roundedRect(this.popX, this.popY, this.popW, this.popH, 6.0F, 0xF5111823);
 			float ry = this.popY + 3;

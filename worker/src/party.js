@@ -86,7 +86,9 @@ function dropAway(hub, partyId, online, t) {
 			continue;
 		}
 		const st = one(hub, "SELECT last_seen FROM statuses WHERE account_id = ?", id);
-		const seen = st && st.last_seen ? st.last_seen : 0;
+		const m = one(hub, "SELECT joined FROM party_members WHERE account_id = ?", id);
+		// offline for 10 minutes, counting from when they joined too (someone who never opened the live connection)
+		const seen = Math.max(st && st.last_seen ? st.last_seen : 0, m ? m.joined : 0);
 		if (t - seen > AWAY_MS) {
 			removeMember(hub, id, partyId);
 		}

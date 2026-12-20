@@ -67,7 +67,7 @@ const AT = {
   menuSearchClear: [1046, 40], // the x in the Aero menu's search box (also just focuses it when empty)
   firstResultToggle: [378, 200], // the first module tile in the Aero menu (a click turns it on/off)
   menuClose: [1094, 40], // the x at the top right of the Aero menu
-  socialButton: [1037, 315], // Social on the main menu (right side)
+  socialButton: [128, 280], // Social on the main menu (left side, under Host World)
   socialPending: [679, 40], // the Pending tab on the Friends page
   socialAccept: [1061, 138], // the green tick on the first friend request
   socialFirstChat: [190, 95], // the first chat in the list on the left
@@ -542,6 +542,10 @@ async function socialTest(page, logs, name) {
       partyNote = n === 2 ? '; joined the party from the game' : '; PARTY JOIN DID NOT WORK (' + n + ' in it)';
       await api('POST', '/api/party/leave', {}, buddy.token); // the next browser gets a fresh party
     }
+    // did the browser make emoji pictures? (the canvas exists once it tried; a console line says why not)
+    const triedEmoji = await page.evaluate(() => !!window.__aeroEmojiCanvas).catch(() => false);
+    const emojiLog = logs.find((l) => l.includes('[emoji]'));
+    const emojiNote = !triedEmoji ? '; EMOJI CODE NEVER RAN' : emojiLog ? '; ' + emojiLog.slice(0, 140) : '';
     const callNote = name === 'Chrome' ? '; ' + await gameCallTest(page, user) : '';
     for (let i = 0; i < 3; i++) { // picker, then the Social screen, back to the title screen
       await page.keyboard.press('Escape');
@@ -549,7 +553,7 @@ async function socialTest(page, logs, name) {
     }
     await sleep(800);
     return `social: request accepted in the game, ${seenOnline ? 'shown online' : 'NOT SHOWN ONLINE'}, `
-      + (gotIt ? `reply came through${emoji ? ' with an emoji' : ' (NO EMOJI)'}` : 'REPLY DID NOT COME THROUGH') + partyNote + callNote;
+      + (gotIt ? `reply came through${emoji ? ' with an emoji' : ' (NO EMOJI)'}` : 'REPLY DID NOT COME THROUGH') + emojiNote + partyNote + callNote;
   } catch (e) {
     return 'SOCIAL PROBLEM: ' + e.message.split('\n')[0];
   }

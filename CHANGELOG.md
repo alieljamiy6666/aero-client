@@ -13,6 +13,32 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [2.9.1] - 2026-12-19
+
+The Friends Party now looks like your OneClient party photo.
+
+### Changed
+- **Bottom left:** a "Press P to open Social" box (click it to open Social),
+  and under it the party bar: **your card** (your face, your name, "You" and
+  your speaker button for the voice chat), your party's faces, **invite** and
+  **leave**. An invite shows as a card ("invited you to their party") with
+  join and no.
+- **Bottom right:** the play panel is now a tall card under your account,
+  like the photo: **Singleplayer | Multiplayer** across the top, the server's
+  big picture with its name, players online and ping, a full-width **Play**
+  button ("Play with party" when you lead one), and a **Recent** row with
+  your recent servers as little tiles and **All**.
+- **Host World, Social and Cosmetics** moved to the left, under Quickplay, to
+  make room for the play panel.
+
+### Fixed
+- A party member who had never opened the game (only used the website) was
+  dropped from the party straight away. They now get the same 10 minutes as
+  everyone else.
+- Emoji: the browser now writes the emoji picture straight into the game's
+  own pixels (the usual Eaglercraft way), and says in the console if a
+  picture can't be made.
+
 ## [2.9.0] - 2026-12-19
 
 Step 39 (Part 2): the Friends Party, from your photo.

@@ -719,7 +719,7 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 						}
 					});
 		}
-		button(mx, my, x + w - 18, y + 2, 18, 16, "", PixelIcons.BACK, B_NORMAL, "Leave the party",
+		button(mx, my, x + w - 18, y + 2, 18, 16, "", PixelIcons.EXIT, B_NORMAL, "Leave the party",
 				() -> confirm("Leave the party?", new String[] { "Leave", "Cancel" },
 						new Runnable[] { () -> Party.leave(null), null }));
 	}

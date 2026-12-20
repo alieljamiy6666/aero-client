@@ -288,6 +288,9 @@ You sent photos of OneClient's launcher and asked for the same order:
 - **Party voice chat** for everyone in the party, through the relay; a "who's
   talking" list while playing.
 - The Singleplayer tab plays your worlds alone until Step 40.
+- 2.9.1: the party bar and the play panel redone to look like your OneClient
+  party photo (your card, a tall play panel with a big Play button and a
+  Recent row); Host World, Social and Cosmetics moved to the left.
 
 ## Step 40 (your Step 8): Play your world with friends → v3.0.0
 

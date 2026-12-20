@@ -333,22 +333,39 @@ public class AeroExtras {
 
 	// ---------------- emoji and voice messages (Aero Social) ----------------
 
-	@JSBody(params = { "text", "size" }, script = "try { var c = window.__aeroEmojiCanvas || (window.__aeroEmojiCanvas = document.createElement(\"canvas\"));"
+	// The picture is written straight into the game's own int[] (unwrapIntArray gives its JS view), the usual
+	// Eaglercraft way of getting pixels out of the browser. Returns "" when it worked, or what went wrong.
+	@JSBody(params = { "text", "size", "out" }, script = "try { var c = window.__aeroEmojiCanvas || (window.__aeroEmojiCanvas = document.createElement(\"canvas\"));"
 			+ "c.width = size; c.height = size; var g = c.getContext(\"2d\", { willReadFrequently: true }); g.clearRect(0, 0, size, size);"
 			// white, so a computer without a color emoji font still shows a plain (white) emoji, not a black one on the dark menus
 			+ "g.textAlign = \"center\"; g.textBaseline = \"middle\"; g.fillStyle = \"#ffffff\";"
 			+ "g.font = Math.floor(size * 0.84) + \"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Twemoji Mozilla','Segoe UI Symbol',sans-serif\";"
-			+ "g.fillText(text, size / 2, size / 2 + size * 0.07); var d = g.getImageData(0, 0, size, size).data; var o = new Int32Array(size * size);"
-			+ "for (var i = 0; i < size * size; i++) { o[i] = (d[i * 4 + 3] << 24) | (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]; }"
-			+ "return o; } catch (e) { return null; }")
-	private static native org.teavm.jso.typedarrays.Int32Array emojiImpl(String text, int size);
+			+ "g.fillText(String(text), size / 2, size / 2 + size * 0.07); var d = g.getImageData(0, 0, size, size).data; var n = 0;"
+			+ "for (var i = 0; i < size * size; i++) { var a = d[i * 4 + 3]; if (a > 8) n++;"
+			+ "out[i] = (a << 24) | (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]; }"
+			+ "return n > 0 ? \"\" : \"nothing was drawn\"; } catch (e) { return \"\" + e; }")
+	private static native String emojiInto(String text, int size, org.teavm.jso.typedarrays.Int32Array out);
+
+	private static boolean emojiLogged = false;
 
 	/** A picture of an emoji in this computer's own emoji style (ARGB, size x size), or null. */
 	public static int[] emojiPixels(String text, int size) {
 		try {
-			org.teavm.jso.typedarrays.Int32Array a = emojiImpl(text, size);
-			return a == null ? null : TeaVMUtils.wrapIntArray(a);
+			int[] px = new int[size * size];
+			String problem = emojiInto(text, size, TeaVMUtils.unwrapIntArray(px));
+			if (problem == null || problem.isEmpty()) {
+				return px;
+			}
+			if (!emojiLogged) {
+				emojiLogged = true;
+				System.err.println("[emoji] no picture for an emoji: " + problem);
+			}
+			return null;
 		} catch (Throwable t) {
+			if (!emojiLogged) {
+				emojiLogged = true;
+				System.err.println("[emoji] no picture for an emoji: " + t);
+			}
 			return null;
 		}
 	}

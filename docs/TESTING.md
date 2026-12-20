@@ -732,3 +732,17 @@ Desktop test build (1166x518, GUI scale 2) with a local test server and bots:
 
 The browser test on GitHub now also has the helper invite each browser's
 account to a party and joins it from the game.
+
+## Version 2.9.1: the party like the photo
+
+Desktop test build (1166x518, GUI scale 2), local test server and bots:
+
+| What | Result |
+| --- | --- |
+| Main menu, no party | "Press P to open Social" box, your card (AliTest / You / speaker), invite; Quickplay, Host World, Social, Cosmetics on the left; the play panel under your account with Singleplayer / Multiplayer, the server's picture, name and status, Play, and Recent tiles + All |
+| SamBot invites you | A "SamBot / invited you to their party" card with join and no; join puts you in the party |
+| In the party | Your card, SamBot (leader line) and ZoeBot's faces, invite, leave |
+| Social button (now on the left) | Opens Social; the party shows above your name with a leave button |
+
+Server: 41 tests pass (one new: someone who never opened the game isn't
+dropped from a party straight away).
