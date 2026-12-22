@@ -1150,7 +1150,10 @@
 		if (pk && pk !== "?") {
 			if (st.friends[pk]) return bad(400, "You're already friends.");
 			if (st.outgoing[pk]) return bad(400, "You already asked them.");
-			if (st.incoming[pk]) return this.accept({ name: this.disp(pk) });
+			if (st.incoming[pk]) {
+				const name = this.disp(pk), r = await this.accept({ name });
+				return r.status === 200 ? ok({ name, friends: true }) : r;
+			}
 		}
 		if (this.friendCount() >= MAX_FRIENDS) {
 			return bad(400, "You have " + MAX_FRIENDS + " friends, the most there can be. Remove one first.");
@@ -1169,7 +1172,7 @@
 		this.rebuildContacts();
 		this.save();
 		const sent = await sendInbox(this, p.pk, { k: "req", n: this.name, c: this.code, p: st.presKey, skin: st.skin | 0 });
-		return sent ? ok({}) : OFFLINE;
+		return sent ? ok({ name: this.disp(p.pk), friends: false }) : OFFLINE;
 	};
 
 	SP.accept = async function (b) {

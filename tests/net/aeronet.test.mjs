@@ -131,6 +131,7 @@ test("friend requests: send, get, accept, both see each other", async () => {
 	await sleep(300);
 	let r = await ali.call("/api/friends/request", { name: "sam" });
 	assert.equal(r.status, 200, JSON.stringify(r.data));
+	assert.deepEqual([r.data.name, r.data.friends], ["Sam", false], "the game says who it went to");
 	r = await ali.call("/api/friends/request", { name: "Nobody_here" });
 	assert.equal(r.status, 404);
 	r = await ali.call("/api/friends/request", { name: "Ali" });

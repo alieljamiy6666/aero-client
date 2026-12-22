@@ -80,6 +80,17 @@ public final class Party {
 	private static boolean engineLoaded = false;
 	private static boolean inVoice = false, joiningVoice = false, voiceUnavailable = false, leftVoiceByHand = false;
 	private static int voiceAgreedFor = 0; // the party whose voice chat the player said yes to
+	/**
+	 * True once you joined a party (or a friend joined yours) while the game is
+	 * open. Only then the main menu becomes the party lobby: loading Aero
+	 * Client always opens the normal main menu, even if a party is still there.
+	 */
+	private static boolean lobbyArmed = false;
+	private static boolean synced = false; // got the party once already (what came at start-up isn't "just joined")
+
+	public static boolean lobbyArmed() {
+		return lobbyArmed && inParty() && members.size() >= 2;
+	}
 	private static boolean muted = false, mutedSet = false;
 	private static String sentPeers = "";
 	private static final Set<String> talking = new HashSet<>();
@@ -208,6 +219,7 @@ public final class Party {
 				return;
 			}
 			apply(json.optJSONObject("party"));
+			synced = true;
 			max = json.optInt("max", 8);
 			invites.clear();
 			JSONArray a = json.optJSONArray("invites");
@@ -229,6 +241,7 @@ public final class Party {
 		if (p == null) {
 			id = 0;
 			leader = "";
+			lobbyArmed = false;
 			members.clear();
 			stopVoice(false);
 			Social.changed();
@@ -265,6 +278,8 @@ public final class Party {
 
 	static void reset() {
 		voiceAgreedFor = 0;
+		lobbyArmed = false;
+		synced = false;
 		stopVoice(false);
 		id = 0;
 		leader = "";
@@ -281,7 +296,13 @@ public final class Party {
 		case "party": {
 			boolean was = inParty();
 			String oldLeader = leader;
+			int before = members.size();
+			boolean wasSynced = synced;
 			apply(e.optJSONObject("party"));
+			synced = true;
+			if (wasSynced && was && inParty() && members.size() >= 2 && before < members.size()) {
+				lobbyArmed = true; // a friend joined your party just now
+			}
 			if (e.optBoolean("kicked")) {
 				Toasts.warning("Out of the party", e.optString("by", "The leader") + " took you out of the party.");
 			} else if (!e.optString("left", "").isEmpty() && inParty()) {
@@ -466,10 +487,25 @@ public final class Party {
 		post("/api/party/invite", new JSONObject().put("name", name), done);
 	}
 
+	/** Joins a friend's party. On the menus, that takes you to the party (the party lobby). */
 	public static void accept(Invite inv, Social.Done done) {
 		invites.remove(inv);
 		leftVoiceByHand = false;
-		post("/api/party/accept", new JSONObject().put("party", inv.party), done);
+		String from = inv.from;
+		post("/api/party/accept", new JSONObject().put("party", inv.party), (ok, msg, json) -> {
+			if (ok) {
+				lobbyArmed = true;
+				Minecraft mc = Minecraft.getMinecraft();
+				if (mc.world == null && !(mc.currentScreen instanceof net.aeroclient.gui.AeroMainMenu)) {
+					mc.displayGuiScreen(new net.aeroclient.gui.AeroMainMenu()); // you're at the party now
+				} else if (mc.world != null) {
+					Toasts.show(Toasts.Kind.INFO, "party", "You joined " + from + "'s party", "", 3000L);
+				}
+			}
+			if (done != null) {
+				done.done(ok, msg, json);
+			}
+		});
 	}
 
 	public static void decline(Invite inv) {

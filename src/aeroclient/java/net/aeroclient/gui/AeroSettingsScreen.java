@@ -76,7 +76,7 @@ public class AeroSettingsScreen extends GuiScreen {
 	}
 
 	private static String menuStyleLabel() {
-		return "Main Menu: " + (AeroMainMenu.lobbyMode ? "Party Lobby (preview)" : "Buttons");
+		return "Party Lobby: " + (AeroMainMenu.lobbyMode ? "When in a party" : "Off");
 	}
 
 	private static String backgroundLabel() {

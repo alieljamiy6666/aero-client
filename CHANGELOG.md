@@ -46,9 +46,11 @@ message is gone.
   and a spin when it works. Then your friend code and recovery code (with
   Copy). Your account page (password, log out, delete) has the same look.
   The first-start setup uses it too.
-- The 3D **Party Lobby** main menu (your party standing in a Minecraft
-  world) as a preview: Aero Settings > Main Menu. It becomes the normal menu
-  when it's finished.
+- The 3D **Party Lobby** (your party standing in a Minecraft world, like
+  Fortnite): Aero Client always opens on the normal main menu. When you
+  accept a friend's party invite (or a friend joins your party), you go
+  to the party lobby with them; when the party's just you again, it's back
+  to the normal menu. Aero Settings > Party Lobby turns it off.
 
 ### Changed
 - The Aero server (Cloudflare) is now optional. If one is set up, it's used

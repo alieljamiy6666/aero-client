@@ -47,7 +47,17 @@ public class AeroMainMenu extends GuiMainMenu {
 	/** True while the player has chosen the classic menu instead. */
 	public static boolean classicMode = false;
 	/** Step 39: the party lobby main menu (the default); off: the buttons in the middle, like before. */
-	public static boolean lobbyMode = false; // the 3D party lobby: a preview for now (Aero Settings > Main Menu)
+	/**
+	 * The 3D party lobby (Aero Settings > Party Lobby): on, it shows only while
+	 * you're in a party with someone (after you accept an invite, or a friend
+	 * accepts yours). Otherwise, and when it's off, the normal main menu.
+	 */
+	public static boolean lobbyMode = true;
+
+	/** True when the main menu should be the party lobby right now (never straight after loading the game). */
+	public static boolean wantLobby() {
+		return lobbyMode && net.aeroclient.social.Party.lobbyArmed();
+	}
 	private net.aeroclient.gui.lobby.LobbyMenu lobby;
 
 	private static final int ID_OPTIONS = 0, ID_SINGLEPLAYER = 1, ID_MULTIPLAYER = 2, ID_LANGUAGE = 5,
@@ -107,7 +117,7 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 		this.buttonList.clear();
 		int cx = this.width / 2, y = buttonsY();
-		if (lobbyMode && net.aeroclient.gui.lobby.LobbyScene.get().ready()) {
+		if (wantLobby() && net.aeroclient.gui.lobby.LobbyScene.get().ready()) {
 			initLobby();
 			return;
 		}
@@ -306,6 +316,11 @@ public class AeroMainMenu extends GuiMainMenu {
 	@Override
 	public void updateScreen() {
 		super.updateScreen();
+		// joined or left a party: switch between the party lobby and the normal menu
+		if (wantLobby() != (this.lobby != null) && (!wantLobby() || net.aeroclient.gui.lobby.LobbyScene.get().ready())) {
+			initGui();
+			return;
+		}
 		net.aeroclient.server.ServerStatus.FEATURED.update(); // live player count for Quickplay
 		if (this.playPanel != null) {
 			this.playPanel.update();

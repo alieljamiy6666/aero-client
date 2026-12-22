@@ -529,7 +529,13 @@ async function socialTest(page, logs, name) {
     const last = list.length ? list[list.length - 1] : null;
     const gotIt = last && last.from && last.from.toLowerCase() === user.toLowerCase() && /hello from/.test(last.text || '');
     const emoji = gotIt && /\p{Extended_Pictographic}/u.test(last.text);
-    // Friends Party (Step 39): the helper invites this browser's account, the game joins from Social
+    // did the browser make emoji pictures? (the canvas exists once it tried; a console line says why not)
+    const triedEmoji = await page.evaluate(() => !!window.__aeroEmojiCanvas).catch(() => false);
+    const emojiLog = logs.find((l) => l.includes('[emoji]'));
+    const emojiNote = !triedEmoji ? '; EMOJI CODE NEVER RAN' : emojiLog ? '; ' + emojiLog.slice(0, 140) : '';
+    const callNote = name === 'Chrome' ? '; ' + await gameCallTest(page, user) : '';
+    // Friends Party (Step 39): the helper invites this browser's account, the game joins from Social,
+    // which takes it to the party (the party lobby main menu)
     let partyNote = '';
     const inv = await api('POST', '/api/party/invite', { name: user }, buddy.token);
     if (inv.status !== 200) {
@@ -543,12 +549,9 @@ async function socialTest(page, logs, name) {
       await shot(page, `${name} S7 in a party`);
       partyNote = n === 2 ? '; joined the party from the game' : '; PARTY JOIN DID NOT WORK (' + n + ' in it)';
       await api('POST', '/api/party/leave', {}, buddy.token); // the next browser gets a fresh party
+      await sleep(2500);
+      await shot(page, `${name} S7b party left: the normal menu again`);
     }
-    // did the browser make emoji pictures? (the canvas exists once it tried; a console line says why not)
-    const triedEmoji = await page.evaluate(() => !!window.__aeroEmojiCanvas).catch(() => false);
-    const emojiLog = logs.find((l) => l.includes('[emoji]'));
-    const emojiNote = !triedEmoji ? '; EMOJI CODE NEVER RAN' : emojiLog ? '; ' + emojiLog.slice(0, 140) : '';
-    const callNote = name === 'Chrome' ? '; ' + await gameCallTest(page, user) : '';
     for (let i = 0; i < 3; i++) { // picker, then the Social screen, back to the title screen
       await page.keyboard.press('Escape');
       await sleep(600);
@@ -586,6 +589,8 @@ async function gameCallTest(page, user) {
     await page.bringToFront();
     await sleep(2500); // the game hears that the friend came online
     await click(page, AT.socialCall, 1000);
+    await page.keyboard.press('Enter'); // "Call ...?": yes (calls ask first)
+    await sleep(800);
     const rang = await friend.waitForFunction(() => events.includes('got call'), null, { timeout: 10000 }).then(() => true, () => false);
     await shot(page, 'Chrome S8 calling');
     if (!rang) return 'CALL: the friend never rang';

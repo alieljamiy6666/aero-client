@@ -170,6 +170,10 @@ public class AeroAskScreen extends GuiScreen {
 	protected void keyTyped(char c, int key) {
 		if (key == 1) { // Esc: no
 			this.mc.displayGuiScreen(this.parent);
+		} else if ((key == 28 || key == 156) && !this.closing) { // Enter: yes
+			this.closing = true;
+			this.mc.displayGuiScreen(this.parent);
+			this.onYes.run();
 		}
 	}
 

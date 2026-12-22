@@ -9,7 +9,7 @@
 + Calls hide your IP (they go through a relay)
 + Asks before using your mic or screen
 + New animated log in and sign up screen
-+ Party Lobby menu preview (Aero Settings)
++ Accept a party invite: you're in the party lobby
 
 # 2.9.1 | The party, like the photo
 * Party bar: your card, faces, invite, leave

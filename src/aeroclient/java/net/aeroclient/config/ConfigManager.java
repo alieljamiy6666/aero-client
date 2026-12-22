@@ -149,7 +149,7 @@ public final class ConfigManager {
 		client.put("roundedButtons", AeroButtonStyle.enabled);
 		client.put("animatedBackground", AeroMenuBackground.animated);
 		client.put("classicMenu", AeroMainMenu.classicMode);
-		client.put("lobbyMenu", AeroMainMenu.lobbyMode);
+		client.put("partyLobby", AeroMainMenu.lobbyMode);
 		client.put("hudSnapping", HudEditorScreen.snapping);
 		client.put("welcomeSeen", Onboarding.welcomeSeen);
 		client.put("setupSeen", Onboarding.setupSeen);
@@ -317,7 +317,7 @@ public final class ConfigManager {
 		if (animated instanceof Boolean) {
 			AeroMenuBackground.animated = (Boolean) animated;
 		}
-		Object lobby = client.opt("lobbyMenu");
+		Object lobby = client.opt("partyLobby");
 		if (lobby instanceof Boolean) {
 			AeroMainMenu.lobbyMode = (Boolean) lobby;
 		}
