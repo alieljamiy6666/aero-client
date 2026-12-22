@@ -98,7 +98,8 @@ public class ItemColors {
 						.getStateFromMeta(stack.getMetadata());
 				return p_186729_0_.colorMultiplier(iblockstate, (IBlockAccess) null, (BlockPos) null, tintIndex);
 			}
-		}, Blocks.GRASS, Blocks.TALLGRASS, Blocks.VINE, Blocks.LEAVES, Blocks.LEAVES2, Blocks.WATERLILY);
+		}, Blocks.GRASS, Blocks.TALLGRASS, Blocks.VINE, Blocks.LEAVES, Blocks.LEAVES2, Blocks.WATERLILY,
+				net.minecraft.block.AeroBlocks.MANGROVE.leaves);
 		itemcolors.registerItemColorHandler(new IItemColor() {
 			public int getColorFromItemstack(ItemStack stack, int tintIndex) {
 				return tintIndex == 0 ? PotionUtils.func_190932_c(stack) : -1;

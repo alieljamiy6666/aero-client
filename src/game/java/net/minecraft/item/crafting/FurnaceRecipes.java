@@ -133,10 +133,11 @@ public class FurnaceRecipes {
 			this.addSmeltingRecipeForBlock(log, new ItemStack(Items.COAL, 1, 1), 0.15F);
 		}
 
-		net.minecraft.block.AeroBlocks.WoodSet cherry = net.minecraft.block.AeroBlocks.CHERRY;
-
-		for (Block log : new Block[] { cherry.log, cherry.strippedLog, cherry.wood, cherry.strippedWood }) {
-			this.addSmeltingRecipeForBlock(log, new ItemStack(Items.COAL, 1, 1), 0.15F);
+		for (net.minecraft.block.AeroBlocks.WoodSet set : new net.minecraft.block.AeroBlocks.WoodSet[] {
+				net.minecraft.block.AeroBlocks.CHERRY, net.minecraft.block.AeroBlocks.MANGROVE }) {
+			for (Block log : new Block[] { set.log, set.strippedLog, set.wood, set.strippedWood }) {
+				this.addSmeltingRecipeForBlock(log, new ItemStack(Items.COAL, 1, 1), 0.15F);
+			}
 		}
 
 		// Aero Client (Minecraft 1.20): deepslate and the deepslate ores

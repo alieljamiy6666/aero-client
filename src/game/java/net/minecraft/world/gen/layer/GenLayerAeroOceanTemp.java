@@ -29,7 +29,9 @@ public class GenLayerAeroOceanTemp extends GenLayer {
 				out[i + j * areaWidth] = d > 0.4D ? GenLayerAeroMixOceans.WARM
 						: d > 0.2D ? GenLayerAeroMixOceans.LUKEWARM
 								: d < -0.4D ? GenLayerAeroMixOceans.FROZEN
-										: d < -0.2D ? GenLayerAeroMixOceans.COLD : GenLayerAeroMixOceans.OCEAN;
+										: d < -0.2D ? GenLayerAeroMixOceans.COLD
+												// (a normal ocean, but warm enough for mangrove swamps: see GenLayerAeroMixOceans)
+												: d > 0.05D ? GenLayerAeroMixOceans.WARMISH : GenLayerAeroMixOceans.OCEAN;
 			}
 		}
 

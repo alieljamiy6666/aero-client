@@ -76,6 +76,13 @@ public final class AeroModels {
 				AeroBlocks.CAVE_VINES_PLANT }) {
 			shapes.registerBlockWithStateMapper(vine, noAge);
 		}
+		// batch 9: mangroves (the propagule's sapling stage doesn't show)
+		shapes.registerBlockWithStateMapper(AeroBlocks.MANGROVE.fenceGate,
+				(new StateMap.Builder()).ignore(BlockFenceGate.POWERED).build());
+		shapes.registerBlockWithStateMapper(AeroBlocks.MANGROVE.door, (new StateMap.Builder()).ignore(BlockDoor.POWERED).build());
+		shapes.registerBlockWithStateMapper(AeroBlocks.MANGROVE.leaves, leaves);
+		shapes.registerBlockWithStateMapper(net.minecraft.block.AeroMangroveBlocks.MANGROVE_PROPAGULE,
+				(new StateMap.Builder()).ignore(net.minecraft.block.BlockMangrove.Propagule.STAGE).build());
 		// batch 9: kelp's age doesn't change how it looks
 		shapes.registerBlockWithStateMapper(net.minecraft.block.AeroOceanBlocks.KELP, noAge);
 		shapes.registerBlockWithStateMapper(net.minecraft.block.AeroOceanBlocks.KELP_PLANT, noAge);
@@ -197,6 +204,12 @@ public final class AeroModels {
 		more.add(net.minecraft.block.AeroOceanBlocks.KELP);
 		more.add(net.minecraft.block.AeroOceanBlocks.DRIED_KELP_BLOCK);
 		more.add(net.minecraft.block.AeroOceanBlocks.BLUE_ICE);
+		more.addAll(AeroBlocks.MANGROVE.itemBlocks());
+		more.add(AeroBlocks.MANGROVE.slab);
+		for (Block b : net.minecraft.block.AeroMangroveBlocks.plainItemBlocks()) {
+			more.add(b);
+		}
+		more.add(net.minecraft.block.AeroMangroveBlocks.FROGSPAWN);
 		for (Block block : more) {
 			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
 		}
@@ -241,6 +254,8 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.TRIDENT);
 		moreItems.add(net.minecraft.item.AeroItems.NAUTILUS_SHELL);
 		moreItems.add(net.minecraft.item.AeroItems.DRIED_KELP);
+		moreItems.add(net.minecraft.item.AeroItems.TADPOLE_BUCKET);
+		moreItems.add(Item.getByNameOrId("mangrove_door"));
 		moreItems.add(Item.getByNameOrId("crimson_door"));
 		moreItems.add(Item.getByNameOrId("warped_door"));
 		for (Item item : moreItems) {

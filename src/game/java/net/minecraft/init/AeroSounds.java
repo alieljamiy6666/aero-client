@@ -23,7 +23,9 @@ public final class AeroSounds {
 			LANTERN, SOUL_SOIL, SOUL_SAND, LODESTONE, NETHER_GOLD_ORE, SHROOMLIGHT, WART_BLOCK, NYLIUM, FUNGUS, ROOTS,
 			WEEPING_VINES, NETHER_SPROUTS, MOSS, MOSS_CARPET, AZALEA, FLOWERING_AZALEA, AZALEA_LEAVES, CAVE_VINES,
 			SPORE_BLOSSOM, ROOTED_DIRT, HANGING_ROOTS, NETHER_WOOD, STEM, NETHER_WOOD_HANGING_SIGN, NETHERRACK,
-			NETHER_BRICKS, BONE_BLOCK, NETHER_ORE, GLOW_LICHEN, BIG_DRIPLEAF, SMALL_DRIPLEAF, WET_GRASS;
+			NETHER_BRICKS, BONE_BLOCK, NETHER_ORE, GLOW_LICHEN, BIG_DRIPLEAF, SMALL_DRIPLEAF, WET_GRASS,
+			// batch 9: mangroves, mud, frogs
+			MUD, PACKED_MUD, MUD_BRICKS, MANGROVE_ROOTS, MUDDY_MANGROVE_ROOTS, FROGSPAWN, FROGLIGHT;
 
 	public static SoundEvent AMETHYST_BLOCK_CHIME, CHISELED_BOOKSHELF_INSERT, CHISELED_BOOKSHELF_INSERT_ENCHANTED,
 			CHISELED_BOOKSHELF_PICKUP, CHISELED_BOOKSHELF_PICKUP_ENCHANTED, DECORATED_POT_SHATTER, SMITHING_TABLE_USE,
@@ -56,7 +58,9 @@ public final class AeroSounds {
 			DROWNED_AMBIENT, DROWNED_AMBIENT_WATER, DROWNED_DEATH, DROWNED_DEATH_WATER, DROWNED_HURT,
 			DROWNED_HURT_WATER, DROWNED_SHOOT, DROWNED_STEP, DROWNED_SWIM, ZOMBIE_CONVERTED_TO_DROWNED, TRIDENT_HIT,
 			TRIDENT_HIT_GROUND, TRIDENT_RETURN, TRIDENT_RIPTIDE_1, TRIDENT_RIPTIDE_2, TRIDENT_RIPTIDE_3, TRIDENT_THROW,
-			TRIDENT_THUNDER, HUSK_CONVERTED_TO_ZOMBIE;
+			TRIDENT_THUNDER, HUSK_CONVERTED_TO_ZOMBIE, FROG_AMBIENT, FROG_DEATH, FROG_EAT, FROG_HURT, FROG_LAY_SPAWN,
+			FROG_LONG_JUMP, FROG_STEP, FROG_TONGUE, TADPOLE_DEATH, TADPOLE_FLOP, TADPOLE_GROW_UP, TADPOLE_HURT,
+			BUCKET_EMPTY_TADPOLE, BUCKET_FILL_TADPOLE, FROGSPAWN_HATCH;
 
 	/** Minecraft 1.20 batch 7: the Nether biomes' ambience (loop, mood, additions) and music, by biome kind. */
 	public static SoundEvent[] NETHER_LOOP, NETHER_MOOD, NETHER_ADDITIONS, NETHER_MUSIC;
@@ -276,6 +280,13 @@ public final class AeroSounds {
 		// Minecraft 1.20 batch 7
 		GLOW_LICHEN = type("sculk_vein");
 		WET_GRASS = type("wet_grass");
+		MUD = type("mud");
+		PACKED_MUD = type("packed_mud");
+		MUD_BRICKS = type("mud_bricks");
+		MANGROVE_ROOTS = type("mangrove_roots");
+		MUDDY_MANGROVE_ROOTS = type("muddy_mangrove_roots");
+		FROGSPAWN = type("frogspawn");
+		FROGLIGHT = type("froglight");
 		BIG_DRIPLEAF = type("big_dripleaf");
 		SMALL_DRIPLEAF = type("small_dripleaf");
 		BIG_DRIPLEAF_TILT_DOWN = sound("block.big_dripleaf.tilt_down");
@@ -339,6 +350,21 @@ public final class AeroSounds {
 		TRIDENT_THROW = sound("item.trident.throw");
 		TRIDENT_THUNDER = sound("item.trident.thunder");
 		HUSK_CONVERTED_TO_ZOMBIE = sound("entity.husk.converted_to_zombie");
+		FROG_AMBIENT = sound("entity.frog.ambient");
+		FROG_DEATH = sound("entity.frog.death");
+		FROG_EAT = sound("entity.frog.eat");
+		FROG_HURT = sound("entity.frog.hurt");
+		FROG_LAY_SPAWN = sound("entity.frog.lay_spawn");
+		FROG_LONG_JUMP = sound("entity.frog.long_jump");
+		FROG_STEP = sound("entity.frog.step");
+		FROG_TONGUE = sound("entity.frog.tongue");
+		TADPOLE_DEATH = sound("entity.tadpole.death");
+		TADPOLE_FLOP = sound("entity.tadpole.flop");
+		TADPOLE_GROW_UP = sound("entity.tadpole.grow_up");
+		TADPOLE_HURT = sound("entity.tadpole.hurt");
+		BUCKET_EMPTY_TADPOLE = sound("item.bucket.empty_tadpole");
+		BUCKET_FILL_TADPOLE = sound("item.bucket.fill_tadpole");
+		FROGSPAWN_HATCH = sound("block.frogspawn.hatch");
 		// (by BiomeNether120.Kind: wastes, soul sand valley, crimson forest, warped forest, basalt deltas)
 		NETHER_LOOP = new SoundEvent[5];
 		NETHER_MOOD = new SoundEvent[5];

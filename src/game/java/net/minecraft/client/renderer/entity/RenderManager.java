@@ -245,6 +245,8 @@ public class RenderManager {
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityCod.class, new RenderAeroFish.Cod(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntitySalmon.class, new RenderAeroFish.Salmon(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityPufferfish.class, new RenderAeroFish.Pufferfish(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntityFrog.class, new RenderFrog(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntityTadpole.class, new RenderTadpole(this));
 		this.entityRenderMap.put(net.minecraft.entity.item.EntityGlowItemFrame.class,
 				this.entityRenderMap.get(EntityItemFrame.class));
 		this.entityRenderMap.put(EntityHorse.class, new RenderHorse(this));

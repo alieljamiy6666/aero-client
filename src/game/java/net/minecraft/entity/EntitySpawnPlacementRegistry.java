@@ -88,6 +88,8 @@ public class EntitySpawnPlacementRegistry {
 		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityTropicalFish.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
 		ENTITY_PLACEMENTS.put(net.minecraft.entity.monster.EntityDrowned.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
 		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityCod.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityFrog.class, EntityLiving.SpawnPlacementType.ON_GROUND);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityTadpole.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
 		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntitySalmon.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
 		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityPufferfish.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
 		ENTITY_PLACEMENTS.put(EntityMagmaCube.class, EntityLiving.SpawnPlacementType.ON_GROUND);

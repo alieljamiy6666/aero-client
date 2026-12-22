@@ -40,7 +40,7 @@ public final class AeroItems {
 	public static Item CROSSBOW, GLOW_BERRIES, MUSIC_DISC_PIGSTEP, PIGLIN_BANNER_PATTERN, WARPED_FUNGUS_ON_A_STICK;
 	/** Batch 8: the Relic disc, axolotl and tropical fish buckets. */
 	public static Item MUSIC_DISC_RELIC, AXOLOTL_BUCKET, TROPICAL_FISH_BUCKET, COD_BUCKET, SALMON_BUCKET, PUFFERFISH_BUCKET, TRIDENT,
-			NAUTILUS_SHELL, DRIED_KELP;
+			NAUTILUS_SHELL, DRIED_KELP, TADPOLE_BUCKET;
 
 	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
 	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
@@ -332,6 +332,26 @@ public final class AeroItems {
 			}
 		}.setUnlocalizedName("driedKelp");
 		Item.registerItem(2026, "dried_kelp", DRIED_KELP);
+
+		// ---- batch 9: mangrove wood (door 2027), mud, roots, froglights, frogspawn, the tadpole bucket (2028) ----
+		AeroBlocks.WoodSet mangrove = AeroBlocks.MANGROVE;
+		for (Block block : mangrove.itemBlocks()) {
+			Item.registerItemBlock(block);
+		}
+		Item.registerItemBlock(mangrove.slab, (new ItemSlab(mangrove.slab, mangrove.slab, mangrove.doubleSlab))
+				.setUnlocalizedName(mangrove.slab.getUnlocalizedName().substring(5)));
+		ItemDoor mangroveDoor = (ItemDoor) (new ItemDoor(mangrove.door))
+				.setUnlocalizedName(mangrove.door.getUnlocalizedName().substring(5));
+		Item.registerItem(2027, "mangrove_door", mangroveDoor);
+		mangrove.door.setDoorItem(mangroveDoor);
+		for (Block block : net.minecraft.block.AeroMangroveBlocks.plainItemBlocks()) {
+			Item.registerItemBlock(block);
+		}
+		Item.registerItemBlock(net.minecraft.block.AeroMangroveBlocks.FROGSPAWN,
+				new ItemAeroOcean.Frogspawn(net.minecraft.block.AeroMangroveBlocks.FROGSPAWN));
+		TADPOLE_BUCKET = new ItemMobBucket(net.minecraft.entity.passive.EntityTadpole::new,
+				net.minecraft.init.AeroSounds.BUCKET_EMPTY_TADPOLE).setUnlocalizedName("tadpoleBucket");
+		Item.registerItem(2028, "tadpole_bucket", TADPOLE_BUCKET);
 	}
 
 	private static ItemAeroDye dye(int id, String name, EnumDyeColor color) {

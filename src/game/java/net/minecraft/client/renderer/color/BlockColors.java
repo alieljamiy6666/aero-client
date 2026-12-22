@@ -90,6 +90,13 @@ public class BlockColors {
 						: ColorizerFoliage.getFoliageColorBasic();
 			}
 		}, Blocks.LEAVES2);
+		// Aero Client (Minecraft 1.20): mangrove leaves take the foliage color (9619016 without a world)
+		blockcolors.registerBlockColorHandler(new IBlockColor() {
+			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
+					int tintIndex) {
+				return worldIn != null && pos != null ? BiomeColorHelper.getFoliageColorAtPos(worldIn, pos) : 9619016;
+			}
+		}, net.minecraft.block.AeroBlocks.MANGROVE.leaves);
 		blockcolors.registerBlockColorHandler(new IBlockColor() {
 			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
 					int tintIndex) {

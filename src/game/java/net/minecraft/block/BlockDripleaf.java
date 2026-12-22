@@ -212,13 +212,19 @@ public final class BlockDripleaf {
 
 		protected abstract boolean canStay(World world, BlockPos pos);
 
-		/** Holding water, it dims light like water. */
+		/** Holding water, it dims light like water (by 1, like 1.13 and later). */
 		public int getLightOpacity(IBlockState state) {
-			return AeroWaterlogging.isWaterlogged(state) ? 3 : 0;
+			return AeroWaterlogging.isWaterlogged(state) ? 1 : 0;
 		}
 
+		/**
+		 * Its water flows out a moment later (like the other blocks that hold water), so
+		 * the other half of a plant put down right after it is there first.
+		 */
 		public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
-			AeroWaterlogging.flowOut(worldIn, pos);
+			if (AeroWaterlogging.isWaterlogged(state)) {
+				AeroWaterlogging.scheduleFlow(worldIn, pos);
+			}
 		}
 
 		public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {
@@ -316,7 +322,7 @@ public final class BlockDripleaf {
 						.withProperty(AeroWaterlogging.WATERLOGGED, Boolean.valueOf(AeroWaterlogging.isWaterlogged(below))), 2);
 			}
 
-			AeroWaterlogging.flowOut(worldIn, pos);
+			super.onBlockAdded(worldIn, pos, state);
 		}
 
 		public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {

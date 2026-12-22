@@ -95,6 +95,11 @@ public final class AeroOceanFeatures {
 		return b == null || world.getBiome(p) == b;
 	}
 
+	/** (the same, for other features) */
+	public static BlockPos floorAt(World world, int x, int z) {
+		return floor(world, x, z);
+	}
+
 	/** 1.20's OCEAN_FLOOR heightmap: just above the highest block that stops movement. */
 	static BlockPos floor(World world, int x, int z) {
 		return world.getTopSolidOrLiquidBlock(new BlockPos(x, 0, z));

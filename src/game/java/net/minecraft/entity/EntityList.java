@@ -376,6 +376,11 @@ public class EntityList {
 				net.minecraft.entity.passive.EntityPufferfish::new, "Pufferfish");
 		func_191303_a(227, "drowned", net.minecraft.entity.monster.EntityDrowned.class,
 				net.minecraft.entity.monster.EntityDrowned::new, "Drowned");
+		// batch 9: frogs and tadpoles
+		func_191303_a(229, "frog", net.minecraft.entity.passive.EntityFrog.class,
+				net.minecraft.entity.passive.EntityFrog::new, "Frog");
+		func_191303_a(230, "tadpole", net.minecraft.entity.passive.EntityTadpole.class,
+				net.minecraft.entity.passive.EntityTadpole::new, "Tadpole");
 		func_191303_a(228, "trident", net.minecraft.entity.projectile.EntityTrident.class,
 				net.minecraft.entity.projectile.EntityTrident::new, "ThrownTrident");
 		func_191305_a("axolotl", 16499171, 10890612);
@@ -394,6 +399,7 @@ public class EntityList {
 		func_191305_a("enderman", 1447446, 0);
 		func_191305_a("endermite", 1447446, 7237230);
 		func_191305_a("evocation_illager", 9804699, 1973274);
+		func_191305_a("frog", 13661252, 16762748);
 		func_191305_a("ghast", 16382457, 12369084);
 		func_191305_a("glow_squid", 611926, 8778172);
 		func_191305_a("guardian", 5931634, 15826224);
@@ -419,6 +425,7 @@ public class EntityList {
 		func_191305_a("spider", 3419431, 11013646);
 		func_191305_a("squid", 2243405, 7375001);
 		func_191305_a("stray", 6387319, 14543594);
+		func_191305_a("tadpole", 7164733, 1444352);
 		func_191305_a("tropical_fish", 15690005, 16775663);
 		func_191305_a("vex", 8032420, 15265265);
 		func_191305_a("villager", 5651507, 12422002);

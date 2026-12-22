@@ -150,6 +150,44 @@ public final class ItemAeroOcean {
 		return true;
 	}
 
+	/** Frogspawn: put on still water, like a lily pad (1.20's PlaceOnWaterBlockItem). */
+	public static class Frogspawn extends ItemBlock {
+		public Frogspawn(Block block) {
+			super(block);
+		}
+
+		public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing facing,
+				float hitX, float hitY, float hitZ) {
+			return EnumActionResult.PASS;
+		}
+
+		public net.minecraft.util.ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
+			ItemStack stack = player.getHeldItem(hand);
+			net.minecraft.util.math.RayTraceResult hit = this.rayTrace(world, player, true);
+
+			if (hit != null && hit.typeOfHit == net.minecraft.util.math.RayTraceResult.Type.BLOCK) {
+				BlockPos water = hit.getBlockPos();
+				BlockPos above = water.up();
+
+				if (world.isBlockModifiable(player, water) && player.canPlayerEdit(above, hit.sideHit, stack)
+						&& ((net.minecraft.block.BlockMangrove.Frogspawn) this.block).canPlaceBlockAt(world, above)) {
+					world.setBlockState(above, this.block.getDefaultState(), 11);
+					SoundType sound = this.block.getSoundType();
+					world.playSound(player, above, sound.getPlaceSound(), SoundCategory.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F,
+							sound.getPitch() * 0.8F);
+
+					if (!player.capabilities.isCreativeMode) {
+						stack.func_190918_g(1);
+					}
+
+					return new net.minecraft.util.ActionResult<ItemStack>(EnumActionResult.SUCCESS, stack);
+				}
+			}
+
+			return new net.minecraft.util.ActionResult<ItemStack>(EnumActionResult.FAIL, stack);
+		}
+	}
+
 	/** Sea pickles: right-clicking pickles adds one (up to 4). */
 	public static class SeaPickle extends ItemBlock {
 		public SeaPickle(Block block) {

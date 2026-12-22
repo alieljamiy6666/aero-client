@@ -14,6 +14,7 @@ import net.minecraft.world.gen.NoiseGeneratorPerlin;
  * sea ice) and the sandy floors of the warmer oceans.
  */
 public final class AeroOceans {
+	public static Biome MANGROVE_SWAMP;
 	public static Biome WARM_OCEAN, LUKEWARM_OCEAN, COLD_OCEAN, DEEP_LUKEWARM_OCEAN, DEEP_COLD_OCEAN, DEEP_FROZEN_OCEAN;
 	/** 1.20's FROZEN_TEMPERATURE_NOISE (3 octaves; 1.20 divides it by 7). */
 	private static final NoiseGeneratorPerlin FROZEN_NOISE = new NoiseGeneratorPerlin(new EaglercraftRandom(3456L), 3);
@@ -52,6 +53,10 @@ public final class AeroOceans {
 		AeroWaterSpawns.cold(COLD_OCEAN);
 		AeroWaterSpawns.cold(DEEP_COLD_OCEAN);
 		AeroWaterSpawns.frozen(DEEP_FROZEN_OCEAN);
+		// the mangrove swamp (swamps in warm places: see GenLayerAeroMixOceans)
+		Biome.registerBiome(51, "mangrove_swamp", new BiomeMangroveSwamp(new Biome.BiomeProperties("Mangrove Swamp")
+				.setBaseHeight(-0.2F).setHeightVariation(0.1F).setTemperature(0.8F).setRainfall(0.9F)));
+		MANGROVE_SWAMP = Biome.getBiome(51);
 	}
 
 	/** 1.20's water_color and water_fog_color (data/minecraft/worldgen/biome/*.json); the rest are 4159204 / 329011. */
@@ -72,6 +77,9 @@ public final class AeroOceans {
 				set(b, 4445678, 270131);
 			} else if (n.equals("lukewarm_ocean") || n.equals("deep_lukewarm_ocean")) {
 				set(b, 4566514, 267827);
+			} else if (n.equals("mangrove_swamp")) {
+				set(b, 3832426, 5077600);
+				b.aeroCloserWaterFog = true;
 			}
 		}
 	}
@@ -103,6 +111,11 @@ public final class AeroOceans {
 	 * "under water" material; 1.12 puts gravel in deep water).
 	 */
 	static void sandFloor(ChunkPrimer primer, int x, int z) {
+		floor(primer, x, z, Blocks.SAND.getDefaultState());
+	}
+
+	/** The top 4 blocks of an under-water floor become {@code state} (sand, or mud in mangrove swamps). */
+	static void floor(ChunkPrimer primer, int x, int z, net.minecraft.block.state.IBlockState state) {
 		// (1.12's generateBiomeTerrain swaps x and z in the primer)
 		int px = z & 15, pz = x & 15;
 		int top = -1;
@@ -128,7 +141,7 @@ public final class AeroOceans {
 				break;
 			}
 
-			primer.setBlockState(px, y, pz, Blocks.SAND.getDefaultState());
+			primer.setBlockState(px, y, pz, state);
 		}
 	}
 }

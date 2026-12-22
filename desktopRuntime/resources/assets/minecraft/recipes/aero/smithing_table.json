@@ -54,6 +54,10 @@
             {
                 "item": "minecraft:warped_planks",
                 "data": 0
+            },
+            {
+                "item": "minecraft:mangrove_planks",
+                "data": 0
             }
         ]
     },

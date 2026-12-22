@@ -66,9 +66,9 @@ public final class AeroBlocks {
 	public static BlockChiseledBookshelf CHISELED_BOOKSHELF;
 	/** Hanging sign woods, in ID order (ceiling sign 624+2i, wall sign 625+2i). */
 	public static final String[] HANGING_SIGN_WOODS = { "oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
-			"poplar", "cherry", "bamboo", "crimson", "warped" };
-	public static final BlockHangingSign[] HANGING_SIGNS = new BlockHangingSign[11];
-	public static final BlockWallHangingSign[] WALL_HANGING_SIGNS = new BlockWallHangingSign[11];
+			"poplar", "cherry", "bamboo", "crimson", "warped", "mangrove" };
+	public static final BlockHangingSign[] HANGING_SIGNS = new BlockHangingSign[12];
+	public static final BlockWallHangingSign[] WALL_HANGING_SIGNS = new BlockWallHangingSign[12];
 	/** The bamboo plant (1.14+, as in 1.20). */
 	// ---------------- Minecraft 1.20: smithing, chains, copper, amethyst ----------------
 	public static BlockSmithingTable SMITHING_TABLE;
@@ -77,7 +77,7 @@ public final class AeroBlocks {
 	public static final BlockAeroLog[] STRIPPED_LOGS = new BlockAeroLog[6];
 	public static final String[] VANILLA_WOODS = { "oak", "spruce", "birch", "jungle", "acacia", "dark_oak" };
 	/** The attached (fence, chain, sneaking) hanging signs, 16 rotations, same order as {@link #HANGING_SIGNS}. */
-	public static final BlockHangingSign[] ATTACHED_HANGING_SIGNS = new BlockHangingSign[11];
+	public static final BlockHangingSign[] ATTACHED_HANGING_SIGNS = new BlockHangingSign[12];
 	public static BlockCopperOre COPPER_ORE;
 	public static Block RAW_COPPER_BLOCK;
 	/** By weathering stage: unaffected, exposed, weathered, oxidized. */
@@ -143,6 +143,8 @@ public final class AeroBlocks {
 	/** The Nether woods: stem/hyphae in log/wood, no sapling or leaves. */
 	public static final WoodSet CRIMSON = new WoodSet("crimson");
 	public static final WoodSet WARPED = new WoodSet("warped");
+	/** Minecraft 1.20 batch 9: mangrove wood (960-975; the propagule is in AeroMangroveBlocks). */
+	public static final WoodSet MANGROVE = new WoodSet("mangrove");
 	public static BlockNylium CRIMSON_NYLIUM, WARPED_NYLIUM;
 	public static BlockNetherPlant CRIMSON_FUNGUS, WARPED_FUNGUS, CRIMSON_ROOTS, WARPED_ROOTS, NETHER_SPROUTS;
 	public static BlockNetherVines WEEPING_VINES, WEEPING_VINES_PLANT, TWISTING_VINES, TWISTING_VINES_PLANT;
@@ -393,9 +395,10 @@ public final class AeroBlocks {
 					.setSoundType(SoundType.WOOD).setUnlocalizedName("hangingSign." + wood);
 			HANGING_SIGNS[i].setCeiling(HANGING_SIGNS[i]);
 			WALL_HANGING_SIGNS[i].setCeiling(HANGING_SIGNS[i]);
-			// (crimson and warped came in batch 6: ids 863-866)
-			register(i < 9 ? 624 + 2 * i : 863 + 2 * (i - 9), wood + "_hanging_sign", HANGING_SIGNS[i]);
-			register(i < 9 ? 625 + 2 * i : 864 + 2 * (i - 9), wood + "_wall_hanging_sign", WALL_HANGING_SIGNS[i]);
+			// (crimson and warped came in batch 6: ids 863-866; mangrove in batch 9: 990-991)
+			register(i < 9 ? 624 + 2 * i : i < 11 ? 863 + 2 * (i - 9) : 990, wood + "_hanging_sign", HANGING_SIGNS[i]);
+			register(i < 9 ? 625 + 2 * i : i < 11 ? 864 + 2 * (i - 9) : 991, wood + "_wall_hanging_sign",
+					WALL_HANGING_SIGNS[i]);
 		}
 
 		// ---------------- the bamboo plant ----------------
@@ -444,7 +447,8 @@ public final class AeroBlocks {
 					.setUnlocalizedName("hangingSign." + wood);
 			ATTACHED_HANGING_SIGNS[i].setCeiling(HANGING_SIGNS[i]);
 			HANGING_SIGNS[i].setAttachedVariant(ATTACHED_HANGING_SIGNS[i]);
-			register(i < 9 ? 652 + i : 867 + (i - 9), wood + "_attached_hanging_sign", ATTACHED_HANGING_SIGNS[i]);
+			register(i < 9 ? 652 + i : i < 11 ? 867 + (i - 9) : 992, wood + "_attached_hanging_sign",
+					ATTACHED_HANGING_SIGNS[i]);
 		}
 
 		COPPER_ORE = item120(661, "copper_ore", (BlockCopperOre) new BlockCopperOre().setHardness(3.0F)
@@ -849,7 +853,50 @@ public final class AeroBlocks {
 		AeroBlocks120c.register();
 		// ---------------- Minecraft 1.20 batch 9: the ocean blocks (911-957) ----------------
 		AeroOceanBlocks.register();
+		// ---------------- Minecraft 1.20 batch 9: mangroves, mud, frogspawn, froglights (960-994) ----------------
+		registerMangrove();
+		AeroMangroveBlocks.register();
 	}
+
+	/** Mangrove wood (960-975) and the mud bricks' stairs, slab and wall (981-984). */
+	private static void registerMangrove() {
+		WoodSet m = MANGROVE;
+		m.strippedLog = log(961, "stripped_mangrove_log", "strippedMangroveLog", MapColor.RED, MapColor.RED);
+		m.log = log(960, "mangrove_log", "mangroveLog", MapColor.RED, MapColor.BROWN).setStrippedVersion(m.strippedLog);
+		m.strippedWood = log(963, "stripped_mangrove_wood", "strippedMangroveWood", MapColor.RED, MapColor.RED);
+		m.wood = log(962, "mangrove_wood", "mangroveWood", MapColor.BROWN, MapColor.BROWN).setStrippedVersion(m.strippedWood);
+		m.planks = planks(964, "mangrove_planks", "mangrovePlanks", MapColor.RED);
+		m.stairs = stairs(965, "mangrove_stairs", "stairsMangrove", m.planks);
+		BlockAeroSlab[] sl = slabs(966, "mangrove", "mangroveSlab", Material.WOOD, MapColor.RED);
+		m.slab = sl[0];
+		m.doubleSlab = sl[1];
+		m.fence = fence(968, "mangrove_fence", "mangroveFence", MapColor.RED);
+		m.fenceGate = gate(969, "mangrove_fence_gate", "mangroveFenceGate", BlockPlanks.EnumType.JUNGLE);
+		m.door = door(970, "mangrove_door", "doorMangrove");
+		m.trapdoor = trapdoor(971, "mangrove_trapdoor", "mangroveTrapdoor");
+		m.button = button(972, "mangrove_button", "mangroveButton");
+		m.pressurePlate = plate(973, "mangrove_pressure_plate", "mangrovePressurePlate");
+		m.leaves = (BlockAeroLeaves) new BlockMangrove.Leaves().setUnlocalizedName("mangroveLeaves");
+		register(974, "mangrove_leaves", m.leaves);
+	}
+
+	/** Mud brick stairs, slab and wall (981-984), once mud bricks exist. */
+	static void registerMudBrickShapes(Block mudBricks) {
+		AeroMangroveBlocks.MUD_BRICK_STAIRS = item120(981, "mud_brick_stairs",
+				(BlockStairs) new BlockAeroWrappers.Stairs(mudBricks.getDefaultState()).setUnlocalizedName("mudBrickStairs"));
+		BlockAeroSlab half = (BlockAeroSlab) new BlockAeroSlab.Half(Material.ROCK, MapColor.CLAY).setHardness(1.5F)
+				.setResistance(5.0F).setSoundType(AeroSounds.MUD_BRICKS).setUnlocalizedName("mudBrickSlab");
+		BlockAeroSlab dbl = (BlockAeroSlab) new BlockAeroSlab.Double(Material.ROCK, MapColor.CLAY).setHardness(1.5F)
+				.setResistance(5.0F).setSoundType(AeroSounds.MUD_BRICKS).setUnlocalizedName("mudBrickSlab");
+		dbl.setHalfSlab(half);
+		item120(982, "mud_brick_slab", half);
+		register(983, "double_mud_brick_slab", dbl);
+		SLAB_DOUBLES.put(half, dbl);
+		AeroMangroveBlocks.MUD_BRICK_SLAB = half;
+		AeroMangroveBlocks.MUD_BRICK_WALL = item120(984, "mud_brick_wall",
+				(BlockAeroWall) new BlockAeroWall(mudBricks).setUnlocalizedName("mudBrickWall"));
+	}
+
 	/**
 	 * A Nether wood set at ids first .. first+13: stem, stripped stem, hyphae,
 	 * stripped hyphae, planks, stairs, slab (+double), fence, fence gate, door,
@@ -894,7 +941,7 @@ public final class AeroBlocks {
 			}
 		}
 
-		for (int i = 9; i < HANGING_SIGNS.length; ++i) {
+		for (int i = 9; i < 11; ++i) { // (crimson and warped)
 			if (b == HANGING_SIGNS[i] || b == WALL_HANGING_SIGNS[i] || b == ATTACHED_HANGING_SIGNS[i]) {
 				return true;
 			}
@@ -1055,7 +1102,7 @@ public final class AeroBlocks {
 		return block instanceof BlockAmethystCluster || block instanceof BlockInfestedDeepslate
 				|| block instanceof BlockAeroOcean.CoralBlock || block instanceof BlockAeroOcean.CoralPlant
 						&& ((BlockAeroOcean.CoralPlant) block).dead
-				|| block instanceof BlockAeroBlueIce;
+				|| block instanceof BlockAeroBlueIce || AeroMangroveBlocks.isPickaxeBlock(block);
 	}
 
 	/** One wood type's blocks (Minecraft 1.20 Cherry and Bamboo). */
@@ -1195,6 +1242,7 @@ public final class AeroBlocks {
 		BlockFire fire = Blocks.FIRE;
 		AeroBlocks120c.registerFireInfo(fire);
 		AeroOceanBlocks.registerFireInfo(fire);
+		AeroMangroveBlocks.registerFireInfo(fire);
 		fire.setFireInfo(POPLAR_PLANKS, 5, 20);
 		fire.setFireInfo(POPLAR_SLAB, 5, 20);
 		fire.setFireInfo(DOUBLE_POPLAR_SLAB, 5, 20);
@@ -1228,7 +1276,7 @@ public final class AeroBlocks {
 		fire.setFireInfo(CHISELED_BOOKSHELF, 30, 20);
 		fire.setFireInfo(BAMBOO_SAPLING, 60, 60);
 
-		for (WoodSet set : new WoodSet[] { CHERRY, BAMBOO }) {
+		for (WoodSet set : new WoodSet[] { CHERRY, BAMBOO, MANGROVE }) {
 			for (Block bl : new Block[] { set.planks, set.mosaic, set.stairs, set.mosaicStairs, set.slab,
 					set.doubleSlab, set.mosaicSlab, set.doubleMosaicSlab, set.fence, set.fenceGate }) {
 				if (bl != null) {
@@ -1253,6 +1301,9 @@ public final class AeroBlocks {
 			ORANGE_POPLAR_LEAVES.setGraphicsLevel(fancy);
 			YELLOW_POPLAR_LEAVES.setGraphicsLevel(fancy);
 			CHERRY.leaves.setGraphicsLevel(fancy);
+			if (MANGROVE.leaves != null) {
+				MANGROVE.leaves.setGraphicsLevel(fancy);
+			}
 			if (AZALEA_LEAVES != null) {
 				AZALEA_LEAVES.setGraphicsLevel(fancy);
 				FLOWERING_AZALEA_LEAVES.setGraphicsLevel(fancy);

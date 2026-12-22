@@ -375,7 +375,7 @@ SHERDS = ["angler", "archer", "arms_up", "blade", "brewer", "burn", "danger", "e
 
 
 HANGING_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "poplar", "cherry", "bamboo", "crimson",
-                 "warped"]
+                 "warped", "mangrove"]
 VANILLA_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak"]
 COPPER_STAGES = ["", "exposed_", "weathered_", "oxidized_"]
 AMETHYST_BUDS = ["small_amethyst_bud", "medium_amethyst_bud", "large_amethyst_bud", "amethyst_cluster"]
@@ -444,13 +444,15 @@ BATCH6_OTHER_TEXTURES = (["entity/strider/strider", "entity/strider/strider_cold
                           "entity/banner/piglin", "entity/shield/piglin", "particle/soul_fire_flame"]
                          + ["particle/soul_%d" % i for i in range(11)])
 # Minecraft 1.20 batch 7: the other woods' signs, glow lichen, dripleaves, respawn anchor, potted plants, zoglin
-SIGN_WOODS = ["spruce", "birch", "jungle", "acacia", "dark_oak", "poplar", "cherry", "bamboo", "crimson", "warped"]
+SIGN_WOODS = ["spruce", "birch", "jungle", "acacia", "dark_oak", "poplar", "cherry", "bamboo", "crimson", "warped",
+              "mangrove"]
 POTTED_120 = [("cornflower", "potted_cornflower"), ("lily_of_the_valley", "potted_lily_of_the_valley"),
               ("torchflower", "potted_torchflower"), ("cherry_sapling", "potted_cherry_sapling"),
               ("poplar_sapling", "potted_poplar_sapling"), ("bamboo", "potted_bamboo"),
               ("crimson_fungus", "potted_crimson_fungus"), ("warped_fungus", "potted_warped_fungus"),
               ("crimson_roots", "potted_crimson_roots"), ("warped_roots", "potted_warped_roots"),
-              ("azalea", "potted_azalea_bush"), ("flowering_azalea", "potted_flowering_azalea_bush")]
+              ("azalea", "potted_azalea_bush"), ("flowering_azalea", "potted_flowering_azalea_bush"),
+              ("mangrove_propagule", "potted_mangrove_propagule")]
 BATCH7_BLOCK_TEXTURES = (
     ["%s_sign" % w for w in SIGN_WOODS]
     + ["glow_lichen", "big_dripleaf_side", "big_dripleaf_stem", "big_dripleaf_tip", "big_dripleaf_top",
@@ -482,9 +484,21 @@ BATCH9_BLOCK_TEXTURES = ([d + c + s for c in CORAL_KINDS for d in ("", "dead_")
 BATCH9_ITEM_TEXTURES += ["dried_kelp", "kelp", "sea_pickle", "seagrass"]
 # 1.20's water is a grey texture tinted by each biome's water color (1.12's is blue, tinted white)
 BATCH9_BLOCK_TEXTURES += ["water_still", "water_flow", "water_overlay"]
+# batch 9 (part 2): mangroves, mud, frogs
+MANGROVE_BLOCK_TEXTURES = ["mangrove_log", "mangrove_log_top", "stripped_mangrove_log", "stripped_mangrove_log_top",
+                           "mangrove_planks", "mangrove_door_bottom", "mangrove_door_top", "mangrove_trapdoor",
+                           "mangrove_leaves", "mangrove_propagule", "mangrove_propagule_hanging",
+                           "mangrove_roots_side", "mangrove_roots_top", "muddy_mangrove_roots_side",
+                           "muddy_mangrove_roots_top", "mud", "packed_mud", "mud_bricks", "frogspawn"] + [
+                           "%s_froglight_%s" % (c, f) for c in ("ochre", "verdant", "pearlescent")
+                           for f in ("side", "top")]
+BATCH9_BLOCK_TEXTURES += MANGROVE_BLOCK_TEXTURES
+BATCH9_ITEM_TEXTURES += ["mangrove_door", "mangrove_propagule", "tadpole_bucket"]
 BATCH9_OTHER_TEXTURES = ["entity/fish/cod", "entity/fish/salmon", "entity/fish/pufferfish", "entity/zombie/drowned",
                          "entity/zombie/drowned_outer_layer", "entity/trident", "entity/trident_riptide"]
 BATCH9_OTHER_TEXTURES += ["misc/underwater"]
+BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
+                          "entity/tadpole/tadpole"]
 # the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
 SMITHING_SLOT_ICONS = ["empty_slot_smithing_template_armor_trim", "empty_slot_smithing_template_netherite_upgrade",
                        "empty_slot_sword", "empty_slot_pickaxe", "empty_slot_axe", "empty_slot_hoe",
@@ -1653,6 +1667,31 @@ def make_batch9():
         if "wall_fan" not in b and b not in ("tall_seagrass", "kelp_plant"):
             import_modern_item_model(b)
     import_modern_item_model("dried_kelp")
+    # ---- mangrove wood ----
+    for b in ("mangrove_log", "stripped_mangrove_log", "mangrove_wood", "stripped_mangrove_wood"):
+        log_with_none(b, b.replace("_log", "_wood"))
+        import_modern_item_model(b)
+    for b in ("mangrove_planks", "mangrove_stairs", "mangrove_fence", "mangrove_fence_gate", "mangrove_door",
+              "mangrove_trapdoor", "mangrove_pressure_plate", "mangrove_leaves", "mangrove_propagule",
+              "mangrove_roots", "muddy_mangrove_roots", "mud", "packed_mud", "mud_bricks", "mud_brick_stairs",
+              "mud_brick_wall", "frogspawn", "ochre_froglight", "verdant_froglight", "pearlescent_froglight"):
+        import_modern_blockstate(b)
+    import_modern_model("mangrove_slab")
+    import_modern_model("mangrove_slab_top")
+    slab_blockstates("mangrove", "mangrove_slab", "mangrove_slab_top", "mangrove_planks")
+    import_modern_model("mud_bricks")  # the double slab and the item (the placed block is mirrored)
+    import_modern_model("mud_brick_slab")
+    import_modern_model("mud_brick_slab_top")
+    slab_blockstates("mud_brick", "mud_brick_slab", "mud_brick_slab_top", "mud_bricks")
+    button_models("mangrove", "blocks/mangrove_planks")
+    import_modern_model("mangrove_fence_inventory")
+    import_modern_model("mud_brick_wall_inventory")
+    for i in ("mangrove_planks", "mangrove_stairs", "mangrove_slab", "mangrove_fence", "mangrove_fence_gate",
+              "mangrove_trapdoor", "mangrove_pressure_plate", "mangrove_button", "mangrove_door",
+              "mangrove_leaves", "mangrove_propagule", "mangrove_roots", "muddy_mangrove_roots", "mud", "packed_mud",
+              "mud_bricks", "mud_brick_stairs", "mud_brick_slab", "mud_brick_wall", "frogspawn", "ochre_froglight",
+              "verdant_froglight", "pearlescent_froglight", "tadpole_bucket"):
+        import_modern_item_model(i)
     # cauldron water is tinted by the biome's water color, as in 1.20 (the texture is grey now)
     for lvl in (1, 2, 3):
         rel = "models/block/cauldron_level%d.json" % lvl
@@ -1914,7 +1953,7 @@ def make_recipes():
     shapeless("poplar_planks_from_stripped_wood", [it("stripped_poplar_wood")], "poplar_planks", 4, group="planks")
 
     # Cherry + Bamboo (Minecraft 1.20), crimson + warped (batch 6)
-    for w in ("cherry", "bamboo", "crimson", "warped"):
+    for w in ("cherry", "bamboo", "crimson", "warped", "mangrove"):
         Pw = it(w + "_planks")
         shaped(w + "_stairs", ["#  ", "## ", "###"], {"#": Pw}, w + "_stairs", 4, group="wooden_stairs")
         shaped(w + "_slab", ["###"], {"#": Pw}, w + "_slab", 6, group="wooden_slab")
@@ -1951,15 +1990,15 @@ def make_recipes():
         shaped(t, ["DTD", "DMD", "DDD"], {"D": it("diamond"), "T": it(t), "M": dup[p]}, t, 2)
     # Chiseled bookshelf: 6 planks + 3 wooden slabs (any wood)
     planks_any = [it("planks", d) for d in range(6)] + [it(w + "_planks") for w in ("poplar", "cherry", "bamboo",
-                                                                                     "crimson", "warped")]
+                                                                                     "crimson", "warped", "mangrove")]
     slabs_any = [it("wooden_slab", d) for d in range(6)] + [it(w + "_slab") for w in ("poplar", "cherry", "bamboo",
-                                                                                      "crimson", "warped")]
+                                                                                      "crimson", "warped", "mangrove")]
     shaped("chiseled_bookshelf", ["###", "XXX", "###"], {"#": planks_any, "X": slabs_any}, "chiseled_bookshelf")
     # Hanging signs: 2 chains + 6 stripped logs, like 1.20
     logs = {w: it("stripped_%s_log" % w) for w in VANILLA_WOODS}
     logs.update({"poplar": it("stripped_poplar_log"), "cherry": it("stripped_cherry_log"),
                  "bamboo": it("stripped_bamboo_block"), "crimson": it("stripped_crimson_stem"),
-                 "warped": it("stripped_warped_stem")})
+                 "warped": it("stripped_warped_stem"), "mangrove": it("stripped_mangrove_log")})
     for w in HANGING_WOODS:
         shaped(w + "_hanging_sign", ["C C", "###", "###"], {"C": it("chain"), "#": logs[w]},
                w + "_hanging_sign", 6, group="hanging_sign")
@@ -2038,7 +2077,8 @@ def make_recipes():
     # campfires: 3 sticks, coal or charcoal (soul sand for the soul campfire) and 3 logs
     logs = ([it("log", d) for d in range(4)] + [it("log2", d) for d in range(2)]
             + [it(n) for n in ("poplar_log", "stripped_poplar_log", "poplar_wood", "stripped_poplar_wood",
-                               "cherry_log", "stripped_cherry_log", "cherry_wood", "stripped_cherry_wood")]
+                               "cherry_log", "stripped_cherry_log", "cherry_wood", "stripped_cherry_wood",
+                               "mangrove_log", "stripped_mangrove_log", "mangrove_wood", "stripped_mangrove_wood")]
             + [it("stripped_%s_log" % w) for w in ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak")])
     shaped("campfire", [" S ", "SCS", "LLL"], {"S": it("stick"), "C": [it("coal", 0), it("coal", 1)], "L": logs},
            "campfire")
@@ -2105,7 +2145,8 @@ def make_recipes():
               data=1, group="mossy_stone_bricks")
     # Minecraft 1.20 batch 7: each wood's own sign (vanilla's sign recipe is oak only now), the respawn anchor
     sign_planks = {w: it("planks", i) for i, w in enumerate(VANILLA_WOODS)}
-    sign_planks.update({w: it(w + "_planks") for w in ("poplar", "cherry", "bamboo", "crimson", "warped")})
+    sign_planks.update({w: it(w + "_planks") for w in ("poplar", "cherry", "bamboo", "crimson", "warped",
+                                                        "mangrove")})
     for w in SIGN_WOODS:
         shaped(w + "_sign", ["###", "###", " X "], {"#": sign_planks[w], "X": it("stick")}, w + "_sign", 3,
                group="wooden_sign")
@@ -2114,6 +2155,18 @@ def make_recipes():
     shapeless("dried_kelp", [it("dried_kelp_block")], "dried_kelp", 9)
     shaped("blue_ice", ["###", "###", "###"], {"#": it("packed_ice")}, "blue_ice")
     shaped("packed_ice", ["###", "###", "###"], {"#": it("ice")}, "packed_ice")
+    # Minecraft 1.20 batch 9: mangroves and mud
+    for src in ("mangrove_log", "stripped_mangrove_log", "mangrove_wood", "stripped_mangrove_wood"):
+        shapeless("mangrove_planks_from_" + src, [it(src)], "mangrove_planks", 4, group="planks")
+    shaped("mangrove_wood", ["##", "##"], {"#": it("mangrove_log")}, "mangrove_wood", 3, group="bark")
+    shaped("stripped_mangrove_wood", ["##", "##"], {"#": it("stripped_mangrove_log")}, "stripped_mangrove_wood", 3,
+           group="bark")
+    shapeless("packed_mud", [it("mud"), it("wheat")], "packed_mud")
+    shaped("mud_bricks", ["##", "##"], {"#": it("packed_mud")}, "mud_bricks", 4)
+    shaped("mud_brick_stairs", ["#  ", "## ", "###"], {"#": it("mud_bricks")}, "mud_brick_stairs", 4)
+    shaped("mud_brick_slab", ["###"], {"#": it("mud_bricks")}, "mud_brick_slab", 6)
+    shaped("mud_brick_wall", ["###", "###"], {"#": it("mud_bricks")}, "mud_brick_wall", 6)
+    shapeless("muddy_mangrove_roots", [it("mud"), it("mangrove_roots")], "muddy_mangrove_roots")
     shaped("respawn_anchor", ["OOO", "GGG", "OOO"], {"O": it("crying_obsidian"), "G": it("glowstone")},
            "respawn_anchor")
 
@@ -2141,7 +2194,8 @@ def oak_sign_recipe():
 
 
 def patch_vanilla_plank_recipes():
-    extra_planks = [{"item": "minecraft:%s_planks" % w} for w in ("poplar", "cherry", "bamboo", "crimson", "warped")]
+    extra_planks = [{"item": "minecraft:%s_planks" % w} for w in ("poplar", "cherry", "bamboo", "crimson", "warped",
+                                                                  "mangrove")]
     patched = []
     for fn in sorted(os.listdir(path("recipes"))):
         if not fn.endswith(".json") or fn[:-5] in NO_POPLAR:
@@ -2453,6 +2507,21 @@ def make_lang():
             for suf, S in (("_coral_block", " Coral Block"), ("_coral", " Coral"), ("_coral_fan", " Coral Fan")):
                 key = "".join(w.capitalize() if i else w for i, w in enumerate((d + c + suf).split("_")))
                 L.append("tile.%s.name=%s%s%s" % (key, D, C, S))
+    L += ["tile.mangroveLog.name=Mangrove Log", "tile.strippedMangroveLog.name=Stripped Mangrove Log",
+          "tile.mangroveWood.name=Mangrove Wood", "tile.strippedMangroveWood.name=Stripped Mangrove Wood",
+          "tile.mangrovePlanks.name=Mangrove Planks", "tile.stairsMangrove.name=Mangrove Stairs",
+          "tile.mangroveSlab.name=Mangrove Slab", "tile.mangroveFence.name=Mangrove Fence",
+          "tile.mangroveFenceGate.name=Mangrove Fence Gate", "tile.doorMangrove.name=Mangrove Door",
+          "item.doorMangrove.name=Mangrove Door", "tile.mangroveTrapdoor.name=Mangrove Trapdoor",
+          "tile.mangroveButton.name=Mangrove Button", "tile.mangrovePressurePlate.name=Mangrove Pressure Plate",
+          "tile.mangroveLeaves.name=Mangrove Leaves", "tile.mangrovePropagule.name=Mangrove Propagule",
+          "tile.mangroveRoots.name=Mangrove Roots", "tile.muddyMangroveRoots.name=Muddy Mangrove Roots",
+          "tile.mud.name=Mud", "tile.packedMud.name=Packed Mud", "tile.mudBricks.name=Mud Bricks",
+          "tile.mudBrickStairs.name=Mud Brick Stairs", "tile.mudBrickSlab.name=Mud Brick Slab",
+          "tile.mudBrickWall.name=Mud Brick Wall", "tile.frogspawn.name=Frogspawn",
+          "tile.ochreFroglight.name=Ochre Froglight", "tile.verdantFroglight.name=Verdant Froglight",
+          "tile.pearlescentFroglight.name=Pearlescent Froglight", "item.tadpoleBucket.name=Bucket of Tadpole",
+          "entity.Frog.name=Frog", "entity.Tadpole.name=Tadpole"]
     L += ["tile.seaPickle.name=Sea Pickle", "tile.seagrass.name=Seagrass", "tile.tallSeagrass.name=Tall Seagrass",
           "tile.kelp.name=Kelp", "tile.driedKelpBlock.name=Dried Kelp Block", "tile.blueIce.name=Blue Ice",
           "item.driedKelp.name=Dried Kelp"]

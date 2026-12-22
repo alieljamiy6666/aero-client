@@ -28,6 +28,8 @@ public class BiomeSwamp extends Biome {
 		this.theBiomeDecorator.sandPerChunk = 0;
 		this.theBiomeDecorator.grassPerChunk = 5;
 		this.spawnableMonsterList.add(new Biome.SpawnListEntry(EntitySlime.class, 1, 1, 1));
+		// Aero Client (Minecraft 1.20): frogs in swamps
+		this.spawnableCreatureList.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityFrog.class, 10, 2, 5));
 	}
 
 	public WorldGenAbstractTree genBigTreeChance(EaglercraftRandom rand) {

@@ -498,7 +498,7 @@ public class EntityAxolotl extends EntityAnimal implements AeroBucketable {
 	/** 1.20's axolotl_hunt_targets: tropical fish, pufferfish, salmon, cod, squid, glow squid, tadpoles. */
 	public static boolean isHuntTarget(Entity e) {
 		return e instanceof EntityTropicalFish || e instanceof EntityAeroFish || e instanceof EntitySquid
-				|| e.getClass().getSimpleName().equals("EntityTadpole");
+				|| e instanceof EntityTadpole;
 	}
 
 	/** 1.20's axolotl_always_hostiles: drowned, guardians and elder guardians. */

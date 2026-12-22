@@ -101,6 +101,9 @@
         },
         "contents=flowering_azalea": {
             "model": "potted_flowering_azalea_bush"
+        },
+        "contents=mangrove_propagule": {
+            "model": "potted_mangrove_propagule"
         }
     }
 }

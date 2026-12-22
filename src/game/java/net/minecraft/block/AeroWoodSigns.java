@@ -18,7 +18,7 @@ import net.minecraft.world.World;
 public final class AeroWoodSigns {
 	/** The woods, in ID order (standing sign 880+2i, wall sign 881+2i). Oak is vanilla's sign. */
 	public static final String[] WOODS = { "spruce", "birch", "jungle", "acacia", "dark_oak", "poplar", "cherry",
-			"bamboo", "crimson", "warped" };
+			"bamboo", "crimson", "warped", "mangrove" };
 	public static final Standing[] STANDING = new Standing[WOODS.length];
 	public static final Wall[] WALL = new Wall[WOODS.length];
 
@@ -44,9 +44,10 @@ public final class AeroWoodSigns {
 			WALL[i] = (Wall) new Wall(w).setHardness(1.0F).setSoundType(soundOf(w)).setUnlocalizedName(unloc);
 			STANDING[i].disableStats();
 			WALL[i].disableStats();
-			Block.REGISTRY.register(firstId + 2 * i, new net.minecraft.util.ResourceLocation(w + "_sign"), STANDING[i]);
-			Block.REGISTRY.register(firstId + 2 * i + 1, new net.minecraft.util.ResourceLocation(w + "_wall_sign"),
-					WALL[i]);
+			// (mangrove came in batch 9: 993-994)
+			int id = i < 10 ? firstId + 2 * i : 993 + 2 * (i - 10);
+			Block.REGISTRY.register(id, new net.minecraft.util.ResourceLocation(w + "_sign"), STANDING[i]);
+			Block.REGISTRY.register(id + 1, new net.minecraft.util.ResourceLocation(w + "_wall_sign"), WALL[i]);
 		}
 	}
 

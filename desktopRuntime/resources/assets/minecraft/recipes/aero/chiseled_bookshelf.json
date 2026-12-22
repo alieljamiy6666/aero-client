@@ -50,6 +50,10 @@
             {
                 "item": "minecraft:warped_planks",
                 "data": 0
+            },
+            {
+                "item": "minecraft:mangrove_planks",
+                "data": 0
             }
         ],
         "X": [
@@ -95,6 +99,10 @@
             },
             {
                 "item": "minecraft:warped_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:mangrove_slab",
                 "data": 0
             }
         ]

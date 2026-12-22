@@ -287,14 +287,15 @@ public final class WorldGenLush {
 		}
 
 		// water in low parts of the caves (1.20's aquifers flood lush caves; see caveLake): as deep as
-		// 2-5 blocks where the cave holds it (1.12's caves are small: most tries land in rock)
-		for (int i = 0; i < 48; ++i) {
+		// 2-7 blocks where the cave holds it (1.12's caves are small: most tries land in rock). Batch 9: twice the
+		// tries and deeper lakes, for more of 1.20's flooded caves
+		for (int i = 0; i < 96; ++i) {
 			BlockPos p = floorBelow(w, new BlockPos(bx + rand.nextInt(16), 4 + rand.nextInt(maxY - 4), bz + rand.nextInt(16)));
 
 			if (p != null && inLushCaves(w, p)) {
 				p = lowestFloor(w, p, bx, bz);
 
-				for (int level = p.getY() + 1 + rand.nextInt(4); level >= p.getY() + 1; --level) {
+				for (int level = p.getY() + 1 + rand.nextInt(6); level >= p.getY() + 1; --level) {
 					if (caveLake(w, p, level, bx, bz)) {
 						break;
 					}

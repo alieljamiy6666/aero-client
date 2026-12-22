@@ -89,6 +89,50 @@ public class ItemPotion extends Item {
 		return EnumAction.DRINK;
 	}
 
+	/** Aero Client (Minecraft 1.20): a water bottle used on dirt (or coarse or rooted dirt) makes mud. */
+	public EnumActionResult onItemUse(EntityPlayer player, World world, net.minecraft.util.math.BlockPos pos, EnumHand hand,
+			net.minecraft.util.EnumFacing facing, float hitX, float hitY, float hitZ) {
+		ItemStack stack = player.getHeldItem(hand);
+		net.minecraft.block.state.IBlockState state = world.getBlockState(pos);
+		net.minecraft.block.Block b = state.getBlock();
+
+		if (b == net.minecraft.init.Blocks.DIRT
+				&& state.getValue(net.minecraft.block.BlockDirt.VARIANT) == net.minecraft.block.BlockDirt.DirtType.PODZOL) {
+			return EnumActionResult.PASS; // (1.20's convertable_to_mud: dirt, coarse dirt and rooted dirt)
+		}
+
+		if (facing == net.minecraft.util.EnumFacing.DOWN || PotionUtils.getPotionFromItem(stack) != PotionTypes.WATER
+				|| !(b == net.minecraft.init.Blocks.DIRT || b == net.minecraft.block.AeroBlocks.ROOTED_DIRT)
+				|| net.minecraft.block.AeroMangroveBlocks.MUD == null) {
+			return EnumActionResult.PASS;
+		}
+
+		world.playSound(null, pos, net.minecraft.init.SoundEvents.ENTITY_GENERIC_SPLASH, net.minecraft.util.SoundCategory.BLOCKS,
+				1.0F, 1.0F);
+		world.playSound(null, pos, net.minecraft.init.SoundEvents.ITEM_BOTTLE_EMPTY, net.minecraft.util.SoundCategory.BLOCKS,
+				1.0F, 1.0F);
+
+		if (!player.capabilities.isCreativeMode) {
+			stack.func_190918_g(1);
+
+			if (stack.func_190926_b()) {
+				player.setHeldItem(hand, new ItemStack(Items.GLASS_BOTTLE));
+			} else if (!player.inventory.addItemStackToInventory(new ItemStack(Items.GLASS_BOTTLE))) {
+				player.dropItem(new ItemStack(Items.GLASS_BOTTLE), false);
+			}
+		}
+
+		player.addStat(StatList.getObjectUseStats(this));
+
+		if (!world.isRemote) {
+			((net.minecraft.world.WorldServer) world).spawnParticle(net.minecraft.util.EnumParticleTypes.WATER_SPLASH,
+					(double) pos.getX() + 0.5D, (double) pos.getY() + 1.0D, (double) pos.getZ() + 0.5D, 5, 0.3D, 0.0D, 0.3D, 1.0D);
+			world.setBlockState(pos, net.minecraft.block.AeroMangroveBlocks.MUD.getDefaultState(), 3);
+		}
+
+		return EnumActionResult.SUCCESS;
+	}
+
 	public ActionResult<ItemStack> onItemRightClick(World itemStackIn, EntityPlayer worldIn, EnumHand playerIn) {
 		worldIn.setActiveHand(playerIn);
 		return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, worldIn.getHeldItem(playerIn));
