@@ -305,8 +305,10 @@ sharing, so it never says "not set up on this copy of Aero Client".
   is used; a Voice Calls switch to turn calls off.
 - The new animated log in / sign up screen (and account page), in the
   first-start setup too.
-- Next: Aero Social redesigned with animations and the new add-friend icon,
-  then the party lobby finished.
+- 2.10.1: Aero Social redesigned with animations and your add-friend icon;
+  the main menu opens normally (the party lobby only after you join a
+  party), no Multiplayer card, the party bar only in a call; Play together
+  in the party lobby.
 
 ## Step 40 (your Step 8): Play your world with friends → v3.0.0
 

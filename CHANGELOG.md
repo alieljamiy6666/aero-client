@@ -13,6 +13,29 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [2.10.1] - 2026-12-22
+
+Aero Social looks new, the main menu is cleaner, and the party lobby has
+Play together.
+
+### Changed
+- **Aero Social, redone with animations** (same layout, so everything is
+  where it was): the window pops in, an accent glow and a shine, chat rows
+  that light up smoothly, an accent bar on the open chat, online dots that
+  pulse, red badges that pop, the Friends tabs' highlight that slides, new
+  messages that slide in, pages that fade in, and a message box that glows
+  while you type (send lights up when there's text).
+- **Your add-friend icon** (a person with a circled plus) on the Friends
+  button (it glows when friend requests are waiting) and the Add Friend
+  button. A "No friends yet" screen with a big Add Friend button. Your
+  friend code on the Add Friend page, click to copy.
+- **Main menu:** no more Singleplayer | Multiplayer card on the right. The
+  party bar at the bottom left only shows while you're in a call (or when
+  a friend invites you to a party, so you can accept); otherwise just
+  "Press P to open Social".
+- **Party lobby:** "Play together" (the leader takes the whole party) and
+  "Play" (just you), like your photo.
+
 ## [2.10.0] - 2026-12-22
 
 Accounts, friends, chats, calls and the party now work **with no server to

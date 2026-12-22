@@ -2,6 +2,12 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.10.1 | Social, redone
+* Aero Social: new look with animations
+* Add-friend icon, friend code to copy
+* Main menu: party bar only in a call
++ Party lobby: Play together and Play
+
 # 2.10.0 | No server needed
 + Accounts, chat and party work with no setup
 + Messages are locked before they leave you
