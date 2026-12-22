@@ -83,6 +83,18 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 	private final List<Hit> hits = new ArrayList<>(), building = new ArrayList<>();
 	private String tip = null;
 
+	// ---- looks: what's animating ----
+	private final long openedAt = System.currentTimeMillis();
+	private long pageAt = System.currentTimeMillis();
+	private String pageSig = "";
+	private float openScale = 1.0F, openCx = 0, openCy = 0;
+	private final Map<String, Float> hoverAnim = new HashMap<>();
+	private final Map<String, long[]> badgeAnim = new HashMap<>(); // key -> { count, popped at }
+	private final Map<Social.Message, Long> seenAt = new HashMap<>();
+	private String seenFor = null;
+	private boolean seenLoaded = false;
+	private float tabPillX = -1, tabPillW = 0;
+
 	// text boxes
 	private GuiTextField searchField, addField, statusField, messageField, groupField, pickSearch;
 	/** A chat to open as soon as the list has it (a group that was just made). */
@@ -314,6 +326,35 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 
 	// ---------------- drawing helpers ----------------
 
+	private static float ease(float t) {
+		t = Math.max(0, Math.min(1, t));
+		return 1 - (1 - t) * (1 - t) * (1 - t);
+	}
+
+	private static float easeBack(float t) {
+		t = Math.max(0, Math.min(1, t));
+		float c = 1.70158F;
+		return 1 + (c + 1) * (float) Math.pow(t - 1, 3) + c * (float) Math.pow(t - 1, 2);
+	}
+
+	/** A value that glides to 1 while {@code on} (and back to 0), for smooth hovers. */
+	private float hover(String key, boolean on) {
+		Float v = this.hoverAnim.get(key);
+		float n = (v == null ? 0.0F : v) + ((on ? 1.0F : 0.0F) - (v == null ? 0.0F : v)) * 0.3F;
+		this.hoverAnim.put(key, n);
+		return n;
+	}
+
+	/** Someone's online dot; online ones send out a soft ring now and then. */
+	private void onlineDot(float cx, float cy, float r, boolean online, int edge, String who) {
+		if (online) {
+			float t = ((System.currentTimeMillis() + (who.hashCode() & 2047)) % 2400L) / 2400.0F;
+			RenderUtil.circle(cx, cy, r + 1.0F + t * 3.5F, Theme.withAlpha(Theme.success, 0.32F * (1.0F - t)));
+		}
+		RenderUtil.circle(cx, cy, r + 1.0F, edge);
+		RenderUtil.circle(cx, cy, r, online ? Theme.success : 0xFF4B5563);
+	}
+
 	private void hit(float x, float y, float w, float h, Runnable action) {
 		this.building.add(new Hit(x, y, w, h, action));
 	}
@@ -346,12 +387,12 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		}
 		int fg = !live ? 0xFF4B5563 : kind == B_GHOST ? (over ? 0xFFFFFFFF : 0xFFB8C2D0) : 0xFFFFFFFF;
 		float tw = label == null || label.isEmpty() ? 0 : this.fontRendererObj.getStringWidth(label);
-		float content = tw + (icon != null ? (tw > 0 ? 11 : 7) : 0);
+		float iw = icon == null ? 0 : Math.max(7, icon.getWidth());
+		float content = tw + (icon != null ? (tw > 0 ? iw + 4 : iw) : 0);
 		float cx = x + (w - content) / 2.0F;
 		if (icon != null) {
-			icon.draw(Math.round(cx + (tw > 0 ? 0 : (7 - icon.getWidth()) / 2.0F)), Math.round(y + (h - icon.getHeight()) / 2.0F),
-					1.0F, fg);
-			cx += tw > 0 ? 11 : 7;
+			icon.draw(Math.round(cx + (iw - icon.getWidth()) / 2.0F), Math.round(y + (h - icon.getHeight()) / 2.0F), 1.0F, fg);
+			cx += tw > 0 ? iw + 4 : iw;
 		}
 		if (tw > 0) {
 			this.fontRendererObj.drawString(label, cx, y + (h - 8) / 2.0F, fg, false);
@@ -432,12 +473,28 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		return (s / 86400) + "d";
 	}
 
-	private void badge(float rightX, float cy, int n) {
+	/** A red number; it pops when it goes up. */
+	private void badge(String key, float rightX, float cy, int n) {
+		long now = System.currentTimeMillis();
+		long[] st = this.badgeAnim.get(key);
+		if (st == null) {
+			st = new long[] { n, 0 };
+			this.badgeAnim.put(key, st);
+		} else if (n > st[0]) {
+			st[1] = now;
+		}
+		st[0] = n;
+		float pop = 1.0F + 0.5F * (1.0F - ease((now - st[1]) / 320.0F));
 		String t = n > 99 ? "99+" : Integer.toString(n);
 		float w = Math.max(10, this.fontRendererObj.getStringWidth(t) + 6);
-		RenderUtil.roundedRect(rightX - w, cy - 5, w, 10, 5.0F, 0xFFEF4444);
-		this.fontRendererObj.drawString(t, rightX - w + (w - this.fontRendererObj.getStringWidth(t)) / 2.0F, cy - 4,
-				0xFFFFFFFF, false);
+		float bx = rightX - w / 2.0F;
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(bx, cy, 0);
+		GlStateManager.scale(pop, pop, 1);
+		RenderUtil.glow(-w / 2.0F, -5, w, 10, 5, 3, 0x55EF4444);
+		RenderUtil.roundedRect(-w / 2.0F, -5, w, 10, 5.0F, 0xFFEF4444);
+		this.fontRendererObj.drawString(t, -this.fontRendererObj.getStringWidth(t) / 2.0F, -4, 0xFFFFFFFF, false);
+		GlStateManager.popMatrix();
 	}
 
 	private float heading(String text, float x, float y, float w) {
@@ -471,11 +528,37 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		if (this.mc.world == null) {
 			AeroMenuBackground.drawForScreen(this.mc, this.width, this.height);
 		}
-		RenderUtil.gradientV(0, 0, this.width, this.height, 0x99060A10, 0xCC060A10);
+		long now = System.currentTimeMillis();
+		float since = (now - this.openedAt) / 1000.0F;
+		RenderUtil.gradientV(0, 0, this.width, this.height, Theme.withAlpha(0xFF060A10, 0.6F * ease(since / 0.25F)),
+				Theme.withAlpha(0xFF060A10, 0.8F * ease(since / 0.25F)));
+		// the window pops in when it opens
+		this.openScale = since >= 0.32F ? 1.0F : 0.93F + 0.07F * easeBack(since / 0.32F);
+		this.openCx = this.winX + this.winW / 2.0F;
+		this.openCy = this.winY + this.winH / 2.0F;
+		if (this.openScale != 1.0F) {
+			GlStateManager.pushMatrix();
+			GlStateManager.translate(this.openCx, this.openCy, 0);
+			GlStateManager.scale(this.openScale, this.openScale, 1);
+			GlStateManager.translate(-this.openCx, -this.openCy, 0);
+			mouseX = Math.round((mouseX - this.openCx) / this.openScale + this.openCx);
+			mouseY = Math.round((mouseY - this.openCy) / this.openScale + this.openCy);
+		}
 		boolean overlay = this.confirmText != null || this.creating || this.viewing != null;
 		float mx = overlay ? -1000 : mouseX, my = overlay ? -1000 : mouseY;
-		Widgets.panel(this.winX, this.winY, this.winW, this.winH, 12.0F, 0xFF2B3646, 0xFF151B24, 0xFF0C1016, 16.0F, 0, 1.0F);
-		RenderUtil.roundedRect(this.winX + 3, this.winY + 3, this.listW - 5, this.winH - 6, 10.0F, 0x66080B10);
+		Widgets.panel(this.winX, this.winY, this.winW, this.winH, 12.0F, 0xFF2B3646, 0xFF151B24, 0xFF0C1016, 18.0F,
+				Theme.withAlpha(Theme.accent, 0.16F), 1.0F);
+		// a thin shine along the top, and the chat list a little darker
+		RenderUtil.gradientH(this.winX + 18, this.winY + 1, this.winX + this.winW / 2.0F, this.winY + 2,
+				Theme.withAlpha(Theme.accent, 0.0F), Theme.withAlpha(Theme.accentLight, 0.7F));
+		RenderUtil.gradientH(this.winX + this.winW / 2.0F, this.winY + 1, this.winX + this.winW - 18, this.winY + 2,
+				Theme.withAlpha(Theme.accentLight, 0.7F), Theme.withAlpha(Theme.accent, 0.0F));
+		RenderUtil.roundedRectGradient(this.winX + 3, this.winY + 3, this.listW - 5, this.winH - 6, 10.0F, 0x5A080B10, 0x8C080B10);
+		String sig = this.page + ":" + this.chatKey + ":" + friendsTab;
+		if (!sig.equals(this.pageSig)) {
+			this.pageSig = sig;
+			this.pageAt = now;
+		}
 
 		if (!AeroServer.isSetUp() || !AeroAccount.isLoggedIn()) {
 			drawSignedOut(mx, my);
@@ -491,6 +574,12 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 			default:
 				drawFriends(mx, my);
 				break;
+			}
+			// switching page or chat: the new one fades in
+			float fade = 1.0F - ease((now - this.pageAt) / 220.0F);
+			if (fade > 0.01F && now - this.openedAt > 300) {
+				RenderUtil.gradientV(this.rightX + 1, this.winY + 3, this.winX + this.winW - 3, this.winY + this.winH - 3,
+						Theme.withAlpha(0xFF151B24, fade), Theme.withAlpha(0xFF0C1016, fade));
 			}
 			drawCallStrip(mx, my);
 		}
@@ -514,6 +603,9 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		}
 		if (this.confirmText != null) {
 			drawConfirm(mouseX, mouseY);
+		}
+		if (this.openScale != 1.0F) {
+			GlStateManager.popMatrix();
 		}
 		if (this.tip != null) {
 			Widgets.tooltip(this.fontRendererObj, this.tip, mouseX, mouseY, this.width, this.height, false, 1.0F);
@@ -616,15 +708,20 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 			if (y + rowH >= top && y <= bottom) {
 				boolean sel = this.page == PAGE_CHAT && r.key.equals(this.chatKey);
 				boolean over = Widgets.inside(mx, my, x - 2, y, w + 4, rowH - 2) && my >= top && my < bottom;
-				if (sel || over) {
-					RenderUtil.roundedRect(x - 2, y, w + 4, rowH - 2, 6.0F, sel ? 0x26FFFFFF : 0x12FFFFFF);
+				float hv = hover("row:" + r.key, over || sel);
+				if (hv > 0.01F) {
+					RenderUtil.roundedRect(x - 2, y, w + 4, rowH - 2, 6.0F,
+							Theme.withAlpha(0xFFFFFFFF, sel ? 0.09F + 0.06F * hv : 0.075F * hv));
+				}
+				if (sel) { // the open chat: a little accent bar on its left
+					float bh = (rowH - 12) * ease((System.currentTimeMillis() - this.pageAt) / 200.0F);
+					RenderUtil.roundedRect(x - 6, y + (rowH - 2) / 2.0F - bh / 2.0F, 3, bh, 1.5F, Theme.accent);
 				}
 				if (r.group != null) {
 					groupHeads(r.group, x + 1, y + 3, 18);
 				} else {
 					head(r.friend.name, x + 1, y + 3, 18);
-					RenderUtil.circle(x + 18, y + 19, 3.5F, 0xFF10151C);
-					RenderUtil.circle(x + 18, y + 19, 2.5F, r.friend.online ? Theme.success : 0xFF4B5563);
+					onlineDot(x + 18, y + 19, 2.5F, r.friend.online, 0xFF10151C, r.friend.name);
 				}
 				float tx = x + 24, tw = w - 24 - (r.unread > 0 ? 14 : 0);
 				Emoji.draw(this.fontRendererObj, Emoji.trim(this.fontRendererObj, r.title, (int) tw), tx, y + 4,
@@ -632,7 +729,7 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 				Emoji.draw(this.fontRendererObj, Emoji.trim(this.fontRendererObj, r.preview, (int) tw), tx, y + 14,
 						r.unread > 0 ? 0xFFB8C2D0 : 0xFF6B7585);
 				if (r.unread > 0) {
-					badge(x + w, y + 12, r.unread);
+					badge("row:" + r.key, x + w, y + 12, r.unread);
 				}
 				if (over) {
 					Widgets.handCursor();
@@ -653,17 +750,20 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		float by = this.winY + this.winH - 26;
 		RenderUtil.rect(x, by - 3, x + w, by - 2, 0x12FFFFFF);
 		head(AeroAccount.getUsername(), x + 1, by + 3, 14);
-		RenderUtil.circle(x + 14, by + 16, 3.0F, 0xFF10151C);
-		RenderUtil.circle(x + 14, by + 16, 2.0F, Social.isLive() ? Theme.success : 0xFF6B7280);
+		onlineDot(x + 14, by + 16, 2.0F, Social.isLive(), 0xFF10151C, AeroAccount.getUsername());
 		this.fontRendererObj.drawString(TextUtil.trim(this.fontRendererObj, AeroAccount.getUsername(), (int) w - 44), x + 20,
 				by + 2, 0xFFFFFFFF, false);
 		String st = !Social.isLive() ? "Connecting..." : Social.myStatus.isEmpty() ? "Online" : Social.myStatus;
 		Emoji.draw(this.fontRendererObj, Emoji.trim(this.fontRendererObj, st, (int) w - 44), x + 20, by + 11, 0xFF6B7585);
 		boolean onFriends = this.page == PAGE_FRIENDS;
-		button(mx, my, x + w - 20, by + 2, 20, 16, "", PixelIcons.USERS, onFriends ? B_ACCENT : B_NORMAL,
-				"Friends: add, accept, see who's online", () -> goFriends(Social.incoming.isEmpty() ? TAB_ONLINE : TAB_PENDING));
+		if (!Social.incoming.isEmpty() && !onFriends) { // friend requests waiting: the button glows
+			float pulse = 0.5F + 0.5F * (float) Math.sin(System.currentTimeMillis() / 380.0D);
+			RenderUtil.glow(x + w - 20, by + 2, 20, 16, 5, 3 + 3 * pulse, Theme.withAlpha(Theme.accent, 0.45F));
+		}
+		button(mx, my, x + w - 20, by + 2, 20, 16, "", PixelIcons.ADD_FRIEND, onFriends || !Social.incoming.isEmpty() ? B_ACCENT
+				: B_NORMAL, "Friends and friend requests", () -> goFriends(Social.incoming.isEmpty() ? TAB_ONLINE : TAB_PENDING));
 		if (!Social.incoming.isEmpty()) {
-			badge(x + w + 3, by + 2, Social.incoming.size());
+			badge("requests", x + w + 3, by + 2, Social.incoming.size());
 		}
 	}
 
@@ -751,8 +851,7 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 			groupHeads(g, x, this.winY + 7, 18);
 		} else {
 			head(friend.name, x, this.winY + 7, 18);
-			RenderUtil.circle(x + 17, this.winY + 23, 3.5F, 0xFF151B24);
-			RenderUtil.circle(x + 17, this.winY + 23, 2.5F, friend.online ? Theme.success : 0xFF4B5563);
+			onlineDot(x + 17, this.winY + 23, 2.5F, friend.online, 0xFF151B24, friend.name);
 		}
 		int nButtons = group ? 4 : 3;
 		float bx = right - nButtons * 19;
@@ -840,10 +939,32 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 			}
 		}
 		String me = AeroAccount.getUsername();
+		// what was there when the chat opened (or loaded) doesn't animate; new ones slide up and fade in
+		long now = System.currentTimeMillis();
+		if (!this.chatKey.equals(this.seenFor)) {
+			this.seenFor = this.chatKey;
+			this.seenAt.clear();
+			this.seenLoaded = false;
+		}
+		if (!this.seenLoaded) {
+			for (Social.Message m : chat.messages) {
+				this.seenAt.put(m, 0L);
+			}
+			this.seenLoaded = chat.loaded;
+		}
 		for (int i = 0; i < chat.messages.size(); i++) {
 			Social.Message m = chat.messages.get(i);
 			float[] hh = heights.get(i);
 			float h = hh[0];
+			Long seen = this.seenAt.get(m);
+			if (seen == null) {
+				seen = now;
+				this.seenAt.put(m, now);
+			}
+			float in = seen == 0L ? 1.0F : ease((now - seen) / 300.0F);
+			float slide = (1.0F - in) * 8.0F;
+			int textCol = Theme.withAlpha(m.failed ? 0xFF9CA3AF : 0xFFE5E7EB, Math.max(0.06F, in));
+			y += slide;
 			if (y + h >= top && y <= bottom) {
 				if (m.from.isEmpty()) { // a note, like "Ali made the group"
 					Widgets.textCentered(this.fontRendererObj, m.text, x + w / 2.0F, y + 2, 0xFF6B7585, 1.0F);
@@ -866,12 +987,12 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 						ly += hh[2] + 3;
 					}
 					for (String line : this.wrapped.get(m)) {
-						Emoji.draw(this.fontRendererObj, line, textX, ly, m.failed ? 0xFF9CA3AF : 0xFFE5E7EB);
+						Emoji.draw(this.fontRendererObj, line, textX, ly, textCol);
 						ly += 10;
 					}
 				}
 			}
-			y += h;
+			y += h - slide;
 		}
 		RenderUtil.popClip();
 		if (this.msgScroll > 4) {
@@ -986,7 +1107,12 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 	/** The bar at the bottom: your face, the message, and voice / picture / emoji / send. */
 	private void drawMessageBar(float mx, float my, float x, float y, float w, String title) {
 		boolean recording = Media.recording();
-		RenderUtil.roundedRect(x, y, w, 20, 8.0F, this.messageField.isFocused() ? 0xFF2B3646 : 0xFF1F2834);
+		float fo = hover("messagebar", this.messageField.isFocused());
+		if (fo > 0.02F) {
+			RenderUtil.glow(x, y, w, 20, 8, 5, Theme.withAlpha(Theme.accent, 0.28F * fo));
+		}
+		RenderUtil.roundedRect(x, y, w, 20, 8.0F, Theme.mix(0xFF1F2834, Theme.mix(0xFF2B3646, Theme.accent, 0.35F), fo));
+		RenderUtil.roundedRect(x + 1, y + 1, w - 2, 18, 7.0F, Theme.mix(0xFF1F2834, 0xFF1A2230, fo));
 		head(AeroAccount.getUsername(), x + 5, y + 5, 10);
 		float iconsW = 4 * 17;
 		float fx = x + 19, fw = w - 19 - iconsW - 6;
@@ -1033,7 +1159,8 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 				recording ? null : () -> Media.pickPicture(chat));
 		button(mx, my, ix + 34, y + 2, 16, 16, "", PixelIcons.SMILE, this.emojiOpen ? B_NORMAL : B_GHOST, "Emoji",
 				recording ? null : () -> this.emojiOpen = !this.emojiOpen);
-		button(mx, my, ix + 51, y + 2, 16, 16, "", PixelIcons.SEND, recording ? B_ACCENT : B_GHOST,
+		button(mx, my, ix + 51, y + 2, 16, 16, "", PixelIcons.SEND,
+				recording || !this.messageField.getText().trim().isEmpty() ? B_ACCENT : B_GHOST,
 				recording ? "Send the voice message" : "Send (Enter)",
 				recording ? () -> Media.stopRecording(true) : this::sendMessage);
 		if (this.emojiOpen) {
@@ -1173,25 +1300,56 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		// tabs: Online, All, Pending, Blocked, then the green "Add Friend"
 		String[] names = { "Online", "All", "Pending", "Blocked" };
 		float tx = x + 58;
+		List<float[]> tabs = new ArrayList<>();
+		float selX = -1, selW = 0;
 		for (int t = 0; t < names.length; t++) {
 			if (t == TAB_BLOCKED && Social.blocked.isEmpty() && friendsTab != TAB_BLOCKED) {
 				continue;
 			}
 			float tw = this.fontRendererObj.getStringWidth(names[t]) + 12;
-			final int tt = t;
-			button(mx, my, tx, this.winY + 7, tw, 15, names[t], null, friendsTab == t ? B_NORMAL : B_GHOST, null, () -> {
-				friendsTab = tt;
-				this.pageScroll = 0;
-			});
-			if (t == TAB_PENDING && !Social.incoming.isEmpty()) {
-				badge(tx + tw + 3, this.winY + 7, Social.incoming.size());
+			tabs.add(new float[] { tx, tw, t });
+			if (friendsTab == t) {
+				selX = tx;
+				selW = tw;
 			}
 			tx += tw + (t == TAB_PENDING && !Social.incoming.isEmpty() ? 10 : 3);
 		}
-		float addW = this.fontRendererObj.getStringWidth("Add Friend") + 14;
+		// the highlight slides to the open tab
+		if (selX >= 0) {
+			if (this.tabPillX < 0) {
+				this.tabPillX = selX;
+				this.tabPillW = selW;
+			}
+			this.tabPillX += (selX - this.tabPillX) * 0.3F;
+			this.tabPillW += (selW - this.tabPillW) * 0.3F;
+			RenderUtil.roundedRect(this.tabPillX, this.winY + 7, this.tabPillW, 15, 5.0F, 0xFF29323F);
+			RenderUtil.roundedRect(this.tabPillX + 4, this.winY + 20, this.tabPillW - 8, 1.5F, 0.75F, Theme.accent);
+		}
+		for (float[] tb : tabs) {
+			final int tt = (int) tb[2];
+			boolean on = friendsTab == tt;
+			boolean over = Widgets.inside(mx, my, tb[0], this.winY + 7, tb[1], 15);
+			float hv = hover("tab:" + tt, over && !on);
+			if (hv > 0.01F) {
+				RenderUtil.roundedRect(tb[0], this.winY + 7, tb[1], 15, 5.0F, Theme.withAlpha(0xFFFFFFFF, 0.06F * hv));
+			}
+			this.fontRendererObj.drawString(names[tt], tb[0] + 6, this.winY + 11, on ? 0xFFFFFFFF : over ? 0xFFE5E7EB : 0xFF9AA4B2,
+					false);
+			if (over && !on) {
+				Widgets.handCursor();
+			}
+			hit(tb[0], this.winY + 7, tb[1], 15, () -> {
+				friendsTab = tt;
+				this.pageScroll = 0;
+			});
+			if (tt == TAB_PENDING && !Social.incoming.isEmpty()) {
+				badge("pending", tb[0] + tb[1] + 3, this.winY + 7, Social.incoming.size());
+			}
+		}
+		float addW = this.fontRendererObj.getStringWidth("Add Friend") + 30;
 		if (tx + addW < this.winX + this.winW - 26) {
-			button(mx, my, tx + 2, this.winY + 7, addW, 15, "Add Friend", null, friendsTab == TAB_ADD ? B_GHOST : B_GREEN, null,
-					() -> goFriends(TAB_ADD));
+			button(mx, my, tx + 2, this.winY + 7, addW, 15, "Add Friend", PixelIcons.ADD_FRIEND, friendsTab == TAB_ADD ? B_GHOST
+					: B_GREEN, null, () -> goFriends(TAB_ADD));
 		}
 		RenderUtil.rect(this.rightX + 6, this.winY + HEAD, this.winX + this.winW - 6, this.winY + HEAD + 1, 0x12FFFFFF);
 
@@ -1241,10 +1399,24 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 				}
 			}
 			y = heading((online ? "ONLINE - " : "ALL FRIENDS - ") + list.size(), x, y, w + 24);
-			if (list.isEmpty()) {
-				String hint = Social.friends.isEmpty() ? "No friends yet. Click Add Friend to send a request."
-						: "Nobody's online right now.";
-				this.fontRendererObj.drawString(hint, x, y + 2, 0xFF6B7585, false);
+			if (list.isEmpty() && Social.friends.isEmpty() && Social.loadedOnce()) {
+				// no friends yet: a big add-friend picture and a button
+				float cx = this.rightX + this.rightW / 2.0F, cy = y + 46;
+				float pulse = 0.5F + 0.5F * (float) Math.sin(System.currentTimeMillis() / 650.0D);
+				RenderUtil.glow(cx - 20, cy - 20, 40, 40, 20, 5 + 5 * pulse, Theme.withAlpha(Theme.accent, 0.28F));
+				RenderUtil.circle(cx, cy, 20, 0xFF1A2230);
+				RenderUtil.roundedOutline(cx - 20, cy - 20, 40, 40, 20, 1.0F, Theme.withAlpha(Theme.accent, 0.55F));
+				PixelIcons.ADD_FRIEND.drawCentered(cx + 1, cy, 2.0F, Theme.accentLight);
+				Widgets.textCentered(this.fontRendererObj, "No friends yet", cx, cy + 28, 0xFFF1F5F9, 1.0F);
+				Widgets.textCentered(this.fontRendererObj, "Add someone with their name or friend code.", cx, cy + 39, 0xFF6B7585,
+						1.0F);
+				float bw = this.fontRendererObj.getStringWidth("Add Friend") + 34;
+				button(mx, my, cx - bw / 2.0F, cy + 53, bw, 17, "Add Friend", PixelIcons.ADD_FRIEND, B_GREEN, null,
+						() -> goFriends(TAB_ADD));
+				y = cy + 78;
+			} else if (list.isEmpty()) {
+				this.fontRendererObj.drawString(Social.friends.isEmpty() ? "Loading..." : "Nobody's online right now.", x, y + 2,
+						0xFF6B7585, false);
 				y += 14;
 			}
 			for (Social.Friend f : list) {
@@ -1272,14 +1444,14 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 
 	/** One person in the Friends lists: face, name and a line under it. Returns the next row's y. */
 	private float personRow(float mx, float my, float x, float y, float w, String name, String sub, float top, float bottom) {
-		if (Widgets.inside(mx, my, x - 4, y, w + 8, 22) && my >= top && my < bottom) {
-			RenderUtil.roundedRect(x - 4, y, w + 8, 22, 6.0F, 0x10FFFFFF);
+		float hv = hover("person:" + name, Widgets.inside(mx, my, x - 4, y, w + 8, 22) && my >= top && my < bottom);
+		if (hv > 0.01F) {
+			RenderUtil.roundedRect(x - 4, y, w + 8, 22, 6.0F, Theme.withAlpha(0xFFFFFFFF, 0.07F * hv));
 		}
 		head(name, x, y + 3, 16);
 		Social.Friend f = Social.friend(name);
 		if (f != null) {
-			RenderUtil.circle(x + 15, y + 18, 3.0F, 0xFF151B24);
-			RenderUtil.circle(x + 15, y + 18, 2.0F, f.online ? Theme.success : 0xFF4B5563);
+			onlineDot(x + 15, y + 18, 2.0F, f.online, 0xFF151B24, name);
 		}
 		this.fontRendererObj.drawString(name, x + 22, y + 3, 0xFFFFFFFF, false);
 		Emoji.draw(this.fontRendererObj, Emoji.trim(this.fontRendererObj, sub, (int) w - 90), x + 22, y + 12,
@@ -1289,14 +1461,35 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 	}
 
 	private float drawAddFriend(float mx, float my, float x, float y, float w) {
-		this.fontRendererObj.drawString("ADD FRIEND", x, y + 2, 0xFFFFFFFF, false);
-		this.fontRendererObj.drawString("You can add friends with their Aero account name.", x, y + 14, 0xFF8B949E, false);
+		PixelIcons.ADD_FRIEND.draw(x, y + 1, 1.0F, Theme.accentLight);
+		this.fontRendererObj.drawString("ADD FRIEND", x + 16, y + 2, 0xFFFFFFFF, false);
+		this.fontRendererObj.drawString(TextUtil.trim(this.fontRendererObj,
+				"Type their name, or their friend code (like Sam#K7Q2M9).", (int) w), x, y + 14, 0xFF8B949E, false);
 		y += 28;
 		float sendW = this.fontRendererObj.getStringWidth("Send Friend Request") + 14;
-		textBox(mx, my, this.addField, x, y, w - sendW - 4, "Their Aero account name");
+		textBox(mx, my, this.addField, x, y, w - sendW - 4, "Their name or friend code");
 		button(mx, my, x + w - sendW, y, sendW, 16, "Send Friend Request", null, this.addField.getText().trim().isEmpty() ? B_NORMAL
 				: B_ACCENT, null, this::addFriend);
 		y += 20;
+		if (!Social.myCode.isEmpty()) { // your own friend code, to give to friends: click to copy
+			String label = "Your friend code: " + Social.myCode;
+			float cw = this.fontRendererObj.getStringWidth(label) + 46;
+			boolean co = Widgets.inside(mx, my, x, y, cw, 14);
+			RenderUtil.roundedRect(x, y, cw, 14, 7.0F, co ? 0xFF1E293B : 0xFF121A24);
+			RenderUtil.roundedOutline(x, y, cw, 14, 7.0F, 1.0F, Theme.withAlpha(Theme.accent, 0.6F));
+			PixelIcons.ADD_FRIEND.draw(x + 5, y + 2, 0.85F, Theme.accentLight);
+			this.fontRendererObj.drawString(label, x + 17, y + 3, 0xFFE2E8F0, false);
+			this.fontRendererObj.drawString("Copy", x + cw - 6 - this.fontRendererObj.getStringWidth("Copy"), y + 3,
+					co ? 0xFFFFFFFF : 0xFF8B949E, false);
+			if (co) {
+				Widgets.handCursor();
+			}
+			hit(x, y, cw, 14, () -> {
+				GuiScreen.setClipboardString(Social.myCode);
+				say("Copied your friend code.");
+			});
+			y += 18;
+		}
 		if (!this.addResult.isEmpty()) {
 			this.fontRendererObj.drawString(TextUtil.trim(this.fontRendererObj, this.addResult, (int) w), x, y,
 					this.addOk ? Theme.success : Theme.danger, false);
@@ -1326,7 +1519,7 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		String name = this.addField.getText().trim();
 		if (name.isEmpty()) {
 			this.addOk = false;
-			this.addResult = "Type their Aero account name first.";
+			this.addResult = "Type their name or friend code first.";
 			return;
 		}
 		this.addOk = true;
@@ -1606,6 +1799,10 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
 		if (mouseButton != 0) {
 			return;
+		}
+		if (this.openScale != 1.0F) { // still popping in: the same place as drawn
+			mouseX = Math.round((mouseX - this.openCx) / this.openScale + this.openCx);
+			mouseY = Math.round((mouseY - this.openCy) / this.openScale + this.openCy);
 		}
 		boolean overlay = this.confirmText != null || this.creating || this.viewing != null;
 		boolean onField = false;

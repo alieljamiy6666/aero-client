@@ -116,6 +116,8 @@ public final class Social {
 	private static final List<Listener> listeners = new ArrayList<>();
 
 	public static String myStatus = "";
+	/** Your friend code, like Ali#K7Q2M9 (the built-in network has these; "" otherwise). */
+	public static String myCode = "";
 	/** Which preset skin each player uses (for their head in the chat list). */
 	public static final Map<String, Integer> skins = new HashMap<>();
 	/** How many people a group chat can have. */
@@ -547,6 +549,7 @@ public final class Social {
 
 	private static void apply(JSONObject json) {
 		myStatus = json.optString("status", "");
+		myCode = json.optString("code", "");
 		maxGroup = json.optInt("maxGroup", 24);
 		JSONObject sk = json.optJSONObject("skins");
 		if (sk != null) {
