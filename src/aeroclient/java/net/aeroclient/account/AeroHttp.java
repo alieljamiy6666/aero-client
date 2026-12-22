@@ -10,7 +10,8 @@ import net.aeroclient.event.TickEvent;
 import net.lax1dude.eaglercraft.internal.AeroExtras;
 
 /**
- * Web requests to the Aero server. They run in the background, and the
+ * Requests to the Aero server (or the built-in network, which answers the
+ * same way when there's no server). They run in the background, and the
  * answer comes back on the game's own thread a moment later (checked every
  * tick), so screens can use it right away.
  */
@@ -50,11 +51,12 @@ public final class AeroHttp {
 	public static void request(String path, JSONObject body, String token, Callback callback) {
 		install();
 		if (!AeroServer.isSetUp()) {
-			callback.done(0, new JSONObject().put("error", "Aero accounts aren't set up on this copy of Aero Client yet."));
+			callback.done(0, new JSONObject().put("error", "Aero accounts need the browser version of Aero Client."));
 			return;
 		}
-		int id = AeroExtras.httpStart(body == null ? "GET" : "POST", AeroServer.url() + path,
-				body == null ? null : body.toString(), token);
+		String method = body == null ? "GET" : "POST", text = body == null ? null : body.toString();
+		int id = AeroServer.builtIn() ? AeroExtras.netStart(method, path, text, token)
+				: AeroExtras.httpStart(method, AeroServer.url() + path, text, token);
 		pending.add(new Pending(id, callback));
 	}
 
@@ -65,7 +67,7 @@ public final class AeroHttp {
 		List<Pending> finished = new ArrayList<>();
 		for (Pending p : pending) {
 			int status = AeroExtras.httpStatus(p.id);
-			boolean late = System.currentTimeMillis() - p.started > TIMEOUT_MS;
+			boolean late = System.currentTimeMillis() - p.started > (AeroServer.builtIn() ? 60000L : TIMEOUT_MS);
 			if (status != AeroExtras.HTTP_PENDING || late) {
 				finished.add(p);
 			}
@@ -85,7 +87,8 @@ public final class AeroHttp {
 			}
 			AeroExtras.httpForget(p.id);
 			if (status == 0 && !json.has("error")) {
-				json.put("error", "Couldn't reach the Aero server. Check your internet and try again.");
+				json.put("error", AeroServer.builtIn() ? "Couldn't connect. Check your internet and try again."
+						: "Couldn't reach the Aero server. Check your internet and try again.");
 			}
 			try {
 				p.callback.done(status, json);

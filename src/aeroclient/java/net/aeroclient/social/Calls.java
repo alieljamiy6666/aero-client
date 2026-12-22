@@ -9,6 +9,7 @@ import org.json.JSONObject;
 import net.aeroclient.AeroClient;
 import net.aeroclient.account.AeroAccount;
 import net.aeroclient.account.AeroHttp;
+import net.aeroclient.gui.clickgui.PixelIcons;
 import net.lax1dude.eaglercraft.internal.AeroExtras;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
@@ -125,8 +126,73 @@ public final class Calls {
 
 	// ---------------- what the player does ----------------
 
+	/**
+	 * What to say about your internet address before your voice or screen goes
+	 * straight to someone (the built-in network has no relay in between), or
+	 * null when calls go through the Aero server's relay.
+	 */
+	static String directWarning(String who) {
+		if (!net.aeroclient.account.AeroServer.builtIn()) {
+			return null;
+		}
+		return "Calls go straight between you and " + who + ", so " + who + " can see your internet address (IP), like in"
+				+ " most games. Only call people you trust.";
+	}
+
+	/** The call buttons: asks first, then rings them. */
+	public static void askToCall(String name, boolean screen) {
+		if (!SocialModule.callsOn()) {
+			say("Calls are turned off in Aero Social's settings.");
+			return;
+		}
+		if (screen) {
+			AeroAskScreen.ask(PixelIcons.SCREEN, "Share your screen with " + name + "?",
+					"You'll pick a tab, window or screen to show. " + name + " sees it until you press Stop. Your mic is on"
+							+ " too (you can mute it).",
+					directWarning(name), "Share", () -> call(name, true));
+		} else {
+			AeroAskScreen.ask(PixelIcons.PHONE, "Call " + name + "?",
+					"Your browser will ask to use your microphone. " + name + " hears you once they answer. You can mute"
+							+ " or hang up any time.",
+					directWarning(name), "Call", () -> call(name, false));
+		}
+	}
+
+	/** The answer button: asks first, then answers. */
+	public static void askToAnswer() {
+		if (state != State.RINGING_IN) {
+			return;
+		}
+		String who = peer;
+		boolean screen = "screen".equals(kind);
+		AeroAskScreen.ask(screen ? PixelIcons.SCREEN : PixelIcons.PHONE, "Answer " + who + "'s call?",
+				(screen ? who + " wants to show you their screen. " : "") + "Your browser will ask to use your microphone. "
+						+ who + " hears you once you answer. You can mute or hang up any time.",
+				directWarning(who), "Answer", () -> {
+					if (state == State.RINGING_IN && who.equals(peer)) {
+						accept();
+					}
+				});
+	}
+
+	/** The share button in a call: asks before showing your screen (stopping doesn't ask). */
+	public static void askToShare() {
+		if (sharing()) {
+			toggleShare();
+			return;
+		}
+		String who = peer;
+		AeroAskScreen.ask(PixelIcons.SCREEN, "Share your screen with " + who + "?",
+				"You'll pick a tab, window or screen to show. " + who + " sees it until you press Stop.", null, "Share",
+				Calls::toggleShare);
+	}
+
 	/** Rings a friend. {@code screen} = start by sharing your screen. */
 	public static void call(String name, boolean screen) {
+		if (!SocialModule.callsOn()) {
+			say("Calls are turned off in Aero Social's settings.");
+			return;
+		}
 		if (!supported()) {
 			say("Calls work in the browser version of Aero Client.");
 			return;
@@ -156,7 +222,7 @@ public final class Calls {
 		since = System.currentTimeMillis();
 		if (!Social.liveSend(new JSONObject().put("type", "call").put("to", peer).put("id", id).put("kind", kind))) {
 			reset();
-			say("Not connected to the Aero server. Try again in a moment.");
+			say("Not connected yet. Try again in a moment.");
 			return;
 		}
 		Social.changed();
@@ -252,13 +318,13 @@ public final class Calls {
 	private static void withRelay(Ice then) {
 		AeroHttp.request("/api/turn", null, AeroAccount.getToken(), (status, json) -> {
 			if (status != 200) {
-				say(status == 0 ? "Couldn't reach the Aero server." : json.optString("error", "Calls aren't working right now."));
+				say(json.optString("error", status == 0 ? "Couldn't connect. Check your internet." : "Calls aren't working right now."));
 				then.got(null);
 				return;
 			}
 			JSONArray servers = json.optJSONArray("iceServers");
 			then.got(new JSONObject().put("iceServers", servers == null ? new JSONArray() : servers)
-					.put("policy", json.optString("policy", "relay")).toString());
+					.put("policy", json.optString("policy", "relay")).put("direct", json.optBoolean("direct")).toString());
 		});
 	}
 
@@ -279,7 +345,7 @@ public final class Calls {
 		String callId = e.optString("id", "");
 		switch (type) {
 		case "call":
-			if (state != State.IDLE) { // busy: say no
+			if (state != State.IDLE || !SocialModule.callsOn()) { // busy (or calls are off): say no
 				Social.liveSend(new JSONObject().put("type", "call-answer").put("to", from).put("id", callId)
 						.put("accept", false));
 				return;

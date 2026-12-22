@@ -386,7 +386,7 @@ button:disabled { cursor: default; }
 				</form>
 				<p class="err" id="acc-err" role="alert"></p>
 				<p style="margin:8px 0 0;text-align:left"><button class="link" id="acc-forgot" type="button">Forgot your password?</button></p>
-				<div class="info" id="acc-off" hidden>Aero accounts aren't set up on this copy of Aero Client yet. You can play as a guest, and make an account later.</div>
+				<div class="info" id="acc-off" hidden>Aero accounts need a newer browser. You can play as a guest, and make an account later.</div>
 			</div>
 
 			<div class="setup-page" id="s-forgot">
@@ -632,6 +632,11 @@ button:disabled { cursor: default; }
 		var u = o || (DATA && DATA.server) || "";
 		return u.replace(/\/+$/, "");
 	}
+	// no Aero server: the built-in network makes accounts instead (aeronet.js, locked through free public relays)
+	function netOn() {
+		try { return !serverUrl() && !!(window.AeroNet && window.AeroNet.supported()); } catch (e) { return false; }
+	}
+	function accountsOn() { return !!serverUrl() || netOn(); }
 
 	// ---------------- pixel art scenes (our own, drawn in code) ----------------
 	function rng(seed) {
@@ -902,7 +907,13 @@ button:disabled { cursor: default; }
 
 	function api(path, body, token) {
 		var url = serverUrl();
-		if (!url) return Promise.reject({ status: 0, error: "Aero accounts aren't set up on this copy of Aero Client yet." });
+		if (!url && netOn()) {
+			return window.AeroNet.call("POST", path, JSON.stringify(body || {}), token || "").then(function (r) {
+				if (r.status !== 200) throw { status: r.status, error: (r.data && r.data.error) || "Something went wrong. Try again." };
+				return r.data;
+			}, function () { throw { status: 0, error: "Something went wrong. Try again." }; });
+		}
+		if (!url) return Promise.reject({ status: 0, error: "Aero accounts need a newer browser." });
 		var headers = { "Content-Type": "application/json" };
 		if (token) headers.Authorization = "Bearer " + token;
 		return fetch(url + path, { method: "POST", headers: headers, body: JSON.stringify(body || {}) }).then(function (res) {
@@ -929,28 +940,28 @@ button:disabled { cursor: default; }
 		back.hidden = name === "welcome" || name === "code" || name === "done";
 		back.textContent = name === "account" && setupFromLauncher ? "Cancel" : "Back";
 		if (name === "welcome") next.textContent = "Get started";
-		else if (name === "account") next.textContent = !serverUrl() ? "Play as a guest" : (accMode === "signup" ? "Make my account" : "Log in");
+		else if (name === "account") next.textContent = !accountsOn() ? "Play as a guest" : (accMode === "signup" ? "Make my account" : "Log in");
 		else if (name === "forgot") next.textContent = "Set new password";
 		else if (name === "code") next.textContent = "Next";
 		else next.textContent = setupFromLauncher ? "Back to the launcher" : "Open the launcher";
 		next.disabled = false;
 		if (name === "account") {
-			$("acc-off").hidden = !!serverUrl();
-			$("acc-form").hidden = !serverUrl();
-			$("acc-forgot").parentNode.hidden = !serverUrl() || accMode !== "login";
+			$("acc-off").hidden = accountsOn();
+			$("acc-form").hidden = !accountsOn();
+			$("acc-forgot").parentNode.hidden = !accountsOn() || accMode !== "login";
 			$("acc-confirm-row").hidden = accMode !== "signup";
 			$("acc-pass").setAttribute("autocomplete", accMode === "signup" ? "new-password" : "current-password");
 			document.querySelectorAll(".tabs2 button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.mode === accMode ? "true" : "false"); });
-			document.querySelector(".tabs2").hidden = !serverUrl();
+			document.querySelector(".tabs2").hidden = !accountsOn();
 			if (!setupFromLauncher) addGuestButton(); else removeGuestButton();
-			setTimeout(function () { if (serverUrl()) $("acc-name").focus(); }, 60);
+			setTimeout(function () { if (accountsOn()) $("acc-name").focus(); }, 60);
 		} else {
 			removeGuestButton();
 		}
 	}
 	// "Play as a guest" sits in the middle of the footer on the account page
 	function addGuestButton() {
-		if ($("setup-guest") || !serverUrl()) return;
+		if ($("setup-guest") || !accountsOn()) return;
 		var b = document.createElement("button");
 		b.className = "btn"; b.id = "setup-guest"; b.type = "button"; b.textContent = "Play as a guest";
 		b.addEventListener("click", function () { saveGuest(); setupPageShow("done"); });
@@ -1016,7 +1027,7 @@ button:disabled { cursor: default; }
 	}
 	function setupNext() {
 		if (setupPage === "welcome") setupPageShow("account");
-		else if (setupPage === "account") { if (!serverUrl()) { saveGuest(); setupPageShow("done"); } else accSubmit(); }
+		else if (setupPage === "account") { if (!accountsOn()) { saveGuest(); setupPageShow("done"); } else accSubmit(); }
 		else if (setupPage === "forgot") forgotSubmit();
 		else if (setupPage === "code") {
 			if (!$("code-saved").checked) { $("code-err").textContent = "Please save your recovery code first. It's the only way back in if you forget your password."; return; }

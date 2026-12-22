@@ -303,6 +303,11 @@ public final class Social {
 	}
 
 	private static void openLive(String token) {
+		if (AeroServer.builtIn()) {
+			liveFor = token;
+			live = new net.aeroclient.account.NetLive(token); // the built-in network
+			return;
+		}
 		String base = AeroServer.url();
 		String ws = base.startsWith("https://") ? "wss://" + base.substring(8)
 				: base.startsWith("http://") ? "ws://" + base.substring(7) : null;
@@ -428,6 +433,7 @@ public final class Social {
 		case "party-declined":
 		case "party-play":
 		case "party-rtc":
+		case "party-chat":
 			Party.handle(e);
 			break;
 		default:
@@ -509,7 +515,7 @@ public final class Social {
 	private static void post(String path, JSONObject body, Done done) {
 		AeroHttp.request(path, body, AeroAccount.getToken(), (status, json) -> {
 			boolean ok = status == 200;
-			String msg = ok ? "" : status == 0 ? "Couldn't reach the Aero server. Check your internet."
+			String msg = ok ? "" : status == 0 ? json.optString("error", "Couldn't connect. Check your internet.")
 					: json.optString("error", "Something went wrong (" + status + ").");
 			if (status == 401) {
 				msg = "Please log in to your Aero account again.";
@@ -530,7 +536,7 @@ public final class Social {
 		AeroHttp.request("/api/social", null, AeroAccount.getToken(), (status, json) -> {
 			refreshing = false;
 			if (status != 200) {
-				lastError = status == 0 ? "Couldn't reach the Aero server." : json.optString("error", "");
+				lastError = json.optString("error", status == 0 ? "Couldn't connect. Check your internet." : "");
 				changed();
 				return;
 			}

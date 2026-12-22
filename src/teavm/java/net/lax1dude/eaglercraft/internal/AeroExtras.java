@@ -168,6 +168,99 @@ public class AeroExtras {
 		}
 	}
 
+	// ---------------- the built-in network (aeronet.js: accounts, chats and party without a server) ----------------
+
+	@JSBody(params = { "code" }, script = "try { if (!window.AeroNet) { (new Function(code))(); } } catch (e) { console.error(\"[aeronet] \" + e); }")
+	private static native void netInstallImpl(String code);
+
+	@JSBody(script = "try { return !!(window.AeroNet && window.AeroNet.supported()); } catch (e) { return false; }")
+	private static native boolean netSupportedImpl();
+
+	@JSBody(params = { "m", "path", "body", "token" }, script = "return window.AeroNet.request(m, path, body, token);")
+	private static native int netStartImpl(String m, String path, String body, String token);
+
+	@JSBody(params = { "token" }, script = "return window.AeroNet.liveOpen(token);")
+	private static native int netLiveOpenImpl(String token);
+
+	@JSBody(params = { "id" }, script = "try { return window.AeroNet.liveState(id); } catch (e) { return 2; }")
+	private static native int netLiveStateImpl(int id);
+
+	@JSBody(params = { "id" }, script = "try { return window.AeroNet.liveNext(id); } catch (e) { return null; }")
+	private static native String netLiveNextImpl(int id);
+
+	@JSBody(params = { "id", "text" }, script = "try { window.AeroNet.liveSend(id, text); } catch (e) {}")
+	private static native void netLiveSendImpl(int id, String text);
+
+	@JSBody(params = { "id" }, script = "try { window.AeroNet.liveClose(id); } catch (e) {}")
+	private static native void netLiveCloseImpl(int id);
+
+	@JSBody(script = "try { return window.AeroNet ? window.AeroNet.connectedRelays() : 0; } catch (e) { return 0; }")
+	private static native int netRelaysImpl();
+
+	/** Loads aeronet.js into the page (once). */
+	public static void netInstall(String code) {
+		try {
+			netInstallImpl(code);
+		} catch (Throwable t) {
+		}
+	}
+
+	/** True when this browser can run the built-in network. */
+	public static boolean netSupported() {
+		try {
+			return netSupportedImpl();
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	/** Like {@link #httpStart}, but answered by the built-in network; check it with httpStatus/httpText. */
+	public static int netStart(String method, String path, String body, String token) {
+		try {
+			return netStartImpl(method, path, body, token);
+		} catch (Throwable t) {
+			return -1;
+		}
+	}
+
+	public static int netLiveOpen(String token) {
+		try {
+			return netLiveOpenImpl(token);
+		} catch (Throwable t) {
+			return -1;
+		}
+	}
+
+	/** 0 connecting, 1 open, 2 closed. */
+	public static int netLiveState(int id) {
+		return id < 0 ? 2 : netLiveStateImpl(id);
+	}
+
+	public static String netLiveNext(int id) {
+		return id < 0 ? null : netLiveNextImpl(id);
+	}
+
+	public static void netLiveSend(int id, String text) {
+		if (id >= 0) {
+			netLiveSendImpl(id, text);
+		}
+	}
+
+	public static void netLiveClose(int id) {
+		if (id >= 0) {
+			netLiveCloseImpl(id);
+		}
+	}
+
+	/** How many message relays are connected right now. */
+	public static int netRelays() {
+		try {
+			return netRelaysImpl();
+		} catch (Throwable t) {
+			return 0;
+		}
+	}
+
 	@JSBody(params = { "p", "text" }, script = "try { if (typeof window.__aeroBoot === \"function\") window.__aeroBoot(p, text); } catch (e) {}")
 	private static native void bootImpl(float p, String text);
 

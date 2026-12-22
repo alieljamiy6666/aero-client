@@ -46,6 +46,9 @@ public class AeroMainMenu extends GuiMainMenu {
 
 	/** True while the player has chosen the classic menu instead. */
 	public static boolean classicMode = false;
+	/** Step 39: the party lobby main menu (the default); off: the buttons in the middle, like before. */
+	public static boolean lobbyMode = false; // the 3D party lobby: a preview for now (Aero Settings > Main Menu)
+	private net.aeroclient.gui.lobby.LobbyMenu lobby;
 
 	private static final int ID_OPTIONS = 0, ID_SINGLEPLAYER = 1, ID_MULTIPLAYER = 2, ID_LANGUAGE = 5,
 			ID_AERO_SETTINGS = 301, ID_MODS = 306, ID_HOST = 307, ID_SOCIAL = 308, ID_COSMETICS = 303, ID_QUICKPLAY = 309,
@@ -104,6 +107,11 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 		this.buttonList.clear();
 		int cx = this.width / 2, y = buttonsY();
+		if (lobbyMode && net.aeroclient.gui.lobby.LobbyScene.get().ready()) {
+			initLobby();
+			return;
+		}
+		this.lobby = null;
 		this.buttonList.add(new GuiButton(ID_SINGLEPLAYER, cx - 95, y, 190, 20, I18n.format("menu.singleplayer")));
 		this.buttonList.add(new GuiButton(ID_MULTIPLAYER, cx - 95, y + 24, 190, 20, I18n.format("menu.multiplayer")));
 		this.buttonList.add(new GuiButton(ID_AERO_SETTINGS, cx - 95, y + 48, 190, 20, "Aero Settings"));
@@ -146,6 +154,81 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 		this.mojangTextWidth = this.fontRendererObj.getStringWidth(this.mojangText);
 		this.mojangTextX = this.width - this.mojangTextWidth - 2;
+	}
+
+	/** The party lobby layout: the lobby fills the screen, the top bar, cards on the left, the play card bottom right. */
+	private void initLobby() {
+		int sw = sideW();
+		// these aren't shown in the lobby, but the account list and Quickplay code use their positions
+		this.quickButton = new GuiButton(ID_QUICKPLAY, -1000, -1000, sw, 18, "Quickplay");
+		String name = EaglerProfile.getName();
+		// your account at the top right: name and face, or just your face on narrow screens
+		int chipW = this.width < 640 ? 20 : Math.min(110, this.fontRendererObj.getStringWidth(name) + 30);
+		this.accountButton = new GuiButton(ID_ACCOUNT, cornerX(0) - 6 - chipW, 5, chipW, 16, name);
+		this.partyBar = new net.aeroclient.social.PartyBar(this);
+		if (this.playPanel != null) {
+			this.playPanel.close();
+		}
+		this.playPanel = new PlayPanel(this);
+		if (this.lobby == null) {
+			this.lobby = new net.aeroclient.gui.lobby.LobbyMenu(this, this.partyBar);
+		}
+		this.lobby = new net.aeroclient.gui.lobby.LobbyMenu(this, this.partyBar);
+		this.lobby.init(this.width, this.height);
+		// the language button sits with the corner buttons, left of your account
+		this.buttonList.add(new AeroButton(ID_LANGUAGE, this.accountButton.xPosition - 20, 5, 16, 16, "", AeroButton.ICON_GLOBE));
+		this.lobby.setRightStart(this.accountButton.xPosition - 20);
+		this.mojangText = "Resources copyright Mojang AB";
+		if (this.fontRendererObj.getStringWidth(AeroBranding.CREDIT_LINE) + this.fontRendererObj.getStringWidth(this.mojangText)
+				+ 40 > this.width) {
+			this.mojangText = "\u00a9 Mojang AB";
+		}
+		this.mojangTextWidth = this.fontRendererObj.getStringWidth(this.mojangText);
+		this.mojangTextX = this.width - this.mojangTextWidth - 2;
+	}
+
+	/** The play card's box in the lobby (bottom right, like the photo). */
+	private float[] lobbyPlayBox() {
+		float w = Math.max(122, Math.min(160, this.width * 0.25F));
+		float h = Math.max(100, Math.min(128, this.height * 0.45F));
+		return new float[] { this.width - 8 - w, this.height - 14 - h, w, h };
+	}
+
+	private void drawLobby(int mouseX, int mouseY, float partialTicks) {
+		this.lobby.draw(mouseX, mouseY);
+		float[] pb = lobbyPlayBox();
+		this.playPanel.draw(pb[0], pb[1], pb[2], pb[3], mouseX, mouseY);
+		// your account, at the top right like the photo (name, then your face)
+		GuiButton ab = this.accountButton;
+		boolean over = Widgets.inside(mouseX, mouseY, ab.xPosition, ab.yPosition, ab.width, 16);
+		RenderUtil.roundedRect(ab.xPosition, ab.yPosition, ab.width, 16, 5.0F, over || this.accountOpen ? 0xE02B3646
+				: 0xB0161B22);
+		if (ab.width > 24) {
+			TextUtil.drawTrimmed(this.fontRendererObj, ab.displayString, ab.xPosition + 6, ab.yPosition + 4, ab.width - 26, 0xFFFFFFFF);
+		}
+		net.aeroclient.social.Social.drawHead(net.aeroclient.account.AeroAccount.isLoggedIn()
+				? net.aeroclient.account.AeroAccount.getUsername() : ab.displayString, ab.xPosition + ab.width - 16, ab.yPosition + 2, 12);
+		if (over) {
+			Widgets.handCursor();
+		}
+		for (GuiButton button : this.buttonList) {
+			button.func_191745_a(this.mc, mouseX, mouseY, partialTicks);
+		}
+		drawButtonIcons();
+		drawCorner(mouseX, mouseY);
+		if (this.accountOpen) {
+			drawAccountMenu(mouseX, mouseY);
+		}
+		AeroBranding.drawVersionText(this.fontRendererObj, this.height);
+		if (isOverVersion(mouseX, mouseY)) {
+			int w = versionTextWidth();
+			Gui.drawRect(2, this.height - 11, 2 + w, this.height - 10, Theme.accentLight);
+			Widgets.handCursor();
+		}
+		this.fontRendererObj.drawStringWithShadow(this.mojangText, this.mojangTextX, this.height - 10, 0xFFE0E4EA);
+		this.partyBar.drawPopup(mouseX, mouseY, this.width, this.height);
+		this.playPanel.drawOverlay(mouseX, mouseY, this.width, this.height);
+		this.lobby.drawOverlay(mouseX, mouseY);
 	}
 
 	private void buildQuickRows() {
@@ -227,10 +310,16 @@ public class AeroMainMenu extends GuiMainMenu {
 		if (this.playPanel != null) {
 			this.playPanel.update();
 		}
+		if (this.lobby != null) {
+			this.lobby.update();
+		}
 	}
 
 	@Override
 	protected void keyTyped(char typedChar, int keyCode) throws IOException {
+		if (this.lobby != null && this.lobby.key(typedChar, keyCode)) {
+			return; // typing in the party chat
+		}
 		if (keyCode == 1 && (this.quickOpen || this.accountOpen)) { // Escape closes an open list first
 			this.quickOpen = false;
 			this.accountOpen = false;
@@ -266,6 +355,18 @@ public class AeroMainMenu extends GuiMainMenu {
 
 	@Override
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+		if (this.lobby != null && mouseButton == 0 && !this.accountOpen) {
+			if (this.partyBar.click(mouseX, mouseY) || this.playPanel.click(mouseX, mouseY)
+					|| this.lobby.click(mouseX, mouseY, mouseButton)) {
+				return;
+			}
+			GuiButton ab = this.accountButton;
+			if (Widgets.inside(mouseX, mouseY, ab.xPosition, ab.yPosition, ab.width, 16)) {
+				click();
+				this.accountOpen = true;
+				return;
+			}
+		}
 		if (mouseButton == 0 && !this.quickOpen && !this.accountOpen && this.partyBar != null) {
 			if (this.partyBar.click(mouseX, mouseY) || this.playPanel.click(mouseX, mouseY)) {
 				return;
@@ -290,7 +391,7 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 		if (mouseButton == 0 && this.accountOpen) {
 			for (int i = 0; i < ACCOUNT_ROWS.length; i++) {
-				if (Widgets.inside(mouseX, mouseY, this.accountButton.xPosition, accountRowY(i), this.accountButton.width, 15)) {
+				if (Widgets.inside(mouseX, mouseY, accountMenuX(), accountRowY(i), accountMenuW(), 15)) {
 					click();
 					this.accountOpen = false;
 					if (i == 0) {
@@ -367,6 +468,15 @@ public class AeroMainMenu extends GuiMainMenu {
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 		float a = this.appear.update(true);
+		if (this.lobby != null) {
+			Theme.pause(); // the lobby's own colours, even in light mode
+			drawLobby(mouseX, mouseY, partialTicks);
+			Theme.resume();
+			if (a < 1.0F) {
+				Gui.drawRect(0, 0, this.width, this.height, Theme.withAlpha(Theme.background, 1.0F - a));
+			}
+			return;
+		}
 		AeroMenuBackground.draw(this.mc, this.width, this.height, mouseX, mouseY);
 		RenderUtil.gradientV(0, 0, this.width, this.height, 0x30000000, 0x70000000);
 
@@ -530,8 +640,17 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 	}
 
+	/** The account list's width and left edge (at least wide enough for its rows, kept on the screen). */
+	private int accountMenuW() {
+		return Math.max(this.accountButton.width, 120);
+	}
+
+	private int accountMenuX() {
+		return Math.min(this.accountButton.xPosition, this.width - 6 - accountMenuW());
+	}
+
 	private void drawAccountMenu(int mouseX, int mouseY) {
-		int x = this.accountButton.xPosition, w = this.accountButton.width;
+		int x = accountMenuX(), w = accountMenuW();
 		RenderUtil.roundedRect(x, accountRowY(0) - 2, w, ACCOUNT_ROWS.length * 16 + 2, 5.0F, 0xF0101722);
 		for (int i = 0; i < ACCOUNT_ROWS.length; i++) {
 			float y = accountRowY(i);

@@ -2,6 +2,13 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.10.0 | No server needed
++ Accounts, chat and party work with no setup
++ Messages are locked before they leave you
++ Friend codes like Ali#K7Q2M9
++ Asks before using your mic or screen
++ Party Lobby menu preview (Aero Settings)
+
 # 2.9.1 | The party, like the photo
 * Party bar: your card, faces, invite, leave
 * Play panel: big server picture, Play, Recent

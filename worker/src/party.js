@@ -296,6 +296,29 @@ export function play(hub, me, body, t, online) {
 	return ok({ ok: true, told: notify.length }, notify);
 }
 
+/**
+ * POST /api/party/chat { text }: a message to everyone in the party. Party
+ * chat isn't kept on the server: it's passed on to whoever is in the party
+ * right now (like talking in a lobby).
+ */
+export function chat(hub, me, body, t, online) {
+	const pid = partyIdOf(hub, me.id);
+	if (pid === null) {
+		return bad(400, "You're not in a party.");
+	}
+	const text = body && typeof body.text === "string" ? body.text.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 200) : "";
+	if (!text) {
+		return bad(400, "Write something first.");
+	}
+	const notify = [];
+	for (const id of memberIds(hub, pid)) {
+		if (id !== me.id) {
+			notify.push({ to: id, event: { type: "party-chat", from: me.username, text, at: t } });
+		}
+	}
+	return ok({ ok: true, at: t }, notify);
+}
+
 /** POST /api/party/voice { voice, muted }: joining or leaving the party's voice chat, and the mute button. */
 export function voice(hub, me, body, t, online) {
 	const pid = partyIdOf(hub, me.id);

@@ -115,7 +115,7 @@ public final class PartyBar {
 		List<Runnable> parts = new ArrayList<>();
 		float bw;
 		if (!AeroServer.isSetUp() || !AeroAccount.isLoggedIn()) {
-			String sub = AeroServer.isSetUp() ? "Log in for parties" : "Parties need the Aero server";
+			String sub = AeroServer.isSetUp() ? "Log in for parties" : "Parties work in the browser";
 			float cw = cardWidth(me, sub, false);
 			bw = 2 + cw + 2;
 			parts.add(() -> {
@@ -240,9 +240,153 @@ public final class PartyBar {
 		}
 	}
 
+	// ---------------- the lobby's bar (the party lobby main menu) ----------------
+
+	/**
+	 * The party bar of the lobby main menu, like the photo: your party's faces,
+	 * the microphone ("Join voice"), invite and a ... menu in one pill, then a
+	 * second pill with Cosmetics, Screenshots and Sound. Bottom-left corner at
+	 * (left, bottom).
+	 */
+	public void drawLobby(int left, int bottom, int mouseX, int mouseY) {
+		this.hits.clear();
+		this.tip = null;
+		FontRenderer f = font();
+		this.x = left;
+		this.y = bottom - H;
+		this.hintY = this.y; // pop-ups open just above the bar
+		String me = AeroAccount.isLoggedIn() ? AeroAccount.getUsername() : net.lax1dude.eaglercraft.profile.EaglerProfile.getName();
+		List<String> faces = new ArrayList<>();
+		if (Party.inParty()) {
+			for (Party.Member m : Party.members()) {
+				faces.add(m.name);
+			}
+		} else {
+			faces.add(me);
+		}
+		int shown = Math.min(faces.size(), 5);
+		boolean loggedIn = AeroServer.isSetUp() && AeroAccount.isLoggedIn();
+		float w1 = 4 + shown * (HEAD + 2) + (faces.size() > shown ? 12 : 0) + 4 + 3 * 18 + 2;
+		RenderUtil.roundedRect(this.x, this.y, w1, H, 7.0F, 0xD9111823);
+		float hx = this.x + 4;
+		for (int i = 0; i < shown; i++) {
+			String name = faces.get(i);
+			Party.Member m = null;
+			for (Party.Member mm : Party.members()) {
+				if (mm.name.equalsIgnoreCase(name)) {
+					m = mm;
+				}
+			}
+			float hy = this.y + (H - HEAD) / 2.0F;
+			if (Party.isTalking(name)) {
+				RenderUtil.roundedRect(hx - 1.5F, hy - 1.5F, HEAD + 3, HEAD + 3, 3.0F, 0xFF22C55E);
+			}
+			Social.drawHead(name, hx, hy, HEAD);
+			if (m != null && !m.online) {
+				RenderUtil.rect(hx, hy, hx + HEAD, hy + HEAD, 0x99000000);
+			}
+			if (Party.inParty() && name.equalsIgnoreCase(Party.leader())) {
+				RenderUtil.rect(hx + 3, hy - 2.5F, hx + HEAD - 3, hy - 1, 0xFFFACC15);
+			}
+			final String who = name;
+			hit(hx, hy, HEAD, HEAD, () -> openMember(who), name + (name.equalsIgnoreCase(me) ? " (you)" : "")
+					+ (Party.inParty() && name.equalsIgnoreCase(Party.leader()) ? " - leader" : ""));
+			hx += HEAD + 2;
+		}
+		if (faces.size() > shown) {
+			f.drawStringWithShadow("+" + (faces.size() - shown), hx, this.y + 7, 0xFF94A3B8);
+			hx += 12;
+		}
+		hx += 2;
+		boolean voiceRoom = Party.inParty() && Party.members().size() >= 2;
+		boolean voice = Party.inVoice();
+		int micColor = !voiceRoom || !Party.voiceSupported() ? 0xFF64748B : !voice ? 0xFFD6DCE4 : Party.muted() ? 0xFFEF4444
+				: 0xFF4ADE80;
+		String micTip = !loggedIn ? "Log in to talk with friends" : !voiceRoom ? "Join voice (when a friend is in your party)"
+				: !Party.voiceSupported() ? "Voice chat works in the browser" : !voice ? "Join voice" : Party.muted() ? "Unmute" : "Mute";
+		iconButton(hx, PixelIcons.MIC, voice ? 0xFF1A2230 : 0, micColor, micTip, mouseX, mouseY, () -> {
+			if (!voiceRoom || !Party.voiceSupported()) {
+				return;
+			}
+			if (!Party.inVoice()) {
+				Party.toggleVoice();
+			} else {
+				Party.setMuted(!Party.muted());
+			}
+		});
+		hx += 18;
+		iconButton(hx, PixelIcons.USER_PLUS, 0, 0xFFD6DCE4, loggedIn ? "Invite friends" : "Log in to invite friends", mouseX, mouseY,
+				() -> {
+					if (loggedIn) {
+						openInvite();
+					} else {
+						this.mc.displayGuiScreen(new net.aeroclient.gui.setup.AeroAccountScreen(this.screen));
+					}
+				});
+		hx += 18;
+		iconButton(hx, PixelIcons.DOTS, 0, 0xFFD6DCE4, "More", mouseX, mouseY, this::openMore);
+
+		// the second pill: Cosmetics, Screenshots, Sound
+		float x2 = this.x + w1 + 4, w2 = 3 * 18 + 6;
+		RenderUtil.roundedRect(x2, this.y, w2, H, 7.0F, 0xD9111823);
+		iconButton(x2 + 3, PixelIcons.STAR, 0, 0xFFD6DCE4, "Cosmetics", mouseX, mouseY,
+				() -> this.mc.displayGuiScreen(new net.aeroclient.gui.AeroWardrobeScreen(this.screen)));
+		iconButton(x2 + 21, PixelIcons.PICTURE, 0, 0xFFD6DCE4, "Screenshots", mouseX, mouseY,
+				() -> this.mc.displayGuiScreen(new net.aeroclient.gui.AeroScreenshotsScreen(this.screen)));
+		iconButton(x2 + 39, PixelIcons.SPEAKER, 0, 0xFFD6DCE4, "Music & Sounds", mouseX, mouseY,
+				() -> this.mc.displayGuiScreen(new net.minecraft.client.gui.GuiScreenOptionsSounds(this.screen, this.mc.gameSettings)));
+		this.w = w1 + 4 + w2;
+		for (Object[] h : this.hits) {
+			if (Widgets.inside(mouseX, mouseY, (Float) h[0], (Float) h[1], (Float) h[2], (Float) h[3])) {
+				this.tip = (String) h[5];
+				Widgets.handCursor();
+			}
+		}
+	}
+
+	/** The bar's "..." menu. */
+	private void openMore() {
+		this.anchorX = -1;
+		if ("more".equals(this.popup)) {
+			this.popup = null;
+			return;
+		}
+		this.popup = "more";
+		this.popRows.clear();
+		this.popRows.add(new Object[] { Party.inParty() ? "Party of " + Party.members().size() : "Party", null, null });
+		this.popRows.add(new Object[] { "Open Social (" + SocialModule.keyName() + ")",
+				(Runnable) () -> this.mc.displayGuiScreen(new AeroSocialScreen(this.screen)), null });
+		if (Party.inParty()) {
+			if (Party.inVoice()) {
+				this.popRows.add(new Object[] { "Leave voice", (Runnable) Party::toggleVoice, null });
+			}
+			this.popRows.add(new Object[] { "Leave the party", (Runnable) () -> Party.leave(null), null });
+		}
+	}
+
 	// ---------------- pop-ups ----------------
 
+	/** Where a pop-up opened from the lobby goes (above this point), or -1 for above the bar. */
+	private float anchorX = -1, anchorY = -1;
+
+	/** Opens the invite list above a spot on the screen (an empty "+ Invite" spot in the lobby). */
+	public void openInviteAt(float ax, float ay) {
+		this.popup = null;
+		openInvite();
+		this.anchorX = ax;
+		this.anchorY = ay;
+	}
+
+	/** Opens what you can do with someone, above their name tag in the lobby. */
+	public void openMemberAt(String name, float ax, float ay) {
+		this.popup = null;
+		openMember(name);
+		this.anchorX = ax;
+		this.anchorY = ay;
+	}
+
 	private void openInvite() {
+		this.anchorX = -1;
 		if (this.popup != null && this.popup.equals("invite")) {
 			this.popup = null;
 			return;
@@ -276,6 +420,7 @@ public final class PartyBar {
 	}
 
 	private void openMember(String name) {
+		this.anchorX = -1;
 		if (this.popup != null && this.popup.equalsIgnoreCase(name)) {
 			this.popup = null;
 			return;
@@ -315,8 +460,13 @@ public final class PartyBar {
 			}
 			this.popW = rw + 16;
 			this.popH = this.popRows.size() * 14 + 6;
-			this.popX = this.x;
-			this.popY = this.hintY - 3 - this.popH;
+			if (this.anchorX >= 0) { // opened from a player in the lobby: next to them
+				this.popX = Math.max(4, Math.min(screenW - this.popW - 4, this.anchorX - this.popW / 2.0F));
+				this.popY = Math.max(26, this.anchorY - this.popH - 4);
+			} else {
+				this.popX = this.x;
+				this.popY = this.hintY - 3 - this.popH;
+			}
 			RenderUtil.shadow(this.popX, this.popY, this.popW, this.popH, 6.0F, 6.0F, 0x80000000);
 			RenderUtil.roundedRect(this.popX, this.popY, this.popW, this.popH, 6.0F, 0xF5111823);
 			float ry = this.popY + 3;

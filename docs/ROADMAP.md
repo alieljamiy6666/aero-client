@@ -292,6 +292,19 @@ You sent photos of OneClient's launcher and asked for the same order:
   party photo (your card, a tall play panel with a big Play button and a
   Recent row); Host World, Social and Cosmetics moved to the left.
 
+## Built-in network: no server needed → v2.10.0 ✅
+
+Your request: no Cloudflare for accounts, chat, voice calls and screen
+sharing, so it never says "not set up on this copy of Aero Client".
+
+- Accounts, friends, chats, groups, pictures, voice messages, calls, screen
+  sharing and the party all work through free public relays, locked on your
+  computer first ([NETWORK.md](NETWORK.md)).
+- Asks before your mic or screen is used; a Voice Calls switch to turn calls
+  off.
+- Next: the new animated log in / sign up screen, Aero Social redesigned with
+  animations, the new add-friend icon, then the party lobby finished.
+
 ## Step 40 (your Step 8): Play your world with friends → v3.0.0
 
 **Host World** from a singleplayer world: pick who can join (friends or

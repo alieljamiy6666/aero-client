@@ -20,7 +20,7 @@ import net.minecraft.client.gui.GuiScreen;
 public class AeroSettingsScreen extends GuiScreen {
 
 	private static final int ID_BUTTONS = 1, ID_BACKGROUND = 2, ID_PREVIEW = 3, ID_DONE = 4, ID_PROFILES = 5,
-			ID_LOW_END = 6, ID_SCREENSHOTS = 7, ID_KEYBINDS = 8, ID_WELCOME = 9, ID_ACCOUNT = 20;
+			ID_LOW_END = 6, ID_SCREENSHOTS = 7, ID_KEYBINDS = 8, ID_WELCOME = 9, ID_ACCOUNT = 20, ID_MENU_STYLE = 21;
 
 	private final GuiScreen parent;
 	private final Animation.Fader appear = new Animation.Fader(300.0F);
@@ -44,7 +44,7 @@ public class AeroSettingsScreen extends GuiScreen {
 		this.panelW = Math.min(300, this.width - 20);
 		boolean compact = this.height < 280; // small screens: a little tighter so Done still fits
 		int step = compact ? 22 : 24, top = compact ? 70 : 76;
-		this.panelH = top + 5 * step + 20 + 18;
+		this.panelH = top + 6 * step + 20 + 18;
 		this.panelX = this.width / 2.0F - this.panelW / 2.0F;
 		this.panelY = Math.max(8, this.height / 2.0F - this.panelH / 2.0F - 14);
 		int cx = this.width / 2;
@@ -53,6 +53,7 @@ public class AeroSettingsScreen extends GuiScreen {
 		y += step;
 		this.buttonList.add(new GuiButton(ID_BUTTONS, cx - 100, y, 200, 20, buttonsLabel()));
 		this.buttonList.add(new GuiButton(ID_BACKGROUND, cx - 100, y + step, 200, 20, backgroundLabel()));
+		this.buttonList.add(new GuiButton(ID_MENU_STYLE, cx - 100, y + step * 5, 200, 20, menuStyleLabel()));
 		this.buttonList.add(new GuiButton(ID_PROFILES, cx - 100, y + step * 2, 98, 20, "Profiles..."));
 		this.buttonList.add(new GuiButton(ID_PREVIEW, cx + 2, y + step * 2, 98, 20, "Theme Maker..."));
 		this.buttonList.add(new GuiButton(ID_SCREENSHOTS, cx - 100, y + step * 3, 98, 20, "Screenshots..."));
@@ -72,6 +73,10 @@ public class AeroSettingsScreen extends GuiScreen {
 
 	private static String buttonsLabel() {
 		return "Rounded Buttons: " + (AeroButtonStyle.enabled ? "ON" : "OFF");
+	}
+
+	private static String menuStyleLabel() {
+		return "Main Menu: " + (AeroMainMenu.lobbyMode ? "Party Lobby (preview)" : "Buttons");
 	}
 
 	private static String backgroundLabel() {
@@ -96,6 +101,11 @@ public class AeroSettingsScreen extends GuiScreen {
 		case ID_BUTTONS:
 			AeroButtonStyle.enabled = !AeroButtonStyle.enabled;
 			button.displayString = buttonsLabel();
+			ConfigManager.markDirty();
+			break;
+		case ID_MENU_STYLE:
+			AeroMainMenu.lobbyMode = !AeroMainMenu.lobbyMode;
+			button.displayString = menuStyleLabel();
 			ConfigManager.markDirty();
 			break;
 		case ID_BACKGROUND:

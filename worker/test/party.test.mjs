@@ -200,3 +200,21 @@ test("party: declining tells the inviter; deleting an account leaves the party",
 	assert.deepEqual(p.data.party.members.map(m => m.name), ["Ali"]);
 	assert.equal(sentTo(hub, Ali, "party").length, 1, "Ali hears Sam is gone");
 });
+
+test("party: party chat goes to everyone else in the party, and isn't kept", async () => {
+	const hub = makeHub();
+	const { Ali, Sam, Max } = await people(hub, "Ali", "Sam", "Max");
+	await befriend(hub, Ali, Sam);
+	assert.equal((await hub.call("POST", "/api/party/chat", { text: "hi" }, Ali.token)).status, 400, "no party yet");
+	const pid = (await hub.call("POST", "/api/party/invite", { name: "Sam" }, Ali.token)).data.party.id;
+	await hub.call("POST", "/api/party/accept", { party: pid }, Sam.token);
+	hub.sent.length = 0;
+	const r = await hub.call("POST", "/api/party/chat", { text: "  ready? \u0007 " }, Ali.token);
+	assert.equal(r.status, 200);
+	assert.deepEqual(hub.sent.map(e => [e.to, e.type, e.from, e.text]), [[Sam.id, "party-chat", "Ali", "ready?"]]);
+	assert.equal((await hub.call("POST", "/api/party/chat", { text: "   " }, Ali.token)).status, 400);
+	assert.equal((await hub.call("POST", "/api/party/chat", { text: "hey" }, Max.token)).status, 400, "Max isn't in it");
+	const long = await hub.call("POST", "/api/party/chat", { text: "x".repeat(500) }, Sam.token);
+	assert.equal(long.status, 200);
+	assert.equal(hub.sent.at(-1).text.length, 200);
+});

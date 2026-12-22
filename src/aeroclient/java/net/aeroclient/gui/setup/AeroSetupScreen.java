@@ -749,7 +749,7 @@ public class AeroSetupScreen extends GuiScreen {
 			title("Aero accounts", this.bodyY + 4, a);
 			RenderUtil.roundedRect(left, this.bodyY + 22, this.cardW - 32, 58, 8.0F, Widgets.fade(0xFF141B25, a));
 			PixelIcons.INFO.draw(left + 10, this.bodyY + 31, 1.0F, Widgets.fade(Theme.accentLight, a));
-			paragraph("Aero accounts aren't set up on this copy of Aero Client yet. You can play as a guest now, and "
+			paragraph("Aero accounts work in the browser version of Aero Client. You can play as a guest now, and "
 					+ "log in later in Aero Settings.", left + 26, this.bodyY + 30, (int) this.cardW - 66, Theme.text, a);
 			return;
 		}

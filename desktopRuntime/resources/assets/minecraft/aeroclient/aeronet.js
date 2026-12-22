@@ -1,0 +1,2036 @@
+// Aero Client: the built-in network (no Aero server needed).
+//
+// Accounts, friends, chats, group chats, pictures, voice messages, the Friends
+// Party and the "ringing" for calls all work through free public Nostr relays.
+// Everything private is locked (encrypted) here, in the player's browser,
+// before it leaves:
+//   - Your account key is random. It's kept on the relays only locked with
+//     your password (and once more with your recovery code), so your password
+//     never leaves this computer and the relays can't open it.
+//   - Chats are locked with a key only you and your friend can work out
+//     (elliptic-curve Diffie-Hellman), groups and parties with their own key.
+//   - Each message is sent under a throwaway identity with an "address" (tag)
+//     that only means something to the people in that chat, so the relays
+//     can't see who is talking to whom.
+// Public on the relays: your name, your friend code and which built-in skin
+// you use (so friends can find you). Nothing else.
+//
+// To the game this looks just like the Aero server: AeroNet.start() takes the
+// same requests (/api/login, /api/social, ...) and AeroNet.live*() gives the
+// same live events, so the Java side barely changes.
+(function (root) {
+	"use strict";
+
+	// ---------------- bytes ----------------
+
+	const te = new TextEncoder(), td = new TextDecoder();
+	const utf8 = s => te.encode(s);
+	const unutf8 = b => td.decode(b);
+	const hex = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+	const unhex = h => {
+		const out = new Uint8Array(h.length / 2);
+		for (let i = 0; i < out.length; i++) out[i] = parseInt(h.substr(i * 2, 2), 16);
+		return out;
+	};
+	const concat = (...arrs) => {
+		let n = 0;
+		for (const a of arrs) n += a.length;
+		const out = new Uint8Array(n);
+		let o = 0;
+		for (const a of arrs) { out.set(a, o); o += a.length; }
+		return out;
+	};
+	const b64 = b => {
+		let s = "";
+		for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+		return btoa(s);
+	};
+	const unb64 = s => {
+		const bin = atob(s);
+		const out = new Uint8Array(bin.length);
+		for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+		return out;
+	};
+	const rand = n => {
+		const b = new Uint8Array(n);
+		root.crypto.getRandomValues(b);
+		return b;
+	};
+	const bigOf = b => BigInt("0x" + (hex(b) || "0"));
+	const bytesOf = (x, n = 32) => unhex(x.toString(16).padStart(n * 2, "0"));
+	const now = () => Date.now();
+	const secs = () => Math.floor(Date.now() / 1000);
+
+	// ---------------- secp256k1 (for BIP-340 signatures and shared keys) ----------------
+
+	const P = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn;
+	const N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141n;
+	const G = [0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798n,
+		0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8n, 1n];
+	const mod = (a, m = P) => { const r = a % m; return r >= 0n ? r : r + m; };
+	const pow = (b, e, m = P) => {
+		let r = 1n;
+		b = mod(b, m);
+		while (e > 0n) {
+			if (e & 1n) r = r * b % m;
+			b = b * b % m;
+			e >>= 1n;
+		}
+		return r;
+	};
+	const inv = (a, m = P) => {
+		let lm = 1n, hm = 0n, low = mod(a, m), high = m;
+		while (low > 1n) {
+			const r = high / low;
+			[lm, low, hm, high] = [hm - lm * r, high - low * r, lm, low];
+		}
+		return mod(lm, m);
+	};
+	// points in Jacobian coordinates [X, Y, Z]; Z = 0 is "no point"
+	function dbl(p) {
+		const [X, Y, Z] = p;
+		if (Z === 0n || Y === 0n) return [0n, 1n, 0n];
+		const A = X * X % P, B = Y * Y % P, C = B * B % P;
+		const D = mod(2n * (mod((X + B) * (X + B) - A - C)));
+		const E = 3n * A % P, F = E * E % P;
+		const X3 = mod(F - 2n * D);
+		return [X3, mod(E * (D - X3) - 8n * C), 2n * Y * Z % P];
+	}
+	function add(p, q) {
+		if (p[2] === 0n) return q;
+		if (q[2] === 0n) return p;
+		const Z1Z1 = p[2] * p[2] % P, Z2Z2 = q[2] * q[2] % P;
+		const U1 = p[0] * Z2Z2 % P, U2 = q[0] * Z1Z1 % P;
+		const S1 = p[1] * q[2] % P * Z2Z2 % P, S2 = q[1] * p[2] % P * Z1Z1 % P;
+		if (U1 === U2) return S1 === S2 ? dbl(p) : [0n, 1n, 0n];
+		const H = mod(U2 - U1), I = 4n * H * H % P, J = H * I % P, r = mod(2n * (S2 - S1)), V = U1 * I % P;
+		const X3 = mod(r * r - J - 2n * V);
+		return [X3, mod(r * (V - X3) - 2n * S1 * J), mod(((p[2] + q[2]) ** 2n - Z1Z1 - Z2Z2) * H)];
+	}
+	function mul(p, k) {
+		let r = [0n, 1n, 0n];
+		let a = p;
+		while (k > 0n) {
+			if (k & 1n) r = add(r, a);
+			a = dbl(a);
+			k >>= 1n;
+		}
+		return r;
+	}
+	function affine(p) {
+		if (p[2] === 0n) return null;
+		const zi = inv(p[2]), zi2 = zi * zi % P;
+		return [p[0] * zi2 % P, p[1] * zi2 % P * zi % P];
+	}
+	function lift(x) {
+		if (x >= P) throw new Error("bad point");
+		const c = mod(x * x % P * x + 7n);
+		const y = pow(c, (P + 1n) / 4n);
+		if (y * y % P !== c) throw new Error("bad point");
+		return [x, (y & 1n) === 0n ? y : P - y, 1n];
+	}
+
+	// ---------------- hashing and locking (the browser's own WebCrypto) ----------------
+
+	const subtle = root.crypto && root.crypto.subtle;
+	const sha256 = async b => new Uint8Array(await subtle.digest("SHA-256", b));
+	const hmac = async (key, data) => {
+		const k = await subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+		return new Uint8Array(await subtle.sign("HMAC", k, data));
+	};
+	const hkdf = async (ikm, info, len = 32) => {
+		const k = await subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+		return new Uint8Array(await subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: utf8("aeroclient-v1"),
+			info: utf8(info) }, k, len * 8));
+	};
+	const pbkdf2 = async (password, salt) => {
+		const k = await subtle.importKey("raw", utf8(password), "PBKDF2", false, ["deriveBits"]);
+		return new Uint8Array(await subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: utf8(salt),
+			iterations: 210000 }, k, 256));
+	};
+	const keyCache = new Map();
+	async function aesKey(raw) {
+		const id = hex(raw);
+		let k = keyCache.get(id);
+		if (!k) {
+			k = await subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+			if (keyCache.size > 500) keyCache.clear();
+			keyCache.set(id, k);
+		}
+		return k;
+	}
+	/** Locks bytes with a 32-byte key: base64(iv + locked). */
+	async function lock(raw, data) {
+		const iv = rand(12);
+		const ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(raw), data));
+		return b64(concat(iv, ct));
+	}
+	/** Opens what lock() made; throws if the key is wrong or it was changed. */
+	async function unlock(raw, text) {
+		const all = unb64(text);
+		return new Uint8Array(await subtle.decrypt({ name: "AES-GCM", iv: all.subarray(0, 12) }, await aesKey(raw),
+			all.subarray(12)));
+	}
+	const lockJson = (raw, obj) => lock(raw, utf8(JSON.stringify(obj)));
+	const unlockJson = async (raw, text) => JSON.parse(unutf8(await unlock(raw, text)));
+
+	// ---------------- BIP-340 (Schnorr) signatures, as Nostr uses ----------------
+
+	const tagHashes = new Map();
+	async function taggedHash(tag, ...msgs) {
+		let t = tagHashes.get(tag);
+		if (!t) {
+			t = await sha256(utf8(tag));
+			tagHashes.set(tag, t);
+		}
+		return sha256(concat(t, t, ...msgs));
+	}
+	function pubOf(sk32) {
+		const d = bigOf(sk32);
+		if (d <= 0n || d >= N) throw new Error("bad key");
+		return bytesOf(affine(mul(G, d))[0]);
+	}
+	async function sign(msg, sk32) {
+		const d0 = bigOf(sk32);
+		const Pt = affine(mul(G, d0));
+		const d = (Pt[1] & 1n) === 0n ? d0 : N - d0;
+		const px = bytesOf(Pt[0]);
+		const t = bytesOf(d ^ bigOf(await taggedHash("BIP0340/aux", rand(32))));
+		const k0 = bigOf(await taggedHash("BIP0340/nonce", t, px, msg)) % N;
+		if (k0 === 0n) throw new Error("bad nonce");
+		const R = affine(mul(G, k0));
+		const k = (R[1] & 1n) === 0n ? k0 : N - k0;
+		const rx = bytesOf(R[0]);
+		const e = bigOf(await taggedHash("BIP0340/challenge", rx, px, msg)) % N;
+		return concat(rx, bytesOf(mod(k + e * d, N)));
+	}
+	async function verify(sig, msg, pk32) {
+		try {
+			const Pt = lift(bigOf(pk32));
+			const r = bigOf(sig.subarray(0, 32)), s = bigOf(sig.subarray(32, 64));
+			if (r >= P || s >= N) return false;
+			const e = bigOf(await taggedHash("BIP0340/challenge", sig.subarray(0, 32), pk32, msg)) % N;
+			const R = affine(add(mul(G, s), mul(Pt, N - e)));
+			return !!R && (R[1] & 1n) === 0n && R[0] === r;
+		} catch (err) {
+			return false;
+		}
+	}
+	/** The shared secret of my key and their public key (x of sk * their point). */
+	function ecdh(sk32, pk32) {
+		return bytesOf(affine(mul(lift(bigOf(pk32)), bigOf(sk32)))[0]);
+	}
+	function newSecret() {
+		for (;;) {
+			const sk = rand(32), d = bigOf(sk);
+			if (d > 0n && d < N) return sk;
+		}
+	}
+
+	// ---------------- Nostr events ----------------
+
+	async function makeEvent(sk32, kind, tags, content, at) {
+		const pubkey = hex(pubOf(sk32));
+		const created_at = at || secs();
+		const id = hex(await sha256(utf8(JSON.stringify([0, pubkey, created_at, kind, tags, content]))));
+		const sig = hex(await sign(unhex(id), sk32));
+		return { id, pubkey, created_at, kind, tags, content, sig };
+	}
+	async function eventOk(ev) {
+		if (!ev || typeof ev.id !== "string" || typeof ev.pubkey !== "string" || typeof ev.sig !== "string") return false;
+		const id = hex(await sha256(utf8(JSON.stringify([0, ev.pubkey, ev.created_at, ev.kind, ev.tags, ev.content]))));
+		return id === ev.id && verify(unhex(ev.sig), unhex(ev.id), unhex(ev.pubkey));
+	}
+	const tagOf = (ev, name) => { const t = (ev.tags || []).find(x => x[0] === name); return t ? t[1] : null; };
+
+	// export the pieces the tests check
+	const crypto_ = { pubOf, sign, verify, ecdh, sha256, hex, unhex, lock, unlock, makeEvent, eventOk, pbkdf2, hkdf, hmac };
+
+	// ---------------- the relays ----------------
+
+	const DEFAULT_RELAYS = ["wss://relay.damus.io", "wss://nos.lol", "wss://relay.primal.net", "wss://nostr.mom",
+		"wss://relay.snort.social"];
+
+	function RelayPool(urls, log) {
+		const relays = urls.map(url => ({ url, ws: null, open: false, backoff: 2000, retryAt: 0, queue: [] }));
+		const subs = new Map(); // id -> { filters, onEvent, onEose, seen:Set, eose:Set }
+		const waiting = new Map(); // event id -> { resolve, timer, oks }
+		let closed = false;
+		let seq = 0;
+
+		function send(r, msg) {
+			const text = JSON.stringify(msg);
+			if (r.open) {
+				try { r.ws.send(text); return true; } catch (e) { return false; }
+			}
+			if (r.queue.length < 300) r.queue.push(text);
+			return false;
+		}
+		function connect(r) {
+			if (closed || r.ws) return;
+			let ws;
+			try {
+				ws = new root.WebSocket(r.url);
+			} catch (e) {
+				r.retryAt = now() + r.backoff;
+				return;
+			}
+			r.ws = ws;
+			ws.onopen = () => {
+				r.open = true;
+				r.backoff = 2000;
+				for (const [id, s] of subs) ws.send(JSON.stringify(["REQ", id, ...s.filters]));
+				const q = r.queue;
+				r.queue = [];
+				for (const t of q) { try { ws.send(t); } catch (e) {} }
+			};
+			ws.onmessage = m => {
+				let msg;
+				try { msg = JSON.parse(typeof m.data === "string" ? m.data : unutf8(new Uint8Array(m.data))); } catch (e) { return; }
+				if (!Array.isArray(msg)) return;
+				if (msg[0] === "EVENT") {
+					const s = subs.get(msg[1]);
+					const ev = msg[2];
+					if (s && ev && typeof ev.id === "string" && !s.seen.has(ev.id)) {
+						s.seen.add(ev.id);
+						try { s.onEvent(ev, r.url); } catch (e) { log("event handler: " + e); }
+					}
+				} else if (msg[0] === "EOSE") {
+					const s = subs.get(msg[1]);
+					if (s && !s.eose.has(r.url)) {
+						s.eose.add(r.url);
+						if (s.onEose && s.eose.size >= openCount()) { const f = s.onEose; s.onEose = null; f(); }
+					}
+				} else if (msg[0] === "OK") {
+					const w = waiting.get(msg[1]);
+					if (w) {
+						if (msg[2]) {
+							clearTimeout(w.timer);
+							waiting.delete(msg[1]);
+							w.resolve(true);
+						} else if (++w.fails >= openCount()) {
+							clearTimeout(w.timer);
+							waiting.delete(msg[1]);
+							w.resolve(false);
+						}
+					}
+				} else if (msg[0] === "CLOSED") {
+					const s = subs.get(msg[1]);
+					if (s && s.onEose && !s.eose.has(r.url)) {
+						s.eose.add(r.url);
+						if (s.eose.size >= openCount()) { const f = s.onEose; s.onEose = null; f(); }
+					}
+				}
+			};
+			const gone = () => {
+				if (r.ws !== ws) return;
+				r.ws = null;
+				r.open = false;
+				r.retryAt = now() + r.backoff;
+				r.backoff = Math.min(60000, r.backoff * 2);
+				// a relay going away shouldn't hold up anyone waiting for it
+				for (const s of subs.values()) {
+					if (s.onEose && s.eose.size >= openCount()) { const f = s.onEose; s.onEose = null; f(); }
+				}
+			};
+			ws.onclose = gone;
+			ws.onerror = gone;
+		}
+		function openCount() {
+			let n = 0;
+			for (const r of relays) if (r.open) n++;
+			return Math.max(1, n);
+		}
+		const timer = setInterval(() => {
+			for (const r of relays) if (!r.ws && now() >= r.retryAt) connect(r);
+		}, 1000);
+		for (const r of relays) connect(r);
+
+		return {
+			connected: () => relays.filter(r => r.open).length,
+			/** Sends an event to every relay. Resolves true once one says OK (false if none does in 8 s). */
+			publish(ev) {
+				return new Promise(resolve => {
+					const w = { resolve, fails: 0, timer: setTimeout(() => { waiting.delete(ev.id); resolve(false); }, 8000) };
+					waiting.set(ev.id, w);
+					for (const r of relays) send(r, ["EVENT", ev]);
+				});
+			},
+			/** Keeps a subscription open (on every relay, also after reconnecting). */
+			sub(filters, onEvent, onEose) {
+				const id = "a" + (++seq).toString(36) + hex(rand(3));
+				subs.set(id, { filters, onEvent, onEose, seen: new Set(), eose: new Set() });
+				for (const r of relays) send(r, ["REQ", id, ...filters]);
+				return {
+					id,
+					close() {
+						subs.delete(id);
+						for (const r of relays) if (r.open) send(r, ["CLOSE", id]);
+					},
+				};
+			},
+			/** Asks every relay once; resolves with what came back (after all say "that's all", or 4 s). */
+			query(filters, wait = 4000) {
+				return new Promise(resolve => {
+					const got = [];
+					let done = false;
+					let s = null;
+					const finish = () => {
+						if (done) return;
+						done = true;
+						clearTimeout(t);
+						if (s) s.close();
+						resolve(got);
+					};
+					const t = setTimeout(finish, wait);
+					s = this.sub(filters, ev => got.push(ev), () => setTimeout(finish, 150));
+				});
+			},
+			close() {
+				closed = true;
+				clearInterval(timer);
+				for (const r of relays) {
+					if (r.ws) { try { r.ws.close(); } catch (e) {} }
+					r.ws = null;
+					r.open = false;
+				}
+				subs.clear();
+			},
+		};
+	}
+
+	root.AeroNetCrypto = crypto_;
+	const parts = { RelayPool, DEFAULT_RELAYS, lock, unlock, lockJson, unlockJson, hkdf, hmac, sha256, pbkdf2,
+		hex, unhex, b64, unb64, utf8, unutf8, rand, concat, newSecret, pubOf, ecdh, sign, verify, makeEvent, eventOk,
+		tagOf, now, secs };
+	root.AeroNetParts = parts;
+
+	// =====================================================================
+	// The service: answers the game the way the Aero server would
+	// =====================================================================
+
+	const KIND_MSG = 4444, KIND_CHUNK = 4445, KIND_LIVE = 24444, KIND_APP = 30078;
+	const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
+	const MAX_FRIENDS = 200, MAX_TEXT = 500, MAX_GROUP = 24, MAX_GROUPS = 20, MAX_PARTY = 8, PAGE = 50;
+	const MAX_MEDIA = 1536 * 1024, CHUNK = 24 * 1024;
+	const SKINS = 29;
+	const BEAT_MS = 45000, AWAY_MS = 120000;
+	const PARTY_BEAT_MS = 15000, PARTY_AWAY_MS = 45000, PARTY_DROP_MS = 10 * 60000;
+	const B32 = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I to mix up
+
+	const log = m => { try { console.log("[aeronet] " + m); } catch (e) {} };
+	const lower = s => String(s || "").toLowerCase();
+	const sleep = ms => new Promise(r => setTimeout(r, ms));
+	const clean = (s, max) => typeof s !== "string" ? "" : s.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "")
+		.replace(/\u00a7/g, "").trim().slice(0, max);
+	const randInt = () => 1 + Math.floor(Math.random() * 2147483646);
+	const newMsgId = () => now() * 1000 + Math.floor(Math.random() * 1000);
+	const ok = data => ({ status: 200, data: Object.assign({ ok: true }, data || {}) });
+	const bad = (status, error) => ({ status, data: { error } });
+	const OFFLINE = { status: 0, data: { error: "Couldn't reach the message relays. Check your internet." } };
+
+	function relayList() {
+		try {
+			const v = root.localStorage && root.localStorage.getItem("aeroRelays");
+			if (v) {
+				const l = v.split(/[\s,]+/).filter(u => /^wss?:\/\//.test(u));
+				if (l.length) return l;
+			}
+		} catch (e) {}
+		return root.AERO_RELAYS || DEFAULT_RELAYS;
+	}
+	let pool = null;
+	function getPool() {
+		if (!pool) pool = RelayPool(relayList(), log);
+		return pool;
+	}
+	async function connected(ms = 7000) {
+		const p = getPool(), end = now() + ms;
+		while (p.connected() === 0 && now() < end) await sleep(100);
+		return p.connected() > 0;
+	}
+
+	// ---------------- keys ----------------
+
+	async function scalarFrom(seed, info) {
+		for (let i = 0; ; i++) {
+			const k = await hkdf(seed, info + (i ? "|" + i : ""));
+			const d = bigOf(k);
+			if (d > 0n && d < N) return k;
+		}
+	}
+	/** The keys that come from a name + password (or recovery code): they only find and open your account box. */
+	async function boxKeys(name, secret, what) {
+		const seed = await pbkdf2(secret, "aeroclient-" + what + "|" + lower(name));
+		const sk = await scalarFrom(seed, what + "-sign");
+		return { sk, pk: hex(pubOf(sk)), lock: await hkdf(seed, what + "-lock") };
+	}
+	function newRecoveryCode() {
+		const b = rand(12);
+		let s = "";
+		for (let i = 0; i < 12; i++) {
+			s += B32[b[i] % 32];
+			if (i % 4 === 3 && i < 11) s += "-";
+		}
+		return s;
+	}
+	const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+	async function friendCode(pk) {
+		const h = await sha256(utf8("aero-code|" + pk));
+		let s = "";
+		for (let i = 0; i < 6; i++) s += B32[h[i] % 32];
+		return s;
+	}
+	const inboxTag = async pk => hex(await sha256(utf8("aero-inbox|" + pk)));
+	const tagFrom = async (key, what) => hex(await hmac(key, utf8(what)));
+
+	// ---------------- app data on the relays (kind 30078, newest one counts) ----------------
+
+	const lastAt = new Map();
+	function nextAt(pk, d) {
+		const k = pk + "|" + d;
+		const at = Math.max(secs(), (lastAt.get(k) || 0) + 1);
+		lastAt.set(k, at);
+		return at;
+	}
+	async function latestApp(author, d, wait) {
+		const evs = await getPool().query([{ kinds: [KIND_APP], authors: [author], "#d": [d] }], wait);
+		let best = null;
+		for (const ev of evs) {
+			if (ev.pubkey !== author || tagOf(ev, "d") !== d) continue;
+			if (best && ev.created_at <= best.created_at) continue;
+			if (!(await eventOk(ev))) continue;
+			best = ev;
+		}
+		if (best) lastAt.set(author + "|" + d, Math.max(lastAt.get(author + "|" + d) || 0, best.created_at));
+		return best;
+	}
+	async function publishApp(sk, d, content, extraTags) {
+		const pk = hex(pubOf(sk));
+		const ev = await makeEvent(sk, KIND_APP, [["d", d]].concat(extraTags || []), content, nextAt(pk, d));
+		return getPool().publish(ev);
+	}
+	async function findProfiles(name) {
+		const evs = await getPool().query([{ kinds: [KIND_APP], "#d": ["aeroclient/profile"], "#n": [lower(name)] }], 5000);
+		const byPk = new Map();
+		for (const ev of evs) {
+			const prev = byPk.get(ev.pubkey);
+			if (prev && prev.created_at >= ev.created_at) continue;
+			if (!(await eventOk(ev))) continue;
+			byPk.set(ev.pubkey, ev);
+		}
+		const out = [];
+		for (const ev of byPk.values()) {
+			try {
+				const p = JSON.parse(ev.content);
+				if (!p.deleted && lower(p.name) === lower(name) && p.code === await friendCode(ev.pubkey)) {
+					out.push({ pk: ev.pubkey, name: p.name, code: p.code });
+				}
+			} catch (e) {}
+		}
+		return out;
+	}
+
+	// ---------------- sealed messages ----------------
+
+	/** A message only the key holders can open, signed inside by me, sent under a throwaway identity. */
+	async function seal(S, tag, key, body, kind, signer) {
+		const b = JSON.stringify(body);
+		const s = hex(await sign(await sha256(utf8(tag + "|" + b)), S.sk));
+		const content = await lock(key, utf8(JSON.stringify({ f: S.pk, s, b })));
+		return makeEvent(signer || newSecret(), kind, [["z", tag]], content);
+	}
+	async function unseal(tag, key, ev) {
+		const o = JSON.parse(unutf8(await unlock(key, ev.content)));
+		if (typeof o.f !== "string" || typeof o.b !== "string" || typeof o.s !== "string") throw new Error("bad");
+		if (!(await verify(unhex(o.s), await sha256(utf8(tag + "|" + o.b)), unhex(o.f)))) throw new Error("bad sig");
+		const body = JSON.parse(o.b);
+		if (!body || typeof body !== "object") throw new Error("bad");
+		return { from: o.f, body };
+	}
+	/** To someone's inbox (friend requests): locked to their key with the throwaway key. */
+	async function sendInbox(S, pk, body) {
+		const e = newSecret();
+		const key = await hkdf(ecdh(e, unhex(pk)), "inbox");
+		const ev = await seal(S, await inboxTag(pk), key, body, KIND_MSG, e);
+		return getPool().publish(ev);
+	}
+
+	// ---------------- accounts ----------------
+
+	function checkName(n) {
+		return typeof n === "string" && NAME_RE.test(n) ? "" : "Usernames are 3-16 letters, numbers or _.";
+	}
+	function checkPassword(pw) {
+		if (typeof pw !== "string" || pw.length < 8) return "Passwords need at least 8 characters.";
+		if (pw.length > 128) return "That password is too long.";
+		if (/^(.)\1+$/.test(pw) || /^(12345678|password|qwerty)/i.test(pw)) return "That password is too easy to guess. Try another.";
+		return "";
+	}
+	const tokenOf = (name, sk) => "net1." + name + "." + hex(sk);
+	function parseToken(t) {
+		const m = /^net1\.([A-Za-z0-9_]{3,16})\.([0-9a-f]{64})$/.exec(String(t || ""));
+		return m ? { name: m[1], sk: unhex(m[2]) } : null;
+	}
+	const stateLockOf = sk => hkdf(sk, "state-lock");
+
+	async function writeBox(keys, sk, name) {
+		return publishApp(keys.sk, "aeroclient/box", await lockJson(keys.lock, { sk: hex(sk), name }));
+	}
+	async function openBox(keys) {
+		const ev = await latestApp(keys.pk, "aeroclient/box", 5000);
+		if (!ev) return null;
+		try {
+			const o = await unlockJson(keys.lock, ev.content);
+			return o && o.sk ? { sk: unhex(o.sk), name: o.name } : null;
+		} catch (e) {
+			return null; // emptied (password changed or account deleted)
+		}
+	}
+	async function readState(sk) {
+		const ev = await latestApp(hex(pubOf(sk)), "aeroclient/state", 5000);
+		if (!ev) return null;
+		try { return await unlockJson(await stateLockOf(sk), ev.content); } catch (e) { return null; }
+	}
+	function freshState(name, code) {
+		return { v: 1, saved: now(), name, code, loginPk: "", recPk: "", status: "", skin: 0, presKey: hex(rand(32)),
+			friends: {}, incoming: {}, outgoing: {}, blocked: {}, groups: {}, left: {}, reads: {}, done: [] };
+	}
+	async function publishProfile(sk, name, code) {
+		return publishApp(sk, "aeroclient/profile", JSON.stringify({ name, code }), [["n", lower(name)]]);
+	}
+
+	async function signup(b) {
+		const name = typeof b.username === "string" ? b.username.trim() : "";
+		const e = checkName(name) || checkPassword(b.password);
+		if (e) return bad(400, e);
+		if (!(await connected())) return OFFLINE;
+		if ((await findProfiles(name)).length) return bad(409, "That name is taken. Try another one.");
+		const sk = newSecret(), pk = hex(pubOf(sk));
+		const code = await friendCode(pk);
+		const recovery = newRecoveryCode();
+		const login = await boxKeys(name, b.password, "login");
+		const rec = await boxKeys(name, normCode(recovery), "recover");
+		const st = freshState(name, code);
+		st.loginPk = login.pk;
+		st.recPk = rec.pk;
+		const sent = await Promise.all([writeBox(login, sk, name), writeBox(rec, sk, name), publishProfile(sk, name, code),
+			publishApp(sk, "aeroclient/state", await lockJson(await stateLockOf(sk), st))]);
+		if (!sent[0] || !sent[2]) return OFFLINE;
+		saveLocal(pk, st, await stateLockOf(sk));
+		log("signed up");
+		return ok({ token: tokenOf(name, sk), username: name, recoveryCode: recovery, code: name + "#" + code });
+	}
+
+	async function login(b) {
+		const name = typeof b.username === "string" ? b.username.trim() : "";
+		if (checkName(name) || typeof b.password !== "string" || !b.password) return bad(401, "Wrong name or password.");
+		if (!(await connected())) return OFFLINE;
+		const keys = await boxKeys(name, b.password, "login");
+		const box = await openBox(keys);
+		if (!box) return bad(401, "Wrong name or password.");
+		const st = await readState(box.sk);
+		if (st && st.loginPk && st.loginPk !== keys.pk) return bad(401, "Wrong name or password.");
+		const realName = (st && st.name) || box.name || name;
+		if (st) saveLocal(hex(pubOf(box.sk)), st, await stateLockOf(box.sk));
+		log("logged in");
+		return ok({ token: tokenOf(realName, box.sk), username: realName });
+	}
+
+	async function recover(b) {
+		const name = typeof b.username === "string" ? b.username.trim() : "";
+		const e = checkPassword(b.newPassword);
+		if (e) return bad(400, e);
+		if (checkName(name)) return bad(401, "That recovery code didn't work.");
+		if (!(await connected())) return OFFLINE;
+		const old = await boxKeys(name, normCode(b.recoveryCode), "recover");
+		const box = await openBox(old);
+		if (!box) return bad(401, "That recovery code didn't work.");
+		const S = await sessionFor(tokenOf(box.name || name, box.sk), true);
+		const recovery = newRecoveryCode();
+		const login = await boxKeys(S.name, b.newPassword, "login");
+		const rec = await boxKeys(S.name, normCode(recovery), "recover");
+		S.st.loginPk = login.pk;
+		S.st.recPk = rec.pk;
+		await Promise.all([writeBox(login, S.sk, S.name), writeBox(rec, S.sk, S.name),
+			publishApp(old.sk, "aeroclient/box", "x"), S.saveNow()]);
+		return ok({ token: S.token, username: S.name, recoveryCode: recovery });
+	}
+
+	async function changePassword(S, b) {
+		const e = checkPassword(b.newPassword);
+		if (e) return bad(400, e);
+		const old = await boxKeys(S.name, String(b.oldPassword || ""), "login");
+		if (S.st.loginPk && old.pk !== S.st.loginPk) return bad(401, "That isn't your current password.");
+		const fresh = await boxKeys(S.name, b.newPassword, "login");
+		S.st.loginPk = fresh.pk;
+		const r = await Promise.all([writeBox(fresh, S.sk, S.name), publishApp(old.sk, "aeroclient/box", "x"), S.saveNow()]);
+		return r[0] ? ok({}) : OFFLINE;
+	}
+
+	async function deleteAccount(S, b) {
+		const keys = await boxKeys(S.name, String(b.password || ""), "login");
+		if (S.st.loginPk && keys.pk !== S.st.loginPk) return bad(401, "That isn't your password.");
+		for (const pk of Object.keys(S.st.friends)) sendInbox(S, pk, { k: "rem" });
+		await S.leaveParty();
+		await Promise.all([publishApp(keys.sk, "aeroclient/box", "x"),
+			publishApp(S.sk, "aeroclient/profile", JSON.stringify({ deleted: true })),
+			publishApp(S.sk, "aeroclient/state", "x")]);
+		S.close(false);
+		forgetLocal(S.pk);
+		return ok({});
+	}
+
+	// a copy of your (locked) state in this browser, so it loads fast and survives a relay losing it
+	function localKey(pk) { return "aeroNet." + pk.slice(0, 16); }
+	async function saveLocal(pk, st, key) {
+		try { if (root.localStorage) root.localStorage.setItem(localKey(pk), await lockJson(key, st)); } catch (e) {}
+	}
+	async function readLocal(pk, key) {
+		try {
+			const v = root.localStorage && root.localStorage.getItem(localKey(pk));
+			return v ? await unlockJson(key, v) : null;
+		} catch (e) { return null; }
+	}
+	function forgetLocal(pk) {
+		try { if (root.localStorage) root.localStorage.removeItem(localKey(pk)); } catch (e) {}
+	}
+
+	// ---------------- a logged-in player ----------------
+
+	const sessions = new Map();
+
+	async function sessionFor(token, wait) {
+		let S = sessions.get(token);
+		if (!S) {
+			const t = parseToken(token);
+			if (!t) return null;
+			S = new Session(token, t.name, t.sk);
+			sessions.set(token, S);
+			S.ready = S.start();
+		}
+		if (wait) await S.ready;
+		return S;
+	}
+
+	function Session(token, name, sk) {
+		this.token = token;
+		this.name = name;
+		this.sk = sk;
+		this.pk = hex(pubOf(sk));
+		this.st = null;
+		this.chats = new Map(); // "dm:<pk>" | "g:<id>" -> Map(id -> message)
+		this.seen = new Set();
+		this.tags = new Map(); // tag -> what it is
+		this.fetched = new Set(); // stored tags whose history we have
+		this.online = new Map(); // pk -> { on, at }
+		this.media = new Map(); // id -> { key, n, kind, mime, w, h, dur }
+		this.mediaCache = new Map();
+		this.lives = new Set();
+		this.invites = new Map(); // party id -> invite
+		this.party = null;
+		this.contacts = new Map();
+		this.closed = false;
+		this.liveSince = secs();
+		this.sendTimes = [];
+		this.lastAskReply = 0;
+	}
+	const SP = Session.prototype;
+
+	SP.start = async function () {
+		const key = await stateLockOf(this.sk);
+		this.stateKey = key;
+		this.code = await friendCode(this.pk);
+		const local = await readLocal(this.pk, key);
+		let remote = null;
+		if (await connected()) remote = await readState(this.sk);
+		this.st = remote && (!local || (remote.saved || 0) >= (local.saved || 0)) ? remote : local;
+		this.stateSure = !!remote || (getPool().connected() > 0);
+		if (!this.st) this.st = freshState(this.name, this.code);
+		const st = this.st;
+		for (const k of ["friends", "incoming", "outgoing", "blocked", "groups", "left", "reads"]) if (!st[k]) st[k] = {};
+		if (!Array.isArray(st.done)) st.done = [];
+		if (!st.presKey) st.presKey = hex(rand(32));
+		if (st.name) this.name = st.name;
+		this.inbox = await inboxTag(this.pk);
+		this.rebuildContacts();
+		await this.rebuildTags();
+		if (this.historyP) await this.historyP; // old messages first, so the chat list is right straight away
+		this.beatTimer = setInterval(() => this.tick(), 5000);
+		this.beat(true);
+		if (now() - (st.profileAt || 0) > 86400000) { // keep people able to find you
+			if (await publishProfile(this.sk, this.name, this.code)) {
+				st.profileAt = now();
+				this.save();
+			}
+		}
+	};
+
+	SP.close = function (sayBye) {
+		if (this.closed) return;
+		if (sayBye) this.beat(false, false);
+		this.closed = true;
+		clearInterval(this.beatTimer);
+		if (this.sub) this.sub.close();
+		for (const l of this.lives) l.state = 2;
+		this.lives.clear();
+		sessions.delete(this.token);
+	};
+
+	SP.save = function () {
+		if (this.saveTimer) return;
+		this.saveTimer = setTimeout(() => { this.saveTimer = null; this.saveNow(); }, 1500);
+	};
+	SP.saveNow = async function () {
+		if (this.saveTimer) { clearTimeout(this.saveTimer); this.saveTimer = null; }
+		const st = this.st;
+		st.saved = now();
+		if (st.done.length > 400) st.done = st.done.slice(-300);
+		await saveLocal(this.pk, st, this.stateKey);
+		if (!this.stateSure) return true; // don't overwrite what's on the relays before we've read it
+		return publishApp(this.sk, "aeroclient/state", await lockJson(this.stateKey, st));
+	};
+
+	SP.emit = function (obj) {
+		const text = JSON.stringify(obj);
+		for (const l of this.lives) if (l.state === 1 && l.q.length < 2000) l.q.push(text);
+	};
+	SP.changed = function () { this.emit({ type: "social-changed" }); };
+
+	// names: friends show as their name, with "#CODE" only when two people share one
+	SP.rebuildContacts = function () {
+		const c = new Map(), st = this.st;
+		const put = (pk, n, code) => { if (pk && n && !c.has(pk)) c.set(pk, { n, c: code || "" }); };
+		for (const m of [st.friends, st.incoming, st.outgoing, st.blocked]) for (const pk in m) put(pk, m[pk].n, m[pk].c);
+		for (const id in st.groups) for (const m of st.groups[id].members || []) put(m.pk, m.n, m.c);
+		if (this.party) for (const [pk, m] of this.party.members) put(pk, m.n, m.c);
+		this.contacts = c;
+		const count = new Map();
+		count.set(lower(this.name), 1);
+		for (const v of c.values()) count.set(lower(v.n), (count.get(lower(v.n)) || 0) + 1);
+		this.nameCount = count;
+	};
+	SP.disp = function (pk) {
+		if (pk === this.pk) return this.name;
+		const c = this.contacts.get(pk);
+		if (!c) return "Someone";
+		return (this.nameCount.get(lower(c.n)) || 0) > 1 && c.c ? c.n + "#" + c.c : c.n;
+	};
+	/** "Sam" or "Sam#K7Q2M9" to a key, among people you know (in "which" lists, or all). */
+	SP.resolve = function (name, which) {
+		const raw = String(name || "").trim();
+		const i = raw.indexOf("#");
+		const n = lower(i >= 0 ? raw.slice(0, i) : raw), code = i >= 0 ? normCode(raw.slice(i + 1)) : "";
+		const found = [];
+		for (const [pk, v] of this.contacts) {
+			if (lower(v.n) !== n || (code && v.c !== code)) continue;
+			if (which && !which.some(m => m[pk])) continue;
+			found.push(pk);
+		}
+		return found.length === 1 ? found[0] : found.length > 1 ? "?" : null;
+	};
+
+	// ---------------- what to listen to ----------------
+
+	SP.dmKey = async function (pk) {
+		this.dmKeys = this.dmKeys || new Map();
+		let k = this.dmKeys.get(pk);
+		if (!k) {
+			k = await hkdf(ecdh(this.sk, unhex(pk)), "dm");
+			this.dmKeys.set(pk, k);
+		}
+		return k;
+	};
+	SP.rebuildTags = async function () {
+		const t = new Map(), st = this.st;
+		t.set(this.inbox, { t: "in" });
+		for (const pk in st.friends) {
+			const k = await this.dmKey(pk);
+			t.set(await tagFrom(k, "dm-tag"), { t: "dm", pk, key: k });
+			t.set(await tagFrom(k, "dm-live"), { t: "dml", pk, key: k });
+			if (st.friends[pk].p) {
+				const pkey = unhex(st.friends[pk].p);
+				t.set(await tagFrom(pkey, "pres"), { t: "pr", pk, key: pkey });
+			}
+		}
+		for (const id in st.groups) {
+			const g = st.groups[id], k = unhex(g.key);
+			t.set(await tagFrom(k, "group-tag"), { t: "g", gid: Number(id), key: k });
+		}
+		if (this.party) t.set(this.party.tag, { t: "pt", key: this.party.key });
+		this.tags = t;
+		const stored = [], live = [];
+		for (const [tag, v] of t) (v.t === "dml" || v.t === "pr" || v.t === "pt" ? live : stored).push(tag);
+		const sig = stored.slice().sort().join() + "|" + live.slice().sort().join();
+		if (sig === this.subSig || this.closed) return;
+		this.subSig = sig;
+		const filters = [];
+		for (let i = 0; i < stored.length; i += 100) {
+			filters.push({ kinds: [KIND_MSG], "#z": stored.slice(i, i + 100), since: secs() - 120 });
+		}
+		for (let i = 0; i < live.length; i += 100) {
+			filters.push({ kinds: [KIND_LIVE], "#z": live.slice(i, i + 100), since: secs() - 30 });
+		}
+		const old = this.sub;
+		this.sub = getPool().sub(filters, ev => this.onEvent(ev, true));
+		if (old) old.close();
+		const fresh = stored.filter(x => !this.fetched.has(x));
+		if (fresh.length) {
+			for (const x of fresh) this.fetched.add(x);
+			const hist = [];
+			for (let i = 0; i < fresh.length; i += 100) {
+				hist.push({ kinds: [KIND_MSG], "#z": fresh.slice(i, i + 100), limit: 500 });
+			}
+			const wasUp = getPool().connected() > 0;
+			this.historyP = getPool().query(hist, 5000).then(async evs => {
+				if (!wasUp && !evs.length) {
+					for (const x of fresh) this.fetched.delete(x); // no relays yet: get it when they're back
+					this.needHistory = true;
+					return;
+				}
+				evs.sort((a, b) => a.created_at - b.created_at);
+				for (const ev of evs) await this.onEvent(ev, false);
+				this.changed();
+			});
+		}
+	};
+
+	SP.onEvent = async function (ev, live) {
+		if (this.closed || !ev || this.seen.has(ev.id)) return;
+		this.seen.add(ev.id);
+		if (this.seen.size > 20000) this.seen.clear();
+		const tag = tagOf(ev, "z"), info = this.tags.get(tag);
+		if (!info) return;
+		let key = info.key;
+		try {
+			if (info.t === "in") key = await hkdf(ecdh(this.sk, unhex(ev.pubkey)), "inbox");
+			const o = await unseal(tag, key, ev);
+			const isLive = live && ev.created_at >= this.liveSince - 5;
+			await this.handle(info, o.from, o.body, ev, isLive);
+		} catch (e) {
+			// not for us, or broken: ignore
+		}
+	};
+
+	// ---------------- chats ----------------
+
+	SP.chat = function (key) {
+		let c = this.chats.get(key);
+		if (!c) {
+			c = new Map();
+			this.chats.set(key, c);
+		}
+		return c;
+	};
+	const mediaOut = m => m ? { id: m.id, kind: m.kind, w: m.w | 0, h: m.h | 0, dur: m.dur | 0 } : undefined;
+	SP.addMessage = function (chatKey, from, b) {
+		const id = Number(b.id);
+		if (!isFinite(id) || id <= 0) return null;
+		const c = this.chat(chatKey);
+		if (c.has(id)) return null;
+		let media = null;
+		if (b.media && typeof b.media.id === "string" && typeof b.media.key === "string") {
+			media = { id: b.media.id.slice(0, 40), kind: ["voice", "gif", "image"].includes(b.media.kind) ? b.media.kind : "image",
+				mime: String(b.media.mime || "").slice(0, 40), w: b.media.w | 0, h: b.media.h | 0, dur: b.media.dur | 0,
+				key: b.media.key, n: Math.min(80, b.media.n | 0) };
+			this.media.set(media.id, media);
+		}
+		const m = { id, from, text: clean(b.text, MAX_TEXT), at: Math.min(Number(b.at) || now(), now() + 60000), media };
+		c.set(id, m);
+		if (c.size > 600) c.delete(c.keys().next().value);
+		return m;
+	};
+	SP.sorted = function (chatKey) {
+		return Array.from(this.chat(chatKey).values()).sort((a, b) => a.at - b.at || a.id - b.id);
+	};
+	SP.lastMsg = function (chatKey) {
+		const l = this.sorted(chatKey);
+		return l.length ? l[l.length - 1] : null;
+	};
+	SP.unread = function (chatKey) {
+		const since = this.st.reads[chatKey] || 0;
+		let n = 0;
+		for (const m of this.chat(chatKey).values()) if (m.at > since && m.from && m.from !== this.pk) n++;
+		return n;
+	};
+	SP.preview = function (m) {
+		if (!m) return null;
+		const from = !m.from ? "" : m.from === this.pk ? "You" : this.disp(m.from);
+		let text = m.text;
+		if (m.media) {
+			const what = m.media.kind === "voice" ? "[voice message]" : m.media.kind === "gif" ? "[GIF]" : "[picture]";
+			text = text ? what + " " + text : what;
+		}
+		return { from, text: text.length > 60 ? text.slice(0, 60) + "..." : text, at: m.at };
+	};
+	SP.isOnline = function (pk) {
+		const o = this.online.get(pk);
+		return !!o && o.on && now() - o.at < AWAY_MS;
+	};
+
+	SP.overview = function () {
+		const st = this.st, skins = {};
+		const friends = Object.keys(st.friends).map(pk => {
+			const f = st.friends[pk], name = this.disp(pk), chat = "dm:" + pk, last = this.lastMsg(chat);
+			const online = this.isOnline(pk);
+			skins[name] = f.skin | 0;
+			return { name, online, status: f.st || "", lastSeen: online ? now() : f.seen || 0, since: f.since || 0,
+				unread: this.unread(chat), last: last ? last.at : 0, preview: this.preview(last) };
+		});
+		friends.sort((x, y) => (y.online - x.online) || (y.last - x.last) || x.name.localeCompare(y.name));
+		const list = m => Object.keys(m).map(pk => ({ name: this.disp(pk), created: m[pk].at || 0 }))
+			.sort((a, b) => b.created - a.created);
+		const groups = Object.keys(st.groups).map(id => {
+			const g = st.groups[id], chat = "g:" + id, last = this.lastMsg(chat);
+			return { id: Number(id), name: g.name, owner: this.disp(g.owner), members: (g.members || []).map(m => this.disp(m.pk)),
+				unread: this.unread(chat), last: last ? last.at : 0, preview: this.preview(last) };
+		});
+		skins[this.name] = st.skin | 0;
+		return { me: this.name, code: this.name + "#" + this.code, status: st.status || "", friends, incoming: list(st.incoming),
+			outgoing: list(st.outgoing), blocked: Object.keys(st.blocked).map(pk => this.disp(pk)).sort(), groups, skins,
+			maxGroup: MAX_GROUP };
+	};
+
+	SP.messages = function (q) {
+		let chatKey;
+		if (q.get("group")) {
+			if (!this.st.groups[q.get("group")]) return bad(404, "That group isn't there.");
+			chatKey = "g:" + Number(q.get("group"));
+		} else {
+			const pk = this.resolve(q.get("with"), [this.st.friends]);
+			if (!pk || pk === "?") return bad(404, "You're not friends with them.");
+			chatKey = "dm:" + pk;
+		}
+		const before = Number(q.get("before")) || 0;
+		let l = this.sorted(chatKey);
+		if (chatKey.startsWith("g:")) l = l.filter(m => !this.st.blocked[m.from]);
+		if (before) l = l.filter(m => m.id < before);
+		const page = l.slice(-PAGE);
+		if (!before && l.length) {
+			const last = l[l.length - 1].at;
+			if ((this.st.reads[chatKey] || 0) < last) {
+				this.st.reads[chatKey] = last;
+				this.save();
+			}
+		}
+		return ok({ messages: page.map(m => ({ id: m.id, from: m.from ? this.disp(m.from) : "", text: m.text, at: m.at,
+			media: mediaOut(m.media) })), more: l.length > page.length });
+	};
+
+	SP.target = function (b) {
+		if (b.group !== undefined && b.group !== null) {
+			const g = this.st.groups[Number(b.group)];
+			if (!g) return { error: bad(404, "That group isn't there.") };
+			return { chatKey: "g:" + Number(b.group), key: unhex(g.key), gid: Number(b.group) };
+		}
+		const pk = this.resolve(b.with, [this.st.friends]);
+		if (!pk || pk === "?") return { error: bad(400, "You can only message your friends.") };
+		return { chatKey: "dm:" + pk, pk };
+	};
+	SP.publishTo = async function (t, body) {
+		let tag, key;
+		if (t.gid) {
+			key = t.key;
+			tag = await tagFrom(key, "group-tag");
+		} else {
+			key = await this.dmKey(t.pk);
+			tag = await tagFrom(key, "dm-tag");
+		}
+		return getPool().publish(await seal(this, tag, key, body, KIND_MSG));
+	};
+	SP.publishLive = async function (pk, body) {
+		const key = await this.dmKey(pk);
+		return getPool().publish(await seal(this, await tagFrom(key, "dm-live"), key, body, KIND_LIVE));
+	};
+
+	SP.send = async function (b) {
+		const text = clean(b.text, MAX_TEXT);
+		let media = null;
+		if (b.media) {
+			media = this.uploads && this.uploads.get(String(b.media));
+			if (!media) return bad(400, "That picture didn't upload. Try again.");
+		}
+		if (!text && !media) return bad(400, "Type a message first.");
+		const t = this.target(b);
+		if (t.error) return t.error;
+		const t0 = now();
+		this.sendTimes = this.sendTimes.filter(x => t0 - x < 60000);
+		if (this.sendTimes.length >= 40) return bad(429, "You're sending messages too fast.");
+		this.sendTimes.push(t0);
+		const body = { k: "m", id: newMsgId(), text, at: now(), media: media || undefined };
+		this.addMessage(t.chatKey, this.pk, body);
+		this.st.reads[t.chatKey] = Math.max(this.st.reads[t.chatKey] || 0, body.at);
+		this.save();
+		if (!(await this.publishTo(t, body))) return bad(503, "Couldn't send that. Check your internet and try again.");
+		return ok({ id: body.id, at: body.at });
+	};
+
+	SP.note = async function (gid, text) {
+		const g = this.st.groups[gid];
+		if (!g) return;
+		const body = { k: "note", id: newMsgId(), text, at: now() };
+		this.addMessage("g:" + gid, "", body);
+		await this.publishTo({ gid, key: unhex(g.key) }, body);
+	};
+
+	// ---------------- pictures, GIFs and voice messages ----------------
+
+	SP.upload = async function (b) {
+		let data;
+		try { data = unb64(String(b.data || "")); } catch (e) { return bad(400, "That file didn't work."); }
+		if (!data.length) return bad(400, "That file is empty.");
+		if (data.length > MAX_MEDIA) return bad(400, "That file is too big (1.5 MB at most).");
+		const kind = b.kind === "voice" ? "voice" : b.kind === "gif" ? "gif" : "image";
+		const id = hex(rand(12)), key = rand(32), n = Math.ceil(data.length / CHUNK);
+		const tag = await tagFrom(key, "media|" + id);
+		let next = 0, failed = false;
+		const worker = async () => { // 3 pieces on the way at a time: quick, but easy on the relays
+			while (!failed && next < n) {
+				const i = next++;
+				const piece = data.subarray(i * CHUNK, Math.min(data.length, (i + 1) * CHUNK));
+				const head = new Uint8Array([i >> 8, i & 255, n >> 8, n & 255]);
+				const ev = await makeEvent(newSecret(), KIND_CHUNK, [["z", tag]], await lock(key, concat(head, piece)));
+				if (!(await getPool().publish(ev))) failed = true;
+				else if (n > 6) await sleep(60);
+			}
+		};
+		await Promise.all([worker(), worker(), worker()]);
+		if (failed) return bad(503, "That didn't upload. Check your internet.");
+		const m = { id, kind, mime: String(b.mime || "").slice(0, 40), w: b.w | 0, h: b.h | 0, dur: b.dur | 0, key: b64(key), n };
+		this.uploads = this.uploads || new Map();
+		this.uploads.set(id, m);
+		this.media.set(id, m);
+		this.mediaCache.set(id, { kind, mime: m.mime, data: b64(data) });
+		return ok({ id, kind, w: m.w, h: m.h, dur: m.dur });
+	};
+
+	SP.download = async function (id) {
+		const hit = this.mediaCache.get(id);
+		if (hit) return ok(hit);
+		const m = this.media.get(id);
+		if (!m) return bad(404, "Not found.");
+		const key = unb64(m.key), tag = await tagFrom(key, "media|" + id);
+		const evs = await getPool().query([{ kinds: [KIND_CHUNK], "#z": [tag], limit: 100 }], 6000);
+		const parts = new Array(m.n);
+		for (const ev of evs) {
+			try {
+				const raw = await unlock(key, ev.content);
+				const i = (raw[0] << 8) | raw[1];
+				if (i < m.n) parts[i] = raw.subarray(4);
+			} catch (e) {}
+		}
+		for (let i = 0; i < m.n; i++) if (!parts[i]) return bad(404, "That isn't there any more.");
+		const out = { kind: m.kind, mime: m.mime, data: b64(concat(...parts)) };
+		if (this.mediaCache.size > 30) this.mediaCache.delete(this.mediaCache.keys().next().value);
+		this.mediaCache.set(id, out);
+		return ok(out);
+	};
+
+	// ---------------- friends ----------------
+
+	SP.friendCount = function () { return Object.keys(this.st.friends).length; };
+	SP.makeFriends = function (pk, n, c, p, skin) {
+		const st = this.st;
+		st.friends[pk] = { n, c, since: now(), p: p || "", skin: skin | 0, seen: 0, st: "" };
+		delete st.incoming[pk];
+		delete st.outgoing[pk];
+		this.rebuildContacts();
+		this.rebuildTags();
+		this.save();
+	};
+
+	SP.request = async function (b) {
+		const raw = String(b.name || "").trim();
+		const i = raw.indexOf("#");
+		const name = i >= 0 ? raw.slice(0, i) : raw, code = i >= 0 ? normCode(raw.slice(i + 1)) : "";
+		if (checkName(name)) return bad(400, "Type their name, like Sam or Sam#K7Q2M9.");
+		if (lower(name) === lower(this.name) && (!code || code === this.code)) return bad(400, "That's you!");
+		const st = this.st;
+		let pk = this.resolve(raw, [st.friends, st.incoming, st.outgoing]);
+		if (pk && pk !== "?") {
+			if (st.friends[pk]) return bad(400, "You're already friends.");
+			if (st.outgoing[pk]) return bad(400, "You already asked them.");
+			if (st.incoming[pk]) return this.accept({ name: this.disp(pk) });
+		}
+		if (this.friendCount() >= MAX_FRIENDS) {
+			return bad(400, "You have " + MAX_FRIENDS + " friends, the most there can be. Remove one first.");
+		}
+		if (!(await connected())) return OFFLINE;
+		let found = await findProfiles(name);
+		if (code) found = found.filter(p => p.code === code);
+		found = found.filter(p => p.pk !== this.pk);
+		if (!found.length) return bad(404, code ? "No one has that friend code. Check it and try again."
+			: "There's no Aero account called " + name + ".");
+		if (found.length > 1) return bad(409, "More than one player is called " + name
+			+ ". Ask them for their friend code (like " + name + "#K7Q2M9).");
+		const p = found[0];
+		if (st.blocked[p.pk]) delete st.blocked[p.pk];
+		st.outgoing[p.pk] = { n: p.name, c: p.code, at: now() };
+		this.rebuildContacts();
+		this.save();
+		const sent = await sendInbox(this, p.pk, { k: "req", n: this.name, c: this.code, p: st.presKey, skin: st.skin | 0 });
+		return sent ? ok({}) : OFFLINE;
+	};
+
+	SP.accept = async function (b) {
+		const st = this.st, pk = this.resolve(b.name, [st.incoming]);
+		if (!pk || pk === "?") return bad(404, "That friend request isn't there any more.");
+		if (this.friendCount() >= MAX_FRIENDS) {
+			return bad(400, "You have " + MAX_FRIENDS + " friends, the most there can be. Remove one first.");
+		}
+		const r = st.incoming[pk];
+		this.makeFriends(pk, r.n, r.c, r.p, r.skin);
+		await sendInbox(this, pk, { k: "acc", n: this.name, c: this.code, p: st.presKey, skin: st.skin | 0 });
+		this.beat(true);
+		return ok({});
+	};
+	SP.decline = async function (b) {
+		const st = this.st, pk = this.resolve(b.name, [st.incoming]);
+		if (pk && pk !== "?") {
+			delete st.incoming[pk];
+			this.save();
+			sendInbox(this, pk, { k: "dec" });
+		}
+		return ok({});
+	};
+	SP.cancel = async function (b) {
+		const st = this.st, pk = this.resolve(b.name, [st.outgoing]);
+		if (pk && pk !== "?") {
+			delete st.outgoing[pk];
+			this.save();
+			sendInbox(this, pk, { k: "can" });
+		}
+		return ok({});
+	};
+	SP.remove = async function (b) {
+		const st = this.st, pk = this.resolve(b.name, [st.friends]);
+		if (!pk || pk === "?") return bad(400, "You're not friends with them.");
+		delete st.friends[pk];
+		this.online.delete(pk);
+		this.rebuildContacts();
+		await this.newPresenceKey();
+		sendInbox(this, pk, { k: "rem" });
+		return ok({});
+	};
+	SP.block = async function (b) {
+		const st = this.st, pk = this.resolve(b.name);
+		if (!pk || pk === "?") return bad(404, "Couldn't find them.");
+		const c = this.contacts.get(pk);
+		const wasFriend = !!st.friends[pk];
+		st.blocked[pk] = { n: c.n, c: c.c };
+		delete st.friends[pk];
+		delete st.incoming[pk];
+		delete st.outgoing[pk];
+		this.online.delete(pk);
+		this.rebuildContacts();
+		if (wasFriend) {
+			await this.newPresenceKey();
+			sendInbox(this, pk, { k: "rem" });
+		} else {
+			this.rebuildTags();
+			this.save();
+		}
+		return ok({});
+	};
+	SP.unblock = async function (b) {
+		const pk = this.resolve(b.name, [this.st.blocked]);
+		if (pk && pk !== "?") {
+			delete this.st.blocked[pk];
+			this.rebuildContacts();
+			this.save();
+		}
+		return ok({});
+	};
+	/** A new "online" key, given only to the friends you still have (so someone you removed can't watch it). */
+	SP.newPresenceKey = async function () {
+		this.st.presKey = hex(rand(32));
+		await this.rebuildTags();
+		this.save();
+		for (const pk in this.st.friends) this.publishTo({ pk }, { k: "pkey", p: this.st.presKey });
+		this.beat(true);
+	};
+
+	SP.setStatus = async function (b) {
+		const st = this.st;
+		if (b.status !== undefined) {
+			const s = clean(b.status, 48);
+			st.status = s;
+		}
+		if (b.skin !== undefined) {
+			const skin = Math.floor(Number(b.skin));
+			st.skin = skin >= 0 && skin < SKINS ? skin : 0;
+		}
+		this.save();
+		this.beat(false);
+		return ok({ status: st.status, skin: st.skin });
+	};
+
+	// ---------------- group chats ----------------
+
+	SP.memberEntry = function (pk) {
+		if (pk === this.pk) return { pk, n: this.name, c: this.code };
+		const c = this.contacts.get(pk) || { n: "Someone", c: "" };
+		return { pk, n: c.n, c: c.c };
+	};
+	SP.groupInfo = function (id) {
+		const g = this.st.groups[id];
+		return { id: Number(id), name: g.name, key: g.key, owner: g.owner, members: g.members };
+	};
+	SP.createGroup = async function (b) {
+		const st = this.st, name = clean(b.name, 32) || "Group chat";
+		if (Object.keys(st.groups).length >= MAX_GROUPS) {
+			return bad(400, "You're in " + MAX_GROUPS + " group chats, the most there can be. Leave one first.");
+		}
+		const members = [this.memberEntry(this.pk)];
+		for (const n of Array.isArray(b.members) ? b.members.slice(0, MAX_GROUP) : []) {
+			const pk = this.resolve(n, [st.friends]);
+			if (pk && pk !== "?" && !members.some(m => m.pk === pk)) members.push(this.memberEntry(pk));
+		}
+		if (members.length < 2) return bad(400, "Pick at least one friend.");
+		const id = randInt();
+		st.groups[id] = { name, key: hex(rand(32)), owner: this.pk, members: members.slice(0, MAX_GROUP), at: now() };
+		this.rebuildContacts();
+		await this.rebuildTags();
+		this.save();
+		const info = this.groupInfo(id);
+		for (const m of st.groups[id].members) if (m.pk !== this.pk) this.publishTo({ pk: m.pk }, { k: "ginv", g: info });
+		await this.note(id, this.name + " made the group");
+		return ok({ id });
+	};
+	SP.addToGroup = async function (b) {
+		const st = this.st, g = st.groups[Number(b.id)];
+		if (!g) return bad(404, "That group isn't there.");
+		const pk = this.resolve(b.name, [st.friends]);
+		if (!pk || pk === "?") return bad(400, "You can only add your friends.");
+		if (g.members.some(m => m.pk === pk)) return bad(400, "They're already in the group.");
+		if (g.members.length >= MAX_GROUP) return bad(400, "Groups have " + MAX_GROUP + " people at most.");
+		g.members.push(this.memberEntry(pk));
+		this.save();
+		const info = this.groupInfo(Number(b.id));
+		await this.publishTo({ pk }, { k: "ginv", g: info });
+		await this.publishTo({ gid: Number(b.id), key: unhex(g.key) }, { k: "gmem", g: info });
+		await this.note(Number(b.id), this.name + " added " + this.disp(pk));
+		this.rebuildContacts();
+		return ok({});
+	};
+	SP.leaveGroup = async function (b) {
+		const st = this.st, id = Number(b.id), g = st.groups[id];
+		if (!g) return ok({});
+		await this.note(id, this.name + " left");
+		await this.publishTo({ gid: id, key: unhex(g.key) }, { k: "gleave" });
+		delete st.groups[id];
+		st.left[id] = now();
+		this.chats.delete("g:" + id);
+		this.rebuildContacts();
+		this.rebuildTags();
+		this.save();
+		return ok({});
+	};
+	SP.renameGroup = async function (b) {
+		const st = this.st, id = Number(b.id), g = st.groups[id];
+		if (!g) return bad(404, "That group isn't there.");
+		const name = clean(b.name, 32);
+		if (!name) return bad(400, "Type a name first.");
+		g.name = name;
+		this.save();
+		await this.publishTo({ gid: id, key: unhex(g.key) }, { k: "gmem", g: this.groupInfo(id) });
+		await this.note(id, this.name + " renamed the group to " + name);
+		return ok({});
+	};
+	SP.joinGroup = async function (from, g) {
+		const st = this.st;
+		const id = Number(g && g.id);
+		if (!id || typeof g.key !== "string" || !/^[0-9a-f]{64}$/.test(g.key) || !Array.isArray(g.members)) return;
+		if (st.left[id] && st.left[id] > (Number(g.at) || 0) && !st.groups[id]) return; // you left it
+		if (!g.members.some(m => m && m.pk === this.pk)) return;
+		const cur = st.groups[id];
+		st.groups[id] = { name: clean(g.name, 32) || "Group chat", key: g.key, owner: String(g.owner || from),
+			members: g.members.slice(0, MAX_GROUP).map(m => ({ pk: String(m.pk), n: clean(m.n, 16), c: String(m.c || "").slice(0, 6) })),
+			at: (cur && cur.at) || now() };
+		delete st.left[id];
+		this.rebuildContacts();
+		await this.rebuildTags();
+		this.save();
+		this.changed();
+	};
+
+	// ---------------- events from the relays ----------------
+
+	SP.doneWith = function (ev) {
+		const short = ev.id.slice(0, 16);
+		if (this.st.done.includes(short)) return true;
+		this.st.done.push(short);
+		this.save();
+		return false;
+	};
+
+	SP.handle = async function (info, from, b, ev, live) {
+		const st = this.st;
+		const k = b.k;
+		if (info.t === "in") {
+			if (from === this.pk || st.blocked[from] || this.doneWith(ev)) return;
+			const n = clean(b.n, 16), c = normCode(b.c).slice(0, 6);
+			if ((k === "req" || k === "acc") && (!NAME_RE.test(n) || c !== await friendCode(from))) return;
+			if (k === "req") {
+				if (st.friends[from]) {
+					st.friends[from].p = typeof b.p === "string" ? b.p : st.friends[from].p;
+					this.rebuildTags();
+					sendInbox(this, from, { k: "acc", n: this.name, c: this.code, p: st.presKey, skin: st.skin | 0 });
+				} else if (st.outgoing[from]) {
+					this.makeFriends(from, n, c, b.p, b.skin);
+					sendInbox(this, from, { k: "acc", n: this.name, c: this.code, p: st.presKey, skin: st.skin | 0 });
+					if (live) this.emit({ type: "friend-accepted", name: this.disp(from) });
+				} else {
+					st.incoming[from] = { n, c, at: (ev.created_at || secs()) * 1000, p: typeof b.p === "string" ? b.p : "", skin: b.skin | 0 };
+					this.rebuildContacts();
+					this.save();
+					if (live) this.emit({ type: "friend-request", name: this.disp(from) });
+				}
+			} else if (k === "acc" && st.outgoing[from]) {
+				this.makeFriends(from, n, c, b.p, b.skin);
+				this.beat(true);
+				if (live) this.emit({ type: "friend-accepted", name: this.disp(from) });
+			} else if (k === "dec" && st.outgoing[from]) {
+				delete st.outgoing[from];
+				this.save();
+			} else if (k === "can" && st.incoming[from]) {
+				delete st.incoming[from];
+				this.save();
+			} else if (k === "rem" && st.friends[from]) {
+				delete st.friends[from];
+				this.online.delete(from);
+				this.rebuildContacts();
+				this.rebuildTags();
+				this.save();
+			}
+			this.changed();
+			return;
+		}
+		if (info.t === "dm") {
+			if (from !== this.pk && from !== info.pk) return;
+			if (k === "m") {
+				const m = this.addMessage("dm:" + info.pk, from, b);
+				if (m && live && from !== this.pk) {
+					this.emit({ type: "message", id: m.id, chat: "dm:" + lower(this.disp(info.pk)), from: this.disp(from), text: m.text,
+						at: m.at, media: mediaOut(m.media) });
+				} else if (m && live) {
+					this.changed(); // you, on another device
+				}
+			} else if (k === "ginv" && from === info.pk) {
+				await this.joinGroup(from, b.g);
+			} else if (k === "pkey" && from === info.pk && typeof b.p === "string" && st.friends[from]) {
+				st.friends[from].p = b.p;
+				this.rebuildTags();
+				this.save();
+			}
+			return;
+		}
+		if (info.t === "g") {
+			const g = st.groups[info.gid];
+			if (!g) return;
+			const member = g.members.some(m => m.pk === from);
+			if (k === "m" || k === "note") {
+				if (!member && from !== this.pk) return;
+				const m = this.addMessage("g:" + info.gid, k === "note" ? "" : from, b);
+				if (m && live && from !== this.pk && k === "m" && !st.blocked[from]) {
+					this.emit({ type: "message", id: m.id, chat: "g:" + info.gid, from: this.disp(from), text: m.text, at: m.at,
+						media: mediaOut(m.media) });
+				} else if (m && live) {
+					this.changed();
+				}
+			} else if (k === "gmem" && member && b.g && Number(b.g.id) === info.gid) {
+				if (!b.g.members.some(m => m && m.pk === this.pk)) {
+					delete st.groups[info.gid];
+					this.rebuildTags();
+				} else {
+					g.name = clean(b.g.name, 32) || g.name;
+					g.members = b.g.members.slice(0, MAX_GROUP).map(m => ({ pk: String(m.pk), n: clean(m.n, 16), c: String(m.c || "").slice(0, 6) }));
+				}
+				this.rebuildContacts();
+				this.save();
+				if (live) this.changed();
+			} else if (k === "gleave" && member) {
+				g.members = g.members.filter(m => m.pk !== from);
+				if (g.owner === from && g.members.length) g.owner = g.members[0].pk;
+				this.save();
+				if (live) this.changed();
+			}
+			return;
+		}
+		if (info.t === "pr") {
+			if (from !== info.pk || !st.friends[from]) return;
+			const f = st.friends[from];
+			const was = this.isOnline(from), wasSt = f.st, wasSkin = f.skin;
+			this.online.set(from, { on: !!b.on, at: now() });
+			f.seen = now();
+			if (typeof b.st === "string") f.st = clean(b.st, 48);
+			if (b.skin !== undefined) f.skin = Math.max(0, Math.min(SKINS - 1, b.skin | 0));
+			const on = this.isOnline(from);
+			const e = { type: "presence", name: this.disp(from) };
+			if (on !== was) e.online = on;
+			if (f.st !== wasSt) e.status = f.st;
+			if (f.skin !== wasSkin) e.skin = f.skin;
+			if (Object.keys(e).length > 2) {
+				this.emit(e);
+				this.save();
+			}
+			if (b.ask && now() - this.lastAskReply > 10000) {
+				this.lastAskReply = now();
+				setTimeout(() => this.beat(false), 300 + Math.random() * 1500);
+			}
+			return;
+		}
+		if (info.t === "dml") {
+			if (from !== info.pk || st.blocked[from]) return;
+			const name = this.disp(from);
+			if (k === "call" || k === "call-answer" || k === "call-end" || k === "rtc") {
+				const e = { type: k, from: name, id: String(b.id || "") };
+				if (k === "call") e.kind = b.kind === "screen" ? "screen" : "voice";
+				if (k === "call-answer") { e.accept = !!b.accept; if (b.kind) e.kind = b.kind; }
+				if (k === "rtc") e.data = b.data;
+				this.emit(e);
+				if (k === "call") this.online.set(from, { on: true, at: now() });
+			} else if (k === "pinv" && b.party && /^[0-9a-f]{64}$/.test(b.party.key || "")) {
+				const id = Number(b.party.id);
+				if (!id || (this.party && this.party.id === id)) return;
+				this.invites.set(id, { id, key: b.party.key, from, size: Math.max(1, Math.min(MAX_PARTY, b.size | 0)), at: now() });
+				this.emit({ type: "party-invite", party: id, from: name, size: b.size | 0 });
+			} else if (k === "pdec") {
+				this.emit({ type: "party-declined", name });
+			}
+			return;
+		}
+		if (info.t === "pt") {
+			this.partyEvent(from, b);
+		}
+	};
+
+	// ---------------- "online" ----------------
+
+	SP.beat = function (ask, on) {
+		if (this.closed) return;
+		const st = this.st;
+		if (!st) return;
+		const key = unhex(st.presKey);
+		tagFrom(key, "pres").then(async tag => {
+			const body = { on: on !== false && this.lives.size > 0, st: st.status || "", skin: st.skin | 0 };
+			if (ask) body.ask = 1;
+			getPool().publish(await seal(this, tag, key, body, KIND_LIVE));
+		});
+		this.lastBeat = now();
+	};
+	SP.tick = function () {
+		if (this.closed) return;
+		const t = now();
+		if (this.lives.size && t - (this.lastBeat || 0) > BEAT_MS) this.beat(false);
+		// friends that went quiet are offline now
+		for (const [pk, o] of this.online) {
+			if (o.on && t - o.at >= AWAY_MS && !o.told) {
+				o.told = true;
+				this.emit({ type: "presence", name: this.disp(pk), online: false });
+			}
+		}
+		if (!this.stateSure && getPool().connected() > 0 && !this.checking) {
+			this.checking = true;
+			readState(this.sk).then(remote => {
+				this.checking = false;
+				if (remote && (remote.saved || 0) > (this.st.saved || 0)) {
+					this.st = remote;
+					this.rebuildContacts();
+					this.rebuildTags();
+					this.changed();
+				}
+				this.stateSure = true;
+			});
+		}
+		if (this.needHistory && getPool().connected() > 0) {
+			this.needHistory = false;
+			this.subSig = "";
+			this.rebuildTags();
+		}
+		this.partyTick();
+	};
+
+	// ---------------- the Friends Party ----------------
+	//
+	// The leader keeps the party's list of people and sends it out; everyone
+	// says "still here" now and then. If the leader goes quiet, the next person
+	// takes over. It all goes on the party's own locked channel.
+
+	SP.partyJson = function () {
+		const p = this.party;
+		if (!p || !p.joined) return null;
+		const t = now();
+		const members = [];
+		for (const [pk, m] of p.members) {
+			members.push({ name: this.disp(pk), skin: m.skin | 0, online: pk === this.pk || t - m.at < PARTY_AWAY_MS,
+				voice: !!m.voice, muted: !!m.muted });
+		}
+		return { id: p.id, leader: this.disp(p.leader), max: MAX_PARTY, members };
+	};
+	SP.partySend = async function (body) {
+		const p = this.party;
+		if (!p) return false;
+		return getPool().publish(await seal(this, p.tag, p.key, body, KIND_LIVE));
+	};
+	SP.partyBroadcast = function (extra) {
+		const p = this.party;
+		if (!p || p.leader !== this.pk) return;
+		p.seq++;
+		p.lastState = now();
+		const members = [];
+		for (const [pk, m] of p.members) members.push({ pk, n: m.n, c: m.c, skin: m.skin | 0, voice: !!m.voice, muted: !!m.muted,
+			ago: Math.max(0, now() - m.at) });
+		this.partySend(Object.assign({ k: "ps", id: p.id, leader: p.leader, seq: p.seq, members }, extra || {}));
+	};
+	SP.newParty = async function (id, key, leader) {
+		const p = { id, key, tag: await tagFrom(key, "party"), leader, seq: 0, members: new Map(), joined: false,
+			lastState: now(), lastBeat: 0 };
+		this.party = p;
+		await this.rebuildTags();
+		return p;
+	};
+	SP.me = function (voice, muted) {
+		return { n: this.name, c: this.code, skin: this.st.skin | 0, voice: !!voice, muted: !!muted, at: now() };
+	};
+	SP.partyEvent = function (from, b) {
+		const p = this.party;
+		if (!p || Number(b.id || p.id) !== p.id) return;
+		const k = b.k;
+		if (k === "ps") {
+			if (!Array.isArray(b.members) || !b.members.some(m => m && m.pk === b.leader)) return;
+			if (from !== b.leader && from !== p.leader) return; // only the leader (or the one handing it over)
+			const seq = b.seq | 0;
+			const newer = seq > p.seq || (seq === p.seq && from < p.leader) || !p.joined;
+			if (!newer) return;
+			const wasIn = p.joined, oldLeader = p.leader;
+			if (Array.isArray(b.kicked) && b.kicked.includes(this.pk)) {
+				this.dropParty();
+				this.emit({ type: "party", party: null, kicked: true, by: this.disp(from) });
+				return;
+			}
+			if (b.full === this.pk && !p.joined) {
+				p.full = true;
+				return;
+			}
+			if (!b.members.some(m => m && m.pk === this.pk)) {
+				if (!p.joined) return; // they haven't added us yet
+				this.dropParty();
+				this.emit({ type: "party", party: null });
+				return;
+			}
+			p.seq = seq;
+			p.leader = b.leader;
+			p.lastState = now();
+			const old = p.members;
+			p.members = new Map();
+			for (const m of b.members.slice(0, MAX_PARTY)) {
+				if (!m || typeof m.pk !== "string") continue;
+				const prev = old.get(m.pk);
+				p.members.set(m.pk, { n: clean(m.n, 16), c: String(m.c || "").slice(0, 6), skin: m.skin | 0, voice: !!m.voice,
+					muted: !!m.muted, at: m.pk === this.pk ? now() : Math.max(prev ? prev.at : 0, now() - (Number(m.ago) || 0)) });
+			}
+			p.joined = true;
+			this.rebuildContacts();
+			const e = { type: "party", party: this.partyJson() };
+			if (b.left && b.left !== this.pk && wasIn) e.left = clean(b.leftName, 16) || "Someone";
+			void oldLeader; // the game says "You lead the party now" by itself
+			this.emit(e);
+			return;
+		}
+		if (!p.joined) return;
+		const m = p.members.get(from);
+		if (k === "pj") {
+			if (p.leader !== this.pk) return;
+			if (!m && p.members.size >= MAX_PARTY) {
+				this.partySend({ k: "ps", id: p.id, leader: p.leader, seq: p.seq, members: [{ pk: this.pk, n: this.name }], full: from });
+				return;
+			}
+			p.members.set(from, { n: clean(b.n, 16), c: String(b.c || "").slice(0, 6), skin: b.skin | 0, voice: false, muted: false,
+				at: now() });
+			this.rebuildContacts();
+			this.partyBroadcast();
+			this.emit({ type: "party", party: this.partyJson() });
+		} else if (k === "pb" || k === "pv") {
+			if (!m) {
+				if (p.leader === this.pk && k === "pb") this.partyBroadcast(); // they think they're in: tell them
+				return;
+			}
+			const changed = !!b.voice !== m.voice || !!b.muted !== m.muted || (b.skin | 0) !== m.skin || now() - m.at > PARTY_AWAY_MS;
+			m.at = now();
+			m.voice = !!b.voice;
+			m.muted = !!b.muted;
+			m.skin = b.skin | 0;
+			if (changed) {
+				if (p.leader === this.pk) this.partyBroadcast();
+				this.emit({ type: "party", party: this.partyJson() });
+			}
+		} else if (k === "pl") {
+			if (!m) return;
+			p.members.delete(from);
+			if (p.leader === from && b.next) p.leader = b.next;
+			if (p.leader === this.pk) this.partyBroadcast({ left: from, leftName: m.n });
+			this.emit({ type: "party", party: this.partyJson(), left: m.n });
+		} else if (k === "pc" && m) {
+			const text = clean(b.text, 200);
+			if (text && !this.st.blocked[from]) this.emit({ type: "party-chat", from: this.disp(from), text, at: now() });
+		} else if (k === "pp" && m && from === p.leader) {
+			this.emit({ type: "party-play", by: this.disp(from), address: clean(b.address, 200), name: clean(b.name, 64) });
+		} else if (k === "pr" && m && b.to === this.pk) {
+			this.emit({ type: "party-rtc", from: this.disp(from), data: b.data });
+		} else if (k === "pq" && m && p.leader === this.pk) {
+			this.partyBroadcast();
+		}
+	};
+	SP.partyTick = function () {
+		const p = this.party;
+		if (!p || !p.joined) return;
+		const t = now();
+		const mine = p.members.get(this.pk);
+		if (mine) mine.at = t;
+		if (t - p.lastBeat > PARTY_BEAT_MS) {
+			p.lastBeat = t;
+			if (p.leader === this.pk) {
+				let dropped = false;
+				for (const [pk, m] of p.members) {
+					if (pk !== this.pk && t - m.at > PARTY_DROP_MS) {
+						p.members.delete(pk);
+						dropped = true;
+					}
+				}
+				this.partyBroadcast();
+				if (dropped) this.emit({ type: "party", party: this.partyJson() });
+			} else {
+				this.partySend({ k: "pb", id: p.id, voice: mine && mine.voice, muted: mine && mine.muted, skin: this.st.skin | 0 });
+			}
+		}
+		// the leader went quiet: the first one still here takes over
+		if (p.leader !== this.pk && t - p.lastState > PARTY_AWAY_MS) {
+			const here = Array.from(p.members.keys()).filter(pk => pk !== p.leader && (pk === this.pk || t - p.members.get(pk).at < PARTY_AWAY_MS)).sort();
+			if (here[0] === this.pk) {
+				p.leader = this.pk;
+				this.partyBroadcast();
+				this.emit({ type: "party", party: this.partyJson() });
+			} else {
+				p.lastState = t - PARTY_AWAY_MS / 2; // give them a moment
+			}
+		}
+	};
+	SP.dropParty = function () {
+		this.party = null;
+		this.rebuildContacts();
+		this.rebuildTags();
+	};
+	SP.leaveParty = async function () {
+		const p = this.party;
+		if (!p) return;
+		if (p.joined) {
+			let next = "";
+			if (p.leader === this.pk) {
+				const t = now();
+				const here = Array.from(p.members.keys()).filter(pk => pk !== this.pk && t - p.members.get(pk).at < PARTY_AWAY_MS).sort();
+				next = here[0] || "";
+				if (next) {
+					p.members.delete(this.pk);
+					p.leader = next;
+					p.seq++;
+					const members = [];
+					for (const [pk, m] of p.members) members.push({ pk, n: m.n, c: m.c, skin: m.skin | 0, voice: !!m.voice, muted: !!m.muted,
+						ago: Math.max(0, t - m.at) });
+					await this.partySend({ k: "ps", id: p.id, leader: next, seq: p.seq, members, left: this.pk, leftName: this.name });
+				}
+			}
+			await this.partySend({ k: "pl", id: p.id, next });
+		}
+		this.dropParty();
+	};
+
+	SP.partyApi = async function (path, b) {
+		const st = this.st;
+		const p = this.party;
+		if (path === "/api/party") {
+			const invites = [];
+			for (const inv of this.invites.values()) {
+				if (now() - inv.at < 10 * 60000) invites.push({ party: inv.id, from: this.disp(inv.from), size: inv.size });
+			}
+			return ok({ party: this.partyJson(), invites, max: MAX_PARTY });
+		}
+		if (path === "/api/party/invite") {
+			const pk = this.resolve(b.name, [st.friends]);
+			if (!pk || pk === "?") return bad(400, "You can only invite your friends.");
+			if (!this.party || !this.party.joined) {
+				const np = await this.newParty(randInt(), rand(32), this.pk);
+				np.members.set(this.pk, this.me(false, false));
+				np.joined = true;
+				np.seq = 1;
+				this.rebuildContacts();
+			}
+			const q = this.party;
+			if (q.members.size >= MAX_PARTY) return bad(400, "Your party is full (" + MAX_PARTY + " people).");
+			if (q.leader === this.pk) this.partyBroadcast();
+			const sent = await this.publishLive(pk, { k: "pinv", party: { id: q.id, key: hex(q.key) }, size: q.members.size });
+			if (!sent) return OFFLINE;
+			return ok({ party: this.partyJson() });
+		}
+		if (path === "/api/party/accept") {
+			const inv = this.invites.get(Number(b.party));
+			if (!inv) return bad(404, "That invite has run out. Ask for a new one.");
+			this.invites.delete(inv.id);
+			await this.leaveParty();
+			const np = await this.newParty(inv.id, unhex(inv.key), inv.from);
+			const end = now() + 7000;
+			let asked = 0;
+			while (now() < end && !np.joined && !np.full && this.party === np) {
+				if (now() - asked > 2500) {
+					asked = now();
+					await this.partySend({ k: "pj", id: np.id, n: this.name, c: this.code, skin: st.skin | 0 });
+				}
+				await sleep(100);
+			}
+			if (np.full) {
+				this.dropParty();
+				return bad(400, "That party is full.");
+			}
+			if (!np.joined) {
+				if (this.party === np) this.dropParty();
+				return bad(404, "That party isn't there any more.");
+			}
+			return ok({ party: this.partyJson() });
+		}
+		if (path === "/api/party/decline") {
+			const inv = this.invites.get(Number(b.party));
+			if (inv) {
+				this.invites.delete(inv.id);
+				this.publishLive(inv.from, { k: "pdec" });
+			}
+			return ok({});
+		}
+		if (!p || !p.joined) return bad(400, "You're not in a party.");
+		if (path === "/api/party/leave") {
+			await this.leaveParty();
+			return ok({ party: null });
+		}
+		if (path === "/api/party/chat") {
+			const text = clean(b.text, 200);
+			if (!text) return bad(400, "Type a message first.");
+			await this.partySend({ k: "pc", id: p.id, text });
+			return ok({});
+		}
+		if (path === "/api/party/voice") {
+			const m = p.members.get(this.pk);
+			if (m) {
+				if (b.voice !== undefined) m.voice = !!b.voice;
+				if (b.muted !== undefined) m.muted = !!b.muted;
+				if (p.leader === this.pk) this.partyBroadcast();
+				else this.partySend({ k: "pv", id: p.id, voice: m.voice, muted: m.muted, skin: st.skin | 0 });
+			}
+			return ok({ party: this.partyJson() });
+		}
+		if (p.leader !== this.pk) return bad(403, "Only the party leader can do that.");
+		if (path === "/api/party/kick" || path === "/api/party/promote") {
+			let pk = null;
+			for (const k of p.members.keys()) if (lower(this.disp(k)) === lower(b.name)) pk = k;
+			if (!pk || pk === this.pk) return bad(400, "They're not in your party.");
+			if (path === "/api/party/kick") {
+				p.members.delete(pk);
+				this.partyBroadcast({ kicked: [pk] });
+			} else {
+				p.leader = pk;
+				p.seq++;
+				const t = now(), members = [];
+				for (const [k, m] of p.members) members.push({ pk: k, n: m.n, c: m.c, skin: m.skin | 0, voice: !!m.voice, muted: !!m.muted,
+					ago: Math.max(0, t - m.at) });
+				await this.partySend({ k: "ps", id: p.id, leader: pk, seq: p.seq, members });
+				p.lastState = now();
+			}
+			return ok({ party: this.partyJson() });
+		}
+		if (path === "/api/party/play") {
+			const address = clean(b.address, 200);
+			if (!address) return bad(400, "That isn't a server address.");
+			await this.partySend({ k: "pp", id: p.id, address, name: clean(b.name, 64) });
+			return ok({});
+		}
+		return bad(404, "Not found.");
+	};
+
+	// things the game sends on the live connection (calls, party voice)
+	SP.liveIn = async function (text) {
+		let o;
+		try { o = JSON.parse(text); } catch (e) { return; }
+		const type = o && o.type;
+		if (type === "ping" || !type) return;
+		if (type === "party-rtc") {
+			const p = this.party;
+			if (!p || !p.joined) return;
+			let to = null;
+			for (const k of p.members.keys()) if (lower(this.disp(k)) === lower(o.to)) to = k;
+			if (to) this.partySend({ k: "pr", id: p.id, to, data: o.data });
+			return;
+		}
+		if (type === "call" || type === "call-answer" || type === "call-end" || type === "rtc") {
+			const pk = this.resolve(o.to, [this.st.friends]);
+			if (!pk || pk === "?") {
+				if (type === "call") this.emit({ type: "call-failed", id: o.id, reason: "You can only call your friends." });
+				return;
+			}
+			if (type === "call" && !this.isOnline(pk)) {
+				this.emit({ type: "call-failed", id: o.id, reason: this.disp(pk) + " isn't online right now." });
+				return;
+			}
+			const body = { k: type, id: String(o.id || "").slice(0, 40) };
+			if (type === "call") body.kind = o.kind === "screen" ? "screen" : "voice";
+			if (type === "call-answer") { body.accept = !!o.accept; if (o.kind) body.kind = o.kind; }
+			if (type === "rtc") body.data = o.data;
+			const sent = await this.publishLive(pk, body);
+			if (!sent && type === "call") this.emit({ type: "call-failed", id: o.id, reason: "Couldn't reach the message relays." });
+		}
+	};
+
+	// ---------------- the requests ----------------
+
+	const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }], policy: "all",
+		direct: true };
+
+	const stats = { requests: {}, delivered: 0 };
+
+	async function route(method, url, bodyText, token) {
+		const u = new URL(url, "http://aero.local");
+		const path = u.pathname;
+		stats.requests[path] = (stats.requests[path] || 0) + 1;
+		let b = {};
+		if (bodyText) {
+			try { b = JSON.parse(bodyText) || {}; } catch (e) { return bad(400, "Bad request."); }
+		}
+		if (path === "/api/signup") return signup(b);
+		if (path === "/api/login") return login(b);
+		if (path === "/api/recover") return recover(b);
+		if (path === "/api/health") return ok({ net: true });
+		const S = await sessionFor(token, true);
+		if (!S) return bad(401, "Log in again.");
+		if (path === "/api/me") return ok({ username: S.name, code: S.name + "#" + S.code });
+		if (path === "/api/logout") {
+			S.close(true);
+			return ok({});
+		}
+		if (path === "/api/password") return changePassword(S, b);
+		if (path === "/api/delete") return deleteAccount(S, b);
+		if (path === "/api/social") return ok(S.overview());
+		if (path === "/api/messages") return S.messages(u.searchParams);
+		if (path === "/api/messages/send") return S.send(b);
+		if (path === "/api/media/upload") return S.upload(b);
+		if (path === "/api/media") return S.download(String(u.searchParams.get("id") || ""));
+		if (path === "/api/status") return S.setStatus(b);
+		if (path === "/api/friends/request") return S.request(b);
+		if (path === "/api/friends/accept") return S.accept(b);
+		if (path === "/api/friends/decline") return S.decline(b);
+		if (path === "/api/friends/cancel") return S.cancel(b);
+		if (path === "/api/friends/remove") return S.remove(b);
+		if (path === "/api/block" || path === "/api/report") return S.block(b); // no one to report to: block them
+		if (path === "/api/unblock") return S.unblock(b);
+		if (path === "/api/groups/create") return S.createGroup(b);
+		if (path === "/api/groups/add") return S.addToGroup(b);
+		if (path === "/api/groups/leave") return S.leaveGroup(b);
+		if (path === "/api/groups/rename") return S.renameGroup(b);
+		if (path === "/api/turn") return ok(ICE);
+		if (path === "/api/presence") return ok({ players: [] }); // no "who's on this server" without a server
+		if (path.startsWith("/api/party")) return S.partyApi(path, b);
+		return bad(404, "Not found.");
+	}
+
+	// ---------------- what the game calls ----------------
+
+	const lives = new Map();
+	let liveSeq = 0;
+
+	function supported() {
+		return !!(root.WebSocket && root.crypto && root.crypto.subtle && typeof BigInt === "function" && root.TextEncoder);
+	}
+
+	const AeroNet = {
+		supported,
+		/** Like fetch: the answer goes where AeroExtras.httpStatus/httpText look (window.__aeroHttp). */
+		request(method, url, body, token) {
+			const g = root.__aeroHttp || (root.__aeroHttp = { n: 0, r: {} });
+			const id = ++g.n;
+			const r = { s: -1, t: "" };
+			g.r[id] = r;
+			route(method, url, body, token).then(res => {
+				r.t = JSON.stringify(res.data || {});
+				r.s = res.status;
+			}, err => {
+				log("request failed: " + url.split("?")[0] + ": " + (err && err.message));
+				r.t = JSON.stringify({ error: "Something went wrong. Try again." });
+				r.s = 500;
+			});
+			return id;
+		},
+		/** route() for tests and other scripts: resolves to { status, data }. */
+		call: route,
+		liveOpen(token) {
+			const id = ++liveSeq;
+			const l = { id, state: 0, q: [], S: null };
+			lives.set(id, l);
+			sessionFor(token, true).then(S => {
+				if (!S || l.state === 2) {
+					l.state = 2;
+					return;
+				}
+				l.S = S;
+				l.state = 1;
+				S.lives.add(l);
+				S.liveSince = Math.min(S.liveSince, secs());
+				S.beat(true);
+			}, () => { l.state = 2; });
+			return id;
+		},
+		/** 0 = connecting, 1 = open, 2 = closed. */
+		liveState(id) {
+			const l = lives.get(id);
+			if (!l) return 2;
+			if (l.state === 1 && getPool().connected() === 0) return 0;
+			return l.state;
+		},
+		liveNext(id) {
+			const l = lives.get(id);
+			if (!l || !l.q.length) return null;
+			stats.delivered++;
+			return l.q.shift();
+		},
+		liveSend(id, text) {
+			const l = lives.get(id);
+			if (l && l.S && l.state === 1) l.S.liveIn(String(text));
+		},
+		liveClose(id) {
+			const l = lives.get(id);
+			if (!l) return;
+			l.state = 2;
+			lives.delete(id);
+			if (l.S) {
+				l.S.lives.delete(l);
+				if (!l.S.lives.size) l.S.beat(false, false);
+			}
+		},
+		relays: () => relayList(),
+		/** Counts only (no names, keys or messages): for tests and for "is it working?". */
+		debug: () => ({ sessions: sessions.size, lives: lives.size, relays: pool ? pool.connected() : 0,
+			requests: Object.assign({}, stats.requests), delivered: stats.delivered }),
+		connectedRelays: () => (pool ? pool.connected() : 0),
+		/** For tests: start over with other relays. */
+		reset(urls) {
+			for (const S of Array.from(sessions.values())) S.close(false);
+			if (pool) pool.close();
+			pool = null;
+			if (urls) root.AERO_RELAYS = urls;
+		},
+	};
+	root.AeroNet = AeroNet;
+	try {
+		root.addEventListener && root.addEventListener("pagehide", () => {
+			for (const S of sessions.values()) {
+				S.beat(false, false);
+				if (S.party) S.leaveParty();
+			}
+		});
+	} catch (e) {}
+})(typeof globalThis !== "undefined" ? globalThis : this);

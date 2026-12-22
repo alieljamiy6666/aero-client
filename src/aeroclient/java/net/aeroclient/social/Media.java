@@ -285,7 +285,7 @@ public final class Media {
 				pending.pending = false;
 				pending.failed = true;
 				Social.changed();
-				sent.done(false, status == 0 ? "Couldn't reach the Aero server." : json.optString("error", "That didn't upload."));
+				sent.done(false, json.optString("error", status == 0 ? "Couldn't connect. Check your internet." : "That didn't upload."));
 				return;
 			}
 			c.messages.remove(pending);

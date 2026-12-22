@@ -37,8 +37,10 @@ public class SocialModule extends Module {
 			"Show a pop-up when someone sends you a friend request.", true));
 	private final BooleanSetting callBar = add(new BooleanSetting("Call Bar",
 			"Show who you're in a call with at the top of the screen.", true));
+	private final BooleanSetting calls = add(new BooleanSetting("Voice Calls",
+			"Let friends call you, and call them. Off: your mic and screen are never used for calls.", true));
 	private final BooleanSetting partyVoice = add(new BooleanSetting("Party Voice Chat",
-			"Join your Friends Party's voice chat by yourself.", true));
+			"Use the voice chat in your Friends Party (it asks before your mic turns on).", true));
 	private final BooleanSetting partyMuted = add(new BooleanSetting("Start Muted",
 			"Your microphone starts muted in the party's voice chat.", false));
 	private final BooleanSetting followParty = add(new BooleanSetting("Follow The Party",
@@ -127,6 +129,11 @@ public class SocialModule extends Module {
 
 	// ---------------- the Friends Party ----------------
 
+	/** False when the player turned calls off: no calling, and calls to them aren't answered. */
+	static boolean callsOn() {
+		return instance == null || instance.calls.isOn();
+	}
+
 	static boolean partyVoiceOn() {
 		return instance == null || instance.partyVoice.isOn();
 	}
@@ -139,6 +146,13 @@ public class SocialModule extends Module {
 		if (on() && instance.partyPopups.isOn()) {
 			Toasts.show(Toasts.Kind.INFO, "partyinvite", from + " invited you to their party",
 					"Join from the main menu, or press " + keyName() + ".", 8000L);
+		}
+	}
+
+	/** A party chat line: a pop-up while you play (the main menu shows the chat itself). */
+	static void notifyPartyChat(String from, String text) {
+		if (on() && instance.messagePopups.isOn() && instance.mc.currentScreen == null) {
+			Toasts.show(Toasts.Kind.INFO, "partychat", "Party: " + from, text, 4000L);
 		}
 	}
 

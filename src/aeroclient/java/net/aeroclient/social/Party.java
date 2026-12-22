@@ -14,6 +14,7 @@ import org.json.JSONObject;
 import net.aeroclient.AeroClient;
 import net.aeroclient.account.AeroAccount;
 import net.aeroclient.account.AeroHttp;
+import net.aeroclient.gui.clickgui.PixelIcons;
 import net.aeroclient.toast.Toasts;
 import net.lax1dude.eaglercraft.internal.AeroExtras;
 import net.minecraft.client.Minecraft;
@@ -41,6 +42,18 @@ public final class Party {
 		}
 	}
 
+	/** A line of party chat. */
+	public static final class ChatLine {
+		public final String from, text;
+		public final long at;
+
+		ChatLine(String from, String text, long at) {
+			this.from = from;
+			this.text = text;
+			this.at = at;
+		}
+	}
+
 	/** An invite waiting for you. */
 	public static final class Invite {
 		public final int party, size;
@@ -61,10 +74,12 @@ public final class Party {
 	private static final List<Invite> invites = new ArrayList<>();
 	private static int max = 8;
 	private static boolean loading = false;
+	private static final List<ChatLine> chat = new ArrayList<>(); // this party's chat (not kept anywhere)
 
 	// the voice chat
 	private static boolean engineLoaded = false;
 	private static boolean inVoice = false, joiningVoice = false, voiceUnavailable = false, leftVoiceByHand = false;
+	private static int voiceAgreedFor = 0; // the party whose voice chat the player said yes to
 	private static boolean muted = false, mutedSet = false;
 	private static String sentPeers = "";
 	private static final Set<String> talking = new HashSet<>();
@@ -101,6 +116,36 @@ public final class Party {
 
 	public static int max() {
 		return max;
+	}
+
+	/** The party chat, oldest first. */
+	public static List<ChatLine> chat() {
+		return Collections.unmodifiableList(chat);
+	}
+
+	/** Sends a line to the party chat. */
+	public static void say(String text, Social.Done done) {
+		String t = text == null ? "" : text.trim();
+		if (t.isEmpty() || !inParty()) {
+			return;
+		}
+		addChat(me(), t, System.currentTimeMillis());
+		post("/api/party/chat", new JSONObject().put("text", t), (ok, msg, j) -> {
+			if (!ok) {
+				addChat("", "Not sent: " + msg, System.currentTimeMillis());
+			}
+			if (done != null) {
+				done.done(ok, msg, j);
+			}
+		});
+	}
+
+	private static void addChat(String from, String text, long at) {
+		chat.add(new ChatLine(from, text, at));
+		while (chat.size() > 50) {
+			chat.remove(0);
+		}
+		Social.changed();
 	}
 
 	public static String me() {
@@ -178,6 +223,9 @@ public final class Party {
 
 	/** The party as the server sees it (null: not in one). */
 	private static void apply(JSONObject p) {
+		if (p == null || p.optInt("id") != id) {
+			chat.clear(); // a new party (or none): a fresh chat
+		}
 		if (p == null) {
 			id = 0;
 			leader = "";
@@ -216,11 +264,13 @@ public final class Party {
 	}
 
 	static void reset() {
+		voiceAgreedFor = 0;
 		stopVoice(false);
 		id = 0;
 		leader = "";
 		members.clear();
 		invites.clear();
+		chat.clear();
 		voiceUnavailable = false;
 		leftVoiceByHand = false;
 	}
@@ -253,6 +303,10 @@ public final class Party {
 			Social.changed();
 			break;
 		}
+		case "party-chat":
+			addChat(e.optString("from", ""), e.optString("text", ""), e.optLong("at", System.currentTimeMillis()));
+			SocialModule.notifyPartyChat(e.optString("from", ""), e.optString("text", ""));
+			break;
 		case "party-declined":
 			Toasts.show(Toasts.Kind.INFO, "party", e.optString("name") + " can't join right now", "", 3000L);
 			break;
@@ -282,7 +336,7 @@ public final class Party {
 			}
 			return;
 		}
-		if (!inVoice && !joiningVoice && !voiceUnavailable && !leftVoiceByHand && SocialModule.partyVoiceOn()
+		if (!inVoice && !joiningVoice && !voiceUnavailable && !leftVoiceByHand && voiceAgreedFor == id && SocialModule.partyVoiceOn()
 				&& Social.isLive() && voiceSupported()) {
 			startVoice();
 		}
@@ -352,7 +406,7 @@ public final class Party {
 			JSONArray servers = json.optJSONArray("iceServers");
 			JSONObject o = new JSONObject().put("me", me()).put("muted", muted)
 					.put("iceServers", servers == null ? new JSONArray() : servers)
-					.put("policy", json.optString("policy", "relay"));
+					.put("policy", json.optString("policy", "relay")).put("direct", json.optBoolean("direct"));
 			AeroExtras.partyJoin(o.toString());
 			inVoice = true;
 			sentPeers = "";
@@ -398,7 +452,7 @@ public final class Party {
 	private static void post(String path, JSONObject body, Social.Done done) {
 		AeroHttp.request(path, body, AeroAccount.getToken(), (status, json) -> {
 			boolean ok = status == 200;
-			String msg = ok ? "" : status == 0 ? "Couldn't reach the Aero server." : json.optString("error", "Something went wrong.");
+			String msg = ok ? "" : json.optString("error", status == 0 ? "Couldn't connect. Check your internet." : "Something went wrong.");
 			if (ok && json.has("party")) {
 				apply(json.optJSONObject("party"));
 			}
@@ -451,14 +505,32 @@ public final class Party {
 		}
 	}
 
-	/** The voice chat button: join it again, or leave it (and stay out until pressed again). */
+	/** The voice chat button: join it (it asks first), or leave it (and stay out until pressed again). */
 	public static void toggleVoice() {
 		if (inVoice) {
 			stopVoice(true);
-		} else {
-			leftVoiceByHand = false;
-			voiceUnavailable = false;
+			Social.changed();
+			return;
 		}
-		Social.changed();
+		if (!SocialModule.partyVoiceOn()) {
+			Toasts.show(Toasts.Kind.INFO, "partyvoice", "Party voice chat is off", "Turn it on in Aero Social's settings.", 4000L);
+			return;
+		}
+		int party = id;
+		String warning = net.aeroclient.account.AeroServer.builtIn()
+				? "Voice goes straight between you and the people in your party, so they can see your internet address (IP),"
+						+ " like in most games. Only party with people you trust."
+				: null;
+		AeroAskScreen.ask(PixelIcons.MIC, "Join the party's voice chat?",
+				"Your browser will ask to use your microphone. Everyone in your party hears you. You can mute or leave any time.",
+				warning, "Join voice", () -> {
+					if (id != party) {
+						return;
+					}
+					voiceAgreedFor = party; // stays in for this party (also after a reconnect)
+					leftVoiceByHand = false;
+					voiceUnavailable = false;
+					Social.changed();
+				});
 	}
 }

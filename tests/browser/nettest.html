@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Aero Client built-in network test</title></head>
+<body style="background:#223;color:#fff;font:14px sans-serif">
+<!-- A stand-in for the game in tests/browser/netcalls.mjs: it does what the
+     game's Java code does (Social, Calls, Party) but with the built-in network
+     (aeronet.js) instead of an Aero server, so accounts, the live connection,
+     a direct voice call with screen sharing and the party's voice chat are
+     tested together in a real browser. -->
+<button id="call">call</button> <button id="answer">answer</button>
+<pre id="log"></pre>
+<script>
+var q = new URLSearchParams(location.search);
+window.AERO_RELAYS = [q.get("relay")];
+</script>
+<script src="aeronet.js"></script>
+<script src="calls.js"></script>
+<script src="party.js"></script>
+<script>
+var token = "", me = "", peer = "", live = 0, callId = null, events = [], party = null, msgs = [];
+function log(s) { events.push(s); document.getElementById("log").textContent += s + "\n"; }
+function api(path, body) {
+	return AeroNet.call(body ? "POST" : "GET", path, body ? JSON.stringify(body) : "", token).then(function (r) {
+		return { status: r.status, data: JSON.parse(JSON.stringify(r.data)) };
+	});
+}
+function signUp(name, pw) {
+	return api("/api/signup", { username: name, password: pw }).then(function (r) {
+		token = r.data.token;
+		me = r.data.username;
+		live = AeroNet.liveOpen(token);
+		return r;
+	});
+}
+function send(o) { AeroNet.liveSend(live, JSON.stringify(o)); }
+function voicePeers() {
+	if (!party) return [];
+	return party.members.filter(function (m) { return m.voice && m.online && m.name !== me; }).map(function (m) { return m.name; });
+}
+// what Social.tick does: read the live connection
+setInterval(function () {
+	if (!live) return;
+	if (AeroNet.liveState(live) === 1 && events.indexOf("live") < 0) log("live");
+	var s;
+	while ((s = AeroNet.liveNext(live)) !== null) {
+		var m = JSON.parse(s);
+		if (m.type !== "rtc" && m.type !== "party-rtc" && m.type !== "presence" && m.type !== "social-changed") {
+			log("got " + m.type + (m.accept !== undefined ? " " + m.accept : ""));
+		}
+		if (m.type === "message") msgs.push(m);
+		if (m.type === "call") { callId = m.id; peer = m.from; }
+		if (m.type === "call-answer" && m.accept) {
+			api("/api/turn").then(function (r) {
+				var j = r.data;
+				AeroCalls.start({ id: callId, peer: peer, caller: true, kind: "screen", iceServers: j.iceServers, policy: j.policy,
+					direct: j.direct });
+			});
+		}
+		if (m.type === "rtc") AeroCalls.signal(m.data);
+		if (m.type === "call-end") AeroCalls.hangup();
+		if (m.type === "party") { party = m.party; AeroParty.peers(voicePeers()); }
+		if (m.type === "party-rtc") AeroParty.signal(m.from, m.data);
+	}
+	while (callId && (s = AeroCalls.take()) !== null) send({ type: "rtc", to: peer, id: callId, data: JSON.parse(s) });
+	while ((s = AeroParty.take()) !== null) {
+		var o = JSON.parse(s);
+		send({ type: "party-rtc", to: o.to, data: o.data });
+	}
+}, 20);
+document.getElementById("call").onclick = function () {
+	callId = "test" + Math.random().toString(36).slice(2, 12);
+	AeroCalls.prepareShare();
+	send({ type: "call", to: peer, id: callId, kind: "screen" });
+};
+document.getElementById("answer").onclick = function () {
+	api("/api/turn").then(function (r) {
+		var j = r.data;
+		send({ type: "call-answer", to: peer, id: callId, accept: true, kind: "screen" });
+		AeroCalls.start({ id: callId, peer: peer, caller: false, kind: "screen", iceServers: j.iceServers, policy: j.policy,
+			direct: j.direct });
+	});
+};
+window.hangUp = function () { send({ type: "call-end", to: peer, id: callId }); AeroCalls.hangup(); };
+function joinVoice() {
+	return api("/api/turn").then(function (r) {
+		var j = r.data;
+		AeroParty.join({ me: me, iceServers: j.iceServers, policy: j.policy, direct: j.direct });
+		return api("/api/party/voice", { voice: true, muted: false });
+	}).then(function (r) { party = r.data.party; AeroParty.peers(voicePeers()); log("in voice"); });
+}
+</script>
+</body>
+</html>

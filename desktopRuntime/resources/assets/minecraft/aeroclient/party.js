@@ -137,7 +137,9 @@
 		var o = typeof json === "string" ? JSON.parse(json) : json;
 		leave();
 		outbox = [];
-		var policy = o.policy === "all" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "all" : "relay";
+		// "all" (straight between the two players) for the built-in network, which has no relay: the player
+		// agreed to that first. Otherwise only for tests on this computer.
+		var policy = o.policy === "all" && (o.direct === true || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? "all" : "relay";
 		if (policy === "relay" && (!o.iceServers || !o.iceServers.length)) {
 			lastState = "error:No voice relay";
 			return;

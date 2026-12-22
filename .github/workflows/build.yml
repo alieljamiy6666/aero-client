@@ -54,10 +54,10 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Point the game at the Aero server (see docs/SERVER.md)
-        # Accounts, friends and chat need the Aero server. Its address comes from
-        # the AERO_SERVER_URL variable, or from the Cloudflare secrets. With
-        # neither, the game says accounts aren't set up yet.
+      - name: Point the game at an Aero server, if there is one (see docs/SERVER.md)
+        # Not needed: with no server, accounts, friends, chats and the party use
+        # the built-in network (aeronet.js). An Aero server is only used if the
+        # AERO_SERVER_URL variable or the Cloudflare secrets are set.
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -71,7 +71,7 @@ jobs:
             if [ -n "$sub" ]; then url="https://aero-client-server.$sub.workers.dev"; fi
           fi
           printf '%s' "$url" > desktopRuntime/resources/assets/minecraft/aeroclient/server.txt
-          if [ -n "$url" ]; then echo "Aero server: $url"; else echo "No Aero server yet (docs/SERVER.md)."; fi
+          if [ -n "$url" ]; then echo "Aero server: $url"; else echo "No Aero server: the built-in network is used (no setup needed)."; fi
 
       - name: Pack the game assets (CompileEPK)
         run: java -jar desktopRuntime/CompileEPK.jar desktopRuntime/resources javascript/assets.epk
@@ -172,6 +172,23 @@ jobs:
           xvfb-run -a node tests/browser/calls.mjs http://localhost:8788
           # Friends Party voice chat: three Chrome pages, everyone hears everyone, mute, leave, rejoin
           xvfb-run -a node tests/browser/party.mjs http://localhost:8788
+
+      # The built-in network (no Aero server): accounts, friends, chats, groups, pictures, a
+      # direct call with screen sharing and the party's voice chat, through a local test relay.
+      # Then the real game with no server: an account made in its own setup, a friend's message.
+      - name: Test the built-in network (no server needed)
+        run: |
+          node --test --test-concurrency=1 tests/net/aeronet.test.mjs
+          xvfb-run -a node tests/browser/netcalls.mjs
+          (cd web && python3 -m http.server 8081 > /dev/null 2>&1 &)
+          sleep 2
+          xvfb-run -a -s "-screen 0 1920x1080x24" node tests/browser/netgame.mjs http://localhost:8081/play.html
+
+      # Can the real public relays be reached, and do they take our (locked) messages?
+      # Only a warning if some don't: the built-in network uses all of them at once.
+      - name: Check the free public relays the built-in network uses
+        continue-on-error: true
+        run: node tests/net/publiccheck.mjs
 
   # Puts the tested web build online with GitHub Pages, free:
   #   https://alieljamiy6666.github.io/aero-client/

@@ -12,7 +12,8 @@ import {
 } from "./social.js";
 import { download, forgetMedia, MAX_MEDIA, MEDIA_SCHEMA, upload } from "./media.js";
 import { accept as partyAccept, decline as partyDecline, forgetParty, invite as partyInvite, kick as partyKick,
-	leave as partyLeave, myParty, PARTY_SCHEMA, play as partyPlay, promote as partyPromote, voice as partyVoice
+	leave as partyLeave, myParty, PARTY_SCHEMA, play as partyPlay, promote as partyPromote, voice as partyVoice,
+	chat as partyChat
 } from "./party.js";
 
 export const SERVER_VERSION = 4;
@@ -271,6 +272,7 @@ const SOCIAL_POSTS = {
 	"/api/party/promote": (hub, me, b, t) => partyPromote(hub, me, b, t, online(hub)),
 	"/api/party/play": (hub, me, b, t) => partyPlay(hub, me, b, t, online(hub)),
 	"/api/party/voice": (hub, me, b, t) => partyVoice(hub, me, b, t, online(hub)),
+	"/api/party/chat": (hub, me, b, t) => partyChat(hub, me, b, t, online(hub)),
 };
 
 /** Who has the game open (a live connection) right now. */
@@ -288,6 +290,7 @@ const SOCIAL_LIMITS = {
 	"/api/party/invite": [60, DAY],
 	"/api/party/play": [30, 60 * 60 * 1000],
 	"/api/party/voice": [120, 60 * 60 * 1000],
+	"/api/party/chat": [30, 60 * 1000],
 };
 
 async function social(hub, request, path, url, body) {

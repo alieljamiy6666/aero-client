@@ -89,6 +89,19 @@ def data(boot, sizes=None, built=""):
     return text.replace("__AERO_BUILT__", built)
 
 
+NET = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "desktopRuntime", "resources", "assets", "minecraft",
+                   "aeroclient", "aeronet.js")
+
+
+def net_script():
+    """The built-in network (accounts without a server), so the launcher can make and log in to accounts."""
+    with open(NET, encoding="utf-8") as f:
+        code = f.read()
+    if "</" in code or "${" in code:
+        raise SystemExit("aeronet.js can't go inside the page: it has '</' or '${'")
+    return "<script>\n" + code + "\n</script>"
+
+
 def data_uri(name, mime="image/png"):
     with open(os.path.join(SITE, name), "rb") as f:
         return "data:" + mime + ";base64," + base64.b64encode(f.read()).decode("ascii")
@@ -111,7 +124,7 @@ def web(out):
         if os.path.exists(p):
             sizes[key] = os.path.getsize(p)
     page = launcher()
-    page = page.replace("<!--AERO_DATA-->", "<script>window.AERO_DATA = " + data("web", sizes) + ";</script>")
+    page = page.replace("<!--AERO_DATA-->", "<script>window.AERO_DATA = " + data("web", sizes) + ";</script>\n" + net_script())
     page = page.replace("<!--AERO_HEAD-->", "").replace("<!--AERO_GAME-->", "")
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
@@ -138,7 +151,8 @@ window.eaglercraftXOpts.assetsURI = ${assets_epk};
 
 def offline(out):
     page = launcher()
-    page = page.replace("<!--AERO_DATA-->", "<script>window.AERO_DATA = " + data("offline", built="${date}") + ";</script>")
+    page = page.replace("<!--AERO_DATA-->", "<script>window.AERO_DATA = " + data("offline", built="${date}") + ";</script>\n"
+                        + net_script())
     # the game itself goes in <head>, so it's all ready when the launcher's loading bar finishes
     page = page.replace("<!--AERO_HEAD-->", OFFLINE_GAME).replace("<!--AERO_GAME-->", "")
     page = page.replace('src="logo.png"', 'src="' + data_uri("logo.png") + '"')

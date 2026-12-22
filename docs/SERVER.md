@@ -1,12 +1,14 @@
-# The Aero server (accounts, friends, chat)
+# The Aero server (optional)
 
-Aero accounts, friends, chat and calls (and later world invites) need a small
-server that's always online. Aero Client's server runs on **Cloudflare's free
-plan** (Workers + Durable Objects). The code is in [`worker/`](../worker).
-GitHub tests it and puts it online by itself; you only set it up once.
+> **You don't need this anymore.** Since 2.10.0, accounts, friends, chat,
+> calls and the Friends Party work with the **built-in network**, with no
+> server to set up: see [NETWORK.md](NETWORK.md). This page is only for
+> someone who wants to run their own Aero server instead. If one is set up,
+> Aero Client uses it.
 
-Until it's set up, everything in Aero Client works as normal, and the account
-screens say "Aero accounts aren't set up on this copy of Aero Client yet".
+The optional Aero server runs on **Cloudflare's free plan** (Workers + Durable
+Objects). The code is in [`worker/`](../worker). GitHub tests it and puts it
+online by itself; you only set it up once.
 
 ## One-time setup (about 10 minutes)
 

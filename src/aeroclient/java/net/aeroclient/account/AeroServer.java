@@ -8,10 +8,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 
 /**
- * Where the Aero server is. GitHub writes its address into
- * assets/minecraft/aeroclient/server.txt when it builds the game (from the
- * Cloudflare setup in docs/SERVER.md). An empty file means it isn't set up
- * yet: then accounts and friends say so, and everything else works as normal.
+ * Where the Aero server is, if there is one. GitHub writes its address into
+ * assets/minecraft/aeroclient/server.txt when it builds the game (only if
+ * someone set one up, see docs/SERVER.md). With no server, Aero Client uses
+ * its built-in network (aeronet.js) for accounts, friends, chats and the
+ * party, so nothing needs setting up.
  */
 public final class AeroServer {
 
@@ -51,8 +52,40 @@ public final class AeroServer {
 		return url;
 	}
 
-	/** True when this copy of Aero Client has a server to talk to. */
+	/** True when accounts, friends and the party work: with an Aero server, or with the built-in network. */
 	public static boolean isSetUp() {
-		return !url().isEmpty();
+		return !url().isEmpty() || builtIn();
+	}
+
+	private static final ResourceLocation NET = new ResourceLocation("aeroclient/aeronet.js");
+	private static int netState = -1; // -1 not checked yet, 0 no, 1 yes
+
+	/**
+	 * True when there's no Aero server and the built-in network is used
+	 * instead: accounts, chats, groups and the party go (locked) through free
+	 * public message relays. Browser only.
+	 */
+	public static boolean builtIn() {
+		if (!url().isEmpty()) {
+			return false;
+		}
+		if (netState < 0) {
+			netState = 0;
+			try (InputStream in = Minecraft.getMinecraft().getResourceManager().getResource(NET).getInputStream()) {
+				java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+				byte[] buf = new byte[16384];
+				int r;
+				while ((r = in.read(buf)) > 0) {
+					out.write(buf, 0, r);
+				}
+				AeroExtras.netInstall(new String(out.toByteArray(), StandardCharsets.UTF_8));
+				netState = AeroExtras.netSupported() ? 1 : 0;
+			} catch (Throwable t) {
+				netState = 0;
+			}
+			net.aeroclient.AeroClient.LOGGER.info(netState == 1 ? "Aero accounts: using the built-in network (no server needed)"
+					: "Aero accounts: no server and no built-in network here");
+		}
+		return netState == 1;
 	}
 }

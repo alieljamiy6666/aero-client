@@ -527,9 +527,9 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		PixelIcons.USERS.drawCentered(cx, cy - 40, 3.0F, 0xFF2B3646);
 		Widgets.textCentered(this.fontRendererObj, "Aero Social", cx, cy - 18, 0xFFFFFFFF, 1.0F);
 		if (!AeroServer.isSetUp()) {
-			Widgets.textCentered(this.fontRendererObj, "Friends and chat need the Aero server,", cx, cy - 4,
+			Widgets.textCentered(this.fontRendererObj, "Friends and chat work in the browser version", cx, cy - 4,
 					Theme.textFaded, 1.0F);
-			Widgets.textCentered(this.fontRendererObj, "and it isn't set up for this copy of Aero Client yet.", cx, cy + 6,
+			Widgets.textCentered(this.fontRendererObj, "of Aero Client.", cx, cy + 6,
 					Theme.textFaded, 1.0F);
 			return;
 		}
@@ -766,10 +766,10 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 			button(mx, my, bx, this.winY + 8, 17, 15, "", PixelIcons.PHONE, B_GHOST,
 					!Calls.supported() ? "Calls work in the browser version" : !f.online ? f.name + " is offline"
 							: Calls.state() != Calls.State.IDLE ? "You're already in a call" : "Voice call",
-					canCall ? () -> Calls.call(f.name, false) : null);
+					canCall ? () -> Calls.askToCall(f.name, false) : null);
 			button(mx, my, bx + 19, this.winY + 8, 17, 15, "", PixelIcons.SCREEN, B_GHOST,
 					!Calls.supported() ? "Screen sharing works in the browser version" : "Call and share your screen",
-					canCall && Calls.canShareScreen() ? () -> Calls.call(f.name, true) : null);
+					canCall && Calls.canShareScreen() ? () -> Calls.askToCall(f.name, true) : null);
 			button(mx, my, bx + 38, this.winY + 8, 17, 15, "...", null, B_GHOST, "More", () -> friendMenu(f.name));
 		} else {
 			final Social.Group gg = g;
@@ -1259,7 +1259,7 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 				boolean canCall = Calls.supported() && f.online && Calls.state() == Calls.State.IDLE;
 				button(mx, my, rx - 38, by, 17, 16, "", PixelIcons.PHONE, B_NORMAL,
 						!Calls.supported() ? "Calls work in the browser version" : f.online ? "Voice call" : f.name + " is offline",
-						canCall ? () -> Calls.call(ff.name, false) : null);
+						canCall ? () -> Calls.askToCall(ff.name, false) : null);
 				button(mx, my, rx - 57, by, 17, 16, "", PixelIcons.CHAT, B_NORMAL, "Message",
 						() -> openChat(Social.dmKey(ff.name)));
 			}
@@ -1528,7 +1528,7 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		float rx = x + w - 4;
 		List<Object[]> buttons = new ArrayList<>();
 		if (s == Calls.State.RINGING_IN) {
-			buttons.add(new Object[] { "Answer", PixelIcons.PHONE, B_ACCENT, (Runnable) Calls::accept });
+			buttons.add(new Object[] { "Answer", PixelIcons.PHONE, B_ACCENT, (Runnable) Calls::askToAnswer });
 			buttons.add(new Object[] { "Decline", null, B_DANGER, (Runnable) Calls::decline });
 		} else {
 			if (s == Calls.State.IN_CALL || s == Calls.State.CONNECTING) {
@@ -1536,7 +1536,7 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 						Calls.muted() ? B_DANGER : B_NORMAL, (Runnable) Calls::toggleMute });
 				if (Calls.canShareScreen()) {
 					buttons.add(new Object[] { Calls.sharing() ? "Stop sharing" : "Share screen", PixelIcons.SCREEN,
-							Calls.sharing() ? B_ACCENT : B_NORMAL, (Runnable) Calls::toggleShare });
+							Calls.sharing() ? B_ACCENT : B_NORMAL, (Runnable) Calls::askToShare });
 				}
 				if (Calls.watching()) {
 					buttons.add(new Object[] { "Their screen", PixelIcons.RENDER, B_NORMAL, (Runnable) Calls::showScreen });

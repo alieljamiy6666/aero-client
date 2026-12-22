@@ -13,6 +13,38 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [2.10.0] - 2026-12-22
+
+Accounts, friends, chats, calls and the party now work **with no server to
+set up** (no Cloudflare). The "not set up on this copy of Aero Client"
+message is gone.
+
+### Added
+- **The built-in network** ([docs/NETWORK.md](docs/NETWORK.md)): Aero
+  accounts, friends, chats, group chats, pictures, GIFs, voice messages,
+  calls, screen sharing and the Friends Party all go through free public
+  message relays, **locked (encrypted) on your computer** first. The relays
+  carry them but can't read them or tell who's talking to who. Messages
+  usually arrive in under a second.
+- Your password never leaves your computer. Change password and "Forgot
+  password" (recovery code) work, and your friends and chats come back on
+  another computer.
+- **Friend codes** like `Ali#K7Q2M9`, for adding someone whose name is taken
+  twice.
+- **Asks first** before your microphone or screen is used: before you call,
+  answer a call, share your screen or join the party's voice chat, with a
+  note that the friend can see your internet address (IP) on a direct call.
+- **Voice Calls** switch in Aero Social's settings: off means your mic and
+  screen are never used for calls.
+- The 3D **Party Lobby** main menu (your party standing in a Minecraft
+  world) as a preview: Aero Settings > Main Menu. It becomes the normal menu
+  when it's finished.
+
+### Changed
+- The Aero server (Cloudflare) is now optional. If one is set up, it's used
+  instead.
+- Report now blocks the player (there's no server to send reports to).
+
 ## [2.9.1] - 2026-12-19
 
 The Friends Party now looks like your OneClient party photo.

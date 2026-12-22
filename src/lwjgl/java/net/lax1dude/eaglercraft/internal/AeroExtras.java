@@ -295,4 +295,39 @@ public class AeroExtras {
 	public static double voiceProgress() {
 		return -1;
 	}
+
+	// ---------------- the built-in network (browser only; here the test server is used instead) ----------------
+
+	public static void netInstall(String code) {
+	}
+
+	public static boolean netSupported() {
+		return false;
+	}
+
+	public static int netStart(String method, String path, String body, String token) {
+		return -1;
+	}
+
+	public static int netLiveOpen(String token) {
+		return -1;
+	}
+
+	public static int netLiveState(int id) {
+		return 2;
+	}
+
+	public static String netLiveNext(int id) {
+		return null;
+	}
+
+	public static void netLiveSend(int id, String text) {
+	}
+
+	public static void netLiveClose(int id) {
+	}
+
+	public static int netRelays() {
+		return 0;
+	}
 }

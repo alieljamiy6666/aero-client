@@ -283,6 +283,16 @@ public final class PixelIcons {
 			"...#...",
 			"..###..");
 
+	public static final Icon DOTS = new Icon(
+			"##",
+			"##",
+			"..",
+			"##",
+			"##",
+			"..",
+			"##",
+			"##");
+
 	public static final Icon USER_PLUS = new Icon(
 			".##.....",
 			"####....",
