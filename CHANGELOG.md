@@ -13,10 +13,12 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
-## [2.10.1] - 2026-12-22
+## [2.10.1] - 2026-12-23
 
 Aero Social looks new, the main menu is cleaner, and the party lobby has
-Play together.
+Play together. 2.10.0 never came out on its own (its last check found the
+problems fixed below), so this release also brings everything in 2.10.0:
+the built-in network with no server and no Cloudflare.
 
 ### Changed
 - **Aero Social, redone with animations** (same layout, so everything is
@@ -35,6 +37,19 @@ Play together.
   "Press P to open Social".
 - **Party lobby:** "Play together" (the leader takes the whole party) and
   "Play" (just you), like your photo.
+- **No Cloudflare at all:** the game always uses the built-in network now.
+  Before, the build still put in the old Cloudflare server's address when
+  its settings were there, so the game skipped the built-in network.
+  Accounts made on the old server don't carry over: make a new one (it
+  takes a few seconds).
+
+### Fixed
+- The party lobby crashed the game in the browser right after joining a
+  party (a number on it was written in a way the browser version can't do).
+  The TNT Timer had the same problem. A check now stops this from coming
+  back.
+- Emoji pictures in Safari: a sturdier way to draw them (and if they can't
+  be drawn, the plain emoji font is used without an error).
 
 ## [2.10.0] - 2026-12-22
 

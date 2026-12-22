@@ -45,4 +45,13 @@ public final class TextUtil {
 	public static void drawTrimmed(FontRenderer font, String text, float x, float y, int maxWidth, int color) {
 		font.drawStringWithShadow(trim(font, text, maxWidth), x, y, color);
 	}
+
+	/**
+	 * A number with one decimal, like 4.0 or 12.5. The browser version can't
+	 * format numbers with %f in String.format (it crashes the game), so use this.
+	 */
+	public static String oneDecimal(double value) {
+		long tenths = Math.round(Math.abs(value) * 10.0D);
+		return (value < 0 && tenths != 0 ? "-" : "") + (tenths / 10) + "." + (tenths % 10);
+	}
 }

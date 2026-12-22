@@ -54,24 +54,24 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Point the game at an Aero server, if there is one (see docs/SERVER.md)
-        # Not needed: with no server, accounts, friends, chats and the party use
-        # the built-in network (aeronet.js). An Aero server is only used if the
-        # AERO_SERVER_URL variable or the Cloudflare secrets are set.
-        env:
-          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          SERVER_URL: ${{ vars.AERO_SERVER_URL }}
+      - name: Use the built-in network (no Cloudflare)
+        # Accounts, friends, chats, calls and the party use the built-in network
+        # (aeronet.js): no server, no Cloudflare. The build never bakes in a
+        # server address, even if Cloudflare secrets are set. (Someone who runs
+        # their own Aero server can still point a copy at it: docs/SERVER.md.)
         run: |
-          url="$SERVER_URL"
-          if [ -z "$url" ] && [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
-            sub=$(curl -fsS -H "Authorization: Bearer $CF_TOKEN" \
-              "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/subdomain" \
-              | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['subdomain'])" || true)
-            if [ -n "$sub" ]; then url="https://aero-client-server.$sub.workers.dev"; fi
+          printf '' > desktopRuntime/resources/assets/minecraft/aeroclient/server.txt
+          echo "No Aero server: the built-in network is used (no setup needed)."
+
+      - name: Check for code that crashes in the browser
+        # The browser version of Java can't do String.format with %f (it
+        # crashed the party lobby once). Use TextUtil.oneDecimal instead.
+        run: |
+          if grep -rnE 'String\.format\("[^"]*%[0-9.]*f' src/aeroclient/java; then
+            echo "::error::String.format with %f crashes the browser version. Use net.aeroclient.util.TextUtil.oneDecimal."
+            exit 1
           fi
-          printf '%s' "$url" > desktopRuntime/resources/assets/minecraft/aeroclient/server.txt
-          if [ -n "$url" ]; then echo "Aero server: $url"; else echo "No Aero server: the built-in network is used (no setup needed)."; fi
+          echo "ok"
 
       - name: Pack the game assets (CompileEPK)
         run: java -jar desktopRuntime/CompileEPK.jar desktopRuntime/resources javascript/assets.epk

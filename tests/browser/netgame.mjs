@@ -106,7 +106,9 @@ try {
 	const user = "NetGame" + Math.floor(Math.random() * 100000);
 	const before = logs.length;
 	await click(page, AT.setupName, 400);
-	await page.keyboard.press("Control+A");
+	// clear the box (it starts with your in-game name); not Ctrl+A, see smoke.mjs
+	await page.keyboard.press("End");
+	for (let i = 0; i < 20; i++) await page.keyboard.press("Backspace", { delay: 15 });
 	await page.keyboard.type(user, { delay: 40 });
 	await page.keyboard.press("Tab");
 	await page.keyboard.type("net-test-password-1", { delay: 30 });

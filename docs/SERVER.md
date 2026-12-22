@@ -1,14 +1,16 @@
 # The Aero server (optional)
 
 > **You don't need this anymore.** Since 2.10.0, accounts, friends, chat,
-> calls and the Friends Party work with the **built-in network**, with no
-> server to set up: see [NETWORK.md](NETWORK.md). This page is only for
-> someone who wants to run their own Aero server instead. If one is set up,
-> Aero Client uses it.
+> calls, the Friends Party and Host World use the **built-in network**, with
+> no server and no Cloudflare: see [NETWORK.md](NETWORK.md). The official
+> builds always use the built-in network, even if Cloudflare secrets are set.
+> This page is only for someone who wants to run their own Aero server for
+> their own copy (build it with the server's address in
+> `desktopRuntime/resources/assets/minecraft/aeroclient/server.txt`).
 
 The optional Aero server runs on **Cloudflare's free plan** (Workers + Durable
-Objects). The code is in [`worker/`](../worker). GitHub tests it and puts it
-online by itself; you only set it up once.
+Objects). The code is in [`worker/`](../worker). GitHub tests it; it's only put
+online when you run the **Aero Server** workflow by hand on the Actions tab.
 
 ## One-time setup (about 10 minutes)
 

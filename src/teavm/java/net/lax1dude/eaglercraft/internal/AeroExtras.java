@@ -428,7 +428,7 @@ public class AeroExtras {
 
 	// The picture is written straight into the game's own int[] (unwrapIntArray gives its JS view), the usual
 	// Eaglercraft way of getting pixels out of the browser. Returns "" when it worked, or what went wrong.
-	@JSBody(params = { "text", "size", "out" }, script = "try { var c = window.__aeroEmojiCanvas || (window.__aeroEmojiCanvas = document.createElement(\"canvas\"));"
+	@JSBody(params = { "text", "size", "out" }, script = "try { size = Math.floor(Number(size)) || 32; var c = window.__aeroEmojiCanvas || (window.__aeroEmojiCanvas = document.createElement(\"canvas\"));"
 			+ "c.width = size; c.height = size; var g = c.getContext(\"2d\", { willReadFrequently: true }); g.clearRect(0, 0, size, size);"
 			// white, so a computer without a color emoji font still shows a plain (white) emoji, not a black one on the dark menus
 			+ "g.textAlign = \"center\"; g.textBaseline = \"middle\"; g.fillStyle = \"#ffffff\";"
@@ -451,13 +451,13 @@ public class AeroExtras {
 			}
 			if (!emojiLogged) {
 				emojiLogged = true;
-				System.err.println("[emoji] no picture for an emoji: " + problem);
+				System.out.println("[emoji] using the plain emoji font (" + problem + ")"); // not an error: emoji still show
 			}
 			return null;
 		} catch (Throwable t) {
 			if (!emojiLogged) {
 				emojiLogged = true;
-				System.err.println("[emoji] no picture for an emoji: " + t);
+				System.out.println("[emoji] using the plain emoji font (" + t + ")"); // not an error: emoji still show
 			}
 			return null;
 		}

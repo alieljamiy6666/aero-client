@@ -313,7 +313,7 @@ public final class LobbyMenu {
 			PixelIcons.GAUGE.draw(x + 5, fpsY + 4, 1.0F, 0xFFB8C0CC);
 			int fps = Minecraft.getDebugFPS();
 			f.drawStringWithShadow(fps + " FPS", x + 16, fpsY + 4, 0xFFFFFFFF);
-			String ms = fps > 0 ? String.format("%.1f ms", 1000.0F / fps) : "";
+			String ms = fps > 0 ? net.aeroclient.util.TextUtil.oneDecimal(1000.0F / fps) + " ms" : "";
 			small(ms, x + w - 5 - f.getStringWidth(ms) * 0.75F, fpsY + 5, 0xFF8B95A5, 0.75F);
 		}
 		if (clockY >= TOP + 4) {

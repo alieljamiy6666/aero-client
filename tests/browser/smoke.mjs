@@ -322,7 +322,11 @@ async function setupSignUp(page, logs, name) {
   accountOf[name] = user;
   const before = logs.length;
   await click(page, AT.setupName, 400);
-  await page.keyboard.press('Control+A'); // anything already there goes
+  // anything already there goes (the box starts with your in-game name). Not
+  // Ctrl+A: the game checks Ctrl when it handles the key, and a test's Ctrl+A
+  // is already let go by then, so it would type an "A".
+  await page.keyboard.press('End');
+  for (let i = 0; i < 20; i++) await page.keyboard.press('Backspace', { delay: 15 });
   await page.keyboard.type(user, { delay: 40 });
   await page.keyboard.press('Tab');
   await page.keyboard.type('test-password-1', { delay: 30 });

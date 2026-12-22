@@ -59,7 +59,7 @@ public class TntTimerModule extends Module {
 			double x = e.lastTickPosX + (e.posX - e.lastTickPosX) * pt - rm.viewerPosX;
 			double y = e.lastTickPosY + (e.posY - e.lastTickPosY) * pt - rm.viewerPosY + 1.4D;
 			double z = e.lastTickPosZ + (e.posZ - e.lastTickPosZ) * pt - rm.viewerPosZ;
-			String text = String.format("%.1f", left) + "s";
+			String text = net.aeroclient.util.TextUtil.oneDecimal(left) + "s";
 			WorldMarker.label(this.mc, x, y, z, text, f < 1.0F ? color : 0xFF4ADE80, Math.sqrt(d2));
 		}
 		if (any) {
