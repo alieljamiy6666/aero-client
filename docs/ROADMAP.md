@@ -300,10 +300,13 @@ sharing, so it never says "not set up on this copy of Aero Client".
 - Accounts, friends, chats, groups, pictures, voice messages, calls, screen
   sharing and the party all work through free public relays, locked on your
   computer first ([NETWORK.md](NETWORK.md)).
-- Asks before your mic or screen is used; a Voice Calls switch to turn calls
-  off.
-- Next: the new animated log in / sign up screen, Aero Social redesigned with
-  animations, the new add-friend icon, then the party lobby finished.
+- Calls, screen sharing and party voice always go through a free voice relay
+  (Open Relay), so friends never see your IP. Asks before your mic or screen
+  is used; a Voice Calls switch to turn calls off.
+- The new animated log in / sign up screen (and account page), in the
+  first-start setup too.
+- Next: Aero Social redesigned with animations and the new add-friend icon,
+  then the party lobby finished.
 
 ## Step 40 (your Step 8): Play your world with friends → v3.0.0
 

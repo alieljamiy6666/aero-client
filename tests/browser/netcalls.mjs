@@ -5,7 +5,9 @@
 //   node tests/browser/netcalls.mjs
 //
 // Uses tests/browser/nettest.html (a stand-in for the game's Java code) and
-// tests/net/minirelay.mjs (a tiny relay, so no internet is needed).
+// tests/net/minirelay.mjs (a tiny relay, so no internet is needed). Calls go
+// straight between the two pages here; with REAL_RELAY=1 they go through the
+// real free voice relay (Open Relay) like in the game, which needs internet.
 
 import http from "node:http";
 import fs from "node:fs";
@@ -42,6 +44,8 @@ const web = http.createServer((req, res) => {
 });
 await new Promise(r => web.listen(8095, r));
 const relay = await startRelay(7452);
+const REAL = process.env.REAL_RELAY === "1";
+console.log(REAL ? "Calls through the real free voice relay (your IP hidden):" : "Calls straight between the pages (test only):");
 
 const browser = await pw.chromium.launch({
 	channel: process.env.CI ? "chrome" : undefined,
@@ -54,7 +58,7 @@ const errors = [];
 const open = async () => {
 	const p = await ctx.newPage();
 	p.on("pageerror", e => errors.push(e.message));
-	await p.goto("http://localhost:8095/nettest.html?relay=" + encodeURIComponent(relay.url));
+	await p.goto("http://localhost:8095/nettest.html?relay=" + encodeURIComponent(relay.url) + (REAL ? "" : "&direct=1"));
 	return p;
 };
 let ok = true;
@@ -103,7 +107,8 @@ try {
 	await B.click("#answer");
 	await A.waitForFunction(() => AeroCalls.state() === "connected", null, { timeout: 20000 });
 	await B.waitForFunction(() => AeroCalls.state() === "connected", null, { timeout: 20000 });
-	check("a direct call connects (no relay server)", true);
+	const how = await A.evaluate(() => api("/api/turn").then(r => r.data.policy));
+	check(REAL ? "the call connects through the voice relay (policy: " + how + ")" : "the call connects", !REAL || how === "relay");
 	await B.waitForFunction(() => AeroCalls.watching(), null, { timeout: 15000 });
 	check("the shared screen shows up", await B.evaluate(() => !!document.querySelector("video")));
 	await A.waitForFunction(() => !!document.querySelector("audio"), null, { timeout: 10000 }).catch(() => {});

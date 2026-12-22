@@ -406,7 +406,7 @@ public final class Party {
 			JSONArray servers = json.optJSONArray("iceServers");
 			JSONObject o = new JSONObject().put("me", me()).put("muted", muted)
 					.put("iceServers", servers == null ? new JSONArray() : servers)
-					.put("policy", json.optString("policy", "relay")).put("direct", json.optBoolean("direct"));
+					.put("policy", json.optString("policy", "relay"));
 			AeroExtras.partyJoin(o.toString());
 			inVoice = true;
 			sentPeers = "";
@@ -517,10 +517,8 @@ public final class Party {
 			return;
 		}
 		int party = id;
-		String warning = net.aeroclient.account.AeroServer.builtIn()
-				? "Voice goes straight between you and the people in your party, so they can see your internet address (IP),"
-						+ " like in most games. Only party with people you trust."
-				: null;
+		String warning = "Your internet address (IP) stays hidden: voice goes through a relay, locked so only your party"
+				+ " can hear it.";
 		AeroAskScreen.ask(PixelIcons.MIC, "Join the party's voice chat?",
 				"Your browser will ask to use your microphone. Everyone in your party hears you. You can mute or leave any time.",
 				warning, "Join voice", () -> {

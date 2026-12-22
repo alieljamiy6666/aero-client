@@ -47,6 +47,7 @@ deliver it.
 | | Who your friends are, your groups, who you block |
 | | When you're online and your status, only for friends |
 | | Calls ringing, the party, party chat |
+| | Your internet address (IP): calls go through a relay, so friends never see it |
 
 There's no "report" button anymore (there's no one to report to): reporting
 someone **blocks** them.
@@ -56,10 +57,15 @@ someone **blocks** them.
 - They **always ask first**: before you call, answer, share your screen or
   join the party's voice chat, Aero Client asks, and your browser asks to use
   your microphone or which screen to share.
-- Voice and screens go **straight between you and your friend** (there's no
-  relay server for them). That means your friend's computer can see your
-  internet address (IP), like in most games. The ask screen says so. Only call
-  and party with people you trust.
+- **Your internet address (IP) stays hidden.** Voice and screens never go
+  straight to your friend: they always go through a free voice relay
+  ([Open Relay](https://www.metered.ca/tools/openrelay/) by Metered), so your
+  friend only ever sees the relay's address, never yours. The sound and
+  picture are locked end to end, so the relay can't listen or watch.
+- Open Relay needs no sign-up: Aero Client makes a short-lived login for it in
+  your browser. It's free (shared, about 20 GB a month), so if it's ever busy
+  or down, calls say they couldn't connect, and nothing else breaks.
+  Messages, groups and the party don't use it.
 - Don't want calls at all? Turn off **Voice Calls** in Aero Social's settings:
   your mic and screen are never used for calls, and calls to you aren't
   answered.
@@ -76,7 +82,9 @@ Client won't try to get around a school's filter.
   test relay (accounts, friends, chats, groups, pictures, calls ringing, the
   party, remove and block, password change and recovery).
 - `node tests/browser/netcalls.mjs`: real Chrome pages make accounts, chat,
-  have a direct voice call with screen sharing, and join party voice.
+  have a voice call with screen sharing, and join party voice. With
+  `REAL_RELAY=1` the calls go through the real free voice relay (GitHub runs
+  this on every build).
 - `node tests/browser/netgame.mjs URL`: the real game with no server.
 - `node tests/net/publiccheck.mjs`: checks the real public relays (GitHub runs
   it on every build and shows a table in the job summary).

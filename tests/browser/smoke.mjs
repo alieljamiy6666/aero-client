@@ -48,8 +48,9 @@ const AT = {
   setupPrimary: [930, 466], // Get started / Next / Make account (bottom right of the setup's account pages)
   configureNext: [1062, 482], // Next / Finish on the Look & Feel, Mods, Motion Blur and All Done pages
   setupSkip: [266, 466], // "Skip setup" on the setup's Welcome page
-  setupName: [380, 170], // the Username box on the setup's account page
-  setupSaved: [196, 321], // "I saved my recovery code" tick box
+  setupName: [840, 203], // the Username box on the log in / sign up screen (opens after Get started)
+  setupSaved: [632, 308], // "I saved my recovery code" tick on that screen, after signing up
+  setupContinue: [840, 419], // Continue on that screen, after signing up
   singleplayer: [582, 222],
   aeroSettings: [582, 318],
   lowEnd: [683, 351],
@@ -321,6 +322,7 @@ async function setupSignUp(page, logs, name) {
   accountOf[name] = user;
   const before = logs.length;
   await click(page, AT.setupName, 400);
+  await page.keyboard.press('Control+A'); // anything already there goes
   await page.keyboard.type(user, { delay: 40 });
   await page.keyboard.press('Tab');
   await page.keyboard.type('test-password-1', { delay: 30 });
@@ -341,7 +343,7 @@ async function setupSignUp(page, logs, name) {
     return 'ACCOUNT SIGN-UP FAILED';
   }
   await click(page, AT.setupSaved, 400);
-  await click(page, AT.setupPrimary, 1000); // Next (after the recovery code)
+  await click(page, AT.setupContinue, 1000); // Continue (after the recovery code)
   await configure(page, name);
   return 'account made';
 }

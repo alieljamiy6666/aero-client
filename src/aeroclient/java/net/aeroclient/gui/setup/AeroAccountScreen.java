@@ -42,7 +42,7 @@ public class AeroAccountScreen extends GuiScreen {
 
 	/** The right screen for the account button: manage when logged in, else make one / log in. */
 	public static GuiScreen open(GuiScreen parent) {
-		return AeroAccount.isLoggedIn() ? new AeroAccountScreen(parent) : new AeroSetupScreen(parent, true);
+		return new AeroLoginScreen(parent, AeroAccount.getUsername().isEmpty()); // your account, or log in / sign up
 	}
 
 	@Override
@@ -53,8 +53,9 @@ public class AeroAccountScreen extends GuiScreen {
 	@Override
 	public void initGui() {
 		Keyboard.enableRepeatEvents(true);
-		if (!AeroAccount.isLoggedIn()) {
-			this.mc.displayGuiScreen(new AeroSetupScreen(this.parent, true));
+		// the new account screen does it all now (log in, sign up, password, log out, delete)
+		this.mc.displayGuiScreen(new AeroLoginScreen(this.parent, AeroAccount.getUsername().isEmpty()));
+		if (this.mc.currentScreen != this) {
 			return;
 		}
 		this.cardW = Math.min(320, this.width - 16);

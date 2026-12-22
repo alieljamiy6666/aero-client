@@ -6,12 +6,14 @@
      game's Java code does (Social, Calls, Party) but with the built-in network
      (aeronet.js) instead of an Aero server, so accounts, the live connection,
      a direct voice call with screen sharing and the party's voice chat are
-     tested together in a real browser. -->
+     tested together in a real browser. Add &direct=1 to skip the voice relay
+     (for tests with no internet); without it, calls use the real free relay. -->
 <button id="call">call</button> <button id="answer">answer</button>
 <pre id="log"></pre>
 <script>
 var q = new URLSearchParams(location.search);
 window.AERO_RELAYS = [q.get("relay")];
+if (q.get("direct")) window.AERO_TEST_DIRECT = true; // straight between the two pages (tests on this computer only)
 </script>
 <script src="aeronet.js"></script>
 <script src="calls.js"></script>
@@ -52,8 +54,7 @@ setInterval(function () {
 		if (m.type === "call-answer" && m.accept) {
 			api("/api/turn").then(function (r) {
 				var j = r.data;
-				AeroCalls.start({ id: callId, peer: peer, caller: true, kind: "screen", iceServers: j.iceServers, policy: j.policy,
-					direct: j.direct });
+				AeroCalls.start({ id: callId, peer: peer, caller: true, kind: "screen", iceServers: j.iceServers, policy: j.policy });
 			});
 		}
 		if (m.type === "rtc") AeroCalls.signal(m.data);
@@ -76,15 +77,14 @@ document.getElementById("answer").onclick = function () {
 	api("/api/turn").then(function (r) {
 		var j = r.data;
 		send({ type: "call-answer", to: peer, id: callId, accept: true, kind: "screen" });
-		AeroCalls.start({ id: callId, peer: peer, caller: false, kind: "screen", iceServers: j.iceServers, policy: j.policy,
-			direct: j.direct });
+		AeroCalls.start({ id: callId, peer: peer, caller: false, kind: "screen", iceServers: j.iceServers, policy: j.policy });
 	});
 };
 window.hangUp = function () { send({ type: "call-end", to: peer, id: callId }); AeroCalls.hangup(); };
 function joinVoice() {
 	return api("/api/turn").then(function (r) {
 		var j = r.data;
-		AeroParty.join({ me: me, iceServers: j.iceServers, policy: j.policy, direct: j.direct });
+		AeroParty.join({ me: me, iceServers: j.iceServers, policy: j.policy });
 		return api("/api/party/voice", { voice: true, muted: false });
 	}).then(function (r) { party = r.data.party; AeroParty.peers(voicePeers()); log("in voice"); });
 }

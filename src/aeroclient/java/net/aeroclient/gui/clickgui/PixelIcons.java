@@ -230,6 +230,39 @@ public final class PixelIcons {
 			"#.####..",
 			"........");
 
+	/** An open eye: "show password". */
+	public static final Icon EYE = new Icon(
+			"........",
+			"..####..",
+			".#....#.",
+			"#..##..#",
+			"#..##..#",
+			".#....#.",
+			"..####..",
+			"........");
+
+	/** A key: the recovery code. */
+	public static final Icon KEY = new Icon(
+			".###....",
+			"#...#...",
+			"#...####",
+			"#...#.#.",
+			".###..#.");
+
+	/** Add a friend: a person (outline) with a circled plus, Aero style. */
+	public static final Icon ADD_FRIEND = new Icon(
+			"..###.......",
+			".#...#......",
+			".#...#......",
+			"..###.......",
+			".......###..",
+			".####.#...#.",
+			"#....#..#..#",
+			"#....#.###.#",
+			"####.#..#..#",
+			"......#...#.",
+			".......###..");
+
 	public static final Icon PHONE = new Icon(
 			"##.....",
 			"###....",

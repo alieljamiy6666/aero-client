@@ -13,8 +13,8 @@ import net.minecraft.client.gui.GuiScreen;
 /**
  * "Are you sure?" before Aero Client turns on your microphone or shares your
  * screen: a call, answering one, sharing your screen and joining the party's
- * voice chat all ask first. It pops in over whatever was open and goes back
- * to it after.
+ * voice chat all ask first. A green note (with a lock) can say what stays
+ * private. It pops in over whatever was open and goes back to it after.
  */
 public class AeroAskScreen extends GuiScreen {
 
@@ -40,7 +40,7 @@ public class AeroAskScreen extends GuiScreen {
 		this.onYes = onYes;
 	}
 
-	/** Asks over the screen that's open now. {@code warning} (may be null) shows in a yellow box. */
+	/** Asks over the screen that's open now. {@code warning} (a privacy note, may be null) shows in a green box. */
 	public static void ask(PixelIcons.Icon icon, String title, String body, String warning, String yes, Runnable onYes) {
 		Minecraft mc = Minecraft.getMinecraft();
 		GuiScreen now = mc.currentScreen instanceof AeroAskScreen ? ((AeroAskScreen) mc.currentScreen).parent : mc.currentScreen;
@@ -118,12 +118,12 @@ public class AeroAskScreen extends GuiScreen {
 		if (!this.warnLines.isEmpty()) {
 			y += 4;
 			float wh = this.warnLines.size() * 10 + 8;
-			RenderUtil.roundedRect(this.cardX + 14, y, this.cardW - 28, wh, 6, Theme.withAlpha(0xFFFBBF24, 0.13F * a));
-			RenderUtil.roundedOutline(this.cardX + 14, y, this.cardW - 28, wh, 6, 1.0F, Theme.withAlpha(0xFFFBBF24, 0.5F * a));
-			PixelIcons.INFO.draw(this.cardX + 19, y + 5, 1.0F, Theme.withAlpha(0xFFFBBF24, a));
+			RenderUtil.roundedRect(this.cardX + 14, y, this.cardW - 28, wh, 6, Theme.withAlpha(0xFF22C55E, 0.12F * a));
+			RenderUtil.roundedOutline(this.cardX + 14, y, this.cardW - 28, wh, 6, 1.0F, Theme.withAlpha(0xFF22C55E, 0.5F * a));
+			PixelIcons.LOCK.draw(this.cardX + 19, y + 5, 1.0F, Theme.withAlpha(0xFF4ADE80, a));
 			float ty = y + 4;
 			for (String l : this.warnLines) {
-				Widgets.text(this.fontRendererObj, l, this.cardX + 30, ty, 0xFFFDE68A, a);
+				Widgets.text(this.fontRendererObj, l, this.cardX + 30, ty, 0xFFBBF7D0, a);
 				ty += 10;
 			}
 		}

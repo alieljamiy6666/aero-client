@@ -184,6 +184,12 @@ jobs:
           sleep 2
           xvfb-run -a -s "-screen 0 1920x1080x24" node tests/browser/netgame.mjs http://localhost:8081/play.html
 
+      # A call, screen sharing and party voice through the real free voice relay (Open Relay),
+      # like in the game: your IP stays hidden. Only a warning if that free service is down.
+      - name: Check calls through the free voice relay (IP hidden)
+        continue-on-error: true
+        run: REAL_RELAY=1 xvfb-run -a node tests/browser/netcalls.mjs
+
       # Can the real public relays be reached, and do they take our (locked) messages?
       # Only a warning if some don't: the built-in network uses all of them at once.
       - name: Check the free public relays the built-in network uses

@@ -31,11 +31,21 @@ message is gone.
   another computer.
 - **Friend codes** like `Ali#K7Q2M9`, for adding someone whose name is taken
   twice.
+- **Your IP stays hidden on calls:** voice calls, screen sharing and party
+  voice always go through a free voice relay (Open Relay, no sign-up), so
+  friends never see your internet address. The sound and picture are locked
+  end to end.
 - **Asks first** before your microphone or screen is used: before you call,
-  answer a call, share your screen or join the party's voice chat, with a
-  note that the friend can see your internet address (IP) on a direct call.
+  answer a call, share your screen or join the party's voice chat.
 - **Voice Calls** switch in Aero Social's settings: off means your mic and
   screen are never used for calls.
+- **New log in / sign up screen**: you stand in the 3D lobby (looking at your
+  mouse, with your name tag changing as you type) and a glass card slides
+  in with Log in | Sign up tabs, boxes with icons, show/hide password, a
+  password strength bar, a shake when something's wrong, and confetti, a hop
+  and a spin when it works. Then your friend code and recovery code (with
+  Copy). Your account page (password, log out, delete) has the same look.
+  The first-start setup uses it too.
 - The 3D **Party Lobby** main menu (your party standing in a Minecraft
   world) as a preview: Aero Settings > Main Menu. It becomes the normal menu
   when it's finished.

@@ -1889,8 +1889,35 @@
 
 	// ---------------- the requests ----------------
 
-	const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }], policy: "all",
-		direct: true };
+	// Calls, screen sharing and party voice ONLY go through a relay (TURN, policy "relay"), so friends never
+	// see your internet address (IP): they only see the relay's. The sound and picture are locked end to end
+	// (WebRTC's DTLS-SRTP), so the relay can't listen or watch. Open Relay (by Metered) is free and needs no
+	// sign-up: its "static auth" secret is public, and this makes a short-lived login from it, the standard
+	// TURN REST API way (user = "expiry:name", password = base64(HMAC-SHA1(secret, user))).
+	const OPEN_RELAY = { host: "staticauth.openrelay.metered.ca", secret: "openrelayprojectsecret" };
+
+	async function turnServers() {
+		// your own relay instead: localStorage "aeroTurn" = a JSON list of iceServers (or window.AERO_TURN)
+		try {
+			const v = root.localStorage && root.localStorage.getItem("aeroTurn");
+			const l = v ? JSON.parse(v) : null;
+			if (Array.isArray(l) && l.length) return l;
+		} catch (e) {}
+		if (Array.isArray(root.AERO_TURN) && root.AERO_TURN.length) return root.AERO_TURN;
+		const user = (secs() + 6 * 3600) + ":aero" + hex(rand(4));
+		const k = await subtle.importKey("raw", utf8(OPEN_RELAY.secret), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+		const pass = b64(new Uint8Array(await subtle.sign("HMAC", k, utf8(user))));
+		const h = OPEN_RELAY.host;
+		return [{ urls: ["turn:" + h + ":80", "turn:" + h + ":80?transport=tcp", "turn:" + h + ":443",
+			"turns:" + h + ":443?transport=tcp"], username: user, credential: pass }];
+	}
+
+	async function ice() {
+		// only for tests on this computer: straight between two pages, no relay
+		const local = root.location && /^(localhost|127\.0\.0\.1)$/.test(root.location.hostname);
+		if (root.AERO_TEST_DIRECT && local) return { iceServers: [], policy: "all" };
+		return { iceServers: await turnServers(), policy: "relay" };
+	}
 
 	const stats = { requests: {}, delivered: 0 };
 
@@ -1932,7 +1959,7 @@
 		if (path === "/api/groups/add") return S.addToGroup(b);
 		if (path === "/api/groups/leave") return S.leaveGroup(b);
 		if (path === "/api/groups/rename") return S.renameGroup(b);
-		if (path === "/api/turn") return ok(ICE);
+		if (path === "/api/turn") return ok(await ice());
 		if (path === "/api/presence") return ok({ players: [] }); // no "who's on this server" without a server
 		if (path.startsWith("/api/party")) return S.partyApi(path, b);
 		return bad(404, "Not found.");

@@ -127,16 +127,12 @@ public final class Calls {
 	// ---------------- what the player does ----------------
 
 	/**
-	 * What to say about your internet address before your voice or screen goes
-	 * straight to someone (the built-in network has no relay in between), or
-	 * null when calls go through the Aero server's relay.
+	 * Calls always go through a relay (never straight to the friend), so this
+	 * is true: say so where the player decides.
 	 */
-	static String directWarning(String who) {
-		if (!net.aeroclient.account.AeroServer.builtIn()) {
-			return null;
-		}
-		return "Calls go straight between you and " + who + ", so " + who + " can see your internet address (IP), like in"
-				+ " most games. Only call people you trust.";
+	static String privacyNote(String who) {
+		return "Your internet address (IP) stays hidden: calls go through a relay, locked so only " + who
+				+ " can hear and see them.";
 	}
 
 	/** The call buttons: asks first, then rings them. */
@@ -149,12 +145,12 @@ public final class Calls {
 			AeroAskScreen.ask(PixelIcons.SCREEN, "Share your screen with " + name + "?",
 					"You'll pick a tab, window or screen to show. " + name + " sees it until you press Stop. Your mic is on"
 							+ " too (you can mute it).",
-					directWarning(name), "Share", () -> call(name, true));
+					privacyNote(name), "Share", () -> call(name, true));
 		} else {
 			AeroAskScreen.ask(PixelIcons.PHONE, "Call " + name + "?",
 					"Your browser will ask to use your microphone. " + name + " hears you once they answer. You can mute"
 							+ " or hang up any time.",
-					directWarning(name), "Call", () -> call(name, false));
+					privacyNote(name), "Call", () -> call(name, false));
 		}
 	}
 
@@ -168,7 +164,7 @@ public final class Calls {
 		AeroAskScreen.ask(screen ? PixelIcons.SCREEN : PixelIcons.PHONE, "Answer " + who + "'s call?",
 				(screen ? who + " wants to show you their screen. " : "") + "Your browser will ask to use your microphone. "
 						+ who + " hears you once you answer. You can mute or hang up any time.",
-				directWarning(who), "Answer", () -> {
+				privacyNote(who), "Answer", () -> {
 					if (state == State.RINGING_IN && who.equals(peer)) {
 						accept();
 					}
@@ -183,8 +179,8 @@ public final class Calls {
 		}
 		String who = peer;
 		AeroAskScreen.ask(PixelIcons.SCREEN, "Share your screen with " + who + "?",
-				"You'll pick a tab, window or screen to show. " + who + " sees it until you press Stop.", null, "Share",
-				Calls::toggleShare);
+				"You'll pick a tab, window or screen to show. " + who + " sees it until you press Stop.", privacyNote(who),
+				"Share", Calls::toggleShare);
 	}
 
 	/** Rings a friend. {@code screen} = start by sharing your screen. */
@@ -324,7 +320,7 @@ public final class Calls {
 			}
 			JSONArray servers = json.optJSONArray("iceServers");
 			then.got(new JSONObject().put("iceServers", servers == null ? new JSONArray() : servers)
-					.put("policy", json.optString("policy", "relay")).put("direct", json.optBoolean("direct")).toString());
+					.put("policy", json.optString("policy", "relay")).toString());
 		});
 	}
 

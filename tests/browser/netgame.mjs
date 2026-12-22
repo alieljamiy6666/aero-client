@@ -28,7 +28,7 @@ const URL_ = process.argv[2] || "http://localhost:8080/play.html";
 const W = 1166, H = 518;
 const AT = { // same places as tests/browser/smoke.mjs
 	profileDone: [581, 441], keepUsername: [580, 388], understand: [580, 336], setupPrimary: [930, 466],
-	configureNext: [1062, 482], setupName: [380, 170], setupSaved: [196, 321],
+	configureNext: [1062, 482], setupName: [840, 203], setupSaved: [632, 308], setupContinue: [840, 419],
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -106,6 +106,7 @@ try {
 	const user = "NetGame" + Math.floor(Math.random() * 100000);
 	const before = logs.length;
 	await click(page, AT.setupName, 400);
+	await page.keyboard.press("Control+A");
 	await page.keyboard.type(user, { delay: 40 });
 	await page.keyboard.press("Tab");
 	await page.keyboard.type("net-test-password-1", { delay: 30 });
@@ -117,7 +118,7 @@ try {
 	await shot(page, "net 2 recovery code");
 	check("an account made in the game's own setup (built-in network)", made);
 	await click(page, AT.setupSaved, 400);
-	await click(page, AT.setupPrimary, 1000);
+	await click(page, AT.setupContinue, 1000);
 	for (let i = 0; i < 4; i++) await click(page, AT.configureNext, i === 3 ? 2500 : 700);
 	await sleep(3000);
 	await shot(page, "net 3 main menu");

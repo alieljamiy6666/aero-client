@@ -6,7 +6,9 @@
 + Accounts, chat and party work with no setup
 + Messages are locked before they leave you
 + Friend codes like Ali#K7Q2M9
++ Calls hide your IP (they go through a relay)
 + Asks before using your mic or screen
++ New animated log in and sign up screen
 + Party Lobby menu preview (Aero Settings)
 
 # 2.9.1 | The party, like the photo

@@ -236,7 +236,11 @@ public class AeroSetupScreen extends GuiScreen {
 	private void next() {
 		switch (this.page) {
 			case WELCOME:
-				show(Page.ACCOUNT, 1);
+				if (!this.accountOnly && AeroServer.isSetUp() && !AeroAccount.isLoggedIn()) {
+					openLogin(); // the new log in / sign up screen
+				} else {
+					show(Page.ACCOUNT, 1);
+				}
 				break;
 			case ACCOUNT:
 			case RECOVERY_CODE:
@@ -285,6 +289,21 @@ public class AeroSetupScreen extends GuiScreen {
 			default:
 				break;
 		}
+	}
+
+	/** Log in / sign up on the new screen, then carry on with the setup (or as a guest, or back to Welcome). */
+	private void openLogin() {
+		AeroSetupScreen me = this;
+		this.mc.displayGuiScreen(new AeroLoginScreen(this, true).setup(() -> {
+			this.mc.displayGuiScreen(me);
+			configure();
+		}, () -> {
+			this.mc.displayGuiScreen(me);
+			guest();
+		}, () -> {
+			this.mc.displayGuiScreen(me);
+			show(Page.WELCOME, -1);
+		}));
 	}
 
 	private void guest() {

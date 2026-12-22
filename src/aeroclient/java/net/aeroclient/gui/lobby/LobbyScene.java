@@ -45,6 +45,8 @@ public final class LobbyScene {
 		public float x, z;
 		public float tagX, tagY, footX, footY, top, bottom, left, right;
 		public boolean visible;
+		/** Extra movement: lift (blocks up, for a hop) and spin (degrees around), for screens that animate you. */
+		public float lift, spin;
 
 		public Spot(String name, ResourceLocation skin, boolean slim, ResourceLocation cape, boolean you) {
 			this.name = name;
@@ -286,7 +288,8 @@ public final class LobbyScene {
 		GlStateManager.translate(s.x, 0.0F, s.z);
 		// face the camera, turned a little toward the middle (like players in a lobby)
 		float face = (float) Math.toDegrees(Math.atan2(this.camX - s.x, this.camZ - s.z)) * 0.6F;
-		GlStateManager.rotate(180.0F - face, 0.0F, 1.0F, 0.0F);
+		GlStateManager.translate(0.0F, s.lift, 0.0F);
+		GlStateManager.rotate(180.0F - face + s.spin, 0.0F, 1.0F, 0.0F);
 		GlStateManager.scale(-1.0F, -1.0F, 1.0F);
 		GlStateManager.translate(0.0F, -1.501F, 0.0F);
 		float age = time / 50.0F + s.name.hashCode() % 97;

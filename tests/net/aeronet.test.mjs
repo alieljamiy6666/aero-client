@@ -256,8 +256,15 @@ test("calls ring the friend (only friends who are online)", async () => {
 	ali.send({ type: "call", to: "Stranger", id: "c2", kind: "voice" });
 	const f = await ali.waitFor(e => e.type === "call-failed");
 	assert.equal(f.id, "c2");
+	// voice and screens only ever go through the relay, so friends never see your IP
 	const t = await ali.call("/api/turn");
-	assert.equal(t.data.direct, true);
+	assert.equal(t.data.policy, "relay");
+	const srv = t.data.iceServers[0];
+	assert.ok(srv.urls.some(u => u.startsWith("turn:staticauth.openrelay.metered.ca")));
+	assert.match(srv.username, /^\d+:aero[0-9a-f]+$/);
+	assert.ok(Number(srv.username.split(":")[0]) > Date.now() / 1000, "the relay login hasn't run out");
+	const crypto = await import("node:crypto");
+	assert.equal(srv.credential, crypto.createHmac("sha1", "openrelayprojectsecret").update(srv.username).digest("base64"));
 	assert.ok(!JSON.stringify(relay.events).includes("v=0 test"));
 });
 

@@ -112,9 +112,9 @@
 		pendingScreen = null;
 		hangup();
 		outbox = [];
-		// "all" (straight between the two players) for the built-in network, which has no relay: the player
-		// agreed to that first. Otherwise only for tests on this computer.
-		var policy = o.policy === "all" && (o.direct === true || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? "all" : "relay";
+		// always through the relay, so the other player never sees your internet address (IP);
+		// "all" (straight between two pages) only for tests on this computer
+		var policy = o.policy === "all" && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "all" : "relay";
 		if (policy === "relay" && (!o.iceServers || !o.iceServers.length)) {
 			setState("error:No call relay");
 			return;
