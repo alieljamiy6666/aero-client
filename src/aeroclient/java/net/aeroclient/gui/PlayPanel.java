@@ -168,7 +168,6 @@ public final class PlayPanel {
 		float textX = ix + icon + 5, textW = x + w - pad - textX;
 
 		boolean party = Party.inParty() && Party.members().size() >= 2;
-		boolean bring = multiplayer && party && Party.isLeader();
 		if (multiplayer) {
 			ServerStatus st = status();
 			ResourceLocation pic = st.icon();
@@ -210,16 +209,39 @@ public final class PlayPanel {
 			small(TextUtil.trim(f, "Saved in this browser", (int) (textW / 0.75F)), textX, iy + icon / 2.0F + 2, 0xFF94A3B8, 0.75F);
 		}
 
-		// the big Play button, full width
-		boolean hoverPlay = Widgets.inside(mouseX, mouseY, ix, playY, iw, playH);
 		int play = Theme.mix(Theme.accent, 0xFF000000, 0.22F); // a bit deeper than the accent, so the white text stands out
-		RenderUtil.roundedRect(ix, playY, iw, playH, 6.0F, hoverPlay ? Theme.mix(play, 0xFFFFFFFF, 0.15F) : play);
-		String label = bring ? "Play with party" : "Play";
-		Widgets.textCentered(f, label, ix + iw / 2.0F, playY + playH / 2.0F - 4, 0xFFFFFFFF, 1.0F);
-		hit(ix, playY, iw, playH, this::play, !multiplayer
-				? (party ? "Your worlds, just for you (playing a world with the party comes with Host World)" : "Your worlds")
-				: bring ? "Takes your whole party to " + pickedName
-						: party ? "Joins by yourself: only " + Party.leader() + " (the leader) brings the party" : "Join " + pickedName);
+		if (multiplayer && party) {
+			// in a party, like the photo: "Play together" (the leader takes everyone) and "Play" (just you)
+			float gap = 4, tw2 = (iw - gap) * 0.62F, pw2 = iw - gap - tw2;
+			boolean lead = Party.isLeader();
+			boolean hoverT = lead && Widgets.inside(mouseX, mouseY, ix, playY, tw2, playH);
+			if (lead) {
+				float pulse = 0.5F + 0.5F * (float) Math.sin(System.currentTimeMillis() / 500.0D);
+				RenderUtil.glow(ix, playY, tw2, playH, 6, 3 + 3 * pulse, Theme.withAlpha(Theme.accent, 0.35F));
+			}
+			RenderUtil.roundedRect(ix, playY, tw2, playH, 6.0F, !lead ? Theme.mix(play, 0xFF1A2230, 0.6F)
+					: hoverT ? Theme.mix(play, 0xFFFFFFFF, 0.15F) : play);
+			String together = "Play together";
+			float k = Math.min(1.0F, (tw2 - 8) / Math.max(1, f.getStringWidth(together)));
+			small(together, ix + (tw2 - f.getStringWidth(together) * k) / 2.0F, playY + playH / 2.0F - 4 * k,
+					lead ? 0xFFFFFFFF : 0xFF94A3B8, k);
+			hit(ix, playY, tw2, playH, lead ? () -> play(true) : () -> { }, lead ? "Takes your whole party to " + pickedName
+					: "Only " + Party.leader() + " (the leader) can take the party");
+			float px2 = ix + tw2 + gap;
+			boolean hoverP = Widgets.inside(mouseX, mouseY, px2, playY, pw2, playH);
+			RenderUtil.roundedRect(px2, playY, pw2, playH, 6.0F, hoverP ? 0xFF3A4658 : 0xFF2B3646);
+			RenderUtil.roundedRect(px2 + 1, playY + 1, pw2 - 2, playH - 2, 5.0F, hoverP ? 0xFF1E2733 : 0xFF141B25);
+			Widgets.textCentered(f, "Play", px2 + pw2 / 2.0F, playY + playH / 2.0F - 4, 0xFFE2E8F0, 1.0F);
+			hit(px2, playY, pw2, playH, () -> play(false), "Join " + pickedName + " by yourself");
+		} else {
+			// the big Play button, full width
+			boolean hoverPlay = Widgets.inside(mouseX, mouseY, ix, playY, iw, playH);
+			RenderUtil.roundedRect(ix, playY, iw, playH, 6.0F, hoverPlay ? Theme.mix(play, 0xFFFFFFFF, 0.15F) : play);
+			Widgets.textCentered(f, "Play", ix + iw / 2.0F, playY + playH / 2.0F - 4, 0xFFFFFFFF, 1.0F);
+			hit(ix, playY, iw, playH, () -> play(false), !multiplayer
+					? (party ? "Your worlds, just for you (playing a world with the party comes with Host World)" : "Your worlds")
+					: "Join " + pickedName);
+		}
 
 		// Recent: your recent servers as little pictures, and All
 		small("Recent", ix, rowY + 4, 0xFF8B95A5, 0.75F);
@@ -289,13 +311,14 @@ public final class PlayPanel {
 		return false;
 	}
 
-	private void play() {
+	/** Plays the picked server (or opens your worlds). {@code together}: the leader takes the whole party along. */
+	private void play(boolean together) {
 		if (!multiplayer) {
 			this.mc.displayGuiScreen(new GuiScreenIntegratedServerStartup(this.screen));
 			return;
 		}
 		String address = pickedAddress, name = pickedName;
-		if (Party.inParty() && Party.members().size() >= 2 && Party.isLeader()) {
+		if (together && Party.inParty() && Party.members().size() >= 2 && Party.isLeader()) {
 			String full = address.contains("://") ? address : "wss://" + address;
 			Party.play(full, name, (ok, msg, j) -> {
 				if (!ok) {
