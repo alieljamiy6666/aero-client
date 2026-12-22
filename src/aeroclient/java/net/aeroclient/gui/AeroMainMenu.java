@@ -383,7 +383,7 @@ public class AeroMainMenu extends GuiMainMenu {
 			}
 		}
 		if (mouseButton == 0 && !this.quickOpen && !this.accountOpen && this.partyBar != null) {
-			if (this.partyBar.click(mouseX, mouseY) || this.playPanel.click(mouseX, mouseY)) {
+			if (this.partyBar.click(mouseX, mouseY)) {
 				return;
 			}
 		}
@@ -508,12 +508,9 @@ public class AeroMainMenu extends GuiMainMenu {
 			button.func_191745_a(this.mc, mouseX, mouseY, partialTicks);
 		}
 		drawButtonIcons();
-		// the Friends Party (bottom left) and the play panel (bottom right, under your account), like the photo
+		// bottom left: "Press P to open Social", and the party bar while you're in a call (or invited to a party).
+		// (No Singleplayer | Multiplayer card here: the buttons do that. The party lobby has its own.)
 		this.partyBar.draw(8, this.height - 24, this.width / 2 - 22, mouseX, mouseY);
-		int sw = sideW();
-		float pw = sw, px = this.width - 8 - pw;
-		float py = this.accountButton.yPosition + 24, ph = this.height - 15 - py;
-		this.playPanel.draw(px, py, pw, ph, mouseX, mouseY);
 
 		drawCorner(mouseX, mouseY);
 		if (this.quickOpen) {
@@ -532,7 +529,6 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.fontRendererObj.drawStringWithShadow(this.mojangText, this.mojangTextX, this.height - 10, 0xFFB0B0B0);
 
 		this.partyBar.drawPopup(mouseX, mouseY, this.width, this.height);
-		this.playPanel.drawOverlay(mouseX, mouseY, this.width, this.height);
 
 		if (a < 1.0F) { // gentle fade-in when the menu opens
 			Gui.drawRect(0, 0, this.width, this.height, Theme.withAlpha(Theme.background, 1.0F - a));

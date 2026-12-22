@@ -114,7 +114,12 @@ public final class PartyBar {
 		// work out what goes in the bar first, so the hint box can match its width
 		List<Runnable> parts = new ArrayList<>();
 		float bw;
-		if (!AeroServer.isSetUp() || !AeroAccount.isLoggedIn()) {
+		boolean invited = AeroServer.isSetUp() && AeroAccount.isLoggedIn() && !Party.invites().isEmpty() && this.popup == null;
+		if (!invited && !inCall()) {
+			// on the normal main menu the bar only shows while you're in a call (or someone invites you to a party);
+			// the "Press P to open Social" box takes its place
+			bw = 0;
+		} else if (!AeroServer.isSetUp() || !AeroAccount.isLoggedIn()) {
 			String sub = AeroServer.isSetUp() ? "Log in for parties" : "Parties work in the browser";
 			float cw = cardWidth(me, sub, false);
 			bw = 2 + cw + 2;
@@ -220,7 +225,7 @@ public final class PartyBar {
 		// the "Press P to open Social" box, like the photo
 		String hint = "Press " + SocialModule.keyName() + " to open Social";
 		this.w = Math.min(maxW, Math.max(bw, f.getStringWidth(hint) + 24));
-		this.hintY = this.y - GAP - HINT_H;
+		this.hintY = parts.isEmpty() ? bottom - HINT_H : this.y - GAP - HINT_H;
 		boolean hoverHint = Widgets.inside(mouseX, mouseY, this.x, this.hintY, this.w, HINT_H);
 		RenderUtil.roundedRect(this.x, this.hintY, this.w, HINT_H, 5.0F, hoverHint ? 0xE0222B38 : 0xCC111823);
 		PixelIcons.CHAT.draw(this.x + 6, this.hintY + 3, 1.0F, 0xFFB8C0CC);
@@ -228,7 +233,9 @@ public final class PartyBar {
 		hit(this.x, this.hintY, this.w, HINT_H, () -> this.mc.displayGuiScreen(new AeroSocialScreen(this.screen)), null);
 
 		// the bar
-		RenderUtil.roundedRect(this.x, this.y, Math.max(this.w, bw), H, 6.0F, 0xCC111823);
+		if (!parts.isEmpty()) {
+			RenderUtil.roundedRect(this.x, this.y, Math.max(this.w, bw), H, 6.0F, 0xCC111823);
+		}
 		for (Runnable r : parts) {
 			r.run();
 		}
@@ -238,6 +245,11 @@ public final class PartyBar {
 				Widgets.handCursor();
 			}
 		}
+	}
+
+	/** In a call: a voice call with a friend, or the party's voice chat. */
+	private static boolean inCall() {
+		return Calls.state() != Calls.State.IDLE || Party.inVoice();
 	}
 
 	// ---------------- the lobby's bar (the party lobby main menu) ----------------
