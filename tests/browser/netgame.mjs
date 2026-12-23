@@ -28,7 +28,7 @@ const URL_ = process.argv[2] || "http://localhost:8080/play.html";
 const W = 1166, H = 518;
 const AT = { // same places as tests/browser/smoke.mjs
 	profileDone: [581, 441], keepUsername: [580, 388], understand: [580, 336], setupPrimary: [930, 466],
-	configureNext: [1062, 482], setupName: [840, 203], setupSaved: [632, 308], setupContinue: [840, 419],
+	configureNext: [1062, 482], setupName: [840, 203], setupSaved: [632, 344], setupContinue: [840, 419],
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 

@@ -26,7 +26,7 @@ const W = 1166, H = 518;
 const AT = {
 	// first start (same as netgame.mjs)
 	profileDone: [581, 441], keepUsername: [580, 388], understand: [580, 336], setupPrimary: [930, 466],
-	configureNext: [1062, 482], setupName: [840, 203], setupSaved: [632, 308], setupContinue: [840, 419],
+	configureNext: [1062, 482], setupName: [840, 203], setupSaved: [632, 344], setupContinue: [840, 419],
 	// Host World
 	hostButton: [127, 239], createNew: [740, 433], createNewWorld: [581, 227], worldName: [580, 139], createWorld: [421, 481],
 	startHosting: [832, 463], joinInvite: [287, 448],
