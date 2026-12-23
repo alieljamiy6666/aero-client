@@ -931,6 +931,16 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 			this.movementInput.field_192832_b *= 0.3F;
 		}
 
+		// Aero Client (Minecraft 1.20): Swift Sneak: sneaking (or crawling) at 0.3 + 0.15 per level
+		int swift = net.minecraft.enchantment.EnchantmentHelper.getMaxEnchantmentLevel(
+				net.minecraft.enchantment.Enchantment.getEnchantmentByLocation("swift_sneak"), this);
+
+		if (swift > 0 && (this.movementInput.sneak || this.aeroIsCrawling()) && !this.isRiding()) {
+			float m = Math.min(1.0F, 0.3F + 0.15F * swift) / 0.3F;
+			this.movementInput.moveStrafe *= m;
+			this.movementInput.field_192832_b *= m;
+		}
+
 		boolean flag3 = false;
 
 		if (this.autoJumpTime > 0) {

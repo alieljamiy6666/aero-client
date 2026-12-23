@@ -16,6 +16,12 @@ public class WorldGenLiquids extends WorldGenerator {
 	}
 
 	public boolean generate(World worldIn, EaglercraftRandom rand, BlockPos position) {
+		if (net.minecraft.world.gen.structure.MapGenAncientCity.nearCity(worldIn,
+				new net.minecraft.world.gen.structure.StructureBoundingBox(position, position), 3)) {
+			// Aero Client (1.20): no springs pouring into ancient cities
+			return false;
+		}
+
 		if (!isStone(worldIn.getBlockState(position.up()).getBlock())) {
 			return false;
 		} else if (!isStone(worldIn.getBlockState(position.down()).getBlock())) {

@@ -184,6 +184,7 @@ public final class AeroModels {
 			more.add(sign);
 		}
 		more.add(net.minecraft.block.BlockGlowLichen.BLOCKS[0]);
+		more.add(net.minecraft.block.BlockSculk.Vein.VEINS[0]);
 		more.add(net.minecraft.block.BlockDripleaf.BIG_DRIPLEAF);
 		more.add(net.minecraft.block.BlockDripleaf.SMALL_DRIPLEAF);
 		more.add(net.minecraft.block.AeroBlocks120c.RESPAWN_ANCHOR);
@@ -256,6 +257,11 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.PIGLIN_BANNER_PATTERN);
 		moreItems.add(net.minecraft.item.AeroItems.POWDER_SNOW_BUCKET);
 		moreItems.add(net.minecraft.item.AeroItems.GOAT_HORN);
+		moreItems.add(net.minecraft.item.AeroItems.ECHO_SHARD);
+		moreItems.add(net.minecraft.item.AeroItems.RECOVERY_COMPASS);
+		moreItems.add(net.minecraft.item.AeroItems.DISC_FRAGMENT_5);
+		moreItems.add(net.minecraft.item.AeroItems.MUSIC_DISC_5);
+		moreItems.add(net.minecraft.item.AeroItems.MUSIC_DISC_OTHERSIDE);
 		moreItems.add(net.minecraft.item.AeroItems.RAW_IRON);
 		moreItems.add(net.minecraft.item.AeroItems.RAW_GOLD);
 		moreItems.add(net.minecraft.item.AeroItems.SWEET_BERRIES);

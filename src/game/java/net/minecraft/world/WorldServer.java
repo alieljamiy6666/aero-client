@@ -174,6 +174,7 @@ public class WorldServer extends World implements IThreadListener {
 	 */
 	public void tick() {
 		super.tick();
+		AeroVibrations.nextTick(this);
 
 		if (this.getWorldInfo().isHardcoreModeEnabled() && this.getDifficulty() != EnumDifficulty.HARD) {
 			this.getWorldInfo().setDifficulty(EnumDifficulty.HARD);

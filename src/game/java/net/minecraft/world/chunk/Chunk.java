@@ -1104,7 +1104,7 @@ public class Chunk {
 		return this.aeroCaveColumn(lx, lz, lushSeed) == 2;
 	}
 
-	/** The cave biome under a column: 1 none, 2 lush caves, 3 dripstone caves (worked out once). */
+	/** The cave biome under a column: 1 none, 2 lush caves, 3 dripstone caves, 4 the Deep Dark (worked out once). */
 	public int aeroCaveColumn(int lx, int lz, long lushSeed) {
 		if (this.aeroLushSeed != lushSeed) {
 			java.util.Arrays.fill(this.aeroLushColumns, (byte) 0);
@@ -1117,7 +1117,8 @@ public class Chunk {
 		if (this.aeroLushColumns[i] == 0) {
 			int x = this.xPosition * 16 + lx, z = this.zPosition * 16 + lz;
 			this.aeroLushColumns[i] = (byte) (net.minecraft.world.biome.AeroCaveBiomes.lushArea(lushSeed, x, z) ? 2
-					: net.minecraft.world.biome.AeroCaveBiomes.dripstoneArea(lushSeed, x, z) ? 3 : 1);
+					: net.minecraft.world.biome.AeroCaveBiomes.dripstoneArea(lushSeed, x, z) ? 3
+							: net.minecraft.world.biome.AeroCaveBiomes.deepDarkArea(lushSeed, x, z) ? 4 : 1);
 		}
 
 		return this.aeroLushColumns[i];

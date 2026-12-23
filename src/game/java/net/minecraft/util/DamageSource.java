@@ -64,6 +64,11 @@ public class DamageSource {
 	private boolean explosion;
 	public String damageType;
 
+	/** Aero Client (Minecraft 1.20): a warden's sonic boom (through armor and enchantments). */
+	public static DamageSource aeroSonicBoom(net.minecraft.entity.Entity warden) {
+		return new EntityDamageSource("sonic_boom", warden).setDamageBypassesArmor().setDamageIsAbsolute();
+	}
+
 	public static DamageSource causeMobDamage(EntityLivingBase mob) {
 		return new EntityDamageSource("mob", mob);
 	}

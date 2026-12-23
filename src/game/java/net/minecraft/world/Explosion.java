@@ -72,6 +72,9 @@ public class Explosion {
 	 * Does the first part of the explosion (destroy blocks)
 	 */
 	public void doExplosionA() {
+		// Aero Client (1.20): an explosion is a vibration
+		net.minecraft.world.AeroVibrations.emit(this.worldObj, this.explosionX, this.explosionY, this.explosionZ, net.minecraft.world.AeroVibrations.EXPLODE,
+				this.exploder, null);
 		Set<BlockPos> set = Sets.<BlockPos>newHashSet();
 		int i = 16;
 

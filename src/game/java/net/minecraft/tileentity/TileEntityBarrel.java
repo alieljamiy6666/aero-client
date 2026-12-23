@@ -90,6 +90,7 @@ public class TileEntityBarrel extends TileEntityLockableLoot {
 		}
 
 		if (this.viewers++ == 0) {
+			net.minecraft.world.AeroVibrations.emit(this.world, this.pos, net.minecraft.world.AeroVibrations.CONTAINER_OPEN, player, null);
 			this.setOpen(true);
 		}
 	}
@@ -100,6 +101,7 @@ public class TileEntityBarrel extends TileEntityLockableLoot {
 		}
 
 		if (this.viewers > 0 && --this.viewers == 0) {
+			net.minecraft.world.AeroVibrations.emit(this.world, this.pos, net.minecraft.world.AeroVibrations.CONTAINER_CLOSE, player, null);
 			this.setOpen(false);
 		}
 	}

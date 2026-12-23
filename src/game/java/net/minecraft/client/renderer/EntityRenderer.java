@@ -812,7 +812,18 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 						f10 = 1.0F;
 					}
 
-					float f16 = net.aeroclient.module.render.FullbrightModule.gamma(this.mc.gameSettings.gammaSetting); // Aero Client: Fullbright
+					// Aero Client (Minecraft 1.20): Darkness dims everything, pulsing, and takes the brightness setting away
+					float aeroDarkGamma = this.mc.player.aeroDarknessFactor(partialTicks);
+					float aeroDarkScale = Math.max(0.0F, MathHelper.cos(((float) this.mc.player.ticksExisted - partialTicks)
+							* (float) Math.PI * 0.025F) * 0.45F * aeroDarkGamma);
+
+					if (aeroDarkScale > 0.0F) {
+						f8 = Math.max(0.0F, f8 - aeroDarkScale);
+						f9 = Math.max(0.0F, f9 - aeroDarkScale);
+						f10 = Math.max(0.0F, f10 - aeroDarkScale);
+					}
+
+					float f16 = Math.max(0.0F, net.aeroclient.module.render.FullbrightModule.gamma(this.mc.gameSettings.gammaSetting) - aeroDarkGamma); // Aero Client: Fullbright
 					float f17 = 1.0F - f8;
 					float f13 = 1.0F - f9;
 					float f14 = 1.0F - f10;
@@ -1697,6 +1708,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			}
 		}
 
+		if (entity instanceof EntityLivingBase) {
+			// Aero Client (Minecraft 1.20): Darkness makes the fog black
+			d1 *= (double) (1.0F - ((EntityLivingBase) entity).aeroDarknessFactor(partialTicks));
+		}
+
 		if (d1 < 1.0D) {
 			if (d1 < 0.0D) {
 				d1 = 0.0D;
@@ -1819,6 +1835,14 @@ public class EntityRenderer implements IResourceManagerReloadListener {
                 GlStateManager.setFogStart(f1 * 0.25F);
                 GlStateManager.setFogEnd(f1);
             }
+        } else if (entity instanceof EntityLivingBase && ((EntityLivingBase) entity).aeroDarknessFactor(partialTicks) > 0.0F
+                && iblockstate.getMaterial() != Material.WATER && iblockstate.getMaterial() != Material.LAVA) {
+            // Aero Client (Minecraft 1.20): Darkness: fog closing in to 15 blocks
+            float f1 = this.farPlaneDistance + (15.0F - this.farPlaneDistance)
+                    * ((EntityLivingBase) entity).aeroDarknessFactor(partialTicks);
+            GlStateManager.setFog(RealOpenGLEnums.GL_LINEAR);
+            GlStateManager.setFogStart(startCoords == -1 ? 0.0F : f1 * 0.75F);
+            GlStateManager.setFogEnd(f1);
         } else if (this.cloudFog) {
             GlStateManager.setFog(RealOpenGLEnums.GL_EXP);
             GlStateManager.setFogDensity(0.1F);

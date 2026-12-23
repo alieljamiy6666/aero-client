@@ -236,6 +236,7 @@ public abstract class Enchantment {
 				new EntityEquipmentSlot[] { EntityEquipmentSlot.FEET }));
 		// Aero Client (1.20): Soul Speed (11), and the crossbow's Multishot (52), Quick Charge (53), Piercing (54)
 		REGISTRY.register(11, new ResourceLocation("soul_speed"), new EnchantmentAero120.SoulSpeed());
+		REGISTRY.register(12, new ResourceLocation("swift_sneak"), new EnchantmentAero120.SwiftSneak());
 		REGISTRY.register(52, new ResourceLocation("multishot"), new EnchantmentAero120.Multishot());
 		REGISTRY.register(53, new ResourceLocation("quick_charge"), new EnchantmentAero120.QuickCharge());
 		REGISTRY.register(54, new ResourceLocation("piercing"), new EnchantmentAero120.Piercing());

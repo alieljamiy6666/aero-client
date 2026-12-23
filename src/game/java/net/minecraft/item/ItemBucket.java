@@ -61,6 +61,7 @@ public class ItemBucket extends Item {
 						itemStackIn.setBlockState(blockpos,
 								net.minecraft.block.AeroWaterlogging.withWaterlogged(iblockstate, false), 11);
 						worldIn.addStat(StatList.getObjectUseStats(this));
+						net.minecraft.world.AeroVibrations.emit(itemStackIn, blockpos, net.minecraft.world.AeroVibrations.FLUID_PICKUP, worldIn, null);
 						worldIn.playSound(SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
 						return new ActionResult<ItemStack>(EnumActionResult.SUCCESS,
 								this.fillBucket(itemstack, worldIn, Items.WATER_BUCKET));
@@ -70,6 +71,7 @@ public class ItemBucket extends Item {
 					if (iblockstate.getBlock() instanceof net.minecraft.block.BlockPowderSnow) {
 						itemStackIn.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 11);
 						worldIn.addStat(StatList.getObjectUseStats(this));
+						net.minecraft.world.AeroVibrations.emit(itemStackIn, blockpos, net.minecraft.world.AeroVibrations.FLUID_PICKUP, worldIn, null);
 						worldIn.playSound(net.minecraft.init.AeroSounds.BUCKET_FILL_POWDER_SNOW, 1.0F, 1.0F);
 						return new ActionResult<ItemStack>(EnumActionResult.SUCCESS,
 								this.fillBucket(itemstack, worldIn, AeroItems.POWDER_SNOW_BUCKET));
@@ -79,6 +81,7 @@ public class ItemBucket extends Item {
 							&& ((Integer) iblockstate.getValue(BlockLiquid.LEVEL)).intValue() == 0) {
 						itemStackIn.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 11);
 						worldIn.addStat(StatList.getObjectUseStats(this));
+						net.minecraft.world.AeroVibrations.emit(itemStackIn, blockpos, net.minecraft.world.AeroVibrations.FLUID_PICKUP, worldIn, null);
 						worldIn.playSound(SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
 						return new ActionResult<ItemStack>(EnumActionResult.SUCCESS,
 								this.fillBucket(itemstack, worldIn, Items.WATER_BUCKET));
@@ -87,6 +90,7 @@ public class ItemBucket extends Item {
 						worldIn.playSound(SoundEvents.ITEM_BUCKET_FILL_LAVA, 1.0F, 1.0F);
 						itemStackIn.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 11);
 						worldIn.addStat(StatList.getObjectUseStats(this));
+						net.minecraft.world.AeroVibrations.emit(itemStackIn, blockpos, net.minecraft.world.AeroVibrations.FLUID_PICKUP, worldIn, null);
 						return new ActionResult<ItemStack>(EnumActionResult.SUCCESS,
 								this.fillBucket(itemstack, worldIn, Items.LAVA_BUCKET));
 					} else {
@@ -164,6 +168,7 @@ public class ItemBucket extends Item {
 		net.minecraft.block.AeroWaterlogging.onFilled(worldIn, posIn, s);
 		net.minecraft.block.AeroWaterlogging.flowOut(worldIn, posIn);
 		worldIn.playSound(player, posIn, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+		net.minecraft.world.AeroVibrations.emit(worldIn, posIn, net.minecraft.world.AeroVibrations.FLUID_PLACE, player, null);
 		return true;
 	}
 
@@ -215,6 +220,7 @@ public class ItemBucket extends Item {
 							: SoundEvents.ITEM_BUCKET_EMPTY;
 					worldIn.playSound(player, posIn, soundevent, SoundCategory.BLOCKS, 1.0F, 1.0F);
 					worldIn.setBlockState(posIn, this.containedBlock.getDefaultState(), 11);
+					net.minecraft.world.AeroVibrations.emit(worldIn, posIn, net.minecraft.world.AeroVibrations.FLUID_PLACE, player, null);
 				}
 
 				return true;

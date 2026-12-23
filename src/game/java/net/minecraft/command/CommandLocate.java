@@ -53,7 +53,7 @@ public class CommandLocate extends CommandBase {
 		return args.length == 1
 				? getListOfStringsMatchingLastWord(args,
 						new String[] { "Stronghold", "Monument", "Village", "Mansion", "EndCity", "Fortress", "Temple",
-								"Mineshaft", "Shipwreck", "Ocean_Ruin", "Buried_Treasure" })
+								"Mineshaft", "Shipwreck", "Ocean_Ruin", "Buried_Treasure", "Ancient_City" })
 				: Collections.emptyList();
 	}
 }

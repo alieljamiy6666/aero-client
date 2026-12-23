@@ -1802,6 +1802,10 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		if (net.aeroclient.cosmetics.CosmeticsSync.handle(packetIn)) {
 			return; // Aero Client: optional cape sharing channel
 		}
+		if (net.minecraft.item.ItemRecoveryCompass.CHANNEL.equals(packetIn.getChannelName())) {
+			net.minecraft.item.ItemRecoveryCompass.handle(packetIn.getBufferData());
+			return;
+		}
 		if (net.minecraft.world.biome.AeroCaveBiomes.CHANNEL.equals(packetIn.getChannelName())) {
 			this.aeroLushSeed = packetIn.getBufferData().readLong();
 

@@ -56,7 +56,9 @@ public class ItemGlowLichen extends ItemBlock {
 		List<EnumFacing> tries = new ArrayList<EnumFacing>();
 		BlockPos target;
 
-		if (clicked.getBlock() instanceof BlockGlowLichen || clicked.getBlock().isReplaceable(world, pos)) {
+		BlockGlowLichen kind = (BlockGlowLichen) this.block;
+
+		if (clicked.getBlock().getClass() == kind.getClass() || clicked.getBlock().isReplaceable(world, pos)) {
 			target = pos;
 		} else {
 			target = pos.offset(facing);
@@ -65,7 +67,7 @@ public class ItemGlowLichen extends ItemBlock {
 
 		tries.addAll(lookDirections(player));
 		IBlockState there = world.getBlockState(target);
-		boolean lichen = there.getBlock() instanceof BlockGlowLichen;
+		boolean lichen = there.getBlock().getClass() == kind.getClass();
 
 		// (water too: 1.20's glow lichen holds it)
 		if (!lichen && !there.getBlock().isReplaceable(world, target) && !there.getMaterial().isReplaceable()
@@ -76,8 +78,8 @@ public class ItemGlowLichen extends ItemBlock {
 		IBlockState base = lichen ? there : Blocks.AIR.getDefaultState();
 
 		for (EnumFacing f : tries) {
-			if (BlockGlowLichen.canAddFace(world, base, target, f)) {
-				IBlockState next = BlockGlowLichen.addFace(base, f);
+			if (kind.canAddFaceTo(world, base, target, f)) {
+				IBlockState next = kind.addFaceTo(base, f);
 
 				if (!world.isRemote) {
 					world.setBlockState(target, next, 11);

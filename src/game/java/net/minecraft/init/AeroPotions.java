@@ -15,13 +15,15 @@ import net.minecraft.util.ResourceLocation;
  * Haste), and seeing under water as if it were light (by how well the eyes have
  * got used to the water).</li>
  * <li>Dolphin's Grace (swimming near dolphins): much faster swimming.</li>
+ * <li>Darkness (wardens and sculk shriekers): the world goes dark around you,
+ * pulsing, with black fog 15 blocks away.</li>
  * <li>The Potion of the Turtle Master (awkward potion + turtle shell):
  * Slowness IV and Resistance III; longer with redstone, stronger with
  * glowstone.</li>
  * </ul>
  */
 public class AeroPotions {
-	public static Potion CONDUIT_POWER, DOLPHINS_GRACE;
+	public static Potion CONDUIT_POWER, DOLPHINS_GRACE, DARKNESS;
 	public static PotionType TURTLE_MASTER, LONG_TURTLE_MASTER, STRONG_TURTLE_MASTER;
 
 	/** Called at the end of {@link Potion#registerPotions()}. */
@@ -30,6 +32,9 @@ public class AeroPotions {
 		Potion.REGISTRY.register(29, new ResourceLocation("conduit_power"), CONDUIT_POWER);
 		DOLPHINS_GRACE = new PotionAero("dolphins_grace", false, 8954814).setPotionName("effect.dolphinsGrace").setBeneficial();
 		Potion.REGISTRY.register(30, new ResourceLocation("dolphins_grace"), DOLPHINS_GRACE);
+		// (31 and 32 are 1.20's Bad Omen and Hero of the Village)
+		DARKNESS = new PotionAero("darkness", true, 2696993).setPotionName("effect.darkness");
+		Potion.REGISTRY.register(33, new ResourceLocation("darkness"), DARKNESS);
 	}
 
 	/** Called at the end of {@link PotionType#registerPotionTypes()}, before its registry is checked. */

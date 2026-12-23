@@ -321,5 +321,8 @@ public abstract class TileEntity {
 		func_190560_a("aero_furnace", TileEntityAeroFurnace.class, TileEntityAeroFurnace::new);
 		func_190560_a("lectern", TileEntityLectern.class, TileEntityLectern::new);
 		func_190560_a("bell", TileEntityBell.class, TileEntityBell::new);
+		func_190560_a("sculk_sensor", TileEntitySculkSensor.class, TileEntitySculkSensor::new);
+		func_190560_a("sculk_shrieker", TileEntitySculkShrieker.class, TileEntitySculkShrieker::new);
+		func_190560_a("sculk_catalyst", TileEntitySculkCatalyst.class, TileEntitySculkCatalyst::new);
 	}
 }

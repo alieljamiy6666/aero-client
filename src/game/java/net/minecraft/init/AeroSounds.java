@@ -82,6 +82,14 @@ public final class AeroSounds {
 			GOAT_HORN_BREAK, GOAT_HURT, GOAT_LONG_JUMP, GOAT_MILK, GOAT_PREPARE_RAM, GOAT_RAM_IMPACT, GOAT_STEP,
 			GOAT_SCREAMING_AMBIENT, GOAT_SCREAMING_DEATH, GOAT_SCREAMING_EAT, GOAT_SCREAMING_HURT,
 			GOAT_SCREAMING_LONG_JUMP, GOAT_SCREAMING_MILK, GOAT_SCREAMING_PREPARE_RAM, GOAT_SCREAMING_RAM_IMPACT;
+	/** Batch 11 (part 3): the Deep Dark. */
+	public static SoundType SCULK, SCULK_VEIN, SCULK_SENSOR, SCULK_SHRIEKER, SCULK_CATALYST;
+	public static SoundEvent SCULK_CHARGE, SCULK_SPREAD, SCULK_CATALYST_BLOOM, SCULK_SENSOR_CLICKING,
+			SCULK_SENSOR_CLICKING_STOP, SCULK_SHRIEKER_SHRIEK, WARDEN_AGITATED, WARDEN_AMBIENT, WARDEN_ANGRY,
+			WARDEN_ATTACK_IMPACT, WARDEN_DEATH, WARDEN_DIG, WARDEN_EMERGE, WARDEN_HEARTBEAT, WARDEN_HURT,
+			WARDEN_LISTENING, WARDEN_LISTENING_ANGRY, WARDEN_NEARBY_CLOSE, WARDEN_NEARBY_CLOSER, WARDEN_NEARBY_CLOSEST,
+			WARDEN_ROAR, WARDEN_SNIFF, WARDEN_SONIC_BOOM, WARDEN_SONIC_CHARGE, WARDEN_STEP, WARDEN_TENDRIL_CLICKS,
+			MUSIC_DISC_5, MUSIC_DISC_OTHERSIDE;
 	/** item.goat_horn.sound.0-7: ponder, sing, seek, feel, admire, call, yearn, dream. */
 	public static final SoundEvent[] GOAT_HORN = new SoundEvent[8];
 	/** The sound a villager makes working at its job site, by job (see EntityAIAeroJobSite). */
@@ -444,6 +452,39 @@ public final class AeroSounds {
 		BOOK_PUT = sound("item.book.put");
 		BOOK_PAGE_TURN = sound("item.book.page_turn");
 		SWEET_BERRY_BUSH_PICK = sound("block.sweet_berry_bush.pick_berries");
+		SCULK = type("sculk");
+		SCULK_VEIN = type("sculk_vein");
+		SCULK_SENSOR = type("sculk_sensor");
+		SCULK_SHRIEKER = type("sculk_shrieker");
+		SCULK_CATALYST = type("sculk_catalyst");
+		SCULK_CHARGE = sound("block.sculk.charge");
+		SCULK_SPREAD = sound("block.sculk.spread");
+		SCULK_CATALYST_BLOOM = sound("block.sculk_catalyst.bloom");
+		SCULK_SENSOR_CLICKING = sound("block.sculk_sensor.clicking");
+		SCULK_SENSOR_CLICKING_STOP = sound("block.sculk_sensor.clicking_stop");
+		SCULK_SHRIEKER_SHRIEK = sound("block.sculk_shrieker.shriek");
+		WARDEN_AGITATED = sound("entity.warden.agitated");
+		WARDEN_AMBIENT = sound("entity.warden.ambient");
+		WARDEN_ANGRY = sound("entity.warden.angry");
+		WARDEN_ATTACK_IMPACT = sound("entity.warden.attack_impact");
+		WARDEN_DEATH = sound("entity.warden.death");
+		WARDEN_DIG = sound("entity.warden.dig");
+		WARDEN_EMERGE = sound("entity.warden.emerge");
+		WARDEN_HEARTBEAT = sound("entity.warden.heartbeat");
+		WARDEN_HURT = sound("entity.warden.hurt");
+		WARDEN_LISTENING = sound("entity.warden.listening");
+		WARDEN_LISTENING_ANGRY = sound("entity.warden.listening_angry");
+		WARDEN_NEARBY_CLOSE = sound("entity.warden.nearby_close");
+		WARDEN_NEARBY_CLOSER = sound("entity.warden.nearby_closer");
+		WARDEN_NEARBY_CLOSEST = sound("entity.warden.nearby_closest");
+		WARDEN_ROAR = sound("entity.warden.roar");
+		WARDEN_SNIFF = sound("entity.warden.sniff");
+		WARDEN_SONIC_BOOM = sound("entity.warden.sonic_boom");
+		WARDEN_SONIC_CHARGE = sound("entity.warden.sonic_charge");
+		WARDEN_STEP = sound("entity.warden.step");
+		WARDEN_TENDRIL_CLICKS = sound("entity.warden.tendril_clicks");
+		MUSIC_DISC_5 = sound("music_disc.5");
+		MUSIC_DISC_OTHERSIDE = sound("music_disc.otherside");
 		POINTED_DRIPSTONE = type("pointed_dripstone");
 		DRIPSTONE_BLOCK = type("dripstone_block");
 		POWDER_SNOW = type("powder_snow");

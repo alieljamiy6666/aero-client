@@ -41,6 +41,7 @@ public class EntityLightningBolt extends EntityWeatherEffect {
 		this.boltLivingTime = this.rand.nextInt(3) + 1;
 		this.effectOnly = effectOnlyIn;
 		BlockPos blockpos = new BlockPos(this);
+		net.minecraft.world.AeroVibrations.emit(worldIn, x, y, z, net.minecraft.world.AeroVibrations.LIGHTNING_STRIKE, this, null);
 
 		if (!effectOnlyIn && !worldIn.isRemote && worldIn.getGameRules().getBoolean("doFireTick")
 				&& (worldIn.getDifficulty() == EnumDifficulty.NORMAL || worldIn.getDifficulty() == EnumDifficulty.HARD)

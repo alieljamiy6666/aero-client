@@ -250,6 +250,7 @@ public class RenderManager {
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityTurtle.class, new RenderTurtle(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityDolphin.class, new RenderDolphin(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityGoat.class, new RenderGoat(this));
+		this.entityRenderMap.put(net.minecraft.entity.monster.EntityWarden.class, new RenderWarden(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityTadpole.class, new RenderTadpole(this));
 		this.entityRenderMap.put(net.minecraft.entity.item.EntityGlowItemFrame.class,
 				this.entityRenderMap.get(EntityItemFrame.class));

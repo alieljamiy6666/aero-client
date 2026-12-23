@@ -24,6 +24,11 @@ public class WorldGenLakes extends WorldGenerator {
 
 		if (position.getY() <= 4) {
 			return false;
+		} else if (net.minecraft.world.gen.structure.MapGenAncientCity.nearCity(worldIn,
+				new net.minecraft.world.gen.structure.StructureBoundingBox(position.getX(), position.getY() - 4,
+						position.getZ(), position.getX() + 15, position.getY() + 4, position.getZ() + 15), 2)) {
+			// Aero Client (1.20): no lakes in ancient cities
+			return false;
 		} else {
 			position = position.down(4);
 			boolean[] aboolean = new boolean[2048];

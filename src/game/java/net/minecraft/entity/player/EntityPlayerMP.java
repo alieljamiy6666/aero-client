@@ -477,6 +477,10 @@ public class EntityPlayerMP extends EntityPlayer implements IContainerListener {
 	 * Called when the mob's health reaches 0.
 	 */
 	public void onDeath(DamageSource cause) {
+		// Aero Client (1.20): the recovery compass points here
+		this.aeroDeathPos = new BlockPos(this);
+		this.aeroDeathDim = this.dimension;
+		this.aeroSendDeathLocation();
 		boolean flag = this.world.getGameRules().getBoolean("showDeathMessages");
 		this.connection.sendPacket(
 				new SPacketCombatEvent(this.getCombatTracker(), SPacketCombatEvent.Event.ENTITY_DIED, flag));
@@ -1106,6 +1110,31 @@ public class EntityPlayerMP extends EntityPlayer implements IContainerListener {
 		this.field_193110_cw = p_193104_1_.field_193110_cw;
 		this.func_192029_h(p_193104_1_.func_192023_dk());
 		this.func_192031_i(p_193104_1_.func_192025_dl());
+		// Aero Client (1.20)
+		this.aeroWardenWarning = p_193104_1_.aeroWardenWarning;
+		this.aeroWardenTicksSinceWarning = p_193104_1_.aeroWardenTicksSinceWarning;
+		this.aeroWardenCooldown = p_193104_1_.aeroWardenCooldown;
+		this.aeroDeathPos = p_193104_1_.aeroDeathPos;
+		this.aeroDeathDim = p_193104_1_.aeroDeathDim;
+	}
+
+	/** Aero Client (1.20): tells the client where the player last died ("AERO|Death"). */
+	public void aeroSendDeathLocation() {
+		if (this.connection == null) {
+			return;
+		}
+
+		net.minecraft.network.PacketBuffer buf = new net.minecraft.network.PacketBuffer(
+				io.netty.buffer.Unpooled.buffer());
+		buf.writeBoolean(this.aeroDeathPos != null);
+
+		if (this.aeroDeathPos != null) {
+			buf.writeInt(this.aeroDeathDim);
+			buf.writeBlockPos(this.aeroDeathPos);
+		}
+
+		this.connection.sendPacket(new net.minecraft.network.play.server.SPacketCustomPayload(
+				net.minecraft.item.ItemRecoveryCompass.CHANNEL, buf));
 	}
 
 	protected void onNewPotionEffect(PotionEffect id) {

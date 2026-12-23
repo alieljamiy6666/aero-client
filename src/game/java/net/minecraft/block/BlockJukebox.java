@@ -122,6 +122,18 @@ public class BlockJukebox extends BlockContainer {
 			ItemStack itemstack = ((BlockJukebox.TileEntityJukebox) tileentity).getRecord();
 
 			if (!itemstack.func_190926_b()) {
+				// Aero Client (1.20): the discs 1.12 doesn't have
+				Item disc = itemstack.getItem();
+
+				if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_PIGSTEP) {
+					return 13;
+				} else if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_OTHERSIDE
+						|| disc == net.minecraft.item.AeroItems.MUSIC_DISC_RELIC) {
+					return 14;
+				} else if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_5) {
+					return 15;
+				}
+
 				return Item.getIdFromItem(itemstack.getItem()) + 1 - Item.getIdFromItem(Items.RECORD_13);
 			}
 		}

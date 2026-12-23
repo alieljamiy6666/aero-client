@@ -216,6 +216,7 @@ public class TileEntityShulkerBox extends TileEntityLockableLoot implements ITic
 			this.world.addBlockEvent(this.pos, this.getBlockType(), 1, this.field_190598_h);
 
 			if (this.field_190598_h == 1) {
+				net.minecraft.world.AeroVibrations.emit(this.world, this.pos, net.minecraft.world.AeroVibrations.CONTAINER_OPEN, player, null);
 				this.world.playSound((EntityPlayer) null, this.pos, SoundEvents.BLOCK_SHULKER_BOX_OPEN,
 						SoundCategory.BLOCKS, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
 			}
@@ -228,6 +229,7 @@ public class TileEntityShulkerBox extends TileEntityLockableLoot implements ITic
 			this.world.addBlockEvent(this.pos, this.getBlockType(), 1, this.field_190598_h);
 
 			if (this.field_190598_h <= 0) {
+				net.minecraft.world.AeroVibrations.emit(this.world, this.pos, net.minecraft.world.AeroVibrations.CONTAINER_CLOSE, player, null);
 				this.world.playSound((EntityPlayer) null, this.pos, SoundEvents.BLOCK_SHULKER_BOX_CLOSE,
 						SoundCategory.BLOCKS, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
 			}

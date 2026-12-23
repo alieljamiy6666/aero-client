@@ -48,13 +48,17 @@ public final class AeroCaveBiomes {
 
 	private static final class Noise {
 		final long seed;
-		final NoiseGeneratorPerlin perlin;
+		final NoiseGeneratorPerlin perlin, deepDark;
 
 		Noise(long seed) {
 			this.seed = seed;
 			this.perlin = new NoiseGeneratorPerlin(new EaglercraftRandom(seed), 1);
+			this.deepDark = new NoiseGeneratorPerlin(new EaglercraftRandom(seed ^ 0x6465657064L), 1);
 		}
 	}
+
+	/** The Deep Dark is only this deep (1.20: far down, under the dripstone and lush caves' depths). */
+	public static final int DEEP_DARK_TOP = 40;
 
 	private static volatile Noise noise;
 
@@ -126,6 +130,29 @@ public final class AeroCaveBiomes {
 		return n.perlin.getValue((double) x / 320.0D, (double) z / 320.0D) < -0.55D;
 	}
 
+	/**
+	 * Whether the column (x, z) is in an area with the Deep Dark below (a noise
+	 * of its own; lush and dripstone caves come first where they meet).
+	 */
+	public static boolean deepDarkArea(long lushSeed, int x, int z) {
+		if (lushSeed == 0L) {
+			return false;
+		}
+
+		Noise n = noise;
+
+		if (n == null || n.seed != lushSeed) {
+			n = new Noise(lushSeed);
+			noise = n;
+		}
+
+		return n.deepDark.getValue((double) x / 288.0D, (double) z / 288.0D) > 0.5D;
+	}
+
+	public static boolean deepDarkArea(World world, int x, int z) {
+		return deepDarkArea(lushSeed(world), x, z);
+	}
+
 	public static boolean dripstoneArea(World world, int x, int z) {
 		return dripstoneArea(lushSeed(world), x, z);
 	}
@@ -162,6 +189,10 @@ public final class AeroCaveBiomes {
 
 		if (kind == 1 || pos.getY() >= chunk.aeroGroundHeight(lx, lz) - DEPTH) {
 			return null;
+		}
+
+		if (kind == 4) {
+			return pos.getY() < DEEP_DARK_TOP ? Biomes120.DEEP_DARK : null;
 		}
 
 		return kind == 2 ? Biomes120.LUSH_CAVES : Biomes120.DRIPSTONE_CAVES;

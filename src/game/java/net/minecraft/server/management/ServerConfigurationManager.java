@@ -131,6 +131,7 @@ public abstract class ServerConfigurationManager {
 		PacketBuffer lush = new PacketBuffer(Unpooled.buffer());
 		lush.writeLong(net.minecraft.world.biome.AeroCaveBiomes.lushSeed(this.mcServer.worldServerForDimension(0)));
 		nethandlerplayserver.sendPacket(new SPacketCustomPayload(net.minecraft.world.biome.AeroCaveBiomes.CHANNEL, lush));
+		playerIn.aeroSendDeathLocation();
 		nethandlerplayserver
 				.sendPacket(new SPacketServerDifficulty(worldinfo.getDifficulty(), worldinfo.isDifficultyLocked()));
 		nethandlerplayserver.sendPacket(new SPacketPlayerAbilities(playerIn.capabilities));

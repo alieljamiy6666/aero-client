@@ -227,6 +227,14 @@ public abstract class EntityThrowable extends Entity implements IProjectile {
 					&& this.world.getBlockState(raytraceresult.getBlockPos()).getBlock() == Blocks.PORTAL) {
 				this.setPortal(raytraceresult.getBlockPos());
 			} else {
+				// Aero Client (1.20): landing is a vibration; target blocks give a signal
+				net.minecraft.world.AeroVibrations.emit(this.world, raytraceresult.hitVec.xCoord, raytraceresult.hitVec.yCoord,
+						raytraceresult.hitVec.zCoord, net.minecraft.world.AeroVibrations.PROJECTILE_LAND, this, null);
+
+				if (raytraceresult.typeOfHit == RayTraceResult.Type.BLOCK) {
+					net.minecraft.block.BlockSculk.Target.onProjectileHit(this.world, raytraceresult, this);
+				}
+
 				this.onImpact(raytraceresult);
 			}
 		}

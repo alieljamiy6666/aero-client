@@ -145,6 +145,9 @@ public class ParticleManager {
 			this.registerParticle(EnumParticleTypes.DRIPPING_DRIPSTONE_WATER.getParticleID() + i, new ParticleAeroDripstone.Factory(i));
 		}
 		this.registerParticle(EnumParticleTypes.SNOWFLAKE.getParticleID(), new ParticleAeroDripstone.SnowflakeFactory());
+		for (int i = 0; i < 6; i++) {
+			this.registerParticle(EnumParticleTypes.SCULK_SOUL.getParticleID() + i, new ParticleAeroSculk.Factory(i));
+		}
 	}
 
 	public void registerParticle(int id, IParticleFactory particleFactory) {

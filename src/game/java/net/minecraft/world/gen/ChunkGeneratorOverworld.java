@@ -53,6 +53,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 	private final StructureOceanMonument oceanMonumentGenerator;
 	/** Aero Client (Minecraft 1.20): shipwrecks, ocean ruins and buried treasure. */
 	private final net.minecraft.world.gen.structure.MapGenShipwreck aeroShipwrecks;
+	private final net.minecraft.world.gen.structure.MapGenAncientCity aeroAncientCities;
 	private final net.minecraft.world.gen.structure.MapGenOceanRuin aeroOceanRuins;
 	private final net.minecraft.world.gen.structure.MapGenBuriedTreasure aeroBuriedTreasure;
 	private final WoodlandMansion field_191060_C = new WoodlandMansion(this);
@@ -76,6 +77,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		this.ravineGenerator = new MapGenRavine(scramble);
 		this.oceanMonumentGenerator = new StructureOceanMonument(scramble);
 		this.aeroShipwrecks = new net.minecraft.world.gen.structure.MapGenShipwreck(scramble);
+		this.aeroAncientCities = new net.minecraft.world.gen.structure.MapGenAncientCity(scramble);
 		this.aeroOceanRuins = new net.minecraft.world.gen.structure.MapGenOceanRuin(scramble);
 		this.aeroBuriedTreasure = new net.minecraft.world.gen.structure.MapGenBuriedTreasure(scramble);
 		this.minLimitPerlinNoise = new NoiseGeneratorOctaves(this.rand, 16);
@@ -228,6 +230,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 
 			// Aero Client (Minecraft 1.20)
 			this.aeroShipwrecks.generate(this.worldObj, x, z, chunkprimer);
+			this.aeroAncientCities.generate(this.worldObj, x, z, chunkprimer);
 			this.aeroOceanRuins.generate(this.worldObj, x, z, chunkprimer);
 			this.aeroBuriedTreasure.generate(this.worldObj, x, z, chunkprimer);
 		}
@@ -398,6 +401,9 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			this.aeroShipwrecks.generateStructure(this.worldObj, oceanRand, chunkpos);
 			this.aeroOceanRuins.generateStructure(this.worldObj, oceanRand, chunkpos);
 			this.aeroBuriedTreasure.generateStructure(this.worldObj, oceanRand, chunkpos);
+			net.lax1dude.eaglercraft.EaglercraftRandom cityRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
+					this.worldObj.getSeed() ^ ((long) x * 0x1b873593L + (long) z * 0x5bd1e995L) ^ 0x63697479L);
+			this.aeroAncientCities.generateStructure(this.worldObj, cityRand, chunkpos);
 		}
 
 		if (biome != Biomes.DESERT && biome != Biomes.DESERT_HILLS && this.settings.useWaterLakes && !flag
@@ -447,6 +453,15 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			net.lax1dude.eaglercraft.EaglercraftRandom snowRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
 					this.worldObj.getSeed() ^ ((long) x * 0x4b1d2c3fL + (long) z * 0x2e6f7a1dL) ^ 0x736e6f77L);
 			net.minecraft.world.gen.feature.WorldGenPowderSnow.decorate(this.worldObj, snowRand, x, z);
+			// batch 11 (part 3): the Deep Dark's sculk
+			net.lax1dude.eaglercraft.EaglercraftRandom sculkRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
+					this.worldObj.getSeed() ^ ((long) x * 0x2c1b3c6dL + (long) z * 0x297a2d39L) ^ 0x73636c6bL);
+			net.minecraft.world.gen.feature.WorldGenSculk.decorate(this.worldObj, sculkRand, x, z);
+
+			if (this.mapFeaturesEnabled) {
+				// (springs and lakes don't flood ancient cities)
+				this.aeroAncientCities.sealLiquids(this.worldObj, x, z);
+			}
 		}
 
 		WorldEntitySpawner.performWorldGenSpawning(this.worldObj, biome, i + 8, j + 8, 16, 16, this.rand);
@@ -480,10 +495,20 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		return flag;
 	}
 
+	/** Aero Client (1.20): the ancient cities (lakes and springs keep out of them). */
+	public net.minecraft.world.gen.structure.MapGenAncientCity aeroAncientCities() {
+		return this.aeroAncientCities;
+	}
+
 	public List<Biome.SpawnListEntry> getPossibleCreatures(EnumCreatureType creatureType, BlockPos pos) {
 		Biome biome = this.worldObj.getBiome(pos);
 
 		if (this.mapFeaturesEnabled) {
+			// Aero Client (1.20): nothing spawns in an ancient city
+			if (this.aeroAncientCities.isInsideStructure(pos)) {
+				return java.util.Collections.<Biome.SpawnListEntry>emptyList();
+			}
+
 			if (creatureType == EnumCreatureType.MONSTER && this.scatteredFeatureGenerator.isSwampHut(pos)) {
 				return this.scatteredFeatureGenerator.getScatteredFeatureSpawnList();
 			}
@@ -510,6 +535,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			return this.villageGenerator.isInsideStructure(p_193414_3_);
 		} else if ("Mineshaft".equals(p_193414_2_) && this.mineshaftGenerator != null) {
 			return this.mineshaftGenerator.isInsideStructure(p_193414_3_);
+		} else if ("Ancient_City".equals(p_193414_2_)) {
+			return this.aeroAncientCities.isInsideStructure(p_193414_3_);
 		} else if ("Shipwreck".equals(p_193414_2_)) {
 			return this.aeroShipwrecks.isInsideStructure(p_193414_3_);
 		} else if ("Ocean_Ruin".equals(p_193414_2_)) {
@@ -537,6 +564,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			return this.villageGenerator.getClosestStrongholdPos(worldIn, position, p_180513_4_);
 		} else if ("Mineshaft".equals(structureName) && this.mineshaftGenerator != null) {
 			return this.mineshaftGenerator.getClosestStrongholdPos(worldIn, position, p_180513_4_);
+		} else if ("Ancient_City".equals(structureName)) {
+			return this.aeroAncientCities.getClosestStrongholdPos(worldIn, position, p_180513_4_);
 		} else if ("Shipwreck".equals(structureName)) {
 			return this.aeroShipwrecks.getClosestStrongholdPos(worldIn, position, p_180513_4_);
 		} else if ("Ocean_Ruin".equals(structureName)) {
@@ -577,6 +606,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			}
 
 			this.aeroShipwrecks.generate(this.worldObj, x, z, (ChunkPrimer) null);
+			this.aeroAncientCities.generate(this.worldObj, x, z, (ChunkPrimer) null);
 			this.aeroOceanRuins.generate(this.worldObj, x, z, (ChunkPrimer) null);
 			this.aeroBuriedTreasure.generate(this.worldObj, x, z, (ChunkPrimer) null);
 		}

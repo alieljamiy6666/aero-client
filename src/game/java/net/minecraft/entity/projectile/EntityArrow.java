@@ -429,6 +429,10 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 			}
 		} else {
 			BlockPos blockpos = raytraceResultIn.getBlockPos();
+			// Aero Client (1.20): landing is a vibration; target blocks give a signal
+			net.minecraft.world.AeroVibrations.emit(this.world, raytraceResultIn.hitVec.xCoord, raytraceResultIn.hitVec.yCoord,
+					raytraceResultIn.hitVec.zCoord, net.minecraft.world.AeroVibrations.PROJECTILE_LAND, this, null);
+			net.minecraft.block.BlockSculk.Target.onProjectileHit(this.world, raytraceResultIn, this);
 			this.xTile = blockpos.getX();
 			this.yTile = blockpos.getY();
 			this.zTile = blockpos.getZ();

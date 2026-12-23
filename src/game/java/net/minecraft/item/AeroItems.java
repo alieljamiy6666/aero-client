@@ -51,6 +51,7 @@ public final class AeroItems {
 	/** Batch 11 (part 1): banner patterns (2046-2050) for the loom. */
 	/** Batch 11 (part 2): the powder snow bucket (2051) and goat horn (2052). */
 	public static Item POWDER_SNOW_BUCKET, GOAT_HORN;
+	public static Item ECHO_SHARD, RECOVERY_COMPASS, DISC_FRAGMENT_5, MUSIC_DISC_5, MUSIC_DISC_OTHERSIDE;
 	public static Item FLOWER_BANNER_PATTERN, CREEPER_BANNER_PATTERN, SKULL_BANNER_PATTERN, MOJANG_BANNER_PATTERN,
 			GLOBE_BANNER_PATTERN;
 	/** Batch 10: the chest boats, by EntityBoat.Type ordinal (oak to dark oak, mangrove, cherry). */
@@ -417,6 +418,20 @@ public final class AeroItems {
 		Item.registerItem(2051, "powder_snow_bucket", POWDER_SNOW_BUCKET);
 		GOAT_HORN = new ItemGoatHorn();
 		Item.registerItem(2052, "goat_horn", GOAT_HORN);
+
+		// ---- batch 11 (part 3): the Deep Dark ----
+		Item.registerItemBlock(net.minecraft.block.BlockSculk.Vein.VEINS[0],
+				(new ItemGlowLichen(net.minecraft.block.BlockSculk.Vein.VEINS[0])).setUnlocalizedName("sculkVein"));
+		ECHO_SHARD = new Item().setUnlocalizedName("echoShard").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(2053, "echo_shard", ECHO_SHARD);
+		RECOVERY_COMPASS = new ItemRecoveryCompass();
+		Item.registerItem(2054, "recovery_compass", RECOVERY_COMPASS);
+		DISC_FRAGMENT_5 = new ItemRecoveryCompass.DiscFragment().setUnlocalizedName("discFragment5");
+		Item.registerItem(2055, "disc_fragment_5", DISC_FRAGMENT_5);
+		MUSIC_DISC_5 = new ItemAero120b.Record("5", net.minecraft.init.AeroSounds.MUSIC_DISC_5);
+		Item.registerItem(2056, "music_disc_5", MUSIC_DISC_5);
+		MUSIC_DISC_OTHERSIDE = new ItemAero120b.Record("otherside", net.minecraft.init.AeroSounds.MUSIC_DISC_OTHERSIDE);
+		Item.registerItem(2057, "music_disc_otherside", MUSIC_DISC_OTHERSIDE);
 	}
 
 	/** A banner pattern item (1.20: "Banner Pattern", its pattern's name below, stacks of 1). */

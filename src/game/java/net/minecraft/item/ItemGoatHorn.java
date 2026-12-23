@@ -102,6 +102,7 @@ public class ItemGoatHorn extends Item {
 		worldIn.playSound(playerIn, playerIn.posX, playerIn.posY, playerIn.posZ, AeroSounds.GOAT_HORN[i],
 				SoundCategory.RECORDS, 16.0F, 1.0F);
 		playerIn.getCooldownTracker().setCooldown(this, 140);
+		net.minecraft.world.AeroVibrations.emit(worldIn, playerIn, net.minecraft.world.AeroVibrations.INSTRUMENT_PLAY);
 		playerIn.addStat(StatList.getObjectUseStats(this));
 		return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, st);
 	}

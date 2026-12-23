@@ -976,6 +976,12 @@ public abstract class Entity implements ICommandSender {
 				block.onLanded(this.world, this);
 			}
 
+			// Aero Client (1.20): a sculk sensor is set off by a player sneaking onto it too
+			if (this.onGround && this.isSneaking() && this instanceof EntityPlayer && !this.isRiding()
+					&& block instanceof net.minecraft.block.BlockSculkSensor) {
+				block.onEntityWalk(this.world, blockpos, this);
+			}
+
 			if (this.canTriggerWalking() && (!this.onGround || !this.isSneaking() || !(this instanceof EntityPlayer))
 					&& !this.isRiding()) {
 				double d15 = this.posX - d10;
@@ -1015,8 +1021,11 @@ public abstract class Entity implements ICommandSender {
 
 						this.playSound(this.getSwimSound(), f1,
 								1.0F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.4F);
+						net.minecraft.world.AeroVibrations.emit(this.world, this, net.minecraft.world.AeroVibrations.SWIM);
 					} else {
 						this.playStepSound(blockpos, block);
+						// Aero Client (1.20): a step is a vibration (not on wool or carpet)
+						net.minecraft.world.AeroVibrations.emit(this.world, this.posX, this.posY, this.posZ, net.minecraft.world.AeroVibrations.STEP, this, iblockstate);
 					}
 				} else if (this.distanceWalkedOnStepModified > this.field_191959_ay && this.func_191957_ae()
 						&& iblockstate.getMaterial() == Material.AIR) {
@@ -1188,6 +1197,8 @@ public abstract class Entity implements ICommandSender {
 		if (onGroundIn) {
 			if (this.fallDistance > 0.0F) {
 				state.getBlock().onFallenUpon(this.world, pos, this, this.fallDistance);
+				// Aero Client (1.20): landing is a vibration (not on wool)
+				net.minecraft.world.AeroVibrations.emit(this.world, this.posX, this.posY, this.posZ, net.minecraft.world.AeroVibrations.HIT_GROUND, this, state);
 			}
 
 			this.fallDistance = 0.0F;
@@ -1299,6 +1310,7 @@ public abstract class Entity implements ICommandSender {
 		}
 
 		this.playSound(this.getSplashSound(), f1, 1.0F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.4F);
+		net.minecraft.world.AeroVibrations.emit(this.world, this, net.minecraft.world.AeroVibrations.SPLASH);
 		float f2 = (float) MathHelper.floor(this.getEntityBoundingBox().minY);
 
 		for (int i = 0; (float) i < 1.0F + this.width * 20.0F; ++i) {

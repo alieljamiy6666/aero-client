@@ -307,8 +307,24 @@ public abstract class EntityLivingBase extends Entity {
 	/**
 	 * Gets called every tick from main Entity class
 	 */
+	/** Aero Client (1.20): how far Darkness has set in (fades in and out over 22 ticks, like 1.20's FactorData). */
+	public float aeroDarkness, aeroDarknessO;
+
+	public float aeroDarknessFactor(float partialTicks) {
+		return this.aeroDarknessO + (this.aeroDarkness - this.aeroDarknessO) * partialTicks;
+	}
+
 	public void onEntityUpdate() {
 		this.prevSwingProgress = this.swingProgress;
+		this.aeroDarknessO = this.aeroDarkness;
+
+		if (net.minecraft.init.AeroPotions.DARKNESS != null) {
+			PotionEffect dark = this.getActivePotionEffect(net.minecraft.init.AeroPotions.DARKNESS);
+			float target = dark != null && dark.getDuration() > 22 ? 1.0F : 0.0F;
+			this.aeroDarkness = this.aeroDarkness < target ? Math.min(target, this.aeroDarkness + 1.0F / 22.0F)
+					: Math.max(target, this.aeroDarkness - 1.0F / 22.0F);
+		}
+
 		super.onEntityUpdate();
 		boolean flag = this instanceof EntityPlayer;
 
@@ -526,7 +542,7 @@ public abstract class EntityLivingBase extends Entity {
 		++this.deathTime;
 
 		if (this.deathTime == 20) {
-			if (!this.world.isRemote && (this.isPlayer() || this.recentlyHit > 0 && this.canDropLoot()
+			if (!this.world.isRemote && !this.aeroXpConsumed && (this.isPlayer() || this.recentlyHit > 0 && this.canDropLoot()
 					&& this.world.getGameRules().getBoolean("doMobLoot"))) {
 				int i = this.getExperiencePoints(this.attackingPlayer);
 
@@ -1060,6 +1076,10 @@ public abstract class EntityLivingBase extends Entity {
 						this.world.setEntityState(this, b0);
 					}
 
+					// Aero Client (1.20): being hurt is a vibration (made by whoever hurt it)
+					net.minecraft.world.AeroVibrations.emit(this.world, this.posX, this.posY, this.posZ, net.minecraft.world.AeroVibrations.ENTITY_DAMAGE,
+							source.getEntity(), null);
+
 					if (source != DamageSource.drown && (!flag || amount > 0.0F)) {
 						this.setBeenAttacked();
 					}
@@ -1219,6 +1239,9 @@ public abstract class EntityLivingBase extends Entity {
 	/**
 	 * Called when the mob's health reaches 0.
 	 */
+	/** Aero Client (1.20): a sculk catalyst took the experience this mob would drop. */
+	public boolean aeroXpConsumed;
+
 	public void onDeath(DamageSource cause) {
 		if (!this.dead) {
 			Entity entity = cause.getEntity();
@@ -1237,6 +1260,14 @@ public abstract class EntityLivingBase extends Entity {
 			net.minecraft.block.BlockWitherRose.onKilledBy(this, entitylivingbase != null ? entitylivingbase : entity);
 
 			if (!this.world.isRemote) {
+				// Aero Client (1.20): a death is a vibration, and a sculk catalyst near takes the experience
+				net.minecraft.world.AeroVibrations.emit(this.world, this, net.minecraft.world.AeroVibrations.ENTITY_DIE);
+
+				if (!this.aeroXpConsumed && net.minecraft.tileentity.TileEntitySculkCatalyst.onDeath(this,
+						this.getExperiencePoints(this.attackingPlayer), !this.isChild())) {
+					this.aeroXpConsumed = true;
+				}
+
 				int i = 0;
 
 				if (entity instanceof EntityPlayer) {
@@ -2849,6 +2880,10 @@ public abstract class EntityLivingBase extends Entity {
 	 */
 	protected void onItemUseFinish() {
 		if (!this.activeItemStack.func_190926_b() && this.isHandActive()) {
+			// Aero Client (1.20): eating and drinking are vibrations
+			net.minecraft.item.EnumAction use = this.activeItemStack.getItemUseAction();
+			net.minecraft.world.AeroVibrations.emit(this.world, this, use == net.minecraft.item.EnumAction.EAT
+					|| use == net.minecraft.item.EnumAction.DRINK ? net.minecraft.world.AeroVibrations.EAT : net.minecraft.world.AeroVibrations.ITEM_INTERACT_FINISH);
 			this.updateItemUse(this.activeItemStack, 16);
 			this.setHeldItem(this.getActiveHand(), this.activeItemStack.onItemUseFinish(this.world, this));
 			this.resetActiveHand();
@@ -2951,6 +2986,7 @@ public abstract class EntityLivingBase extends Entity {
 			this.setPositionAndUpdate(d0, d1, d2);
 			return false;
 		} else {
+			net.minecraft.world.AeroVibrations.emit(world, this, net.minecraft.world.AeroVibrations.TELEPORT);
 			int i = 128;
 
 			for (int j = 0; j < 128; ++j) {

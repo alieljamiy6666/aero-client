@@ -41,7 +41,10 @@ public enum EnumParticleTypes {
 	DRIPPING_DRIPSTONE_WATER("dripping_dripstone_water", 69, false),
 	FALLING_DRIPSTONE_WATER("falling_dripstone_water", 70, false),
 	DRIPPING_DRIPSTONE_LAVA("dripping_dripstone_lava", 71, false),
-	FALLING_DRIPSTONE_LAVA("falling_dripstone_lava", 72, false), SNOWFLAKE("snowflake", 73, false);
+	FALLING_DRIPSTONE_LAVA("falling_dripstone_lava", 72, false), SNOWFLAKE("snowflake", 73, false),
+	SCULK_SOUL("sculk_soul", 74, false), SCULK_CHARGE("sculk_charge", 75, false),
+	SCULK_CHARGE_POP("sculk_charge_pop", 76, false), SHRIEK("shriek", 77, true, 1),
+	SONIC_BOOM("sonic_boom", 78, true), VIBRATION("vibration", 79, true, 4);
 
 	private final String particleName;
 	private final int particleID;

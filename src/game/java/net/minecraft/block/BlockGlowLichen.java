@@ -140,6 +140,35 @@ public class BlockGlowLichen extends Block implements IGrowable {
 				: next;
 	}
 
+	/** The 4 blocks of this kind of multiface block (glow lichen; sculk vein overrides it). */
+	public BlockGlowLichen[] family() {
+		return BLOCKS;
+	}
+
+	/** This kind's state with these faces (null for none), keeping the water of {@code before}. */
+	@Nullable
+	public IBlockState withMaskOf(IBlockState before, int mask) {
+		if ((mask & 63) == 0) {
+			return null;
+		}
+
+		return keepWater(before, this.family()[mask & 3].getStateFromMeta((mask >> 2) & 15));
+	}
+
+	/** {@code state} with one more face of this kind. */
+	public IBlockState addFaceTo(IBlockState state, EnumFacing face) {
+		int m = state.getBlock().getClass() == this.getClass() ? mask(state) : 0;
+		return this.withMaskOf(state, m | (1 << face.getIndex()));
+	}
+
+	/** Whether {@code state} can take a face of this kind (air, water, or this kind). */
+	public boolean canAddFaceTo(IBlockAccess world, IBlockState state, BlockPos pos, EnumFacing face) {
+		boolean same = state.getBlock().getClass() == this.getClass();
+		boolean replaceable = state.getMaterial() == Material.AIR || same
+				|| state.getBlock() instanceof BlockLiquid && AeroWaterlogging.isWaterSource(state);
+		return replaceable && !(same && hasFace(state, face)) && canAttach(world, pos, face);
+	}
+
 	// ------------------------------------------------------------ block
 
 	public IBlockState getStateFromMeta(int meta) {
@@ -206,7 +235,7 @@ public class BlockGlowLichen extends Block implements IGrowable {
 	}
 
 	public boolean canPlaceBlockOnSide(World worldIn, BlockPos pos, EnumFacing side) {
-		return canAddFace(worldIn, worldIn.getBlockState(pos), pos, side.getOpposite());
+		return this.canAddFaceTo(worldIn, worldIn.getBlockState(pos), pos, side.getOpposite());
 	}
 
 	/** The faces that lost their block fall off (all of them: the lichen goes). */
@@ -220,7 +249,7 @@ public class BlockGlowLichen extends Block implements IGrowable {
 		}
 
 		if (kept != m) {
-			IBlockState next = keepWater(state, withMask(kept));
+			IBlockState next = this.withMaskOf(state, kept);
 
 			if (next == null) {
 				worldIn.setBlockToAir(pos);
@@ -235,7 +264,7 @@ public class BlockGlowLichen extends Block implements IGrowable {
 	}
 
 	public ItemStack getItem(World worldIn, BlockPos pos, IBlockState state) {
-		return new ItemStack(BLOCKS[0]);
+		return new ItemStack(this.family()[0]);
 	}
 
 	/** Only shears get it (one per face), like 1.20. */
@@ -258,7 +287,7 @@ public class BlockGlowLichen extends Block implements IGrowable {
 			}
 		}
 
-		return keepWater(state, withMask(out));
+		return this.withMaskOf(state, out);
 	}
 
 	public IBlockState withMirror(IBlockState state, Mirror mirrorIn) {
@@ -270,7 +299,7 @@ public class BlockGlowLichen extends Block implements IGrowable {
 			}
 		}
 
-		return keepWater(state, withMask(out));
+		return this.withMaskOf(state, out);
 	}
 
 	// ------------------------------------------------------------ spreading (1.20's MultifaceSpreader)

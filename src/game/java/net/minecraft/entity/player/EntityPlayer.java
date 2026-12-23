@@ -170,6 +170,17 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	 */
 	public int aeroSpawnDimension;
 
+	/**
+	 * Aero Client (Minecraft 1.20): the warden spawn tracker: the warning level
+	 * sculk shriekers gave (0 to 4; one less after 10 minutes without a
+	 * warning), ticks since the last warning, and the 10 second cooldown.
+	 */
+	public int aeroWardenWarning, aeroWardenTicksSinceWarning, aeroWardenCooldown;
+
+	/** Aero Client (Minecraft 1.20): where the player last died (for the recovery compass), or null. */
+	public net.minecraft.util.math.BlockPos aeroDeathPos;
+	public int aeroDeathDim;
+
 	/** The player's capabilities. (See class PlayerCapabilities) */
 	public PlayerCapabilities capabilities = new PlayerCapabilities();
 
@@ -242,6 +253,20 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	 */
 	public void onUpdate() {
 		this.noClip = this.isSpectator();
+
+		if (!this.world.isRemote) {
+			// Aero Client (1.20): the warden spawn tracker
+			if (this.aeroWardenTicksSinceWarning >= 12000) {
+				this.aeroWardenWarning = Math.max(0, this.aeroWardenWarning - 1);
+				this.aeroWardenTicksSinceWarning = 0;
+			} else {
+				++this.aeroWardenTicksSinceWarning;
+			}
+
+			if (this.aeroWardenCooldown > 0) {
+				--this.aeroWardenCooldown;
+			}
+		}
 
 		if (this.isSpectator()) {
 			this.onGround = false;
@@ -953,6 +978,22 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
 		this.foodStats.readNBT(compound);
 		this.capabilities.readCapabilitiesFromNBT(compound);
+		// Aero Client (1.20)
+		NBTTagCompound warden = compound.getCompoundTag("warden_spawn_tracker");
+		this.aeroWardenWarning = Math.max(0, Math.min(4, warden.getInteger("warning_level")));
+		this.aeroWardenTicksSinceWarning = warden.getInteger("ticks_since_last_warning");
+		this.aeroWardenCooldown = warden.getInteger("cooldown_ticks");
+
+		if (compound.hasKey("LastDeathLocation", 10)) {
+			NBTTagCompound d = compound.getCompoundTag("LastDeathLocation");
+			int[] pos = d.getIntArray("pos");
+
+			if (pos.length == 3) {
+				this.aeroDeathPos = new net.minecraft.util.math.BlockPos(pos[0], pos[1], pos[2]);
+				String dim = d.getString("dimension");
+				this.aeroDeathDim = "minecraft:the_nether".equals(dim) ? -1 : "minecraft:the_end".equals(dim) ? 1 : 0;
+			}
+		}
 
 		if (compound.hasKey("EnderItems", 9)) {
 			NBTTagList nbttaglist1 = compound.getTagList("EnderItems", 10);
@@ -994,6 +1035,19 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
 		this.foodStats.writeNBT(compound);
 		this.capabilities.writeCapabilitiesToNBT(compound);
+		// Aero Client (1.20)
+		NBTTagCompound warden = new NBTTagCompound();
+		warden.setInteger("warning_level", this.aeroWardenWarning);
+		warden.setInteger("ticks_since_last_warning", this.aeroWardenTicksSinceWarning);
+		warden.setInteger("cooldown_ticks", this.aeroWardenCooldown);
+		compound.setTag("warden_spawn_tracker", warden);
+
+		if (this.aeroDeathPos != null) {
+			NBTTagCompound d = new NBTTagCompound();
+			d.setString("dimension", net.minecraft.item.ItemCompass.dimensionName(this.aeroDeathDim));
+			d.setIntArray("pos", new int[] { this.aeroDeathPos.getX(), this.aeroDeathPos.getY(), this.aeroDeathPos.getZ() });
+			compound.setTag("LastDeathLocation", d);
+		}
 		compound.setTag("EnderItems", this.theInventoryEnderChest.saveInventoryToNBT());
 
 		if (!this.func_192023_dk().hasNoTags()) {
@@ -1047,7 +1101,9 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	protected void func_190629_c(EntityLivingBase p_190629_1_) {
 		super.func_190629_c(p_190629_1_);
 
-		if (p_190629_1_.getHeldItemMainhand().getItem() instanceof ItemAxe) {
+		// (Aero Client, 1.20: a warden always breaks through a shield)
+		if (p_190629_1_.getHeldItemMainhand().getItem() instanceof ItemAxe
+				|| p_190629_1_ instanceof net.minecraft.entity.monster.EntityWarden) {
 			this.func_190777_m(true);
 		}
 	}

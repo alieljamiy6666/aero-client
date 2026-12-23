@@ -531,6 +531,22 @@ BATCH11B_BLOCK_TEXTURES = (["dripstone_block", "powder_snow"]
                               for t in ("tip_merge", "tip", "frustum", "middle", "base")])
 BATCH11B_ITEM_TEXTURES = ["pointed_dripstone", "powder_snow_bucket", "goat_horn"]
 BATCH11B_OTHER_TEXTURES = ["entity/goat/goat", "misc/powder_snow_outline"]
+# batch 11 (part 3): the Deep Dark
+BATCH11C_BLOCK_TEXTURES = ["sculk", "sculk_vein", "sculk_catalyst_bottom", "sculk_catalyst_side",
+                           "sculk_catalyst_side_bloom", "sculk_catalyst_top", "sculk_catalyst_top_bloom",
+                           "sculk_sensor_bottom", "sculk_sensor_side", "sculk_sensor_tendril_active",
+                           "sculk_sensor_tendril_inactive", "sculk_sensor_top", "sculk_shrieker_bottom",
+                           "sculk_shrieker_can_summon_inner_top", "sculk_shrieker_inner_top", "sculk_shrieker_side",
+                           "sculk_shrieker_top", "target_side", "target_top"]
+BATCH11C_ITEM_TEXTURES = (["echo_shard", "disc_fragment_5", "music_disc_5", "music_disc_otherside"]
+                          + ["recovery_compass_%02d" % i for i in range(32)])
+BATCH11C_OTHER_TEXTURES = (["entity/warden/" + t for t in ("warden", "warden_bioluminescent_layer", "warden_heart",
+                                                            "warden_pulsating_spots_1", "warden_pulsating_spots_2")]
+                           + ["mob_effect/darkness", "particle/shriek", "particle/vibration"]
+                           + ["particle/sculk_soul_%d" % i for i in range(11)]
+                           + ["particle/sculk_charge_%d" % i for i in range(7)]
+                           + ["particle/sculk_charge_pop_%d" % i for i in range(4)]
+                           + ["particle/sonic_boom_%d" % i for i in range(16)])
 BATCH11_OTHER_TEXTURES = ["entity/bell/bell_body", "gui/container/stonecutter", "gui/container/grindstone",
                           "gui/container/loom", "gui/container/cartography_table"]
 BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
@@ -666,6 +682,12 @@ def real_texture_map():
     for i in BATCH11B_ITEM_TEXTURES:
         m["items/" + i] = "item/" + i
     for t in BATCH11B_OTHER_TEXTURES:
+        m[t] = t
+    for b in BATCH11C_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH11C_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH11C_OTHER_TEXTURES:
         m[t] = t
     return m
 
@@ -936,6 +958,29 @@ def make_batch11b():
     for i in ("dripstone_block", "pointed_dripstone", "powder_snow_bucket", "tooting_goat_horn"):
         import_modern_item_model(i)
     import_modern_item_model("goat_horn", overrides=True)
+
+
+def make_batch11c():
+    """Minecraft 1.20 batch 11 (part 3): the Deep Dark: sculk, sculk veins, the sculk sensor, shrieker and
+    catalyst, the target block, echo shards, the recovery compass, disc 5 and otherside."""
+    for b in ("sculk", "sculk_catalyst"):
+        import_modern_blockstate(b)
+    # sculk veins: 4 blocks (floor/ceiling faces) share 1.20's multipart blockstate, like glow lichen
+    js = import_modern_blockstate("sculk_vein")
+    for name in ("floor_sculk_vein", "ceiling_sculk_vein", "floor_ceiling_sculk_vein"):
+        blockstate(name, js)
+    import_modern_blockstate("sculk_sensor")
+    shr = import_modern_blockstate("sculk_shrieker")
+    blockstate("sculk_shrieker", expand_variants(shr, [("shrieking", ["false", "true"])]))
+    tgt = import_modern_blockstate("target")
+    blockstate("target", expand_variants(tgt, [("power", [str(i) for i in range(16)])]))
+    for i in ("sculk", "sculk_vein", "sculk_sensor", "sculk_shrieker", "sculk_catalyst", "target", "echo_shard",
+              "disc_fragment_5", "music_disc_5", "music_disc_otherside"):
+        import_modern_item_model(i)
+    for n in range(32):
+        if n != 16:  # (16 is the plain recovery compass's own texture)
+            import_modern_item_model("recovery_compass_%02d" % n)
+    import_modern_item_model("recovery_compass", overrides=True)
 
 
 def expand_variants(js, props):
@@ -1924,7 +1969,7 @@ SOUND_SUBTITLES = {}
 MAX_SOUND_VARIANTS = 6  # keeps the download small; 1.20 has up to 14 of some
 # The Nether's music and ambience are long (1.20.1 ships 150 MB of them, some at 400 kbit/s):
 # they are made smaller (Ogg Vorbis quality 0, about 50-60 kbit/s) to keep the download small.
-SMALLER_SOUNDS = ("music/", "ambient/nether/", "records/relic")
+SMALLER_SOUNDS = ("music/", "ambient/nether/", "records/relic", "records/5", "records/otherside")
 
 
 def smaller_ogg(src, dst):
@@ -2468,6 +2513,11 @@ def make_recipes():
     shaped("cartography_table", ["@@", "##", "##"], {"@": it("paper"), "#": planks_any}, "cartography_table")
     shaped("lectern", ["SSS", " B ", " S "], {"S": slabs_any, "B": it("bookshelf")}, "lectern")
     shaped("dripstone_block", ["##", "##"], {"#": it("pointed_dripstone")}, "dripstone_block")
+    # ---- batch 11 (part 3) ----
+    shaped("recovery_compass", ["SSS", "SCS", "SSS"], {"S": it("echo_shard"), "C": it("compass")},
+           "recovery_compass")
+    shapeless("music_disc_5", [it("disc_fragment_5")] * 9, "music_disc_5")
+    shaped("target", [" R ", "RHR", " R "], {"R": it("redstone"), "H": it("hay_block")}, "target")
     for pat, extra in (("flower", it("red_flower", 8)), ("creeper", it("skull", 4)), ("skull", it("skull", 1)),
                        ("mojang", it("golden_apple", 1))):
         shapeless(pat + "_banner_pattern", [it("paper"), extra], pat + "_banner_pattern")
@@ -2786,6 +2836,15 @@ def make_lang():
           "tile.dripstoneBlock.name=Dripstone Block", "tile.pointedDripstone.name=Pointed Dripstone",
           "tile.powderSnow.name=Powder Snow", "item.powderSnowBucket.name=Powder Snow Bucket",
           "item.goatHorn.name=Goat Horn", "entity.Goat.name=Goat",
+          "tile.sculk.name=Sculk", "tile.sculkVein.name=Sculk Vein", "tile.sculkSensor.name=Sculk Sensor",
+          "tile.sculkShrieker.name=Sculk Shrieker", "tile.sculkCatalyst.name=Sculk Catalyst",
+          "tile.target.name=Target", "entity.Warden.name=Warden", "item.echoShard.name=Echo Shard",
+          "item.recoveryCompass.name=Recovery Compass", "item.discFragment5.name=Disc Fragment",
+          "item.discFragment5.desc=Music Disc - 5", "item.record.5.desc=Samuel \u00c5berg - 5",
+          "item.record.otherside.desc=Lena Raine - otherside", "effect.darkness=Darkness",
+          "enchantment.swiftSneak=Swift Sneak",
+          "death.attack.sonic_boom=%1$s was obliterated by a sonically-charged shriek",
+          "death.attack.sonic_boom.player=%1$s was obliterated by a sonically-charged shriek while trying to escape %2$s",
           "instrument.minecraft.ponder_goat_horn=Ponder", "instrument.minecraft.sing_goat_horn=Sing",
           "instrument.minecraft.seek_goat_horn=Seek", "instrument.minecraft.feel_goat_horn=Feel",
           "instrument.minecraft.admire_goat_horn=Admire", "instrument.minecraft.call_goat_horn=Call",
@@ -2965,6 +3024,7 @@ def main():
     make_batch10()
     make_batch11()
     make_batch11b()
+    make_batch11c()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

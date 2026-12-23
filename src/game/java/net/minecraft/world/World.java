@@ -177,6 +177,9 @@ public abstract class World implements IBlockAccess {
 
 	/** Aero Client: on the client, the value the integrated server sent for lush caves (0 = unknown). */
 	public long aeroLushSeed;
+	/** Aero Client: vibrations made this tick and last tick (see {@link AeroVibrations}). */
+	public java.util.List<AeroVibrations.Event> aeroVibrations = new java.util.ArrayList<AeroVibrations.Event>(),
+			aeroVibrationsPrev = new java.util.ArrayList<AeroVibrations.Event>();
 
 	public Biome getBiome(final BlockPos pos) {
 		if (this.isBlockLoaded(pos)) {
@@ -1057,6 +1060,14 @@ public abstract class World implements IBlockAccess {
 			this.getChunkFromChunkCoords(i, j).addEntity(entityIn);
 			this.loadedEntityList.add(entityIn);
 			this.onEntityAdded(entityIn);
+
+			// Aero Client (1.20): shooting or throwing is a vibration (made by the shooter)
+			if (entityIn instanceof net.minecraft.entity.IProjectile && !this.isRemote) {
+				Entity owner = AeroVibrations.ownerOf(entityIn);
+				AeroVibrations.emit(this, entityIn.posX, entityIn.posY, entityIn.posZ, AeroVibrations.PROJECTILE_SHOOT,
+						owner != null ? owner : entityIn, null);
+			}
+
 			return true;
 		}
 	}

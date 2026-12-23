@@ -36,6 +36,38 @@ public final class EnchantmentAero120 {
 		}
 	}
 
+	/**
+	 * Swift Sneak (ancient cities only): sneaking at 30% of walking speed plus
+	 * 15% per level (1.20's SwiftSneakEnchantment).
+	 */
+	public static class SwiftSneak extends Enchantment {
+		public SwiftSneak() {
+			super(Enchantment.Rarity.VERY_RARE, EnumEnchantmentType.ARMOR_LEGS,
+					new EntityEquipmentSlot[] { EntityEquipmentSlot.LEGS });
+			this.setName("swiftSneak");
+		}
+
+		public int getMinEnchantability(int level) {
+			return level * 25;
+		}
+
+		public int getMaxEnchantability(int level) {
+			return this.getMinEnchantability(level) + 50;
+		}
+
+		public boolean isTreasureEnchantment() {
+			return true;
+		}
+
+		public boolean isDiscoverable() {
+			return false;
+		}
+
+		public int getMaxLevel() {
+			return 3;
+		}
+	}
+
 	/** Multishot: three arrows (or rockets) for one. */
 	public static class Multishot extends Enchantment {
 		public Multishot() {

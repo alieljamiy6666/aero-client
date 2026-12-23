@@ -628,6 +628,10 @@ public abstract class Biome {
 		registerBiome(175, "dripstone_caves", new BiomeDripstoneCaves(
 				new Biome.BiomeProperties("Dripstone Caves").setTemperature(0.8F).setRainfall(0.4F)));
 		Biomes120.DRIPSTONE_CAVES = Biome.getBiome(175);
+		// Aero Client (Minecraft 1.20 batch 11): the Deep Dark
+		registerBiome(176, "deep_dark", new BiomeDeepDark(
+				new Biome.BiomeProperties("Deep Dark").setTemperature(0.8F).setRainfall(0.4F)));
+		Biomes120.DEEP_DARK = Biome.getBiome(176);
 		registerBiome(167, "mutated_mesa_clear_rock",
 				new BiomeMesa(false, false,
 						(new Biome.BiomeProperties("Mesa Plateau M")).setBaseBiome("mesa_clear_rock")
