@@ -212,25 +212,40 @@ try {
 	check("Sam joins Ali's world (the world's server says so)", joined);
 	const via = await B.page.evaluate(n => window.AeroWorld ? window.AeroWorld.via(n) : "", A.user);
 	check("through the built-in network (nobody's IP is used)", via === "net");
-	// Sam's own game is in the world when his chat shows his join message (and: does his page still answer?)
-	const joinLine = B.logs.length;
+	// Sam's own game is in the world once it's past the "loading terrain" screen. (The server's "Sam joined the
+	// game" line goes to everyone else: Sam is added to the player list just after it, so his chat never shows it.)
 	let inside = false;
-	for (let i = 0; i < 9 && !inside; i++) {
-		inside = await waitForLog(B.logs, new RegExp("\\[CHAT\\] " + B.user + " joined the game"), 10000);
-		const t0 = Date.now();
-		const answered = await Promise.race([B.page.evaluate(() => 1).then(() => true), sleep(8000).then(() => false)]);
-		console.log("  (Sam's page " + (answered ? "answered in " + (Date.now() - t0) + " ms" : "didn't answer in 8 s") + ")");
+	for (let i = 0; i < 18 && !inside; i++) {
+		inside = await waitForLog(B.logs, new RegExp("Host World: in " + A.user + "'s world"), 10000);
+		if (!inside && i % 3 === 2) {
+			const t0 = Date.now();
+			const answered = await Promise.race([B.page.evaluate(() => 1).then(() => true), sleep(8000).then(() => false)]);
+			console.log("  (still loading; Sam's page " + (answered ? "answered in " + (Date.now() - t0) + " ms" : "didn't answer in 8 s") + ")");
+		}
 	}
-	check("Sam's game is in Ali's world (his chat says he joined)", inside);
+	check("Sam's game is in Ali's world (past the loading screen)", inside);
+	// and he can talk: Sam types in the game's chat and it shows up in Ali's game
+	let talked = false;
+	if (inside) {
+		await B.page.bringToFront();
+		await sleep(3000);
+		for (let i = 0; i < 4 && !talked; i++) {
+			if (i > 0) { await B.page.keyboard.press("Escape"); await sleep(2000); } // a menu or the chat box was in the way
+			await B.page.keyboard.press("t");
+			await sleep(2000);
+			await B.page.keyboard.type("hello from Sam", { delay: 40 });
+			await B.page.keyboard.press("Enter");
+			talked = await waitForLog(A.logs, new RegExp("<" + B.user + "> hello from Sam"), 25000);
+		}
+	}
+	check("Sam's chat shows up in Ali's game", talked);
 	await sleep(15000); // the land arrives
 	await shot(B.page, "host 7 sam in ali's world");
 	await shot(A.page, "host 8 ali with sam");
 	const st = await A.page.evaluate(n => window.AeroWorld ? window.AeroWorld.stats(n) : "", B.user);
 	console.log("  world connection: " + st);
-	console.log("  everything Sam's game logged after joining:");
-	for (const l of B.logs.slice(Math.max(0, B.logs.length - 80))) console.log("    " + l.slice(0, 220));
 	for (const [who, p] of [["Ali", A], ["Sam", B]]) {
-		for (const l of p.logs.filter(x => /Host World|\[world\]|joined the game|left the game|couldn't|disconnect|lost connection|Failed to|host's world|unknown type|Packet was sent/i.test(x)).slice(-40)) {
+		for (const l of p.logs.filter(x => /Host World|\[world\]|joined the game|hello from Sam|left the game|couldn't|disconnect|lost connection|Failed to|host's world|unknown type|Packet was sent/i.test(x)).slice(-40)) {
 			console.log("  " + who + ": " + l.slice(0, 200));
 		}
 	}

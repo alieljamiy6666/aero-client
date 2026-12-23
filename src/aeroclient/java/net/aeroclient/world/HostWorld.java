@@ -85,6 +85,7 @@ public final class HostWorld {
 	private static final List<Invite> invites = new ArrayList<>();
 	private static final Set<String> dismissed = new HashSet<>(); // "from|id" of invites you said "Not now" to
 	private static String joinHost = "", joinId = "";
+	private static boolean saidInWorld; // logged "in X's world" for this join
 
 	private HostWorld() {
 	}
@@ -324,6 +325,7 @@ public final class HostWorld {
 			return false;
 		}
 		joinHost = inv.from;
+		saidInWorld = false;
 		joinId = inv.id;
 		AeroClient.LOGGER.info("Host World: joining " + inv.from + "'s world");
 		AeroHttp.request("/api/turn", null, AeroAccount.getToken(), (status, json) -> {
@@ -436,6 +438,11 @@ public final class HostWorld {
 		if (!joinHost.isEmpty() && !(mc.currentScreen instanceof GuiJoinWorld) && !AeroExtras.worldIsOpen(joinHost)) {
 			AeroClient.LOGGER.info("Host World: the connection to " + joinHost + "'s world is gone");
 			endJoin(); // left their world (or it closed)
+		}
+		if (!joinHost.isEmpty() && !saidInWorld && mc.world != null && mc.player != null
+				&& !(mc.currentScreen instanceof net.minecraft.client.gui.GuiDownloadTerrain)) {
+			saidInWorld = true; // past the terrain screen: really playing in their world
+			AeroClient.LOGGER.info("Host World: in " + joinHost + "'s world");
 		}
 		// connection details to send
 		String s;
