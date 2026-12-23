@@ -239,6 +239,36 @@ try {
 		}
 	}
 	check("Sam's chat shows up in Ali's game", talked);
+	// glitched pictures (the purple-and-black "missing texture")? Counted in each view, never shown:
+	// in the world, the survival inventory, the creative inventory and its Survival Inventory tab
+	async function glitch(page, label) {
+		let img = null;
+		for (let i = 0; i < 3 && !img; i++) {
+			try { img = readPng(await page.screenshot({ type: "png", timeout: 45000 })); } catch (e) { await sleep(2000); }
+		}
+		if (!img) { console.log("  glitch check, " + label + ": no picture"); return -1; }
+		let n = 0;
+		for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const [r, g, b] = img.px(x, y); if (r > 190 && g < 70 && b > 190) n++; }
+		console.log("  glitch check, " + label + ": " + n + " purple pixels");
+		return n;
+	}
+	if (inside) {
+		await sleep(6000);
+		const counts = [await glitch(B.page, "Sam in Ali's world"), await glitch(A.page, "Ali hosting")];
+		await B.page.bringToFront();
+		await B.page.keyboard.press("e"); await sleep(3000);
+		counts.push(await glitch(B.page, "Sam's survival inventory"));
+		await B.page.keyboard.press("Escape"); await sleep(1500);
+		await A.page.bringToFront();
+		await click(A.page, [282, 233], 2000); // Ali: friends play in Creative (the Host World screen is open)
+		await B.page.bringToFront(); await sleep(5000);
+		await B.page.keyboard.press("e"); await sleep(3000);
+		counts.push(await glitch(B.page, "Sam's creative inventory"));
+		await click(B.page, [696, 418], 2500); // its Survival Inventory tab
+		counts.push(await glitch(B.page, "Sam's creative inventory, Survival Inventory tab"));
+		await B.page.keyboard.press("Escape"); await sleep(1000);
+		check("no glitched (purple) pictures in Host World, the inventory or the creative inventory", counts.every(n => n >= 0 && n < 40));
+	}
 	await sleep(15000); // the land arrives
 	await shot(B.page, "host 7 sam in ali's world");
 	await shot(A.page, "host 8 ali with sam");
