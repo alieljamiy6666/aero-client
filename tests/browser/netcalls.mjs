@@ -125,11 +125,15 @@ try {
 		check("sound plays on both sides", await A.evaluate(() => !!document.querySelector("audio"))
 			&& await B.evaluate(() => !!document.querySelector("audio")));
 	} else {
-		// Chrome's test microphone beeps: each side should hear the other
-		const hearA = await A.waitForFunction(() => AeroCalls.hearing(), null, { timeout: 15000 }).then(() => true, () => false);
-		const hearB = await B.waitForFunction(() => AeroCalls.hearing(), null, { timeout: 15000 }).then(() => true, () => false);
-		const d = await B.evaluate(() => AeroNet.debug());
-		check("each side hears the other (" + d.voiceIn + " voice packets in)", hearA && hearB);
+		// Chrome's test microphone beeps: each side should hear the other. (Each page to the front first, and a
+		// plain timer: Chrome pauses screen refreshes in a page that's in the background.)
+		await A.bringToFront();
+		const hearA = await A.waitForFunction(() => AeroCalls.hearing(), null, { timeout: 15000, polling: 100 }).then(() => true, () => false);
+		await B.bringToFront();
+		const hearB = await B.waitForFunction(() => AeroCalls.hearing(), null, { timeout: 15000, polling: 100 }).then(() => true, () => false);
+		const dA = await A.evaluate(() => AeroNet.debug()), dB = await B.evaluate(() => AeroNet.debug());
+		check("each side hears the other (A hears B: " + hearA + ", " + dA.voiceIn + " packets in; B hears A: " + hearB + ", "
+			+ dB.voiceIn + " in)", hearA && hearB);
 		const cid = await A.evaluate(() => callId);
 		check("the relay only saw locked sound (not even the call's id)", !!cid && !JSON.stringify(relay.events).includes(cid));
 	}
@@ -147,8 +151,9 @@ try {
 	await A.waitForFunction(() => JSON.parse(AeroParty.connected()).length === 1, null, { timeout: 25000 });
 	await B.waitForFunction(() => JSON.parse(AeroParty.connected()).length === 1, null, { timeout: 25000 });
 	check("party voice chat connects", true);
+	await B.bringToFront();
 	await B.waitForFunction(n => JSON.parse(AeroParty.talking()).includes(n.toLowerCase()) || JSON.parse(AeroParty.talking()).includes(n),
-		nameA, { timeout: 10000 }).then(() => check("B hears A talking", true), () => check("B hears A talking", false));
+		nameA, { timeout: 20000, polling: 100 }).then(() => check("B hears A talking", true), () => check("B hears A talking", false));
 
 	// Host World: A hosts, B joins, and game packets (up to the 65280-byte pieces the game sends) go both ways
 	// (WebRTC: only in the direct test mode here)
