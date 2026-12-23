@@ -1,0 +1,36 @@
+# Checks free public relays for the built-in network (tests/net/publiccheck.mjs):
+# can we connect, do they keep our kind of locked message and give it back, and
+# do they pass on voice at 5 messages a second? Nothing is built; about a minute.
+#
+# Actions tab > "Relay check" > Run workflow. Leave "relays" empty for the ones
+# Aero Client uses, or give others (comma separated) to try them first.
+name: Relay check
+
+on:
+  workflow_dispatch:
+    inputs:
+      relays:
+        description: "Relays to check, comma separated (empty: the ones Aero Client uses)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  relays:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the relays
+        env:
+          RELAYS: ${{ github.event.inputs.relays }}
+        run: node tests/net/publiccheck.mjs
