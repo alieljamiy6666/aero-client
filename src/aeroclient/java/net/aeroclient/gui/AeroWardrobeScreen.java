@@ -215,7 +215,14 @@ public class AeroWardrobeScreen extends GuiScreen {
 			boolean over = mouseX >= tabX(i) && mouseX < tabX(i) + tw - 2 && mouseY >= y + 26 && mouseY < y + 26 + TAB_H;
 			RenderUtil.roundedRect(tabX(i), y + 26, tw - 2, TAB_H, 6.0F,
 					on ? Theme.withAlpha(Theme.accent, 0.9F) : over ? 0x40FFFFFF : 0x20FFFFFF);
-			TextUtil.drawCentered(this.fontRendererObj, TABS[i], tabX(i) + (tw - 2) / 2.0F, y + 30, on ? 0xFFFFFFFF : Theme.text);
+			// small screens: the label shrinks to fit its tab instead of running into the next one
+			float lw = this.fontRendererObj.getStringWidth(TABS[i]), k = Math.min(1.0F, (tw - 6) / Math.max(1.0F, lw));
+			float lx = tabX(i) + (tw - 2) / 2.0F;
+			net.lax1dude.eaglercraft.opengl.GlStateManager.pushMatrix();
+			net.lax1dude.eaglercraft.opengl.GlStateManager.translate(lx, y + 30 + (1.0F - k) * 4.0F, 0);
+			net.lax1dude.eaglercraft.opengl.GlStateManager.scale(k, k, 1);
+			TextUtil.drawCentered(this.fontRendererObj, TABS[i], 0, 0, on ? 0xFFFFFFFF : Theme.text);
+			net.lax1dude.eaglercraft.opengl.GlStateManager.popMatrix();
 		}
 
 		// options

@@ -53,7 +53,7 @@ public class AeroBenchmarkScreen extends GuiScreen {
 		int by = (int) (this.panelY + this.panelH) + 6;
 		boolean canStart = Benchmark.canStart();
 		GuiButton start = new GuiButton(ID_START, this.width / 2 - 154, by, 100, 20,
-				canStart ? (Benchmark.results().isEmpty() ? "Start" : "Run Again") : "Open a world first");
+				canStart ? (Benchmark.results().isEmpty() ? "Start" : "Run Again") : "Needs a world"); // (fits the button)
 		start.enabled = canStart;
 		this.buttonList.add(start);
 		this.clearButton = new GuiButton(ID_CLEAR, this.width / 2 - 50, by, 100, 20, "Clear Results");

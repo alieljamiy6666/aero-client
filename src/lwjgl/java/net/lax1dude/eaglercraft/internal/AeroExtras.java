@@ -397,4 +397,11 @@ public class AeroExtras {
 
 	public static void worldCloseAll() {
 	}
+
+	/** TEST ONLY: the desktop self-test (-Daero.selftest=1): every screen, mod and setting tried. */
+	public static void selfTestInstall() {
+		if (System.getProperty("aero.selftest") != null) {
+			net.aeroclient.selftest.SelfTest.install();
+		}
+	}
 }

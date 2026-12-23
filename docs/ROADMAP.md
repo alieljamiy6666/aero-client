@@ -360,3 +360,12 @@ better and cooler", and said sign-up wouldn't work (on a school Chromebook).
   connection that would show your IP.
 - The purple and black glitch texture is gone: anything that can't load shows
   plain grey, and unloaded skins load again.
+
+## Bug hunt (your message: "test everything, find bugs, fix it") → v3.2.2 (done)
+
+- Every Aero screen at 8 window sizes, every mod and setting in a world, the
+  launcher at 5 sizes, the test logs from GitHub. Fixed: emoji always plain,
+  Done off short screens (Aero Settings, Profiles), main menu buttons on top
+  of each other on small windows, Social tabs and "Loading..." forever,
+  wardrobe tabs, a cut-off benchmark button, launcher on phones, and the
+  browser test that passed even when worlds didn't load.

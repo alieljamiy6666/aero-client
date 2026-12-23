@@ -62,7 +62,7 @@ public class GuiScreenIntegratedServerStartup extends GuiScreen {
 				return;
 			}
 		}else if(counter > 2) {
-			if(counter > 100 && SingleplayerServerController.canKillWorker() && !singleThread) {
+			if(counter > 300 && SingleplayerServerController.canKillWorker() && !singleThread) { // Aero Client: 15 s, not 5 (a slow Chromebook needs longer, and this button switches to the slower Single Thread Mode)
 				cancelButton.visible = true;
 			}
 			IPCPacket15Crashed[] crashReport = SingleplayerServerController.worldStatusErrors();

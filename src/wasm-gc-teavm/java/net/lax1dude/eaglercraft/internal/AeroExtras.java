@@ -321,4 +321,8 @@ public class AeroExtras {
 
 	public static void worldCloseAll() {
 	}
+
+	/** The self-test only runs on the desktop test build. */
+	public static void selfTestInstall() {
+	}
 }

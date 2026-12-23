@@ -426,6 +426,8 @@ async function launcherTest(browser, name) {
   page.on('console', (m) => { logs.push(m.text()); if (m.type() === 'error' && !/favicon|net::ERR|WebSocket/i.test(m.text())) errors.push(m.text().slice(0, 200)); });
   page.on('pageerror', (e) => errors.push('page error: ' + String(e.message || e).slice(0, 200)));
   page.on('dialog', (d) => d.accept().catch(() => {}));
+  // (the console only says "404" without the address: this says which file)
+  page.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) errors.push('HTTP ' + r.status() + ' ' + r.url().slice(0, 120)); });
   try {
     await page.goto(LAUNCHER_URL, { waitUntil: 'load', timeout: 60000 });
     await sleep(400);
@@ -839,4 +841,11 @@ for (const r of results) {
   console.log(`${r.browser} | ${r.started ? 'yes' : 'NO'} | ${r.world ? 'yes' : 'no'} | ${r.fpsOff} | ${r.fpsOn} | ${r.benchOff || '-'} | ${r.benchNoBatch || '-'} | ${r.benchBatchAgain || '-'} | ${r.benchOn || '-'} | ${r.errors.length} | ${r.notes.join('; ')}`);
   if (r.joined !== undefined) console.log(`   Youth Center SMP: joined=${r.joined} fps=${r.fpsServer}`);
   for (const e of r.errors.slice(0, 10)) console.log(`   error: ${e}`);
+}
+// The step fails when a browser didn't start, didn't get into its world, or hit errors (it used to pass anyway:
+// a moved button once stopped every browser's world test without anyone noticing)
+const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM/.test(n)));
+if (bad.length) {
+  console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : ' (launcher)')).join(', '));
+  process.exitCode = 1;
 }

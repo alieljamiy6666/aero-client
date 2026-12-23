@@ -691,6 +691,17 @@ button:disabled { cursor: default; }
 @media (max-width: 560px) {
 	.top nav button { padding: 7px 9px; font-size: 12.5px; }
 	#bell { display: none; }
+	/* phones: the setup's buttons on two rows (they ran off the card), Next beside Back, the guest button under */
+	.setup-foot { grid-template-columns: auto 1fr; }
+	.setup-foot .dots { display: none; }
+	#setup-next { grid-column: 2; justify-self: stretch; min-width: 0; }
+	#setup-guest { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 480px) {
+	/* phones: no logo in the top bar, so the pages and your picture fit */
+	.top .brand { display: none; }
+	.top { grid-template-columns: 1fr auto; }
+	.top nav { justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }

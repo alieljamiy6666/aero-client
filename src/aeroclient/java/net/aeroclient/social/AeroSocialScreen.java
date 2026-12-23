@@ -1321,11 +1321,23 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 
 	private void drawFriends(float mx, float my) {
 		float x = this.rightX + 12, w = this.rightW - 48; // w + 24 leaves 12 px on the right too
-		PixelIcons.USERS.draw(x, this.winY + 11, 1.0F, 0xFFD1D5DB);
-		this.fontRendererObj.drawString("Friends", x + 11, this.winY + 11, 0xFFFFFFFF, false);
 		// tabs: Online, All, Pending, Blocked, then the green "Add Friend"
 		String[] names = { "Online", "All", "Pending", "Blocked" };
-		float tx = x + 58;
+		float limit = this.winX + this.winW - 26; // the close button's spot
+		float tabsW = 0;
+		for (int t = 0; t < names.length; t++) {
+			if (t == TAB_BLOCKED && Social.blocked.isEmpty() && friendsTab != TAB_BLOCKED) {
+				continue;
+			}
+			tabsW += this.fontRendererObj.getStringWidth(names[t]) + 12 + (t == TAB_PENDING && !Social.incoming.isEmpty() ? 10 : 3);
+		}
+		// narrow windows: no "Friends" title, so the tabs and Add Friend still fit before the close button
+		boolean titled = x + 58 + tabsW + 20 <= limit;
+		if (titled) {
+			PixelIcons.USERS.draw(x, this.winY + 11, 1.0F, 0xFFD1D5DB);
+			this.fontRendererObj.drawString("Friends", x + 11, this.winY + 11, 0xFFFFFFFF, false);
+		}
+		float tx = titled ? x + 58 : x - 4;
 		List<float[]> tabs = new ArrayList<>();
 		float selX = -1, selW = 0;
 		for (int t = 0; t < names.length; t++) {
@@ -1373,9 +1385,12 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 			}
 		}
 		float addW = this.fontRendererObj.getStringWidth("Add Friend") + 30;
-		if (tx + addW < this.winX + this.winW - 26) {
+		if (tx + addW < limit) {
 			button(mx, my, tx + 2, this.winY + 7, addW, 15, "Add Friend", PixelIcons.ADD_FRIEND, friendsTab == TAB_ADD ? B_GHOST
 					: B_GREEN, null, () -> goFriends(TAB_ADD));
+		} else if (tx + 20 < limit) { // just the icon when the words don't fit (it used to disappear)
+			button(mx, my, tx + 2, this.winY + 7, 18, 15, "", PixelIcons.ADD_FRIEND, friendsTab == TAB_ADD ? B_GHOST : B_GREEN,
+					"Add Friend", () -> goFriends(TAB_ADD));
 		}
 		RenderUtil.rect(this.rightX + 6, this.winY + HEAD, this.winX + this.winW - 6, this.winY + HEAD + 1, 0x12FFFFFF);
 
@@ -1444,9 +1459,15 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 						() -> goFriends(TAB_ADD));
 				y = cy + 78;
 			} else if (list.isEmpty()) {
-				this.fontRendererObj.drawString(Social.friends.isEmpty() ? "Loading..." : "Nobody's online right now.", x, y + 2,
-						0xFF6B7585, false);
-				y += 14;
+				// (not "Loading..." forever when the friends list couldn't be loaded: say why, like the chats list does)
+				String empty = !Social.friends.isEmpty() ? "Nobody's online right now."
+						: !Social.loadedOnce() && !Social.lastError().isEmpty() ? Social.lastError() : "Loading...";
+				List<String> lines = this.fontRendererObj.listFormattedStringToWidth(empty, (int) w);
+				for (String line : lines) {
+					this.fontRendererObj.drawString(line, x, y + 2, 0xFF6B7585, false);
+					y += 10;
+				}
+				y += 4;
 			}
 			for (Social.Friend f : list) {
 				String sub = !f.status.isEmpty() && f.online ? f.status : lastSeen(f);

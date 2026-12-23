@@ -32,16 +32,23 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 	private String status = "";
 	private int statusColor;
 	private float panelX, panelY, panelW, panelH;
+	private boolean compact; // short screens: everything a little closer, so the bottom buttons stay on the screen
 
 	public AeroProfilesScreen(GuiScreen parent) {
 		this.parent = parent;
+	}
+
+	/** A position in the panel: the usual one, or the closer one on short screens. */
+	private int at(int usual, int onShortScreens) {
+		return this.compact ? onShortScreens : usual;
 	}
 
 	@Override
 	public void initGui() {
 		this.buttonList.clear();
 		this.panelW = Math.min(300, this.width - 16);
-		this.panelH = 258;
+		this.compact = this.height < 290;
+		this.panelH = this.compact ? 238 : 258;
 		this.panelX = this.width / 2.0F - this.panelW / 2.0F;
 		this.panelY = Math.max(4, (this.height - this.panelH - 28) / 2.0F);
 		int left = (int) this.panelX + 10, inner = (int) this.panelW - 20;
@@ -54,29 +61,29 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 			boolean active = name.equals(ConfigManager.getActiveProfile());
 			boolean auto = !ConfigManager.getAutoServer(name).isEmpty();
 			String label = name + (active && auto ? " (active, auto)" : active ? " (active)" : auto ? " (auto)" : "");
-			GuiButton b = new GuiButton(ID_PROFILE + i, left + (i % 2) * (colW + 4), top + 34 + (i / 2) * 24, colW, 20,
+			GuiButton b = new GuiButton(ID_PROFILE + i, left + (i % 2) * (colW + 4), top + 34 + (i / 2) * (this.compact ? 22 : 24), colW, 20,
 					TextUtil.trim(this.fontRendererObj, label, colW - 8));
 			this.buttonList.add(b);
 		}
 
 		int fieldW = inner - 84;
-		this.nameField = new GuiTextField(0, this.fontRendererObj, left + 1, top + 136, fieldW - 2, 18);
+		this.nameField = new GuiTextField(0, this.fontRendererObj, left + 1, top + at(136, 130), fieldW - 2, 18);
 		this.nameField.setMaxStringLength(ConfigManager.MAX_PROFILE_NAME);
-		this.importField = new GuiTextField(1, this.fontRendererObj, left + 1, top + 162, fieldW - 2, 18);
+		this.importField = new GuiTextField(1, this.fontRendererObj, left + 1, top + at(162, 152), fieldW - 2, 18);
 		this.importField.setMaxStringLength(32767);
-		this.buttonList.add(new GuiButton(ID_CREATE, left + fieldW + 4, top + 135, 80, 20, "Create"));
-		this.buttonList.add(new GuiButton(ID_IMPORT, left + fieldW + 4, top + 161, 80, 20, "Import"));
-		this.autoField = new GuiTextField(2, this.fontRendererObj, left + 1, top + 198, fieldW - 2, 18);
+		this.buttonList.add(new GuiButton(ID_CREATE, left + fieldW + 4, top + at(135, 129), 80, 20, "Create"));
+		this.buttonList.add(new GuiButton(ID_IMPORT, left + fieldW + 4, top + at(161, 151), 80, 20, "Import"));
+		this.autoField = new GuiTextField(2, this.fontRendererObj, left + 1, top + at(198, 185), fieldW - 2, 18);
 		this.autoField.setMaxStringLength(200);
 		this.autoField.setText(ConfigManager.getAutoServer(ConfigManager.getActiveProfile()));
-		this.buttonList.add(new GuiButton(ID_THIS_SERVER, left + fieldW + 4, top + 197, 80, 20, "This Server"));
+		this.buttonList.add(new GuiButton(ID_THIS_SERVER, left + fieldW + 4, top + at(197, 184), 80, 20, "This Server"));
 
 		int third = (inner - 8) / 3;
-		this.buttonList.add(new GuiButton(ID_EXPORT, left, top + 232, third, 20, "Export"));
-		GuiButton delete = new GuiButton(ID_DELETE, left + third + 4, top + 232, third, 20, "Delete");
+		this.buttonList.add(new GuiButton(ID_EXPORT, left, top + at(232, 214), third, 20, "Export"));
+		GuiButton delete = new GuiButton(ID_DELETE, left + third + 4, top + at(232, 214), third, 20, "Delete");
 		delete.enabled = names.size() > 1;
 		this.buttonList.add(delete);
-		this.buttonList.add(new GuiButton(ID_DONE, left + (third + 4) * 2, top + 232, third, 20, "Done"));
+		this.buttonList.add(new GuiButton(ID_DONE, left + (third + 4) * 2, top + at(232, 214), third, 20, "Done"));
 	}
 
 	private void setStatus(String text, boolean good) {
@@ -228,22 +235,22 @@ public class AeroProfilesScreen extends GuiScreen implements GuiYesNoCallback {
 		TextUtil.drawCentered(this.fontRendererObj, "Click one to switch. Your changes save on their own.",
 				this.width / 2.0F, y + 20, Theme.textFaded);
 
-		float labelY = y + 126;
+		float labelY = y + at(126, 120);
 		this.fontRendererObj.drawStringWithShadow("New profile (copies your current settings):", x + 11, labelY, Theme.textFaded);
 		this.nameField.drawTextBox();
 		this.importField.drawTextBox();
 		if (this.importField.getText().isEmpty() && !this.importField.isFocused()) {
-			this.fontRendererObj.drawStringWithShadow("Paste a shared profile here (Ctrl+V)", x + 15, y + 167, 0xFF6B7280);
+			this.fontRendererObj.drawStringWithShadow("Paste a shared profile here (Ctrl+V)", x + 15, y + at(167, 157), 0xFF6B7280);
 		}
 		this.fontRendererObj.drawStringWithShadow(TextUtil.trim(this.fontRendererObj,
-				"Auto-switch: use \"" + ConfigManager.getActiveProfile() + "\" when I join", (int) w - 22), x + 11, y + 187,
+				"Auto-switch: use \"" + ConfigManager.getActiveProfile() + "\" when I join", (int) w - 22), x + 11, y + at(187, 175),
 				Theme.textFaded);
 		this.autoField.drawTextBox();
 		if (this.autoField.getText().isEmpty() && !this.autoField.isFocused()) {
-			this.fontRendererObj.drawStringWithShadow("A server address (empty = off)", x + 15, y + 203, 0xFF6B7280);
+			this.fontRendererObj.drawStringWithShadow("A server address (empty = off)", x + 15, y + at(203, 190), 0xFF6B7280);
 		}
 		if (!this.status.isEmpty()) {
-			TextUtil.drawCenteredTrimmed(this.fontRendererObj, this.status, this.width / 2.0F, y + 220, (int) w - 20,
+			TextUtil.drawCenteredTrimmed(this.fontRendererObj, this.status, this.width / 2.0F, y + at(220, 205), (int) w - 20,
 					this.statusColor);
 		}
 		super.drawScreen(mouseX, mouseY, partialTicks);

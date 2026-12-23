@@ -746,3 +746,21 @@ Desktop test build (1166x518, GUI scale 2), local test server and bots:
 
 Server: 41 tests pass (one new: someone who never opened the game isn't
 dropped from a party straight away).
+
+## Version 3.2.2: the bug hunt
+
+Desktop self-test (`-Daero.selftest=1`, or `=menus` for the menus only): it
+builds 29 Aero screens at 8 sizes (320x240 to 960x540) and checks no button
+is off the screen or on top of another, opens each one, then in a flat
+creative world turns each of the 161 mods on, tries every on/off, choice and
+slider setting, turns everything on at once and opens the in-game screens.
+It writes `SELFTEST PROBLEM ...` lines; a test script takes a picture at each
+`SELFTEST SHOW` line.
+
+| What | Before | After |
+| --- | --- | --- |
+| Button layout, 29 screens x 8 sizes | Profiles: 9 buttons off the screen; main menu: buttons on top of each other | 0 problems |
+| Every mod and setting in a world | no errors | no errors |
+| Emoji (browser log) | "using the plain emoji font (TypeError ... NaN)" in all 4 browsers | the script's names can't clash any more |
+| Browser test "World" column | no, no, no, no (but the step passed) | the step fails if a world doesn't load |
+

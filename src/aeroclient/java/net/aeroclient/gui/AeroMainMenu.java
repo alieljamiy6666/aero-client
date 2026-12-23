@@ -122,14 +122,16 @@ public class AeroMainMenu extends GuiMainMenu {
 			return;
 		}
 		this.lobby = null;
-		this.buttonList.add(new GuiButton(ID_SINGLEPLAYER, cx - 95, y, 190, 20, I18n.format("menu.singleplayer")));
-		this.buttonList.add(new GuiButton(ID_MULTIPLAYER, cx - 95, y + 24, 190, 20, I18n.format("menu.multiplayer")));
-		this.buttonList.add(new GuiButton(ID_AERO_SETTINGS, cx - 95, y + 48, 190, 20, "Aero Settings"));
-		this.buttonList.add(new GuiButton(ID_OPTIONS, cx - 95, y + 72, 93, 20, I18n.format("menu.options").replace("...", "")));
-		this.buttonList.add(new GuiButton(ID_MODS, cx + 2, y + 72, 93, 20, "Mods"));
+		// the middle buttons: narrower on small screens, so they don't run into the side buttons
+		int sw = sideW();
+		int hw = Math.max(50, Math.min(95, cx - (8 + sw) - 6));
+		this.buttonList.add(new GuiButton(ID_SINGLEPLAYER, cx - hw, y, hw * 2, 20, I18n.format("menu.singleplayer")));
+		this.buttonList.add(new GuiButton(ID_MULTIPLAYER, cx - hw, y + 24, hw * 2, 20, I18n.format("menu.multiplayer")));
+		this.buttonList.add(new GuiButton(ID_AERO_SETTINGS, cx - hw, y + 48, hw * 2, 20, "Aero Settings"));
+		this.buttonList.add(new GuiButton(ID_OPTIONS, cx - hw, y + 72, hw - 2, 20, I18n.format("menu.options").replace("...", "")));
+		this.buttonList.add(new GuiButton(ID_MODS, cx + 2, y + 72, hw - 2, 20, "Mods"));
 
 		// the left: Quickplay, Host World, Social, Cosmetics (the Friends Party sits under them)
-		int sw = sideW();
 		int ly = this.height / 2 - 40;
 		this.quickButton = new GuiButton(ID_QUICKPLAY, 8, ly, sw, 18, "Quickplay");
 		this.buttonList.add(this.quickButton);
@@ -144,7 +146,8 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.previewY = ay - 4;
 		this.previewScale = Math.max(0.4F, Math.min(1.0F, (this.previewY - 28) / 104.0F));
 		this.previewX = rx + sw / 2;
-		this.accountButton = new GuiButton(ID_ACCOUNT, rx, ay, sw, 18, EaglerProfile.getName());
+		// (the name is shortened to leave room for the little arrow on the right, which used to cover its last letter)
+		this.accountButton = new GuiButton(ID_ACCOUNT, rx, ay, sw, 18, TextUtil.trim(this.fontRendererObj, EaglerProfile.getName(), sw - 30));
 		this.buttonList.add(this.accountButton);
 
 		// the bottom: the Friends Party bar (left) and the play panel (right)
@@ -154,9 +157,6 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 		this.playPanel = new PlayPanel(this);
 
-		// the bottom middle: language
-		this.buttonList.add(new AeroButton(ID_LANGUAGE, cx - 9, this.height - 24, 18, 18, "", AeroButton.ICON_GLOBE));
-
 		this.mojangText = "Resources copyright Mojang AB";
 		if (this.fontRendererObj.getStringWidth(AeroBranding.CREDIT_LINE) + this.fontRendererObj.getStringWidth(this.mojangText)
 				+ 40 > this.width) {
@@ -164,6 +164,14 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 		this.mojangTextWidth = this.fontRendererObj.getStringWidth(this.mojangText);
 		this.mojangTextX = this.width - this.mojangTextWidth - 2;
+
+		// the bottom middle: language (moved right of the credit lines when they reach the middle, and left out when
+		// there's no room at all: it's in Options too)
+		int credits = Math.max(versionTextWidth(), this.fontRendererObj.getStringWidth(AeroBranding.CREDIT_LINE)) + 2;
+		int lx = cx - 9 >= credits + 6 ? cx - 9 : credits + 6;
+		if (lx + 18 <= this.mojangTextX - 4) {
+			this.buttonList.add(new AeroButton(ID_LANGUAGE, lx, this.height - 24, 18, 18, "", AeroButton.ICON_GLOBE));
+		}
 	}
 
 	/** The party lobby layout: the lobby fills the screen, the top bar, cards on the left, the play card bottom right. */

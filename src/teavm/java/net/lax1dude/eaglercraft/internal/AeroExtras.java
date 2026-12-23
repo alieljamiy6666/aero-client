@@ -31,11 +31,11 @@ public class AeroExtras {
 		}
 	}
 
-	@JSBody(params = { "url", "vol" }, script = "var g = window.__aeroMusic; if (g && g.a) { try { g.a.pause(); } catch (e) {} }"
-			+ "g = window.__aeroMusic = { a: new Audio(url), ended: false, failed: false };"
-			+ "g.a.volume = Math.max(0, Math.min(1, vol));"
-			+ "g.a.onended = function() { g.ended = true; }; g.a.onerror = function() { g.failed = true; };"
-			+ "var p = g.a.play(); if (p && p.catch) { p.catch(function() { g.failed = true; }); }")
+	@JSBody(params = { "url", "vol" }, script = "var store = window.__aeroMusic; if (store && store.a) { try { store.a.pause(); } catch (e) {} }"
+			+ "store = window.__aeroMusic = { a: new Audio(url), ended: false, failed: false };"
+			+ "store.a.volume = Math.max(0, Math.min(1, vol));"
+			+ "store.a.onended = function() { store.ended = true; }; store.a.onerror = function() { store.failed = true; };"
+			+ "var playing = store.a.play(); if (playing && playing.catch) { playing.catch(function() { store.failed = true; }); }")
 	private static native void playUrl(String url, float vol);
 
 	@JSBody(script = "var g = window.__aeroMusic; if (g && g.a) { g.a.pause(); }")
@@ -47,7 +47,7 @@ public class AeroExtras {
 	@JSBody(script = "var g = window.__aeroMusic; if (g && g.a) { try { g.a.pause(); g.a.src = \"\"; } catch (e) {} } window.__aeroMusic = null;")
 	private static native void stopImpl();
 
-	@JSBody(params = { "v" }, script = "var g = window.__aeroMusic; if (g && g.a) { g.a.volume = Math.max(0, Math.min(1, v)); }")
+	@JSBody(params = { "v" }, script = "var store = window.__aeroMusic; if (store && store.a) { store.a.volume = Math.max(0, Math.min(1, v)); }")
 	private static native void volumeImpl(float v);
 
 	@JSBody(script = "var g = window.__aeroMusic; if (!g || !g.a) { return 0; } if (g.failed) { return 4; } if (g.ended) { return 3; } return g.a.paused ? 2 : 1;")
@@ -101,8 +101,8 @@ public class AeroExtras {
 	}
 
 	@JSBody(params = { "buf" }, script = "window.__aeroClip = 0; try { if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === \"undefined\") { window.__aeroClip = 2; return; }"
-			+ "var b = new Blob([buf], { type: \"image/png\" });"
-			+ "navigator.clipboard.write([new ClipboardItem({ \"image/png\": b })]).then(function() { window.__aeroClip = 1; }, function() { window.__aeroClip = 2; });"
+			+ "var blob = new Blob([buf], { type: \"image/png\" });"
+			+ "navigator.clipboard.write([new ClipboardItem({ \"image/png\": blob })]).then(function() { window.__aeroClip = 1; }, function() { window.__aeroClip = 2; });"
 			+ "} catch (e) { window.__aeroClip = 2; }")
 	private static native void copyPng(ArrayBuffer buf);
 
@@ -122,23 +122,23 @@ public class AeroExtras {
 
 	public static final int HTTP_PENDING = -1, HTTP_FAILED = 0;
 
-	@JSBody(params = { "m", "url", "body", "token" }, script = "var g = window.__aeroHttp || (window.__aeroHttp = { n: 0, r: {} });"
-			+ "var id = ++g.n; g.r[id] = { s: -1, t: \"\" };"
-			+ "var h = {}; if (body !== null) { h[\"Content-Type\"] = \"application/json\"; }"
-			+ "if (token !== null) { h[\"Authorization\"] = \"Bearer \" + token; }"
-			+ "try { fetch(url, { method: m, headers: h, body: body === null ? undefined : body, mode: \"cors\", cache: \"no-store\", credentials: \"omit\" })"
-			+ ".then(function(res) { return res.text().then(function(t) { g.r[id] = { s: res.status, t: t }; }); })"
-			+ ".catch(function() { g.r[id] = { s: 0, t: \"\" }; }); } catch (e) { g.r[id] = { s: 0, t: \"\" }; }"
+	@JSBody(params = { "m", "url", "body", "token" }, script = "var store = window.__aeroHttp || (window.__aeroHttp = { n: 0, r: {} });"
+			+ "var id = ++store.n; store.r[id] = { s: -1, t: \"\" };"
+			+ "var hdrs = {}; if (body !== null) { hdrs[\"Content-Type\"] = \"application/json\"; }"
+			+ "if (token !== null) { hdrs[\"Authorization\"] = \"Bearer \" + token; }"
+			+ "try { fetch(url, { method: m, headers: hdrs, body: body === null ? undefined : body, mode: \"cors\", cache: \"no-store\", credentials: \"omit\" })"
+			+ ".then(function(res) { return res.text().then(function(txt) { store.r[id] = { s: res.status, t: txt }; }); })"
+			+ ".catch(function() { store.r[id] = { s: 0, t: \"\" }; }); } catch (e) { store.r[id] = { s: 0, t: \"\" }; }"
 			+ "return id;")
 	private static native int httpStartImpl(String m, String url, String body, String token);
 
-	@JSBody(params = { "id" }, script = "var g = window.__aeroHttp; var r = g && g.r[id]; return r ? r.s : 0;")
+	@JSBody(params = { "id" }, script = "var store = window.__aeroHttp; var req = store && store.r[id]; return req ? req.s : 0;")
 	private static native int httpStatusImpl(int id);
 
-	@JSBody(params = { "id" }, script = "var g = window.__aeroHttp; var r = g && g.r[id]; return r ? r.t : \"\";")
+	@JSBody(params = { "id" }, script = "var store = window.__aeroHttp; var req = store && store.r[id]; return req ? req.t : \"\";")
 	private static native String httpTextImpl(int id);
 
-	@JSBody(params = { "id" }, script = "var g = window.__aeroHttp; if (g) { delete g.r[id]; }")
+	@JSBody(params = { "id" }, script = "var store = window.__aeroHttp; if (store) { delete store.r[id]; }")
 	private static native void httpForgetImpl(int id);
 
 	/**
@@ -556,15 +556,20 @@ public class AeroExtras {
 
 	// The picture is written straight into the game's own int[] (unwrapIntArray gives its JS view), the usual
 	// Eaglercraft way of getting pixels out of the browser. Returns "" when it worked, or what went wrong.
-	@JSBody(params = { "text", "size", "out" }, script = "try { size = Math.floor(Number(size)) || 32; var c = window.__aeroEmojiCanvas || (window.__aeroEmojiCanvas = document.createElement(\"canvas\"));"
-			+ "c.width = size; c.height = size; var g = c.getContext(\"2d\", { willReadFrequently: true }); g.clearRect(0, 0, size, size);"
+	// The script only uses long names of its own: TeaVM renames a script's inputs to one-letter names, which once
+	// clashed with the script's own "c" (the canvas) so the size became NaN and every emoji fell back to the plain font
+	@JSBody(params = { "text", "size", "out" }, script = "try { var emSize = Math.floor(Number(size)) || 32;"
+			+ "var emCanvas = window.__aeroEmojiCanvas || (window.__aeroEmojiCanvas = document.createElement(\"canvas\"));"
+			+ "emCanvas.width = emSize; emCanvas.height = emSize; var emCtx = emCanvas.getContext(\"2d\", { willReadFrequently: true });"
+			+ "emCtx.clearRect(0, 0, emSize, emSize);"
 			// white, so a computer without a color emoji font still shows a plain (white) emoji, not a black one on the dark menus
-			+ "g.textAlign = \"center\"; g.textBaseline = \"middle\"; g.fillStyle = \"#ffffff\";"
-			+ "g.font = Math.floor(size * 0.84) + \"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Twemoji Mozilla','Segoe UI Symbol',sans-serif\";"
-			+ "g.fillText(String(text), size / 2, size / 2 + size * 0.07); var d = g.getImageData(0, 0, size, size).data; var n = 0;"
-			+ "for (var i = 0; i < size * size; i++) { var a = d[i * 4 + 3]; if (a > 8) n++;"
-			+ "out[i] = (a << 24) | (d[i * 4] << 16) | (d[i * 4 + 1] << 8) | d[i * 4 + 2]; }"
-			+ "return n > 0 ? \"\" : \"nothing was drawn\"; } catch (e) { return \"\" + e; }")
+			+ "emCtx.textAlign = \"center\"; emCtx.textBaseline = \"middle\"; emCtx.fillStyle = \"#ffffff\";"
+			+ "emCtx.font = Math.floor(emSize * 0.84) + \"px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Twemoji Mozilla','Segoe UI Symbol',sans-serif\";"
+			+ "emCtx.fillText(String(text), emSize / 2, emSize / 2 + emSize * 0.07);"
+			+ "var emData = emCtx.getImageData(0, 0, emSize, emSize).data; var emSeen = 0;"
+			+ "for (var emAt = 0; emAt < emSize * emSize; emAt++) { var emAlpha = emData[emAt * 4 + 3]; if (emAlpha > 8) emSeen++;"
+			+ "out[emAt] = (emAlpha << 24) | (emData[emAt * 4] << 16) | (emData[emAt * 4 + 1] << 8) | emData[emAt * 4 + 2]; }"
+			+ "return emSeen > 0 ? \"\" : \"nothing was drawn\"; } catch (emErr) { return \"\" + emErr + \" (size \" + size + \")\"; }")
 	private static native String emojiInto(String text, int size, org.teavm.jso.typedarrays.Int32Array out);
 
 	private static boolean emojiLogged = false;
@@ -616,8 +621,8 @@ public class AeroExtras {
 			+ "}).catch(function () { g.state = 3; });")
 	public static native void voiceRecStart();
 
-	@JSBody(params = { "cancel" }, script = "var g = window.__aeroRec; if (!g) return; g.cancel = cancel; if (g.timer) clearTimeout(g.timer);"
-			+ "if (g.rec && g.rec.state === \"recording\") { g.rec.stop(); } else if (cancel) { g.state = 0; }")
+	@JSBody(params = { "cancel" }, script = "var store = window.__aeroRec; if (!store) return; store.cancel = cancel; if (store.timer) clearTimeout(store.timer);"
+			+ "if (store.rec && store.rec.state === \"recording\") { store.rec.stop(); } else if (cancel) { store.state = 0; }")
 	public static native void voiceRecStop(boolean cancel);
 
 	/** 0 = not recording, 1 = recording, 2 = done (bytes ready), 3 = no microphone. */
@@ -643,9 +648,9 @@ public class AeroExtras {
 		return b == null ? null : TeaVMUtils.wrapByteArrayBuffer(b);
 	}
 
-	@JSBody(params = { "buf", "mime" }, script = "var g = window.__aeroVoice; if (g && g.a) { try { g.a.pause(); URL.revokeObjectURL(g.url); } catch (e) {} }"
-			+ "var url = URL.createObjectURL(new Blob([buf], { type: mime })); g = window.__aeroVoice = { a: new Audio(url), url: url, ended: false };"
-			+ "g.a.onended = function () { g.ended = true; }; var p = g.a.play(); if (p && p.catch) p.catch(function () { g.ended = true; });")
+	@JSBody(params = { "buf", "mime" }, script = "var store = window.__aeroVoice; if (store && store.a) { try { store.a.pause(); URL.revokeObjectURL(store.url); } catch (e) {} }"
+			+ "var url = URL.createObjectURL(new Blob([buf], { type: mime })); store = window.__aeroVoice = { a: new Audio(url), url: url, ended: false };"
+			+ "store.a.onended = function () { store.ended = true; }; var playing = store.a.play(); if (playing && playing.catch) playing.catch(function () { store.ended = true; });")
 	private static native void voicePlayImpl(ArrayBuffer buf, String mime);
 
 	public static void voicePlay(byte[] data, String mime) {
@@ -661,4 +666,8 @@ public class AeroExtras {
 	/** Where the voice message playing now is, 0..1 (or -1 when nothing is playing). */
 	@JSBody(script = "var g = window.__aeroVoice; if (!g || !g.a || g.ended) return -1; var d = g.a.duration; return isFinite(d) && d > 0 ? g.a.currentTime / d : 0;")
 	public static native double voiceProgress();
+
+	/** The self-test only runs on the desktop test build. */
+	public static void selfTestInstall() {
+	}
 }

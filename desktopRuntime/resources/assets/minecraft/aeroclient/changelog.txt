@@ -2,6 +2,15 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.2.2 | Bug hunt
+x Emoji show in color again (they always fell back to the plain font)
+x Aero Settings and Profiles: Done no longer falls off short screens
+x Main menu fits small windows: no buttons on top of each other
+x Social fits narrow windows, and says why friends didn't load
+x Wardrobe tabs and the Benchmark button fit small screens
+* Slow computers get 15 seconds before "Kill Task" shows (it switches to Single Thread Mode)
+x Launcher on phones: the setup buttons and top bar fit
+
 # 3.2.1 | Pictures that fix themselves
 x Pictures that fail to load (low memory) are tried again
 x The setup's last page no longer says "All set" twice

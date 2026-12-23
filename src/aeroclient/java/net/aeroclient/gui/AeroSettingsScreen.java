@@ -27,6 +27,7 @@ public class AeroSettingsScreen extends GuiScreen {
 	private final Animation.Fader[] swatchFaders = new Animation.Fader[Theme.ACCENT_COLORS.length];
 
 	private float panelX, panelY, panelW, panelH;
+	private boolean tight, footer = true;
 	private GuiButton lowEndButton;
 	/** When the Low-end Preset button was clicked once (it needs a second click), or 0. */
 	private long lowEndArmedAt = 0L;
@@ -42,11 +43,13 @@ public class AeroSettingsScreen extends GuiScreen {
 	public void initGui() {
 		this.buttonList.clear();
 		this.panelW = Math.min(300, this.width - 20);
-		boolean compact = this.height < 280; // small screens: a little tighter so Done still fits
-		int step = compact ? 22 : 24, top = compact ? 70 : 76;
-		this.panelH = top + 6 * step + 20 + 18;
+		// the roomiest layout whose Done button still fits on the screen (short windows got it cut off)
+		this.tight = this.height < 270;
+		boolean compact = this.height < 288;
+		int step = this.tight ? 21 : compact ? 22 : 24, top = this.tight ? 64 : compact ? 70 : 76;
+		this.panelH = top + 6 * step + 20 + (this.tight ? 8 : 18);
 		this.panelX = this.width / 2.0F - this.panelW / 2.0F;
-		this.panelY = Math.max(8, this.height / 2.0F - this.panelH / 2.0F - 14);
+		this.panelY = Math.max(this.tight ? 4 : 8, this.height / 2.0F - this.panelH / 2.0F - 14);
 		int cx = this.width / 2;
 		int y = (int) this.panelY + top;
 		this.buttonList.add(new GuiButton(ID_ACCOUNT, cx - 100, y, 200, 20, accountLabel()));
@@ -62,8 +65,9 @@ public class AeroSettingsScreen extends GuiScreen {
 		this.lowEndArmedAt = 0L;
 		this.buttonList.add(new GuiButton(ID_KEYBINDS, cx - 100, y + step * 4, 98, 20, "Keybinds..."));
 		this.buttonList.add(new GuiButton(ID_WELCOME, cx + 2, y + step * 4, 98, 20, "Welcome Guide..."));
-		this.buttonList.add(new GuiButton(ID_DONE, cx - 100, (int) (this.panelY + this.panelH) + (compact ? 4 : 6), 200, 20,
-				"Done"));
+		int doneY = Math.min((int) (this.panelY + this.panelH) + (compact ? 4 : 6), this.height - 22); // always on the screen
+		this.buttonList.add(new GuiButton(ID_DONE, cx - 100, doneY, 200, 20, "Done"));
+		this.footer = doneY + 20 + 2 <= this.height - 12; // the credit line only where it doesn't touch Done
 	}
 
 	private static String accountLabel() {
@@ -157,7 +161,7 @@ public class AeroSettingsScreen extends GuiScreen {
 	}
 
 	private float swatchY() {
-		return this.panelY + 46;
+		return this.panelY + (this.tight ? 41 : 46);
 	}
 
 	private int swatchAt(int mouseX, int mouseY) {
@@ -193,8 +197,8 @@ public class AeroSettingsScreen extends GuiScreen {
 		RenderUtil.roundedRectGradient(this.panelX + 1, py + 1, this.panelW - 2, this.panelH - 2, 9,
 				Theme.withAlpha(0xFF151B24, 0.97F * a), Theme.withAlpha(0xFF0E1218, 0.97F * a));
 
-		TextUtil.drawCentered(this.fontRendererObj, "Aero Settings", this.width / 2.0F, py + 10, Theme.accentLight);
-		TextUtil.drawCentered(this.fontRendererObj, "Accent Color", this.width / 2.0F, py + 26, Theme.textFaded);
+		TextUtil.drawCentered(this.fontRendererObj, "Aero Settings", this.width / 2.0F, py + (this.tight ? 8 : 10), Theme.accentLight);
+		TextUtil.drawCentered(this.fontRendererObj, "Accent Color", this.width / 2.0F, py + (this.tight ? 21 : 26), Theme.textFaded);
 
 		int hovered = swatchAt(mouseX, mouseY);
 		int selected = Theme.accentPresetIndex();
@@ -213,13 +217,17 @@ public class AeroSettingsScreen extends GuiScreen {
 			RenderUtil.circle(x, y, r, color);
 		}
 		String name = hovered >= 0 ? Theme.ACCENT_NAMES[hovered] : (selected >= 0 ? Theme.ACCENT_NAMES[selected] : "Custom");
-		TextUtil.drawCentered(this.fontRendererObj, name, this.width / 2.0F, swatchY() + (py - this.panelY) + 15, Theme.text);
+		TextUtil.drawCentered(this.fontRendererObj, name, this.width / 2.0F, swatchY() + (py - this.panelY) + (this.tight ? 13 : 15), Theme.text);
 
-		TextUtil.drawCentered(this.fontRendererObj, "Profile: " + ConfigManager.getActiveProfile() + "  -  saved automatically", this.width / 2.0F,
-				py + this.panelH - 13, Theme.withAlpha(Theme.textFaded, 0.8F * a));
-		TextUtil.drawCentered(this.fontRendererObj,
-				net.aeroclient.AeroClient.getDisplayName() + " - Made by " + net.aeroclient.AeroClient.AUTHOR,
-				this.width / 2.0F, this.height - 12, Theme.withAlpha(Theme.textFaded, a));
+		if (!this.tight) { // (no room on short screens: the profile shows on the Profiles button's screen)
+			TextUtil.drawCentered(this.fontRendererObj, "Profile: " + ConfigManager.getActiveProfile() + "  -  saved automatically", this.width / 2.0F,
+					py + this.panelH - 13, Theme.withAlpha(Theme.textFaded, 0.8F * a));
+		}
+		if (this.footer) {
+			TextUtil.drawCentered(this.fontRendererObj,
+					net.aeroclient.AeroClient.getDisplayName() + " - Made by " + net.aeroclient.AeroClient.AUTHOR,
+					this.width / 2.0F, this.height - 12, Theme.withAlpha(Theme.textFaded, a));
+		}
 
 		if (this.lowEndArmedAt != 0L && System.currentTimeMillis() - this.lowEndArmedAt > 4000L) {
 			this.lowEndArmedAt = 0L; // the second click didn't come: back to normal

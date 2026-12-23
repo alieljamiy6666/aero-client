@@ -13,6 +13,43 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.2.2] - 2026-12-23
+
+A bug hunt: every Aero screen opened at 8 window sizes from 320x240 up, every
+mod and every setting tried in a world, the launcher at 5 window sizes.
+
+### Fixed
+- Emoji: the game's emoji picture script used a short name ("c") that the
+  build also gave to one of its inputs, so the size became NaN and every emoji
+  fell back to the plain font in every browser. Scripts that read the game's
+  inputs now use long names of their own.
+- Aero Settings: on short screens the Done button was below the bottom of the
+  screen (and the browser test's click landed on Profiles instead, so its
+  world test quietly didn't run).
+- Profiles: Export, Delete and Done fell off screens 240 tall.
+- Main menu: on small windows the left buttons (Quickplay, Host World, Social,
+  Cosmetics) covered Singleplayer and the others; the middle buttons now
+  narrow to fit, the account name stays clear of its arrow, and the language
+  button no longer covers the credit line.
+- Aero Social: the tabs ran into the close button on narrow windows and Add
+  Friend disappeared (now an icon); the friends list said "Loading..." forever
+  when the network couldn't be reached (now it says why).
+- Wardrobe: the tab names ran into each other on small screens.
+- FPS Benchmark: "Open a world first" was cut off ("Needs a world").
+- Launcher on phones: the setup's buttons ran off the card, and the top bar
+  pushed your picture off the screen.
+
+### Changed
+- Starting singleplayer: "Kill Task" (which switches to the slower Single
+  Thread Mode) shows after 15 seconds instead of 5, so a slow Chromebook gets
+  time to start the world worker.
+
+### Tests
+- The browser test now fails when a browser doesn't get into its world (it
+  used to pass anyway), and names any file the launcher can't load.
+- A desktop self-test (`-Daero.selftest=1`) checks every screen's buttons fit
+  from 320x240 up and tries every mod and setting in a world.
+
 ## [3.2.1] - 2026-12-23
 
 ### Fixed
