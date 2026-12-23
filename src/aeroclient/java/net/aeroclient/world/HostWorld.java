@@ -325,6 +325,7 @@ public final class HostWorld {
 		}
 		joinHost = inv.from;
 		joinId = inv.id;
+		AeroClient.LOGGER.info("Host World: joining " + inv.from + "'s world");
 		AeroHttp.request("/api/turn", null, AeroAccount.getToken(), (status, json) -> {
 			if (status != 200) {
 				done.done(false, json.optString("error", "Couldn't connect. Check your internet."));
@@ -479,8 +480,10 @@ public final class HostWorld {
 		switch (type) {
 		case "request":
 			if (hosting && allowed(peer) && joined.size() < MAX_FRIENDS && !joined.containsKey(peer.toLowerCase())) {
+				AeroClient.LOGGER.info("Host World: " + peer + " asks to join: yes");
 				AeroExtras.worldAccept(peer);
 			} else {
+				AeroClient.LOGGER.info("Host World: " + peer + " asks to join: no");
 				AeroExtras.worldReject(peer);
 			}
 			break;
@@ -490,10 +493,12 @@ public final class HostWorld {
 				return;
 			}
 			joined.put(peer.toLowerCase(), peer);
+			AeroClient.LOGGER.info("Host World: " + peer + " connected, logging in to the world");
 			SingleplayerServerController.sendIPCPacket(new IPCPacket0CPlayerChannel(CHANNEL + peer, true));
 			Toasts.show(Toasts.Kind.INFO, "worldjoin", peer + " is joining your world", "", 3000L);
 			break;
 		case "closed":
+			AeroClient.LOGGER.info("Host World: " + peer + "'s connection closed");
 			if (joined.remove(peer.toLowerCase()) != null) {
 				SingleplayerServerController.sendIPCPacket(new IPCPacket0CPlayerChannel(CHANNEL + peer, false));
 			}

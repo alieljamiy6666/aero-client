@@ -9,6 +9,7 @@
 // Uses the same screen size (1166x518) and places as tests/browser/netgame.mjs.
 
 import path from "node:path";
+import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { startRelay } from "../net/minirelay.mjs";
@@ -34,6 +35,45 @@ const AT = {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const relay = await startRelay(7454);
 
+/** A tiny PNG reader (8-bit RGB or RGBA, as Chrome's screenshots are): { w, h, px(x, y) -> [r, g, b] }. */
+function readPng(buf) {
+	let o = 8, w = 0, h = 0, type = 0;
+	const idat = [];
+	while (o < buf.length) {
+		const len = buf.readUInt32BE(o), kind = buf.toString("ascii", o + 4, o + 8), data = buf.subarray(o + 8, o + 8 + len);
+		if (kind === "IHDR") { w = data.readUInt32BE(0); h = data.readUInt32BE(4); type = data[9]; }
+		if (kind === "IDAT") idat.push(data);
+		o += 12 + len;
+	}
+	const bpp = type === 6 ? 4 : 3, stride = w * bpp, raw = zlib.inflateSync(Buffer.concat(idat)), out = Buffer.alloc(h * stride);
+	for (let y = 0; y < h; y++) {
+		const f = raw[y * (stride + 1)], src = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+		for (let x = 0; x < stride; x++) {
+			const a = x >= bpp ? out[y * stride + x - bpp] : 0, b = y > 0 ? out[(y - 1) * stride + x] : 0;
+			const c = x >= bpp && y > 0 ? out[(y - 1) * stride + x - bpp] : 0;
+			let v = src[x];
+			if (f === 1) v += a;
+			else if (f === 2) v += b;
+			else if (f === 3) v += (a + b) >> 1;
+			else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+			out[y * stride + x] = v & 255;
+		}
+	}
+	return { w, h, px: (x, y) => [out[y * stride + x * bpp], out[y * stride + x * bpp + 1], out[y * stride + x * bpp + 2]] };
+}
+/** Where the green Join button of the invite card is (bottom left of the main menu), or null. */
+async function findJoin(page) {
+	const img = readPng(await page.screenshot({ type: "png", timeout: 15000 }));
+	let sx = 0, sy = 0, n = 0;
+	for (let y = 380; y < Math.min(img.h, 515); y++) {
+		for (let x = 0; x < 460; x++) {
+			const [r, g, b] = img.px(x, y);
+			if (g > 130 && r < 70 && b < 120 && g - r > 70) { sx += x; sy += y; n++; }
+		}
+	}
+	return n > 30 ? [Math.round(sx / n), Math.round(sy / n)] : null;
+}
+
 let ok = true;
 const check = (what, cond) => {
 	console.log((cond ? "  ok   " : "  FAIL ") + what);
@@ -41,7 +81,7 @@ const check = (what, cond) => {
 };
 async function shot(page, label) {
 	try {
-		const buf = await page.screenshot({ type: "jpeg", quality: 45 });
+		const buf = await page.screenshot({ type: "jpeg", quality: 45, timeout: 15000 });
 		const b64 = buf.toString("base64");
 		const parts = Math.ceil(b64.length / 3000);
 		for (let i = 0; i < parts; i++) console.log(`SHOT ${label.replace(/\s+/g, "_")} ${i + 1}/${parts} ${b64.slice(i * 3000, (i + 1) * 3000)}`);
@@ -156,7 +196,9 @@ try {
 	await sleep(8000);
 	await shot(B.page, "host 5 sam invite");
 	const joinsBefore = A.logs.filter(l => /joined the game/.test(l)).length;
-	await click(B.page, AT.joinInvite, 3000);
+	const join = await findJoin(B.page);
+	check("Sam has the invite card with its Join button", !!join);
+	await click(B.page, join || AT.joinInvite, 3000);
 	await shot(B.page, "host 6 sam joining");
 	let joined = false;
 	for (let i = 0; i < 120 && !joined; i++) {
@@ -171,6 +213,11 @@ try {
 	await shot(A.page, "host 8 ali with sam");
 	const st = await A.page.evaluate(n => window.AeroWorld ? window.AeroWorld.stats(n) : "", B.user);
 	console.log("  world connection: " + st);
+	for (const [who, p] of [["Ali", A], ["Sam", B]]) {
+		for (const l of p.logs.filter(x => /Host World|\[world\]|joined the game|left the game|couldn't|disconnect|lost connection/i.test(x)).slice(-25)) {
+			console.log("  " + who + ": " + l.slice(0, 200));
+		}
+	}
 } catch (e) {
 	check("Host World in the real game (" + e.message.split("\n")[0] + ")", false);
 }

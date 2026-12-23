@@ -67,6 +67,7 @@ public class GuiJoinWorld extends GuiScreen {
 						EaglerProfile.getCapePacket(), ConnectionHandshake.getSPHandshakeProtocolData(),
 						EaglercraftVersion.clientBrandUUID));
 				this.status = "Loading " + this.invite.from + "'s world...";
+				net.aeroclient.AeroClient.LOGGER.info("Host World: connected to " + this.invite.from + ", logging in");
 			} else if (now - this.startedAt > GIVE_UP_MS) {
 				fail("Couldn't reach " + this.invite.from + "'s world. They may have stopped hosting, or the relay is busy.");
 			}
@@ -87,6 +88,7 @@ public class GuiJoinWorld extends GuiScreen {
 			return;
 		}
 		this.failed = true;
+		net.aeroclient.AeroClient.LOGGER.warn("Host World: couldn't join: " + why);
 		HostWorld.endJoin();
 		this.mc.getSession().reset();
 		if (this.mc.currentScreen == this) {
