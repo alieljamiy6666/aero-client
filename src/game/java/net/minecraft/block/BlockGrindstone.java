@@ -132,4 +132,9 @@ public class BlockGrindstone extends BlockHorizontal {
 	public IBlockState withMirror(IBlockState state, Mirror mirrorIn) {
 		return state.withRotation(mirrorIn.toRotation(state.getValue(FACING)));
 	}
+
+	/** (its textures have see-through parts) */
+	public net.minecraft.util.BlockRenderLayer getBlockLayer() {
+		return net.minecraft.util.BlockRenderLayer.CUTOUT;
+	}
 }

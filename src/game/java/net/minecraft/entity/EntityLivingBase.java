@@ -1983,6 +1983,13 @@ public abstract class EntityLivingBase extends Entity {
 							this.motionY = 0.2D;
 						}
 
+						// Aero Client (Minecraft 1.20): leather boots climb out of powder snow
+						if ((this.isCollidedHorizontally || this.isJumping)
+								&& this.world.getBlockState(new BlockPos(this)).getBlock() instanceof net.minecraft.block.BlockPowderSnow
+								&& net.minecraft.block.BlockPowderSnow.canWalkOn(this)) {
+							this.motionY = 0.2D;
+						}
+
 						if (this.isPotionActive(MobEffects.LEVITATION)) {
 							this.motionY += (0.05D
 									* (double) (this.getActivePotionEffect(MobEffects.LEVITATION).getAmplifier() + 1)
@@ -2361,6 +2368,75 @@ public abstract class EntityLivingBase extends Entity {
 		} else if (!this.world.isRemote && this.aeroIsSpinAttacking()) {
 			this.aeroSetHandFlag(4, false);
 		}
+
+		this.aeroFreezeTick();
+	}
+
+	private static final net.lax1dude.eaglercraft.EaglercraftUUID AERO_POWDER_SNOW_SLOW = net.lax1dude.eaglercraft.EaglercraftUUID
+			.fromString("1eaf83ff-7207-4596-b37a-d7a07b3ec4ce");
+	public static final DamageSource AERO_FREEZE = new DamageSource("freeze") {
+	};
+
+	/**
+	 * Aero Client (Minecraft 1.20): freezing in powder snow. Each tick in it adds
+	 * one (up to 140, fully frozen), each tick out of it takes two away. A frozen
+	 * mob is slower, and fully frozen it takes 1 damage every 2 seconds (5 for
+	 * blazes, magma cubes and striders). Leather armor keeps you from freezing.
+	 */
+	private void aeroFreezeTick() {
+		boolean snow = this.aeroInPowderSnow || this.world.isRemote
+				&& this.world.getBlockState(new BlockPos(this)).getBlock() instanceof net.minecraft.block.BlockPowderSnow;
+
+		if (this.getHealth() > 0.0F) {
+			int t = this.aeroTicksFrozen;
+			this.aeroTicksFrozen = snow && this.aeroCanFreeze() ? Math.min(140, t + 1) : Math.max(0, t - 2);
+		}
+
+		if (this.world.isRemote) {
+			return;
+		}
+
+		IAttributeInstance speed = this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
+
+		if (speed != null) {
+			if (speed.getModifier(AERO_POWDER_SNOW_SLOW) != null) {
+				speed.removeModifier(AERO_POWDER_SNOW_SLOW);
+			}
+
+			if (this.aeroTicksFrozen > 0) {
+				speed.applyModifier(new AttributeModifier(AERO_POWDER_SNOW_SLOW, "Powder snow slow",
+						(double) (-0.05F * this.aeroPercentFrozen()), 0).setSaved(false));
+			}
+		}
+
+		if (this.ticksExisted % 40 == 0 && this.aeroFullyFrozen() && this.aeroCanFreeze()) {
+			boolean extra = this instanceof net.minecraft.entity.monster.EntityBlaze
+					|| this instanceof net.minecraft.entity.monster.EntityMagmaCube
+					|| "strider".equals(net.minecraft.entity.EntityList.func_191301_a(this) == null ? ""
+							: net.minecraft.entity.EntityList.func_191301_a(this).getResourcePath());
+			this.attackEntityFrom(AERO_FREEZE, extra ? 5.0F : 1.0F);
+		}
+	}
+
+	/** 1.20's canFreeze: not strays, polar bears, snow golems or the Wither, nor anyone in leather armor. */
+	public boolean aeroCanFreeze() {
+		if (this instanceof net.minecraft.entity.monster.EntityStray
+				|| this instanceof net.minecraft.entity.monster.EntityPolarBear
+				|| this instanceof net.minecraft.entity.monster.EntitySnowman
+				|| this instanceof net.minecraft.entity.boss.EntityWither) {
+			return false;
+		}
+
+		for (EntityEquipmentSlot slot : new EntityEquipmentSlot[] { EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST,
+				EntityEquipmentSlot.LEGS, EntityEquipmentSlot.FEET }) {
+			if (this.getItemStackFromSlot(slot).getItem() instanceof net.minecraft.item.ItemArmor
+					&& ((net.minecraft.item.ItemArmor) this.getItemStackFromSlot(slot).getItem())
+							.getArmorMaterial() == net.minecraft.item.ItemArmor.ArmorMaterial.LEATHER) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**

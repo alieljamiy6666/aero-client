@@ -212,7 +212,8 @@ public class BlockDynamicLiquid extends BlockLiquid {
 		// (Aero Client, Minecraft 1.20: blocks that can hold water stop flowing liquids
 		// instead of being washed away, like rails, glow lichen, dripleaves and candles)
 		if (!(block instanceof BlockDoor) && !(block instanceof BlockStandingSign) && block != Blocks.LADDER
-				&& block != Blocks.REEDS && block.aeroWetMode == AeroWaterlogging.NONE) {
+				&& block != Blocks.REEDS && block.aeroWetMode == AeroWaterlogging.NONE
+				&& !(block instanceof BlockPowderSnow)) {
 			return block.blockMaterial != Material.PORTAL && block.blockMaterial != Material.STRUCTURE_VOID
 					? block.blockMaterial.blocksMovement()
 					: true;

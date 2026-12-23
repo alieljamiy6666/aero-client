@@ -36,6 +36,15 @@ public final class AeroWaterSpawns {
 			drowned(b, 5);
 		}
 
+		// batch 11: goats (groups of 1-3) in the mountains (1.20: snowy slopes, jagged and frozen peaks)
+		for (int id : new int[] { 3, 13, 34, 131, 162 }) { // extreme hills (+, M), ice mountains
+			Biome b = Biome.getBiome(id);
+
+			if (b != null) {
+				b.spawnableCreatureList.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityGoat.class, 5, 1, 3));
+			}
+		}
+
 		// 1.20's beach: sea turtles (groups of 2-5) on the sand
 		Biome.getBiome(16).spawnableCreatureList.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityTurtle.class, 5, 2, 5));
 

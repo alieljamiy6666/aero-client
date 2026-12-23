@@ -337,4 +337,9 @@ public class BlockComposter extends Block {
 			}
 		};
 	}
+
+	/** (its textures have see-through parts) */
+	public net.minecraft.util.BlockRenderLayer getBlockLayer() {
+		return net.minecraft.util.BlockRenderLayer.CUTOUT;
+	}
 }

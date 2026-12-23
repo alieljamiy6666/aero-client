@@ -254,6 +254,8 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.GLOW_BERRIES);
 		moreItems.add(net.minecraft.item.AeroItems.MUSIC_DISC_PIGSTEP);
 		moreItems.add(net.minecraft.item.AeroItems.PIGLIN_BANNER_PATTERN);
+		moreItems.add(net.minecraft.item.AeroItems.POWDER_SNOW_BUCKET);
+		moreItems.add(net.minecraft.item.AeroItems.GOAT_HORN);
 		moreItems.add(net.minecraft.item.AeroItems.RAW_IRON);
 		moreItems.add(net.minecraft.item.AeroItems.RAW_GOLD);
 		moreItems.add(net.minecraft.item.AeroItems.SWEET_BERRIES);

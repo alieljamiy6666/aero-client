@@ -440,6 +440,13 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			net.lax1dude.eaglercraft.EaglercraftRandom lichenRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
 					this.worldObj.getSeed() ^ ((long) x * 0x5d1e3a27L + (long) z * 0x3b8f1c59L) ^ 0x676c6f77L);
 			net.minecraft.world.gen.feature.WorldGenLush.glowLichen(this.worldObj, lichenRand, x, z);
+			// batch 11: dripstone caves and powder snow (randoms of their own too)
+			net.lax1dude.eaglercraft.EaglercraftRandom dripRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
+					this.worldObj.getSeed() ^ ((long) x * 0x1f3d5b79L + (long) z * 0x7a2c4e61L) ^ 0x64726970L);
+			net.minecraft.world.gen.feature.WorldGenDripstone.decorate(this.worldObj, dripRand, x, z);
+			net.lax1dude.eaglercraft.EaglercraftRandom snowRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
+					this.worldObj.getSeed() ^ ((long) x * 0x4b1d2c3fL + (long) z * 0x2e6f7a1dL) ^ 0x736e6f77L);
+			net.minecraft.world.gen.feature.WorldGenPowderSnow.decorate(this.worldObj, snowRand, x, z);
 		}
 
 		WorldEntitySpawner.performWorldGenSpawning(this.worldObj, biome, i + 8, j + 8, 16, 16, this.rand);

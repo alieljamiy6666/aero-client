@@ -753,6 +753,8 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	protected SoundEvent getHurtSound(DamageSource p_184601_1_) {
 		if (p_184601_1_ == DamageSource.onFire) {
 			return SoundEvents.ENTITY_PLAYER_HURT_ON_FIRE;
+		} else if (p_184601_1_ == EntityLivingBase.AERO_FREEZE) {
+			return net.minecraft.init.AeroSounds.PLAYER_HURT_FREEZE;
 		} else {
 			return p_184601_1_ == DamageSource.drown ? SoundEvents.ENTITY_PLAYER_HURT_DROWN
 					: SoundEvents.ENTITY_PLAYER_HURT;

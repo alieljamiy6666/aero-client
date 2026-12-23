@@ -106,6 +106,30 @@ public final class AeroCaveBiomes {
 		return n.perlin.getValue((double) x / 320.0D, (double) z / 320.0D) > 0.55D;
 	}
 
+	/**
+	 * Whether the column (x, z) is in an area with dripstone caves (the same
+	 * noise as lush caves at its other end, so the two never overlap and are as
+	 * common: 1.20 has both about as often).
+	 */
+	public static boolean dripstoneArea(long lushSeed, int x, int z) {
+		if (lushSeed == 0L) {
+			return false;
+		}
+
+		Noise n = noise;
+
+		if (n == null || n.seed != lushSeed) {
+			n = new Noise(lushSeed);
+			noise = n;
+		}
+
+		return n.perlin.getValue((double) x / 320.0D, (double) z / 320.0D) < -0.55D;
+	}
+
+	public static boolean dripstoneArea(World world, int x, int z) {
+		return dripstoneArea(lushSeed(world), x, z);
+	}
+
 	public static boolean lushArea(World world, int x, int z) {
 		return lushArea(lushSeed(world), x, z);
 	}
@@ -134,8 +158,12 @@ public final class AeroCaveBiomes {
 			return null;
 		}
 
-		return chunk.isLushColumn(lx, lz, seed) && pos.getY() < chunk.aeroGroundHeight(lx, lz) - DEPTH
-				? Biomes120.LUSH_CAVES
-				: null;
+		int kind = chunk.aeroCaveColumn(lx, lz, seed);
+
+		if (kind == 1 || pos.getY() >= chunk.aeroGroundHeight(lx, lz) - DEPTH) {
+			return null;
+		}
+
+		return kind == 2 ? Biomes120.LUSH_CAVES : Biomes120.DRIPSTONE_CAVES;
 	}
 }

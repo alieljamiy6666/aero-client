@@ -66,6 +66,15 @@ public class ItemBucket extends Item {
 								this.fillBucket(itemstack, worldIn, Items.WATER_BUCKET));
 					}
 
+					// Aero Client (Minecraft 1.20): an empty bucket scoops up powder snow
+					if (iblockstate.getBlock() instanceof net.minecraft.block.BlockPowderSnow) {
+						itemStackIn.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 11);
+						worldIn.addStat(StatList.getObjectUseStats(this));
+						worldIn.playSound(net.minecraft.init.AeroSounds.BUCKET_FILL_POWDER_SNOW, 1.0F, 1.0F);
+						return new ActionResult<ItemStack>(EnumActionResult.SUCCESS,
+								this.fillBucket(itemstack, worldIn, AeroItems.POWDER_SNOW_BUCKET));
+					}
+
 					if (material == Material.WATER
 							&& ((Integer) iblockstate.getValue(BlockLiquid.LEVEL)).intValue() == 0) {
 						itemStackIn.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 11);

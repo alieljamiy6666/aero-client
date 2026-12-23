@@ -196,6 +196,11 @@ public class ModelBiped extends ModelBase {
 			this.bipedLeftArm.rotateAngleY = 0.0F;
 			break;
 
+		case TOOT_HORN:
+			this.bipedLeftArm.rotateAngleX = MathHelper.clamp(this.bipedHead.rotateAngleX, -1.2F, 1.2F) - 1.4835298F;
+			this.bipedLeftArm.rotateAngleY = this.bipedHead.rotateAngleY + ((float) Math.PI / 6F);
+			break;
+
 		case SPYGLASS:
 			this.bipedLeftArm.rotateAngleX = MathHelper.clamp(
 					this.bipedHead.rotateAngleX - 1.9198622F - (this.isSneak ? 0.2617994F : 0.0F), -2.4F, 3.3F);
@@ -229,6 +234,11 @@ public class ModelBiped extends ModelBase {
 		case THROW_SPEAR:
 			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - (float) Math.PI;
 			this.bipedRightArm.rotateAngleY = 0.0F;
+			break;
+
+		case TOOT_HORN:
+			this.bipedRightArm.rotateAngleX = MathHelper.clamp(this.bipedHead.rotateAngleX, -1.2F, 1.2F) - 1.4835298F;
+			this.bipedRightArm.rotateAngleY = this.bipedHead.rotateAngleY - ((float) Math.PI / 6F);
 			break;
 
 		case SPYGLASS:
@@ -478,6 +488,8 @@ public class ModelBiped extends ModelBase {
 		BRUSH,
 		/** Aero Client (Minecraft 1.20): a spyglass held up to the eye */
 		SPYGLASS,
+		/** Aero Client (Minecraft 1.20): a goat horn held to the mouth */
+		TOOT_HORN,
 		/** Aero Client (Minecraft 1.20): loading a crossbow */
 		CROSSBOW_CHARGE,
 		/** Aero Client (Minecraft 1.20): aiming a loaded crossbow */

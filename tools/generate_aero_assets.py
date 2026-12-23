@@ -525,6 +525,12 @@ BATCH11_BLOCK_TEXTURES = (["raw_iron_block", "raw_gold_block", "wither_rose"]
 BANNER_PATTERNS_11 = ["flower", "creeper", "skull", "mojang", "globe"]
 BATCH11_ITEM_TEXTURES = (["raw_iron", "raw_gold", "sweet_berries", "bell"]
                          + [b + "_banner_pattern" for b in BANNER_PATTERNS_11])
+# batch 11 (part 2): dripstone, powder snow, goats
+BATCH11B_BLOCK_TEXTURES = (["dripstone_block", "powder_snow"]
+                           + ["pointed_dripstone_%s_%s" % (d, t) for d in ("up", "down")
+                              for t in ("tip_merge", "tip", "frustum", "middle", "base")])
+BATCH11B_ITEM_TEXTURES = ["pointed_dripstone", "powder_snow_bucket", "goat_horn"]
+BATCH11B_OTHER_TEXTURES = ["entity/goat/goat", "misc/powder_snow_outline"]
 BATCH11_OTHER_TEXTURES = ["entity/bell/bell_body", "gui/container/stonecutter", "gui/container/grindstone",
                           "gui/container/loom", "gui/container/cartography_table"]
 BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
@@ -654,6 +660,12 @@ def real_texture_map():
     for i in BATCH11_ITEM_TEXTURES:
         m["items/" + i] = "item/" + i
     for t in BATCH11_OTHER_TEXTURES:
+        m[t] = t
+    for b in BATCH11B_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH11B_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH11B_OTHER_TEXTURES:
         m[t] = t
     return m
 
@@ -914,6 +926,16 @@ def make_batch11():
             out.save(dp)
             written["textures"] += 1
     make_stonecutting_11()
+
+
+def make_batch11b():
+    """Minecraft 1.20 batch 11 (part 2): dripstone, powder snow and its bucket, the lava and powder snow
+    cauldrons, goat horns."""
+    for b in ("dripstone_block", "pointed_dripstone", "powder_snow", "lava_cauldron", "powder_snow_cauldron"):
+        import_modern_blockstate(b)
+    for i in ("dripstone_block", "pointed_dripstone", "powder_snow_bucket", "tooting_goat_horn"):
+        import_modern_item_model(i)
+    import_modern_item_model("goat_horn", overrides=True)
 
 
 def expand_variants(js, props):
@@ -2445,6 +2467,7 @@ def make_recipes():
     shaped("loom", ["@@", "##"], {"@": it("string"), "#": planks_any}, "loom")
     shaped("cartography_table", ["@@", "##", "##"], {"@": it("paper"), "#": planks_any}, "cartography_table")
     shaped("lectern", ["SSS", " B ", " S "], {"S": slabs_any, "B": it("bookshelf")}, "lectern")
+    shaped("dripstone_block", ["##", "##"], {"#": it("pointed_dripstone")}, "dripstone_block")
     for pat, extra in (("flower", it("red_flower", 8)), ("creeper", it("skull", 4)), ("skull", it("skull", 1)),
                        ("mojang", it("golden_apple", 1))):
         shapeless(pat + "_banner_pattern", [it("paper"), extra], pat + "_banner_pattern")
@@ -2760,6 +2783,19 @@ def make_lang():
           "lectern.take_book=Take Book", "item.bannerPattern.flower.desc=Flower Charge",
           "item.bannerPattern.creeper.desc=Creeper Charge", "item.bannerPattern.skull.desc=Skull Charge",
           "item.bannerPattern.mojang.desc=Thing", "item.bannerPattern.globe.desc=Globe",
+          "tile.dripstoneBlock.name=Dripstone Block", "tile.pointedDripstone.name=Pointed Dripstone",
+          "tile.powderSnow.name=Powder Snow", "item.powderSnowBucket.name=Powder Snow Bucket",
+          "item.goatHorn.name=Goat Horn", "entity.Goat.name=Goat",
+          "instrument.minecraft.ponder_goat_horn=Ponder", "instrument.minecraft.sing_goat_horn=Sing",
+          "instrument.minecraft.seek_goat_horn=Seek", "instrument.minecraft.feel_goat_horn=Feel",
+          "instrument.minecraft.admire_goat_horn=Admire", "instrument.minecraft.call_goat_horn=Call",
+          "instrument.minecraft.yearn_goat_horn=Yearn", "instrument.minecraft.dream_goat_horn=Dream",
+          "death.attack.freeze=%1$s froze to death",
+          "death.attack.freeze.player=%1$s was frozen to death by %2$s",
+          "death.attack.fallingStalactite=%1$s was skewered by a falling stalactite",
+          "death.attack.fallingStalactite.player=%1$s was skewered by a falling stalactite while fighting %2$s",
+          "death.attack.stalagmite=%1$s was impaled on a stalagmite",
+          "death.attack.stalagmite.player=%1$s was impaled on a stalagmite while fighting %2$s",
           "death.attack.sweetBerryBush=%1$s was poked to death by a sweet berry bush",
           "death.attack.sweetBerryBush.player=%1$s was poked to death by a sweet berry bush while trying to escape %2$s",
           "tile.oakWood.name=Oak Wood", "tile.strippedOakWood.name=Stripped Oak Wood", "tile.spruceWood.name=Spruce Wood", "tile.strippedSpruceWood.name=Stripped Spruce Wood", "tile.spruceTrapdoor.name=Spruce Trapdoor", "tile.spruceButton.name=Spruce Button", "tile.sprucePressurePlate.name=Spruce Pressure Plate", "tile.birchWood.name=Birch Wood", "tile.strippedBirchWood.name=Stripped Birch Wood", "tile.birchTrapdoor.name=Birch Trapdoor", "tile.birchButton.name=Birch Button", "tile.birchPressurePlate.name=Birch Pressure Plate", "tile.jungleWood.name=Jungle Wood", "tile.strippedJungleWood.name=Stripped Jungle Wood", "tile.jungleTrapdoor.name=Jungle Trapdoor", "tile.jungleButton.name=Jungle Button", "tile.junglePressurePlate.name=Jungle Pressure Plate", "tile.acaciaWood.name=Acacia Wood", "tile.strippedAcaciaWood.name=Stripped Acacia Wood", "tile.acaciaTrapdoor.name=Acacia Trapdoor", "tile.acaciaButton.name=Acacia Button", "tile.acaciaPressurePlate.name=Acacia Pressure Plate", "tile.darkOakWood.name=Dark Oak Wood", "tile.strippedDarkOakWood.name=Stripped Dark Oak Wood", "tile.darkOakTrapdoor.name=Dark Oak Trapdoor", "tile.darkOakButton.name=Dark Oak Button", "tile.darkOakPressurePlate.name=Dark Oak Pressure Plate",
@@ -2928,6 +2964,7 @@ def main():
     make_batch9()
     make_batch10()
     make_batch11()
+    make_batch11b()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

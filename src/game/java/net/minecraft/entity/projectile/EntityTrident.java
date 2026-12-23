@@ -155,6 +155,11 @@ public class EntityTrident extends EntityArrow {
 		Entity entity = result.entityHit;
 
 		if (entity == null) {
+			// Aero Client (Minecraft 1.20): a trident breaks pointed dripstone
+			if (result.typeOfHit == RayTraceResult.Type.BLOCK && result.getBlockPos() != null) {
+				net.minecraft.block.BlockPointedDripstone.onTridentHit(this.world, result.getBlockPos());
+			}
+
 			super.onHit(result);
 			return;
 		}

@@ -501,7 +501,22 @@ public abstract class Entity implements ICommandSender {
 	/**
 	 * Gets called every tick from main Entity class
 	 */
+	/** Aero Client (Minecraft 1.20): in powder snow this tick / the last one, and how frozen (0-140). */
+	public boolean aeroInPowderSnow, aeroWasInPowderSnow;
+	public int aeroTicksFrozen;
+
+	public float aeroPercentFrozen() {
+		return (float) Math.min(this.aeroTicksFrozen, 140) / 140.0F;
+	}
+
+	public boolean aeroFullyFrozen() {
+		return this.aeroTicksFrozen >= 140;
+	}
+
 	public void onEntityUpdate() {
+		this.aeroWasInPowderSnow = this.aeroInPowderSnow;
+		this.aeroInPowderSnow = false;
+
 		if (this.isRiding() && this.getRidingEntity().isDead) {
 			this.dismountRidingEntity();
 		}

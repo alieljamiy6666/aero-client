@@ -49,6 +49,8 @@ public final class AeroItems {
 	/** Batch 11 (part 1): raw iron (2043), raw gold (2044), sweet berries (2045). */
 	public static Item RAW_IRON, RAW_GOLD, SWEET_BERRIES;
 	/** Batch 11 (part 1): banner patterns (2046-2050) for the loom. */
+	/** Batch 11 (part 2): the powder snow bucket (2051) and goat horn (2052). */
+	public static Item POWDER_SNOW_BUCKET, GOAT_HORN;
 	public static Item FLOWER_BANNER_PATTERN, CREEPER_BANNER_PATTERN, SKULL_BANNER_PATTERN, MOJANG_BANNER_PATTERN,
 			GLOBE_BANNER_PATTERN;
 	/** Batch 10: the chest boats, by EntityBoat.Type ordinal (oak to dark oak, mangrove, cherry). */
@@ -411,6 +413,10 @@ public final class AeroItems {
 		SKULL_BANNER_PATTERN = bannerPattern(2048, "skull", EnumRarity.UNCOMMON);
 		MOJANG_BANNER_PATTERN = bannerPattern(2049, "mojang", EnumRarity.EPIC);
 		GLOBE_BANNER_PATTERN = bannerPattern(2050, "globe", EnumRarity.COMMON);
+		POWDER_SNOW_BUCKET = new ItemPowderSnowBucket().setContainerItem(Items.BUCKET);
+		Item.registerItem(2051, "powder_snow_bucket", POWDER_SNOW_BUCKET);
+		GOAT_HORN = new ItemGoatHorn();
+		Item.registerItem(2052, "goat_horn", GOAT_HORN);
 	}
 
 	/** A banner pattern item (1.20: "Banner Pattern", its pattern's name below, stacks of 1). */

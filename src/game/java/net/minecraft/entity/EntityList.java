@@ -388,6 +388,9 @@ public class EntityList {
 				net.minecraft.entity.passive.EntityTurtle::new, "Turtle");
 		func_191303_a(233, "dolphin", net.minecraft.entity.passive.EntityDolphin.class,
 				net.minecraft.entity.passive.EntityDolphin::new, "Dolphin");
+		// batch 11 (part 2): goats
+		func_191303_a(234, "goat", net.minecraft.entity.passive.EntityGoat.class,
+				net.minecraft.entity.passive.EntityGoat::new, "Goat");
 		func_191303_a(228, "trident", net.minecraft.entity.projectile.EntityTrident.class,
 				net.minecraft.entity.projectile.EntityTrident::new, "ThrownTrident");
 		func_191305_a("axolotl", 16499171, 10890612);
@@ -410,6 +413,7 @@ public class EntityList {
 		func_191305_a("evocation_illager", 9804699, 1973274);
 		func_191305_a("frog", 13661252, 16762748);
 		func_191305_a("ghast", 16382457, 12369084);
+		func_191305_a("goat", 10851452, 5589310);
 		func_191305_a("glow_squid", 611926, 8778172);
 		func_191305_a("guardian", 5931634, 15826224);
 		func_191305_a("horse", 12623485, 15656192);

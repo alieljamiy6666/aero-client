@@ -422,6 +422,10 @@ public class WalkNodeProcessor extends NodeProcessor {
 
 		if (material == Material.AIR) {
 			return PathNodeType.OPEN;
+		} else if (block instanceof net.minecraft.block.BlockPowderSnow) {
+			// Aero Client (Minecraft 1.20): mobs keep out of powder snow, and off it (like cactus:
+			// it and the space above it can't be walked)
+			return PathNodeType.DAMAGE_CACTUS;
 		} else if (block != Blocks.TRAPDOOR && block != Blocks.IRON_TRAPDOOR && block != Blocks.WATERLILY) {
 			if (block == Blocks.FIRE) {
 				return PathNodeType.DAMAGE_FIRE;

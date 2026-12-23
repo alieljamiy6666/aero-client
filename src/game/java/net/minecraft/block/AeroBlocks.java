@@ -865,6 +865,7 @@ public final class AeroBlocks {
 		AeroMangroveBlocks.register();
 		// ---------------- Minecraft 1.20 batch 11 (part 1): job blocks and more (1030-1069) ----------------
 		AeroBlocks11.register();
+		AeroBlocks11b.register();
 	}
 
 	/**

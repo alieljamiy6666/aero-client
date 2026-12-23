@@ -93,6 +93,12 @@ public class BlockCauldron extends Block {
 			int i = ((Integer) state.getValue(LEVEL)).intValue();
 			Item item = itemstack.getItem();
 
+			// Aero Client (Minecraft 1.20): lava and powder snow buckets make a lava or powder snow cauldron
+			if ((item == Items.LAVA_BUCKET || item == net.minecraft.item.AeroItems.POWDER_SNOW_BUCKET)
+					&& AeroCauldrons.useFilledBucket(worldIn, pos, playerIn, hand, itemstack, this)) {
+				return true;
+			}
+
 			if (item == Items.WATER_BUCKET) {
 				if (i < 3 && !worldIn.isRemote) {
 					if (!playerIn.capabilities.isCreativeMode) {
@@ -217,6 +223,17 @@ public class BlockCauldron extends Block {
 	 * Called similar to random ticks, but only when it is raining.
 	 */
 	public void fillWithRain(World worldIn, BlockPos pos) {
+		// Aero Client (Minecraft 1.20): snowfall fills an empty cauldron with powder snow
+		if (AeroCauldrons.snowing(worldIn, pos)) {
+			IBlockState s = worldIn.getBlockState(pos);
+
+			if (s.getValue(LEVEL).intValue() == 0 && worldIn.rand.nextFloat() < 0.1F) {
+				worldIn.setBlockState(pos, AeroBlocks11b.POWDER_SNOW_CAULDRON.getDefaultState(), 3);
+			}
+
+			return;
+		}
+
 		if (worldIn.rand.nextInt(20) == 1) {
 			float f = worldIn.getBiome(pos).getFloatTemperature(pos);
 
@@ -228,6 +245,11 @@ public class BlockCauldron extends Block {
 				}
 			}
 		}
+	}
+
+	/** Aero Client (Minecraft 1.20): a drip from pointed dripstone above lands in it. */
+	public void updateTick(World worldIn, BlockPos pos, IBlockState state, EaglercraftRandom rand) {
+		AeroCauldrons.onDripTick(worldIn, pos);
 	}
 
 	/**

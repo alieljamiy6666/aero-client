@@ -170,6 +170,12 @@ public class GuiIngame extends Gui {
 			this.renderPumpkinOverlay(scaledresolution);
 		}
 
+		// Aero Client (1.20): frost creeping in while freezing in powder snow
+		if (this.mc.player.aeroTicksFrozen > 0) {
+			this.aeroRenderTextureOverlay(scaledresolution, AERO_POWDER_SNOW_OUTLINE,
+					this.mc.player.aeroPercentFrozen());
+		}
+
 		// Aero Client (1.20): the spyglass scope
 		long now = System.nanoTime();
 		float frameTicks = this.lastOverlayNanos == 0L ? 0.0F
@@ -990,6 +996,34 @@ public class GuiIngame extends Gui {
 
 		tessellator.draw();
 		GlStateManager.enableTexture2D();
+		GlStateManager.depthMask(true);
+		GlStateManager.enableDepth();
+		GlStateManager.enableAlpha();
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+	}
+
+	private static final ResourceLocation AERO_POWDER_SNOW_OUTLINE = new ResourceLocation(
+			"textures/misc/powder_snow_outline.png");
+
+	/** 1.20's renderTextureOverlay: a full-screen texture at this alpha. */
+	private void aeroRenderTextureOverlay(ScaledResolution scaledRes, ResourceLocation tex, float alpha) {
+		GlStateManager.disableDepth();
+		GlStateManager.depthMask(false);
+		GlStateManager.enableBlend();
+		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
+				RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);
+		GlStateManager.color(1.0F, 1.0F, 1.0F, alpha);
+		GlStateManager.disableAlpha();
+		this.mc.getTextureManager().bindTexture(tex);
+		Tessellator tessellator = Tessellator.getInstance();
+		WorldRenderer bufferbuilder = tessellator.getBuffer();
+		bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX);
+		bufferbuilder.pos(0.0D, (double) scaledRes.getScaledHeight(), -90.0D).tex(0.0D, 1.0D).endVertex();
+		bufferbuilder.pos((double) scaledRes.getScaledWidth(), (double) scaledRes.getScaledHeight(), -90.0D)
+				.tex(1.0D, 1.0D).endVertex();
+		bufferbuilder.pos((double) scaledRes.getScaledWidth(), 0.0D, -90.0D).tex(1.0D, 0.0D).endVertex();
+		bufferbuilder.pos(0.0D, 0.0D, -90.0D).tex(0.0D, 0.0D).endVertex();
+		tessellator.draw();
 		GlStateManager.depthMask(true);
 		GlStateManager.enableDepth();
 		GlStateManager.enableAlpha();

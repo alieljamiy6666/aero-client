@@ -1667,11 +1667,18 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.fogColorRed = 0.6F;
 			this.fogColorGreen = 0.1F;
 			this.fogColorBlue = 0.0F;
+		} else if (iblockstate.getBlock() instanceof net.minecraft.block.BlockPowderSnow) {
+			// Aero Client (Minecraft 1.20): inside powder snow
+			this.fogColorRed = 0.623F;
+			this.fogColorGreen = 0.734F;
+			this.fogColorBlue = 0.785F;
 		}
 
 		boolean aeroWater = !this.cloudFog && iblockstate.getMaterial() == Material.WATER;
 
-		if (!aeroWater) { // (1.20 doesn't darken water fog by the light where you are)
+		boolean aeroSnow = !this.cloudFog && iblockstate.getBlock() instanceof net.minecraft.block.BlockPowderSnow;
+
+		if (!aeroWater && !aeroSnow) { // (1.20 doesn't darken water or powder snow fog by the light where you are)
 			float f13 = this.fogColor2 + (this.fogColor1 - this.fogColor2) * partialTicks;
 			this.fogColorRed *= f13;
 			this.fogColorGreen *= f13;
@@ -1834,6 +1841,12 @@ public class EntityRenderer implements IResourceManagerReloadListener {
         } else if (iblockstate.getMaterial() == Material.LAVA) {
             GlStateManager.setFog(RealOpenGLEnums.GL_EXP);
             GlStateManager.setFogDensity(2.0F);
+        } else if (iblockstate.getBlock() instanceof net.minecraft.block.BlockPowderSnow
+                && !(entity instanceof EntityPlayer && ((EntityPlayer) entity).isSpectator())) {
+            // Aero Client (Minecraft 1.20): you see 2 blocks inside powder snow
+            GlStateManager.setFog(RealOpenGLEnums.GL_LINEAR);
+            GlStateManager.setFogStart(0.0F);
+            GlStateManager.setFogEnd(2.0F);
         } else {
             float f = this.farPlaneDistance;
             this.fogStandard = true;
