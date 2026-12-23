@@ -32,6 +32,7 @@ const AT = {
 	// Host World
 	hostButton: [127, 239], createNew: [740, 433], createNewWorld: [581, 227], worldName: [580, 139], createWorld: [421, 481],
 	startHosting: [832, 463], joinInvite: [300, 448],
+	friendsCreative: [282, 233], respawn: [582, 292], pauseHostWorld: [684, 308],
 };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const relay = await startRelay(7454);
@@ -276,7 +277,16 @@ try {
 		counts.push(await glitch(B.page, "Sam's player list"));
 		await B.page.keyboard.up("Tab"); await sleep(500);
 		await A.page.bringToFront();
-		await click(A.page, [282, 233], 2000); // Ali: friends play in Creative (the Host World screen is open)
+		// the host's game doesn't pause while hosting, so Ali (standing still with the menu open) can drown if the
+		// world put them in water: then Respawn, and open Host World again from the pause menu
+		const died = A.logs.some(l => new RegExp("\\[CHAT\\] " + A.user + " (?!joined|left|has )").test(l));
+		if (died) {
+			console.log("  (Ali died while hosting: respawning and opening Host World again)");
+			await click(A.page, AT.respawn, 3000);
+			await A.page.keyboard.press("Escape"); await sleep(1500);
+			await click(A.page, AT.pauseHostWorld, 2500);
+		}
+		await click(A.page, AT.friendsCreative, 2000); // Ali: friends play in Creative (the Host World screen is open)
 		await B.page.bringToFront();
 		const creative = await waitForLog(B.logs, /Host World: you play in creative now/, 20000);
 		check("Sam is switched to Creative by Ali", creative);
