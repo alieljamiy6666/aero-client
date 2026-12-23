@@ -284,6 +284,16 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 				GlStateManager.rotate((float) (Math.signum(d3) * Math.acos(d2)) * 180.0F / (float) Math.PI, 0.0F, 1.0F,
 						0.0F);
 			}
+		} else if (entityLiving.aeroGetSwimAmount(partialTicks) > 0.0F) {
+			// Aero Client (Minecraft 1.20): swimming (lying along where you look) and crawling (flat)
+			super.rotateCorpse(entityLiving, p_77043_2_, p_77043_3_, partialTicks);
+			float swim = entityLiving.aeroGetSwimAmount(partialTicks);
+			float angle = entityLiving.isInWater() ? -90.0F - entityLiving.rotationPitch : -90.0F;
+			GlStateManager.rotate(swim * angle, 1.0F, 0.0F, 0.0F);
+
+			if (entityLiving.aeroSwimPose) {
+				GlStateManager.translate(0.0F, -1.0F, 0.3F);
+			}
 		} else {
 			super.rotateCorpse(entityLiving, p_77043_2_, p_77043_3_, partialTicks);
 		}

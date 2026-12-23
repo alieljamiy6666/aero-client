@@ -52,7 +52,12 @@ public class SPacketMaps implements Packet<INetHandlerPlayClient> {
 
 		for (int i = 0; i < this.icons.length; ++i) {
 			short short1 = (short) buf.readByte();
-			this.icons[i] = new MapDecoration(MapDecoration.Type.func_191159_a((byte) (short1 >> 4 & 15)),
+			// (Aero Client: type 15 means the real type follows in a byte of its own; 1.12 never sends it)
+			byte type = (byte) (short1 >> 4 & 15);
+			if (type == 15) {
+				type = buf.readByte();
+			}
+			this.icons[i] = new MapDecoration(MapDecoration.Type.func_191159_a(type),
 					buf.readByte(), buf.readByte(), (byte) (short1 & 15));
 		}
 
@@ -76,7 +81,12 @@ public class SPacketMaps implements Packet<INetHandlerPlayClient> {
 		buf.writeVarIntToBuffer(this.icons.length);
 
 		for (MapDecoration mapdecoration : this.icons) {
-			buf.writeByte((mapdecoration.getType() & 15) << 4 | mapdecoration.getRotation() & 15);
+			if (mapdecoration.getType() >= 15) {
+				buf.writeByte(15 << 4 | mapdecoration.getRotation() & 15);
+				buf.writeByte(mapdecoration.getType());
+			} else {
+				buf.writeByte((mapdecoration.getType() & 15) << 4 | mapdecoration.getRotation() & 15);
+			}
 			buf.writeByte(mapdecoration.getX());
 			buf.writeByte(mapdecoration.getY());
 		}

@@ -5,7 +5,9 @@ public enum PathNodeType {
 	DANGER_FIRE(8.0F), DAMAGE_FIRE(16.0F), DANGER_CACTUS(8.0F), DAMAGE_CACTUS(-1.0F), DANGER_OTHER(8.0F),
 	DAMAGE_OTHER(-1.0F), DOOR_OPEN(0.0F), DOOR_WOOD_CLOSED(-1.0F), DOOR_IRON_CLOSED(-1.0F),
 	/** Aero Client (Minecraft 1.20): water next to a wall (amphibious mobs keep away from walls) */
-	WATER_BORDER(8.0F);
+	WATER_BORDER(8.0F),
+	/** Aero Client (Minecraft 1.20): air right above water (dolphins come up there to breathe) */
+	BREACH(4.0F);
 
 	private final float priority;
 

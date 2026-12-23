@@ -1,0 +1,19 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "##",
+        "##"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:log2",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:acacia_wood",
+        "count": 3,
+        "data": 0
+    },
+    "group": "bark"
+}

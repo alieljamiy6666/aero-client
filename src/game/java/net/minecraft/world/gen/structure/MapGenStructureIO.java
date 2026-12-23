@@ -19,7 +19,7 @@ public class MapGenStructureIO {
 	private static final Map<String, Supplier<? extends StructureComponent>> componentNameToSupplierMap = Maps.<String, Supplier<? extends StructureComponent>>newHashMap();
 	private static final Map<Class<? extends StructureComponent>, String> componentClassToNameMap = Maps.<Class<? extends StructureComponent>, String>newHashMap();
 
-	private static void registerStructure(Class<? extends StructureStart> startClass, Supplier<? extends StructureStart> supplierClass, String structureName) {
+	static void registerStructure(Class<? extends StructureStart> startClass, Supplier<? extends StructureStart> supplierClass, String structureName) {
 		startNameToSupplierMap.put(structureName, supplierClass);
 		startNameToClassMap.put(structureName, startClass);
 		startClassToNameMap.put(startClass, structureName);
@@ -97,6 +97,7 @@ public class MapGenStructureIO {
 		registerStructure(WoodlandMansion.Start.class, WoodlandMansion.Start::new, "Mansion");
 		registerStructure(MapGenBastion.Start.class, MapGenBastion.Start::new, "AeroBastion"); // Aero Client (1.20)
 		MapGenBastion.registerPieces();
+		AeroOceanStructures.register(); // Aero Client (Minecraft 1.20): shipwrecks, ocean ruins, buried treasure
 		StructureMineshaftPieces.registerStructurePieces();
 		StructureVillagePieces.registerVillagePieces();
 		StructureNetherBridgePieces.registerNetherFortressPieces();

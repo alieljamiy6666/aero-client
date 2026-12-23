@@ -73,7 +73,12 @@ public abstract class InventoryEffectRenderer extends GuiContainer {
 				this.mc.getTextureManager().bindTexture(INVENTORY_BACKGROUND);
 				this.drawTexturedModalRect(i, j, 0, 166, 140, 32);
 
-				if (potion.hasStatusIcon()) {
+				if (Potion.aeroIconOf(potion) != null) {
+					// Aero Client (Minecraft 1.20): an effect 1.12 doesn't have, with its 1.20 icon
+					this.mc.getTextureManager().bindTexture(Potion.aeroIconOf(potion));
+					net.minecraft.client.gui.Gui.drawModalRectWithCustomSizedTexture(i + 6, j + 7, 0.0F, 0.0F, 18, 18, 18.0F, 18.0F);
+					this.mc.getTextureManager().bindTexture(INVENTORY_BACKGROUND);
+				} else if (potion.hasStatusIcon()) {
 					int i1 = potion.getStatusIconIndex();
 					this.drawTexturedModalRect(i + 6, j + 7, 0 + i1 % 8 * 18, 198 + i1 / 8 * 18, 18, 18);
 				}

@@ -93,6 +93,8 @@ public class EntityZombie extends EntityMob {
 		this.tasks.addTask(7, new EntityAIWanderAvoidWater(this, 1.0D));
 		this.tasks.addTask(8, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
 		this.tasks.addTask(8, new EntityAILookIdle(this));
+		// Aero Client (Minecraft 1.20): zombies stomp turtle eggs
+		this.tasks.addTask(4, new net.minecraft.entity.ai.AeroAIRemoveTurtleEgg(this, 1.0D, 3));
 		this.applyEntityAI();
 	}
 
@@ -102,6 +104,9 @@ public class EntityZombie extends EntityMob {
 		this.targetTasks.addTask(2, new EntityAINearestAttackableTarget(this, EntityPlayer.class, true));
 		this.targetTasks.addTask(3, new EntityAINearestAttackableTarget(this, EntityVillager.class, false));
 		this.targetTasks.addTask(3, new EntityAINearestAttackableTarget(this, EntityIronGolem.class, true));
+		// Aero Client (Minecraft 1.20): baby turtles on land
+		this.targetTasks.addTask(5, new EntityAINearestAttackableTarget<net.minecraft.entity.passive.EntityTurtle>(this,
+				net.minecraft.entity.passive.EntityTurtle.class, 10, true, false, net.minecraft.entity.passive.EntityTurtle.BABY_ON_LAND));
 	}
 
 	protected void applyEntityAttributes() {

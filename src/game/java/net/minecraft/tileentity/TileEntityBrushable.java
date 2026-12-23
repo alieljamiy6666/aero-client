@@ -31,6 +31,9 @@ public class TileEntityBrushable extends TileEntity {
 	private static final int STROKES = 10;
 
 	private ItemStack item = ItemStack.field_190927_a;
+	/** 1.20's archaeology loot table ("archaeology/ocean_ruin_warm"...), or null for the block's usual loot. */
+	@Nullable
+	private String lootTable;
 	private int brushCount;
 	private long resetsAt;
 	private long coolDownEndsAt;
@@ -61,7 +64,7 @@ public class TileEntityBrushable extends TileEntity {
 		}
 
 		if (this.item.func_190926_b()) {
-			this.item = pickLoot(((BlockSuspicious) state.getBlock()).isGravel(), this.world.rand);
+			this.item = pickLoot(this.lootTable, ((BlockSuspicious) state.getBlock()).isGravel(), this.world.rand);
 		}
 
 		int before = this.completionState();
@@ -137,12 +140,32 @@ public class TileEntityBrushable extends TileEntity {
 	 * sniffers now, like 1.20.
 	 */
 	public static ItemStack pickLoot(boolean gravel, EaglercraftRandom rand) {
-		Object[][] table = gravel
-				? new Object[][] { { "angler", 2 }, { "shelter", 2 }, { "snort", 2 }, { "blade", 2 },
-						{ "explorer", 2 }, { "mourner", 2 }, { "plenty", 2 }, { "burn", 1 }, { "danger", 1 },
-						{ "friend", 1 }, { "heart", 1 }, { "heartbreak", 1 }, { "howl", 1 }, { "sheaf", 1 },
+		return pickLoot(null, gravel, rand);
+	}
+
+	/**
+	 * Loot from 1.20's archaeology tables: the ocean ruins' (warm: suspicious
+	 * sand, cold: suspicious gravel) when {@code table} names one, otherwise the
+	 * desert's (sand) or the trail ruins' (gravel: 1.12 has no trail ruins, so
+	 * river beds hold their finds).
+	 */
+	public static ItemStack pickLoot(@Nullable String lootTable, boolean gravel, EaglercraftRandom rand) {
+		Object[][] ocean = null;
+
+		if ("archaeology/ocean_ruin_warm".equals(lootTable)) {
+			ocean = new Object[][] { { "angler", 1 }, { "shelter", 1 }, { "snort", 1 },
+					{ Item.getItemFromBlock(AeroBlocks.SNIFFER_EGG), 1 }, { Items.IRON_AXE, 1 }, { Items.EMERALD, 2 },
+					{ Items.WHEAT, 2 }, { Items.WOODEN_HOE, 2 }, { Items.COAL, 2 }, { Items.GOLD_NUGGET, 2 } };
+		} else if ("archaeology/ocean_ruin_cold".equals(lootTable)) {
+			ocean = new Object[][] { { "blade", 1 }, { "explorer", 1 }, { "mourner", 1 }, { "plenty", 1 },
+					{ Items.IRON_AXE, 1 }, { Items.EMERALD, 2 }, { Items.WHEAT, 2 }, { Items.WOODEN_HOE, 2 },
+					{ Items.COAL, 2 }, { Items.GOLD_NUGGET, 2 } };
+		}
+
+		Object[][] table0 = ocean != null ? ocean : gravel
+				? new Object[][] { { "burn", 2 }, { "danger", 2 }, { "friend", 2 }, { "heart", 2 },
+						{ "heartbreak", 2 }, { "howl", 2 }, { "sheaf", 2 },
 						{ Items.EMERALD, 2 }, { Items.WHEAT, 2 }, { Items.COAL, 2 }, { Items.GOLD_NUGGET, 2 },
-						{ Items.IRON_AXE, 1 }, { Item.getItemFromBlock(AeroBlocks.SNIFFER_EGG), 1 },
 						// 1.20's trail ruins templates (1.12 has no trail ruins)
 						{ Item.getByNameOrId("wayfinder_armor_trim_smithing_template"), 1 },
 						{ Item.getByNameOrId("raiser_armor_trim_smithing_template"), 1 },
@@ -153,6 +176,7 @@ public class TileEntityBrushable extends TileEntity {
 				: new Object[][] { { "archer", 3 }, { "miner", 3 }, { "prize", 3 }, { "skull", 3 }, { "arms_up", 2 },
 						{ "brewer", 2 }, { Items.DIAMOND, 1 }, { Items.EMERALD, 2 }, { Items.GUNPOWDER, 2 },
 						{ Item.getItemFromBlock(Blocks.TNT), 1 }, { Items.BRICK, 2 }, { Items.STICK, 2 } };
+		Object[][] table = table0;
 		int total = 0;
 
 		for (Object[] e : table) {
@@ -178,6 +202,7 @@ public class TileEntityBrushable extends TileEntity {
 		this.item = compound.hasKey("item", 10) ? new ItemStack(compound.getCompoundTag("item"))
 				: ItemStack.field_190927_a;
 		this.brushCount = compound.getInteger("brush_count");
+		this.lootTable = compound.hasKey("LootTable", 8) ? compound.getString("LootTable").replace("minecraft:", "") : null;
 		this.hitDirection = compound.hasKey("hit_direction", 99)
 				? EnumFacing.getFront(compound.getInteger("hit_direction")) : null;
 	}
@@ -188,6 +213,9 @@ public class TileEntityBrushable extends TileEntity {
 			compound.setTag("item", this.item.writeToNBT(new NBTTagCompound()));
 		}
 		compound.setInteger("brush_count", this.brushCount);
+		if (this.lootTable != null) {
+			compound.setString("LootTable", "minecraft:" + this.lootTable);
+		}
 		if (this.hitDirection != null) {
 			compound.setInteger("hit_direction", this.hitDirection.getIndex());
 		}

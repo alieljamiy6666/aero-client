@@ -381,9 +381,18 @@ public class EntityList {
 				net.minecraft.entity.passive.EntityFrog::new, "Frog");
 		func_191303_a(230, "tadpole", net.minecraft.entity.passive.EntityTadpole.class,
 				net.minecraft.entity.passive.EntityTadpole::new, "Tadpole");
+		func_191303_a(231, "chest_boat", net.minecraft.entity.item.EntityChestBoat.class,
+				net.minecraft.entity.item.EntityChestBoat::new, "ChestBoat");
+		// batch 10 (part 2): sea turtles and dolphins
+		func_191303_a(232, "turtle", net.minecraft.entity.passive.EntityTurtle.class,
+				net.minecraft.entity.passive.EntityTurtle::new, "Turtle");
+		func_191303_a(233, "dolphin", net.minecraft.entity.passive.EntityDolphin.class,
+				net.minecraft.entity.passive.EntityDolphin::new, "Dolphin");
 		func_191303_a(228, "trident", net.minecraft.entity.projectile.EntityTrident.class,
 				net.minecraft.entity.projectile.EntityTrident::new, "ThrownTrident");
 		func_191305_a("axolotl", 16499171, 10890612);
+		func_191305_a("turtle", 15198183, 44975);
+		func_191305_a("dolphin", 2243405, 16382457);
 		func_191305_a("bat", 4996656, 986895);
 		func_191305_a("bee", 15582019, 4400155);
 		func_191305_a("blaze", 16167425, 16775294);

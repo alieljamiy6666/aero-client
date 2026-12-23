@@ -82,6 +82,13 @@ public class PathFinder {
 				break;
 			}
 
+			// (1.20 moveTo: a node next to the target counts as getting there, e.g.
+			// the air above water a mob is told to go to)
+			if (p.distanceManhattan(end) <= 1.0F && p != start) {
+				best = p;
+				break;
+			}
+
 			float d = p.distanceTo(end);
 
 			if (d < bestDistance) {

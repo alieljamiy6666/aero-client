@@ -204,7 +204,26 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	/**
 	 * Updates the entity renderer
 	 */
+	/** Aero Client (Minecraft 1.20): the camera's height moves halfway to the eyes each tick (Camera.tick). */
+	private Entity aeroEyeEntity;
+	private float aeroEye, aeroEyeOld;
+
+	private float aeroEyeHeight(Entity entity, float partialTicks) {
+		return entity == this.aeroEyeEntity ? this.aeroEyeOld + (this.aeroEye - this.aeroEyeOld) * partialTicks
+				: entity.getEyeHeight();
+	}
+
 	public void updateRenderer() {
+		Entity eyeOf = this.mc.getRenderViewEntity();
+
+		if (eyeOf != this.aeroEyeEntity) {
+			this.aeroEyeEntity = eyeOf;
+			this.aeroEye = this.aeroEyeOld = eyeOf == null ? 0.0F : eyeOf.getEyeHeight();
+		} else if (eyeOf != null) {
+			this.aeroEyeOld = this.aeroEye;
+			this.aeroEye += (eyeOf.getEyeHeight() - this.aeroEye) * 0.5F;
+		}
+
 		this.updateFovModifierHand();
 		this.updateTorchFlicker();
 		this.fogColor2 = this.fogColor1;
@@ -462,7 +481,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	 */
 	private void orientCamera(float partialTicks) {
 		Entity entity = this.mc.getRenderViewEntity();
-		float f = entity.getEyeHeight();
+		float f = this.aeroEyeHeight(entity, partialTicks);
 		double d0 = entity.prevPosX + (entity.posX - entity.prevPosX) * (double) partialTicks;
 		double d1 = entity.prevPosY + (entity.posY - entity.prevPosY) * (double) partialTicks + (double) f;
 		double d2 = entity.prevPosZ + (entity.posZ - entity.prevPosZ) * (double) partialTicks;
@@ -757,8 +776,15 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 						f10 = 0.25F + f7 * 0.75F;
 					}
 
-					if (this.mc.player.isPotionActive(MobEffects.NIGHT_VISION)) {
-						float f15 = this.getNightVisionBrightness(this.mc.player, partialTicks);
+					// Aero Client (Minecraft 1.20): Conduit Power lights up what the player sees under
+					// water, as much as the eyes have got used to the water (LightTexture)
+					float aeroWaterVision = this.mc.player.aeroGetWaterVision();
+					boolean aeroConduit = !this.mc.player.isPotionActive(MobEffects.NIGHT_VISION) && aeroWaterVision > 0.0F
+							&& net.minecraft.init.AeroPotions.CONDUIT_POWER != null
+							&& this.mc.player.isPotionActive(net.minecraft.init.AeroPotions.CONDUIT_POWER);
+
+					if (this.mc.player.isPotionActive(MobEffects.NIGHT_VISION) || aeroConduit) {
+						float f15 = aeroConduit ? aeroWaterVision : this.getNightVisionBrightness(this.mc.player, partialTicks);
 						float f12 = 1.0F / f8;
 
 						if (f12 > 1.0F / f9) {

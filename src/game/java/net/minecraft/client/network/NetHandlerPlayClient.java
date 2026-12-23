@@ -518,6 +518,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			// Aero Client (1.20): bamboo raft / bamboo chest raft
 			entity = new net.minecraft.entity.item.EntityBambooRaft(this.clientWorldController, d0, d1, d2,
 					packetIn.getType() == 122);
+		} else if (packetIn.getType() == 125) {
+			// Aero Client (1.20): chest boat
+			entity = new net.minecraft.entity.item.EntityChestBoat(this.clientWorldController, d0, d1, d2);
 		} else if (packetIn.getType() == 1) {
 			entity = new EntityBoat(this.clientWorldController, d0, d1, d2);
 		} else if (packetIn.getType() == 50) {

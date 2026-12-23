@@ -106,7 +106,15 @@ public class EntityItem extends Entity {
 			double d1 = this.motionY;
 			double d2 = this.motionZ;
 
-			if (!this.hasNoGravity()) {
+			if (this.aeroInWaterAt(0.1D)) {
+				// Aero Client (Minecraft 1.13+): items float up in water (setUnderwaterMovement)
+				this.motionX *= 0.9900000095367432D;
+				this.motionZ *= 0.9900000095367432D;
+
+				if (this.motionY < 0.05999999865889549D) {
+					this.motionY += 5.000000237487257E-4D;
+				}
+			} else if (!this.hasNoGravity()) {
 				this.motionY -= 0.03999999910593033D;
 			}
 

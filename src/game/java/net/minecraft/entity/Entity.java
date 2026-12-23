@@ -2353,6 +2353,44 @@ public abstract class Entity implements ICommandSender {
 	 * burning; 1) is sneaking; 2) is riding something; 3) is sprinting; 4) is
 	 * eating
 	 */
+	/**
+	 * Aero Client (Minecraft 1.20): whether the point {@code dy} above this
+	 * entity's feet is under the water's surface (1.20's getFluidHeight > dy).
+	 */
+	public boolean aeroInWaterAt(double dy) {
+		BlockPos p = new BlockPos(this.posX, this.posY + dy, this.posZ);
+		IBlockState s = net.minecraft.block.AeroWaterlogging.asFluid(this.world.getBlockState(p));
+
+		if (s.getMaterial() != Material.WATER) {
+			return false;
+		} else if (net.minecraft.block.AeroWaterlogging.asFluid(this.world.getBlockState(p.up())).getMaterial() == Material.WATER) {
+			return true;
+		} else {
+			float top = (float) p.getY() + 1.0F - BlockLiquid.getLiquidHeightPercent(s.getBlock().getMetaFromState(s));
+			return this.posY + dy < (double) top;
+		}
+	}
+
+	/** Aero Client (Minecraft 1.20): at the top of a bubble column (Entity.onAboveBubbleCol). */
+	public void aeroAboveBubbleColumn(boolean down) {
+		this.motionY = down ? Math.max(-0.9D, this.motionY - 0.03D) : Math.min(1.8D, this.motionY + 0.1D);
+	}
+
+	/** Aero Client (Minecraft 1.20): in a bubble column (Entity.onInsideBubbleColumn). */
+	public void aeroInsideBubbleColumn(boolean down) {
+		this.motionY = down ? Math.max(-0.3D, this.motionY - 0.03D) : Math.min(0.7D, this.motionY + 0.06D);
+		this.fallDistance = 0.0F;
+	}
+
+	/** Aero Client (Minecraft 1.20): swimming (sprinting under water), entity flag 4 like 1.13+. */
+	public boolean aeroIsSwimming() {
+		return this.getFlag(4);
+	}
+
+	public void aeroSetSwimming(boolean swimming) {
+		this.setFlag(4, swimming);
+	}
+
 	protected boolean getFlag(int flag) {
 		return (((Byte)this.dataManager.get(FLAGS)).byteValue() & 1 << flag) != 0;
 	}

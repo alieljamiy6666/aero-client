@@ -80,12 +80,16 @@ public class EntityDrowned extends EntityZombie implements IRangedAttackMob {
 		this.targetTasks.addTask(3, new EntityAINearestAttackableTarget<EntityIronGolem>(this, EntityIronGolem.class, true));
 		this.targetTasks.addTask(3, new EntityAINearestAttackableTarget<EntityAxolotl>(this, EntityAxolotl.class, true,
 				false));
+		// (1.20: baby turtles on land)
+		this.targetTasks.addTask(5, new EntityAINearestAttackableTarget<net.minecraft.entity.passive.EntityTurtle>(this,
+				net.minecraft.entity.passive.EntityTurtle.class, 10, true, false, net.minecraft.entity.passive.EntityTurtle.BABY_ON_LAND));
 	}
 
 	protected void initEntityAI() {
 		// (1.20's Zombie.registerGoals without the land-only swimming: drowned swim under water)
 		this.tasks.addTask(8, new net.minecraft.entity.ai.EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
 		this.tasks.addTask(8, new net.minecraft.entity.ai.EntityAILookIdle(this));
+		this.tasks.addTask(4, new net.minecraft.entity.ai.AeroAIRemoveTurtleEgg(this, 1.0D, 3));
 		this.applyEntityAI();
 	}
 

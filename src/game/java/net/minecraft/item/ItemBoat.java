@@ -98,8 +98,8 @@ public class ItemBoat extends Item {
 		}
 	}
 
-	/** Aero Client: the boat this item places (the bamboo raft items place rafts). */
-	protected EntityBoat createBoat(World world, double x, double y, double z) {
+	/** Aero Client: the boat this item places (the bamboo raft items place rafts; dispensers use it too). */
+	public EntityBoat createBoat(World world, double x, double y, double z) {
 		EntityBoat boat = new EntityBoat(world, x, y, z);
 		boat.setBoatType(this.type);
 		return boat;

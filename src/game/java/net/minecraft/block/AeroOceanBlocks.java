@@ -24,7 +24,10 @@ public final class AeroOceanBlocks {
 	public static BlockAeroOcean.Seagrass SEAGRASS;
 	public static BlockAeroOcean.TallSeagrass TALL_SEAGRASS;
 	public static BlockAeroOcean.Kelp KELP, KELP_PLANT;
-	public static Block DRIED_KELP_BLOCK, BLUE_ICE;
+	public static Block DRIED_KELP_BLOCK, BLUE_ICE, BUBBLE_COLUMN;
+	/** Batch 10 (part 2): turtle eggs (996) and the conduit (997). */
+	public static BlockTurtleEgg TURTLE_EGG;
+	public static BlockConduit CONDUIT;
 
 	private AeroOceanBlocks() {
 	}
@@ -105,8 +108,14 @@ public final class AeroOceanBlocks {
 				.setSoundType(SoundType.PLANT).setCreativeTab(CreativeTabs.BUILDING_BLOCKS)
 				.setUnlocalizedName("driedKelpBlock");
 		register(956, "dried_kelp_block", DRIED_KELP_BLOCK);
+		BUBBLE_COLUMN = new BlockBubbleColumn().setUnlocalizedName("bubbleColumn");
+		register(995, "bubble_column", BUBBLE_COLUMN);
 		BLUE_ICE = new BlockAeroBlueIce().setHardness(2.8F).setResistance(4.6666665F).setUnlocalizedName("blueIce");
 		register(957, "blue_ice", BLUE_ICE);
+		TURTLE_EGG = (BlockTurtleEgg) new BlockTurtleEgg().setUnlocalizedName("turtleEgg");
+		register(996, "turtle_egg", TURTLE_EGG);
+		CONDUIT = (BlockConduit) new BlockConduit().setUnlocalizedName("conduit");
+		register(997, "conduit", CONDUIT);
 	}
 
 	/** What burns: the dried kelp block (1.20: 30/60). */

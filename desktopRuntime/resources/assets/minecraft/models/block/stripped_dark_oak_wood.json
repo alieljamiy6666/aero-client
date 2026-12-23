@@ -1,7 +1,6 @@
 {
-    "parent": "block/aero_modern/cube_column",
+    "parent": "block/cube_all",
     "textures": {
-        "end": "blocks/stripped_dark_oak_log",
-        "side": "blocks/stripped_dark_oak_log"
+        "all": "blocks/stripped_dark_oak_log"
     }
 }

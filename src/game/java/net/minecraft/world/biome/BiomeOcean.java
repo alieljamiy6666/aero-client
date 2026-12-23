@@ -54,13 +54,17 @@ public class BiomeOcean extends Biome {
 		if (this.aeroKind.sandy()) {
 			AeroOceans.sandFloor(chunkPrimerIn, x, z);
 		}
+
+		// Aero Client (Minecraft 1.20): the frozen oceans' iceberg pillars
+		if (this.aeroKind.frozen()) {
+			AeroIcebergs.column(worldIn, chunkPrimerIn, x, z, this);
+		}
 	}
 
 	public void decorate(net.minecraft.world.World worldIn, net.lax1dude.eaglercraft.EaglercraftRandom rand,
 			net.minecraft.util.math.BlockPos pos) {
 		super.decorate(worldIn, rand, pos);
-		// Aero Client (Minecraft 1.20): suspicious gravel in the ocean floor (own random numbers)
-		net.minecraft.world.gen.feature.AeroArchaeology.seafloor(worldIn, pos, 3, 4);
+		// (Aero Client: 1.20's suspicious sand and gravel under water are in the ocean ruins now)
 		// Aero Client (Minecraft 1.20): seagrass, kelp, coral reefs, sea pickles, icebergs, blue ice
 		net.minecraft.world.gen.feature.AeroOceanFeatures.decorate(worldIn, rand, pos, this);
 	}

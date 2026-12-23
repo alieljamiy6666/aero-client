@@ -299,8 +299,9 @@ public abstract class EntityLivingBase extends Entity {
 		super.updateFallState(y, onGroundIn, state, pos);
 	}
 
+	/** Aero Client (Minecraft 1.13+): undead mobs (zombies, drowned, skeletons...) don't drown. */
 	public boolean canBreatheUnderwater() {
-		return false;
+		return this.getCreatureAttribute() == EnumCreatureAttribute.UNDEAD;
 	}
 
 	/**
@@ -335,10 +336,15 @@ public abstract class EntityLivingBase extends Entity {
 		boolean flag1 = flag && ((EntityPlayer) this).capabilities.disableDamage;
 
 		if (this.isEntityAlive()) {
-			if (!this.isInsideOfMaterial(Material.WATER)) {
-				this.setAir(300);
+			// Aero Client (Minecraft 1.20): air comes back 4 a tick (not all at once), and a bubble
+			// column at the eyes gives air under water
+			if (!this.isInsideOfMaterial(Material.WATER) || this.world.getBlockState(new BlockPos(this.posX,
+					this.posY + (double) this.getEyeHeight(), this.posZ)).getBlock() == net.minecraft.block.AeroOceanBlocks.BUBBLE_COLUMN) {
+				if (this.getAir() < this.aeroMaxAir()) {
+					this.setAir(this.aeroIncreaseAir(this.getAir()));
+				}
 			} else {
-				if (!this.canBreatheUnderwater() && !this.isPotionActive(MobEffects.WATER_BREATHING) && !flag1) {
+				if (!this.canBreatheUnderwater() && !net.minecraft.init.AeroPotions.hasWaterBreathing(this) && !flag1) {
 					this.setAir(this.decreaseAirSupply(this.getAir()));
 
 					if (this.getAir() == -20) {
@@ -1526,13 +1532,23 @@ public abstract class EntityLivingBase extends Entity {
 	 * enchantments into account.
 	 */
 	private int getArmSwingAnimationEnd() {
-		if (this.isPotionActive(MobEffects.HASTE)) {
-			return 6 - (1 + this.getActivePotionEffect(MobEffects.HASTE).getAmplifier());
+		if (net.minecraft.init.AeroPotions.hasDigSpeed(this)) {
+			return 6 - (1 + net.minecraft.init.AeroPotions.digSpeedAmplifier(this));
 		} else {
 			return this.isPotionActive(MobEffects.MINING_FATIGUE)
 					? 6 + (1 + this.getActivePotionEffect(MobEffects.MINING_FATIGUE).getAmplifier()) * 2
 					: 6;
 		}
+	}
+
+	/** Aero Client (Minecraft 1.20's getMaxAirSupply): the most air it can hold (dolphins: 4800). */
+	public int aeroMaxAir() {
+		return 300;
+	}
+
+	/** Aero Client (Minecraft 1.20's increaseAirSupply): air back each tick out of the water. */
+	protected int aeroIncreaseAir(int air) {
+		return Math.min(air + 4, this.aeroMaxAir());
 	}
 
 	public void swingArm(EnumHand hand) {
@@ -2008,7 +2024,8 @@ public abstract class EntityLivingBase extends Entity {
 				}
 			} else {
 				double d0 = this.posY;
-				float f1 = this.getWaterSlowDown();
+				// Aero Client (Minecraft 1.20): sprinting (swimming) slows less in water
+				float f1 = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
 				float f2 = 0.02F;
 				float f3 = (float) EnchantmentHelper.getDepthStriderModifier(this);
 
@@ -2025,14 +2042,17 @@ public abstract class EntityLivingBase extends Entity {
 					f2 += (this.getAIMoveSpeed() - f2) * f3 / 3.0F;
 				}
 
+				f1 = net.minecraft.init.AeroPotions.waterSlowDown(this, f1);
 				this.func_191958_b(p_191986_1_, p_191986_2_, p_191986_3_, f2);
 				this.moveEntity(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
 				this.motionX *= (double) f1;
 				this.motionY *= 0.800000011920929D;
 				this.motionZ *= (double) f1;
 
-				if (!this.hasNoGravity()) {
-					this.motionY -= 0.02D;
+				// Aero Client (Minecraft 1.13+): things sink slowly in water (gravity / 16), and not
+				// at all while swimming
+				if (!this.hasNoGravity() && !this.isSprinting()) {
+					this.motionY -= 0.005D;
 				}
 
 				if (this.isCollidedHorizontally && this.isOffsetPositionInLiquid(this.motionX,

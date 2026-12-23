@@ -69,7 +69,13 @@ public class MapDecoration {
 
 	public static enum Type {
 		PLAYER(false), FRAME(true), RED_MARKER(false), BLUE_MARKER(false), TARGET_X(true), TARGET_POINT(true),
-		PLAYER_OFF_MAP(false), PLAYER_OFF_LIMITS(false), MANSION(true, 5393476), MONUMENT(true, 3830373);
+		PLAYER_OFF_MAP(false), PLAYER_OFF_LIMITS(false), MANSION(true, 5393476), MONUMENT(true, 3830373),
+		// Aero Client (Minecraft 1.20): the rest of 1.20's map icons, in 1.20's order (its map_icons.png):
+		// the banner markers, then the red X of buried treasure maps (a brown map item)
+		BANNER_WHITE(true), BANNER_ORANGE(true), BANNER_MAGENTA(true), BANNER_LIGHT_BLUE(true), BANNER_YELLOW(true),
+		BANNER_LIME(true), BANNER_PINK(true), BANNER_GRAY(true), BANNER_LIGHT_GRAY(true), BANNER_CYAN(true),
+		BANNER_PURPLE(true), BANNER_BLUE(true), BANNER_BROWN(true), BANNER_GREEN(true), BANNER_RED(true),
+		BANNER_BLACK(true), RED_X(true, 7072706);
 
 		private final byte field_191175_k;
 		private final boolean field_191176_l;

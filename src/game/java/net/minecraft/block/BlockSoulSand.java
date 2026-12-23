@@ -37,4 +37,22 @@ public class BlockSoulSand extends Block {
 		entityIn.motionX *= 0.4D;
 		entityIn.motionZ *= 0.4D;
 	}
+
+	// Aero Client (Minecraft 1.20): water above soul sand fills with a rising bubble column
+
+	public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
+		if (!worldIn.isRemote && BlockBubbleColumn.canExistIn(worldIn.getBlockState(pos.up()))) {
+			worldIn.scheduleUpdate(pos, this, 20);
+		}
+	}
+
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+		if (!worldIn.isRemote && fromPos.equals(pos.up()) && BlockBubbleColumn.canExistIn(worldIn.getBlockState(fromPos))) {
+			worldIn.scheduleUpdate(pos, this, 20);
+		}
+	}
+
+	public void updateTick(World worldIn, BlockPos pos, IBlockState state, net.lax1dude.eaglercraft.EaglercraftRandom rand) {
+		BlockBubbleColumn.updateColumn(worldIn, pos.up(), state);
+	}
 }

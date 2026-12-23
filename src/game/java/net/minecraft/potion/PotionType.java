@@ -117,7 +117,14 @@ public class PotionType {
 				new PotionType("weakness", new PotionEffect[] { new PotionEffect(MobEffects.WEAKNESS, 4800) }));
 		registerPotionType("luck",
 				new PotionType("luck", new PotionEffect[] { new PotionEffect(MobEffects.LUCK, 6000) }));
+		net.minecraft.init.AeroPotions.registerTypes(); // Aero Client (Minecraft 1.20): the Turtle Master
 		REGISTRY.validateKey();
+	}
+
+	/** Aero Client: registers a potion type after 1.12's (new ids at the end). */
+	public static PotionType aeroRegister(String name, PotionType type) {
+		registerPotionType(name, type);
+		return type;
 	}
 
 	protected static void registerPotionType(String p_185173_0_, PotionType p_185173_1_) {

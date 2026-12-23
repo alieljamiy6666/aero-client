@@ -14,7 +14,7 @@ public class ItemBambooRaft extends ItemBoat {
 		this.setUnlocalizedName(chest ? "bambooChestRaft" : "bambooRaft");
 	}
 
-	protected EntityBoat createBoat(World world, double x, double y, double z) {
+	public EntityBoat createBoat(World world, double x, double y, double z) {
 		return new EntityBambooRaft(world, x, y, z, this.chest);
 	}
 }

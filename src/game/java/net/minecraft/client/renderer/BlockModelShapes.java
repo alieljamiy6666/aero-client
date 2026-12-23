@@ -86,7 +86,7 @@ public class BlockModelShapes {
 				return this.modelManager.getTextureMap().getAtlasSprite("minecraft:blocks/lava_still");
 			}
 
-			if (block == Blocks.FLOWING_WATER || block == Blocks.WATER) {
+			if (block == Blocks.FLOWING_WATER || block == Blocks.WATER || block == net.minecraft.block.AeroOceanBlocks.BUBBLE_COLUMN) {
 				return this.modelManager.getTextureMap().getAtlasSprite("minecraft:blocks/water_still");
 			}
 
@@ -216,6 +216,8 @@ public class BlockModelShapes {
 				Blocks.SILVER_SHULKER_BOX, Blocks.CYAN_SHULKER_BOX, Blocks.PURPLE_SHULKER_BOX, Blocks.BLUE_SHULKER_BOX,
 				Blocks.BROWN_SHULKER_BOX, Blocks.GREEN_SHULKER_BOX, Blocks.RED_SHULKER_BOX, Blocks.BLACK_SHULKER_BOX,
 				Blocks.BED);
+		// Aero Client (Minecraft 1.20): the bubble column is only water (drawn as a waterlogged block)
+		this.registerBuiltInBlocks(net.minecraft.block.AeroOceanBlocks.BUBBLE_COLUMN);
 		this.registerBlockWithStateMapper(Blocks.STONE, (new StateMap.Builder()).withName(BlockStone.VARIANT).build());
 		this.registerBlockWithStateMapper(Blocks.PRISMARINE,
 				(new StateMap.Builder()).withName(BlockPrismarine.VARIANT).build());

@@ -495,6 +495,9 @@ public class EntityTrackerEntry {
 			// Aero Client (1.20): the bamboo raft is object 121, the chest raft 122
 			return new SPacketSpawnObject(this.trackedEntity,
 					((net.minecraft.entity.item.EntityBambooRaft) this.trackedEntity).hasChest() ? 122 : 121);
+		} else if (this.trackedEntity instanceof net.minecraft.entity.item.EntityChestBoat) {
+			// Aero Client (1.20): a chest boat is object 125 (its wood comes with its data)
+			return new SPacketSpawnObject(this.trackedEntity, 125);
 		} else if (this.trackedEntity instanceof EntityBoat) {
 			return new SPacketSpawnObject(this.trackedEntity, 1);
 		} else if (this.trackedEntity instanceof EntityXPOrb) {

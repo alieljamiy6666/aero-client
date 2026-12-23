@@ -497,6 +497,17 @@ BATCH9_ITEM_TEXTURES += ["mangrove_door", "mangrove_propagule", "tadpole_bucket"
 BATCH9_OTHER_TEXTURES = ["entity/fish/cod", "entity/fish/salmon", "entity/fish/pufferfish", "entity/zombie/drowned",
                          "entity/zombie/drowned_outer_layer", "entity/trident", "entity/trident_riptide"]
 BATCH9_OTHER_TEXTURES += ["misc/underwater"]
+BOAT_WOODS_120 = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry"]
+BATCH10_BLOCK_TEXTURES = (["turtle_egg", "turtle_egg_slightly_cracked", "turtle_egg_very_cracked", "conduit"]
+                          + [w + "_trapdoor" for w in BOAT_WOODS_120[1:6]])
+BATCH10_ITEM_TEXTURES = (["mangrove_boat", "cherry_boat"] + [w + "_chest_boat" for w in BOAT_WOODS_120]
+                         + ["turtle_helmet", "scute", "heart_of_the_sea", "turtle_egg", "suspicious_stew"])
+BATCH10_OTHER_TEXTURES = (["entity/boat/mangrove", "entity/boat/cherry"] + ["entity/chest_boat/" + w for w in BOAT_WOODS_120]
+                          + ["entity/turtle/big_sea_turtle", "entity/dolphin", "particle/nautilus",
+                             "mob_effect/conduit_power", "mob_effect/dolphins_grace", "models/armor/turtle_layer_1",
+                             "map/map_icons"]
+                          + ["entity/conduit/" + t for t in ("base", "cage", "wind", "wind_vertical", "open_eye",
+                                                             "closed_eye")])
 BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
                           "entity/tadpole/tadpole"]
 # the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
@@ -612,6 +623,12 @@ def real_texture_map():
     for i in BATCH9_ITEM_TEXTURES:
         m["items/" + i] = "item/" + i
     for t in BATCH9_OTHER_TEXTURES:
+        m[t] = t
+    for b in BATCH10_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH10_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH10_OTHER_TEXTURES:
         m[t] = t
     return m
 
@@ -1738,6 +1755,55 @@ def smaller_ogg(src, dst):
                     dst], check=True)
 
 
+def make_batch10():
+    """Minecraft 1.20 batch 10: mangrove and cherry boats, chest boats; turtles (eggs, scute, the
+    turtle shell with its trims), the heart of the sea and the conduit."""
+    for i in BATCH10_ITEM_TEXTURES:
+        import_modern_item_model(i)
+    import_modern_blockstate("turtle_egg")
+    # the turtle shell's trimmed icons (no darker palette: no trim material is turtle)
+    js = read_json("models/item/turtle_helmet.json")
+    overrides = []
+    for mat, index in TRIM_MATERIALS:
+        item_model("turtle_helmet_%s_trim" % mat, {"parent": "item/generated", "textures": {
+            "layer0": "items/turtle_helmet", "layer1": "items/trim_helmet_%s" % mat}})
+        overrides.append({"predicate": {"trim_type": index}, "model": "item/turtle_helmet_%s_trim" % mat})
+    js["overrides"] = overrides
+    item_model("turtle_helmet", js)
+    # the conduit: drawn by its block entity renderer (the item too, like 1.20); the block model
+    # only gives the breaking particles
+    model("conduit", {"textures": {"particle": "blocks/conduit"}, "elements": [INVISIBLE_ELEMENT]})
+    blockstate("conduit", {"variants": {"normal": {"model": "conduit"}}})
+    with open(os.path.join(REAL120_DIR or "", "models", "item", "conduit.json")) if REAL120_DIR else open(
+            os.path.join(MODEL_CACHE, "conduit_item.json")) as f:
+        conduit = json.load(f)
+    if REAL120_DIR:
+        os.makedirs(MODEL_CACHE, exist_ok=True)
+        with open(os.path.join(MODEL_CACHE, "conduit_item.json"), "w") as f:
+            json.dump(conduit, f, indent=2)
+    item_model("conduit", {"parent": "builtin/entity", "textures": {"particle": "blocks/conduit"},
+                           "display": conduit["display"]})
+    # the vanilla woods' bark and stripped bark blocks, and the trapdoors, buttons and pressure plates
+    # 1.12 only had in oak (1.13+)
+    planks_tex = {"oak": "planks_oak", "spruce": "planks_spruce", "birch": "planks_birch", "jungle": "planks_jungle",
+                  "acacia": "planks_acacia", "dark_oak": "planks_big_oak"}
+    bark = {"oak": "log_oak", "spruce": "log_spruce", "birch": "log_birch", "jungle": "log_jungle",
+            "acacia": "log_acacia", "dark_oak": "log_big_oak"}
+    for w in BOAT_WOODS_120[:6]:
+        for b, tex in ((w + "_wood", "blocks/" + bark[w]), ("stripped_%s_wood" % w, "blocks/stripped_%s_log" % w)):
+            # (bark on every side: one model for every axis, like 1.20's)
+            model(b, {"parent": "block/cube_all", "textures": {"all": tex}})
+            blockstate(b, {"variants": {"axis=" + a: {"model": b} for a in ("x", "y", "z", "none")}})
+            item_from_block(b)
+        if w == "oak":
+            continue
+        for b in (w + "_trapdoor", w + "_pressure_plate"):
+            import_modern_blockstate(b)
+        button_models(w, "blocks/" + planks_tex[w])
+        item_from_block(w + "_trapdoor", w + "_trapdoor_bottom")
+        item_from_block(w + "_pressure_plate")
+
+
 def make_sounds():
     """1.20.1's sound files and sounds.json entries for the AeroSounds events (+ subtitles)."""
     import shutil
@@ -2121,6 +2187,31 @@ def make_recipes():
     shapeless("glow_item_frame", [it("item_frame"), it("glow_ink_sac")], "glow_item_frame")
     shaped("bamboo_raft", ["# #", "###"], {"#": it("bamboo_planks")}, "bamboo_raft")
     shapeless("bamboo_chest_raft", [it("chest"), it("bamboo_raft")], "bamboo_chest_raft")
+    # Minecraft 1.20 batch 10: mangrove and cherry boats, and a boat with a chest for every wood
+    for w in ("mangrove", "cherry"):
+        shaped(w + "_boat", ["# #", "###"], {"#": it(w + "_planks")}, w + "_boat", group="boat")
+    boat_items = {"oak": it("boat"), "spruce": it("spruce_boat"), "birch": it("birch_boat"), "jungle": it("jungle_boat"),
+                  "acacia": it("acacia_boat"), "dark_oak": it("dark_oak_boat"), "mangrove": it("mangrove_boat"),
+                  "cherry": it("cherry_boat")}
+    for w in BOAT_WOODS_120:
+        shapeless(w + "_chest_boat", [it("chest"), boat_items[w]], w + "_chest_boat", group="chest_boat")
+    shaped("turtle_helmet", ["XXX", "X X"], {"X": it("scute")}, "turtle_helmet")
+    vanilla_logs = {"oak": it("log", 0), "spruce": it("log", 1), "birch": it("log", 2), "jungle": it("log", 3),
+                    "acacia": it("log2", 0), "dark_oak": it("log2", 1)}
+    vanilla_planks = {w: it("planks", i) for i, w in enumerate(BOAT_WOODS_120[:6])}
+    for w in BOAT_WOODS_120[:6]:
+        shaped(w + "_wood", ["##", "##"], {"#": vanilla_logs[w]}, w + "_wood", 3, group="bark")
+        shaped("stripped_%s_wood" % w, ["##", "##"], {"#": it("stripped_%s_log" % w)}, "stripped_%s_wood" % w, 3,
+               group="bark")
+        for src in (w + "_wood", "stripped_%s_wood" % w):
+            shapeless("%s_planks_from_%s" % (w, src), [it(src)], "planks", 4, data=BOAT_WOODS_120.index(w),
+                      group="planks")
+        if w != "oak":
+            Pw = vanilla_planks[w]
+            shaped(w + "_trapdoor", ["###", "###"], {"#": Pw}, w + "_trapdoor", 2, group="wooden_trapdoor")
+            shapeless(w + "_button", [Pw], w + "_button", group="wooden_button")
+            shaped(w + "_pressure_plate", ["##"], {"#": Pw}, w + "_pressure_plate", group="wooden_pressure_plate")
+    shaped("conduit", ["###", "#X#", "###"], {"#": it("nautilus_shell"), "X": it("heart_of_the_sea")}, "conduit")
 
     # Minecraft 1.20 batch 6
     for w in NETHER_WOODS:
@@ -2444,6 +2535,22 @@ def make_lang():
           "tile.polishedBlackstoneButton.name=Polished Blackstone Button", "tile.basalt.name=Basalt",
           "tile.polishedBasalt.name=Polished Basalt", "tile.lantern.name=Lantern",
           "tile.snifferEgg.name=Sniffer Egg", "item.glowInkSac.name=Glow Ink Sac",
+          "tile.bubbleColumn.name=Bubble Column",
+          "item.boat.mangrove.name=Mangrove Boat", "item.boat.cherry.name=Cherry Boat",
+          "item.chestBoat.oak.name=Oak Boat with Chest", "item.chestBoat.spruce.name=Spruce Boat with Chest",
+          "item.chestBoat.birch.name=Birch Boat with Chest", "item.chestBoat.jungle.name=Jungle Boat with Chest",
+          "item.chestBoat.acacia.name=Acacia Boat with Chest", "item.chestBoat.dark_oak.name=Dark Oak Boat with Chest",
+          "item.chestBoat.mangrove.name=Mangrove Boat with Chest", "item.chestBoat.cherry.name=Cherry Boat with Chest",
+          "entity.ChestBoat.name=Boat with Chest",
+          "tile.turtleEgg.name=Turtle Egg", "tile.conduit.name=Conduit", "item.turtleHelmet.name=Turtle Shell",
+          "item.scute.name=Scute", "item.heartOfTheSea.name=Heart of the Sea", "entity.Turtle.name=Turtle",
+          "entity.Dolphin.name=Dolphin", "effect.conduitPower=Conduit Power", "effect.dolphinsGrace=Dolphin's Grace",
+          "potion.effect.turtle_master=Potion of the Turtle Master",
+          "splash_potion.effect.turtle_master=Splash Potion of the Turtle Master",
+          "lingering_potion.effect.turtle_master=Lingering Potion of the Turtle Master",
+          "tipped_arrow.effect.turtle_master=Arrow of the Turtle Master",
+          "item.suspiciousStew.name=Suspicious Stew", "filled_map.buried_treasure=Buried Treasure Map",
+          "tile.oakWood.name=Oak Wood", "tile.strippedOakWood.name=Stripped Oak Wood", "tile.spruceWood.name=Spruce Wood", "tile.strippedSpruceWood.name=Stripped Spruce Wood", "tile.spruceTrapdoor.name=Spruce Trapdoor", "tile.spruceButton.name=Spruce Button", "tile.sprucePressurePlate.name=Spruce Pressure Plate", "tile.birchWood.name=Birch Wood", "tile.strippedBirchWood.name=Stripped Birch Wood", "tile.birchTrapdoor.name=Birch Trapdoor", "tile.birchButton.name=Birch Button", "tile.birchPressurePlate.name=Birch Pressure Plate", "tile.jungleWood.name=Jungle Wood", "tile.strippedJungleWood.name=Stripped Jungle Wood", "tile.jungleTrapdoor.name=Jungle Trapdoor", "tile.jungleButton.name=Jungle Button", "tile.junglePressurePlate.name=Jungle Pressure Plate", "tile.acaciaWood.name=Acacia Wood", "tile.strippedAcaciaWood.name=Stripped Acacia Wood", "tile.acaciaTrapdoor.name=Acacia Trapdoor", "tile.acaciaButton.name=Acacia Button", "tile.acaciaPressurePlate.name=Acacia Pressure Plate", "tile.darkOakWood.name=Dark Oak Wood", "tile.strippedDarkOakWood.name=Stripped Dark Oak Wood", "tile.darkOakTrapdoor.name=Dark Oak Trapdoor", "tile.darkOakButton.name=Dark Oak Button", "tile.darkOakPressurePlate.name=Dark Oak Pressure Plate",
           "item.glowItemFrame.name=Glow Item Frame", "item.bambooRaft.name=Bamboo Raft",
           "item.bambooChestRaft.name=Bamboo Raft with Chest", "entity.GlowSquid.name=Glow Squid",
           "entity.GlowItemFrame.name=Glow Item Frame", "entity.Camel.name=Camel", "entity.Sniffer.name=Sniffer",
@@ -2606,6 +2713,7 @@ def main():
     make_batch7()
     make_batch8()
     make_batch9()
+    make_batch10()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

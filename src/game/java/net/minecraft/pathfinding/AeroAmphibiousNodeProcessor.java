@@ -47,8 +47,9 @@ public class AeroAmphibiousNodeProcessor extends WalkNodeProcessor {
 		return this.openPoint(MathHelper.floor(bb.minX), MathHelper.floor(bb.minY + 0.5D), MathHelper.floor(bb.minZ));
 	}
 
+	/** (1.12 hands in a block's centre, y + 0.5: the target is that block) */
 	public PathPoint getPathPointToCoords(double x, double y, double z) {
-		return this.openPoint(MathHelper.floor(x), MathHelper.floor(y + 0.5D), MathHelper.floor(z));
+		return this.openPoint(MathHelper.floor(x), MathHelper.floor(y), MathHelper.floor(z));
 	}
 
 	public int findPathOptions(PathPoint[] pathOptions, PathPoint currentPoint, PathPoint targetPoint, float maxDistance) {

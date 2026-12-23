@@ -52,6 +52,10 @@ public class EntityBoat extends Entity {
 	/** How much of current speed to retain. Value zero to one. */
 	private float momentum;
 	private float outOfControlTicks;
+	/** Aero Client (Minecraft 1.20): ticks left before a bubble column throws the boat up or pulls it under. */
+	private static final DataParameter<Integer> BUBBLE_TIME = EntityDataManager.<Integer>createKey(39, DataSerializers.VARINT);
+	private boolean aboveBubbleColumn, bubbleColumnDown;
+	private float bubbleMultiplier, bubbleAngle, bubbleAngleO;
 	private float deltaRotation;
 	private int lerpSteps;
 	private double boatPitch;
@@ -105,6 +109,7 @@ public class EntityBoat extends Entity {
 		this.dataManager.register(FORWARD_DIRECTION, Integer.valueOf(1));
 		this.dataManager.register(DAMAGE_TAKEN, Float.valueOf(0.0F));
 		this.dataManager.register(BOAT_TYPE, Integer.valueOf(EntityBoat.Type.OAK.ordinal()));
+		this.dataManager.register(BUBBLE_TIME, Integer.valueOf(0));
 
 		for (DataParameter<Boolean> dataparameter : DATA_ID_PADDLE) {
 			this.dataManager.register(dataparameter, Boolean.valueOf(false));
@@ -213,6 +218,12 @@ public class EntityBoat extends Entity {
 
 		case DARK_OAK:
 			return Items.DARK_OAK_BOAT;
+
+		case MANGROVE:
+			return net.minecraft.item.AeroItems.MANGROVE_BOAT;
+
+		case CHERRY:
+			return net.minecraft.item.AeroItems.CHERRY_BOAT;
 		}
 	}
 
@@ -259,6 +270,7 @@ public class EntityBoat extends Entity {
 	 * Called to update the entity's position/logic.
 	 */
 	public void onUpdate() {
+		this.tickBubbleColumn();
 		this.previousStatus = this.status;
 		this.status = this.getBoatStatus();
 
@@ -785,9 +797,90 @@ public class EntityBoat extends Entity {
 		}
 	}
 
+	/** Aero Client (Minecraft 1.20): over a bubble column (Boat.onAboveBubbleCol). */
+	public void aeroAboveBubbleColumn(boolean down) {
+		if (!this.world.isRemote) {
+			this.aboveBubbleColumn = true;
+			this.bubbleColumnDown = down;
+
+			if (((Integer) this.dataManager.get(BUBBLE_TIME)).intValue() == 0) {
+				this.dataManager.set(BUBBLE_TIME, Integer.valueOf(60));
+			}
+		}
+
+		this.world.spawnParticle(net.minecraft.util.EnumParticleTypes.WATER_SPLASH, this.posX + (double) this.rand.nextFloat(), this.posY + 0.7D,
+				this.posZ + (double) this.rand.nextFloat(), 0.0D, 0.0D, 0.0D);
+
+		if (this.rand.nextInt(20) == 0) {
+			this.world.playSound(this.posX, this.posY, this.posZ, this.getSplashSound(), this.getSoundCategory(), 1.0F,
+					0.8F + 0.4F * this.rand.nextFloat(), false);
+		}
+	}
+
+	/** Aero Client (Minecraft 1.20): Boat.tickBubbleColumn - the rocking, then up into the air or down under. */
+	private void tickBubbleColumn() {
+		int t = ((Integer) this.dataManager.get(BUBBLE_TIME)).intValue();
+
+		if (this.world.isRemote) {
+			this.bubbleMultiplier = MathHelper.clamp(this.bubbleMultiplier + (t > 0 ? 0.05F : -0.1F), 0.0F, 1.0F);
+			this.bubbleAngleO = this.bubbleAngle;
+			this.bubbleAngle = 10.0F * (float) Math.sin((double) (0.5F * (float) this.world.getTotalWorldTime()))
+					* this.bubbleMultiplier;
+		} else {
+			if (!this.aboveBubbleColumn) {
+				this.dataManager.set(BUBBLE_TIME, Integer.valueOf(0));
+				t = 0;
+			}
+
+			if (t > 0) {
+				--t;
+				this.dataManager.set(BUBBLE_TIME, Integer.valueOf(t));
+				int j = 60 - t - 1;
+
+				if (j > 0 && t == 0) {
+					if (this.bubbleColumnDown) {
+						this.motionY -= 0.7D;
+						this.removePassengers();
+					} else {
+						boolean player = false;
+
+						for (Entity e : this.getPassengers()) {
+							player |= e instanceof net.minecraft.entity.player.EntityPlayer;
+						}
+
+						this.motionY = player ? 2.7D : 0.6D;
+					}
+
+					this.velocityChanged = true;
+				}
+
+				this.aboveBubbleColumn = false;
+			}
+		}
+	}
+
+	/** The rocking over a bubble column, in degrees (for the renderer). */
+	public float aeroBubbleAngle(float partialTicks) {
+		return this.bubbleAngleO + (this.bubbleAngle - this.bubbleAngleO) * partialTicks;
+	}
+
 	/** Aero Client: the planks a boat breaks into when it falls (the bamboo raft: bamboo planks). */
 	protected ItemStack crashPlanks() {
-		return new ItemStack(Item.getItemFromBlock(Blocks.PLANKS), 1, this.getBoatType().getMetadata());
+		return planksOf(this.getBoatType());
+	}
+
+	/** Aero Client: the planks of a boat's wood (mangrove and cherry have blocks of their own). */
+	public static ItemStack planksOf(EntityBoat.Type type) {
+		switch (type) {
+		case MANGROVE:
+			return new ItemStack(net.minecraft.block.AeroBlocks.MANGROVE.planks);
+
+		case CHERRY:
+			return new ItemStack(net.minecraft.block.AeroBlocks.CHERRY.planks);
+
+		default:
+			return new ItemStack(Item.getItemFromBlock(Blocks.PLANKS), 1, type.getMetadata());
+		}
 	}
 
 	public boolean getPaddleState(int p_184457_1_) {
@@ -877,7 +970,9 @@ public class EntityBoat extends Entity {
 		BIRCH(BlockPlanks.EnumType.BIRCH.getMetadata(), "birch"),
 		JUNGLE(BlockPlanks.EnumType.JUNGLE.getMetadata(), "jungle"),
 		ACACIA(BlockPlanks.EnumType.ACACIA.getMetadata(), "acacia"),
-		DARK_OAK(BlockPlanks.EnumType.DARK_OAK.getMetadata(), "dark_oak");
+		DARK_OAK(BlockPlanks.EnumType.DARK_OAK.getMetadata(), "dark_oak"),
+		/** Aero Client (Minecraft 1.20): the woods 1.12 doesn't have (planks of their own, no metadata). */
+		MANGROVE(-1, "mangrove"), CHERRY(-1, "cherry");
 
 		private final String name;
 		private final int metadata;

@@ -231,4 +231,44 @@ public final class ItemAeroOcean {
 			return super.onItemUse(player, world, pos, hand, facing, hitX, hitY, hitZ);
 		}
 	}
+
+	/** Turtle eggs: right-clicking eggs (not sneaking) adds one (up to 4). */
+	public static class TurtleEgg extends ItemBlock {
+		public TurtleEgg(Block block) {
+			super(block);
+		}
+
+		private static boolean addsTo(World world, BlockPos p, EntityPlayer player) {
+			IBlockState s = world.getBlockState(p);
+			return !player.isSneaking() && s.getBlock() == AeroOceanBlocks.TURTLE_EGG
+					&& net.minecraft.block.BlockTurtleEgg.eggs(s) < 4;
+		}
+
+		public boolean canPlaceBlockOnSide(World worldIn, BlockPos pos, EnumFacing side, EntityPlayer player,
+				ItemStack stack) {
+			return addsTo(worldIn, pos, player) || addsTo(worldIn, pos.offset(side), player)
+					|| super.canPlaceBlockOnSide(worldIn, pos, side, player, stack);
+		}
+
+		public EnumActionResult onItemUse(EntityPlayer player, World world, BlockPos pos, EnumHand hand, EnumFacing facing,
+				float hitX, float hitY, float hitZ) {
+			ItemStack stack = player.getHeldItem(hand);
+
+			for (BlockPos p : new BlockPos[] { pos, pos.offset(facing) }) {
+				IBlockState s = world.getBlockState(p);
+
+				if (addsTo(world, p, player) && player.canPlayerEdit(p, facing, stack)) {
+					world.setBlockState(p, s.withProperty(net.minecraft.block.BlockTurtleEgg.EGGS,
+							Integer.valueOf(net.minecraft.block.BlockTurtleEgg.eggs(s) + 1)), 3);
+					SoundType sound = SoundType.METAL;
+					world.playSound(player, p, sound.getPlaceSound(), SoundCategory.BLOCKS,
+							(sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+					stack.func_190918_g(1);
+					return EnumActionResult.SUCCESS;
+				}
+			}
+
+			return super.onItemUse(player, world, pos, hand, facing, hitX, hitY, hitZ);
+		}
+	}
 }

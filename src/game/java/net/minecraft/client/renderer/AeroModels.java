@@ -204,6 +204,8 @@ public final class AeroModels {
 		more.add(net.minecraft.block.AeroOceanBlocks.KELP);
 		more.add(net.minecraft.block.AeroOceanBlocks.DRIED_KELP_BLOCK);
 		more.add(net.minecraft.block.AeroOceanBlocks.BLUE_ICE);
+		more.add(net.minecraft.block.AeroOceanBlocks.TURTLE_EGG);
+		more.add(net.minecraft.block.AeroOceanBlocks.CONDUIT);
 		more.addAll(AeroBlocks.MANGROVE.itemBlocks());
 		more.add(AeroBlocks.MANGROVE.slab);
 		for (Block b : net.minecraft.block.AeroMangroveBlocks.plainItemBlocks()) {
@@ -239,6 +241,15 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.GLOW_ITEM_FRAME);
 		moreItems.add(net.minecraft.item.AeroItems.BAMBOO_RAFT);
 		moreItems.add(net.minecraft.item.AeroItems.BAMBOO_CHEST_RAFT);
+		moreItems.add(net.minecraft.item.AeroItems.MANGROVE_BOAT);
+		moreItems.add(net.minecraft.item.AeroItems.CHERRY_BOAT);
+		moreItems.add(net.minecraft.item.AeroItems.TURTLE_HELMET);
+		moreItems.add(net.minecraft.item.AeroItems.SCUTE);
+		moreItems.add(net.minecraft.item.AeroItems.HEART_OF_THE_SEA);
+		moreItems.add(net.minecraft.item.AeroItems.SUSPICIOUS_STEW);
+		for (net.minecraft.item.Item boat : net.minecraft.item.AeroItems.CHEST_BOATS) {
+			moreItems.add(boat);
+		}
 		moreItems.add(net.minecraft.item.AeroItems.CROSSBOW);
 		moreItems.add(net.minecraft.item.AeroItems.GLOW_BERRIES);
 		moreItems.add(net.minecraft.item.AeroItems.MUSIC_DISC_PIGSTEP);

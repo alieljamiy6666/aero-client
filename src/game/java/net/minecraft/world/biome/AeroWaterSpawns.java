@@ -18,6 +18,11 @@ public final class AeroWaterSpawns {
 		b.aeroWaterAmbientList.add(new Biome.SpawnListEntry(c, weight, min, max));
 	}
 
+	/** 1.20's dolphins (water creatures, groups of 1-2). */
+	static void dolphins(Biome b, int weight) {
+		b.spawnableWaterCreatureList.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityDolphin.class, weight, 1, 2));
+	}
+
 	static void drowned(Biome b, int weight) {
 		b.spawnableMonsterList.add(new Biome.SpawnListEntry(EntityDrowned.class, weight, 1, 1));
 	}
@@ -27,8 +32,12 @@ public final class AeroWaterSpawns {
 		for (int id : new int[] { 0, 24 }) { // ocean, deep ocean
 			Biome b = Biome.getBiome(id);
 			fish(b, EntityCod.class, 10, 3, 6);
+			dolphins(b, 1);
 			drowned(b, 5);
 		}
+
+		// 1.20's beach: sea turtles (groups of 2-5) on the sand
+		Biome.getBiome(16).spawnableCreatureList.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityTurtle.class, 5, 2, 5));
 
 		Biome frozen = Biome.getBiome(10); // frozen ocean
 		fish(frozen, EntitySalmon.class, 15, 1, 5);
@@ -39,12 +48,27 @@ public final class AeroWaterSpawns {
 		Biome frozenRiver = Biome.getBiome(11);
 		fish(frozenRiver, EntitySalmon.class, 5, 1, 5);
 		drowned(frozenRiver, 1);
+
+		// 1.20's squids: only in oceans and rivers, as many as 1.20 has there (1.12 put 10 in every
+		// biome's water, which also made dolphins far rarer than in 1.20)
+		for (Biome b : Biome.REGISTRY) {
+			b.spawnableWaterCreatureList.removeIf(e -> e.entityClass == net.minecraft.entity.passive.EntitySquid.class);
+		}
+
+		int[][] squids = { { 0, 1, 1, 4 }, { 24, 1, 1, 4 }, { 44, 10, 4, 4 }, { 45, 10, 1, 2 }, { 48, 8, 1, 4 },
+				{ 46, 3, 1, 4 }, { 49, 3, 1, 4 }, { 10, 1, 1, 4 }, { 50, 1, 1, 4 }, { 7, 2, 1, 4 }, { 11, 2, 1, 4 } };
+
+		for (int[] q : squids) {
+			Biome.getBiome(q[0]).spawnableWaterCreatureList.add(0,
+					new Biome.SpawnListEntry(net.minecraft.entity.passive.EntitySquid.class, q[1], q[2], q[3]));
+		}
 	}
 
 	/** 1.20's warm ocean. */
 	static void warm(Biome b) {
 		fish(b, EntityPufferfish.class, 15, 1, 3);
 		fish(b, EntityTropicalFish.class, 25, 8, 8);
+		dolphins(b, 2);
 		drowned(b, 5);
 	}
 
@@ -53,6 +77,7 @@ public final class AeroWaterSpawns {
 		fish(b, EntityCod.class, deep ? 8 : 15, 3, 6);
 		fish(b, EntityPufferfish.class, 5, 1, 3);
 		fish(b, EntityTropicalFish.class, 25, 8, 8);
+		dolphins(b, 2);
 		drowned(b, 5);
 	}
 

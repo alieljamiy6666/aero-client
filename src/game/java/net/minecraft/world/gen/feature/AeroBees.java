@@ -156,7 +156,59 @@ public final class AeroBees {
 			return false;
 		}
 
-		BlockPos at = spots.get(r.nextInt(spots.size()));
+		return putNest(world, r, spots.get(r.nextInt(spots.size())));
+	}
+
+	/**
+	 * 1.20's BeehiveDecorator for a tree that knows its logs and leaves (the
+	 * mangrove): a nest facing south beside a log just below the lowest leaves.
+	 */
+	public static boolean placeNestOn(World world, EaglercraftRandom r, List<BlockPos> treeLogs, List<BlockPos> treeLeaves) {
+		if (AeroBlocks.BEE_NEST == null || treeLogs.isEmpty()) {
+			return false;
+		}
+
+		int lowLog = Integer.MAX_VALUE, highLog = Integer.MIN_VALUE, lowLeaf = Integer.MAX_VALUE;
+
+		for (BlockPos l : treeLogs) {
+			lowLog = Math.min(lowLog, l.getY());
+			highLog = Math.max(highLog, l.getY());
+		}
+
+		for (BlockPos l : treeLeaves) {
+			lowLeaf = Math.min(lowLeaf, l.getY());
+		}
+
+		int y = lowLeaf != Integer.MAX_VALUE ? Math.max(lowLeaf - 1, lowLog + 1) : Math.min(lowLog + 1 + r.nextInt(3), highLog);
+		AeroBees.lastNestY = y;
+		List<BlockPos> spots = new ArrayList<BlockPos>();
+
+		for (BlockPos log : treeLogs) {
+			if (log.getY() == y) {
+				for (EnumFacing d : new EnumFacing[] { EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST }) {
+					spots.add(log.offset(d));
+				}
+			}
+		}
+
+		for (int i = spots.size() - 1; i > 0; --i) {
+			java.util.Collections.swap(spots, i, r.nextInt(i + 1));
+		}
+
+		for (BlockPos at : spots) {
+			if (world.isAirBlock(at) && world.isAirBlock(at.south())) {
+				return putNest(world, r, at);
+			}
+		}
+
+		return false;
+	}
+
+	/** (for tests: the height the last mangrove nest was looked for at) */
+	public static int lastNestY;
+
+	/** A bee nest facing south at {@code at}, with 2-3 bees inside. */
+	public static boolean putNest(World world, EaglercraftRandom r, BlockPos at) {
 		world.setBlockState(at,
 				AeroBlocks.BEE_NEST.getDefaultState().withProperty(BlockBeehive.FACING, EnumFacing.SOUTH), 2);
 		TileEntity te = world.getTileEntity(at);

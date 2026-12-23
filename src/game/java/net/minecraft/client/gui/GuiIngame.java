@@ -499,7 +499,15 @@ public class GuiIngame extends Gui {
 					}
 
 					GlStateManager.color(1.0F, 1.0F, 1.0F, f);
-					this.drawTexturedModalRect(k + 3, l + 3, i1 % 8 * 18, 198 + i1 / 8 * 18, 18, 18);
+
+					if (Potion.aeroIconOf(potion) != null) {
+						// Aero Client (Minecraft 1.20): an effect 1.12 doesn't have, with its 1.20 icon
+						this.mc.getTextureManager().bindTexture(Potion.aeroIconOf(potion));
+						Gui.drawModalRectWithCustomSizedTexture(k + 3, l + 3, 0.0F, 0.0F, 18, 18, 18.0F, 18.0F);
+						this.mc.getTextureManager().bindTexture(GuiContainer.INVENTORY_BACKGROUND);
+					} else {
+						this.drawTexturedModalRect(k + 3, l + 3, i1 % 8 * 18, 198 + i1 / 8 * 18, 18, 18);
+					}
 				}
 			}
 		}
@@ -875,8 +883,9 @@ public class GuiIngame extends Gui {
 				}
 			}
 
-			if (entityplayer.isInsideOfMaterial(Material.WATER)) {
-				int i6 = this.mc.player.getAir();
+			// Aero Client (Minecraft 1.20): the bubbles also show while the air comes back
+			if (entityplayer.isInsideOfMaterial(Material.WATER) || this.mc.player.getAir() < 300) {
+				int i6 = Math.max(0, this.mc.player.getAir());
 				int k6 = MathHelper.ceil((double) (i6 - 2) * 10.0D / 300.0D);
 				int i7 = MathHelper.ceil((double) i6 * 10.0D / 300.0D) - k6;
 

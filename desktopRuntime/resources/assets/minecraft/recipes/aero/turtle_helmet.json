@@ -1,0 +1,18 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "XXX",
+        "X X"
+    ],
+    "key": {
+        "X": {
+            "item": "minecraft:scute",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:turtle_helmet",
+        "count": 1,
+        "data": 0
+    }
+}

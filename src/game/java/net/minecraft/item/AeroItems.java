@@ -41,6 +41,13 @@ public final class AeroItems {
 	/** Batch 8: the Relic disc, axolotl and tropical fish buckets. */
 	public static Item MUSIC_DISC_RELIC, AXOLOTL_BUCKET, TROPICAL_FISH_BUCKET, COD_BUCKET, SALMON_BUCKET, PUFFERFISH_BUCKET, TRIDENT,
 			NAUTILUS_SHELL, DRIED_KELP, TADPOLE_BUCKET;
+	public static Item MANGROVE_BOAT, CHERRY_BOAT;
+	/** Batch 10 (part 2): turtles, dolphins, the conduit (2039-2043). */
+	public static Item TURTLE_HELMET, SCUTE, HEART_OF_THE_SEA;
+	/** Batch 10 (part 3): suspicious stew (2042), found in shipwrecks. */
+	public static Item SUSPICIOUS_STEW;
+	/** Batch 10: the chest boats, by EntityBoat.Type ordinal (oak to dark oak, mangrove, cherry). */
+	public static final Item[] CHEST_BOATS = new Item[8];
 
 	/** The 20 pottery sherds of Minecraft 1.20 (item "<name>_pottery_sherd"), in ID order from 470. */
 	public static final String[] SHERDS = { "angler", "archer", "arms_up", "blade", "brewer", "burn", "danger",
@@ -352,6 +359,45 @@ public final class AeroItems {
 		TADPOLE_BUCKET = new ItemMobBucket(net.minecraft.entity.passive.EntityTadpole::new,
 				net.minecraft.init.AeroSounds.BUCKET_EMPTY_TADPOLE).setUnlocalizedName("tadpoleBucket");
 		Item.registerItem(2028, "tadpole_bucket", TADPOLE_BUCKET);
+
+		// ---- batch 10: mangrove and cherry boats (2029, 2030), chest boats (2031-2038) ----
+		MANGROVE_BOAT = new ItemBoat(net.minecraft.entity.item.EntityBoat.Type.MANGROVE);
+		Item.registerItem(2029, "mangrove_boat", MANGROVE_BOAT);
+		CHERRY_BOAT = new ItemBoat(net.minecraft.entity.item.EntityBoat.Type.CHERRY);
+		Item.registerItem(2030, "cherry_boat", CHERRY_BOAT);
+		for (net.minecraft.entity.item.EntityBoat.Type wood : net.minecraft.entity.item.EntityBoat.Type.values()) {
+			CHEST_BOATS[wood.ordinal()] = new ItemChestBoat(wood);
+			Item.registerItem(2031 + wood.ordinal(), wood.getName() + "_chest_boat", CHEST_BOATS[wood.ordinal()]);
+		}
+
+		// ---- batch 10 (part 2): the turtle shell (2039), scute (2040), heart of the sea (2041) ----
+		TURTLE_HELMET = new ItemArmor(ItemArmor.ArmorMaterial.TURTLE, 5, net.minecraft.inventory.EntityEquipmentSlot.HEAD)
+				.setUnlocalizedName("turtleHelmet");
+		Item.registerItem(2039, "turtle_helmet", TURTLE_HELMET);
+		TURTLE_HELMET.addPropertyOverride(new ResourceLocation("trim_type"), AeroTrims.TRIM_TYPE);
+		SCUTE = new Item().setUnlocalizedName("scute").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(2040, "scute", SCUTE);
+		HEART_OF_THE_SEA = new Item() {
+			public EnumRarity getRarity(ItemStack stack) {
+				return EnumRarity.UNCOMMON;
+			}
+		}.setUnlocalizedName("heartOfTheSea").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(2041, "heart_of_the_sea", HEART_OF_THE_SEA);
+		SUSPICIOUS_STEW = new ItemSuspiciousStew().setUnlocalizedName("suspiciousStew");
+		Item.registerItem(2042, "suspicious_stew", SUSPICIOUS_STEW);
+		Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.TURTLE_EGG,
+				new ItemAeroOcean.TurtleEgg(net.minecraft.block.AeroOceanBlocks.TURTLE_EGG));
+		Item.registerItemBlock(net.minecraft.block.AeroOceanBlocks.CONDUIT,
+				new ItemBlock(net.minecraft.block.AeroOceanBlocks.CONDUIT) {
+					public EnumRarity getRarity(ItemStack stack) {
+						return EnumRarity.RARE;
+					}
+				});
+	}
+
+	/** The chest boat item of a wood. */
+	public static Item chestBoatOf(net.minecraft.entity.item.EntityBoat.Type wood) {
+		return CHEST_BOATS[wood.ordinal()];
 	}
 
 	private static ItemAeroDye dye(int id, String name, EnumDyeColor color) {

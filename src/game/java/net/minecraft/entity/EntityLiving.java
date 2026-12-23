@@ -540,6 +540,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 		}
 	}
 
+	/** Aero Client (tests): what the mob's AI is doing now. */
+	public String aeroRunningTasks() {
+		return this.tasks.aeroRunningNames();
+	}
+
 	public void func_191989_p(float p_191989_1_) {
 		this.field_191988_bg = p_191989_1_;
 	}

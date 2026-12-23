@@ -46,6 +46,11 @@ public class Template {
 	/** The author of this template. */
 	private String author = "?";
 
+	/** Aero Client: the template's blocks (positions in the template). */
+	public List<Template.BlockInfo> aeroBlocks() {
+		return this.blocks;
+	}
+
 	public BlockPos getSize() {
 		return this.size;
 	}

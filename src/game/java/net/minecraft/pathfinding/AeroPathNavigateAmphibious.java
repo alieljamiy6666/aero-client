@@ -88,6 +88,18 @@ public class AeroPathNavigateAmphibious extends PathNavigateGround {
 		return this.worldObj.getBlockState(pos.down()).getMaterial() != Material.AIR;
 	}
 
+	/**
+	 * 1.20's stuck check scales with the mob's speed (a quarter of how far it
+	 * would get in 5 seconds), so slow walkers like baby turtles on sand don't
+	 * give up their path every 5 seconds.
+	 */
+	protected double aeroStuckDistanceSq() {
+		float speed = this.theEntity.getAIMoveSpeed();
+		float f = speed >= 1.0F ? speed : speed * speed;
+		float g = f * 100.0F * 0.25F;
+		return (double) (g * g);
+	}
+
 	public void setCanSwim(boolean canSwim) {
 	}
 }

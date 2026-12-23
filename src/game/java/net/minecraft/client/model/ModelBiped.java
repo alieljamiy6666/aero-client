@@ -313,7 +313,95 @@ public class ModelBiped extends ModelBase {
 			this.crossbowHold(this.rightArmPose == ModelBiped.ArmPose.CROSSBOW_HOLD);
 		}
 
+		if (this.aeroSwimAmount > 0.0F) {
+			this.aeroSwim(limbSwing, headPitch, entityIn);
+		}
+
 		copyModelAngles(this.bipedHead, this.bipedHeadwear);
+	}
+
+	/** Aero Client (Minecraft 1.20): how far into the swimming pose, and whether in it (swimming or crawling). */
+	public float aeroSwimAmount;
+	public boolean aeroSwimPose;
+
+	public void setLivingAnimations(EntityLivingBase entitylivingbaseIn, float limbSwing, float limbSwingAmount,
+			float partialTickTime) {
+		super.setLivingAnimations(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTickTime);
+
+		if (entitylivingbaseIn instanceof net.minecraft.entity.player.EntityPlayer) {
+			net.minecraft.entity.player.EntityPlayer p = (net.minecraft.entity.player.EntityPlayer) entitylivingbaseIn;
+			this.aeroSwimAmount = p.aeroGetSwimAmount(partialTickTime);
+			this.aeroSwimPose = p.aeroSwimPose;
+		} else {
+			this.aeroSwimAmount = 0.0F;
+			this.aeroSwimPose = false;
+		}
+	}
+
+	/** 1.20's HumanoidModel.setupAnim with swimAmount: the head tips, the arms do the breaststroke, the legs kick. */
+	private void aeroSwim(float limbSwing, float headPitch, Entity entityIn) {
+		float t = this.aeroSwimAmount;
+		this.bipedHead.rotateAngleX = rotLerpRad(t, this.bipedHead.rotateAngleX,
+				this.aeroSwimPose ? -((float) Math.PI / 4F) : headPitch * 0.017453292F);
+		float cycle = limbSwing % 26.0F;
+		EnumHandSide attackSide = this.getMainHand(entityIn);
+		float r = attackSide == EnumHandSide.RIGHT && this.swingProgress > 0.0F ? 0.0F : t;
+		float l = attackSide == EnumHandSide.LEFT && this.swingProgress > 0.0F ? 0.0F : t;
+		boolean using = entityIn instanceof EntityLivingBase && ((EntityLivingBase) entityIn).isHandActive();
+		float pi = (float) Math.PI;
+
+		if (!using) {
+			if (cycle < 14.0F) {
+				float k = 1.8707964F * armQuad(cycle) / armQuad(14.0F);
+				this.bipedLeftArm.rotateAngleX = rotLerpRad(l, this.bipedLeftArm.rotateAngleX, 0.0F);
+				this.bipedRightArm.rotateAngleX = lerp(r, this.bipedRightArm.rotateAngleX, 0.0F);
+				this.bipedLeftArm.rotateAngleY = rotLerpRad(l, this.bipedLeftArm.rotateAngleY, pi);
+				this.bipedRightArm.rotateAngleY = lerp(r, this.bipedRightArm.rotateAngleY, pi);
+				this.bipedLeftArm.rotateAngleZ = rotLerpRad(l, this.bipedLeftArm.rotateAngleZ, pi + k);
+				this.bipedRightArm.rotateAngleZ = lerp(r, this.bipedRightArm.rotateAngleZ, pi - k);
+			} else if (cycle < 22.0F) {
+				float f = (cycle - 14.0F) / 8.0F;
+				this.bipedLeftArm.rotateAngleX = rotLerpRad(l, this.bipedLeftArm.rotateAngleX, (pi / 2F) * f);
+				this.bipedRightArm.rotateAngleX = lerp(r, this.bipedRightArm.rotateAngleX, (pi / 2F) * f);
+				this.bipedLeftArm.rotateAngleY = rotLerpRad(l, this.bipedLeftArm.rotateAngleY, pi);
+				this.bipedRightArm.rotateAngleY = lerp(r, this.bipedRightArm.rotateAngleY, pi);
+				this.bipedLeftArm.rotateAngleZ = rotLerpRad(l, this.bipedLeftArm.rotateAngleZ, 5.012389F - 1.8707964F * f);
+				this.bipedRightArm.rotateAngleZ = lerp(r, this.bipedRightArm.rotateAngleZ, 1.2707963F + 1.8707964F * f);
+			} else {
+				float f = (cycle - 22.0F) / 4.0F;
+				this.bipedLeftArm.rotateAngleX = rotLerpRad(l, this.bipedLeftArm.rotateAngleX, (pi / 2F) - (pi / 2F) * f);
+				this.bipedRightArm.rotateAngleX = lerp(r, this.bipedRightArm.rotateAngleX, (pi / 2F) - (pi / 2F) * f);
+				this.bipedLeftArm.rotateAngleY = rotLerpRad(l, this.bipedLeftArm.rotateAngleY, pi);
+				this.bipedRightArm.rotateAngleY = lerp(r, this.bipedRightArm.rotateAngleY, pi);
+				this.bipedLeftArm.rotateAngleZ = rotLerpRad(l, this.bipedLeftArm.rotateAngleZ, pi);
+				this.bipedRightArm.rotateAngleZ = lerp(r, this.bipedRightArm.rotateAngleZ, pi);
+			}
+		}
+
+		this.bipedLeftLeg.rotateAngleX = lerp(t, this.bipedLeftLeg.rotateAngleX, 0.3F * MathHelper.cos(limbSwing * 0.33333334F + pi));
+		this.bipedRightLeg.rotateAngleX = lerp(t, this.bipedRightLeg.rotateAngleX, 0.3F * MathHelper.cos(limbSwing * 0.33333334F));
+	}
+
+	private static float armQuad(float f) {
+		return -65.0F * f + f * f;
+	}
+
+	private static float lerp(float t, float a, float b) {
+		return a + t * (b - a);
+	}
+
+	private static float rotLerpRad(float t, float a, float b) {
+		float f = (b - a) % ((float) Math.PI * 2F);
+
+		if (f < -(float) Math.PI) {
+			f += (float) Math.PI * 2F;
+		}
+
+		if (f >= (float) Math.PI) {
+			f -= (float) Math.PI * 2F;
+		}
+
+		return a + t * f;
 	}
 
 	/** 1.20's AnimationUtils.animateCrossbowHold: both arms up, aiming where the head looks. */

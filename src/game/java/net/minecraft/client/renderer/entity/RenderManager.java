@@ -234,6 +234,7 @@ public class RenderManager {
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntitySniffer.class, new RenderSniffer(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityStrider.class, new RenderStrider(this));
 		this.entityRenderMap.put(net.minecraft.entity.item.EntityBambooRaft.class, new RenderBambooRaft(this));
+		this.entityRenderMap.put(net.minecraft.entity.item.EntityChestBoat.class, new RenderChestBoat(this));
 		this.entityRenderMap.put(net.minecraft.entity.monster.EntityPiglin.class, new RenderPiglin(this));
 		this.entityRenderMap.put(net.minecraft.entity.monster.EntityPiglinBrute.class, new RenderPiglin(this));
 		this.entityRenderMap.put(net.minecraft.entity.monster.EntityHoglin.class, new RenderHoglin(this));
@@ -246,6 +247,8 @@ public class RenderManager {
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntitySalmon.class, new RenderAeroFish.Salmon(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityPufferfish.class, new RenderAeroFish.Pufferfish(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityFrog.class, new RenderFrog(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntityTurtle.class, new RenderTurtle(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntityDolphin.class, new RenderDolphin(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityTadpole.class, new RenderTadpole(this));
 		this.entityRenderMap.put(net.minecraft.entity.item.EntityGlowItemFrame.class,
 				this.entityRenderMap.get(EntityItemFrame.class));

@@ -359,7 +359,7 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 					} else if (item instanceof ItemDoor && item != Items.IRON_DOOR) {
 						return 200;
 					} else {
-						return item instanceof ItemBoat ? 400 : 0;
+						return item instanceof ItemBoat ? 1200 : 0; // (Aero Client: 1.20 boats and chest boats burn for 60 s)
 					}
 				} else {
 					return 100;

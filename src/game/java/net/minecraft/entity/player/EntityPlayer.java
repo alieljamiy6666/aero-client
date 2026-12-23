@@ -251,6 +251,14 @@ public abstract class EntityPlayer extends EntityLivingBase {
 			--this.xpCooldown;
 		}
 
+		// Aero Client (Minecraft 1.20): the turtle shell gives 10 seconds of Water Breathing
+		// while the head is out of the water (so it lasts 10 seconds after diving)
+		if (!this.world.isRemote && this.getItemStackFromSlot(net.minecraft.inventory.EntityEquipmentSlot.HEAD)
+				.getItem() == net.minecraft.item.AeroItems.TURTLE_HELMET
+				&& !this.isInsideOfMaterial(net.minecraft.block.material.Material.WATER)) {
+			this.addPotionEffect(new net.minecraft.potion.PotionEffect(net.minecraft.init.MobEffects.WATER_BREATHING, 200, 0, false, false));
+		}
+
 		if (this.isPlayerSleeping()) {
 			++this.sleepTimer;
 
@@ -319,7 +327,72 @@ public abstract class EntityPlayer extends EntityLivingBase {
 		}
 
 		this.cooldownTracker.tick();
+		this.aeroUpdateSwimming();
 		this.updateSize();
+		this.aeroSwimAmountO = this.aeroSwimAmount;
+		this.aeroSwimAmount = this.aeroSwimPose ? Math.min(1.0F, this.aeroSwimAmount + 0.09F)
+				: Math.max(0.0F, this.aeroSwimAmount - 0.09F);
+	}
+
+	/** Aero Client (Minecraft 1.20): in the swimming pose (swimming, or crawling through a gap one block high). */
+	public boolean aeroSwimPose;
+	/** How far into the swimming pose (0-1), for the model (1.20's swimAmount). */
+	public float aeroSwimAmount, aeroSwimAmountO;
+
+	public float aeroGetSwimAmount(float partialTicks) {
+		return this.aeroSwimAmountO + (this.aeroSwimAmount - this.aeroSwimAmountO) * partialTicks;
+	}
+
+	/** Crawling: the swimming pose out of water (moves as slowly as sneaking). */
+	public boolean aeroIsCrawling() {
+		return this.aeroSwimPose && !this.isInWater();
+	}
+
+	/**
+	 * 1.20's Entity.updateSwimming: sprinting with the eyes under water (and the
+	 * feet in water) starts swimming, which goes on while sprinting in water.
+	 */
+	protected void aeroUpdateSwimming() {
+		if (this.capabilities.isFlying || this.isRiding()) {
+			this.aeroSetSwimming(false);
+		} else if (this.aeroIsSwimming()) {
+			this.aeroSetSwimming(this.isSprinting() && this.isInWater());
+		} else {
+			IBlockState feet = net.minecraft.block.AeroWaterlogging.asFluid(this.world.getBlockState(new BlockPos(this)));
+			this.aeroSetSwimming(this.isSprinting() && this.isInsideOfMaterial(Material.WATER)
+					&& feet.getMaterial() == Material.WATER);
+		}
+	}
+
+	/**
+	 * Aero Client (Minecraft 1.20): a player is in water when any of its box is
+	 * (1.13+ dropped 1.12's 0.4 trimmed off the top and bottom, which a player
+	 * swimming or crawling, 0.6 high, wouldn't have left).
+	 */
+	public boolean handleWaterMovement() {
+		if (this.getRidingEntity() instanceof net.minecraft.entity.item.EntityBoat) {
+			this.inWater = false;
+		} else if (this.world.handleMaterialAcceleration(this.getEntityBoundingBox().contract(0.001D), Material.WATER, this)) {
+			if (!this.inWater && !this.firstUpdate) {
+				this.resetHeight();
+			}
+
+			this.fallDistance = 0.0F;
+			this.inWater = true;
+			this.extinguish();
+		} else {
+			this.inWater = false;
+		}
+
+		return this.inWater;
+	}
+
+	/** Whether the player's box would fit if it were {@code h} tall (1.20's canEnterPose). */
+	private boolean aeroFits(float h) {
+		AxisAlignedBB bb = this.getEntityBoundingBox();
+		AxisAlignedBB box = new AxisAlignedBB(bb.minX, bb.minY, bb.minZ, bb.minX + (double) this.width,
+				bb.minY + (double) h, bb.minZ + (double) this.width).expand(-1.0E-7D, -1.0E-7D, -1.0E-7D);
+		return !this.world.collidesWithAnyBlock(box);
 	}
 
 	private void updateCape() {
@@ -369,6 +442,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	protected void updateSize() {
 		float f;
 		float f1;
+		boolean swimPose = false;
 
 		if (this.isElytraFlying()) {
 			f = 0.6F;
@@ -376,20 +450,31 @@ public abstract class EntityPlayer extends EntityLivingBase {
 		} else if (this.isPlayerSleeping()) {
 			f = 0.2F;
 			f1 = 0.2F;
-		} else if (this.isSneaking()) {
-			f = 0.6F;
-			f1 = 1.65F;
+		} else if (!this.aeroFits(0.6F)) {
+			// Aero Client (Minecraft 1.20): stuck inside blocks (not even crawling fits): the pose
+			// stays as it was (1.20's updatePlayerPose only runs when the swimming pose fits)
+			return;
 		} else {
+			// Aero Client (Minecraft 1.20): the swimming (0.6 high), crouching (1.5) and standing
+			// (1.8) poses; where the pose doesn't fit, crouching, then crawling (the swimming pose)
 			f = 0.6F;
-			f1 = 1.8F;
+			f1 = this.aeroIsSwimming() ? 0.6F : this.isSneaking() && !this.capabilities.isFlying ? 1.5F : 1.8F;
+
+			if (f1 > 0.6F && !this.isRiding() && !this.isSpectator() && !this.aeroFits(f1)) {
+				f1 = this.aeroFits(1.5F) ? 1.5F : 0.6F;
+			}
+
+			swimPose = f1 == 0.6F;
 		}
+
+		this.aeroSwimPose = swimPose;
 
 		if (f != this.width || f1 != this.height) {
 			AxisAlignedBB axisalignedbb = this.getEntityBoundingBox();
 			axisalignedbb = new AxisAlignedBB(axisalignedbb.minX, axisalignedbb.minY, axisalignedbb.minZ,
 					axisalignedbb.minX + (double) f, axisalignedbb.minY + (double) f1, axisalignedbb.minZ + (double) f);
 
-			if (!this.world.collidesWithAnyBlock(axisalignedbb)) {
+			if (f1 < this.height || !this.world.collidesWithAnyBlock(axisalignedbb)) {
 				this.setSize(f, f1);
 			}
 		}
@@ -765,8 +850,9 @@ public abstract class EntityPlayer extends EntityLivingBase {
 			}
 		}
 
-		if (this.isPotionActive(MobEffects.HASTE)) {
-			f *= 1.0F + (float) (this.getActivePotionEffect(MobEffects.HASTE).getAmplifier() + 1) * 0.2F;
+		if (net.minecraft.init.AeroPotions.hasDigSpeed(this)) {
+			// (Aero Client, Minecraft 1.20: Conduit Power works like Haste)
+			f *= 1.0F + (float) (net.minecraft.init.AeroPotions.digSpeedAmplifier(this) + 1) * 0.2F;
 		}
 
 		if (this.isPotionActive(MobEffects.MINING_FATIGUE)) {
@@ -1654,6 +1740,17 @@ public abstract class EntityPlayer extends EntityLivingBase {
 		double d1 = this.posY;
 		double d2 = this.posZ;
 
+		// Aero Client (Minecraft 1.20): swimming follows where you look, up or down (Player.travel)
+		if (this.aeroIsSwimming() && !this.isRiding()) {
+			double look = this.getLookVec().yCoord;
+			double rate = look < -0.2D ? 0.085D : 0.06D;
+
+			if (look <= 0.0D || this.isJumping || net.minecraft.block.AeroWaterlogging.asFluid(this.world
+					.getBlockState(new BlockPos(this.posX, this.posY + 1.0D - 0.1D, this.posZ))).getMaterial() == Material.WATER) {
+				this.motionY += (look - this.motionY) * rate;
+			}
+		}
+
 		if (this.capabilities.isFlying && !this.isRiding()) {
 			double d3 = this.motionY;
 			float f = this.jumpMovementFactor;
@@ -2099,19 +2196,16 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	}
 
 	public float getEyeHeight() {
-		float f = 1.62F;
-
+		// Aero Client (Minecraft 1.20): the eyes of each pose (crouching 1.27, swimming and crawling 0.4)
 		if (this.isPlayerSleeping()) {
-			f = 0.2F;
-		} else if (!this.isSneaking() && this.height != 1.65F) {
-			if (this.isElytraFlying() || this.height == 0.6F) {
-				f = 0.4F;
-			}
+			return 0.2F;
+		} else if (this.isElytraFlying() || this.height == 0.6F) {
+			return 0.4F;
+		} else if (this.height == 1.5F) {
+			return 1.27F;
 		} else {
-			f -= 0.08F;
+			return 1.62F;
 		}
-
-		return f;
 	}
 
 	public void setAbsorptionAmount(float amount) {

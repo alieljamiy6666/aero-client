@@ -51,6 +51,10 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 	private final MapGenScatteredFeature scatteredFeatureGenerator;
 	private final MapGenBase ravineGenerator;
 	private final StructureOceanMonument oceanMonumentGenerator;
+	/** Aero Client (Minecraft 1.20): shipwrecks, ocean ruins and buried treasure. */
+	private final net.minecraft.world.gen.structure.MapGenShipwreck aeroShipwrecks;
+	private final net.minecraft.world.gen.structure.MapGenOceanRuin aeroOceanRuins;
+	private final net.minecraft.world.gen.structure.MapGenBuriedTreasure aeroBuriedTreasure;
 	private final WoodlandMansion field_191060_C = new WoodlandMansion(this);
 	private Biome[] biomesForGeneration;
 	double[] mainNoiseRegion;
@@ -71,6 +75,9 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		this.scatteredFeatureGenerator = new MapGenScatteredFeature(scramble);
 		this.ravineGenerator = new MapGenRavine(scramble);
 		this.oceanMonumentGenerator = new StructureOceanMonument(scramble);
+		this.aeroShipwrecks = new net.minecraft.world.gen.structure.MapGenShipwreck(scramble);
+		this.aeroOceanRuins = new net.minecraft.world.gen.structure.MapGenOceanRuin(scramble);
+		this.aeroBuriedTreasure = new net.minecraft.world.gen.structure.MapGenBuriedTreasure(scramble);
 		this.minLimitPerlinNoise = new NoiseGeneratorOctaves(this.rand, 16);
 		this.maxLimitPerlinNoise = new NoiseGeneratorOctaves(this.rand, 16);
 		this.mainPerlinNoise = new NoiseGeneratorOctaves(this.rand, 8);
@@ -188,6 +195,12 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			this.ravineGenerator.generate(this.worldObj, x, z, chunkprimer);
 		}
 
+		// Aero Client (Minecraft 1.20): water in the caves, like 1.18's aquifers (own random numbers)
+		if (!net.minecraft.world.gen.feature.AeroDeepslate.testMakeOldChunks && !this.settings.useLavaOceans) {
+			net.minecraft.world.gen.feature.AeroAquifers.flood(this.worldObj.getSeed(), x, z, chunkprimer,
+					this.settings.seaLevel);
+		}
+
 		if (this.mapFeaturesEnabled) {
 			if (this.settings.useMineShafts) {
 				this.mineshaftGenerator.generate(this.worldObj, x, z, chunkprimer);
@@ -212,6 +225,11 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			if (this.settings.field_191077_z) {
 				this.field_191060_C.generate(this.worldObj, x, z, chunkprimer);
 			}
+
+			// Aero Client (Minecraft 1.20)
+			this.aeroShipwrecks.generate(this.worldObj, x, z, chunkprimer);
+			this.aeroOceanRuins.generate(this.worldObj, x, z, chunkprimer);
+			this.aeroBuriedTreasure.generate(this.worldObj, x, z, chunkprimer);
 		}
 
 		Chunk chunk = new Chunk(this.worldObj, chunkprimer, x, z);
@@ -373,6 +391,13 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			if (this.settings.field_191077_z) {
 				this.field_191060_C.generateStructure(this.worldObj, this.rand, chunkpos);
 			}
+
+			// Aero Client (Minecraft 1.20): their own random numbers, so the rest stays as it was
+			net.lax1dude.eaglercraft.EaglercraftRandom oceanRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
+					this.worldObj.getSeed() ^ ((long) x * 0x3c6ef372L + (long) z * 0x2545f491L) ^ 0x6f6365616eL);
+			this.aeroShipwrecks.generateStructure(this.worldObj, oceanRand, chunkpos);
+			this.aeroOceanRuins.generateStructure(this.worldObj, oceanRand, chunkpos);
+			this.aeroBuriedTreasure.generateStructure(this.worldObj, oceanRand, chunkpos);
 		}
 
 		if (biome != Biomes.DESERT && biome != Biomes.DESERT_HILLS && this.settings.useWaterLakes && !flag
@@ -478,6 +503,12 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			return this.villageGenerator.isInsideStructure(p_193414_3_);
 		} else if ("Mineshaft".equals(p_193414_2_) && this.mineshaftGenerator != null) {
 			return this.mineshaftGenerator.isInsideStructure(p_193414_3_);
+		} else if ("Shipwreck".equals(p_193414_2_)) {
+			return this.aeroShipwrecks.isInsideStructure(p_193414_3_);
+		} else if ("Ocean_Ruin".equals(p_193414_2_)) {
+			return this.aeroOceanRuins.isInsideStructure(p_193414_3_);
+		} else if ("Buried_Treasure".equals(p_193414_2_)) {
+			return this.aeroBuriedTreasure.isInsideStructure(p_193414_3_);
 		} else {
 			return "Temple".equals(p_193414_2_) && this.scatteredFeatureGenerator != null
 					? this.scatteredFeatureGenerator.isInsideStructure(p_193414_3_)
@@ -499,6 +530,12 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			return this.villageGenerator.getClosestStrongholdPos(worldIn, position, p_180513_4_);
 		} else if ("Mineshaft".equals(structureName) && this.mineshaftGenerator != null) {
 			return this.mineshaftGenerator.getClosestStrongholdPos(worldIn, position, p_180513_4_);
+		} else if ("Shipwreck".equals(structureName)) {
+			return this.aeroShipwrecks.getClosestStrongholdPos(worldIn, position, p_180513_4_);
+		} else if ("Ocean_Ruin".equals(structureName)) {
+			return this.aeroOceanRuins.getClosestStrongholdPos(worldIn, position, p_180513_4_);
+		} else if ("Buried_Treasure".equals(structureName)) {
+			return this.aeroBuriedTreasure.getClosestStrongholdPos(worldIn, position, p_180513_4_);
 		} else {
 			return "Temple".equals(structureName) && this.scatteredFeatureGenerator != null
 					? this.scatteredFeatureGenerator.getClosestStrongholdPos(worldIn, position, p_180513_4_)
@@ -531,6 +568,10 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			if (this.settings.field_191077_z) {
 				this.field_191060_C.generate(this.worldObj, x, z, (ChunkPrimer) null);
 			}
+
+			this.aeroShipwrecks.generate(this.worldObj, x, z, (ChunkPrimer) null);
+			this.aeroOceanRuins.generate(this.worldObj, x, z, (ChunkPrimer) null);
+			this.aeroBuriedTreasure.generate(this.worldObj, x, z, (ChunkPrimer) null);
 		}
 	}
 	

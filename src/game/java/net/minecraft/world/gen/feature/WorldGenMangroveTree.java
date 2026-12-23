@@ -41,6 +41,7 @@ public class WorldGenMangroveTree extends WorldGenAbstractTree {
 	private EaglercraftRandom rand;
 	private final Map<BlockPos, IBlockState> placed = new LinkedHashMap<BlockPos, IBlockState>();
 	private final List<BlockPos> leaves = new ArrayList<BlockPos>();
+	private final List<BlockPos> logs = new ArrayList<BlockPos>();
 
 	public WorldGenMangroveTree(boolean notify, boolean tall) {
 		super(notify);
@@ -101,6 +102,7 @@ public class WorldGenMangroveTree extends WorldGenAbstractTree {
 		this.rand = r;
 		this.placed.clear();
 		this.leaves.clear();
+		this.logs.clear();
 		// (base_height + random(height_rand_a + 1) + random(height_rand_b + 1); trunk_offset_y)
 		int height = this.tall ? 4 + r.nextInt(2) + r.nextInt(10) : 2 + r.nextInt(2) + r.nextInt(5);
 		BlockPos origin = pos.up(this.tall ? 3 + r.nextInt(5) : 1 + r.nextInt(3));
@@ -242,6 +244,7 @@ public class WorldGenMangroveTree extends WorldGenAbstractTree {
 	private boolean placeLog(BlockPos p) {
 		if (this.validTreePos(p) || this.logsGrowThrough(p)) {
 			this.set(p, AeroBlocks.MANGROVE.log.getDefaultState().withProperty(BlockLog.LOG_AXIS, BlockLog.EnumAxis.Y));
+			this.logs.add(p);
 			return true;
 		}
 
@@ -335,6 +338,15 @@ public class WorldGenMangroveTree extends WorldGenAbstractTree {
 						.withProperty(BlockMangrove.Propagule.HANGING, Boolean.TRUE)
 						.withProperty(BlockMangrove.Propagule.AGE, Integer.valueOf(this.rand.nextInt(5))));
 			}
+		}
+
+		this.beehive();
+	}
+
+	/** beehive (0.01, batch 10): a bee nest beside the trunk just under the leaves (1.20's mangrove decorators). */
+	private void beehive() {
+		if (this.rand.nextFloat() < 0.01F) {
+			AeroBees.placeNestOn(this.world, this.rand, this.logs, this.leaves);
 		}
 	}
 

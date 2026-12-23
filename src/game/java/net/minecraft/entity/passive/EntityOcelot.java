@@ -71,6 +71,8 @@ public class EntityOcelot extends EntityTameable {
 		this.tasks.addTask(10, new EntityAIWanderAvoidWater(this, 0.8D, 1.0000001E-5F));
 		this.tasks.addTask(11, new EntityAIWatchClosest(this, EntityPlayer.class, 10.0F));
 		this.targetTasks.addTask(1, new EntityAITargetNonTamed(this, EntityChicken.class, false, (Predicate) null));
+		// Aero Client (Minecraft 1.20): wild ocelots hunt baby turtles on land
+		this.targetTasks.addTask(2, new EntityAITargetNonTamed(this, EntityTurtle.class, false, net.minecraft.entity.passive.EntityTurtle.BABY_ON_LAND));
 	}
 
 	protected void entityInit() {

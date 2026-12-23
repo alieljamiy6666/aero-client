@@ -75,6 +75,12 @@ public final class AeroBlocks {
 	public static BlockChain CHAIN;
 	/** Stripped oak, spruce, birch, jungle, acacia and dark oak logs (by planks metadata). */
 	public static final BlockAeroLog[] STRIPPED_LOGS = new BlockAeroLog[6];
+	/** Batch 10: the vanilla woods' bark blocks, stripped bark blocks (oak..dark oak, 1000-1011), and the
+	 * trapdoors, buttons and pressure plates 1.12 only had in oak (spruce..dark oak, 1012-1026). */
+	public static final BlockAeroLog[] WOODS = new BlockAeroLog[6], STRIPPED_WOODS = new BlockAeroLog[6];
+	public static final BlockTrapDoor[] WOOD_TRAPDOORS = new BlockTrapDoor[5];
+	public static final BlockButton[] WOOD_BUTTONS = new BlockButton[5];
+	public static final BlockPressurePlate[] WOOD_PLATES = new BlockPressurePlate[5];
 	public static final String[] VANILLA_WOODS = { "oak", "spruce", "birch", "jungle", "acacia", "dark_oak" };
 	/** The attached (fence, chain, sneaking) hanging signs, 16 rotations, same order as {@link #HANGING_SIGNS}. */
 	public static final BlockHangingSign[] ATTACHED_HANGING_SIGNS = new BlockHangingSign[12];
@@ -855,7 +861,42 @@ public final class AeroBlocks {
 		AeroOceanBlocks.register();
 		// ---------------- Minecraft 1.20 batch 9: mangroves, mud, frogspawn, froglights (960-994) ----------------
 		registerMangrove();
+		registerVanillaWoodBlocks();
 		AeroMangroveBlocks.register();
+	}
+
+	/**
+	 * Batch 10 (Minecraft 1.13+): oak to dark oak wood and stripped wood (bark
+	 * on all sides, axe-strippable), and spruce to dark oak trapdoors, buttons and
+	 * pressure plates. IDs 1000-1026.
+	 */
+	private static void registerVanillaWoodBlocks() {
+		MapColor[] plankColors = { MapColor.WOOD, MapColor.OBSIDIAN, MapColor.SAND, MapColor.DIRT, MapColor.ADOBE,
+				MapColor.BROWN };
+		MapColor[] barkColors = { MapColor.WOOD, MapColor.BROWN, MapColor.QUARTZ, MapColor.DIRT, MapColor.STONE,
+				MapColor.BROWN };
+		String[] camel = { "Oak", "Spruce", "Birch", "Jungle", "Acacia", "DarkOak" };
+
+		for (int i = 0; i < 6; ++i) {
+			String w = VANILLA_WOODS[i];
+			STRIPPED_WOODS[i] = log(1000 + i, "stripped_" + w + "_wood", "stripped" + camel[i] + "Wood", plankColors[i],
+					plankColors[i]);
+			WOODS[i] = log(1006 + i, w + "_wood", camel[i].substring(0, 1).toLowerCase() + camel[i].substring(1) + "Wood",
+					barkColors[i], barkColors[i]).setStrippedVersion(STRIPPED_WOODS[i]);
+			ITEM_BLOCKS_120B.add(STRIPPED_WOODS[i]);
+			ITEM_BLOCKS_120B.add(WOODS[i]);
+		}
+
+		for (int i = 1; i < 6; ++i) {
+			String w = VANILLA_WOODS[i];
+			String u = camel[i].substring(0, 1).toLowerCase() + camel[i].substring(1);
+			WOOD_TRAPDOORS[i - 1] = trapdoor(1011 + i, w + "_trapdoor", u + "Trapdoor");
+			WOOD_BUTTONS[i - 1] = button(1016 + i, w + "_button", u + "Button");
+			WOOD_PLATES[i - 1] = plate(1021 + i, w + "_pressure_plate", u + "PressurePlate");
+			ITEM_BLOCKS_120B.add(WOOD_TRAPDOORS[i - 1]);
+			ITEM_BLOCKS_120B.add(WOOD_BUTTONS[i - 1]);
+			ITEM_BLOCKS_120B.add(WOOD_PLATES[i - 1]);
+		}
 	}
 
 	/** Mangrove wood (960-975) and the mud bricks' stairs, slab and wall (981-984). */
@@ -1250,6 +1291,10 @@ public final class AeroBlocks {
 		fire.setFireInfo(POPLAR_FENCE, 5, 20);
 		fire.setFireInfo(POPLAR_FENCE_GATE, 5, 20);
 		fire.setFireInfo(POPLAR_LOG, 5, 5);
+		for (int i = 0; i < 6; ++i) {
+			fire.setFireInfo(WOODS[i], 5, 5);
+			fire.setFireInfo(STRIPPED_WOODS[i], 5, 5);
+		}
 		fire.setFireInfo(STRIPPED_POPLAR_LOG, 5, 5);
 		fire.setFireInfo(RED_POPLAR_LEAVES, 30, 60);
 		fire.setFireInfo(ORANGE_POPLAR_LEAVES, 30, 60);

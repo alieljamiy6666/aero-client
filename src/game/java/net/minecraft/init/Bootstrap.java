@@ -502,6 +502,16 @@ public class Bootstrap {
 			Biome.registerBiomes();
 			registerDispenserBehaviors();
 			net.minecraft.item.AeroItems.init(); // Aero Client
+
+			// Aero Client (1.20): dispensers put the new boats, chest boats and rafts on water
+			for (Item boat : new Item[] { net.minecraft.item.AeroItems.MANGROVE_BOAT, net.minecraft.item.AeroItems.CHERRY_BOAT,
+					net.minecraft.item.AeroItems.BAMBOO_RAFT, net.minecraft.item.AeroItems.BAMBOO_CHEST_RAFT }) {
+				BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(boat, new Bootstrap.BehaviorDispenseBoat(EntityBoat.Type.OAK));
+			}
+
+			for (Item boat : net.minecraft.item.AeroItems.CHEST_BOATS) {
+				BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(boat, new Bootstrap.BehaviorDispenseBoat(EntityBoat.Type.OAK));
+			}
 		}
 	}
 
@@ -571,8 +581,15 @@ public class Bootstrap {
 				d3 = 0.0D;
 			}
 
-			EntityBoat entityboat = new EntityBoat(world, d0, d1 + d3, d2);
-			entityboat.setBoatType(this.boatType);
+			EntityBoat entityboat;
+
+			// Aero Client: any boat item (the 1.20 woods, chest boats, rafts) places its own boat
+			if (stack.getItem() instanceof net.minecraft.item.ItemBoat) {
+				entityboat = ((net.minecraft.item.ItemBoat) stack.getItem()).createBoat(world, d0, d1 + d3, d2);
+			} else {
+				entityboat = new EntityBoat(world, d0, d1 + d3, d2);
+				entityboat.setBoatType(this.boatType);
+			}
 			entityboat.rotationYaw = enumfacing.getHorizontalAngle();
 			world.spawnEntityInWorld(entityboat);
 			stack.func_190918_g(1);

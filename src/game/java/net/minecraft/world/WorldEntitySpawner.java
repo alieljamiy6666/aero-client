@@ -207,6 +207,8 @@ public final class WorldEntitySpawner {
 			n -= world.countEntities(net.minecraft.entity.passive.EntityAxolotl.class);
 		} else if (type == EnumCreatureType.WATER_CREATURE) {
 			n -= world.countEntities(net.minecraft.entity.passive.EntityAeroWaterAmbient.class);
+			// (dolphins are water creatures in 1.20, but pathfinding mobs here)
+			n += world.countEntities(net.minecraft.entity.passive.EntityDolphin.class);
 		}
 
 		return n;

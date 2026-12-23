@@ -37,6 +37,7 @@ public class TileEntityItemStackRenderer {
 	private final TileEntitySkull skull = new TileEntitySkull();
 	private final ModelShield modelShield = new ModelShield();
 	private final net.minecraft.tileentity.TileEntityDecoratedPot decoratedPot = new net.minecraft.tileentity.TileEntityDecoratedPot();
+	private final net.minecraft.tileentity.TileEntityConduit aeroConduit = new net.minecraft.tileentity.TileEntityConduit();
 
 	public void renderByItem(ItemStack itemStackIn) {
 		this.func_192838_a(itemStackIn, 1.0F);
@@ -103,6 +104,9 @@ public class TileEntityItemStackRenderer {
 			this.decoratedPot.readFromItem(p_192838_1_);
 			TileEntityRendererDispatcher.instance.func_192855_a(this.decoratedPot, 0.0D, 0.0D, 0.0D, 0.0F,
 					p_192838_2_);
+		} else if (item == Item.getItemFromBlock(net.minecraft.block.AeroOceanBlocks.CONDUIT)) {
+			// Aero Client (Minecraft 1.20): the conduit item is its shell
+			TileEntityRendererDispatcher.instance.func_192855_a(this.aeroConduit, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
 		} else if (item == Item.getItemFromBlock(Blocks.ENDER_CHEST)) {
 			TileEntityRendererDispatcher.instance.func_192855_a(this.enderChest, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
 		} else if (item == Item.getItemFromBlock(Blocks.TRAPPED_CHEST)) {

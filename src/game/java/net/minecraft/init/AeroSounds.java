@@ -60,7 +60,11 @@ public final class AeroSounds {
 			TRIDENT_HIT_GROUND, TRIDENT_RETURN, TRIDENT_RIPTIDE_1, TRIDENT_RIPTIDE_2, TRIDENT_RIPTIDE_3, TRIDENT_THROW,
 			TRIDENT_THUNDER, HUSK_CONVERTED_TO_ZOMBIE, FROG_AMBIENT, FROG_DEATH, FROG_EAT, FROG_HURT, FROG_LAY_SPAWN,
 			FROG_LONG_JUMP, FROG_STEP, FROG_TONGUE, TADPOLE_DEATH, TADPOLE_FLOP, TADPOLE_GROW_UP, TADPOLE_HURT,
-			BUCKET_EMPTY_TADPOLE, BUCKET_FILL_TADPOLE, FROGSPAWN_HATCH;
+			BUCKET_EMPTY_TADPOLE, BUCKET_FILL_TADPOLE, FROGSPAWN_HATCH, BUBBLE_COLUMN_UPWARDS_AMBIENT,
+			BUBBLE_COLUMN_UPWARDS_INSIDE, BUBBLE_COLUMN_WHIRLPOOL_AMBIENT, BUBBLE_COLUMN_WHIRLPOOL_INSIDE,
+			BUBBLE_COLUMN_BUBBLE_POP;
+	/** Batch 10 (part 2): turtles, dolphins, the conduit. */
+	public static SoundEvent CONDUIT_ACTIVATE, CONDUIT_AMBIENT, CONDUIT_AMBIENT_SHORT, CONDUIT_ATTACK_TARGET, CONDUIT_DEACTIVATE, DOLPHIN_AMBIENT, DOLPHIN_AMBIENT_WATER, DOLPHIN_ATTACK, DOLPHIN_DEATH, DOLPHIN_EAT, DOLPHIN_HURT, DOLPHIN_JUMP, DOLPHIN_PLAY, DOLPHIN_SPLASH, DOLPHIN_SWIM, TURTLE_AMBIENT_LAND, TURTLE_DEATH, TURTLE_DEATH_BABY, TURTLE_EGG_BREAK, TURTLE_EGG_CRACK, TURTLE_EGG_HATCH, TURTLE_HURT, TURTLE_HURT_BABY, TURTLE_LAY_EGG, TURTLE_SHAMBLE, TURTLE_SHAMBLE_BABY, TURTLE_SWIM, ARMOR_EQUIP_TURTLE, ZOMBIE_DESTROY_EGG;
 
 	/** Minecraft 1.20 batch 7: the Nether biomes' ambience (loop, mood, additions) and music, by biome kind. */
 	public static SoundEvent[] NETHER_LOOP, NETHER_MOOD, NETHER_ADDITIONS, NETHER_MUSIC;
@@ -365,6 +369,41 @@ public final class AeroSounds {
 		BUCKET_EMPTY_TADPOLE = sound("item.bucket.empty_tadpole");
 		BUCKET_FILL_TADPOLE = sound("item.bucket.fill_tadpole");
 		FROGSPAWN_HATCH = sound("block.frogspawn.hatch");
+		// ---- batch 10 ----
+		BUBBLE_COLUMN_UPWARDS_AMBIENT = sound("block.bubble_column.upwards_ambient");
+		BUBBLE_COLUMN_UPWARDS_INSIDE = sound("block.bubble_column.upwards_inside");
+		BUBBLE_COLUMN_WHIRLPOOL_AMBIENT = sound("block.bubble_column.whirlpool_ambient");
+		BUBBLE_COLUMN_WHIRLPOOL_INSIDE = sound("block.bubble_column.whirlpool_inside");
+		BUBBLE_COLUMN_BUBBLE_POP = sound("block.bubble_column.bubble_pop");
+		CONDUIT_ACTIVATE = sound("block.conduit.activate");
+		CONDUIT_AMBIENT = sound("block.conduit.ambient");
+		CONDUIT_AMBIENT_SHORT = sound("block.conduit.ambient.short");
+		CONDUIT_ATTACK_TARGET = sound("block.conduit.attack.target");
+		CONDUIT_DEACTIVATE = sound("block.conduit.deactivate");
+		DOLPHIN_AMBIENT = sound("entity.dolphin.ambient");
+		DOLPHIN_AMBIENT_WATER = sound("entity.dolphin.ambient_water");
+		DOLPHIN_ATTACK = sound("entity.dolphin.attack");
+		DOLPHIN_DEATH = sound("entity.dolphin.death");
+		DOLPHIN_EAT = sound("entity.dolphin.eat");
+		DOLPHIN_HURT = sound("entity.dolphin.hurt");
+		DOLPHIN_JUMP = sound("entity.dolphin.jump");
+		DOLPHIN_PLAY = sound("entity.dolphin.play");
+		DOLPHIN_SPLASH = sound("entity.dolphin.splash");
+		DOLPHIN_SWIM = sound("entity.dolphin.swim");
+		TURTLE_AMBIENT_LAND = sound("entity.turtle.ambient_land");
+		TURTLE_DEATH = sound("entity.turtle.death");
+		TURTLE_DEATH_BABY = sound("entity.turtle.death_baby");
+		TURTLE_EGG_BREAK = sound("entity.turtle.egg_break");
+		TURTLE_EGG_CRACK = sound("entity.turtle.egg_crack");
+		TURTLE_EGG_HATCH = sound("entity.turtle.egg_hatch");
+		TURTLE_HURT = sound("entity.turtle.hurt");
+		TURTLE_HURT_BABY = sound("entity.turtle.hurt_baby");
+		TURTLE_LAY_EGG = sound("entity.turtle.lay_egg");
+		TURTLE_SHAMBLE = sound("entity.turtle.shamble");
+		TURTLE_SHAMBLE_BABY = sound("entity.turtle.shamble_baby");
+		TURTLE_SWIM = sound("entity.turtle.swim");
+		ARMOR_EQUIP_TURTLE = sound("item.armor.equip_turtle");
+		ZOMBIE_DESTROY_EGG = sound("entity.zombie.destroy_egg");
 		// (by BiomeNether120.Kind: wastes, soul sand valley, crimson forest, warped forest, basalt deltas)
 		NETHER_LOOP = new SoundEvent[5];
 		NETHER_MOOD = new SoundEvent[5];
