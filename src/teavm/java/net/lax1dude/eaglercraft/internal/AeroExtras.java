@@ -502,6 +502,15 @@ public class AeroExtras {
 	@JSBody(script = "try { return !!(window.AeroCalls && window.AeroCalls.noMic()); } catch (e) { return false; }")
 	public static native boolean callNoMic();
 
+	@JSBody(script = "try { return window.AeroCalls && window.AeroCalls.micLevel ? +window.AeroCalls.micLevel() : 0; } catch (e) { return 0; }")
+	public static native double callMicLevel();
+
+	@JSBody(script = "try { return window.AeroCalls && window.AeroCalls.theirLevel ? +window.AeroCalls.theirLevel() : 0; } catch (e) { return 0; }")
+	public static native double callTheirLevel();
+
+	@JSBody(script = "try { return !!(window.AeroCalls && window.AeroCalls.soundBlocked && window.AeroCalls.soundBlocked()); } catch (e) { return false; }")
+	public static native boolean callSoundBlocked();
+
 	@JSBody(script = "try { window.AeroCalls.showViewer(); } catch (e) {}")
 	public static native void callShowViewer();
 

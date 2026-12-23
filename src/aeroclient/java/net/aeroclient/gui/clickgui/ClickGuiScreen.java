@@ -56,8 +56,39 @@ import net.minecraft.client.gui.GuiTextField;
  */
 public class ClickGuiScreen extends GuiScreen implements PanelHost {
 
-	/** Right Shift opens and closes the menu. */
-	public static final int MENU_KEY = 54;
+	/** The key that opens and closes the menu: Right Shift, unless it was changed (the launcher's setup can). */
+	public static int MENU_KEY = 54;
+	public static final int DEFAULT_MENU_KEY = 54;
+
+	/** The menu key's name for messages, like "Right Shift" or "M". */
+	public static String menuKeyName() {
+		switch (MENU_KEY) {
+		case 54:
+			return "Right Shift";
+		case 42:
+			return "Left Shift";
+		case 157:
+			return "Right Ctrl";
+		case 29:
+			return "Left Ctrl";
+		case 184:
+			return "Right Alt";
+		case 210:
+			return "Insert";
+		case 199:
+			return "Home";
+		case 207:
+			return "End";
+		case 201:
+			return "Page Up";
+		case 209:
+			return "Page Down";
+		case 211:
+			return "Delete";
+		default:
+			return net.aeroclient.keybinds.Keybinds.keyName(MENU_KEY);
+		}
+	}
 
 	private static final float HEADER_H = 28.0F;
 	private static final float CHIP_H = 14.0F;

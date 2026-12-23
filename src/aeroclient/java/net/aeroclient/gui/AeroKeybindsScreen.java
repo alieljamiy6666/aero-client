@@ -161,11 +161,13 @@ public class AeroKeybindsScreen extends GuiScreen {
 		if (b == null || keyCode == KEY_ESCAPE) {
 			return; // cancelled
 		}
-		if (keyCode == KEY_BACKSPACE || keyCode == KEY_DELETE) {
+		if ((keyCode == KEY_BACKSPACE || keyCode == KEY_DELETE) && b.owner == ClickGuiScreen.class) {
+			showNote("The Aero menu always needs a key.");
+		} else if (keyCode == KEY_BACKSPACE || keyCode == KEY_DELETE) {
 			b.set(0);
 			showNote(b.name + " has no key now.");
-		} else if (keyCode == ClickGuiScreen.MENU_KEY) {
-			showNote("Right Shift is saved for opening the Aero menu.");
+		} else if (keyCode == ClickGuiScreen.MENU_KEY && b.owner != ClickGuiScreen.class) {
+			showNote(ClickGuiScreen.menuKeyName() + " is saved for opening the Aero menu.");
 		} else if (keyCode > 0) {
 			b.set(keyCode);
 		}

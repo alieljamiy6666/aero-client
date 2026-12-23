@@ -13,6 +13,53 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.2.0] - 2026-12-23
+
+**Your setup, your skin:** a new 5-step setup in the launcher, your skin's head
+as your profile picture, real video screen sharing, and no more glitch texture.
+
+### Added
+- The launcher's setup has 5 steps:
+  1. **Welcome**.
+  2. **Profile & Skin**: sign up, log in or play as a guest; your name in the
+     game; upload your own `.png` skin (64x64 or 64x32) or pick one of the 24
+     default skins, with a preview you can turn around and classic or slim arms.
+  3. **Performance**: Chromebook / Max FPS, Balanced or Fancy (render distance,
+     particles, graphics, smooth lighting, clouds). The launcher looks at your
+     graphics chip and marks the one it recommends.
+  4. **Controls & HUD**: press the key you want for the Mod Menu (Right Shift
+     unless you change it; keys the game needs, like W or E, are refused), pick
+     an accent color (the launcher changes color right away), and turn
+     ToggleSprint, FPS and Keystrokes on or off.
+  5. **Finish**: what you picked, then the launcher.
+  The first time the game starts after that, it puts all of it in place and
+  skips its own setup questions. "Run the setup again" is in the gear menu.
+- **Your skin's head is your profile picture** in the launcher (top right,
+  the account menu, the card on Home). "Change skin" is in the account menu.
+- The **Aero menu key can be changed** (it was always Right Shift), in the
+  launcher's setup or in Aero's Keybinds.
+- Aero Social: a **friend request bar** above your friends (who sent it,
+  Accept, Decline, and how many more), and "N friend requests" at the top of
+  your chats.
+- Host World: friends get a message when you change the game mode they play in.
+
+### Changed
+- **Screen sharing is real video**: about 8 pictures a second at up to
+  854x480, only sending what changed between pictures (VP8 through the
+  browser's WebCodecs), still through the built-in network with your IP
+  hidden. (60 fps would need a direct connection that shows your IP.)
+- **Voice chat**: quieter microphones now count as talking, sound turns on
+  with your next click if the browser held it back, relays that say "slow
+  down" are skipped for a while, and calls show a meter for your mic and your
+  friend, plus a clear message when the microphone is blocked.
+- Two backup relays (offchain.pub, nostr.bitcoiner.social): 7 in all.
+
+### Fixed
+- A picture that can't be loaded now shows plain grey instead of the purple
+  and black glitch checkerboard, everywhere in the game.
+- Player skins that were unloaded (seen as a glitched face in chat heads and
+  the inventory, for example in Host World) are loaded again.
+
 ## [3.1.0] - 2026-12-23
 
 **The new launcher**, and sign-up that tells you what's wrong.

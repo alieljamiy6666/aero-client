@@ -175,6 +175,18 @@ public class AeroExtras {
 		return false;
 	}
 
+	public static double callMicLevel() {
+		return 0;
+	}
+
+	public static double callTheirLevel() {
+		return 0;
+	}
+
+	public static boolean callSoundBlocked() {
+		return false;
+	}
+
 	public static void callShowViewer() {
 	}
 

@@ -342,3 +342,21 @@ better and cooler", and said sign-up wouldn't work (on a school Chromebook).
   red light for the Aero network, and say plainly when a network may be
   blocking the relays. (If a school blocks them on purpose, Aero Client
   doesn't try to get around it.)
+
+## Step 42 (your messages): Setup, skins, video sharing → v3.2.0 (done)
+
+- The launcher's setup in 5 steps, the way you described it: Welcome,
+  Profile & Skin (account or guest, name, upload a skin or pick a default),
+  Performance (Chromebook / Max FPS, Balanced, Fancy), Controls & HUD (Mod
+  Menu key, accent color, ToggleSprint / FPS / Keystrokes), Finish. The game
+  puts it all in place the first time it starts (LauncherSetup).
+- Your Minecraft skin's head is your profile picture in the launcher.
+- Aero Social: a friend request bar.
+- Voice chat: you said you couldn't hear each other. Quieter voices now count
+  as talking, sound unlocks on click, busy relays are skipped, and the call
+  shows meters and says plainly if the microphone is blocked.
+- Screen sharing: you picked "IP hidden" (option A), so it's VP8 video through
+  the relays, about 8 pictures a second, instead of 60 fps through a direct
+  connection that would show your IP.
+- The purple and black glitch texture is gone: anything that can't load shows
+  plain grey, and unloaded skins load again.

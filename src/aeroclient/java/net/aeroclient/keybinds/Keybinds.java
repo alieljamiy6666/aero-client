@@ -79,8 +79,13 @@ public final class Keybinds {
 	/** Every Aero Client key, the menu key first, then each module's keys. */
 	public static List<Binding> all() {
 		List<Binding> list = new ArrayList<>();
-		final int menuKey = ClickGuiScreen.MENU_KEY;
-		list.add(new Binding("Open the Aero menu", "Aero Client", ClickGuiScreen.class, () -> menuKey, null, menuKey));
+		// the menu key can be changed too, but never to nothing or Escape (you'd lose the menu)
+		list.add(new Binding("Open the Aero menu", "Aero Client", ClickGuiScreen.class, () -> ClickGuiScreen.MENU_KEY, k -> {
+			if (k > 1 && k < 256) {
+				ClickGuiScreen.MENU_KEY = k;
+				net.aeroclient.config.ConfigManager.markDirty();
+			}
+		}, ClickGuiScreen.DEFAULT_MENU_KEY));
 		for (final Module m : AeroClient.MODULES.getModules()) {
 			list.add(new Binding("Toggle " + m.getName(), m.getName(), m, m::getKeybind, m::setKeybind,
 					m.getDefaultKeybind()));

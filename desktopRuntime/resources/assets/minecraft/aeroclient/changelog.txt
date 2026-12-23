@@ -2,6 +2,14 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.2.0 | Your setup, your skin
++ New setup: Welcome, Profile & Skin, Performance, Controls & HUD, Finish
++ Your skin's head is your profile picture in the launcher
++ Screen sharing is real video now (about 8 pictures a second)
++ Friend request bar in Aero Social
+* Voice chat: quieter voices get through, mic and sound meters
+x No more purple and black glitch texture anywhere
+
 # 3.1.0 | The new launcher
 + New launcher: a living pixel sunset that follows your mouse
 + New account screens: ticks, strength bar, show password

@@ -292,8 +292,8 @@ async function firstStart(page, logs, name, result, url = URL, signUp = false, v
   await click(page, AT.understand, 2500);
   await shot(page, `${name} 2c setup`);
   if (viaLauncher) {
-    // the launcher's setup already did the account: the game's setup starts at Look & Feel
-    await configure(page, name);
+    // the launcher's setup asked everything (account, skin, preset, keys, accent, mods): no game setup after it
+    if (!logs.some((l) => /applied the launcher's setup \(.*finished/.test(l))) await configure(page, name);
     await sleep(4000);
     await shot(page, `${name} 4 title screen`);
     return true;
@@ -380,17 +380,22 @@ async function throughLauncherSetup(page, signUp) {
     await page.click('#setup-next');
     await page.waitForSelector('#s-code.on', { timeout: 15000 });
     await page.check('#code-saved');
-    await page.click('#setup-next'); // to All Done
-    await sleep(400);
-    await page.click('#setup-next'); // Open the launcher
-    await page.waitForSelector('#launcher.on', { timeout: 10000 });
+    await nextUntilLauncher(page); // Profile & Skin, Performance, Controls & HUD, Finish
     return user;
   }
   if (await page.$('#setup-guest')) await page.click('#setup-guest'); else await page.click('#setup-next');
   await sleep(400);
-  await page.click('#setup-next'); // Open the launcher
-  await page.waitForSelector('#launcher.on', { timeout: 10000 });
+  await nextUntilLauncher(page);
   return 'guest';
+}
+
+/** The rest of the launcher's setup (Profile & Skin, Performance, Controls & HUD, Finish) with what it picked. */
+async function nextUntilLauncher(page) {
+  for (let i = 0; i < 8 && !(await page.$('#launcher.on')); i++) {
+    await page.click('#setup-next');
+    await sleep(500);
+  }
+  await page.waitForSelector('#launcher.on', { timeout: 10000 });
 }
 
 /** Presses Launch and waits until the launcher's screens are gone and the game shows. */

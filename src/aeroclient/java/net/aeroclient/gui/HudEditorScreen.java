@@ -348,7 +348,7 @@ public class HudEditorScreen extends GuiScreen implements net.aeroclient.gui.cli
 				this.elements.remove(k);
 				this.elementHover.remove(k);
 			}
-			net.aeroclient.toast.Toasts.info(e.getName() + " removed", "Turn it back on in the Mods menu (Right Shift).");
+			net.aeroclient.toast.Toasts.info(e.getName() + " removed", "Turn it back on in the Mods menu (" + net.aeroclient.gui.clickgui.ClickGuiScreen.menuKeyName() + ").");
 			break;
 		}
 	}
@@ -580,7 +580,7 @@ public class HudEditorScreen extends GuiScreen implements net.aeroclient.gui.cli
 			Widgets.textCentered(this.fontRendererObj, "No HUD modules are on yet.", cx, this.buttonY - 34,
 					Theme.text, t);
 			Widgets.textCentered(this.fontRendererObj,
-					TextUtil.trim(this.fontRendererObj, "Turn one on in the Right Shift menu, then come back.",
+					TextUtil.trim(this.fontRendererObj, "Turn one on in the " + net.aeroclient.gui.clickgui.ClickGuiScreen.menuKeyName() + " menu, then come back.",
 							this.width - 16),
 					cx, this.buttonY - 22, Theme.textFaded, t);
 		} else {

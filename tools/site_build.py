@@ -76,9 +76,31 @@ def namespace():
     return m.group(1) if m else "_eaglercraft_1.12"
 
 
+SKIN_DIR = os.path.join(ROOT, "desktopRuntime/resources/assets/eagler/skins")
+
+
+def skins():
+    """The game's default skins (Eaglercraft's), for the setup's skin picker and your profile picture."""
+    src = os.path.join(ROOT, "src/main/java/net/lax1dude/eaglercraft/profile/DefaultSkins.java")
+    with open(src, encoding="utf-8") as f:
+        rows = re.findall(r'\w+\((\d+), "([^"]+)", new ResourceLocation\("eagler:skins/([^"]+)"\), SkinModel\.(\w+)\)', f.read())
+    out = []
+    for num, name, file, model in rows:
+        path = os.path.join(SKIN_DIR, file)
+        if not os.path.exists(path):
+            continue
+        with open(path, "rb") as f:
+            png = "data:image/png;base64," + base64.b64encode(f.read()).decode("ascii")
+        out.append({"id": int(num), "name": name, "model": "alex" if model == "ALEX" else "steve", "png": png})
+    out.sort(key=lambda s: s["id"])
+    if [s["id"] for s in out] != list(range(len(out))):
+        raise SystemExit("default skins: the numbers should go 0, 1, 2, ...")
+    return out
+
+
 def data(boot, sizes=None, built=""):
     d = {"boot": boot, "version": version(), "news": news(), "versions": versions(), "modules": modules(), "server": server(),
-         "ns": namespace()}
+         "ns": namespace(), "skins": skins()}
     if sizes:
         d["sizes"] = sizes
     if built:

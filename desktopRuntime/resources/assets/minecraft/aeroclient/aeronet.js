@@ -289,8 +289,10 @@
 
 	// ---------------- the relays ----------------
 
+	// the free public relays (checked by tests/net/publiccheck.mjs, and the "Relay check" workflow for new ones):
+	// the last two are backups, so one or two being down or saying "slow down" doesn't stop anything
 	const DEFAULT_RELAYS = ["wss://relay.damus.io", "wss://nos.lol", "wss://relay.primal.net", "wss://nostr.mom",
-		"wss://relay.snort.social"];
+		"wss://relay.snort.social", "wss://offchain.pub", "wss://nostr.bitcoiner.social"];
 
 	function RelayPool(urls, log) {
 		const relays = urls.map(url => ({ url, ws: null, open: false, backoff: 2000, retryAt: 0, queue: [], tries: 0, fails: 0 }));
@@ -346,6 +348,7 @@
 						if (s.onEose && s.eose.size >= openCount()) { const f = s.onEose; s.onEose = null; f(); }
 					}
 				} else if (msg[0] === "OK") {
+					if (!msg[2] && /rate|slow|limit/i.test(String(msg[3] || ""))) r.slowUntil = now() + 30000;
 					const w = waiting.get(msg[1]);
 					if (w) {
 						if (msg[2]) {
@@ -413,7 +416,7 @@
 				let sent = 0;
 				for (let i = 0; i < relays.length && sent < n; i++) {
 					const r = relays[((start || 0) + i) % relays.length];
-					if (!r.open || (r.ws.bufferedAmount || 0) > 200000) continue;
+					if (!r.open || (r.ws.bufferedAmount || 0) > 200000 || (r.slowUntil || 0) > now()) continue;
 					try { r.ws.send(text); sent++; } catch (e) {}
 				}
 				return sent;
@@ -2377,6 +2380,9 @@
 			const AC = root.AudioContext || root.webkitAudioContext;
 			if (!AC) return null;
 			try { ctx = new AC({ sampleRate: 48000 }); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } }
+			// browsers keep sound off until you click or press a key on the page: turn it on then
+			const wake = () => { if (ctx && ctx.state === "suspended" && ctx.resume) ctx.resume().catch(() => {}); };
+			try { ["pointerdown", "mousedown", "keydown", "touchstart"].forEach(t => root.addEventListener(t, wake, true)); } catch (e) {}
 		}
 		if (ctx.state === "suspended" && ctx.resume) ctx.resume().catch(() => {});
 		return ctx;
@@ -2488,7 +2494,7 @@
 			r.lvl = rms(f);
 			const now = Date.now();
 			if (r.muted) { flush(); return; }
-			if (r.lvl > 0.01) r.talkUntil = now + 500;
+			if (r.lvl > 0.004) r.talkUntil = now + 700;
 			if (now > r.talkUntil) { flush(); return; } // quiet: nothing to send
 			if (r.wantOpus && r.enc && r.enc.state === "configured") {
 				try {
@@ -2626,6 +2632,8 @@
 	}
 
 	root.AeroVoice = {
+		/** True when the browser is holding sound back until you click or press a key. */
+		blocked: () => !!(ctx && ctx.state === "suspended"),
 		supported: () => !!((root.AudioContext || root.webkitAudioContext) && root.navigator && root.navigator.mediaDevices
 			&& root.navigator.mediaDevices.getUserMedia),
 		canOpus: () => typeof root.AudioDecoder === "function",

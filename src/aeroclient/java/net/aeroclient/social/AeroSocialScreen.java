@@ -692,6 +692,21 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 
 		boolean partyStrip = Party.inParty() || !Party.invites().isEmpty() || !net.aeroclient.world.HostWorld.invites().isEmpty();
 		float top = this.winY + 30, bottom = this.winY + this.winH - 30 - (partyStrip ? 24 : 0);
+		if (!Social.incoming.isEmpty()) {
+			int n = Social.incoming.size();
+			boolean over = Widgets.inside(mx, my, x, top, w, 18);
+			float hv = hover("reqbar", over);
+			RenderUtil.roundedRect(x, top, w, 18, 6.0F, Theme.withAlpha(Theme.accent, 0.14F + 0.10F * hv));
+			RenderUtil.roundedOutline(x, top, w, 18, 6.0F, 1.0F, Theme.withAlpha(Theme.accent, 0.45F));
+			PixelIcons.ADD_FRIEND.draw(x + 6, top + 5, 1.0F, Theme.accentLight);
+			this.fontRendererObj.drawString(n == 1 ? "1 friend request" : n + " friend requests", x + 18, top + 5, 0xFFFFFFFF, false);
+			badge("reqbar", x + w - 4, top + 9, n);
+			if (over) {
+				Widgets.handCursor();
+			}
+			hit(x, top, w, 18, () -> goFriends(TAB_PENDING));
+			top += 22;
+		}
 		float rowH = 26, y = top - this.listScroll;
 		List<Row> rows = rows();
 		RenderUtil.pushClip(this.winX + 3, top, this.rightX - 2, bottom);
@@ -1365,6 +1380,9 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		RenderUtil.rect(this.rightX + 6, this.winY + HEAD, this.winX + this.winW - 6, this.winY + HEAD + 1, 0x12FFFFFF);
 
 		float top = this.winY + HEAD + 4, bottom = this.winY + this.winH - 6;
+		if (friendsTab != TAB_PENDING && friendsTab != TAB_ADD && !Social.incoming.isEmpty()) {
+			top = requestBar(mx, my, x, top + 2, w + 24) + 2;
+		}
 		RenderUtil.pushClip(this.rightX + 2, top, this.winX + this.winW - 2, bottom);
 		float y = top + 2 - this.pageScroll;
 		switch (friendsTab) {
@@ -1451,6 +1469,39 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		}
 		RenderUtil.popClip();
 		this.pageMax = Math.max(0, (y + this.pageScroll) - bottom + 6);
+	}
+
+	/**
+	 * The friend request bar: the newest request (face, name, Accept, Decline) and how many more are waiting,
+	 * shown above the Online and All lists so nobody has to go looking in Pending. Returns where it ends.
+	 */
+	private float requestBar(float mx, float my, float x, float y, float w) {
+		final String name = Social.incoming.get(Social.incoming.size() - 1);
+		int more = Social.incoming.size() - 1;
+		float h = 28;
+		long t = net.lax1dude.eaglercraft.EagRuntime.steadyTimeMillis();
+		float glow = 0.5F + 0.5F * (float) Math.sin(t / 420.0);
+		RenderUtil.roundedRect(x - 4, y, w + 8, h, 8.0F, Theme.withAlpha(Theme.accent, 0.10F + 0.05F * glow));
+		RenderUtil.roundedOutline(x - 4, y, w + 8, h, 8.0F, 1.0F, Theme.withAlpha(Theme.accent, 0.35F + 0.25F * glow));
+		RenderUtil.roundedRect(x - 4, y + 5, 2.5F, h - 10, 1.25F, Theme.accent);
+		head(name, x + 2, y + 6, 16);
+		String line = name + " wants to be friends";
+		String sub = more > 0 ? "and " + more + " more friend request" + (more == 1 ? "" : "s") : "Friend request";
+		float textW = w - 2 - 22 - (more > 0 ? 116 : 80);
+		this.fontRendererObj.drawString(net.aeroclient.util.TextUtil.trim(this.fontRendererObj, line, (int) textW), x + 24, y + 5, 0xFFFFFFFF, false);
+		this.fontRendererObj.drawString(net.aeroclient.util.TextUtil.trim(this.fontRendererObj, sub, (int) textW), x + 24, y + 16,
+				Theme.accentLight, false);
+		float bx = x + w + 4 - 4;
+		bx -= 17;
+		button(mx, my, bx, y + 6, 17, 16, "", PixelIcons.CLOSE, B_NORMAL, "Decline", () -> Social.decline(name, null));
+		bx -= 48;
+		button(mx, my, bx, y + 6, 46, 16, "Accept", PixelIcons.CHECK, B_GREEN, null,
+				() -> Social.accept(name, (ok, msg, j) -> say(ok ? "You and " + name + " are friends now." : msg)));
+		if (more > 0) {
+			bx -= 36;
+			button(mx, my, bx, y + 6, 34, 16, "All", null, B_NORMAL, "See every friend request", () -> goFriends(TAB_PENDING));
+		}
+		return y + h + 4;
 	}
 
 	/** One person in the Friends lists: face, name and a line under it. Returns the next row's y. */
@@ -1725,9 +1776,21 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 			break;
 		default:
 			long t = Calls.seconds();
-			text = Calls.peer() + "  " + (t / 60) + ":" + (t % 60 < 10 ? "0" : "") + (t % 60)
-					+ (Calls.noMic() ? "  (no microphone)" : "");
+			text = Calls.peer() + "  " + (t / 60) + ":" + (t % 60 < 10 ? "0" : "") + (t % 60);
 			break;
+		}
+		// in a call: two little meters (your mic, your friend) and what's wrong if you can't hear each other
+		if (s == Calls.State.IN_CALL) {
+			String why = Calls.noMic() ? "Your microphone is off or blocked (the browser or your school can block it)."
+					: Calls.soundBlocked() ? "Click anywhere in the game to turn on the sound." : "";
+			float my2 = y + 24;
+			RenderUtil.roundedRect(x, my2, w, why.isEmpty() ? 12 : 22, 6.0F, 0xE00C121B);
+			meter(x + 6, my2 + 4, "You", Calls.noMic() ? 0 : Calls.micLevel(), Calls.muted());
+			meter(x + 6 + (w - 12) / 2.0F, my2 + 4, Calls.peer(), Calls.theirLevel(), false);
+			if (!why.isEmpty()) {
+				this.fontRendererObj.drawString(TextUtil.trim(this.fontRendererObj, why, (int) w - 12), x + 6, my2 + 13,
+						Calls.noMic() ? 0xFFF87171 : 0xFFFBBF24, false);
+			}
 		}
 		float rx = x + w - 4;
 		List<Object[]> buttons = new ArrayList<>();
@@ -1760,6 +1823,24 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		}
 		this.fontRendererObj.drawString(TextUtil.trim(this.fontRendererObj, text, (int) (rx - x - 10)), x + 9, y + 7,
 				0xFFFFFFFF, false);
+	}
+
+	/** A sound meter: a name and a bar that moves when they talk (red when muted). */
+	private void meter(float x, float y, String who, float level, boolean muted) {
+		String n = TextUtil.trim(this.fontRendererObj, who, 60);
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(x, y, 0);
+		GlStateManager.scale(0.75F, 0.75F, 1);
+		this.fontRendererObj.drawString(n, 0, 0, 0xFFB6C2D1, false);
+		GlStateManager.popMatrix();
+		float bx = x + this.fontRendererObj.getStringWidth(n) * 0.75F + 4, bw = 50;
+		RenderUtil.roundedRect(bx, y + 1, bw, 4, 2.0F, 0x33FFFFFF);
+		float v = Math.max(0, Math.min(1, level));
+		if (muted) {
+			RenderUtil.roundedRect(bx, y + 1, bw, 4, 2.0F, 0x88F87171);
+		} else if (v > 0.02F) {
+			RenderUtil.roundedRect(bx, y + 1, Math.max(4, bw * v), 4, 2.0F, v > 0.08F ? Theme.success : 0xFF4B7A5C);
+		}
 	}
 
 	// ---------------- a question over everything ----------------

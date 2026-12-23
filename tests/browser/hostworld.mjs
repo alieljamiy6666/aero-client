@@ -8,6 +8,7 @@
 //
 // Uses the same screen size (1166x518) and places as tests/browser/netgame.mjs.
 
+import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -123,10 +124,18 @@ const browser = await pw.chromium.launch({ channel: process.env.CI ? "chrome" : 
 const errors = [];
 
 /** One player: their own browser storage, the game started and an Aero account made in its setup. */
+// each player has their own (custom, uploaded) skin, like most players: given through the launcher's setup note
+const SKIN_FILES = { Ali: "13.prisoner_steve.png", Sam: "08.athlete_alex.png" };
 async function player(label) {
 	const ctx = await browser.newContext({ viewport: { width: W, height: H } });
-	await ctx.addInitScript(url => { try { localStorage.setItem("aeroRelays", url); localStorage.removeItem("aeroServerOverride"); } catch (e) {} },
-		relay.url);
+	const png = fs.readFileSync(path.join(here, "../../desktopRuntime/resources/assets/eagler/skins/" + SKIN_FILES[label])).toString("base64");
+	const note = Buffer.from(JSON.stringify({ skin: { png, file: label + " skin.png", slim: label === "Sam" } })).toString("base64");
+	await ctx.addInitScript(([url, n]) => {
+		try {
+			localStorage.setItem("aeroRelays", url); localStorage.removeItem("aeroServerOverride");
+			if (!sessionStorage.getItem("noted")) { localStorage.setItem("_eaglercraft_1.12.aerosetup", n); sessionStorage.setItem("noted", "1"); }
+		} catch (e) {}
+	}, [relay.url, note]);
 	const page = await ctx.newPage();
 	const logs = [];
 	page.on("console", m => logs.push(m.text()));
@@ -247,10 +256,14 @@ try {
 			try { img = readPng(await page.screenshot({ type: "png", timeout: 45000 })); } catch (e) { await sleep(2000); }
 		}
 		if (!img) { console.log("  glitch check, " + label + ": no picture"); return -1; }
-		let n = 0;
-		for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) { const [r, g, b] = img.px(x, y); if (r > 190 && g < 70 && b > 190) n++; }
-		console.log("  glitch check, " + label + ": " + n + " purple pixels");
-		return n;
+		let n = 0, grey = 0;
+		for (let y = 0; y < img.h; y++) for (let x = 0; x < img.w; x++) {
+			const [r, g, b] = img.px(x, y);
+			if (r > 190 && g < 70 && b > 190) n++;
+			else if (Math.abs(r - 110) <= 1 && Math.abs(g - 117) <= 1 && Math.abs(b - 130) <= 1) grey++;
+		}
+		console.log("  glitch check, " + label + ": " + n + " purple pixels, " + grey + " missing-picture grey");
+		return n + grey;
 	}
 	if (inside) {
 		await sleep(6000);
@@ -259,15 +272,22 @@ try {
 		await B.page.keyboard.press("e"); await sleep(3000);
 		counts.push(await glitch(B.page, "Sam's survival inventory"));
 		await B.page.keyboard.press("Escape"); await sleep(1500);
+		await B.page.keyboard.down("Tab"); await sleep(1500); // the player list, with everyone's face
+		counts.push(await glitch(B.page, "Sam's player list"));
+		await B.page.keyboard.up("Tab"); await sleep(500);
 		await A.page.bringToFront();
 		await click(A.page, [282, 233], 2000); // Ali: friends play in Creative (the Host World screen is open)
-		await B.page.bringToFront(); await sleep(5000);
+		await B.page.bringToFront();
+		const creative = await waitForLog(B.logs, /Host World: you play in creative now/, 20000);
+		check("Sam is switched to Creative by Ali", creative);
 		await B.page.keyboard.press("e"); await sleep(3000);
 		counts.push(await glitch(B.page, "Sam's creative inventory"));
 		await click(B.page, [696, 418], 2500); // its Survival Inventory tab
 		counts.push(await glitch(B.page, "Sam's creative inventory, Survival Inventory tab"));
 		await B.page.keyboard.press("Escape"); await sleep(1000);
-		check("no glitched (purple) pictures in Host World, the inventory or the creative inventory", counts.every(n => n >= 0 && n < 40));
+		const seen = counts.filter(n => n >= 0);
+		check("no glitched or missing pictures in Host World, the player list, the inventory or the creative inventory ("
+			+ seen.length + " checked)", seen.length >= 4 && seen.every(n => n < 40));
 	}
 	await sleep(15000); // the land arrives
 	await shot(B.page, "host 7 sam in ali's world");

@@ -72,6 +72,15 @@ public class ServerSkinCache {
 				return DefaultSkins.getSkinFromId(presetSkinId).location;
 			}else {
 				if(customSkin != null) {
+					// Aero Client: a skin picture that was unloaded (or replaced) would show the missing texture:
+					// load it again, or for your own skin use the one you have now
+					if(ServerSkinCache.this.textureManager.getTexture(customSkin.resourceLocation) == null) {
+						if(customSkin.textureInstance != null) {
+							ServerSkinCache.this.textureManager.loadTexture(customSkin.resourceLocation, customSkin.textureInstance);
+						}else {
+							return EaglerProfile.getActiveSkinResourceLocation();
+						}
+					}
 					return customSkin.resourceLocation;
 				}else {
 					return DefaultSkins.DEFAULT_STEVE.location;

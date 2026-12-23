@@ -22,8 +22,16 @@ Think of a sealed letter in the mail:
 3. Sam's Aero Client opens it, and Sam reads it in Aero Social like normal.
 
 It's as fast as Discord: a message usually arrives in **under a second**. It
-goes through 5 relays at once, so if one is slow or down, the others still
-deliver it.
+goes through 7 relays at once (relay.damus.io, nos.lol, relay.primal.net,
+nostr.mom, relay.snort.social, and the backups offchain.pub and
+nostr.bitcoiner.social), so if one or two are slow or down, the others still
+deliver it. The **Relay check** workflow (Actions tab) checks them, or new
+ones to try.
+
+If the sign-up light says "Can't reach the Aero network", the network you're
+on isn't letting your browser reach any of them (no internet, or a school or
+work network that blocks them). Aero Client doesn't try to get around a
+network that blocks them on purpose.
 
 ## Your account
 
@@ -70,9 +78,12 @@ someone **blocks** them.
   you talk. Each piece is locked with a key only you and your friend have
   (for the party: only party members), so the relays can't listen. Expect a
   small delay, about half a second, like a walkie-talkie.
-- **Screen sharing** sends a picture of your screen every couple of seconds
-  (a small JPEG, locked the same way), like a fast slideshow. Real video is
-  too big for these relays.
+- **Screen sharing** is real video, about 8 pictures a second at up to 854x480:
+  each picture only sends what changed since the one before (VP8, through the
+  browser's WebCodecs), locked the same way and split into small pieces for the
+  relays. 60 fps would need a direct connection, which would show your IP to
+  your friend, so Aero Client doesn't do that. Browsers without WebCodecs get a
+  picture every couple of seconds instead.
 - Each piece of sound goes to 3 relays (not all of them, to be kind to these
   free relays), and nothing is sent while you're quiet.
 - Don't want calls at all? Turn off **Voice Calls** in Aero Social's settings:

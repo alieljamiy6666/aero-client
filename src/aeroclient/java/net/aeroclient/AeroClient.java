@@ -22,7 +22,7 @@ public final class AeroClient {
 	public static final String NAME = "Aero Client";
 
 	/** The client's version. Raise it for every release: 1.0.1, 1.1.0, and so on. */
-	public static final String VERSION = "3.1.0";
+	public static final String VERSION = "3.2.0";
 
 	/** Who made Aero Client. */
 	public static final String AUTHOR = "AliEljamiy6666";
@@ -62,6 +62,8 @@ public final class AeroClient {
 			ClickGuiScreen.install(); // Right Shift opens the Aero Client menu
 			ClickTracker.install(); // counts clicks per second for Keystrokes and CPS
 			net.aeroclient.account.AeroAccount.check(); // is the saved Aero login still good?
+			net.aeroclient.onboarding.LauncherSetup.apply(); // the Aero Launcher's setup: name, skin, preset, keys, accent
+			net.aeroclient.onboarding.LauncherSetup.writeProfile(); // your name and skin's face, for the launcher
 			net.aeroclient.stats.PlayStats.install(); // playtime for the launcher's Stats page (this browser only)
 			net.aeroclient.social.Social.install(); // friends, chats and calls with the Aero account
 			LOGGER.info(NAME + " " + VERSION + " loaded");

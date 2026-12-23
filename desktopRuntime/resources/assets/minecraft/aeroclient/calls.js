@@ -5,8 +5,9 @@
 // neither player sees the other's IP address:
 // - Normally ("net"): the sound goes through the built-in network, the same
 //   free relays as chat (AeroNet.voice + AeroVoice in aeronet.js), locked so
-//   only your friend can hear it. Screen sharing sends a picture of your
-//   screen every couple of seconds the same way.
+//   only your friend can hear it. Screen sharing is VP8 video (about 8
+//   pictures a second) the same way, or a picture every couple of seconds
+//   in browsers without WebCodecs.
 // - With someone's own TURN relay: WebRTC through that relay ("relay" policy).
 //
 // One call at a time, with one friend. Plain ES5 on purpose (old browsers).
@@ -71,12 +72,15 @@
 		var img = document.createElement("img"); // net calls: the newest picture of their screen
 		img.style.cssText = "display:none;width:100%;background:#000";
 		img.alt = "";
+		var canvas = document.createElement("canvas"); // net calls with video: their screen as it moves
+		canvas.style.cssText = "display:none;width:100%;background:#000";
 		bar.appendChild(name);
 		bar.appendChild(big);
 		bar.appendChild(close);
 		box.appendChild(bar);
 		box.appendChild(video);
 		box.appendChild(img);
+		box.appendChild(canvas);
 		document.body.appendChild(box);
 		var large = false;
 		big.onclick = function () {
@@ -108,7 +112,7 @@
 		window.addEventListener("mouseup", function () {
 			dragging = false;
 		});
-		return { box: box, video: video, img: img, url: null };
+		return { box: box, video: video, img: img, canvas: canvas, title: name, url: null };
 	}
 
 	// ---------------- starting and ending ----------------
@@ -273,6 +277,8 @@
 				}
 			} else if (e.kind === 2) {
 				gotPicture(c, e.payload);
+			} else if (e.kind === 4) {
+				gotVideo(c, e.payload);
 			} else if (e.kind === 3) {
 				var m = {};
 				try {
@@ -286,6 +292,9 @@
 				}
 				if (m.screen === false) {
 					hidePictures(c);
+				}
+				if (m.key) {
+					c.forceKey = true; // they missed a picture: the next one starts fresh
 				}
 			}
 		});
@@ -331,8 +340,117 @@
 		}
 	}
 
-	/** Sends a picture of your shared screen every couple of seconds (small JPEGs, in pieces). */
+	/** The old way (no WebCodecs): a picture of your shared screen every couple of seconds (small JPEGs, in pieces). */
+	var VIDEO_FPS = 8, VIDEO_KEY_EVERY = 24, VIDEO_BITRATE = 280000;
 	function startPictures(c, stream) {
+		if (typeof window.VideoEncoder === "function" && typeof window.VideoFrame === "function") {
+			startVideo(c, stream, function () { startJpegs(c, stream); });
+			return;
+		}
+		startJpegs(c, stream);
+	}
+
+	/**
+	 * Your screen as video: each picture is compressed against the one before (only what changed is sent), split
+	 * into pieces small enough for the relays: [frame hi][frame lo][piece][pieces][1 = key frame][time (4)][bytes].
+	 */
+	function startVideo(c, stream, fallback) {
+		var N = window.AeroNet.voice;
+		var video = document.createElement("video");
+		video.muted = true;
+		video.playsInline = true;
+		video.srcObject = stream;
+		var pv = video.play();
+		if (pv && pv.catch) {
+			pv.catch(function () {});
+		}
+		var canvas = document.createElement("canvas"), enc = null, frames = 0, w = 0, h = 0, t0 = Date.now(), failed = false;
+		c.forceKey = true;
+		function configure(vw, vh) {
+			var sc = Math.min(1, 854 / vw, 480 / vh);
+			w = Math.max(2, Math.round(vw * sc / 2) * 2);
+			h = Math.max(2, Math.round(vh * sc / 2) * 2);
+			canvas.width = w;
+			canvas.height = h;
+			var cfg = { codec: "vp8", width: w, height: h, bitrate: VIDEO_BITRATE, framerate: VIDEO_FPS, latencyMode: "realtime" };
+			return window.VideoEncoder.isConfigSupported(cfg).then(function (res) {
+				if (!res || !res.supported) {
+					throw new Error("no vp8");
+				}
+				if (enc) {
+					try { enc.close(); } catch (e) {}
+				}
+				enc = new window.VideoEncoder({
+					output: function (chunk) {
+						if (call !== c) {
+							return;
+						}
+						var bytes = new Uint8Array(chunk.byteLength);
+						chunk.copyTo(bytes);
+						sendFrame(chunk.type === "key", bytes, Math.round(chunk.timestamp / 1000));
+					},
+					error: function () { failed = true; }
+				});
+				enc.configure(cfg);
+			});
+		}
+		function sendFrame(key, bytes, ms) {
+			var PART = 14000, parts = Math.ceil(bytes.length / PART);
+			if (parts > 16) {
+				c.forceKey = true; // too big this time (a busy picture): try again with the next one
+				return;
+			}
+			c.picSeq = (c.picSeq + 1) & 0xffff;
+			for (var i = 0; i < parts; i++) {
+				var n = Math.min(PART, bytes.length - i * PART), piece = new Uint8Array(9 + n);
+				piece[0] = c.picSeq >> 8; piece[1] = c.picSeq & 255; piece[2] = i; piece[3] = parts; piece[4] = key ? 1 : 0;
+				piece[5] = (ms >>> 24) & 255; piece[6] = (ms >>> 16) & 255; piece[7] = (ms >>> 8) & 255; piece[8] = ms & 255;
+				piece.set(bytes.subarray(i * PART, i * PART + n), 9);
+				N.send(c.peer, c.id, 4, piece, 2).then(function (ok) {
+					if (!ok) {
+						c.forceKey = true; // the relays are busy: the next picture starts fresh
+					}
+				});
+			}
+		}
+		c.shareTimer = setInterval(function () {
+			if (call !== c || !c.screen || !video.videoWidth) {
+				return;
+			}
+			if (failed) {
+				clearInterval(c.shareTimer);
+				c.shareTimer = null;
+				fallback();
+				return;
+			}
+			if (!enc || w === 0) {
+				if (!c.configuring) {
+					c.configuring = true;
+					configure(video.videoWidth, video.videoHeight).then(function () { c.configuring = false; },
+						function () { failed = true; c.configuring = false; });
+				}
+				return;
+			}
+			if (enc.encodeQueueSize > 2) {
+				return; // still busy with the last ones: skip a picture (better than falling behind)
+			}
+			canvas.getContext("2d").drawImage(video, 0, 0, w, h);
+			var frame = new window.VideoFrame(canvas, { timestamp: (Date.now() - t0) * 1000 });
+			var key = c.forceKey || frames % VIDEO_KEY_EVERY === 0;
+			c.forceKey = false;
+			try {
+				enc.encode(frame, { keyFrame: key });
+			} catch (e) {
+				failed = true;
+			}
+			frame.close();
+			frames++;
+		}, Math.round(1000 / VIDEO_FPS));
+		c.shareVideo = video;
+		c.shareEncoder = function () { return enc; };
+	}
+
+	function startJpegs(c, stream) {
 		var N = window.AeroNet.voice;
 		var video = document.createElement("video");
 		video.muted = true;
@@ -411,6 +529,87 @@
 			v.url = url;
 		};
 		v.img.src = url;
+		if (!c.remoteScreen) {
+			v.box.style.display = "";
+		}
+		c.remoteScreen = true;
+		c.lastPic = Date.now();
+	}
+
+	/** A piece of your friend's screen video (kind 4): whole pictures go to the decoder, then onto the canvas. */
+	function gotVideo(c, p) {
+		if (p.length < 10 || typeof window.VideoDecoder !== "function") {
+			return;
+		}
+		var id = (p[0] << 8) | p[1], part = p[2], parts = p[3], key = p[4] === 1;
+		var ms = ((p[5] << 24) | (p[6] << 16) | (p[7] << 8) | p[8]) >>> 0;
+		var fr = c.vframes || (c.vframes = {});
+		var f = fr[id] || (fr[id] = { got: 0, pieces: [], key: key, ms: ms, at: Date.now() });
+		if (!f.pieces[part]) {
+			f.pieces[part] = p.subarray(9);
+			f.got++;
+		}
+		for (var k in fr) {
+			if (Date.now() - fr[k].at > 4000) {
+				delete fr[k];
+			}
+		}
+		if (f.got < parts) {
+			return;
+		}
+		delete fr[id];
+		// a missing picture breaks the ones after it until the next key frame: wait for one (and ask for it)
+		var expect = c.vnext === undefined ? id : c.vnext;
+		if (!key && (c.vneedKey || id !== expect)) {
+			c.vneedKey = true;
+			if (Date.now() - (c.vaskedKey || 0) > 1000) {
+				c.vaskedKey = Date.now();
+				note(c, { key: 1 });
+			}
+			c.vnext = (id + 1) & 0xffff;
+			return;
+		}
+		c.vneedKey = false;
+		c.vnext = (id + 1) & 0xffff;
+		var len = 0;
+		f.pieces.forEach(function (x) { len += x.length; });
+		var data = new Uint8Array(len), o = 0;
+		f.pieces.forEach(function (x) { data.set(x, o); o += x.length; });
+		if (!c.viewer) {
+			c.viewer = makeViewer((c.peer ? c.peer + "'s" : "Your friend's") + " screen");
+		}
+		var v = c.viewer;
+		if (!c.vdec) {
+			try {
+				c.vdec = new window.VideoDecoder({
+					output: function (frame) {
+						try {
+							if (v.canvas.width !== frame.displayWidth || v.canvas.height !== frame.displayHeight) {
+								v.canvas.width = frame.displayWidth;
+								v.canvas.height = frame.displayHeight;
+							}
+							v.canvas.getContext("2d").drawImage(frame, 0, 0);
+						} catch (e) {}
+						frame.close();
+						c.vframesShown = (c.vframesShown || 0) + 1;
+					},
+					error: function () { c.vdec = null; c.vneedKey = true; }
+				});
+				c.vdec.configure({ codec: "vp8", optimizeForLatency: true });
+			} catch (e) {
+				c.vdec = null;
+				return;
+			}
+		}
+		try {
+			c.vdec.decode(new window.EncodedVideoChunk({ type: key ? "key" : "delta", timestamp: ms * 1000, data: data }));
+		} catch (e) {
+			c.vneedKey = true;
+			return;
+		}
+		v.video.style.display = "none";
+		v.img.style.display = "none";
+		v.canvas.style.display = "block";
 		if (!c.remoteScreen) {
 			v.box.style.display = "";
 		}
@@ -641,6 +840,22 @@
 		/** Is your friend's voice playing right now? (calls through the built-in network) */
 		hearing: function () {
 			return !!(call && call.player && call.player.level() > 0.01);
+		},
+		/** How loud your microphone is (0 to about 1), for the little meter in the call. */
+		micLevel: function () {
+			return call && call.rec ? Math.min(1, call.rec.level() * 6) : 0;
+		},
+		/** How loud your friend is right now (0 to about 1). */
+		theirLevel: function () {
+			return call && call.player ? Math.min(1, call.player.level() * 6) : 0;
+		},
+		/** True when the browser holds sound back until you click the page. */
+		soundBlocked: function () {
+			return !!(window.AeroVoice && window.AeroVoice.blocked && window.AeroVoice.blocked());
+		},
+		/** How many pictures of your friend's screen were shown (tests). */
+		framesShown: function () {
+			return call ? (call.vframesShown || 0) : 0;
 		},
 		/** "net" (the built-in network) or "rtc" (someone's own TURN relay, or the test-only direct mode). */
 		via: function () {

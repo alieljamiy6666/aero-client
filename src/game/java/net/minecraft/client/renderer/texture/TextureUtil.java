@@ -358,11 +358,10 @@ public class TextureUtil {
 	}
 
 	static {
-		int i = -16777216;
-		int j = -524040;
-		int[] aint = new int[] { -524040, -524040, -524040, -524040, -524040, -524040, -524040, -524040 };
-		int[] aint1 = new int[] { -16777216, -16777216, -16777216, -16777216, -16777216, -16777216, -16777216,
-				-16777216 };
+		// Aero Client: a picture that can't be loaded shows a plain, calm grey instead of the purple and black
+		// checkerboard (some players really don't like seeing it)
+		int[] aint = new int[] { 0xFF6E7582, 0xFF6E7582, 0xFF6E7582, 0xFF6E7582, 0xFF6E7582, 0xFF6E7582, 0xFF6E7582, 0xFF6E7582 };
+		int[] aint1 = aint;
 		int k = aint.length;
 
 		for (int l = 0; l < 16; ++l) {

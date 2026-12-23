@@ -146,6 +146,7 @@ public final class ConfigManager {
 	private static JSONObject captureClient() {
 		JSONObject client = new JSONObject();
 		client.put("accent", colorToText(Theme.accent));
+		client.put("menuKey", net.aeroclient.gui.clickgui.ClickGuiScreen.MENU_KEY);
 		client.put("roundedButtons", AeroButtonStyle.enabled);
 		client.put("animatedBackground", AeroMenuBackground.animated);
 		client.put("classicMenu", AeroMainMenu.classicMode);
@@ -305,6 +306,9 @@ public final class ConfigManager {
 	}
 
 	private static void applyClient(JSONObject client) {
+		int menuKey = client.optInt("menuKey", net.aeroclient.gui.clickgui.ClickGuiScreen.DEFAULT_MENU_KEY);
+		net.aeroclient.gui.clickgui.ClickGuiScreen.MENU_KEY = menuKey > 1 && menuKey < 256 ? menuKey
+				: net.aeroclient.gui.clickgui.ClickGuiScreen.DEFAULT_MENU_KEY;
 		Integer accent = textToColor(client.optString("accent", ""));
 		if (accent != null) {
 			Theme.setAccent(accent);

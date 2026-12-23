@@ -550,6 +550,9 @@ public class Minecraft implements IThreadListener {
 		if (this.serverName != null) {
 			this.displayGuiScreen(new GuiConnecting(new GuiScreenEditProfile(new GuiMainMenu()), this, this.serverName,
 					this.serverPort));
+		} else if (net.aeroclient.onboarding.LauncherSetup.nameFromLauncher) {
+			// Aero Client: the launcher's setup just picked your name and skin, so no profile screen this time
+			this.displayGuiScreen(new GuiMainMenu());
 		} else {
 			this.displayGuiScreen(new GuiScreenEditProfile(new GuiMainMenu()));
 		}

@@ -86,6 +86,7 @@ public final class HostWorld {
 	private static final Set<String> dismissed = new HashSet<>(); // "from|id" of invites you said "Not now" to
 	private static String joinHost = "", joinId = "";
 	private static boolean saidInWorld; // logged "in X's world" for this join
+	private static String lastMode = ""; // the game mode the host gave you, to tell you when it changes
 
 	private HostWorld() {
 	}
@@ -443,6 +444,20 @@ public final class HostWorld {
 				&& !(mc.currentScreen instanceof net.minecraft.client.gui.GuiDownloadTerrain)) {
 			saidInWorld = true; // past the terrain screen: really playing in their world
 			AeroClient.LOGGER.info("Host World: in " + joinHost + "'s world");
+		}
+		if (!joinHost.isEmpty() && saidInWorld && mc.playerController != null) {
+			net.minecraft.world.GameType gt = mc.playerController.getCurrentGameType();
+			String mode = gt == null ? "" : gt.getName();
+			if (!mode.isEmpty() && !mode.equals(lastMode)) {
+				if (!lastMode.isEmpty()) {
+					String nice = Character.toUpperCase(mode.charAt(0)) + mode.substring(1);
+					Toasts.info("Game mode: " + nice, joinHost + " changed how friends play.");
+				}
+				AeroClient.LOGGER.info("Host World: you play in " + mode + " now");
+				lastMode = mode;
+			}
+		} else if (joinHost.isEmpty()) {
+			lastMode = "";
 		}
 		// connection details to send
 		String s;

@@ -98,6 +98,21 @@ public final class Calls {
 		return AeroExtras.callNoMic();
 	}
 
+	/** How loud your microphone is, 0 to 1 (for the meter in the call). */
+	public static float micLevel() {
+		return (float) AeroExtras.callMicLevel();
+	}
+
+	/** How loud your friend is right now, 0 to 1. */
+	public static float theirLevel() {
+		return (float) AeroExtras.callTheirLevel();
+	}
+
+	/** True when the browser holds sound back until you click the page. */
+	public static boolean soundBlocked() {
+		return AeroExtras.callSoundBlocked();
+	}
+
 	/** Seconds since the call connected (or started ringing). */
 	public static long seconds() {
 		return (System.currentTimeMillis() - since) / 1000L;

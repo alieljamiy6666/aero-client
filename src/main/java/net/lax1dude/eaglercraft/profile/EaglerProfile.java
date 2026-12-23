@@ -454,6 +454,7 @@ public class EaglerProfile {
 		if(b != null) {
 			EagRuntime.setStorage("p", b);
 		}
+		net.aeroclient.onboarding.LauncherSetup.writeProfile(); // Aero Client: your skin's head for the launcher
 	}
 
 	static {

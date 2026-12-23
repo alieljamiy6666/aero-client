@@ -117,8 +117,20 @@ try {
 	check("the call connects (" + (via === "net" ? "through the built-in network" : "straight, test only") + ")",
 		via === (DIRECT ? "rtc" : "net"));
 	await B.waitForFunction(() => AeroCalls.watching(), null, { timeout: 20000 });
-	check("the shared screen shows up" + (DIRECT ? "" : " (as pictures)"), await B.evaluate(d => d
-		? !!document.querySelector("video") : !!(document.querySelector("img") && document.querySelector("img").src), DIRECT));
+	if (DIRECT) {
+		check("the shared screen shows up", await B.evaluate(() => !!document.querySelector("video")));
+	} else {
+		// as video where the browser can (VP8, several pictures a second), else a picture every couple of seconds
+		const hasVideo = await B.evaluate(() => typeof VideoEncoder === "function");
+		if (hasVideo) {
+			const t0 = Date.now();
+			await B.waitForFunction(() => AeroCalls.framesShown() >= 16, null, { timeout: 20000, polling: 200 }).catch(() => {});
+			const n = await B.evaluate(() => AeroCalls.framesShown()), secs = (Date.now() - t0) / 1000;
+			check("the shared screen shows up as video (" + n + " pictures in " + secs.toFixed(1) + " s)", n >= 16);
+		} else {
+			check("the shared screen shows up (as pictures)", await B.evaluate(() => !!(document.querySelector("img") && document.querySelector("img").src)));
+		}
+	}
 	if (DIRECT) {
 		await A.waitForFunction(() => !!document.querySelector("audio"), null, { timeout: 10000 }).catch(() => {});
 		await B.waitForFunction(() => !!document.querySelector("audio"), null, { timeout: 10000 }).catch(() => {});

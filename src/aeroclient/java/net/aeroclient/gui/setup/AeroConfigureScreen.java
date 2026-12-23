@@ -198,7 +198,7 @@ public class AeroConfigureScreen extends GuiScreen {
 		ConfigManager.markDirty();
 		Onboarding.setupDone();
 		this.mc.displayGuiScreen(this.parent);
-		Toasts.info("You're all set!", "Press Right Shift in game to open the Aero menu.");
+		Toasts.info("You're all set!", "Press " + net.aeroclient.gui.clickgui.ClickGuiScreen.menuKeyName() + " in game to open the Aero menu.");
 	}
 
 	// ---------------- the choices ----------------

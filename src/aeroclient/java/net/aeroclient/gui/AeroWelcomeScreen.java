@@ -113,7 +113,7 @@ public class AeroWelcomeScreen extends GuiScreen {
 	private void finish() {
 		Onboarding.welcomeDone();
 		this.mc.displayGuiScreen(this.parent);
-		Toasts.info("You're all set!", "Press Right Shift any time to open the Aero menu.");
+		Toasts.info("You're all set!", "Press " + net.aeroclient.gui.clickgui.ClickGuiScreen.menuKeyName() + " any time to open the Aero menu.");
 	}
 
 	@Override
