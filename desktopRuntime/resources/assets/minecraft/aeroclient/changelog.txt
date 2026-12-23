@@ -2,6 +2,10 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.2.1 | Pictures that fix themselves
+x Pictures that fail to load (low memory) are tried again
+x The setup's last page no longer says "All set" twice
+
 # 3.2.0 | Your setup, your skin
 + New setup: Welcome, Profile & Skin, Performance, Controls & HUD, Finish
 + Your skin's head is your profile picture in the launcher

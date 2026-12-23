@@ -13,6 +13,15 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.2.1] - 2026-12-23
+
+### Fixed
+- Pictures that fail to load (for example when a Chromebook runs low on
+  memory with two games open) are tried again every few seconds, up to 6
+  times, instead of staying broken: mobs, items and the creative menu fix
+  themselves once there's memory again.
+- The setup's last page said "All set" twice.
+
 ## [3.2.0] - 2026-12-23
 
 **Your setup, your skin:** a new 5-step setup in the launcher, your skin's head

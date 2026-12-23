@@ -29,6 +29,10 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
 	private final List<ITickable> listTickables = Lists.newArrayList();
 	private final Map<String, Integer> mapTextureCounters = Maps.newHashMap();
 	private final IResourceManager theResourceManager;
+	// Aero Client: pictures that failed to load (often a moment with too little memory on a Chromebook) are tried
+	// again a few seconds later instead of staying broken: location -> { when it failed, how many times }
+	private final Map<ResourceLocation, long[]> failedTextures = Maps.newHashMap();
+	private int retryTicks = 0;
 
 	public TextureManager(IResourceManager resourceManager) {
 		this.theResourceManager = resourceManager;
@@ -81,6 +85,9 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
 			textureObj = TextureUtil.MISSING_TEXTURE;
 			this.mapTextureObjects.put(textureLocation, textureObj);
 			flag = false;
+			long[] failed = this.failedTextures.get(textureLocation); // Aero Client
+			this.failedTextures.put(textureLocation, new long[] { net.lax1dude.eaglercraft.EagRuntime.steadyTimeMillis(),
+					failed == null ? 1 : failed[1] + 1 });
 		} catch (Throwable throwable) {
 			final ITextureObject textureObjf = textureObj;
 			CrashReport crashreport = CrashReport.makeCrashReport(throwable, "Registering texture");
@@ -96,6 +103,9 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
 
 		textureLocation.cachedPointer = textureObj;
 		this.mapTextureObjects.put(textureLocation, textureObj);
+		if (flag && !this.failedTextures.isEmpty()) {
+			this.failedTextures.remove(textureLocation); // Aero Client: it worked this time
+		}
 		return flag;
 	}
 
@@ -127,6 +137,21 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
 	public void tick() {
 		for (int i = 0; i < this.listTickables.size(); i++) {
 			this.listTickables.get(i).tick();
+		}
+		// Aero Client: every few seconds, let pictures that failed load again (up to 6 tries each)
+		if (!this.failedTextures.isEmpty() && ++this.retryTicks % 80 == 0) {
+			long now = net.lax1dude.eaglercraft.EagRuntime.steadyTimeMillis();
+			Iterator<Entry<ResourceLocation, long[]>> it = this.failedTextures.entrySet().iterator();
+			while (it.hasNext()) {
+				Entry<ResourceLocation, long[]> e = it.next();
+				if (e.getValue()[1] > 6) {
+					it.remove();
+				} else if (now - e.getValue()[0] > 3000L && this.mapTextureObjects.get(e.getKey()) == TextureUtil.MISSING_TEXTURE) {
+					this.mapTextureObjects.remove(e.getKey());
+					e.getKey().cachedPointer = null;
+					e.getKey().cachedPointerType = 0;
+				}
+			}
 		}
 	}
 
