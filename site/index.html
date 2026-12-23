@@ -405,6 +405,8 @@ button:disabled { cursor: default; }
 .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.1) 55%, rgba(255, 255, 255, 0.06) 100%); }
 .card .lbl { position: absolute; left: 16px; bottom: 13px; z-index: 1; color: #fff; font: 700 clamp(24px, 2.6vw, 34px)/1 var(--pixel); letter-spacing: 0.03em; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
 .card .chip { position: absolute; top: 11px; left: 11px; z-index: 1; font-family: var(--pixel); letter-spacing: 0.08em; text-transform: uppercase; font-size: 10.5px; -webkit- }
+.card .chip.soon { background: rgba(24, 16, 3, 0.78); border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+.card .chip.ready { background: rgba(3, 20, 10, 0.75); }
 .card .lock { position: absolute; top: 10px; right: 12px; z-index: 1; width: 22px; height: 22px; color: #fff; opacity: 0.9; }
 .card.more { width: 96px; display: grid; place-items: center; align-content: center; gap: 8px; background: var(--panel); box-shadow: 0 0 0 1px var(--line-2);
  -webkit- color: var(--faded); font: 700 10px/1.2 var(--pixel); letter-spacing: 0.1em; text-align: center; }

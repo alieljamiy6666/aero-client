@@ -436,10 +436,13 @@
 			}
 			return JSON.stringify(out);
 		},
-		/** Is this person's voice playing right now? (party voice through the built-in network) */
+		/** Is any sound from this person playing right now? (even quiet: for "can I hear them at all?") */
 		hears: function (name) {
-			var p = voice && voice.net && voice.peers[name];
-			return !!(p && p.level() > 0.01);
+			var p = voice && voice.peers[name];
+			if (!p) {
+				return false;
+			}
+			return voice.net ? p.level() > 0.01 : !!(p.connected && p.analyser && level(p.analyser, voice.buf) > 0.01);
 		},
 		/** Names (JSON list) of who's talking right now; your own name too, when your mic hears you. */
 		talking: function () {

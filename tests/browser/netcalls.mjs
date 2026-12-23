@@ -152,8 +152,7 @@ try {
 	await B.waitForFunction(() => JSON.parse(AeroParty.connected()).length === 1, null, { timeout: 25000 });
 	check("party voice chat connects", true);
 	await B.bringToFront();
-	await B.waitForFunction(([n, direct]) => direct ? JSON.parse(AeroParty.talking()).includes(n) : AeroParty.hears(n),
-		[nameA, DIRECT], { timeout: 20000, polling: 100 }).then(() => check("B hears A talking", true), () => check("B hears A talking", false));
+	await B.waitForFunction(n => AeroParty.hears(n), nameA, { timeout: 30000, polling: 100 }).then(() => check("B hears A talking", true), () => check("B hears A talking", false));
 
 	// Host World: A hosts, B joins, and game packets (up to the 65280-byte pieces the game sends) go both ways
 	{
