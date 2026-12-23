@@ -43,10 +43,21 @@
 	// Relays can drop or reorder things, and a game needs every packet, in order. So this is a small TCP: the
 	// game's packets are written into a stream ([length][packet]...), cut into numbered pieces of about 16 KB, and
 	// the other side sends receipts (the next piece it needs, and which of the 32 after that it has). Pieces without
-	// a receipt are sent again. It goes at a pace the free relays can take (starts at 16 pieces a second, faster
-	// while nothing gets lost, slower when pieces do), each piece to one relay in turn so they share the load.
-	var PIECE = 16000, WINDOW = 64, MAX_TRIES = 14;
-	var net = { rate: 16, tokens: 8, last: 0, timer: null, off: null };
+	// a receipt are sent again. It goes at a pace the free relays can take (starts at 20 pieces a second, faster
+	// while nothing gets lost, slower only when pieces really go missing, not when receipts are just late: a busy
+	// computer runs its timers late), each piece to one relay in turn so they share the load. Receipts go back as
+	// pieces arrive and new pieces go out as receipts arrive, so it doesn't wait for a timer.
+	var PIECE = 16000, WINDOW = 64, MAX_TRIES = 14, MIN_RATE = 6, MAX_RATE = 40;
+	var net = { rate: 20, tokens: 10, last: 0, timer: null, off: null, slowedAt: 0 };
+
+	/** Pieces are really going missing (not just late): slow down, at most once per round trip. */
+	function slowDown(p) {
+		var now = Date.now();
+		if (now - net.slowedAt > Math.max(300, p.srtt)) {
+			net.slowedAt = now;
+			net.rate = Math.max(MIN_RATE, net.rate * 0.8);
+		}
+	}
 
 	function netMode() {
 		return policy() === "relay" && (!ice.iceServers || !ice.iceServers.length) && !!(window.AeroNet && window.AeroNet.world);
@@ -91,8 +102,12 @@
 			p.heard = Date.now();
 			if (e.kind === 1) {
 				gotPiece(p, e.payload);
+				if (p.ackDirty && Date.now() - p.lastAck > 80) {
+					sendReceipt(e.from, p); // straight away, not on the next timer
+				}
 			} else if (e.kind === 2) {
 				gotReceipt(p, e.payload);
+				sendNew(e.from, p, Date.now()); // room for more: send it now
 			} else if (e.kind === 3) {
 				closePeer(e.from, true);
 			}
@@ -167,16 +182,28 @@
 			}
 			delete p.inflight[sq];
 			p.inflightN--;
-			net.rate = Math.min(40, net.rate + 0.25); // getting through: a little faster
+			net.rate = Math.min(MAX_RATE, net.rate + 0.25); // getting through: a little faster
 		}
 		for (var sq in p.inflight) {
 			if (+sq < cum) {
 				done(sq);
 			}
 		}
+		var highest = -1;
 		for (var i = 0; i < 32; i++) {
 			if (bits & (1 << i)) {
 				done(cum + 1 + i);
+				highest = cum + 1 + i;
+			}
+		}
+		// pieces after the missing one(s) arrived: those are really lost, send them again now
+		if (highest > cum) {
+			for (var m = cum; m < highest; m++) {
+				var f = p.inflight[m];
+				if (f && now - f.at > Math.max(200, p.srtt)) {
+					f.at = 0; // the pump sends it first thing
+					f.lost = true;
+				}
 			}
 		}
 	}
@@ -224,10 +251,54 @@
 		}
 	}
 
+	function refill(now) {
+		net.tokens = Math.min(Math.max(net.rate, 8), net.tokens + net.rate * (now - (net.last || now)) / 1000);
+		net.last = now;
+	}
+
+	/** Pieces with no receipt for a while (or reported missing): again. */
+	function resend(name, p, now) {
+		refill(now);
+		var rto = Math.max(1500, Math.min(8000, p.srtt * 3));
+		for (var sq in p.inflight) {
+			if (net.tokens < 1 || p.gone) {
+				break;
+			}
+			var f = p.inflight[sq];
+			if (now - f.at > rto) {
+				if (++f.tries > MAX_TRIES) {
+					closePeer(name, true);
+					break;
+				}
+				if (f.lost || f.tries > 1) {
+					slowDown(p); // missing for real (not just a late receipt)
+				}
+				f.lost = false;
+				f.at = now;
+				net.tokens--;
+				piece(name, p, 1, f.data, f.seq + f.tries);
+			}
+		}
+	}
+
+	/** New pieces, as far as the pace and the window allow. */
+	function sendNew(name, p, now) {
+		refill(now);
+		while (!p.gone && p.open && net.tokens >= 1 && p.outLen > 0 && p.inflightN < WINDOW) {
+			var body = takeBytes(p, PIECE), data = new Uint8Array(4 + body.length);
+			putU32(data, 0, p.nextSeq);
+			data.set(body, 4);
+			p.inflight[p.nextSeq] = { seq: p.nextSeq, data: data, at: now, sent: now, tries: 0 };
+			p.inflightN++;
+			net.tokens--;
+			piece(name, p, 1, data, p.nextSeq);
+			p.nextSeq++;
+			p.lastNew = now;
+		}
+	}
+
 	function netPump() {
 		var now = Date.now();
-		net.tokens = Math.min(net.rate, net.tokens + net.rate * (now - (net.last || now)) / 1000);
-		net.last = now;
 		for (var name in peers) {
 			var p = peers[name];
 			if (!p.net || p.gone) {
@@ -246,33 +317,8 @@
 			if ((p.ackDirty && now - p.lastAck > 120) || now - p.lastAck > 4000) {
 				sendReceipt(name, p); // the 4 s one also says "still here"
 			}
-			var rto = Math.max(800, Math.min(6000, p.srtt * 2.5));
-			for (var sq in p.inflight) {
-				if (net.tokens < 1) {
-					break;
-				}
-				var f = p.inflight[sq];
-				if (now - f.at > rto) {
-					if (++f.tries > MAX_TRIES) {
-						closePeer(name, true);
-						break;
-					}
-					f.at = now;
-					net.tokens--;
-					net.rate = Math.max(4, net.rate * 0.92); // pieces getting lost: slow down
-					piece(name, p, 1, f.data, f.seq + f.tries);
-				}
-			}
-			while (!p.gone && net.tokens >= 1 && p.outLen > 0 && p.inflightN < WINDOW) {
-				var body = takeBytes(p, PIECE), data = new Uint8Array(4 + body.length);
-				putU32(data, 0, p.nextSeq);
-				data.set(body, 4);
-				p.inflight[p.nextSeq] = { seq: p.nextSeq, data: data, at: now, sent: now, tries: 0 };
-				p.inflightN++;
-				net.tokens--;
-				piece(name, p, 1, data, p.nextSeq);
-				p.nextSeq++;
-			}
+			resend(name, p, now);
+			sendNew(name, p, now);
 		}
 	}
 
@@ -498,6 +544,10 @@
 				rec.set(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.length), 4);
 				p.out.push(rec);
 				p.outLen += rec.length;
+				var t = Date.now();
+				if (p.open && t - (p.lastNew || 0) > 40) {
+					sendNew(peer, p, t); // the line is quiet: go now (packets in a burst wait a moment and go together)
+				}
 				return true;
 			}
 			// a copy: the game reuses its arrays

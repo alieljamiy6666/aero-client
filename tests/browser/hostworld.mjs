@@ -208,6 +208,9 @@ try {
 	check("Sam joins Ali's world (the world's server says so)", joined);
 	const via = await B.page.evaluate(n => window.AeroWorld ? window.AeroWorld.via(n) : "", A.user);
 	check("through the built-in network (nobody's IP is used)", via === "net");
+	// Sam's own game is in the world when his chat shows his join message
+	const inside = await waitForLog(B.logs, new RegExp("\\[CHAT\\] " + B.user + " joined the game"), 90000);
+	check("Sam's game is in Ali's world (his chat says he joined)", inside);
 	await sleep(15000); // the land arrives
 	await shot(B.page, "host 7 sam in ali's world");
 	await shot(A.page, "host 8 ali with sam");
