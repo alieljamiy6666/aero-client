@@ -1464,7 +1464,7 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		PixelIcons.ADD_FRIEND.draw(x, y + 1, 1.0F, Theme.accentLight);
 		this.fontRendererObj.drawString("ADD FRIEND", x + 16, y + 2, 0xFFFFFFFF, false);
 		this.fontRendererObj.drawString(TextUtil.trim(this.fontRendererObj,
-				"Type their name, or their friend code (like Sam#K7Q2M9).", (int) w), x, y + 14, 0xFF8B949E, false);
+				"Type their name, or their friend code (like Sam_12345).", (int) w), x, y + 14, 0xFF8B949E, false);
 		y += 28;
 		float sendW = this.fontRendererObj.getStringWidth("Send Friend Request") + 14;
 		textBox(mx, my, this.addField, x, y, w - sendW - 4, "Their name or friend code");

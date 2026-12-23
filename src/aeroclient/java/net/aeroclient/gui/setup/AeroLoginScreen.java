@@ -577,8 +577,7 @@ public class AeroLoginScreen extends GuiScreen {
 			if (tag.isEmpty()) {
 				tag = "You";
 			}
-			String code = in && this.friendCode.contains("#")
-					? this.friendCode.substring(this.friendCode.indexOf('#')) : "";
+			String code = in ? codePart(this.friendCode) : "";
 			float tw = f.getStringWidth(tag) + (code.isEmpty() ? 0 : f.getStringWidth(code) + 2) + 10;
 			float tx = this.you.tagX - tw / 2.0F, ty = this.you.tagY - 16 - this.you.lift * 20;
 			float ta = easeOut(intro / 0.6F);
@@ -1190,5 +1189,15 @@ public class AeroLoginScreen extends GuiScreen {
 				&& now() - this.successAt > 2600L && this.mc.currentScreen == this) {
 			finish();
 		}
+	}
+
+	/** "_93028" from a friend code like "Ali_93028" (or "#K7Q2M9" from an old one), for the name tag. */
+	private static String codePart(String friendCode) {
+		int i = friendCode.lastIndexOf('_');
+		if (i > 0 && friendCode.length() - i == 6 && friendCode.substring(i + 1).matches("[0-9]{5}")) {
+			return friendCode.substring(i);
+		}
+		i = friendCode.indexOf('#');
+		return i > 0 ? friendCode.substring(i) : "";
 	}
 }

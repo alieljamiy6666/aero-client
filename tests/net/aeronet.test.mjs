@@ -93,7 +93,7 @@ test("sign up, log in, wrong password, names", async () => {
 	assert.equal(r.status, 200, JSON.stringify(r.data));
 	assert.match(r.data.token, /^net1\.Ali\./);
 	assert.match(r.data.recoveryCode, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
-	assert.match(r.data.code, /^Ali#[A-Z2-9]{6}$/);
+	assert.match(r.data.code, /^Ali_\d{5}$/);
 	ali.recovery = r.data.recoveryCode;
 	// the same name can't be taken twice (any case)
 	r = await sam.call("/api/signup", { username: "ALI", password: PW });
@@ -149,6 +149,9 @@ test("friend requests: send, get, accept, both see each other", async () => {
 	assert.equal(r.data.outgoing.length, 0);
 	// Zoe adds both, with a friend code for Sam
 	const samCode = (await sam.call("/api/me")).data.code;
+	assert.match(samCode, /^Sam_\d{5}$/, "friend codes look like Sam_12345");
+	r = await zoe.call("/api/friends/request", { name: "Sam_" + String((Number(samCode.slice(4)) + 1) % 100000).padStart(5, "0") });
+	assert.equal(r.status, 404, "a wrong friend code finds no one");
 	r = await zoe.call("/api/friends/request", { name: samCode });
 	assert.equal(r.status, 200, JSON.stringify(r.data));
 	r = await zoe.call("/api/friends/request", { name: "Ali" });
@@ -257,16 +260,61 @@ test("calls ring the friend (only friends who are online)", async () => {
 	ali.send({ type: "call", to: "Stranger", id: "c2", kind: "voice" });
 	const f = await ali.waitFor(e => e.type === "call-failed");
 	assert.equal(f.id, "c2");
-	// voice and screens only ever go through the relay, so friends never see your IP
+	// no TURN relay by default: calls go through the built-in network (friends never see your IP)
 	const t = await ali.call("/api/turn");
 	assert.equal(t.data.policy, "relay");
-	const srv = t.data.iceServers[0];
-	assert.ok(srv.urls.some(u => u.startsWith("turn:staticauth.openrelay.metered.ca")));
-	assert.match(srv.username, /^\d+:aero[0-9a-f]+$/);
-	assert.ok(Number(srv.username.split(":")[0]) > Date.now() / 1000, "the relay login hasn't run out");
-	const crypto = await import("node:crypto");
-	assert.equal(srv.credential, crypto.createHmac("sha1", "openrelayprojectsecret").update(srv.username).digest("base64"));
+	assert.equal(t.data.net, true);
+	assert.deepEqual(t.data.iceServers, []);
 	assert.ok(!JSON.stringify(relay.events).includes("v=0 test"));
+});
+
+test("call voice and screen pictures: to the friend only, locked, and fast to make", async () => {
+	const got = { sam: [], zoe: [] };
+	const offS = sam.net.voice.on(e => got.sam.push(e));
+	const offZ = zoe.net.voice.on(e => got.zoe.push(e));
+	assert.equal(ali.net.voice.start("Sam"), true);
+	assert.equal(sam.net.voice.start("Ali"), true);
+	assert.equal(ali.net.voice.start("Nobody"), false, "only friends");
+	await sleep(400); // the new voice tag gets listened to
+	const sound = new Uint8Array(300).map((_, i) => (i * 7) & 255);
+	const t0 = Date.now();
+	for (let i = 0; i < 10; i++) assert.equal(await ali.net.voice.send("Sam", "call9", 1, sound), true);
+	await until(() => got.sam.filter(e => e.kind === 1).length >= 10);
+	const ms = Date.now() - t0;
+	const e = got.sam.find(x => x.kind === 1);
+	assert.deepEqual([e.scope, e.from, e.id], ["call", "Ali", "call9"]);
+	assert.deepEqual(Array.from(e.payload), Array.from(sound));
+	assert.ok(ms < 4000, "10 sound packets arrive quickly (" + ms + " ms)");
+	// a note and a picture piece
+	await ali.net.voice.send("Sam", "call9", 3, new TextEncoder().encode('{"hello":1}'));
+	await until(() => got.sam.some(x => x.kind === 3));
+	// our own packets don't come back to us, and Zoe (a friend of both, not in the call) gets nothing
+	const aliGot = [];
+	const offA = ali.net.voice.on(x => aliGot.push(x));
+	await ali.net.voice.send("Sam", "call9", 1, sound);
+	await sleep(500);
+	assert.equal(aliGot.length, 0);
+	assert.equal(got.zoe.length, 0);
+	// the relay only sees locked bytes
+	const seen = JSON.stringify(relay.events);
+	assert.ok(!seen.includes("call9") && !seen.includes('"hello"'));
+	// party voice: only party members hear it (the party test below checks joining; here: not in a party = nothing)
+	assert.equal(await zoe.net.voice.partySend(1, sound), false);
+	ali.net.voice.stop("Sam");
+	sam.net.voice.stop("Ali");
+	offS(); offZ(); offA();
+});
+
+test("host world: invites and connection details go to friends only", async () => {
+	ali.send({ type: "world-invite", to: "Sam", id: "w1", world: "Castle" });
+	const inv = await sam.waitFor(e => e.type === "world-invite");
+	assert.deepEqual([inv.from, inv.id, inv.world], ["Ali", "w1", "Castle"]);
+	sam.send({ type: "world-rtc", to: "Ali", id: "w1", data: { sdp: "offer" } });
+	const rtc = await ali.waitFor(e => e.type === "world-rtc");
+	assert.equal(rtc.data.sdp, "offer");
+	ali.send({ type: "world-end", to: "Sam", id: "w1" });
+	await sam.waitFor(e => e.type === "world-end");
+	assert.ok(!JSON.stringify(relay.events).includes("Castle"), "the relay can't read the world's name");
 });
 
 test("the Friends Party: invite, join, chat, play, voice, leave", async () => {

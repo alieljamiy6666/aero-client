@@ -2,6 +2,14 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 2.10.2 | Calls that connect
+x Calls stuck on "Connecting": fixed
++ Calls through the built-in network
++ Screen sharing: a new picture every 2 s
++ Party voice through the built-in network
+* Friend codes look like Ali_93028
+* Faster locking and signing (Chromebooks)
+
 # 2.10.1 | Social, redone
 * Aero Social: new look with animations
 * Add-friend icon, friend code to copy

@@ -6,20 +6,24 @@
      game's Java code does (Social, Calls, Party) but with the built-in network
      (aeronet.js) instead of an Aero server, so accounts, the live connection,
      a direct voice call with screen sharing and the party's voice chat are
-     tested together in a real browser. Add &direct=1 to skip the voice relay
-     (for tests with no internet); without it, calls use the real free relay. -->
+     tested together in a real browser. Calls go through the built-in network
+     (&relay=... picks the relay; without it, the real public relays). Add
+     &direct=1 for WebRTC straight between the two pages (test only; Host World
+     needs it here). -->
 <button id="call">call</button> <button id="answer">answer</button>
 <pre id="log"></pre>
 <script>
 var q = new URLSearchParams(location.search);
-window.AERO_RELAYS = [q.get("relay")];
+if (q.get("relay")) window.AERO_RELAYS = [q.get("relay")];
 if (q.get("direct")) window.AERO_TEST_DIRECT = true; // straight between the two pages (tests on this computer only)
 </script>
 <script src="aeronet.js"></script>
 <script src="calls.js"></script>
 <script src="party.js"></script>
+<script src="world.js"></script>
 <script>
 var token = "", me = "", peer = "", live = 0, callId = null, events = [], party = null, msgs = [];
+var worldInvites = [], worldEvents = [], worldGot = [];
 function log(s) { events.push(s); document.getElementById("log").textContent += s + "\n"; }
 function api(path, body) {
 	return AeroNet.call(body ? "POST" : "GET", path, body ? JSON.stringify(body) : "", token).then(function (r) {
@@ -61,8 +65,24 @@ setInterval(function () {
 		if (m.type === "call-end") AeroCalls.hangup();
 		if (m.type === "party") { party = m.party; AeroParty.peers(voicePeers()); }
 		if (m.type === "party-rtc") AeroParty.signal(m.from, m.data);
+		if (m.type === "world-invite") worldInvites.push(m);
+		if (m.type === "world-rtc") AeroWorld.signal(m.from, m.id, m.data);
 	}
 	while (callId && (s = AeroCalls.take()) !== null) send({ type: "rtc", to: peer, id: callId, data: JSON.parse(s) });
+	while ((s = AeroWorld.take()) !== null) {
+		var w = JSON.parse(s);
+		send({ type: "world-rtc", to: w.to, id: w.id, data: w.data });
+	}
+	while ((s = AeroWorld.event()) !== null) {
+		var ev = JSON.parse(s);
+		worldEvents.push(ev.type + ":" + ev.peer);
+		if (ev.type === "request") AeroWorld.accept(ev.peer); // the host lets friends in (the game checks first)
+	}
+	var who = JSON.parse(AeroWorld.waiting());
+	for (var wi = 0; wi < who.length; wi++) {
+		var pkt;
+		while ((pkt = AeroWorld.recv(who[wi])) !== null) worldGot.push({ from: who[wi], len: pkt.length, first: pkt[0], last: pkt[pkt.length - 1] });
+	}
 	while ((s = AeroParty.take()) !== null) {
 		var o = JSON.parse(s);
 		send({ type: "party-rtc", to: o.to, data: o.data });
@@ -81,6 +101,17 @@ document.getElementById("answer").onclick = function () {
 	});
 };
 window.hangUp = function () { send({ type: "call-end", to: peer, id: callId }); AeroCalls.hangup(); };
+// Host World, the way the game does it: the details for the relay, then join
+function worldIce() {
+	return api("/api/turn").then(function (r) { AeroWorld.setIce(r.data); });
+}
+function packet(n, first, last) {
+	var a = new Int8Array(n);
+	for (var i = 0; i < n; i++) a[i] = (i * 31) & 127;
+	a[0] = first;
+	a[n - 1] = last;
+	return a;
+}
 function joinVoice() {
 	return api("/api/turn").then(function (r) {
 		var j = r.data;

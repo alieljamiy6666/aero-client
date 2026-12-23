@@ -5,9 +5,11 @@
 //   node tests/browser/netcalls.mjs
 //
 // Uses tests/browser/nettest.html (a stand-in for the game's Java code) and
-// tests/net/minirelay.mjs (a tiny relay, so no internet is needed). Calls go
-// straight between the two pages here; with REAL_RELAY=1 they go through the
-// real free voice relay (Open Relay) like in the game, which needs internet.
+// tests/net/minirelay.mjs (a tiny relay, so no internet is needed). Calls,
+// screen sharing and party voice go through the built-in network, like in the
+// game. REAL_RELAY=1: through the real public relays (needs internet).
+// CALL_MODE=direct: WebRTC straight between the pages instead (test only), and
+// Host World's connection (which needs WebRTC) is tested too.
 
 import http from "node:http";
 import fs from "node:fs";
@@ -31,6 +33,7 @@ const files = {
 	"/aeronet.js": [path.join(assets, "aeronet.js"), "text/javascript"],
 	"/calls.js": [path.join(assets, "calls.js"), "text/javascript"],
 	"/party.js": [path.join(assets, "party.js"), "text/javascript"],
+	"/world.js": [path.join(assets, "world.js"), "text/javascript"],
 };
 const web = http.createServer((req, res) => {
 	const f = files[req.url.split("?")[0]];
@@ -45,7 +48,10 @@ const web = http.createServer((req, res) => {
 await new Promise(r => web.listen(8095, r));
 const relay = await startRelay(7452);
 const REAL = process.env.REAL_RELAY === "1";
-console.log(REAL ? "Calls through the real free voice relay (your IP hidden):" : "Calls straight between the pages (test only):");
+const DIRECT = process.env.CALL_MODE === "direct";
+console.log(DIRECT ? "Calls straight between the pages (test only), and Host World's connection:"
+	: REAL ? "Calls through the built-in network, on the real public relays (your IP hidden):"
+		: "Calls through the built-in network (a local test relay):");
 
 const browser = await pw.chromium.launch({
 	channel: process.env.CI ? "chrome" : undefined,
@@ -58,7 +64,7 @@ const errors = [];
 const open = async () => {
 	const p = await ctx.newPage();
 	p.on("pageerror", e => errors.push(e.message));
-	await p.goto("http://localhost:8095/nettest.html?relay=" + encodeURIComponent(relay.url) + (REAL ? "" : "&direct=1"));
+	await p.goto("http://localhost:8095/nettest.html?x=1" + (REAL ? "" : "&relay=" + encodeURIComponent(relay.url)) + (DIRECT ? "&direct=1" : ""));
 	return p;
 };
 let ok = true;
@@ -107,14 +113,26 @@ try {
 	await B.click("#answer");
 	await A.waitForFunction(() => AeroCalls.state() === "connected", null, { timeout: 20000 });
 	await B.waitForFunction(() => AeroCalls.state() === "connected", null, { timeout: 20000 });
-	const how = await A.evaluate(() => api("/api/turn").then(r => r.data.policy));
-	check(REAL ? "the call connects through the voice relay (policy: " + how + ")" : "the call connects", !REAL || how === "relay");
-	await B.waitForFunction(() => AeroCalls.watching(), null, { timeout: 15000 });
-	check("the shared screen shows up", await B.evaluate(() => !!document.querySelector("video")));
-	await A.waitForFunction(() => !!document.querySelector("audio"), null, { timeout: 10000 }).catch(() => {});
-	await B.waitForFunction(() => !!document.querySelector("audio"), null, { timeout: 10000 }).catch(() => {});
-	check("sound plays on both sides", await A.evaluate(() => !!document.querySelector("audio"))
-		&& await B.evaluate(() => !!document.querySelector("audio")));
+	const via = await A.evaluate(() => AeroCalls.via());
+	check("the call connects (" + (via === "net" ? "through the built-in network" : "straight, test only") + ")",
+		via === (DIRECT ? "rtc" : "net"));
+	await B.waitForFunction(() => AeroCalls.watching(), null, { timeout: 20000 });
+	check("the shared screen shows up" + (DIRECT ? "" : " (as pictures)"), await B.evaluate(d => d
+		? !!document.querySelector("video") : !!(document.querySelector("img") && document.querySelector("img").src), DIRECT));
+	if (DIRECT) {
+		await A.waitForFunction(() => !!document.querySelector("audio"), null, { timeout: 10000 }).catch(() => {});
+		await B.waitForFunction(() => !!document.querySelector("audio"), null, { timeout: 10000 }).catch(() => {});
+		check("sound plays on both sides", await A.evaluate(() => !!document.querySelector("audio"))
+			&& await B.evaluate(() => !!document.querySelector("audio")));
+	} else {
+		// Chrome's test microphone beeps: each side should hear the other
+		const hearA = await A.waitForFunction(() => AeroCalls.hearing(), null, { timeout: 15000 }).then(() => true, () => false);
+		const hearB = await B.waitForFunction(() => AeroCalls.hearing(), null, { timeout: 15000 }).then(() => true, () => false);
+		const d = await B.evaluate(() => AeroNet.debug());
+		check("each side hears the other (" + d.voiceIn + " voice packets in)", hearA && hearB);
+		const cid = await A.evaluate(() => callId);
+		check("the relay only saw locked sound (not even the call's id)", !!cid && !JSON.stringify(relay.events).includes(cid));
+	}
 	await A.evaluate(() => hangUp());
 	await B.waitForFunction(() => events.includes("got call-end"), null, { timeout: 10000 });
 	check("hanging up ends it on both sides", await B.evaluate(() => AeroCalls.state()) === "ended");
@@ -131,6 +149,31 @@ try {
 	check("party voice chat connects", true);
 	await B.waitForFunction(n => JSON.parse(AeroParty.talking()).includes(n.toLowerCase()) || JSON.parse(AeroParty.talking()).includes(n),
 		nameA, { timeout: 10000 }).then(() => check("B hears A talking", true), () => check("B hears A talking", false));
+
+	// Host World: A hosts, B joins, and game packets (up to the 65280-byte pieces the game sends) go both ways
+	// (WebRTC: only in the direct test mode here)
+	if (DIRECT) {
+	await A.evaluate(n => { send({ type: "world-invite", to: n, id: "world-test1", world: "Castle" }); }, nameB);
+	await B.waitForFunction(() => worldInvites.length > 0, null, { timeout: 10000 });
+	const winv = await B.evaluate(() => worldInvites[0]);
+	check("the friend gets the world invite", winv.from === nameA && winv.world === "Castle");
+	await A.evaluate(() => worldIce());
+	await B.evaluate(([h, id]) => worldIce().then(() => AeroWorld.join(h, id)), [nameA, "world-test1"]);
+	await A.waitForFunction(n => worldEvents.includes("open:" + n), nameB, { timeout: 25000 });
+	await B.waitForFunction(n => worldEvents.includes("open:" + n), nameA, { timeout: 25000 });
+	check("the world connection opens" + (REAL ? " through the relay" : ""), true);
+	await A.evaluate(n => { [10, 60000, 65280].forEach((len, i) => AeroWorld.send(n, packet(len, i, 100 + i))); }, nameB);
+	await B.evaluate(n => { AeroWorld.send(n, packet(1234, 7, 77)); }, nameA);
+	await B.waitForFunction(() => worldGot.length >= 3, null, { timeout: 15000 });
+	await A.waitForFunction(() => worldGot.length >= 1, null, { timeout: 15000 });
+	const gotB = await B.evaluate(() => worldGot), gotA = await A.evaluate(() => worldGot);
+	check("game packets arrive whole and in order (10, 60000, 65280 bytes)",
+		JSON.stringify(gotB.map(g => [g.len, g.first, g.last])) === JSON.stringify([[10, 0, 100], [60000, 1, 101], [65280, 2, 102]]));
+	check("and back from the friend", gotA.length === 1 && gotA[0].len === 1234 && gotA[0].last === 77);
+	await A.evaluate(n => AeroWorld.close(n), nameB);
+	await B.waitForFunction(n => worldEvents.includes("closed:" + n), nameA, { timeout: 15000 });
+	check("stopping hosting closes the friend's connection", true);
+	}
 
 	// a stranger can't call
 	const C = await open();

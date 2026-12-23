@@ -100,6 +100,29 @@ export function liveMessage(hub, conn, text) {
 			hub.liveSend(them.id, out);
 			return;
 		}
+		case "world-invite":
+		case "world-rtc":
+		case "world-end": {
+			// Host World: invites and connection details for a shared world, only between friends
+			if (typeof m.id !== "string" || !CALL_ID.test(m.id)) {
+				return;
+			}
+			const them = accountByName(hub, m.to);
+			if (!them || !areFriends(hub, me.id, them.id) || blockedEitherWay(hub, me.id, them.id)) {
+				return;
+			}
+			const out = { type: m.type, from: me.username, id: m.id };
+			if (m.type === "world-invite") {
+				out.world = typeof m.world === "string" ? m.world.slice(0, 64) : "";
+			} else if (m.type === "world-rtc") {
+				if (!m.data || typeof m.data !== "object") {
+					return;
+				}
+				out.data = m.data;
+			}
+			hub.liveSend(them.id, out);
+			return;
+		}
 		case "party-rtc": {
 			// party voice chat: connection details, only between two people in the same party's voice chat
 			const them = accountByName(hub, m.to);

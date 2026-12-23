@@ -34,8 +34,10 @@ deliver it.
   with your recovery code). The relays can't open it.
 - Use a **good password** (8+ characters, not "password123"). Like any
   password, a weak one could be guessed.
-- You get a **friend code** like `Ali#K7Q2M9`. If two players have the same
-  name, add a friend with their code.
+- You get a **friend code** like `Ali_93028`: your name and 5 numbers that
+  come from your account's random key (so no one can copy them onto another
+  account). If two players have the same name, add a friend with their code.
+  Old codes like `Ali#K7Q2M9` still work.
 - Changing your password and "Forgot password" (with the recovery code) both
   work. Your friends and chats come back when you log in on another computer.
 
@@ -47,7 +49,7 @@ deliver it.
 | | Who your friends are, your groups, who you block |
 | | When you're online and your status, only for friends |
 | | Calls ringing, the party, party chat |
-| | Your internet address (IP): calls go through a relay, so friends never see it |
+| | Your internet address (IP): calls go through the relays, so friends never see it |
 
 There's no "report" button anymore (there's no one to report to): reporting
 someone **blocks** them.
@@ -58,14 +60,21 @@ someone **blocks** them.
   join the party's voice chat, Aero Client asks, and your browser asks to use
   your microphone or which screen to share.
 - **Your internet address (IP) stays hidden.** Voice and screens never go
-  straight to your friend: they always go through a free voice relay
-  ([Open Relay](https://www.metered.ca/tools/openrelay/) by Metered), so your
-  friend only ever sees the relay's address, never yours. The sound and
-  picture are locked end to end, so the relay can't listen or watch.
-- Open Relay needs no sign-up: Aero Client makes a short-lived login for it in
-  your browser. It's free (shared, about 20 GB a month), so if it's ever busy
-  or down, calls say they couldn't connect, and nothing else breaks.
-  Messages, groups and the party don't use it.
+  straight to your friend. They go through the **built-in network**, the same
+  free relays as your messages, so your friend never sees your address.
+- **Built in:** no account, no sign-up, no settings. If messages work, calls
+  work. (Since 2.10.2. Before that, calls used a free voice relay, Open Relay,
+  whose shared login stopped working, so calls got stuck on "connecting".)
+- **Voice** is squeezed small (Opus, about 16 kbit/s; plain 8 kHz sound in
+  browsers without Opus) and sent in pieces of about 0.2 seconds, only while
+  you talk. Each piece is locked with a key only you and your friend have
+  (for the party: only party members), so the relays can't listen. Expect a
+  small delay, about half a second, like a walkie-talkie.
+- **Screen sharing** sends a picture of your screen every couple of seconds
+  (a small JPEG, locked the same way), like a fast slideshow. Real video is
+  too big for these relays.
+- Each piece of sound goes to 3 relays (not all of them, to be kind to these
+  free relays), and nothing is sent while you're quiet.
 - Don't want calls at all? Turn off **Voice Calls** in Aero Social's settings:
   your mic and screen are never used for calls, and calls to you aren't
   answered.
@@ -82,9 +91,12 @@ Client won't try to get around a school's filter.
   test relay (accounts, friends, chats, groups, pictures, calls ringing, the
   party, remove and block, password change and recovery).
 - `node tests/browser/netcalls.mjs`: real Chrome pages make accounts, chat,
-  have a voice call with screen sharing, and join party voice. With
-  `REAL_RELAY=1` the calls go through the real free voice relay (GitHub runs
-  this on every build).
+  have a voice call with screen sharing (Chrome's test microphone beeps, and
+  each side must hear the other), and join party voice. With `REAL_RELAY=1`
+  it all goes through the real public relays (GitHub runs this on every
+  build). `CALL_MODE=direct` tests the WebRTC way instead (used by someone's
+  own TURN relay, and by Host World).
 - `node tests/browser/netgame.mjs URL`: the real game with no server.
-- `node tests/net/publiccheck.mjs`: checks the real public relays (GitHub runs
-  it on every build and shows a table in the job summary).
+- `node tests/net/publiccheck.mjs`: checks the real public relays, including
+  whether they pass on voice (5 small messages a second). GitHub runs it on
+  every build and shows a table in the job summary.

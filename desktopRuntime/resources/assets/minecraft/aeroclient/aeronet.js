@@ -117,6 +117,26 @@
 		}
 		return r;
 	}
+	// k * G with a table made once (64 rows of 16 points): about 4x faster than mulG(k), for Chromebooks
+	let GTAB = null;
+	function mulG(k) {
+		if (!GTAB) {
+			GTAB = [];
+			let base = G;
+			for (let w = 0; w < 64; w++) {
+				const row = [[0n, 1n, 0n]];
+				for (let j = 1; j < 16; j++) row.push(add(row[j - 1], base));
+				GTAB.push(row);
+				for (let d = 0; d < 4; d++) base = dbl(base);
+			}
+		}
+		let r = [0n, 1n, 0n];
+		for (let w = 0; k > 0n; w++, k >>= 4n) {
+			const j = Number(k & 15n);
+			if (j) r = add(r, GTAB[w][j]);
+		}
+		return r;
+	}
 	function affine(p) {
 		if (p[2] === 0n) return null;
 		const zi = inv(p[2]), zi2 = zi * zi % P;
@@ -188,17 +208,17 @@
 	function pubOf(sk32) {
 		const d = bigOf(sk32);
 		if (d <= 0n || d >= N) throw new Error("bad key");
-		return bytesOf(affine(mul(G, d))[0]);
+		return bytesOf(affine(mulG(d))[0]);
 	}
 	async function sign(msg, sk32) {
 		const d0 = bigOf(sk32);
-		const Pt = affine(mul(G, d0));
+		const Pt = affine(mulG(d0));
 		const d = (Pt[1] & 1n) === 0n ? d0 : N - d0;
 		const px = bytesOf(Pt[0]);
 		const t = bytesOf(d ^ bigOf(await taggedHash("BIP0340/aux", rand(32))));
 		const k0 = bigOf(await taggedHash("BIP0340/nonce", t, px, msg)) % N;
 		if (k0 === 0n) throw new Error("bad nonce");
-		const R = affine(mul(G, k0));
+		const R = affine(mulG(k0));
 		const k = (R[1] & 1n) === 0n ? k0 : N - k0;
 		const rx = bytesOf(R[0]);
 		const e = bigOf(await taggedHash("BIP0340/challenge", rx, px, msg)) % N;
@@ -210,11 +230,31 @@
 			const r = bigOf(sig.subarray(0, 32)), s = bigOf(sig.subarray(32, 64));
 			if (r >= P || s >= N) return false;
 			const e = bigOf(await taggedHash("BIP0340/challenge", sig.subarray(0, 32), pk32, msg)) % N;
-			const R = affine(add(mul(G, s), mul(Pt, N - e)));
+			const R = affine(add(mulG(s), mul(Pt, N - e)));
 			return !!R && (R[1] & 1n) === 0n && R[0] === r;
 		} catch (err) {
 			return false;
 		}
+	}
+	/** A throwaway signer whose point is worked out once: for many small live events (voice, screen pictures). */
+	function fastSigner() {
+		const sk = newSecret(), d0 = bigOf(sk), Pt = affine(mulG(d0));
+		return { pub: hex(bytesOf(Pt[0])), px: bytesOf(Pt[0]), d: (Pt[1] & 1n) === 0n ? d0 : N - d0 };
+	}
+	async function signFast(msg, sg) {
+		const t = bytesOf(sg.d ^ bigOf(await taggedHash("BIP0340/aux", rand(32))));
+		const k0 = bigOf(await taggedHash("BIP0340/nonce", t, sg.px, msg)) % N;
+		if (k0 === 0n) throw new Error("bad nonce");
+		const R = affine(mulG(k0));
+		const k = (R[1] & 1n) === 0n ? k0 : N - k0;
+		const rx = bytesOf(R[0]);
+		const e = bigOf(await taggedHash("BIP0340/challenge", rx, sg.px, msg)) % N;
+		return concat(rx, bytesOf(mod(k + e * sg.d, N)));
+	}
+	async function fastEvent(sg, kind, tags, content) {
+		const created_at = secs();
+		const id = hex(await sha256(utf8(JSON.stringify([0, sg.pub, created_at, kind, tags, content]))));
+		return { id, pubkey: sg.pub, created_at, kind, tags, content, sig: hex(await signFast(unhex(id), sg)) };
 	}
 	/** The shared secret of my key and their public key (x of sk * their point). */
 	function ecdh(sk32, pk32) {
@@ -244,7 +284,8 @@
 	const tagOf = (ev, name) => { const t = (ev.tags || []).find(x => x[0] === name); return t ? t[1] : null; };
 
 	// export the pieces the tests check
-	const crypto_ = { pubOf, sign, verify, ecdh, sha256, hex, unhex, lock, unlock, makeEvent, eventOk, pbkdf2, hkdf, hmac };
+	const crypto_ = { pubOf, sign, verify, ecdh, sha256, hex, unhex, lock, unlock, makeEvent, eventOk, pbkdf2, hkdf, hmac,
+		fastSigner, fastEvent };
 
 	// ---------------- the relays ----------------
 
@@ -356,6 +397,20 @@
 					for (const r of relays) send(r, ["EVENT", ev]);
 				});
 			},
+			/**
+			 * Sends an event to a few open relays without waiting for an answer: for voice and screen pictures (many
+			 * small live events, so not to every relay). A relay that's behind gets skipped (old sound is no use).
+			 */
+			publishSome(ev, n) {
+				const text = JSON.stringify(["EVENT", ev]);
+				let sent = 0;
+				for (const r of relays) {
+					if (sent >= n) break;
+					if (!r.open || (r.ws.bufferedAmount || 0) > 200000) continue;
+					try { r.ws.send(text); sent++; } catch (e) {}
+				}
+				return sent;
+			},
 			/** Keeps a subscription open (on every relay, also after reconnecting). */
 			sub(filters, onEvent, onEose) {
 				const id = "a" + (++seq).toString(36) + hex(rand(3));
@@ -402,7 +457,7 @@
 	root.AeroNetCrypto = crypto_;
 	const parts = { RelayPool, DEFAULT_RELAYS, lock, unlock, lockJson, unlockJson, hkdf, hmac, sha256, pbkdf2,
 		hex, unhex, b64, unb64, utf8, unutf8, rand, concat, newSecret, pubOf, ecdh, sign, verify, makeEvent, eventOk,
-		tagOf, now, secs };
+		tagOf, now, secs, fastSigner, fastEvent };
 	root.AeroNetParts = parts;
 
 	// =====================================================================
@@ -410,6 +465,8 @@
 	// =====================================================================
 
 	const KIND_MSG = 4444, KIND_CHUNK = 4445, KIND_LIVE = 24444, KIND_APP = 30078;
+	const VOICE_RELAYS = 3; // voice goes to this many relays (not all: it's many small events)
+	const voiceListeners = [];
 	const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 	const MAX_FRIENDS = 200, MAX_TEXT = 500, MAX_GROUP = 24, MAX_GROUPS = 20, MAX_PARTY = 8, PAGE = 50;
 	const MAX_MEDIA = 1536 * 1024, CHUNK = 24 * 1024;
@@ -475,12 +532,37 @@
 		return s;
 	}
 	const normCode = c => String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+	/**
+	 * Your friend code: 5 numbers that come from your account's key (which is random), like Ali_93028.
+	 * Names aren't unique here, so the code tells two "Sam"s apart; it can't be copied onto another
+	 * account, because it comes from the key itself.
+	 */
+	const codeOf = pk => String(parseInt(String(pk).slice(0, 8), 16) % 100000).padStart(5, "0");
 	async function friendCode(pk) {
+		return codeOf(pk);
+	}
+	/** The 6-letter codes from before 2.10.2 (Ali#K7Q2M9): still found, so old profiles keep working. */
+	async function oldFriendCode(pk) {
 		const h = await sha256(utf8("aero-code|" + pk));
 		let s = "";
 		for (let i = 0; i < 6; i++) s += B32[h[i] % 32];
 		return s;
 	}
+	const withCode = (name, code) => name + "_" + code;
+	/**
+	 * What someone typed: "Sam", "Sam_12345" (name and friend code) or the old "Sam#K7Q2M9".
+	 * "plain" is set when it could also just be a name (names can have _ and numbers in them).
+	 */
+	function splitCode(raw) {
+		raw = String(raw || "").trim();
+		let m = /^(.+)#([A-Za-z0-9]{4,8})$/.exec(raw);
+		if (m) return { name: m[1], code: normCode(m[2]), plain: "" };
+		m = /^(.+)_(\d{5})$/.exec(raw);
+		if (m && NAME_RE.test(m[1])) return { name: m[1], code: m[2], plain: NAME_RE.test(raw) ? raw : "" };
+		return { name: raw, code: "", plain: "" };
+	}
+	/** Does this account (key pk, stored code c) have this code? New 5-number codes, or an old stored one. */
+	const codeMatches = (pk, c, code) => !code || codeOf(pk) === code || (!!c && c === code);
 	const inboxTag = async pk => hex(await sha256(utf8("aero-inbox|" + pk)));
 	const tagFrom = async (key, what) => hex(await hmac(key, utf8(what)));
 
@@ -523,8 +605,9 @@
 		for (const ev of byPk.values()) {
 			try {
 				const p = JSON.parse(ev.content);
-				if (!p.deleted && lower(p.name) === lower(name) && p.code === await friendCode(ev.pubkey)) {
-					out.push({ pk: ev.pubkey, name: p.name, code: p.code });
+				if (!p.deleted && lower(p.name) === lower(name)
+					&& (p.code === codeOf(ev.pubkey) || p.code === await oldFriendCode(ev.pubkey))) {
+					out.push({ pk: ev.pubkey, name: p.name, code: codeOf(ev.pubkey), old: p.code });
 				}
 			} catch (e) {}
 		}
@@ -619,7 +702,7 @@
 		if (!sent[0] || !sent[2]) return OFFLINE;
 		saveLocal(pk, st, await stateLockOf(sk));
 		log("signed up");
-		return ok({ token: tokenOf(name, sk), username: name, recoveryCode: recovery, code: name + "#" + code });
+		return ok({ token: tokenOf(name, sk), username: name, recoveryCode: recovery, code: withCode(name, code) });
 	}
 
 	async function login(b) {
@@ -734,6 +817,10 @@
 		this.liveSince = secs();
 		this.sendTimes = [];
 		this.lastAskReply = 0;
+		this.voiceWith = new Set(); // friends you're in a call with (their voice tag is listened to)
+		this.partyVoice = false; // in the party's voice chat (its voice tag is listened to)
+		this.vtags = new Map(); // pk -> voice tag
+		this.vsigner = null;
 	}
 	const SP = Session.prototype;
 
@@ -758,9 +845,11 @@
 		if (this.historyP) await this.historyP; // old messages first, so the chat list is right straight away
 		this.beatTimer = setInterval(() => this.tick(), 5000);
 		this.beat(true);
-		if (now() - (st.profileAt || 0) > 86400000) { // keep people able to find you
+		// keep people able to find you (and put up the new 5-number friend code once, for accounts from before 2.10.2)
+		if (now() - (st.profileAt || 0) > 86400000 || st.code !== this.code) {
 			if (await publishProfile(this.sk, this.name, this.code)) {
 				st.profileAt = now();
+				st.code = this.code;
 				this.save();
 			}
 		}
@@ -814,19 +903,22 @@
 		if (pk === this.pk) return this.name;
 		const c = this.contacts.get(pk);
 		if (!c) return "Someone";
-		return (this.nameCount.get(lower(c.n)) || 0) > 1 && c.c ? c.n + "#" + c.c : c.n;
+		return (this.nameCount.get(lower(c.n)) || 0) > 1 ? withCode(c.n, codeOf(pk)) : c.n;
 	};
-	/** "Sam" or "Sam#K7Q2M9" to a key, among people you know (in "which" lists, or all). */
+	/** "Sam" or "Sam_12345" (or the old "Sam#K7Q2M9") to a key, among people you know (in "which" lists, or all). */
 	SP.resolve = function (name, which) {
-		const raw = String(name || "").trim();
-		const i = raw.indexOf("#");
-		const n = lower(i >= 0 ? raw.slice(0, i) : raw), code = i >= 0 ? normCode(raw.slice(i + 1)) : "";
-		const found = [];
-		for (const [pk, v] of this.contacts) {
-			if (lower(v.n) !== n || (code && v.c !== code)) continue;
-			if (which && !which.some(m => m[pk])) continue;
-			found.push(pk);
-		}
+		const find = (n, code) => {
+			const found = [];
+			for (const [pk, v] of this.contacts) {
+				if (lower(v.n) !== lower(n) || !codeMatches(pk, v.c, code)) continue;
+				if (which && !which.some(m => m[pk])) continue;
+				found.push(pk);
+			}
+			return found;
+		};
+		const sc = splitCode(name);
+		let found = find(sc.name, sc.code);
+		if (!found.length && sc.plain) found = find(sc.plain, "");
 		return found.length === 1 ? found[0] : found.length > 1 ? "?" : null;
 	};
 
@@ -858,9 +950,14 @@
 			t.set(await tagFrom(k, "group-tag"), { t: "g", gid: Number(id), key: k });
 		}
 		if (this.party) t.set(this.party.tag, { t: "pt", key: this.party.key });
+		// voice and screen pictures: only while in a call with that friend, or in the party's voice chat
+		for (const pk of this.voiceWith) {
+			if (st.friends[pk]) t.set(await this.voiceTag(pk), { t: "dmv", pk, key: await this.dmKey(pk) });
+		}
+		if (this.party && this.partyVoice) t.set(this.party.vtag, { t: "pv", key: this.party.key });
 		this.tags = t;
 		const stored = [], live = [];
-		for (const [tag, v] of t) (v.t === "dml" || v.t === "pr" || v.t === "pt" ? live : stored).push(tag);
+		for (const [tag, v] of t) (v.t === "dml" || v.t === "pr" || v.t === "pt" || v.t === "dmv" || v.t === "pv" ? live : stored).push(tag);
 		const sig = stored.slice().sort().join() + "|" + live.slice().sort().join();
 		if (sig === this.subSig || this.closed) return;
 		this.subSig = sig;
@@ -901,6 +998,7 @@
 		if (this.seen.size > 20000) this.seen.clear();
 		const tag = tagOf(ev, "z"), info = this.tags.get(tag);
 		if (!info) return;
+		if (info.t === "dmv" || info.t === "pv") return this.voiceIn(info, ev);
 		let key = info.key;
 		try {
 			if (info.t === "in") key = await hkdf(ecdh(this.sk, unhex(ev.pubkey)), "inbox");
@@ -986,7 +1084,7 @@
 				unread: this.unread(chat), last: last ? last.at : 0, preview: this.preview(last) };
 		});
 		skins[this.name] = st.skin | 0;
-		return { me: this.name, code: this.name + "#" + this.code, status: st.status || "", friends, incoming: list(st.incoming),
+		return { me: this.name, code: withCode(this.name, this.code), status: st.status || "", friends, incoming: list(st.incoming),
 			outgoing: list(st.outgoing), blocked: Object.keys(st.blocked).map(pk => this.disp(pk)).sort(), groups, skins,
 			maxGroup: MAX_GROUP };
 	};
@@ -1141,10 +1239,10 @@
 
 	SP.request = async function (b) {
 		const raw = String(b.name || "").trim();
-		const i = raw.indexOf("#");
-		const name = i >= 0 ? raw.slice(0, i) : raw, code = i >= 0 ? normCode(raw.slice(i + 1)) : "";
-		if (checkName(name)) return bad(400, "Type their name, like Sam or Sam#K7Q2M9.");
-		if (lower(name) === lower(this.name) && (!code || code === this.code)) return bad(400, "That's you!");
+		const sc = splitCode(raw);
+		let name = sc.name, code = sc.code;
+		if (checkName(name)) return bad(400, "Type their name, like Sam or Sam_12345.");
+		if (lower(name) === lower(this.name) && codeMatches(this.pk, "", code)) return bad(400, "That's you!");
 		const st = this.st;
 		let pk = this.resolve(raw, [st.friends, st.incoming, st.outgoing]);
 		if (pk && pk !== "?") {
@@ -1159,13 +1257,15 @@
 			return bad(400, "You have " + MAX_FRIENDS + " friends, the most there can be. Remove one first.");
 		}
 		if (!(await connected())) return OFFLINE;
-		let found = await findProfiles(name);
-		if (code) found = found.filter(p => p.code === code);
-		found = found.filter(p => p.pk !== this.pk);
+		let found = (await findProfiles(name)).filter(p => codeMatches(p.pk, p.old, code) && p.pk !== this.pk);
+		if (!found.length && sc.plain) { // "Ali_12345" can also just be someone's name
+			const asName = (await findProfiles(sc.plain)).filter(p => p.pk !== this.pk);
+			if (asName.length) { found = asName; name = sc.plain; code = ""; }
+		}
 		if (!found.length) return bad(404, code ? "No one has that friend code. Check it and try again."
 			: "There's no Aero account called " + name + ".");
 		if (found.length > 1) return bad(409, "More than one player is called " + name
-			+ ". Ask them for their friend code (like " + name + "#K7Q2M9).");
+			+ ". Ask them for their friend code (like " + withCode(name, "12345") + ").");
 		const p = found[0];
 		if (st.blocked[p.pk]) delete st.blocked[p.pk];
 		st.outgoing[p.pk] = { n: p.name, c: p.code, at: now() };
@@ -1500,11 +1600,82 @@
 				this.emit({ type: "party-invite", party: id, from: name, size: b.size | 0 });
 			} else if (k === "pdec") {
 				this.emit({ type: "party-declined", name });
+			} else if (k === "winv" || k === "wrtc" || k === "wend") {
+				// Host World: an invite to a friend's world, its connection details, or "the world closed"
+				const e = { type: k === "winv" ? "world-invite" : k === "wrtc" ? "world-rtc" : "world-end", from: name,
+					id: String(b.id || "").slice(0, 40) };
+				if (k === "winv") e.world = clean(b.world, 64);
+				if (k === "wrtc") e.data = b.data;
+				this.emit(e);
 			}
 			return;
 		}
 		if (info.t === "pt") {
 			this.partyEvent(from, b);
+		}
+	};
+
+	// ---------------- voice and screen pictures (calls and party voice, with no TURN relay) ----------------
+	//
+	// Small live events on their own tags: "dm-voice" for you and one friend, "party-voice" for a party. They're
+	// locked with AES-GCM by that pair's (or party's) key, so only that friend (or party) can open them, and opening
+	// one proves it came from them: no second signature to check (that's what makes it light enough for a
+	// Chromebook). Inside: [1][kind][id length][call id][sender length][sender][data]. kind 1 = sound (AeroVoice
+	// packets), 2 = a piece of a screen picture, 3 = a small JSON note ("hello", "stopped sharing").
+
+	SP.voiceTag = async function (pk) {
+		let t = this.vtags.get(pk);
+		if (!t) {
+			t = await tagFrom(await this.dmKey(pk), "dm-voice");
+			this.vtags.set(pk, t);
+		}
+		return t;
+	};
+	SP.voiceSend = async function (scope, pk, id, kind, payload, relays) {
+		let key, tag;
+		if (scope === "call") {
+			if (!this.st.friends[pk]) return false;
+			key = await this.dmKey(pk);
+			tag = await this.voiceTag(pk);
+		} else {
+			const p = this.party;
+			if (!p || !p.joined) return false;
+			key = p.key;
+			tag = p.vtag;
+		}
+		const idb = utf8(String(id || "").slice(0, 40)), fb = utf8(this.pk.slice(0, 16));
+		const data = concat(new Uint8Array([1, kind & 255, idb.length]), idb, new Uint8Array([fb.length]), fb,
+			payload instanceof Uint8Array ? payload : new Uint8Array(payload || 0));
+		if (!this.vsigner) this.vsigner = fastSigner();
+		const ev = await fastEvent(this.vsigner, KIND_LIVE, [["z", tag]], await lock(key, data));
+		stats.voiceOut++;
+		return getPool().publishSome(ev, relays || VOICE_RELAYS) > 0;
+	};
+	SP.voiceIn = async function (info, ev) {
+		if (ev.created_at < secs() - 15) return; // old sound is no use
+		let data;
+		try { data = await unlock(info.key, ev.content); } catch (e) { return; }
+		if (data.length < 5 || data[0] !== 1) return;
+		const kind = data[1];
+		let o = 2;
+		const idLen = data[o++];
+		const id = unutf8(data.subarray(o, o + idLen));
+		o += idLen;
+		const fromLen = data[o++];
+		const fromPart = unutf8(data.subarray(o, o + fromLen));
+		o += fromLen;
+		if (fromPart.length < 16 || this.pk.startsWith(fromPart)) return; // our own, coming back
+		let from = null;
+		if (info.t === "dmv") {
+			if (info.pk.startsWith(fromPart) && !this.st.blocked[info.pk]) from = info.pk;
+		} else if (this.party) {
+			for (const k of this.party.members.keys()) if (k.startsWith(fromPart)) from = k;
+		}
+		if (!from) return;
+		stats.voiceIn++;
+		const e = { scope: info.t === "dmv" ? "call" : "party", from: this.disp(from), id, kind, payload: data.slice(o) };
+		for (const fn of voiceListeners.slice()) {
+			try { fn(e); } catch (err) { log("voice listener: " + err); }
 		}
 	};
 
@@ -1587,8 +1758,8 @@
 		this.partySend(Object.assign({ k: "ps", id: p.id, leader: p.leader, seq: p.seq, members }, extra || {}));
 	};
 	SP.newParty = async function (id, key, leader) {
-		const p = { id, key, tag: await tagFrom(key, "party"), leader, seq: 0, members: new Map(), joined: false,
-			lastState: now(), lastBeat: 0 };
+		const p = { id, key, tag: await tagFrom(key, "party"), vtag: await tagFrom(key, "party-voice"), leader, seq: 0,
+			members: new Map(), joined: false, lastState: now(), lastBeat: 0 };
 		this.party = p;
 		await this.rebuildTags();
 		return p;
@@ -1871,6 +2042,15 @@
 			if (to) this.partySend({ k: "pr", id: p.id, to, data: o.data });
 			return;
 		}
+		if (type === "world-invite" || type === "world-rtc" || type === "world-end") {
+			const pk = this.resolve(o.to, [this.st.friends]);
+			if (!pk || pk === "?") return;
+			const body = { k: type === "world-invite" ? "winv" : type === "world-rtc" ? "wrtc" : "wend", id: String(o.id || "").slice(0, 40) };
+			if (type === "world-invite") body.world = clean(o.world, 64);
+			if (type === "world-rtc") body.data = o.data;
+			this.publishLive(pk, body);
+			return;
+		}
 		if (type === "call" || type === "call-answer" || type === "call-end" || type === "rtc") {
 			const pk = this.resolve(o.to, [this.st.friends]);
 			if (!pk || pk === "?") {
@@ -1892,37 +2072,31 @@
 
 	// ---------------- the requests ----------------
 
-	// Calls, screen sharing and party voice ONLY go through a relay (TURN, policy "relay"), so friends never
-	// see your internet address (IP): they only see the relay's. The sound and picture are locked end to end
-	// (WebRTC's DTLS-SRTP), so the relay can't listen or watch. Open Relay (by Metered) is free and needs no
-	// sign-up: its "static auth" secret is public, and this makes a short-lived login from it, the standard
-	// TURN REST API way (user = "expiry:name", password = base64(HMAC-SHA1(secret, user))).
-	const OPEN_RELAY = { host: "staticauth.openrelay.metered.ca", secret: "openrelayprojectsecret" };
-
-	async function turnServers() {
-		// your own relay instead: localStorage "aeroTurn" = a JSON list of iceServers (or window.AERO_TURN)
+	// Calls, screen sharing and party voice never go straight between two computers, so friends never see your
+	// internet address (IP). They go through the built-in network ("net": see SP.voiceSend), the same free
+	// relays as chat, locked so only your friend (or party) can open them. (Open Relay's shared free login
+	// stopped working in 2026, and every other TURN relay needs an account, so there's none by default.)
+	function turnServers() {
+		// someone's own TURN relay, if they want one: localStorage "aeroTurn" = a JSON list of iceServers (or window.AERO_TURN)
 		try {
 			const v = root.localStorage && root.localStorage.getItem("aeroTurn");
 			const l = v ? JSON.parse(v) : null;
 			if (Array.isArray(l) && l.length) return l;
 		} catch (e) {}
 		if (Array.isArray(root.AERO_TURN) && root.AERO_TURN.length) return root.AERO_TURN;
-		const user = (secs() + 6 * 3600) + ":aero" + hex(rand(4));
-		const k = await subtle.importKey("raw", utf8(OPEN_RELAY.secret), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
-		const pass = b64(new Uint8Array(await subtle.sign("HMAC", k, utf8(user))));
-		const h = OPEN_RELAY.host;
-		return [{ urls: ["turn:" + h + ":80", "turn:" + h + ":80?transport=tcp", "turn:" + h + ":443",
-			"turns:" + h + ":443?transport=tcp"], username: user, credential: pass }];
+		return [];
 	}
 
 	async function ice() {
 		// only for tests on this computer: straight between two pages, no relay
 		const local = root.location && /^(localhost|127\.0\.0\.1)$/.test(root.location.hostname);
 		if (root.AERO_TEST_DIRECT && local) return { iceServers: [], policy: "all" };
-		return { iceServers: await turnServers(), policy: "relay" };
+		// someone's own TURN relay, if they set one; otherwise calls go through the built-in network ("net")
+		const own = turnServers();
+		return own.length ? { iceServers: own, policy: "relay" } : { iceServers: [], policy: "relay", net: true };
 	}
 
-	const stats = { requests: {}, delivered: 0 };
+	const stats = { requests: {}, delivered: 0, voiceOut: 0, voiceIn: 0 };
 
 	async function route(method, url, bodyText, token) {
 		const u = new URL(url, "http://aero.local");
@@ -1938,7 +2112,7 @@
 		if (path === "/api/health") return ok({ net: true });
 		const S = await sessionFor(token, true);
 		if (!S) return bad(401, "Log in again.");
-		if (path === "/api/me") return ok({ username: S.name, code: S.name + "#" + S.code });
+		if (path === "/api/me") return ok({ username: S.name, code: withCode(S.name, S.code) });
 		if (path === "/api/logout") {
 			S.close(true);
 			return ok({});
@@ -1972,6 +2146,11 @@
 
 	const lives = new Map();
 	let liveSeq = 0;
+	/** The logged-in session the game's live connection uses (for voice from calls.js and party.js). */
+	function liveSession() {
+		for (const l of lives.values()) if (l.state === 1 && l.S && !l.S.closed) return l.S;
+		return null;
+	}
 
 	function supported() {
 		return !!(root.WebSocket && root.crypto && root.crypto.subtle && typeof BigInt === "function" && root.TextEncoder);
@@ -2042,9 +2221,55 @@
 			}
 		},
 		relays: () => relayList(),
+		/**
+		 * Voice and screen pictures for calls (calls.js) and party voice (party.js), through the built-in network.
+		 * Only works with the game's live connection open (logged in). kind: 1 sound, 2 picture piece, 3 note.
+		 */
+		voice: {
+			/** fn({ scope: "call"|"party", from, id, kind, payload: Uint8Array }) for everything that comes in. Returns "stop listening". */
+			on(fn) {
+				voiceListeners.push(fn);
+				return () => { const i = voiceListeners.indexOf(fn); if (i >= 0) voiceListeners.splice(i, 1); };
+			},
+			ready: () => !!liveSession(),
+			/** Starts listening for a friend's voice (in a call with them). False if they're not your friend. */
+			start(name) {
+				const S = liveSession();
+				const pk = S && S.resolve(name, [S.st.friends]);
+				if (!pk || pk === "?") return false;
+				S.voiceWith.add(pk);
+				S.rebuildTags();
+				return true;
+			},
+			stop(name) {
+				const S = liveSession();
+				const pk = S && S.resolve(name, [S.st.friends]);
+				if (pk && pk !== "?" && S.voiceWith.delete(pk)) S.rebuildTags();
+			},
+			/** To a friend you're in a call with. relays: how many relays (default 3). */
+			send(name, id, kind, bytes, relays) {
+				const S = liveSession();
+				const pk = S && S.resolve(name, [S.st.friends]);
+				if (!pk || pk === "?") return Promise.resolve(false);
+				return S.voiceSend("call", pk, id, kind, bytes, relays).catch(() => false);
+			},
+			/** Listen to the party's voice chat (on) or stop. */
+			party(on) {
+				const S = liveSession();
+				if (S && S.partyVoice !== !!on) {
+					S.partyVoice = !!on;
+					S.rebuildTags();
+				}
+			},
+			partySend(kind, bytes) {
+				const S = liveSession();
+				return S ? S.voiceSend("party", null, "", kind, bytes).catch(() => false) : Promise.resolve(false);
+			},
+		},
 		/** Counts only (no names, keys or messages): for tests and for "is it working?". */
 		debug: () => ({ sessions: sessions.size, lives: lives.size, relays: pool ? pool.connected() : 0,
-			requests: Object.assign({}, stats.requests), delivered: stats.delivered }),
+			requests: Object.assign({}, stats.requests), delivered: stats.delivered, voiceOut: stats.voiceOut,
+			voiceIn: stats.voiceIn }),
 		connectedRelays: () => (pool ? pool.connected() : 0),
 		/** For tests: start over with other relays. */
 		reset(urls) {
@@ -2063,4 +2288,281 @@
 			}
 		});
 	} catch (e) {}
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+// ---------------- AeroVoice: microphone -> small sound packets -> speakers ----------------
+//
+// For calls and party voice through the built-in network (AeroNet.voice). Opus (the browser's WebCodecs) where
+// the browser has it: Chrome (so every Chromebook), Edge, Firefox, new Safari. Plain 8 kHz sound (u-law) where
+// it doesn't. It only sends while you talk (and half a second after), so a quiet call costs almost nothing.
+// A packet: [codec][seq hi][seq lo][count], then for Opus each 20 ms frame as [len hi][len lo][bytes], for
+// u-law the sound bytes. About 200 ms of sound per packet.
+(function (root) {
+	"use strict";
+	if (root.AeroVoice) return;
+	const OPUS = 1, ULAW = 2, BUNDLE = 10;
+	let ctx = null, workletP = null;
+
+	function audioCtx() {
+		if (!ctx) {
+			const AC = root.AudioContext || root.webkitAudioContext;
+			if (!AC) return null;
+			try { ctx = new AC({ sampleRate: 48000 }); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } }
+		}
+		if (ctx.state === "suspended" && ctx.resume) ctx.resume().catch(() => {});
+		return ctx;
+	}
+
+	// gets the microphone's sound in 20 ms pieces, off the game's thread where the browser can
+	const WORKLET = "class C extends AudioWorkletProcessor{constructor(o){super();this.n=(o&&o.processorOptions&&o.processorOptions.n)||960;"
+		+ "this.b=new Float32Array(this.n);this.i=0}process(inp){const c=inp[0]&&inp[0][0];if(c){for(let k=0;k<c.length;k++){"
+		+ "this.b[this.i++]=c[k];if(this.i===this.n){this.port.postMessage(this.b);this.b=new Float32Array(this.n);this.i=0}}}return true}}"
+		+ "registerProcessor('aero-capture',C)";
+	function captureNode(c, n, onFrame) {
+		if (c.audioWorklet && root.AudioWorkletNode && root.Blob && root.URL && root.URL.createObjectURL) {
+			if (!workletP) {
+				workletP = c.audioWorklet.addModule(root.URL.createObjectURL(new root.Blob([WORKLET], { type: "application/javascript" })));
+			}
+			return workletP.then(() => {
+				const node = new root.AudioWorkletNode(c, "aero-capture", { processorOptions: { n } });
+				node.port.onmessage = m => onFrame(m.data);
+				return node;
+			});
+		}
+		const sp = c.createScriptProcessor(4096, 1, 1); // older browsers
+		let buf = new Float32Array(n), i = 0;
+		sp.onaudioprocess = ev => {
+			const d = ev.inputBuffer.getChannelData(0);
+			for (let k = 0; k < d.length; k++) {
+				buf[i++] = d[k];
+				if (i === n) { onFrame(buf); buf = new Float32Array(n); i = 0; }
+			}
+		};
+		return Promise.resolve(sp);
+	}
+
+	function ulawEnc(x) {
+		let s = Math.max(-32635, Math.min(32635, Math.round(x * 32767)));
+		const sign = s < 0 ? 0x80 : 0;
+		if (s < 0) s = -s;
+		s += 132;
+		let exp = 7;
+		for (let m = 0x4000; (s & m) === 0 && exp > 0; m >>= 1) exp--;
+		return ~(sign | (exp << 4) | ((s >> (exp + 3)) & 0x0f)) & 0xff;
+	}
+	function ulawDec(u) {
+		u = ~u & 0xff;
+		const s = ((((u & 0x0f) << 3) + 132) << ((u >> 4) & 7)) - 132;
+		return ((u & 0x80) ? -s : s) / 32768;
+	}
+	function rms(f) {
+		let sum = 0;
+		for (let i = 0; i < f.length; i++) sum += f[i] * f[i];
+		return f.length ? Math.sqrt(sum / f.length) : 0;
+	}
+
+	/**
+	 * Turns a microphone stream into packets: onPacket(Uint8Array) about every 200 ms while you talk.
+	 * opts.opus: false to send plain sound (the other side can't play Opus). Returns null without Web Audio.
+	 */
+	function recorder(stream, onPacket, opts) {
+		const c = audioCtx();
+		if (!c) return null;
+		const rate = c.sampleRate, n = Math.round(rate / 50);
+		const r = { muted: false, lvl: 0, wantOpus: !opts || opts.opus !== false, enc: null, frames: [], seq: Math.floor(Math.random() * 65536),
+			ts: 0, talkUntil: 0, closed: false, src: null, node: null, sink: null, ul: [], phase: 0, lastFlush: Date.now(), timer: null };
+		function packet(codec, count, body) {
+			r.seq = (r.seq + 1) & 0xffff;
+			const p = new Uint8Array(4 + body.length);
+			p[0] = codec; p[1] = r.seq >> 8; p[2] = r.seq & 255; p[3] = count;
+			p.set(body, 4);
+			r.lastFlush = Date.now();
+			try { onPacket(p); } catch (e) {}
+		}
+		function flushOpus() {
+			if (!r.frames.length) return;
+			const fr = r.frames;
+			r.frames = [];
+			let len = 0;
+			for (const f of fr) len += 2 + f.length;
+			const body = new Uint8Array(len);
+			let o = 0;
+			for (const f of fr) { body[o++] = f.length >> 8; body[o++] = f.length & 255; body.set(f, o); o += f.length; }
+			packet(OPUS, fr.length, body);
+		}
+		function flushUlaw() {
+			if (!r.ul.length) return;
+			const body = Uint8Array.from(r.ul);
+			r.ul = [];
+			packet(ULAW, 0, body);
+		}
+		function flush() { flushOpus(); flushUlaw(); }
+		if (typeof root.AudioEncoder === "function" && rate === 48000) {
+			const cfg = { codec: "opus", sampleRate: 48000, numberOfChannels: 1, bitrate: 16000, opus: { frameDuration: 20000, application: "voip" } };
+			root.AudioEncoder.isConfigSupported(cfg).then(res => {
+				if (!res || !res.supported || r.closed) return;
+				const enc = new root.AudioEncoder({
+					output: chunk => {
+						const b = new Uint8Array(chunk.byteLength);
+						chunk.copyTo(b);
+						r.frames.push(b);
+						if (r.frames.length >= BUNDLE) flushOpus();
+					},
+					error: () => { r.enc = null; },
+				});
+				enc.configure(cfg);
+				r.enc = enc;
+			}).catch(() => {});
+		}
+		function onFrame(f) {
+			if (r.closed) return;
+			r.lvl = rms(f);
+			const now = Date.now();
+			if (r.muted) { flush(); return; }
+			if (r.lvl > 0.01) r.talkUntil = now + 500;
+			if (now > r.talkUntil) { flush(); return; } // quiet: nothing to send
+			if (r.wantOpus && r.enc && r.enc.state === "configured") {
+				try {
+					r.enc.encode(new root.AudioData({ format: "f32-planar", sampleRate: 48000, numberOfFrames: f.length,
+						numberOfChannels: 1, timestamp: r.ts, data: f }));
+					r.ts += 20000;
+					return;
+				} catch (e) {}
+			}
+			flushOpus();
+			const step = rate / 8000; // down to 8 kHz, averaging
+			let p = r.phase;
+			while (p < f.length) {
+				const a = Math.floor(p), b = Math.max(a + 1, Math.min(f.length, Math.floor(p + step)));
+				let sum = 0;
+				for (let i = a; i < b; i++) sum += f[i];
+				r.ul.push(ulawEnc(sum / (b - a)));
+				p += step;
+			}
+			r.phase = p - f.length;
+			if (r.ul.length >= 1600) flushUlaw();
+		}
+		r.timer = setInterval(() => { if (Date.now() - r.lastFlush > 240) flush(); }, 120); // the end of what you said
+		try {
+			r.src = c.createMediaStreamSource(stream);
+			r.sink = c.createGain();
+			r.sink.gain.value = 0;
+			r.sink.connect(c.destination);
+		} catch (e) {
+			return null;
+		}
+		captureNode(c, n, onFrame).then(node => {
+			if (r.closed) return;
+			r.node = node;
+			r.src.connect(node);
+			node.connect(r.sink);
+		}).catch(() => {});
+		return {
+			setMuted(b) { r.muted = !!b; },
+			useOpus(b) { r.wantOpus = !!b; },
+			opus: () => !!(r.enc && r.wantOpus),
+			level: () => (r.muted ? 0 : r.lvl),
+			close() {
+				r.closed = true;
+				clearInterval(r.timer);
+				try { r.src.disconnect(); } catch (e) {}
+				try { if (r.node) r.node.disconnect(); r.sink.disconnect(); } catch (e) {}
+				try { if (r.enc) r.enc.close(); } catch (e) {}
+			},
+		};
+	}
+
+	/** Plays one person's packets, with a small cushion so uneven arrival doesn't stutter. */
+	function player() {
+		const c = audioCtx();
+		if (!c) return null;
+		const out = c.createGain(), an = c.createAnalyser();
+		an.fftSize = 512;
+		out.connect(an);
+		an.connect(c.destination);
+		const pl = { t: 0, lastSeq: -1, lastAt: 0, dec: null, ts: 0, buf: new Uint8Array(512), closed: false };
+		function play(f32, sampleRate) {
+			if (pl.closed || !f32.length) return;
+			const b = c.createBuffer(1, f32.length, sampleRate);
+			b.getChannelData(0).set(f32);
+			const s = c.createBufferSource();
+			s.buffer = b;
+			s.connect(out);
+			const now = c.currentTime;
+			if (pl.t < now + 0.03 || pl.t > now + 1.2) pl.t = now + 0.22; // after a pause (or too far behind)
+			s.start(pl.t);
+			pl.t += b.duration;
+		}
+		function decoder() {
+			if (pl.dec || typeof root.AudioDecoder !== "function") return pl.dec;
+			try {
+				const dec = new root.AudioDecoder({
+					output: d => {
+						const f = new Float32Array(d.numberOfFrames);
+						try { d.copyTo(f, { planeIndex: 0, format: "f32-planar" }); } catch (e) { try { d.copyTo(f, { planeIndex: 0 }); } catch (e2) {} }
+						play(f, d.sampleRate);
+						d.close();
+					},
+					error: () => { pl.dec = null; },
+				});
+				dec.configure({ codec: "opus", sampleRate: 48000, numberOfChannels: 1 });
+				pl.dec = dec;
+			} catch (e) {
+				pl.dec = null;
+			}
+			return pl.dec;
+		}
+		return {
+			push(pkt) {
+				if (pl.closed || !pkt || pkt.length < 4) return;
+				const seq = (pkt[1] << 8) | pkt[2], now = Date.now();
+				if (pl.lastSeq >= 0 && now - pl.lastAt < 3000) {
+					const d = (seq - pl.lastSeq) & 0xffff;
+					if (d === 0 || d > 0x8000) return; // came twice, or late (packets can take different relays)
+				}
+				pl.lastSeq = seq;
+				pl.lastAt = now;
+				if (pkt[0] === OPUS) {
+					const dec = decoder();
+					if (!dec) return;
+					let o = 4;
+					for (let i = 0; i < pkt[3] && o + 2 <= pkt.length; i++) {
+						const len = (pkt[o] << 8) | pkt[o + 1];
+						o += 2;
+						try {
+							dec.decode(new root.EncodedAudioChunk({ type: "key", timestamp: (pl.ts += 20000), data: pkt.subarray(o, o + len) }));
+						} catch (e) {}
+						o += len;
+					}
+				} else if (pkt[0] === ULAW) {
+					const f = new Float32Array(pkt.length - 4);
+					for (let i = 4; i < pkt.length; i++) f[i - 4] = ulawDec(pkt[i]);
+					play(f, 8000);
+				}
+			},
+			level() {
+				if (Date.now() - pl.lastAt > 600) return 0;
+				an.getByteTimeDomainData(pl.buf);
+				let sum = 0;
+				for (let i = 0; i < pl.buf.length; i++) { const v = (pl.buf[i] - 128) / 128; sum += v * v; }
+				return Math.sqrt(sum / pl.buf.length);
+			},
+			heardAt: () => pl.lastAt,
+			close() {
+				pl.closed = true;
+				try { out.disconnect(); an.disconnect(); } catch (e) {}
+				try { if (pl.dec) pl.dec.close(); } catch (e) {}
+			},
+		};
+	}
+
+	root.AeroVoice = {
+		supported: () => !!((root.AudioContext || root.webkitAudioContext) && root.navigator && root.navigator.mediaDevices
+			&& root.navigator.mediaDevices.getUserMedia),
+		canOpus: () => typeof root.AudioDecoder === "function",
+		recorder,
+		player,
+		bytes: s => new TextEncoder().encode(s),
+		text: b => new TextDecoder().decode(b),
+	};
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -13,6 +13,36 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [2.10.2] - 2026-12-23
+
+Calls actually connect now, built in, with nothing to set up.
+
+### Fixed
+- **Calls stuck on "Connecting...":** calls, screen sharing and party voice
+  went through a free voice relay (Open Relay) whose shared login stopped
+  working, so no call could connect, on any network. Now they don't need a
+  voice relay at all.
+
+### Added
+- **Calls through the built-in network:** your voice is squeezed small (Opus,
+  or plain sound in browsers without it) and goes through the same free
+  relays as your messages, in pieces of about 0.2 seconds, only while you
+  talk. Locked so only your friend can hear it; your IP stays hidden; still
+  asks first. About half a second of delay, like a walkie-talkie. No account,
+  secret or server needed: if messages work, calls work.
+- **Screen sharing** the same way: a picture of your screen every 2 seconds.
+- **Party voice** the same way: one locked piece of sound reaches the whole
+  party.
+- The GitHub check of the public relays now also checks they pass on voice.
+
+### Changed
+- **Friend codes** look like `Ali_93028`: your name and 5 numbers from your
+  account's random key (so they can't be copied onto another account). Old
+  codes like `Ali#K7Q2M9` still work, and a name that looks like a code (like
+  `Kid_12345`) is still found as a name.
+- Locking and signing are about 4 times faster (a table for the key math),
+  which helps on Chromebooks.
+
 ## [2.10.1] - 2026-12-23
 
 Aero Social looks new, the main menu is cleaner, and the party lobby has
