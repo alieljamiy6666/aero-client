@@ -109,7 +109,7 @@
 				gotReceipt(p, e.payload);
 				sendNew(e.from, p, Date.now()); // room for more: send it now
 			} else if (e.kind === 3) {
-				closePeer(e.from, true);
+				closePeer(e.from, true, "they said goodbye");
 			}
 		});
 		net.timer = setInterval(netPump, 30);
@@ -121,7 +121,7 @@
 		var p = {
 			net: true, id: id, open: false, gone: false, pending: false, inbox: [], created: now, heard: now,
 			out: [], outLen: 0, nextSeq: 0, inflight: {}, inflightN: 0,
-			recvNext: 0, recvBuf: {}, rbuf: new Uint8Array(0), ackDirty: false, lastAck: 0, srtt: 1200
+			recvNext: 0, recvBuf: {}, rbuf: new Uint8Array(0), ackDirty: false, lastAck: 0, srtt: 1200, resent: 0
 		};
 		peers[name] = p;
 		window.AeroNet.world.start(name);
@@ -267,7 +267,7 @@
 			var f = p.inflight[sq];
 			if (now - f.at > rto) {
 				if (++f.tries > MAX_TRIES) {
-					closePeer(name, true);
+					closePeer(name, true, "piece " + f.seq + " never got a receipt");
 					break;
 				}
 				if (f.lost || f.tries > 1) {
@@ -275,6 +275,7 @@
 				}
 				f.lost = false;
 				f.at = now;
+				p.resent++;
 				net.tokens--;
 				piece(name, p, 1, f.data, f.seq + f.tries);
 			}
@@ -297,8 +298,21 @@
 		}
 	}
 
+	function netStats(p) {
+		return "sent " + p.nextSeq + " pieces (" + p.resent + " again), got " + p.recvNext + ", waiting for receipts " + p.inflightN
+			+ ", to send " + p.outLen + " bytes, pace " + Math.round(net.rate) + "/s, round trip " + Math.round(p.srtt) + " ms";
+	}
+
 	function netPump() {
 		var now = Date.now();
+		if (now - (net.statsAt || 0) > 5000) { // how it's going, for tests and "why is it slow?"
+			net.statsAt = now;
+			for (var sn in peers) {
+				if (peers[sn].net && peers[sn].open) {
+					console.log("[world] " + sn + ": " + netStats(peers[sn]));
+				}
+			}
+		}
 		for (var name in peers) {
 			var p = peers[name];
 			if (!p.net || p.gone) {
@@ -306,12 +320,12 @@
 			}
 			if (!p.open) {
 				if (now - p.created > 45000) {
-					closePeer(name, true); // never got going
+					closePeer(name, true, "never got going"); // never got going
 				}
 				continue;
 			}
 			if (now - p.heard > 30000) {
-				closePeer(name, true); // nothing from them for a long time
+				closePeer(name, true, "nothing from them for 30 s"); // nothing from them for a long time
 				continue;
 			}
 			if ((p.ackDirty && now - p.lastAck > 120) || now - p.lastAck > 4000) {
@@ -379,10 +393,13 @@
 		}
 	}
 
-	function closePeer(name, tell) {
+	function closePeer(name, tell, why) {
 		var p = peers[name];
 		if (!p) {
 			return;
+		}
+		if (p.net) {
+			console.log("[world] " + name + ": closed (" + (why || (tell ? "connection ended" : "closed by the game")) + ") " + netStats(p));
 		}
 		delete peers[name];
 		p.gone = true;
@@ -536,7 +553,7 @@
 			}
 			if (p.net) {
 				if (p.outLen > 64 * 1024 * 1024) {
-					closePeer(peer, true); // the relays can't keep up at all
+					closePeer(peer, true, "too much waiting to be sent"); // the relays can't keep up at all
 					return false;
 				}
 				var rec = new Uint8Array(4 + bytes.length);

@@ -221,7 +221,7 @@ try {
 	const st = await A.page.evaluate(n => window.AeroWorld ? window.AeroWorld.stats(n) : "", B.user);
 	console.log("  world connection: " + st);
 	for (const [who, p] of [["Ali", A], ["Sam", B]]) {
-		for (const l of p.logs.filter(x => /Host World|\[world\]|joined the game|left the game|couldn't|disconnect|lost connection/i.test(x)).slice(-25)) {
+		for (const l of p.logs.filter(x => /Host World|\[world\]|joined the game|left the game|couldn't|disconnect|lost connection|Failed to|host's world|unknown type|Packet was sent/i.test(x)).slice(-40)) {
 			console.log("  " + who + ": " + l.slice(0, 200));
 		}
 	}

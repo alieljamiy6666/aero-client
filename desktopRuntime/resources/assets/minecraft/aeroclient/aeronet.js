@@ -1658,7 +1658,8 @@
 		return getPool().publishSome(ev, relays || VOICE_RELAYS, start || 0) > 0;
 	};
 	SP.voiceIn = async function (info, ev) {
-		if (ev.created_at < secs() - 15) return; // old sound is no use
+		// old sound is no use (but Host World's data is always needed, however late a busy computer reads it)
+		if (info.t !== "dmw" && ev.created_at < secs() - 15) return;
 		let data;
 		try { data = await unlock(info.key, ev.content); } catch (e) { return; }
 		if (data.length < 5 || data[0] !== 1) return;

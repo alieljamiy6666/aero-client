@@ -434,6 +434,7 @@ public final class HostWorld {
 			return;
 		}
 		if (!joinHost.isEmpty() && !(mc.currentScreen instanceof GuiJoinWorld) && !AeroExtras.worldIsOpen(joinHost)) {
+			AeroClient.LOGGER.info("Host World: the connection to " + joinHost + "'s world is gone");
 			endJoin(); // left their world (or it closed)
 		}
 		// connection details to send
