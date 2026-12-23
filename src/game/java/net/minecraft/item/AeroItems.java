@@ -46,6 +46,11 @@ public final class AeroItems {
 	public static Item TURTLE_HELMET, SCUTE, HEART_OF_THE_SEA;
 	/** Batch 10 (part 3): suspicious stew (2042), found in shipwrecks. */
 	public static Item SUSPICIOUS_STEW;
+	/** Batch 11 (part 1): raw iron (2043), raw gold (2044), sweet berries (2045). */
+	public static Item RAW_IRON, RAW_GOLD, SWEET_BERRIES;
+	/** Batch 11 (part 1): banner patterns (2046-2050) for the loom. */
+	public static Item FLOWER_BANNER_PATTERN, CREEPER_BANNER_PATTERN, SKULL_BANNER_PATTERN, MOJANG_BANNER_PATTERN,
+			GLOBE_BANNER_PATTERN;
 	/** Batch 10: the chest boats, by EntityBoat.Type ordinal (oak to dark oak, mangrove, cherry). */
 	public static final Item[] CHEST_BOATS = new Item[8];
 
@@ -393,6 +398,30 @@ public final class AeroItems {
 						return EnumRarity.RARE;
 					}
 				});
+
+		// ---- batch 11 (part 1) ----
+		RAW_IRON = new Item().setUnlocalizedName("rawIron").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(2043, "raw_iron", RAW_IRON);
+		RAW_GOLD = new Item().setUnlocalizedName("rawGold").setCreativeTab(CreativeTabs.MATERIALS);
+		Item.registerItem(2044, "raw_gold", RAW_GOLD);
+		SWEET_BERRIES = new ItemSweetBerries();
+		Item.registerItem(2045, "sweet_berries", SWEET_BERRIES);
+		FLOWER_BANNER_PATTERN = bannerPattern(2046, "flower", EnumRarity.COMMON);
+		CREEPER_BANNER_PATTERN = bannerPattern(2047, "creeper", EnumRarity.UNCOMMON);
+		SKULL_BANNER_PATTERN = bannerPattern(2048, "skull", EnumRarity.UNCOMMON);
+		MOJANG_BANNER_PATTERN = bannerPattern(2049, "mojang", EnumRarity.EPIC);
+		GLOBE_BANNER_PATTERN = bannerPattern(2050, "globe", EnumRarity.COMMON);
+	}
+
+	/** A banner pattern item (1.20: "Banner Pattern", its pattern's name below, stacks of 1). */
+	private static Item bannerPattern(int id, String pattern, final EnumRarity rarity) {
+		Item item = new ItemAero120b.BannerPattern(pattern) {
+			public EnumRarity getRarity(ItemStack stack) {
+				return rarity;
+			}
+		}.setUnlocalizedName("bannerPattern");
+		Item.registerItem(id, pattern + "_banner_pattern", item);
+		return item;
 	}
 
 	/** The chest boat item of a wood. */

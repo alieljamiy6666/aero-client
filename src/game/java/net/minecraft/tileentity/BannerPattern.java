@@ -39,7 +39,9 @@ public enum BannerPattern {
 	FLOWER("flower", "flo", new ItemStack(Blocks.RED_FLOWER, 1, BlockFlower.EnumFlowerType.OXEYE_DAISY.getMeta())),
 	MOJANG("mojang", "moj", new ItemStack(Items.GOLDEN_APPLE, 1, 1)),
 	/** Aero Client (Minecraft 1.20): the snout, from the piglin banner pattern (which isn't used up). */
-	PIGLIN("piglin", "pig");
+	PIGLIN("piglin", "pig"),
+	/** Aero Client (Minecraft 1.20): the globe (only from the loom, with the globe banner pattern). */
+	GLOBE("globe", "glb");
 
 	private final String field_191014_N;
 	private final String field_191015_O;

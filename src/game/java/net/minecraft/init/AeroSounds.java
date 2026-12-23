@@ -68,6 +68,27 @@ public final class AeroSounds {
 
 	/** Minecraft 1.20 batch 7: the Nether biomes' ambience (loop, mood, additions) and music, by biome kind. */
 	public static SoundEvent[] NETHER_LOOP, NETHER_MOOD, NETHER_ADDITIONS, NETHER_MUSIC;
+	/** Batch 11 (part 1): job blocks, the bell, sweet berries. */
+	public static SoundEvent BARREL_OPEN, BARREL_CLOSE, SMOKER_SMOKE, BLASTFURNACE_FIRE_CRACKLE, COMPOSTER_EMPTY,
+			COMPOSTER_FILL, COMPOSTER_FILL_SUCCESS, COMPOSTER_READY, BELL_USE, BELL_RESONATE, GRINDSTONE_USE,
+			STONECUTTER_TAKE_RESULT, STONECUTTER_SELECT_RECIPE, LOOM_SELECT_PATTERN, LOOM_TAKE_RESULT,
+			CARTOGRAPHY_TABLE_TAKE_RESULT, BOOK_PUT, BOOK_PAGE_TURN, SWEET_BERRY_BUSH_PICK;
+	public static SoundType SWEET_BERRY_BUSH;
+	/** Batch 11 (part 2): dripstone, powder snow, goats. */
+	public static SoundType POINTED_DRIPSTONE, DRIPSTONE_BLOCK, POWDER_SNOW;
+	public static SoundEvent POINTED_DRIPSTONE_LAND, POINTED_DRIPSTONE_DRIP_LAVA, POINTED_DRIPSTONE_DRIP_WATER,
+			POINTED_DRIPSTONE_DRIP_LAVA_INTO_CAULDRON, POINTED_DRIPSTONE_DRIP_WATER_INTO_CAULDRON, BUCKET_EMPTY_POWDER_SNOW,
+			BUCKET_FILL_POWDER_SNOW, PLAYER_HURT_FREEZE, SKELETON_CONVERTED_TO_STRAY, GOAT_AMBIENT, GOAT_DEATH, GOAT_EAT,
+			GOAT_HORN_BREAK, GOAT_HURT, GOAT_LONG_JUMP, GOAT_MILK, GOAT_PREPARE_RAM, GOAT_RAM_IMPACT, GOAT_STEP,
+			GOAT_SCREAMING_AMBIENT, GOAT_SCREAMING_DEATH, GOAT_SCREAMING_EAT, GOAT_SCREAMING_HURT,
+			GOAT_SCREAMING_LONG_JUMP, GOAT_SCREAMING_MILK, GOAT_SCREAMING_PREPARE_RAM, GOAT_SCREAMING_RAM_IMPACT;
+	/** item.goat_horn.sound.0-7: ponder, sing, seek, feel, admire, call, yearn, dream. */
+	public static final SoundEvent[] GOAT_HORN = new SoundEvent[8];
+	/** The sound a villager makes working at its job site, by job (see EntityAIAeroJobSite). */
+	public static SoundEvent VILLAGER_WORK_FARMER, VILLAGER_WORK_FISHERMAN, VILLAGER_WORK_SHEPHERD,
+			VILLAGER_WORK_FLETCHER, VILLAGER_WORK_LIBRARIAN, VILLAGER_WORK_CARTOGRAPHER, VILLAGER_WORK_CLERIC,
+			VILLAGER_WORK_ARMORER, VILLAGER_WORK_WEAPONSMITH, VILLAGER_WORK_TOOLSMITH, VILLAGER_WORK_BUTCHER,
+			VILLAGER_WORK_LEATHERWORKER;
 
 	private AeroSounds() {
 	}
@@ -404,6 +425,77 @@ public final class AeroSounds {
 		TURTLE_SWIM = sound("entity.turtle.swim");
 		ARMOR_EQUIP_TURTLE = sound("item.armor.equip_turtle");
 		ZOMBIE_DESTROY_EGG = sound("entity.zombie.destroy_egg");
+		BARREL_OPEN = sound("block.barrel.open");
+		BARREL_CLOSE = sound("block.barrel.close");
+		SMOKER_SMOKE = sound("block.smoker.smoke");
+		BLASTFURNACE_FIRE_CRACKLE = sound("block.blastfurnace.fire_crackle");
+		COMPOSTER_EMPTY = sound("block.composter.empty");
+		COMPOSTER_FILL = sound("block.composter.fill");
+		COMPOSTER_FILL_SUCCESS = sound("block.composter.fill_success");
+		COMPOSTER_READY = sound("block.composter.ready");
+		BELL_USE = sound("block.bell.use");
+		BELL_RESONATE = sound("block.bell.resonate");
+		GRINDSTONE_USE = sound("block.grindstone.use");
+		STONECUTTER_TAKE_RESULT = sound("ui.stonecutter.take_result");
+		STONECUTTER_SELECT_RECIPE = sound("ui.stonecutter.select_recipe");
+		LOOM_SELECT_PATTERN = sound("ui.loom.select_pattern");
+		LOOM_TAKE_RESULT = sound("ui.loom.take_result");
+		CARTOGRAPHY_TABLE_TAKE_RESULT = sound("ui.cartography_table.take_result");
+		BOOK_PUT = sound("item.book.put");
+		BOOK_PAGE_TURN = sound("item.book.page_turn");
+		SWEET_BERRY_BUSH_PICK = sound("block.sweet_berry_bush.pick_berries");
+		POINTED_DRIPSTONE = type("pointed_dripstone");
+		DRIPSTONE_BLOCK = type("dripstone_block");
+		POWDER_SNOW = type("powder_snow");
+		POINTED_DRIPSTONE_LAND = sound("block.pointed_dripstone.land");
+		POINTED_DRIPSTONE_DRIP_LAVA = sound("block.pointed_dripstone.drip_lava");
+		POINTED_DRIPSTONE_DRIP_WATER = sound("block.pointed_dripstone.drip_water");
+		POINTED_DRIPSTONE_DRIP_LAVA_INTO_CAULDRON = sound("block.pointed_dripstone.drip_lava_into_cauldron");
+		POINTED_DRIPSTONE_DRIP_WATER_INTO_CAULDRON = sound("block.pointed_dripstone.drip_water_into_cauldron");
+		BUCKET_EMPTY_POWDER_SNOW = sound("item.bucket.empty_powder_snow");
+		BUCKET_FILL_POWDER_SNOW = sound("item.bucket.fill_powder_snow");
+		PLAYER_HURT_FREEZE = sound("entity.player.hurt_freeze");
+		SKELETON_CONVERTED_TO_STRAY = sound("entity.skeleton.converted_to_stray");
+		GOAT_AMBIENT = sound("entity.goat.ambient");
+		GOAT_DEATH = sound("entity.goat.death");
+		GOAT_EAT = sound("entity.goat.eat");
+		GOAT_HORN_BREAK = sound("entity.goat.horn_break");
+		GOAT_HURT = sound("entity.goat.hurt");
+		GOAT_LONG_JUMP = sound("entity.goat.long_jump");
+		GOAT_MILK = sound("entity.goat.milk");
+		GOAT_PREPARE_RAM = sound("entity.goat.prepare_ram");
+		GOAT_RAM_IMPACT = sound("entity.goat.ram_impact");
+		GOAT_STEP = sound("entity.goat.step");
+		GOAT_SCREAMING_AMBIENT = sound("entity.goat.screaming.ambient");
+		GOAT_SCREAMING_DEATH = sound("entity.goat.screaming.death");
+		GOAT_SCREAMING_EAT = sound("entity.goat.screaming.eat");
+		GOAT_SCREAMING_HURT = sound("entity.goat.screaming.hurt");
+		GOAT_SCREAMING_LONG_JUMP = sound("entity.goat.screaming.long_jump");
+		GOAT_SCREAMING_MILK = sound("entity.goat.screaming.milk");
+		GOAT_SCREAMING_PREPARE_RAM = sound("entity.goat.screaming.prepare_ram");
+		GOAT_SCREAMING_RAM_IMPACT = sound("entity.goat.screaming.ram_impact");
+		GOAT_HORN[0] = sound("item.goat_horn.sound.0");
+		GOAT_HORN[1] = sound("item.goat_horn.sound.1");
+		GOAT_HORN[2] = sound("item.goat_horn.sound.2");
+		GOAT_HORN[3] = sound("item.goat_horn.sound.3");
+		GOAT_HORN[4] = sound("item.goat_horn.sound.4");
+		GOAT_HORN[5] = sound("item.goat_horn.sound.5");
+		GOAT_HORN[6] = sound("item.goat_horn.sound.6");
+		GOAT_HORN[7] = sound("item.goat_horn.sound.7");
+		VILLAGER_WORK_FARMER = sound("entity.villager.work_farmer");
+		VILLAGER_WORK_FISHERMAN = sound("entity.villager.work_fisherman");
+		VILLAGER_WORK_SHEPHERD = sound("entity.villager.work_shepherd");
+		VILLAGER_WORK_FLETCHER = sound("entity.villager.work_fletcher");
+		VILLAGER_WORK_LIBRARIAN = sound("entity.villager.work_librarian");
+		VILLAGER_WORK_CARTOGRAPHER = sound("entity.villager.work_cartographer");
+		VILLAGER_WORK_CLERIC = sound("entity.villager.work_cleric");
+		VILLAGER_WORK_ARMORER = sound("entity.villager.work_armorer");
+		VILLAGER_WORK_WEAPONSMITH = sound("entity.villager.work_weaponsmith");
+		VILLAGER_WORK_TOOLSMITH = sound("entity.villager.work_toolsmith");
+		VILLAGER_WORK_BUTCHER = sound("entity.villager.work_butcher");
+		VILLAGER_WORK_LEATHERWORKER = sound("entity.villager.work_leatherworker");
+		SWEET_BERRY_BUSH = new SoundType(1.0F, 1.0F, sound("block.sweet_berry_bush.break"), get("block.grass.step"),
+				sound("block.sweet_berry_bush.place"), get("block.grass.hit"), get("block.grass.fall"));
 		// (by BiomeNether120.Kind: wastes, soul sand valley, crimson forest, warped forest, basalt deltas)
 		NETHER_LOOP = new SoundEvent[5];
 		NETHER_MOOD = new SoundEvent[5];

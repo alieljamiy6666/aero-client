@@ -439,6 +439,8 @@ public class BlockFlowerPot extends BlockContainer {
 			return BlockFlowerPot.EnumFlowerType.FLOWERING_AZALEA;
 		} else if (block == AeroMangroveBlocks.MANGROVE_PROPAGULE) {
 			return BlockFlowerPot.EnumFlowerType.MANGROVE_PROPAGULE;
+		} else if (block == AeroBlocks11.WITHER_ROSE) {
+			return BlockFlowerPot.EnumFlowerType.WITHER_ROSE;
 		}
 
 		return null;
@@ -461,7 +463,7 @@ public class BlockFlowerPot extends BlockContainer {
 		CHERRY_SAPLING("cherry_sapling"), POPLAR_SAPLING("poplar_sapling"), BAMBOO("bamboo"),
 		CRIMSON_FUNGUS("crimson_fungus"), WARPED_FUNGUS("warped_fungus"), CRIMSON_ROOTS("crimson_roots"),
 		WARPED_ROOTS("warped_roots"), AZALEA("azalea"), FLOWERING_AZALEA("flowering_azalea"),
-		MANGROVE_PROPAGULE("mangrove_propagule");
+		MANGROVE_PROPAGULE("mangrove_propagule"), WITHER_ROSE("wither_rose");
 
 		private final String name;
 

@@ -104,6 +104,9 @@
         },
         "contents=mangrove_propagule": {
             "model": "potted_mangrove_propagule"
+        },
+        "contents=wither_rose": {
+            "model": "potted_wither_rose"
         }
     }
 }

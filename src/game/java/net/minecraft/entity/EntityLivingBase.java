@@ -1234,6 +1234,7 @@ public abstract class EntityLivingBase extends Entity {
 
 			this.dead = true;
 			this.getCombatTracker().reset();
+			net.minecraft.block.BlockWitherRose.onKilledBy(this, entitylivingbase != null ? entitylivingbase : entity);
 
 			if (!this.world.isRemote) {
 				int i = 0;

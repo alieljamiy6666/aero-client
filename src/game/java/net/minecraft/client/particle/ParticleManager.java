@@ -141,6 +141,10 @@ public class ParticleManager {
 		this.registerParticle(EnumParticleTypes.SPORE_BLOSSOM_AIR.getParticleID(), new ParticleAero120b.SpeckFactory(4));
 		this.registerParticle(EnumParticleTypes.FALLING_SPORE_BLOSSOM.getParticleID(), new ParticleAero120b.SpeckFactory(5));
 		this.registerParticle(EnumParticleTypes.REVERSE_PORTAL.getParticleID(), new ParticleReversePortal.Factory());
+		for (int i = 0; i < 4; i++) {
+			this.registerParticle(EnumParticleTypes.DRIPPING_DRIPSTONE_WATER.getParticleID() + i, new ParticleAeroDripstone.Factory(i));
+		}
+		this.registerParticle(EnumParticleTypes.SNOWFLAKE.getParticleID(), new ParticleAeroDripstone.SnowflakeFactory());
 	}
 
 	public void registerParticle(int id, IParticleFactory particleFactory) {

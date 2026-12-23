@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/orientable_with_bottom",
+    "textures": {
+        "bottom": "#top"
+    }
+}

@@ -110,6 +110,8 @@ public class ItemSuspiciousStew extends ItemSoup {
 			return new Object[] { MobEffects.POISON, 240 };
 		} else if (b == AeroBlocks.TORCHFLOWER) {
 			return new Object[] { MobEffects.NIGHT_VISION, 100 };
+		} else if (b == net.minecraft.block.AeroBlocks11.WITHER_ROSE) {
+			return new Object[] { MobEffects.WITHER, 160 };
 		}
 
 		return null;

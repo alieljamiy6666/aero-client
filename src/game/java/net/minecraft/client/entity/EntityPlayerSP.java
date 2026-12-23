@@ -769,6 +769,16 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 		} else if (net.minecraft.block.BlockSmithingTable.GUI_ID.equals(s)) {
 			// Aero Client (1.20): the smithing table
 			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiSmithing(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockStonecutter.GUI_ID.equals(s)) {
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiStonecutter(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockGrindstone.GUI_ID.equals(s)) {
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiGrindstone(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockAeroWorkstation.Loom.GUI_ID.equals(s)) {
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiLoom(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockAeroWorkstation.CartographyTable.GUI_ID.equals(s)) {
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiCartographyTable(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockLectern.GUI_ID.equals(s)) {
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiLectern(this.inventory, this.world));
 		}
 	}
 

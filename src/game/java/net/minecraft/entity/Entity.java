@@ -722,9 +722,11 @@ public abstract class Entity implements ICommandSender {
 
 			if (this.isInWeb) {
 				this.isInWeb = false;
-				p_70091_2_ *= 0.25D;
-				p_70091_4_ *= 0.05000000074505806D;
-				p_70091_6_ *= 0.25D;
+				p_70091_2_ *= this.aeroStuckH;
+				p_70091_4_ *= this.aeroStuckV;
+				p_70091_6_ *= this.aeroStuckH;
+				this.aeroStuckH = 0.25D;
+				this.aeroStuckV = 0.05000000074505806D;
 				this.motionX = 0.0D;
 				this.motionY = 0.0D;
 				this.motionZ = 0.0D;
@@ -2498,6 +2500,17 @@ public abstract class Entity implements ICommandSender {
 	public void setInWeb() {
 		this.isInWeb = true;
 		this.fallDistance = 0.0F;
+	}
+
+	/** Aero Client: how much a web (or a sweet berry bush, powder snow...) keeps of this tick's movement. */
+	protected double aeroStuckH = 0.25D, aeroStuckV = 0.05000000074505806D;
+
+	/** Aero Client (1.20's makeStuckInBlock): slowed by a block this tick (sideways, up and down). */
+	public void aeroMakeStuck(double horizontal, double vertical) {
+		this.isInWeb = true;
+		this.fallDistance = 0.0F;
+		this.aeroStuckH = horizontal;
+		this.aeroStuckV = vertical;
 	}
 
 	/**

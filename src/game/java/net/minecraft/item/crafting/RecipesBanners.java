@@ -16,6 +16,10 @@ import net.minecraft.world.World;
 public class RecipesBanners {
 	public static class RecipeAddPattern implements IRecipe {
 		public boolean matches(InventoryCrafting inv, World worldIn) {
+			if (inv != null) {
+				return false; // Aero Client (Minecraft 1.14+): banner patterns are made in the loom
+			}
+
 			boolean flag = false;
 
 			for (int i = 0; i < inv.getSizeInventory(); ++i) {

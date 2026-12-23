@@ -863,6 +863,8 @@ public final class AeroBlocks {
 		registerMangrove();
 		registerVanillaWoodBlocks();
 		AeroMangroveBlocks.register();
+		// ---------------- Minecraft 1.20 batch 11 (part 1): job blocks and more (1030-1069) ----------------
+		AeroBlocks11.register();
 	}
 
 	/**
@@ -1113,6 +1115,14 @@ public final class AeroBlocks {
 		if (block == COPPER_ORE || block == RAW_COPPER_BLOCK || block instanceof AeroCopper.Weathering
 				|| block instanceof AeroCopper.Waxed || block == LIGHTNING_ROD) {
 			return 1;
+		}
+
+		if (block == AeroBlocks11.RAW_IRON_BLOCK) {
+			return 1;
+		}
+
+		if (block == AeroBlocks11.RAW_GOLD_BLOCK) {
+			return 2;
 		}
 
 		if (block == CRYING_OBSIDIAN || block == AeroBlocks120c.RESPAWN_ANCHOR) {

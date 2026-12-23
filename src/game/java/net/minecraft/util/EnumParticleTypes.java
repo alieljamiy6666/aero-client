@@ -36,7 +36,12 @@ public enum EnumParticleTypes {
 	WARPED_SPORE("warped_spore", 63, false), ASH("ash", 64, false), WHITE_ASH("white_ash", 65, false),
 	SPORE_BLOSSOM_AIR("spore_blossom_air", 66, false), FALLING_SPORE_BLOSSOM("falling_spore_blossom", 67, false),
 	// Aero Client (Minecraft 1.20 batch 7)
-	REVERSE_PORTAL("reverse_portal", 68, false);
+	REVERSE_PORTAL("reverse_portal", 68, false),
+	// Aero Client (Minecraft 1.20 batch 11): dripstone and powder snow
+	DRIPPING_DRIPSTONE_WATER("dripping_dripstone_water", 69, false),
+	FALLING_DRIPSTONE_WATER("falling_dripstone_water", 70, false),
+	DRIPPING_DRIPSTONE_LAVA("dripping_dripstone_lava", 71, false),
+	FALLING_DRIPSTONE_LAVA("falling_dripstone_lava", 72, false), SNOWFLAKE("snowflake", 73, false);
 
 	private final String particleName;
 	private final int particleID;

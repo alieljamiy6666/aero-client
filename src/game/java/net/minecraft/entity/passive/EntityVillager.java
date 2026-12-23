@@ -350,6 +350,73 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 								Arrays.asList(new EntityVillager.ListItemForEmeralds(Items.SADDLE,
 										new EntityVillager.PriceInfo(8, 10))))),
 				Arrays.asList(new EntityVillager.ITradeList[0][]));
+		aeroAddTrades();
+	}
+
+	/** Aero (1.20): smiths sell the bell (apprentice), cartographers the globe banner pattern (master). */
+	private static void aeroAddTrades() {
+		if (net.minecraft.block.AeroBlocks11.BELL != null) {
+			Item bell = Item.getItemFromBlock(net.minecraft.block.AeroBlocks11.BELL);
+
+			for (int career = 0; career < 3; ++career) {
+				aeroAddTrade(3, career, 1, new EntityVillager.ListItemForEmeralds(bell, new EntityVillager.PriceInfo(36, 36)));
+			}
+		}
+
+		if (net.minecraft.item.AeroItems.GLOBE_BANNER_PATTERN != null) {
+			aeroAddTrade(1, 1, -1, new EntityVillager.ListItemForEmeralds(net.minecraft.item.AeroItems.GLOBE_BANNER_PATTERN,
+					new EntityVillager.PriceInfo(8, 8)));
+		}
+	}
+
+	private static void aeroAddTrade(int profession, int career, int level, EntityVillager.ITradeList trade) {
+		List careers = (List) DEFAULT_TRADE_LIST_MAP.get(profession);
+		List levels = (List) careers.get(career);
+		int l = level < 0 ? levels.size() - 1 : level;
+		List trades = new java.util.ArrayList((List) levels.get(l));
+		trades.add(trade);
+		levels.set(l, trades);
+	}
+
+	/** Aero (1.20): this villager's job site (a job block), or null. */
+	public BlockPos aeroJobSite;
+	private boolean aeroKeepCareer;
+
+	public int aeroCareer() {
+		return this.careerId;
+	}
+
+	/** 1.20: a villager can change jobs until someone trades with it. */
+	public boolean aeroNeverTraded() {
+		if (this.careerLevel > 1) {
+			return false;
+		}
+
+		if (this.buyingList != null) {
+			for (MerchantRecipe r : this.buyingList) {
+				if (r.getToolUses() > 0) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	/** Takes a job (from a job block): new profession, career and first trades. */
+	public void aeroTakeJob(int profession, int career) {
+		boolean wasFarmer = this.getProfession() == 0;
+		this.setProfession(profession);
+		this.careerId = career;
+		this.careerLevel = 0;
+		this.buyingList = null;
+		this.aeroKeepCareer = true;
+		this.populateBuyingList();
+		this.aeroKeepCareer = false;
+
+		if (profession == 0 && !wasFarmer && !this.isChild()) {
+			this.tasks.addTask(6, new EntityAIHarvestFarmland(this, 0.6D));
+		}
 	}
 
 	public EntityVillager(World worldIn) {
@@ -383,6 +450,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		this.tasks.addTask(9, new EntityAIVillagerInteract(this));
 		this.tasks.addTask(9, new EntityAIWanderAvoidWater(this, 0.6D));
 		this.tasks.addTask(10, new EntityAIWatchClosest(this, EntityLiving.class, 8.0F));
+		this.tasks.addTask(8, new net.minecraft.entity.ai.EntityAIAeroJobSite(this));
 	}
 
 	private void setAdditionalAItasks() {
@@ -535,6 +603,11 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		compound.setInteger("CareerLevel", this.careerLevel);
 		compound.setBoolean("Willing", this.isWillingToMate);
 
+		if (this.aeroJobSite != null) {
+			compound.setIntArray("AeroJobSite",
+					new int[] { this.aeroJobSite.getX(), this.aeroJobSite.getY(), this.aeroJobSite.getZ() });
+		}
+
 		if (this.buyingList != null) {
 			compound.setTag("Offers", this.buyingList.getRecipiesAsTags());
 		}
@@ -562,6 +635,8 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		this.careerId = compound.getInteger("Career");
 		this.careerLevel = compound.getInteger("CareerLevel");
 		this.isWillingToMate = compound.getBoolean("Willing");
+		int[] site = compound.getIntArray("AeroJobSite");
+		this.aeroJobSite = site.length == 3 ? new BlockPos(site[0], site[1], site[2]) : null;
 
 		if (compound.hasKey("Offers", 10)) {
 			NBTTagCompound nbttagcompound = compound.getCompoundTag("Offers");
@@ -787,6 +862,8 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		int size = aentityvillager$itradelist.size();
 		if (this.careerId != 0 && this.careerLevel != 0) {
 			++this.careerLevel;
+		} else if (this.aeroKeepCareer) {
+			this.careerLevel = 1;
 		} else {
 			this.careerId = this.rand.nextInt(size) + 1;
 			this.careerLevel = 1;

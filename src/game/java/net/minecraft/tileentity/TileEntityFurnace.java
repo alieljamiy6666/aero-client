@@ -234,13 +234,23 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 
 			if (flag != this.isBurning()) {
 				flag1 = true;
-				BlockFurnace.setState(this.isBurning(), this.world, this.pos);
+				this.aeroSetLit(this.isBurning());
 			}
 		}
 
 		if (flag1) {
 			this.markDirty();
 		}
+	}
+
+	/** Aero Client: what this furnace makes from an item (smokers and blast furnaces take only some). */
+	public ItemStack aeroResult(ItemStack stack) {
+		return FurnaceRecipes.instance().getSmeltingResult(stack);
+	}
+
+	/** Aero Client: shows the block lit or not (smokers and blast furnaces have a "lit" property). */
+	protected void aeroSetLit(boolean lit) {
+		BlockFurnace.setState(lit, this.world, this.pos);
 	}
 
 	public int getCookTime(ItemStack stack) {
@@ -255,7 +265,7 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 		if (((ItemStack) this.furnaceItemStacks.get(0)).func_190926_b()) {
 			return false;
 		} else {
-			ItemStack itemstack = FurnaceRecipes.instance().getSmeltingResult(this.furnaceItemStacks.get(0));
+			ItemStack itemstack = this.aeroResult(this.furnaceItemStacks.get(0));
 
 			if (itemstack.func_190926_b()) {
 				return false;
@@ -283,7 +293,7 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 	public void smeltItem() {
 		if (this.canSmelt()) {
 			ItemStack itemstack = this.furnaceItemStacks.get(0);
-			ItemStack itemstack1 = FurnaceRecipes.instance().getSmeltingResult(itemstack);
+			ItemStack itemstack1 = this.aeroResult(itemstack);
 			ItemStack itemstack2 = this.furnaceItemStacks.get(2);
 
 			if (itemstack2.func_190926_b()) {

@@ -82,6 +82,30 @@ public class BiomeTaiga extends Biome {
 		}
 
 		super.decorate(worldIn, rand, pos);
+		aeroBerries(worldIn, rand, pos, this.type == BiomeTaiga.Type.NORMAL ? 32 : 384);
+	}
+
+	/**
+	 * Aero (Minecraft 1.20): sweet berry bush patches (1 in 32 chunks in taigas,
+	 * 1 in 384 in old growth taigas): ripe bushes on grass, 96 tries.
+	 */
+	public static void aeroBerries(World world, EaglercraftRandom rand, BlockPos pos, int rarity) {
+		if (net.minecraft.block.AeroBlocks11.SWEET_BERRY_BUSH == null || rand.nextInt(rarity) != 0) {
+			return;
+		}
+
+		BlockPos c = world.getHeight(pos.add(rand.nextInt(16) + 8, 0, rand.nextInt(16) + 8));
+		net.minecraft.block.state.IBlockState bush = net.minecraft.block.AeroBlocks11.SWEET_BERRY_BUSH.getDefaultState()
+				.withProperty(net.minecraft.block.BlockSweetBerryBush.AGE, Integer.valueOf(3));
+
+		for (int i = 0; i < 96; ++i) {
+			BlockPos p = c.add(rand.nextInt(8) - rand.nextInt(8), rand.nextInt(4) - rand.nextInt(4),
+					rand.nextInt(8) - rand.nextInt(8));
+
+			if (world.isAirBlock(p) && world.getBlockState(p.down()).getBlock() == Blocks.GRASS) {
+				world.setBlockState(p, bush, 2);
+			}
+		}
 	}
 
 	public void genTerrainBlocks(World worldIn, EaglercraftRandom rand, ChunkPrimer chunkPrimerIn, int x, int z,

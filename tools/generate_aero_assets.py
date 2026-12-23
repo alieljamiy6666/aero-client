@@ -452,7 +452,7 @@ POTTED_120 = [("cornflower", "potted_cornflower"), ("lily_of_the_valley", "potte
               ("crimson_fungus", "potted_crimson_fungus"), ("warped_fungus", "potted_warped_fungus"),
               ("crimson_roots", "potted_crimson_roots"), ("warped_roots", "potted_warped_roots"),
               ("azalea", "potted_azalea_bush"), ("flowering_azalea", "potted_flowering_azalea_bush"),
-              ("mangrove_propagule", "potted_mangrove_propagule")]
+              ("mangrove_propagule", "potted_mangrove_propagule"), ("wither_rose", "potted_wither_rose")]
 BATCH7_BLOCK_TEXTURES = (
     ["%s_sign" % w for w in SIGN_WOODS]
     + ["glow_lichen", "big_dripleaf_side", "big_dripleaf_stem", "big_dripleaf_tip", "big_dripleaf_top",
@@ -508,6 +508,25 @@ BATCH10_OTHER_TEXTURES = (["entity/boat/mangrove", "entity/boat/cherry"] + ["ent
                              "map/map_icons"]
                           + ["entity/conduit/" + t for t in ("base", "cage", "wind", "wind_vertical", "open_eye",
                                                              "closed_eye")])
+# batch 11 (part 1): raw metal blocks, the wither rose, sweet berries, job blocks
+BATCH11_BLOCK_TEXTURES = (["raw_iron_block", "raw_gold_block", "wither_rose"]
+                          + ["sweet_berry_bush_stage%d" % i for i in range(4)]
+                          + ["barrel_top", "barrel_top_open", "barrel_side", "barrel_bottom",
+                             "smoker_top", "smoker_side", "smoker_bottom", "smoker_front", "smoker_front_on",
+                             "blast_furnace_top", "blast_furnace_side", "blast_furnace_front",
+                             "blast_furnace_front_on", "composter_top", "composter_side", "composter_bottom",
+                             "composter_compost", "composter_ready", "fletching_table_top", "fletching_table_side",
+                             "fletching_table_front", "stonecutter_bottom", "stonecutter_saw", "stonecutter_side",
+                             "stonecutter_top", "grindstone_pivot", "grindstone_round", "grindstone_side",
+                             "loom_bottom", "loom_front", "loom_side", "loom_top", "cartography_table_side1",
+                             "cartography_table_side2", "cartography_table_side3", "cartography_table_top",
+                             "lectern_base", "lectern_front", "lectern_sides", "lectern_top", "bell_bottom",
+                             "bell_side", "bell_top"])
+BANNER_PATTERNS_11 = ["flower", "creeper", "skull", "mojang", "globe"]
+BATCH11_ITEM_TEXTURES = (["raw_iron", "raw_gold", "sweet_berries", "bell"]
+                         + [b + "_banner_pattern" for b in BANNER_PATTERNS_11])
+BATCH11_OTHER_TEXTURES = ["entity/bell/bell_body", "gui/container/stonecutter", "gui/container/grindstone",
+                          "gui/container/loom", "gui/container/cartography_table"]
 BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
                           "entity/tadpole/tadpole"]
 # the smithing screen's grey "what goes here" icons (1.12 already has the armor slot ones)
@@ -630,6 +649,12 @@ def real_texture_map():
         m["items/" + i] = "item/" + i
     for t in BATCH10_OTHER_TEXTURES:
         m[t] = t
+    for b in BATCH11_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for i in BATCH11_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH11_OTHER_TEXTURES:
+        m[t] = t
     return m
 
 
@@ -741,7 +766,14 @@ TEXTURE_NAMES_112 = {"mossy_cobblestone": "cobblestone_mossy", "nether_quartz_or
                      "dirt_path_top": "grass_path_top", "oak_planks": "planks_oak",
                      "spruce_planks": "planks_spruce", "birch_planks": "planks_birch",
                      "jungle_planks": "planks_jungle", "acacia_planks": "planks_acacia",
-                     "dark_oak_planks": "planks_big_oak"}
+                     "dark_oak_planks": "planks_big_oak",
+                     # batch 11: 1.12 calls the stone variants "stone_*" (and smooth stone is the stone slab's top)
+                     "andesite": "stone_andesite", "polished_andesite": "stone_andesite_smooth",
+                     "diorite": "stone_diorite", "polished_diorite": "stone_diorite_smooth",
+                     "granite": "stone_granite", "polished_granite": "stone_granite_smooth",
+                     "smooth_stone": "stone_slab_top", "smooth_stone_slab_side": "stone_slab_side",
+                     "oak_log": "log_oak", "spruce_log": "log_spruce", "birch_log": "log_birch",
+                     "jungle_log": "log_jungle", "acacia_log": "log_acacia", "dark_oak_log": "log_big_oak"}
 
 
 def convert_modern_model(js):
@@ -829,6 +861,132 @@ def vanilla_models():
         with open(os.path.join(HERE, "vanilla_1.12_block_models.txt")) as f:
             VANILLA_MODELS = set(l.strip() for l in f if l.strip())
     return VANILLA_MODELS
+
+
+STONE_SHAPES_11 = ["andesite", "polished_andesite", "diorite", "polished_diorite", "granite", "polished_granite"]
+
+
+def make_batch11():
+    """Minecraft 1.20 batch 11 (part 1): raw iron and gold, andesite/diorite/granite stairs, slabs and
+    walls, the wither rose, sweet berries, the barrel, smoker, blast furnace, composter, fletching table."""
+    for b in ("raw_iron_block", "raw_gold_block", "wither_rose", "sweet_berry_bush", "barrel", "smoker",
+              "blast_furnace", "composter", "fletching_table", "smooth_stone"):
+        import_modern_blockstate(b)
+    for s in STONE_SHAPES_11:
+        import_modern_blockstate(s + "_stairs")
+        import_modern_model(s + "_slab")
+        import_modern_model(s + "_slab_top")
+        import_modern_model(s)  # the double slab
+        slab_blockstates(s, s + "_slab", s + "_slab_top", s)
+        import_modern_item_model(s + "_stairs")
+    for w in ("andesite", "diorite", "granite"):
+        import_modern_blockstate(w + "_wall")
+        import_modern_model(w + "_wall_inventory")
+        import_modern_item_model(w + "_wall")
+    for i in ("raw_iron", "raw_gold", "sweet_berries", "raw_iron_block", "raw_gold_block", "wither_rose", "barrel",
+              "smoker", "blast_furnace", "composter", "fletching_table", "smooth_stone"):
+        import_modern_item_model(i)
+    # the rest of the job blocks and the bell
+    for b in ("stonecutter", "grindstone", "loom", "cartography_table", "bell"):
+        import_modern_blockstate(b)
+    # 1.20 draws the lectern's book with a block entity, so its blockstate only has "facing";
+    # 1.12 needs a variant for every state (has_book, powered) or the block has no model
+    lect = import_modern_blockstate("lectern")
+    blockstate("lectern", expand_variants(lect, [("has_book", ["false", "true"]), ("powered", ["false", "true"])]))
+    for i in ("stonecutter", "grindstone", "loom", "cartography_table", "lectern", "bell"):
+        import_modern_item_model(i)
+    for b in BANNER_PATTERNS_11:
+        import_modern_item_model(b + "_banner_pattern")
+    # 1.20.1's globe pattern is grey+alpha; 1.12 reads a pattern's coverage from its red channel
+    # (where alpha isn't 0), so the grey is multiplied by the alpha first
+    if REAL120_DIR:
+        for kind in ("banner", "shield"):
+            img = Image.open(real_src("textures", "entity/%s/globe.png" % kind)).convert("LA")
+            out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+            for y in range(img.size[1]):
+                for x in range(img.size[0]):
+                    l, a = img.getpixel((x, y))
+                    if a:
+                        v = l * a // 255
+                        out.putpixel((x, y), (v, v, v, 255))
+            dp = path("textures/entity/%s/globe.png" % kind)
+            os.makedirs(os.path.dirname(dp), exist_ok=True)
+            out.save(dp)
+            written["textures"] += 1
+    make_stonecutting_11()
+
+
+def expand_variants(js, props):
+    """Add properties a modern blockstate leaves out: every variant is copied for each value
+    (keys sorted by property name, the way 1.12 writes them)."""
+    import itertools
+    out = {}
+    for key, model in js["variants"].items():
+        base = dict(kv.split("=") for kv in key.split(",") if kv and kv != "normal")
+        for combo in itertools.product(*[vals for _, vals in props]):
+            d = dict(base)
+            d.update({n: v for (n, _), v in zip(props, combo)})
+            out[",".join("%s=%s" % (k, d[k]) for k in sorted(d))] = copy.deepcopy(model)
+    return {"variants": out}
+
+
+# 1.20 names of blocks 1.12 already has, as (1.12 name, data). 1.20 names not listed are used
+# as they are (Aero's own blocks); the game skips recipes whose items don't exist.
+FLAT_112 = {"stone": ("stone", 0), "granite": ("stone", 1), "polished_granite": ("stone", 2),
+            "diorite": ("stone", 3), "polished_diorite": ("stone", 4), "andesite": ("stone", 5),
+            "polished_andesite": ("stone", 6), "stone_bricks": ("stonebrick", 0),
+            "mossy_stone_bricks": ("stonebrick", 1), "cracked_stone_bricks": ("stonebrick", 2),
+            "chiseled_stone_bricks": ("stonebrick", 3), "sandstone": ("sandstone", 0),
+            "chiseled_sandstone": ("sandstone", 1), "cut_sandstone": ("sandstone", 2),
+            "red_sandstone": ("red_sandstone", 0), "chiseled_red_sandstone": ("red_sandstone", 1),
+            "cut_red_sandstone": ("red_sandstone", 2), "quartz_block": ("quartz_block", 0),
+            "chiseled_quartz_block": ("quartz_block", 1), "quartz_pillar": ("quartz_block", 2),
+            "prismarine": ("prismarine", 0), "prismarine_bricks": ("prismarine", 1),
+            "dark_prismarine": ("prismarine", 2), "end_stone_bricks": ("end_bricks", 0),
+            "nether_bricks": ("nether_brick", 0), "red_nether_bricks": ("red_nether_brick", 0),
+            "bricks": ("brick_block", 0), "mossy_cobblestone": ("mossy_cobblestone", 0),
+            "smooth_stone_slab": ("stone_slab", 0), "sandstone_slab": ("stone_slab", 1),
+            "cobblestone_slab": ("stone_slab", 3), "brick_slab": ("stone_slab", 4),
+            "stone_brick_slab": ("stone_slab", 5), "nether_brick_slab": ("stone_slab", 6),
+            "quartz_slab": ("stone_slab", 7), "red_sandstone_slab": ("stone_slab2", 0),
+            "cobblestone_stairs": ("stone_stairs", 0), "cobblestone_wall": ("cobblestone_wall", 0),
+            "mossy_cobblestone_wall": ("cobblestone_wall", 1),
+            # 1.20's plain stone slab and stairs: 1.12 uses these names for other blocks
+            "stone_slab": None, "stone_stairs": None}
+
+
+def make_stonecutting_11():
+    """1.20.1's stonecutter recipes in 1.12 names, read by AeroStonecutting."""
+    # the 1.20.1 data pack (recipes); its converted list is kept in the repo, so this is optional
+    src = os.environ.get("AERO_DATA1201", "/home/claude/packs/data1201/data/minecraft/recipes")
+    cache = os.path.join(MODEL_CACHE, "stonecutting_1201.json")
+    if os.path.isdir(src):
+        raw = []
+        for n in sorted(os.listdir(src)):
+            if n.endswith("_stonecutting.json"):
+                with open(os.path.join(src, n)) as f:
+                    js = json.load(f)
+                if js.get("type") != "minecraft:stonecutting":
+                    continue
+                ing = js["ingredient"]
+                ing = ing[0] if isinstance(ing, list) else ing
+                if "item" not in ing:
+                    continue
+                raw.append([ing["item"].replace("minecraft:", ""), js["result"].replace("minecraft:", ""),
+                            js.get("count", 1)])
+        with open(cache, "w") as f:
+            json.dump(raw, f, indent=1)
+            f.write("\n")
+    with open(cache) as f:
+        raw = json.load(f)
+    out = []
+    for a, b, n in raw:
+        ia = FLAT_112.get(a, (a, 0))
+        ib = FLAT_112.get(b, (b, 0))
+        if ia is None or ib is None:
+            continue
+        out.append({"in": ia[0], "inData": ia[1], "out": ib[0], "outData": ib[1], "count": n})
+    write_json("aero/stonecutting.json", out, "recipes")
 
 
 def modern_name(ref):
@@ -1850,6 +2008,8 @@ def make_sounds():
                 src = os.path.join(REAL120_DIR, "sounds", snd["name"] + ".ogg")
                 dst = path("sounds/%s.ogg" % snd["name"])
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
+                if snd["name"].startswith("random/") and os.path.exists(dst):
+                    continue  # 1.12's own sound (e.g. random/click): keep it
                 if snd["name"].startswith(SMALLER_SOUNDS):
                     smaller_ogg(src, dst)
                 else:
@@ -2260,6 +2420,34 @@ def make_recipes():
     shapeless("muddy_mangrove_roots", [it("mud"), it("mangrove_roots")], "muddy_mangrove_roots")
     shaped("respawn_anchor", ["OOO", "GGG", "OOO"], {"O": it("crying_obsidian"), "G": it("glowstone")},
            "respawn_anchor")
+    # ---- batch 11 (part 1) ----
+    for m in ("iron", "gold"):
+        shaped("raw_%s_block" % m, ["###", "###", "###"], {"#": it("raw_" + m)}, "raw_%s_block" % m)
+        shapeless("raw_%s" % m, [it("raw_%s_block" % m)], "raw_" + m, 9)
+    stone_data = {"andesite": 5, "polished_andesite": 6, "diorite": 3, "polished_diorite": 4, "granite": 1,
+                  "polished_granite": 2}
+    for st, d in stone_data.items():
+        shaped(st + "_stairs", ["#  ", "## ", "###"], {"#": it("stone", d)}, st + "_stairs", 4)
+        shaped(st + "_slab", ["###"], {"#": it("stone", d)}, st + "_slab", 6)
+        if not st.startswith("polished"):
+            shaped(st + "_wall", ["###", "###"], {"#": it("stone", d)}, st + "_wall", 6)
+    shapeless("black_dye_from_wither_rose", [it("wither_rose")], "black_dye", group="black_dye")
+    shaped("barrel", ["PSP", "P P", "PSP"], {"P": planks_any, "S": slabs_any}, "barrel")
+    shaped("smoker", [" # ", "#X#", " # "], {"#": logs, "X": it("furnace")}, "smoker")
+    shaped("blast_furnace", ["III", "IXI", "###"], {"#": it("smooth_stone"), "X": it("furnace"),
+                                                     "I": it("iron_ingot")}, "blast_furnace")
+    shaped("composter", ["# #", "# #", "###"], {"#": slabs_any}, "composter")
+    shaped("fletching_table", ["@@", "##", "##"], {"#": planks_any, "@": it("flint")}, "fletching_table")
+    shaped("stone_slab_from_smooth_stone", ["###"], {"#": it("smooth_stone")}, "stone_slab", 6, group="stone_slab")
+    shaped("stonecutter", [" I ", "###"], {"I": it("iron_ingot"), "#": it("stone", 0)}, "stonecutter")
+    shaped("grindstone", ["I-I", "# #"], {"I": it("stick"), "-": it("stone_slab", 0), "#": planks_any},
+           "grindstone")
+    shaped("loom", ["@@", "##"], {"@": it("string"), "#": planks_any}, "loom")
+    shaped("cartography_table", ["@@", "##", "##"], {"@": it("paper"), "#": planks_any}, "cartography_table")
+    shaped("lectern", ["SSS", " B ", " S "], {"S": slabs_any, "B": it("bookshelf")}, "lectern")
+    for pat, extra in (("flower", it("red_flower", 8)), ("creeper", it("skull", 4)), ("skull", it("skull", 1)),
+                       ("mojang", it("golden_apple", 1))):
+        shapeless(pat + "_banner_pattern", [it("paper"), extra], pat + "_banner_pattern")
 
     vanilla = set(n[:-5] for n in os.listdir(path("recipes")) if n.endswith(".json"))
     for name, r in RECIPES.items():
@@ -2550,6 +2738,30 @@ def make_lang():
           "lingering_potion.effect.turtle_master=Lingering Potion of the Turtle Master",
           "tipped_arrow.effect.turtle_master=Arrow of the Turtle Master",
           "item.suspiciousStew.name=Suspicious Stew", "filled_map.buried_treasure=Buried Treasure Map",
+          # batch 11 (part 1)
+          "tile.rawIronBlock.name=Block of Raw Iron", "tile.rawGoldBlock.name=Block of Raw Gold",
+          "item.rawIron.name=Raw Iron", "item.rawGold.name=Raw Gold", "item.sweetBerries.name=Sweet Berries",
+          "tile.andesiteStairs.name=Andesite Stairs", "tile.polishedAndesiteStairs.name=Polished Andesite Stairs",
+          "tile.dioriteStairs.name=Diorite Stairs", "tile.polishedDioriteStairs.name=Polished Diorite Stairs",
+          "tile.graniteStairs.name=Granite Stairs", "tile.polishedGraniteStairs.name=Polished Granite Stairs",
+          "tile.andesiteSlab.name=Andesite Slab", "tile.polishedAndesiteSlab.name=Polished Andesite Slab",
+          "tile.dioriteSlab.name=Diorite Slab", "tile.polishedDioriteSlab.name=Polished Diorite Slab",
+          "tile.graniteSlab.name=Granite Slab", "tile.polishedGraniteSlab.name=Polished Granite Slab",
+          "tile.andesiteWall.name=Andesite Wall", "tile.dioriteWall.name=Diorite Wall",
+          "tile.graniteWall.name=Granite Wall", "tile.witherRose.name=Wither Rose",
+          "tile.sweetBerryBush.name=Sweet Berry Bush", "tile.barrel.name=Barrel", "tile.smoker.name=Smoker",
+          "tile.blastFurnace.name=Blast Furnace", "tile.composter.name=Composter",
+          "tile.fletchingTable.name=Fletching Table", "tile.smoothStone.name=Smooth Stone",
+          "container.barrel=Barrel", "container.smoker=Smoker", "container.blast_furnace=Blast Furnace",
+          "tile.stonecutter.name=Stonecutter", "tile.grindstone.name=Grindstone", "tile.loom.name=Loom",
+          "tile.cartographyTable.name=Cartography Table", "tile.lectern.name=Lectern", "tile.bell.name=Bell",
+          "container.stonecutter=Stonecutter", "container.grindstone_title=Repair & Disenchant",
+          "container.loom=Loom", "container.cartography_table=Cartography Table", "container.lectern=Lectern",
+          "lectern.take_book=Take Book", "item.bannerPattern.flower.desc=Flower Charge",
+          "item.bannerPattern.creeper.desc=Creeper Charge", "item.bannerPattern.skull.desc=Skull Charge",
+          "item.bannerPattern.mojang.desc=Thing", "item.bannerPattern.globe.desc=Globe",
+          "death.attack.sweetBerryBush=%1$s was poked to death by a sweet berry bush",
+          "death.attack.sweetBerryBush.player=%1$s was poked to death by a sweet berry bush while trying to escape %2$s",
           "tile.oakWood.name=Oak Wood", "tile.strippedOakWood.name=Stripped Oak Wood", "tile.spruceWood.name=Spruce Wood", "tile.strippedSpruceWood.name=Stripped Spruce Wood", "tile.spruceTrapdoor.name=Spruce Trapdoor", "tile.spruceButton.name=Spruce Button", "tile.sprucePressurePlate.name=Spruce Pressure Plate", "tile.birchWood.name=Birch Wood", "tile.strippedBirchWood.name=Stripped Birch Wood", "tile.birchTrapdoor.name=Birch Trapdoor", "tile.birchButton.name=Birch Button", "tile.birchPressurePlate.name=Birch Pressure Plate", "tile.jungleWood.name=Jungle Wood", "tile.strippedJungleWood.name=Stripped Jungle Wood", "tile.jungleTrapdoor.name=Jungle Trapdoor", "tile.jungleButton.name=Jungle Button", "tile.junglePressurePlate.name=Jungle Pressure Plate", "tile.acaciaWood.name=Acacia Wood", "tile.strippedAcaciaWood.name=Stripped Acacia Wood", "tile.acaciaTrapdoor.name=Acacia Trapdoor", "tile.acaciaButton.name=Acacia Button", "tile.acaciaPressurePlate.name=Acacia Pressure Plate", "tile.darkOakWood.name=Dark Oak Wood", "tile.strippedDarkOakWood.name=Stripped Dark Oak Wood", "tile.darkOakTrapdoor.name=Dark Oak Trapdoor", "tile.darkOakButton.name=Dark Oak Button", "tile.darkOakPressurePlate.name=Dark Oak Pressure Plate",
           "item.glowItemFrame.name=Glow Item Frame", "item.bambooRaft.name=Bamboo Raft",
           "item.bambooChestRaft.name=Bamboo Raft with Chest", "entity.GlowSquid.name=Glow Squid",
@@ -2647,6 +2859,7 @@ def make_lang():
                            ("blue", "Blue"), ("brown", "Brown"), ("green", "Green"), ("red", "Red"),
                            ("black", "Black")):
         L.append("item.banner.piglin.%s=%s Snout" % (unloc, english))
+        L.append("item.banner.globe.%s=%s Globe" % (unloc, english))
     for color, english in zip(CANDLE_COLORS, ["White", "Orange", "Magenta", "Light Blue", "Yellow", "Lime", "Pink",
                                               "Gray", "Light Gray", "Cyan", "Purple", "Blue", "Brown", "Green",
                                               "Red", "Black"]):
@@ -2714,6 +2927,7 @@ def main():
     make_batch8()
     make_batch9()
     make_batch10()
+    make_batch11()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

@@ -317,5 +317,9 @@ public abstract class TileEntity {
 		func_190560_a("beehive", TileEntityBeehive.class, TileEntityBeehive::new);
 		func_190560_a("campfire", TileEntityCampfire.class, TileEntityCampfire::new);
 		func_190560_a("conduit", TileEntityConduit.class, TileEntityConduit::new);
+		func_190560_a("barrel", TileEntityBarrel.class, TileEntityBarrel::new);
+		func_190560_a("aero_furnace", TileEntityAeroFurnace.class, TileEntityAeroFurnace::new);
+		func_190560_a("lectern", TileEntityLectern.class, TileEntityLectern::new);
+		func_190560_a("bell", TileEntityBell.class, TileEntityBell::new);
 	}
 }

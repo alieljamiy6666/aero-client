@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "half=bottom,variant=default": {
+            "model": "diorite_slab"
+        },
+        "half=top,variant=default": {
+            "model": "diorite_slab_top"
+        }
+    }
+}
