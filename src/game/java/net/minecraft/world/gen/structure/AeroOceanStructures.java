@@ -5,11 +5,9 @@ import net.minecraft.block.AeroWaterlogging;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 
 import javax.annotation.Nullable;
 
@@ -137,11 +135,7 @@ public final class AeroOceanStructures {
 	/** The raw terrain of the world generator, chunk by chunk, to know where the floor is. */
 	static final class Terrain {
 		final ChunkGeneratorOverworld gen;
-		final Map<Long, int[]> cache = new LinkedHashMap<Long, int[]>(64, 0.75F, true) {
-			protected boolean removeEldestEntry(Map.Entry<Long, int[]> e) {
-				return this.size() > 96;
-			}
-		};
+		final Map<Long, int[]> cache = new java.util.HashMap<Long, int[]>();
 
 		Terrain(World world) {
 			this.gen = new ChunkGeneratorOverworld(world, world.getSeed(), false,
@@ -171,6 +165,10 @@ public final class AeroOceanStructures {
 					}
 				}
 
+				if (this.cache.size() >= 256) {
+					this.cache.clear(); // (kept small: a few chunks around the ones being made)
+				}
+
 				this.cache.put(key, h);
 			}
 
@@ -178,17 +176,17 @@ public final class AeroOceanStructures {
 		}
 	}
 
-	private static final Map<World, Terrain> TERRAIN = new WeakHashMap<World, Terrain>();
+	/** (only the overworld has these structures, so one world's sampler is kept: no WeakHashMap in TeaVM) */
+	private static World terrainWorld;
+	private static Terrain terrain;
 
 	static synchronized Terrain terrain(World world) {
-		Terrain t = TERRAIN.get(world);
-
-		if (t == null) {
-			t = new Terrain(world);
-			TERRAIN.put(world, t);
+		if (terrainWorld != world || terrain == null) {
+			terrainWorld = world;
+			terrain = new Terrain(world);
 		}
 
-		return t;
+		return terrain;
 	}
 
 	/** 1.20's OCEAN_FLOOR_WG height (above the top solid block). */
