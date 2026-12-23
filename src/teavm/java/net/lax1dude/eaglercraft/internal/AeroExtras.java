@@ -2,6 +2,7 @@ package net.lax1dude.eaglercraft.internal;
 
 import org.teavm.jso.JSBody;
 import org.teavm.jso.typedarrays.ArrayBuffer;
+import org.teavm.jso.typedarrays.Int8Array;
 
 import net.lax1dude.eaglercraft.internal.teavm.TeaVMBlobURLHandle;
 import net.lax1dude.eaglercraft.internal.teavm.TeaVMBlobURLManager;
@@ -250,6 +251,124 @@ public class AeroExtras {
 		if (id >= 0) {
 			netLiveCloseImpl(id);
 		}
+	}
+
+	// ---------------- Host World (world.js: friends join your world, through the relay) ----------------
+
+	@JSBody(params = { "code" }, script = "try { if (!window.AeroWorld) { (new Function(code))(); } } catch (e) { console.error(\"[world] \" + e); }")
+	private static native void worldInstallImpl(String code);
+
+	@JSBody(script = "try { return !!(window.AeroWorld && window.AeroWorld.supported()); } catch (e) { return false; }")
+	private static native boolean worldSupportedImpl();
+
+	@JSBody(params = { "json" }, script = "try { window.AeroWorld.setIce(json); } catch (e) {}")
+	private static native void worldSetIceImpl(String json);
+
+	@JSBody(params = { "host", "id" }, script = "try { return !!window.AeroWorld.join(host, id); } catch (e) { return false; }")
+	private static native boolean worldJoinImpl(String host, String id);
+
+	@JSBody(params = { "from", "id", "json" }, script = "try { window.AeroWorld.signal(from, id, json); } catch (e) {}")
+	private static native void worldSignalImpl(String from, String id, String json);
+
+	@JSBody(params = { "peer" }, script = "try { window.AeroWorld.accept(peer); } catch (e) {}")
+	private static native void worldAcceptImpl(String peer);
+
+	@JSBody(params = { "peer" }, script = "try { window.AeroWorld.reject(peer); } catch (e) {}")
+	private static native void worldRejectImpl(String peer);
+
+	@JSBody(script = "try { return window.AeroWorld ? window.AeroWorld.take() : null; } catch (e) { return null; }")
+	private static native String worldTakeImpl();
+
+	@JSBody(script = "try { return window.AeroWorld ? window.AeroWorld.event() : null; } catch (e) { return null; }")
+	private static native String worldEventImpl();
+
+	@JSBody(script = "try { return window.AeroWorld ? window.AeroWorld.waiting() : \"[]\"; } catch (e) { return \"[]\"; }")
+	private static native String worldWaitingImpl();
+
+	@JSBody(params = { "peer" }, script = "try { return !!(window.AeroWorld && window.AeroWorld.isOpen(peer)); } catch (e) { return false; }")
+	private static native boolean worldIsOpenImpl(String peer);
+
+	@JSBody(params = { "peer", "bytes" }, script = "try { return !!window.AeroWorld.send(peer, bytes); } catch (e) { return false; }")
+	private static native boolean worldSendImpl(String peer, Int8Array bytes);
+
+	@JSBody(params = { "peer" }, script = "try { return window.AeroWorld ? window.AeroWorld.recv(peer) : null; } catch (e) { return null; }")
+	private static native Int8Array worldRecvImpl(String peer);
+
+	@JSBody(params = { "peer" }, script = "try { window.AeroWorld.close(peer); } catch (e) {}")
+	private static native void worldCloseImpl(String peer);
+
+	@JSBody(script = "try { if (window.AeroWorld) window.AeroWorld.closeAll(); } catch (e) {}")
+	private static native void worldCloseAllImpl();
+
+	public static void worldInstall(String code) {
+		try {
+			worldInstallImpl(code);
+		} catch (Throwable t) {
+		}
+	}
+
+	public static boolean worldSupported() {
+		try {
+			return worldSupportedImpl();
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	public static void worldSetIce(String json) {
+		worldSetIceImpl(json);
+	}
+
+	public static boolean worldJoin(String host, String id) {
+		return worldJoinImpl(host, id);
+	}
+
+	public static void worldSignal(String from, String id, String json) {
+		worldSignalImpl(from, id, json);
+	}
+
+	public static void worldAccept(String peer) {
+		worldAcceptImpl(peer);
+	}
+
+	public static void worldReject(String peer) {
+		worldRejectImpl(peer);
+	}
+
+	public static String worldTake() {
+		return worldTakeImpl();
+	}
+
+	public static String worldEvent() {
+		return worldEventImpl();
+	}
+
+	/** JSON list of the peers that have packets waiting. */
+	public static String worldWaiting() {
+		return worldWaitingImpl();
+	}
+
+	public static boolean worldIsOpen(String peer) {
+		return worldIsOpenImpl(peer);
+	}
+
+	/** Sends one packet (the bytes are copied, so the array can be reused). */
+	public static boolean worldSend(String peer, byte[] bytes) {
+		return worldSendImpl(peer, TeaVMUtils.unwrapByteArray(bytes));
+	}
+
+	/** The next packet from a peer, or null. */
+	public static byte[] worldRecv(String peer) {
+		Int8Array a = worldRecvImpl(peer);
+		return a == null ? null : TeaVMUtils.wrapByteArray(a);
+	}
+
+	public static void worldClose(String peer) {
+		worldCloseImpl(peer);
+	}
+
+	public static void worldCloseAll() {
+		worldCloseAllImpl();
 	}
 
 	/** How many message relays are connected right now. */

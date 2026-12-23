@@ -259,6 +259,21 @@ public class EaglerIntegratedServerWorker {
 				break;
 			}
 			case IPCPacket17ConfigureLAN.ID: {
+				// Aero Client: Host World - game mode and cheats for friends who join
+				IPCPacket17ConfigureLAN pkt = (IPCPacket17ConfigureLAN) ipc;
+				if (!isServerStopped()) {
+					net.minecraft.server.management.ServerConfigurationManager players = currentProcess.getConfigurationManager();
+					net.minecraft.world.GameType mode = net.minecraft.world.GameType.getByID(pkt.gamemode);
+					players.setGameType(mode);
+					players.setCommandsAllowedForAll(pkt.cheats);
+					String owner = currentProcess.getServerOwner();
+					for (net.minecraft.entity.player.EntityPlayerMP p : players.getPlayerList()) {
+						if (owner != null && !owner.equals(p.getName()) && p.interactionManager.getGameType() != mode) {
+							p.setGameType(mode); // friends already in the world switch too (the host keeps their own)
+						}
+						players.updatePermissionLevel(p);
+					}
+				}
 				break;
 			}
 			case IPCPacket18ClearPlayers.ID: {

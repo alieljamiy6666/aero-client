@@ -285,8 +285,15 @@ public class AeroMainMenu extends GuiMainMenu {
 			this.quickOpen = false;
 			break;
 		case ID_HOST:
-			net.aeroclient.toast.Toasts.info("Host World is coming soon",
-					"Inviting friends into your worlds comes in a later update.");
+			if (!net.aeroclient.social.Social.available()) {
+				net.aeroclient.toast.Toasts.info("Log in to host a world", "Host World uses your Aero account and friends.");
+			} else if (!net.aeroclient.world.HostWorld.supported()) {
+				net.aeroclient.toast.Toasts.info("Host World works in the browser", "Play the browser version to host worlds.");
+			} else {
+				this.mc.displayGuiScreen(new GuiScreenIntegratedServerStartup(this));
+				net.aeroclient.world.HostWorld.hostAfterLoad = true;
+				net.aeroclient.toast.Toasts.info("Pick a world to host", "Host World opens when it loads.");
+			}
 			break;
 		case ID_SOCIAL:
 			this.mc.displayGuiScreen(new net.aeroclient.social.AeroSocialScreen(this));
@@ -315,6 +322,9 @@ public class AeroMainMenu extends GuiMainMenu {
 
 	@Override
 	public void updateScreen() {
+		if (this.mc.currentScreen == this) {
+			net.aeroclient.world.HostWorld.hostAfterLoad = false; // back on the menu without picking a world
+		}
 		super.updateScreen();
 		// joined or left a party: switch between the party lobby and the normal menu
 		if (wantLobby() != (this.lobby != null) && (!wantLobby() || net.aeroclient.gui.lobby.LobbyScene.get().ready())) {
@@ -681,15 +691,7 @@ public class AeroMainMenu extends GuiMainMenu {
 			"###..###",
 			"#.#..#.#",
 			"###..###");
-	private static final PixelIcons.Icon HOST = PixelIcons.Icon.of(
-			"...##...",
-			"..####..",
-			".######.",
-			"########",
-			".#....#.",
-			".#.##.#.",
-			".#.##.#.",
-			".######.");
+	private static final PixelIcons.Icon HOST = PixelIcons.HOME;
 	private static final PixelIcons.Icon BELL = PixelIcons.Icon.of(
 			"...##...",
 			"..####..",

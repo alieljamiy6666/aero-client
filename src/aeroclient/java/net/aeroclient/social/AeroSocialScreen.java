@@ -690,7 +690,7 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 			focusOnly(this.pickSearch);
 		});
 
-		boolean partyStrip = Party.inParty() || !Party.invites().isEmpty();
+		boolean partyStrip = Party.inParty() || !Party.invites().isEmpty() || !net.aeroclient.world.HostWorld.invites().isEmpty();
 		float top = this.winY + 30, bottom = this.winY + this.winH - 30 - (partyStrip ? 24 : 0);
 		float rowH = 26, y = top - this.listScroll;
 		List<Row> rows = rows();
@@ -770,6 +770,17 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 	/** Your Friends Party (Step 39) above your name: faces, voice and leave; or an invite to answer. */
 	private void drawPartyStrip(float mx, float my, float x, float y, float w) {
 		RenderUtil.roundedRect(x - 2, y, w + 4, 20, 6.0F, 0x1A3B82F6);
+		if (!net.aeroclient.world.HostWorld.invites().isEmpty()) { // Host World: an invite to a friend's world
+			net.aeroclient.world.HostWorld.Invite inv = net.aeroclient.world.HostWorld.invites().get(0);
+			head(inv.from, x + 2, y + 4, 12);
+			this.fontRendererObj.drawString(TextUtil.trim(this.fontRendererObj, inv.from + "'s world", (int) w - 58), x + 18,
+					y + 6, 0xFFFFFFFF, false);
+			button(mx, my, x + w - 38, y + 2, 18, 16, "", PixelIcons.PLAY, B_GREEN, "Join \"" + inv.world + "\"",
+					() -> net.aeroclient.world.HostWorld.join(inv));
+			button(mx, my, x + w - 18, y + 2, 18, 16, "", PixelIcons.CLOSE, B_NORMAL, "Not now",
+					() -> net.aeroclient.world.HostWorld.dismiss(inv));
+			return;
+		}
 		if (!Party.invites().isEmpty()) {
 			Party.Invite inv = Party.invites().get(0);
 			head(inv.from, x + 2, y + 4, 12);

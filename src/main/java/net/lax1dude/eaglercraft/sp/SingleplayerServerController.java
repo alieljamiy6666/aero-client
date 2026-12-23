@@ -242,6 +242,8 @@ public class SingleplayerServerController {
 						logger.warn("Recieved {} byte packet on closed local player connection",
 								packetData.contents.length);
 					}
+				} else if (net.aeroclient.world.HostWorld.fromServer(packetData.channel, packetData.contents)) { // Aero Client: Host World
+					// sent on to the friend playing on this channel
 				} else {
 					// logger.warn("Recieved packet on IPC channel '{}', forwarding to
 					// PlatformWebRTC even though the channel should be mapped",
@@ -365,6 +367,9 @@ public class SingleplayerServerController {
 		}
 		case IPCPacket0CPlayerChannel.ID: {
 			IPCPacket0CPlayerChannel pkt = (IPCPacket0CPlayerChannel) ipc;
+			if (!pkt.open) {
+				net.aeroclient.world.HostWorld.channelClosed(pkt.channel); // Aero Client: Host World
+			}
 //			if(!pkt.open) {
 //				if(pkt.channel.equals(PLAYER_CHANNEL)) {
 //					LANServerController.closeLAN();

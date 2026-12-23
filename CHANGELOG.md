@@ -13,6 +13,34 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.0.0] - 2026-12-23
+
+**Host World:** play your singleplayer world with your friends.
+
+### Added
+- **Host World** in the pause menu (where "Open to LAN" was), or on the main
+  menu (pick a world and Host World opens when it loads). Choose:
+  - who can join: **all friends**, or **only friends you invite**;
+  - the game mode friends play in (it also switches friends already in),
+    the difficulty, and whether friends can use cheats;
+  - invite or kick friends, with "In your world", "Invited" and "Online"
+    next to each one.
+- Friends get a pop-up and an **invite card** (main menu and Aero Social) and
+  join with one click; "Not now" hides it. Friends who come online later get
+  the invite too. Up to 7 friends at once.
+- It goes through the **built-in network** (the same free relays as chat,
+  locked with a key only you and that friend have), so **nobody sees
+  anyone's IP address**, with nothing to set up. The game's packets are
+  numbered, receipted and resent if lost, so the world arrives whole even
+  when the relays drop some (tested with 15% lost: 3 MB in about 16 s).
+- Your world keeps running while you're in a menu (it pauses only when
+  you're alone), and the pause menu shows "Hosting (2)".
+- Server Info says "Hosting your world" or "Ali's world".
+- A two-player test in real browsers: one hosts, one joins.
+
+### Fixed
+- Friends in a hosted world don't use your own world's waypoints.
+
 ## [2.10.2] - 2026-12-23
 
 Calls actually connect now, built in, with nothing to set up.

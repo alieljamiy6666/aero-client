@@ -2,6 +2,13 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.0.0 | Host World
++ Host World: play your world with friends
++ All friends or only invited, game mode, cheats
++ Invite cards: join with one click
+* Your IP stays hidden (built-in network)
+* Your world keeps running while friends play
+
 # 2.10.2 | Calls that connect
 x Calls stuck on "Connecting": fixed
 + Calls through the built-in network

@@ -60,8 +60,11 @@ public class ServerInfoModule extends TextHudModule {
 			return this.showAddress.isOn() ? "play.example.net" : "Example Server";
 		}
 		ServerData data = this.mc.getCurrentServerData();
+		if (data == null && net.aeroclient.world.HostWorld.inFriendsWorld()) {
+			return net.aeroclient.world.HostWorld.friendsWorldHost() + "'s world";
+		}
 		if (data == null) {
-			return "Singleplayer";
+			return net.aeroclient.world.HostWorld.isHosting() ? "Hosting your world" : "Singleplayer";
 		}
 		String text = this.showAddress.isOn() ? data.serverIP : data.serverName;
 		return text == null || text.isEmpty() ? (data.serverIP == null ? "-" : data.serverIP) : text;

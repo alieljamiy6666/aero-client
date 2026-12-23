@@ -309,10 +309,17 @@ sharing, so it never says "not set up on this copy of Aero Client".
   the main menu opens normally (the party lobby only after you join a
   party), no Multiplayer card, the party bar only in a call; Play together
   in the party lobby.
+- 2.10.2: calls, screen sharing and party voice through the built-in
+  network (the free voice relay's shared login had stopped working, so
+  calls were stuck on "Connecting"); friend codes like Ali_93028.
 
-## Step 40 (your Step 8): Play your world with friends → v3.0.0
+## Step 40 (your Step 8): Play your world with friends → v3.0.0 (done)
 
-**Host World** from a singleplayer world: pick who can join (friends or
-invite only), game mode, difficulty, cheats and resource pack, then invite
-friends; they get an invite and join with one click. Built on Eaglercraft's
-shared worlds. Then a full test and release **3.0.0**.
+**Host World** from a singleplayer world: pick who can join (all friends or
+only invited), the game mode friends play in (also for friends already in),
+difficulty and cheats, then invite friends; they get an invite card and join
+with one click. Built on Eaglercraft's integrated server, which already
+handles more than one player: each friend gets a channel of their own, and
+the packets go through the built-in network with receipts and resending
+(world.js "net"), so nobody sees anyone's IP. The world keeps running while
+the host is in a menu. (Resource packs: friends use their own.)

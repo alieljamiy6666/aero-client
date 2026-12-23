@@ -185,6 +185,11 @@ jobs:
           sleep 2
           xvfb-run -a -s "-screen 0 1920x1080x24" node tests/browser/netgame.mjs http://localhost:8081/play.html
 
+      # Host World in the real game with two players: one makes a world and hosts it, the other gets the
+      # invite card and joins, through the built-in network on a local test relay.
+      - name: Test Host World with two players
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" node tests/browser/hostworld.mjs http://localhost:8081/play.html
+
       # A call, screen sharing and party voice through the real public relays, exactly like in the
       # game (the built-in network: no TURN relay, no account; your IP stays hidden). Only a warning
       # if they're having a bad day.

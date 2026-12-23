@@ -152,12 +152,11 @@ try {
 	await B.waitForFunction(() => JSON.parse(AeroParty.connected()).length === 1, null, { timeout: 25000 });
 	check("party voice chat connects", true);
 	await B.bringToFront();
-	await B.waitForFunction(n => JSON.parse(AeroParty.talking()).includes(n.toLowerCase()) || JSON.parse(AeroParty.talking()).includes(n),
-		nameA, { timeout: 20000, polling: 100 }).then(() => check("B hears A talking", true), () => check("B hears A talking", false));
+	await B.waitForFunction(([n, direct]) => direct ? JSON.parse(AeroParty.talking()).includes(n) : AeroParty.hears(n),
+		[nameA, DIRECT], { timeout: 20000, polling: 100 }).then(() => check("B hears A talking", true), () => check("B hears A talking", false));
 
 	// Host World: A hosts, B joins, and game packets (up to the 65280-byte pieces the game sends) go both ways
-	// (WebRTC: only in the direct test mode here)
-	if (DIRECT) {
+	{
 	await A.evaluate(n => { send({ type: "world-invite", to: n, id: "world-test1", world: "Castle" }); }, nameB);
 	await B.waitForFunction(() => worldInvites.length > 0, null, { timeout: 10000 });
 	const winv = await B.evaluate(() => worldInvites[0]);
@@ -166,7 +165,9 @@ try {
 	await B.evaluate(([h, id]) => worldIce().then(() => AeroWorld.join(h, id)), [nameA, "world-test1"]);
 	await A.waitForFunction(n => worldEvents.includes("open:" + n), nameB, { timeout: 25000 });
 	await B.waitForFunction(n => worldEvents.includes("open:" + n), nameA, { timeout: 25000 });
-	check("the world connection opens" + (REAL ? " through the relay" : ""), true);
+	const wvia = await A.evaluate(n => AeroWorld.via(n), nameB);
+	check("the world connection opens (" + (wvia === "net" ? "through the built-in network" : "straight, test only") + ")",
+		wvia === (DIRECT ? "rtc" : "net"));
 	await A.evaluate(n => { [10, 60000, 65280].forEach((len, i) => AeroWorld.send(n, packet(len, i, 100 + i))); }, nameB);
 	await B.evaluate(n => { AeroWorld.send(n, packet(1234, 7, 77)); }, nameA);
 	await B.waitForFunction(() => worldGot.length >= 3, null, { timeout: 15000 });
@@ -175,6 +176,31 @@ try {
 	check("game packets arrive whole and in order (10, 60000, 65280 bytes)",
 		JSON.stringify(gotB.map(g => [g.len, g.first, g.last])) === JSON.stringify([[10, 0, 100], [60000, 1, 101], [65280, 2, 102]]));
 	check("and back from the friend", gotA.length === 1 && gotA[0].len === 1234 && gotA[0].last === 77);
+	if (!DIRECT) {
+		// a world loading: 300 packets (about 2.5 MB), with 15% of the pieces lost on the way on purpose
+		await A.evaluate(() => { window.AERO_WORLD_DROP = 0.15; });
+		await B.evaluate(() => { window.AERO_WORLD_DROP = 0.15; worldGot.length = 0; });
+		const tw = Date.now();
+		const total = await A.evaluate(n => {
+			let bytes = 0;
+			for (let i = 0; i < 300; i++) {
+				const len = i % 10 === 0 ? 65280 : 200 + ((i * 977) % 9000);
+				bytes += len;
+				AeroWorld.send(n, packet(len, i & 127, (i * 7) & 127));
+			}
+			return bytes;
+		}, nameB);
+		await B.waitForFunction(() => worldGot.length >= 300, null, { timeout: 120000, polling: 200 }).catch(() => {});
+		const secs = (Date.now() - tw) / 1000;
+		const bulk = await B.evaluate(() => worldGot.map(g => [g.first, g.last]));
+		let inOrder = bulk.length === 300;
+		for (let i = 0; inOrder && i < 300; i++) inOrder = bulk[i][0] === (i & 127) && bulk[i][1] === ((i * 7) & 127);
+		const st = await A.evaluate(n => AeroWorld.stats(n), nameB);
+		check("a world's worth of packets (" + (total / 1048576).toFixed(1) + " MB) arrives whole and in order with 15% lost on the way ("
+			+ secs.toFixed(1) + " s, " + st + ")", inOrder);
+		await A.evaluate(() => { window.AERO_WORLD_DROP = 0; });
+		await B.evaluate(() => { window.AERO_WORLD_DROP = 0; });
+	}
 	await A.evaluate(n => AeroWorld.close(n), nameB);
 	await B.waitForFunction(n => worldEvents.includes("closed:" + n), nameA, { timeout: 15000 });
 	check("stopping hosting closes the friend's connection", true);

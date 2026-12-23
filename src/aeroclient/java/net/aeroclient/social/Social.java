@@ -116,7 +116,7 @@ public final class Social {
 	private static final List<Listener> listeners = new ArrayList<>();
 
 	public static String myStatus = "";
-	/** Your friend code, like Ali#K7Q2M9 (the built-in network has these; "" otherwise). */
+	/** Your friend code, like Ali_93028 (the built-in network has these; "" otherwise). */
 	public static String myCode = "";
 	/** Which preset skin each player uses (for their head in the chat list). */
 	public static final Map<String, Integer> skins = new HashMap<>();
@@ -172,7 +172,7 @@ public final class Social {
 		listeners.remove(l);
 	}
 
-	static void changed() {
+	public static void changed() {
 		for (Listener l : new ArrayList<>(listeners)) {
 			l.changed();
 		}
@@ -302,6 +302,7 @@ public final class Social {
 		}
 		Calls.tick();
 		Party.tick();
+		net.aeroclient.world.HostWorld.tick();
 	}
 
 	private static void openLive(String token) {
@@ -346,7 +347,7 @@ public final class Social {
 	}
 
 	/** Sends something on the live connection (calls use this). False when it isn't connected. */
-	static boolean liveSend(JSONObject obj) {
+	public static boolean liveSend(JSONObject obj) {
 		if (live == null || !liveUp) {
 			return false;
 		}
@@ -370,6 +371,7 @@ public final class Social {
 		loadedOnce = false;
 		Calls.reset();
 		Party.reset();
+		net.aeroclient.world.HostWorld.reset();
 		changed();
 	}
 
@@ -437,6 +439,11 @@ public final class Social {
 		case "party-rtc":
 		case "party-chat":
 			Party.handle(e);
+			break;
+		case "world-invite":
+		case "world-rtc":
+		case "world-end":
+			net.aeroclient.world.HostWorld.handle(e);
 			break;
 		default:
 			break;

@@ -910,7 +910,8 @@ public class Minecraft implements IThreadListener {
 		this.checkGLError("Post render");
 		++this.fpsCounter;
 
-		boolean flag = this.isSingleplayer() && this.currentScreen != null && this.currentScreen.doesGuiPauseGame();
+		boolean flag = this.isSingleplayer() && this.currentScreen != null && this.currentScreen.doesGuiPauseGame()
+				&& !net.aeroclient.world.HostWorld.isHosting(); // Aero Client: friends in your world keep playing
 		if (this.isGamePaused != flag) {
 			if (this.isGamePaused) {
 				this.field_193996_ah = this.timer.field_194147_b;
@@ -1058,7 +1059,7 @@ public class Minecraft implements IThreadListener {
 		if (this.currentScreen == null) {
 			this.displayGuiScreen(new GuiIngameMenu());
 
-			if (this.isSingleplayer()) {
+			if (this.isSingleplayer() && !net.aeroclient.world.HostWorld.isHosting()) { // Aero Client: Host World
 				this.mcSoundHandler.pauseSounds();
 			}
 		}
@@ -1764,6 +1765,7 @@ public class Minecraft implements IThreadListener {
 	 */
 	public void launchIntegratedServer(String folderName, String worldName, WorldSettings worldSettingsIn) {
 		net.aeroclient.AeroClient.singleplayerWorld = folderName; // Aero Client: for per-world things like Death Coordinates
+		net.aeroclient.world.HostWorld.loadedWorldName = worldName; // Aero Client: shown in Host World and its invites
 		this.loadWorld((WorldClient) null);
 		SingleplayerServerController.launchEaglercraftServer(this.mcDataDir, folderName, worldName,
 				Math.max(gameSettings.renderDistanceChunks, 2), worldSettingsIn);

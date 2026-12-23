@@ -254,4 +254,59 @@ public class AeroExtras {
 	public static int netRelays() {
 		return 0;
 	}
+
+	// ---------------- Host World (browser only) ----------------
+
+	public static void worldInstall(String code) {
+	}
+
+	public static boolean worldSupported() {
+		return false;
+	}
+
+	public static void worldSetIce(String json) {
+	}
+
+	public static boolean worldJoin(String host, String id) {
+		return false;
+	}
+
+	public static void worldSignal(String from, String id, String json) {
+	}
+
+	public static void worldAccept(String peer) {
+	}
+
+	public static void worldReject(String peer) {
+	}
+
+	public static String worldTake() {
+		return null;
+	}
+
+	public static String worldEvent() {
+		return null;
+	}
+
+	public static String worldWaiting() {
+		return "[]";
+	}
+
+	public static boolean worldIsOpen(String peer) {
+		return false;
+	}
+
+	public static boolean worldSend(String peer, byte[] bytes) {
+		return false;
+	}
+
+	public static byte[] worldRecv(String peer) {
+		return null;
+	}
+
+	public static void worldClose(String peer) {
+	}
+
+	public static void worldCloseAll() {
+	}
 }

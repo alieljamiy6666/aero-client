@@ -263,6 +263,17 @@ public final class PixelIcons {
 			"......#...#.",
 			".......###..");
 
+	/** A house: Host World (your world, friends come over). */
+	public static final Icon HOME = new Icon(
+			"...##...",
+			"..####..",
+			".######.",
+			"########",
+			".#....#.",
+			".#.##.#.",
+			".#.##.#.",
+			".######.");
+
 	public static final Icon PHONE = new Icon(
 			"##.....",
 			"###....",

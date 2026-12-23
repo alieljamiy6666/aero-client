@@ -401,11 +401,11 @@
 			 * Sends an event to a few open relays without waiting for an answer: for voice and screen pictures (many
 			 * small live events, so not to every relay). A relay that's behind gets skipped (old sound is no use).
 			 */
-			publishSome(ev, n) {
+			publishSome(ev, n, start) {
 				const text = JSON.stringify(["EVENT", ev]);
 				let sent = 0;
-				for (const r of relays) {
-					if (sent >= n) break;
+				for (let i = 0; i < relays.length && sent < n; i++) {
+					const r = relays[((start || 0) + i) % relays.length];
 					if (!r.open || (r.ws.bufferedAmount || 0) > 200000) continue;
 					try { r.ws.send(text); sent++; } catch (e) {}
 				}
@@ -818,6 +818,7 @@
 		this.sendTimes = [];
 		this.lastAskReply = 0;
 		this.voiceWith = new Set(); // friends you're in a call with (their voice tag is listened to)
+		this.worldWith = new Set(); // friends in your hosted world, or whose world you're in (Host World)
 		this.partyVoice = false; // in the party's voice chat (its voice tag is listened to)
 		this.vtags = new Map(); // pk -> voice tag
 		this.vsigner = null;
@@ -954,10 +955,13 @@
 		for (const pk of this.voiceWith) {
 			if (st.friends[pk]) t.set(await this.voiceTag(pk), { t: "dmv", pk, key: await this.dmKey(pk) });
 		}
+		for (const pk of this.worldWith) {
+			if (st.friends[pk]) t.set(await this.voiceTag(pk, "dm-world"), { t: "dmw", pk, key: await this.dmKey(pk) });
+		}
 		if (this.party && this.partyVoice) t.set(this.party.vtag, { t: "pv", key: this.party.key });
 		this.tags = t;
 		const stored = [], live = [];
-		for (const [tag, v] of t) (v.t === "dml" || v.t === "pr" || v.t === "pt" || v.t === "dmv" || v.t === "pv" ? live : stored).push(tag);
+		for (const [tag, v] of t) (v.t === "dml" || v.t === "pr" || v.t === "pt" || v.t === "dmv" || v.t === "pv" || v.t === "dmw" ? live : stored).push(tag);
 		const sig = stored.slice().sort().join() + "|" + live.slice().sort().join();
 		if (sig === this.subSig || this.closed) return;
 		this.subSig = sig;
@@ -998,7 +1002,7 @@
 		if (this.seen.size > 20000) this.seen.clear();
 		const tag = tagOf(ev, "z"), info = this.tags.get(tag);
 		if (!info) return;
-		if (info.t === "dmv" || info.t === "pv") return this.voiceIn(info, ev);
+		if (info.t === "dmv" || info.t === "pv" || info.t === "dmw") return this.voiceIn(info, ev);
 		let key = info.key;
 		try {
 			if (info.t === "in") key = await hkdf(ecdh(this.sk, unhex(ev.pubkey)), "inbox");
@@ -1623,20 +1627,22 @@
 	// Chromebook). Inside: [1][kind][id length][call id][sender length][sender][data]. kind 1 = sound (AeroVoice
 	// packets), 2 = a piece of a screen picture, 3 = a small JSON note ("hello", "stopped sharing").
 
-	SP.voiceTag = async function (pk) {
-		let t = this.vtags.get(pk);
+	SP.voiceTag = async function (pk, which) {
+		const w = which || "dm-voice", k = w + "|" + pk;
+		let t = this.vtags.get(k);
 		if (!t) {
-			t = await tagFrom(await this.dmKey(pk), "dm-voice");
-			this.vtags.set(pk, t);
+			t = await tagFrom(await this.dmKey(pk), w);
+			this.vtags.set(k, t);
 		}
 		return t;
 	};
-	SP.voiceSend = async function (scope, pk, id, kind, payload, relays) {
+	/** scope: "call" or "world" (to friend pk) or "party". relays: how many; start: which relay to begin with. */
+	SP.voiceSend = async function (scope, pk, id, kind, payload, relays, start) {
 		let key, tag;
-		if (scope === "call") {
+		if (scope === "call" || scope === "world") {
 			if (!this.st.friends[pk]) return false;
 			key = await this.dmKey(pk);
-			tag = await this.voiceTag(pk);
+			tag = await this.voiceTag(pk, scope === "world" ? "dm-world" : "dm-voice");
 		} else {
 			const p = this.party;
 			if (!p || !p.joined) return false;
@@ -1649,7 +1655,7 @@
 		if (!this.vsigner) this.vsigner = fastSigner();
 		const ev = await fastEvent(this.vsigner, KIND_LIVE, [["z", tag]], await lock(key, data));
 		stats.voiceOut++;
-		return getPool().publishSome(ev, relays || VOICE_RELAYS) > 0;
+		return getPool().publishSome(ev, relays || VOICE_RELAYS, start || 0) > 0;
 	};
 	SP.voiceIn = async function (info, ev) {
 		if (ev.created_at < secs() - 15) return; // old sound is no use
@@ -1666,14 +1672,15 @@
 		o += fromLen;
 		if (fromPart.length < 16 || this.pk.startsWith(fromPart)) return; // our own, coming back
 		let from = null;
-		if (info.t === "dmv") {
+		if (info.t === "dmv" || info.t === "dmw") {
 			if (info.pk.startsWith(fromPart) && !this.st.blocked[info.pk]) from = info.pk;
 		} else if (this.party) {
 			for (const k of this.party.members.keys()) if (k.startsWith(fromPart)) from = k;
 		}
 		if (!from) return;
 		stats.voiceIn++;
-		const e = { scope: info.t === "dmv" ? "call" : "party", from: this.disp(from), id, kind, payload: data.slice(o) };
+		const e = { scope: info.t === "dmv" ? "call" : info.t === "dmw" ? "world" : "party", from: this.disp(from), id, kind,
+			payload: data.slice(o) };
 		for (const fn of voiceListeners.slice()) {
 			try { fn(e); } catch (err) { log("voice listener: " + err); }
 		}
@@ -2265,6 +2272,33 @@
 				const S = liveSession();
 				return S ? S.voiceSend("party", null, "", kind, bytes).catch(() => false) : Promise.resolve(false);
 			},
+		},
+		/**
+		 * Host World's game data, through the built-in network (world.js keeps it in order and resends what's lost).
+		 * Same listener as voice (scope "world"). kind 1 data, 2 receipt, 3 goodbye.
+		 */
+		world: {
+			start(name) {
+				const S = liveSession();
+				const pk = S && S.resolve(name, [S.st.friends]);
+				if (!pk || pk === "?") return false;
+				S.worldWith.add(pk);
+				S.rebuildTags();
+				return true;
+			},
+			stop(name) {
+				const S = liveSession();
+				const pk = S && S.resolve(name, [S.st.friends]);
+				if (pk && pk !== "?" && S.worldWith.delete(pk)) S.rebuildTags();
+			},
+			/** To one relay at a time (start picks which), so the free relays share the load. */
+			send(name, id, kind, bytes, start) {
+				const S = liveSession();
+				const pk = S && S.resolve(name, [S.st.friends]);
+				if (!pk || pk === "?") return Promise.resolve(false);
+				return S.voiceSend("world", pk, id, kind, bytes, 1, start).catch(() => false);
+			},
+			relays: () => (pool ? pool.connected() : 0),
 		},
 		/** Counts only (no names, keys or messages): for tests and for "is it working?". */
 		debug: () => ({ sessions: sessions.size, lives: lives.size, relays: pool ? pool.connected() : 0,

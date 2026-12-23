@@ -1,0 +1,181 @@
+// Host World in the real game (the browser build), with two players: Ali
+// makes a world and hosts it, Sam gets the invite card and joins, and the
+// world's server says Sam joined. Everything goes through the built-in
+// network on a local test relay (tests/net/minirelay.mjs), so no internet is
+// needed and nobody's IP is used. Chrome only.
+//
+//   node tests/browser/hostworld.mjs http://localhost:8081/play.html
+//
+// Uses the same screen size (1166x518) and places as tests/browser/netgame.mjs.
+
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+import { startRelay } from "../net/minirelay.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+let pw;
+try {
+	pw = require("playwright");
+} catch (e) {
+	pw = (await import("/opt/node-tools/node_modules/playwright/index.mjs")).default;
+}
+const URL_ = process.argv[2] || "http://localhost:8081/play.html";
+const W = 1166, H = 518;
+const AT = {
+	// first start (same as netgame.mjs)
+	profileDone: [581, 441], keepUsername: [580, 388], understand: [580, 336], setupPrimary: [930, 466],
+	configureNext: [1062, 482], setupName: [840, 203], setupSaved: [632, 308], setupContinue: [840, 419],
+	// Host World
+	hostButton: [127, 239], createNew: [740, 433], createNewWorld: [581, 227], worldName: [580, 139], createWorld: [421, 481],
+	startHosting: [832, 463], joinInvite: [287, 448],
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const relay = await startRelay(7454);
+
+let ok = true;
+const check = (what, cond) => {
+	console.log((cond ? "  ok   " : "  FAIL ") + what);
+	ok = ok && cond;
+};
+async function shot(page, label) {
+	try {
+		const buf = await page.screenshot({ type: "jpeg", quality: 45 });
+		const b64 = buf.toString("base64");
+		const parts = Math.ceil(b64.length / 3000);
+		for (let i = 0; i < parts; i++) console.log(`SHOT ${label.replace(/\s+/g, "_")} ${i + 1}/${parts} ${b64.slice(i * 3000, (i + 1) * 3000)}`);
+	} catch (e) {}
+}
+async function click(page, [x, y], wait = 700) {
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	await sleep(60);
+	await page.mouse.up();
+	await sleep(wait);
+}
+async function waitForLog(logs, re, ms, from = 0) {
+	const end = Date.now() + ms;
+	while (Date.now() < end) {
+		if (logs.slice(from).some(l => re.test(l))) return true;
+		await sleep(300);
+	}
+	return false;
+}
+/** A request with the game's own saved Aero account (like the game's Java code makes). */
+const asGame = (page, method, url, body) => page.evaluate(([m, u, b]) => {
+	for (let i = 0; i < localStorage.length; i++) {
+		const k = localStorage.key(i);
+		if (/\.aeroaccount$/.test(k)) {
+			const a = JSON.parse(atob(localStorage.getItem(k)));
+			return window.AeroNet.call(m, u, b ? JSON.stringify(b) : "", a.token).then(x => ({ status: x.status, data: JSON.parse(JSON.stringify(x.data)) }));
+		}
+	}
+	return { status: 0 };
+}, [method, url, body]);
+
+const browser = await pw.chromium.launch({ channel: process.env.CI ? "chrome" : undefined,
+	executablePath: process.env.CI ? undefined : "/usr/bin/google-chrome" });
+const errors = [];
+
+/** One player: their own browser storage, the game started and an Aero account made in its setup. */
+async function player(label) {
+	const ctx = await browser.newContext({ viewport: { width: W, height: H } });
+	await ctx.addInitScript(url => { try { localStorage.setItem("aeroRelays", url); localStorage.removeItem("aeroServerOverride"); } catch (e) {} },
+		relay.url);
+	const page = await ctx.newPage();
+	const logs = [];
+	page.on("console", m => logs.push(m.text()));
+	page.on("pageerror", e => errors.push(label + ": " + String(e.message || e).slice(0, 200)));
+	page.on("dialog", d => d.accept().catch(() => {}));
+	await page.goto(URL_, { waitUntil: "load", timeout: 120000 });
+	await sleep(4000);
+	await page.mouse.click(W / 2, H / 2);
+	await page.keyboard.press("Enter");
+	if (!(await waitForLog(logs, /Aero Client .* loaded/, 150000))) throw new Error(label + "'s game didn't start");
+	await sleep(6000);
+	await click(page, AT.profileDone, 2000);
+	await click(page, AT.keepUsername, 2500);
+	await click(page, AT.understand, 2500);
+	await click(page, AT.setupPrimary, 1200);
+	const user = label + Math.floor(Math.random() * 100000);
+	const before = logs.length;
+	await click(page, AT.setupName, 400);
+	await page.keyboard.press("End");
+	for (let i = 0; i < 20; i++) await page.keyboard.press("Backspace", { delay: 15 });
+	await page.keyboard.type(user, { delay: 40 });
+	await page.keyboard.press("Tab");
+	await page.keyboard.type("host-test-password-1", { delay: 30 });
+	await page.keyboard.press("Tab");
+	await page.keyboard.type("host-test-password-1", { delay: 30 });
+	await page.keyboard.press("Enter");
+	if (!(await waitForLog(logs, /Aero account: signed up as/, 30000, before))) throw new Error(label + " couldn't sign up");
+	await sleep(800);
+	await click(page, AT.setupSaved, 400);
+	await click(page, AT.setupContinue, 1000);
+	for (let i = 0; i < 4; i++) await click(page, AT.configureNext, i === 3 ? 2500 : 700);
+	await sleep(3000);
+	return { page, logs, user };
+}
+
+try {
+	const A = await player("Ali"), B = await player("Sam");
+	check("two players made their accounts in the game", true);
+	await shot(A.page, "host 1 ali menu");
+
+	// friends (the way Aero Social does it)
+	const req = await asGame(A.page, "POST", "/api/friends/request", { name: B.user });
+	let acc = { status: 0 };
+	for (let i = 0; i < 20 && acc.status !== 200; i++) {
+		await sleep(500);
+		acc = await asGame(B.page, "POST", "/api/friends/accept", { name: A.user });
+	}
+	check("they're friends", req.status === 200 && acc.status === 200);
+	await sleep(4000); // both see each other online
+
+	// Ali: Host World on the main menu, a new world, then Start hosting
+	await click(A.page, AT.hostButton, 2500);
+	await shot(A.page, "host 2 pick a world");
+	await click(A.page, AT.createNew, 2000);
+	await click(A.page, AT.createNewWorld, 2000);
+	await click(A.page, AT.worldName, 400);
+	await A.page.keyboard.press("End");
+	for (let i = 0; i < 12; i++) await A.page.keyboard.press("Backspace", { delay: 15 });
+	await A.page.keyboard.type("Test Island", { delay: 40 });
+	await click(A.page, AT.createWorld, 1000);
+	const inWorld = await waitForLog(A.logs, /joined the game/, 180000);
+	check("Ali's world loads", inWorld);
+	await sleep(6000);
+	await shot(A.page, "host 3 host world screen");
+	await click(A.page, AT.startHosting, 3000);
+	const hosting = await waitForLog(A.logs, /Host World: hosting/, 20000);
+	check("Ali is hosting", hosting);
+	await shot(A.page, "host 4 hosting");
+
+	// Sam: the invite card on the main menu, then Join
+	await sleep(8000);
+	await shot(B.page, "host 5 sam invite");
+	const joinsBefore = A.logs.filter(l => /joined the game/.test(l)).length;
+	await click(B.page, AT.joinInvite, 3000);
+	await shot(B.page, "host 6 sam joining");
+	let joined = false;
+	for (let i = 0; i < 120 && !joined; i++) {
+		await sleep(1000);
+		joined = A.logs.filter(l => /joined the game/.test(l)).length > joinsBefore;
+	}
+	check("Sam joins Ali's world (the world's server says so)", joined);
+	const via = await B.page.evaluate(n => window.AeroWorld ? window.AeroWorld.via(n) : "", A.user);
+	check("through the built-in network (nobody's IP is used)", via === "net");
+	await sleep(15000); // the land arrives
+	await shot(B.page, "host 7 sam in ali's world");
+	await shot(A.page, "host 8 ali with sam");
+	const st = await A.page.evaluate(n => window.AeroWorld ? window.AeroWorld.stats(n) : "", B.user);
+	console.log("  world connection: " + st);
+} catch (e) {
+	check("Host World in the real game (" + e.message.split("\n")[0] + ")", false);
+}
+check("no page errors" + (errors.length ? ": " + errors.join("; ") : ""), errors.length === 0);
+await browser.close();
+relay.close();
+console.log(ok ? "HOST WORLD: all good" : "HOST WORLD: something failed");
+process.exit(ok ? 0 : 1);

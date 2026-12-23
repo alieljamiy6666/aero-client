@@ -11,6 +11,7 @@ import net.aeroclient.theme.Theme;
 import net.aeroclient.toast.Toasts;
 import net.aeroclient.util.RenderUtil;
 import net.aeroclient.util.TextUtil;
+import net.aeroclient.world.HostWorld;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
@@ -114,7 +115,9 @@ public final class PartyBar {
 		// work out what goes in the bar first, so the hint box can match its width
 		List<Runnable> parts = new ArrayList<>();
 		float bw;
-		boolean invited = AeroServer.isSetUp() && AeroAccount.isLoggedIn() && !Party.invites().isEmpty() && this.popup == null;
+		boolean worldInvite = AeroServer.isSetUp() && AeroAccount.isLoggedIn() && !HostWorld.invites().isEmpty() && this.popup == null;
+		boolean invited = AeroServer.isSetUp() && AeroAccount.isLoggedIn() && (!Party.invites().isEmpty() || worldInvite)
+				&& this.popup == null;
 		if (!invited && !inCall()) {
 			// on the normal main menu the bar only shows while you're in a call (or someone invites you to a party);
 			// the "Press P to open Social" box takes its place
@@ -129,6 +132,19 @@ public final class PartyBar {
 					hit(this.x + 2, this.y + 2, cw, H - 4, () -> this.mc.displayGuiScreen(
 							new net.aeroclient.gui.setup.AeroAccountScreen(this.screen)), "Your Aero account: friends, parties and chat");
 				}
+			});
+		} else if (worldInvite) {
+			// Host World: a friend invited you to their world
+			HostWorld.Invite inv = HostWorld.invites().get(0);
+			String sub = "invited you to \"" + TextUtil.trim(f, inv.world, 70) + "\"";
+			float cw = cardWidth(inv.from, sub, false);
+			bw = 2 + cw + 3 + 18 + 2 + 18 + 2;
+			parts.add(() -> {
+				card(this.x + 2, inv.from, sub, cw, false, false);
+				float bx = this.x + 2 + cw + 3;
+				iconButton(bx, PixelIcons.PLAY, 0xFF16A34A, 0xFFFFFFFF, "Join " + inv.from + "'s world", mouseX, mouseY,
+						() -> HostWorld.join(inv));
+				iconButton(bx + 18, PixelIcons.CLOSE, 0xFF2B3646, 0xFFFFFFFF, "Not now", mouseX, mouseY, () -> HostWorld.dismiss(inv));
 			});
 		} else if (!Party.invites().isEmpty() && this.popup == null) {
 			Party.Invite inv = Party.invites().get(0);
