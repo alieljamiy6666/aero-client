@@ -116,7 +116,7 @@ def web(out):
     game = os.path.join(out, "index.html")
     if os.path.exists(game):
         shutil.move(game, os.path.join(out, "play.html"))
-    for name in ("logo.png", "emblem.png", "versions.json"):
+    for name in ("logo.png", "emblem.png", "versions.json", "aero-pixel.ttf", "aero-pixel-bold.ttf"):
         shutil.copy(os.path.join(SITE, name), os.path.join(out, name))
     sizes = {}
     for key, name in (("classes", "classes.js"), ("assets", "assets.epk")):
@@ -158,6 +158,11 @@ def offline(out):
     page = page.replace('src="logo.png"', 'src="' + data_uri("logo.png") + '"')
     page = page.replace('src="emblem.png"', 'src="' + data_uri("emblem.png") + '"')
     page = page.replace('href="favicon.png"', 'href="' + data_uri("emblem.png") + '"')
+    # the launcher's own pixel font, inside the file too
+    for name in ("aero-pixel.ttf", "aero-pixel-bold.ttf"):
+        if page.count('url("' + name + '")') != 1:
+            raise SystemExit("offline template: expected one " + name)
+        page = page.replace('url("' + name + '")', 'url("' + data_uri(name, "font/ttf") + '")')
     page = page.replace("<title>Aero Client</title>", "<title>Aero Client 1.12.2</title>")
     for key in ("${classes_js}", "${assets_epk}"):
         if page.count(key) != 1:

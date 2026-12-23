@@ -13,6 +13,32 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.1.0] - 2026-12-23
+
+**The new launcher**, and sign-up that tells you what's wrong.
+
+### Added
+- A new look for the **Aero Launcher** (the website and the offline file):
+  - a living pixel background: a sunset forest with stars, fireflies and
+    drifting clouds that moves a little with your mouse (cherry petals for
+    1.20, embers for 26.3). It stops while the game loads, so it never slows
+    the game down;
+  - **Aero Pixel**, the launcher's own pixel font (made for Aero Client) for
+    titles and buttons;
+  - a sliding menu, 3D version cards that lean toward the mouse, a big
+    Launch button, and on Home your week of playtime and what's new.
+- New **account screens** in the launcher: steps on the left, ticks as you
+  type, show password, a password strength bar, a Caps Lock warning,
+  **Save as a file** for your recovery code, and confetti when you're done.
+
+### Changed
+- Sign-up and log-in (launcher and game) show whether this computer can reach
+  the Aero network: green when it can, red when it can't (school networks
+  sometimes block the relays). They start connecting as soon as the screen
+  opens and wait up to 15 seconds on slow Wi-Fi.
+- "Can't reach the relays" now says how many answered and why that might be.
+  In the game, long messages wrap onto more lines instead of being cut off.
+
 ## [3.0.0] - 2026-12-23
 
 **Host World:** play your singleplayer world with your friends.

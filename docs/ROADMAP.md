@@ -323,3 +323,22 @@ handles more than one player: each friend gets a channel of their own, and
 the packets go through the built-in network with receipts and resending
 (world.js "net"), so nobody sees anyone's IP. The world keeps running while
 the host is in a menu. (Resource packs: friends use their own.)
+
+## Step 41 (your message): A much cooler launcher → v3.1.0 (done)
+
+You asked for the launcher and its account screens to be "1000000000000x
+better and cooler", and said sign-up wouldn't work (on a school Chromebook).
+
+- The launcher got a whole new look: a living pixel sunset background
+  (stars, fireflies, clouds; petals for 1.20, embers for 26.3) that follows
+  the mouse, our own pixel font **Aero Pixel**, a sliding menu, 3D version
+  cards, and Home shows your week and what's new. The background pauses while
+  the game loads and isn't drawn at all once the game is running.
+- New account screens: steps, ticks as you type, show password, strength bar,
+  Caps Lock warning, save the recovery code as a file, confetti.
+- Sign-up: the recording showed the button spinning for 7 seconds, which is
+  the time limit for reaching the relays, so none of them answered on that
+  network. Now the screens connect early, wait 15 seconds, show a green or
+  red light for the Aero network, and say plainly when a network may be
+  blocking the relays. (If a school blocks them on purpose, Aero Client
+  doesn't try to get around it.)

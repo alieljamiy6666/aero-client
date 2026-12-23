@@ -116,6 +116,25 @@ test("sign up, log in, wrong password, names", async () => {
 	assert.equal(r.data.username, "Ali");
 });
 
+test("no relay reachable (like a network that blocks them): sign-up says so and names them", { timeout: 40000 }, async () => {
+	const p = player("ws://127.0.0.1:9"); // nothing listens there: like a blocked relay
+	try {
+		const w = await p.call("/api/warm", {});
+		assert.equal(w.status, 200);
+		assert.equal(w.data.reach, 0);
+		const t0 = Date.now();
+		const r = await p.call("/api/signup", { username: "Blocked1", password: "a-good-password-1" });
+		assert.equal(r.status, 0);
+		assert.match(r.data.error, /^Can't reach the relays \(0 of 1\)/);
+		assert.match(r.data.detail, /127\.0\.0\.1:9/);
+		assert.match(r.data.error, /school networks/);
+		assert.ok(Date.now() - t0 >= 14000, "waits longer for slow Wi-Fi");
+		assert.ok(r.data.relays[0].tries >= 2 && !r.data.relays[0].open, JSON.stringify(r.data.relays));
+	} finally {
+		p.close();
+	}
+});
+
 test("the relay never sees passwords, names in chats, or what's said", async () => {
 	const all = JSON.stringify(relay.events);
 	assert.ok(!all.includes(PW));

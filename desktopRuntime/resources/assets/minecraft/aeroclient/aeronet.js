@@ -293,7 +293,8 @@
 		"wss://relay.snort.social"];
 
 	function RelayPool(urls, log) {
-		const relays = urls.map(url => ({ url, ws: null, open: false, backoff: 2000, retryAt: 0, queue: [] }));
+		const relays = urls.map(url => ({ url, ws: null, open: false, backoff: 2000, retryAt: 0, queue: [], tries: 0, fails: 0 }));
+		let lastReject = ""; // why a relay last said no to a message (like "rate-limited: slow down")
 		const subs = new Map(); // id -> { filters, onEvent, onEose, seen:Set, eose:Set }
 		const waiting = new Map(); // event id -> { resolve, timer, oks }
 		let closed = false;
@@ -317,8 +318,10 @@
 				return;
 			}
 			r.ws = ws;
+			r.tries++;
 			ws.onopen = () => {
 				r.open = true;
+				r.fails = 0;
 				r.backoff = 2000;
 				for (const [id, s] of subs) ws.send(JSON.stringify(["REQ", id, ...s.filters]));
 				const q = r.queue;
@@ -349,7 +352,7 @@
 							clearTimeout(w.timer);
 							waiting.delete(msg[1]);
 							w.resolve(true);
-						} else if (++w.fails >= openCount()) {
+						} else if ((lastReject = String(msg[3] || "")), ++w.fails >= openCount()) {
 							clearTimeout(w.timer);
 							waiting.delete(msg[1]);
 							w.resolve(false);
@@ -365,6 +368,7 @@
 			};
 			const gone = () => {
 				if (r.ws !== ws) return;
+				if (!r.open) r.fails++; // never opened: blocked, down or too slow
 				r.ws = null;
 				r.open = false;
 				r.retryAt = now() + r.backoff;
@@ -389,6 +393,9 @@
 
 		return {
 			connected: () => relays.filter(r => r.open).length,
+			/** Each relay: is it open, and how many tries in a row failed (for "which relays can't I reach?"). */
+			status: () => relays.map(r => ({ url: r.url, open: r.open, tries: r.tries, fails: r.fails })),
+			lastReject: () => lastReject,
 			/** Sends an event to every relay. Resolves true once one says OK (false if none does in 8 s). */
 			publish(ev) {
 				return new Promise(resolve => {
@@ -484,7 +491,28 @@
 	const newMsgId = () => now() * 1000 + Math.floor(Math.random() * 1000);
 	const ok = data => ({ status: 200, data: Object.assign({ ok: true }, data || {}) });
 	const bad = (status, error) => ({ status, data: { error } });
-	const OFFLINE = { status: 0, data: { error: "Couldn't reach the message relays. Check your internet." } };
+	/**
+	 * What to say when the relays didn't take a message. Nothing open: the network can't reach any of them (a
+	 * school or work filter, no internet, or very slow Wi-Fi). Open but saying no: usually "slow down".
+	 */
+	function offline() {
+		const p = pool;
+		const st = p ? p.status() : [];
+		if (!p || !p.connected()) {
+			const names = st.map(r => r.url.replace(/^wss?:\/\//, "")).join(", ");
+			log("no relay answered: " + st.map(r => r.url + " (" + r.tries + " tries)").join(", "));
+			return { status: 0, data: { error: "Can't reach the relays (0 of " + (st.length || 5) + "). This network may block them,"
+				+ " like school networks sometimes do. Try again or try another network.", detail: "Couldn't reach: " + names + ".",
+				relays: st, reach: 0 } };
+		}
+		const why = p.lastReject();
+		if (/rate|slow|limit/i.test(why)) {
+			return { status: 0, data: { error: "The relays are busy and asked us to slow down. Wait a minute and try again.",
+				relays: st, reach: p.connected() } };
+		}
+		return { status: 0, data: { error: "The relays didn't take it" + (why ? " (" + why.slice(0, 60) + ")" : "")
+			+ ". Try again in a minute.", relays: st, reach: p.connected() } };
+	}
 
 	function relayList() {
 		try {
@@ -687,7 +715,7 @@
 		const name = typeof b.username === "string" ? b.username.trim() : "";
 		const e = checkName(name) || checkPassword(b.password);
 		if (e) return bad(400, e);
-		if (!(await connected())) return OFFLINE;
+		if (!(await connected(15000))) return offline();
 		if ((await findProfiles(name)).length) return bad(409, "That name is taken. Try another one.");
 		const sk = newSecret(), pk = hex(pubOf(sk));
 		const code = await friendCode(pk);
@@ -699,7 +727,7 @@
 		st.recPk = rec.pk;
 		const sent = await Promise.all([writeBox(login, sk, name), writeBox(rec, sk, name), publishProfile(sk, name, code),
 			publishApp(sk, "aeroclient/state", await lockJson(await stateLockOf(sk), st))]);
-		if (!sent[0] || !sent[2]) return OFFLINE;
+		if (!sent[0] || !sent[2]) return offline();
 		saveLocal(pk, st, await stateLockOf(sk));
 		log("signed up");
 		return ok({ token: tokenOf(name, sk), username: name, recoveryCode: recovery, code: withCode(name, code) });
@@ -708,7 +736,7 @@
 	async function login(b) {
 		const name = typeof b.username === "string" ? b.username.trim() : "";
 		if (checkName(name) || typeof b.password !== "string" || !b.password) return bad(401, "Wrong name or password.");
-		if (!(await connected())) return OFFLINE;
+		if (!(await connected(15000))) return offline();
 		const keys = await boxKeys(name, b.password, "login");
 		const box = await openBox(keys);
 		if (!box) return bad(401, "Wrong name or password.");
@@ -725,7 +753,7 @@
 		const e = checkPassword(b.newPassword);
 		if (e) return bad(400, e);
 		if (checkName(name)) return bad(401, "That recovery code didn't work.");
-		if (!(await connected())) return OFFLINE;
+		if (!(await connected(15000))) return offline();
 		const old = await boxKeys(name, normCode(b.recoveryCode), "recover");
 		const box = await openBox(old);
 		if (!box) return bad(401, "That recovery code didn't work.");
@@ -748,7 +776,7 @@
 		const fresh = await boxKeys(S.name, b.newPassword, "login");
 		S.st.loginPk = fresh.pk;
 		const r = await Promise.all([writeBox(fresh, S.sk, S.name), publishApp(old.sk, "aeroclient/box", "x"), S.saveNow()]);
-		return r[0] ? ok({}) : OFFLINE;
+		return r[0] ? ok({}) : offline();
 	}
 
 	async function deleteAccount(S, b) {
@@ -1260,7 +1288,7 @@
 		if (this.friendCount() >= MAX_FRIENDS) {
 			return bad(400, "You have " + MAX_FRIENDS + " friends, the most there can be. Remove one first.");
 		}
-		if (!(await connected())) return OFFLINE;
+		if (!(await connected())) return offline();
 		let found = (await findProfiles(name)).filter(p => codeMatches(p.pk, p.old, code) && p.pk !== this.pk);
 		if (!found.length && sc.plain) { // "Ali_12345" can also just be someone's name
 			const asName = (await findProfiles(sc.plain)).filter(p => p.pk !== this.pk);
@@ -1276,7 +1304,7 @@
 		this.rebuildContacts();
 		this.save();
 		const sent = await sendInbox(this, p.pk, { k: "req", n: this.name, c: this.code, p: st.presKey, skin: st.skin | 0 });
-		return sent ? ok({ name: this.disp(p.pk), friends: false }) : OFFLINE;
+		return sent ? ok({ name: this.disp(p.pk), friends: false }) : offline();
 	};
 
 	SP.accept = async function (b) {
@@ -1951,7 +1979,7 @@
 			if (q.members.size >= MAX_PARTY) return bad(400, "Your party is full (" + MAX_PARTY + " people).");
 			if (q.leader === this.pk) this.partyBroadcast();
 			const sent = await this.publishLive(pk, { k: "pinv", party: { id: q.id, key: hex(q.key) }, size: q.members.size });
-			if (!sent) return OFFLINE;
+			if (!sent) return offline();
 			return ok({ party: this.partyJson() });
 		}
 		if (path === "/api/party/accept") {
@@ -2118,6 +2146,12 @@
 		if (path === "/api/login") return login(b);
 		if (path === "/api/recover") return recover(b);
 		if (path === "/api/health") return ok({ net: true });
+		// the account screens call this when they open, so the relays are ready by the time you press the button
+		if (path === "/api/warm") return ok({ reach: getPool().connected(), relays: getPool().status() });
+		if (path === "/api/relays") {
+			if (!(await connected(Number(u.searchParams.get("wait")) || 3000))) return ok({ reach: 0, relays: getPool().status() });
+			return ok({ reach: getPool().connected(), relays: getPool().status() });
+		}
 		const S = await sessionFor(token, true);
 		if (!S) return bad(401, "Log in again.");
 		if (path === "/api/me") return ok({ username: S.name, code: withCode(S.name, S.code) });

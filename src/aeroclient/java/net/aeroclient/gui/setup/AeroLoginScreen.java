@@ -3,6 +3,7 @@ package net.aeroclient.gui.setup;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import net.aeroclient.account.AeroAccount;
@@ -47,7 +48,13 @@ public class AeroLoginScreen extends GuiScreen {
 	private final long opened = now();
 	private long modeAt = now(), errorAt = 0, successAt = 0;
 	private String error = "";
+	/** How many lines the error takes (long ones, like "can't reach the relays", wrap instead of being cut off). */
+	private int errorRows = 1;
 	private boolean busy = false;
+	/** Can this computer reach the Aero network's relays? -1 = still checking (built-in network only). */
+	private int netReach = -1, netAll = 5;
+	private long netSince = 0, netNext = 0;
+	private boolean netAsking = false;
 	private String recoveryCode = "", friendCode = "", copied = "";
 	private long copiedAt = 0;
 	private boolean saved = false, useName = true, askedCode = false;
@@ -124,6 +131,10 @@ public class AeroLoginScreen extends GuiScreen {
 			}
 			this.name.box.setFocused(this.name.text().isEmpty());
 			this.password.box.setFocused(!this.name.text().isEmpty());
+		}
+		if (AeroServer.builtIn() && !AeroAccount.isLoggedIn()) {
+			AeroHttp.request("/api/warm", new JSONObject(), "", (status, r) -> {
+			});
 		}
 		this.cardW = Math.max(200, Math.min(250, this.width * 0.42F));
 		boolean narrow = this.width < 430;
@@ -650,6 +661,23 @@ public class AeroLoginScreen extends GuiScreen {
 			this.hits.add(new Object[] { gx, under, gw, 14.0F, this.onGuest });
 			under += 18;
 		}
+		// can we reach the Aero network? (green: yes, yellow: still trying, red: this network may block it)
+		if (form && AeroServer.builtIn() && this.netSince > 0 && under + 10 < this.height) {
+			boolean blocked = this.netReach <= 0 && now() - this.netSince > 9000L;
+			String ns = this.netReach > 0 ? "Connected to the Aero network (" + this.netReach + " of " + this.netAll + " relays)"
+					: blocked ? "Can't reach the Aero network. This network may block it." : "Connecting to the Aero network...";
+			int nc = this.netReach > 0 ? 0xFF4ADE80 : blocked ? RED : 0xFFFBBF24;
+			float nw = f.getStringWidth(ns) * 0.75F + 10;
+			float nx = cx + (this.cardW - nw) / 2.0F;
+			float pulse = this.netReach > 0 || blocked ? 1.0F : 0.55F + 0.45F * (float) Math.abs(Math.sin(now() / 300.0));
+			RenderUtil.roundedRect(nx, under + 2, 5, 5, 2.5F, Theme.withAlpha(nc, a * pulse));
+			GlStateManager.pushMatrix();
+			GlStateManager.translate(nx + 9, under + 1, 0);
+			GlStateManager.scale(0.75F, 0.75F, 1);
+			Widgets.text(f, ns, 0, 0, blocked ? RED : 0xFFB6C2D1, a);
+			GlStateManager.popMatrix();
+			under += 11;
+		}
 		// how your password is kept, under the card
 		if ((form || this.mode == Mode.PASSWORD) && under + 10 < this.height) {
 			String note = AeroServer.builtIn() ? "Your password never leaves this computer." : "Your password is sent safely and never shown.";
@@ -688,14 +716,37 @@ public class AeroLoginScreen extends GuiScreen {
 		case MANAGE:
 			return this.friendCode.isEmpty() ? 164 : 206;
 		case PASSWORD:
-			return 188;
+			return 188 + extraErrorHeight();
 		case DELETE:
-			return 156;
+			return 156 + extraErrorHeight();
 		case FORGOT:
-			return compact() ? 176 : 196;
+			return (compact() ? 176 : 196) + extraErrorHeight();
 		default:
-			return (compact() ? 160 : 178) + this.signUpRows * 38;
+			return (compact() ? 160 : 178) + this.signUpRows * 38 + extraErrorHeight();
 		}
+	}
+
+	private float extraErrorHeight() {
+		return this.error.isEmpty() ? 0 : (this.errorRows - 1) * 10;
+	}
+
+	/** Draws what went wrong, wrapped onto up to 4 lines; returns how far down it went. */
+	private float drawError(FontRenderer f, float left, float y, float w, float a, long t) {
+		float ea = this.error.isEmpty() ? 0 : easeOut((t - this.errorAt) / 200.0F) * a;
+		List<String> lines = this.error.isEmpty() ? new ArrayList<String>()
+				: f.listFormattedStringToWidth(this.error, (int) w - 12);
+		if (lines.size() > 4) {
+			lines = new ArrayList<>(lines.subList(0, 4));
+			lines.set(3, net.aeroclient.util.TextUtil.trim(f, lines.get(3) + "...", (int) w - 12));
+		}
+		this.errorRows = Math.max(1, lines.size());
+		if (ea > 0.02F) {
+			PixelIcons.INFO.draw(left, y + 1, 1.0F, Theme.withAlpha(RED, ea));
+			for (int i = 0; i < lines.size(); i++) {
+				Widgets.text(f, lines.get(i), left + 10, y + i * 10, RED, ea);
+			}
+		}
+		return y + 12 + (this.error.isEmpty() ? 0 : (this.errorRows - 1) * 10);
 	}
 
 	private boolean compact() {
@@ -776,13 +827,7 @@ public class AeroLoginScreen extends GuiScreen {
 			}
 		}
 		// what went wrong
-		float ea = this.error.isEmpty() ? 0 : easeOut((t - this.errorAt) / 200.0F) * a;
-		if (ea > 0.02F) {
-			String e = net.aeroclient.util.TextUtil.trim(f, this.error, (int) w - 12);
-			PixelIcons.INFO.draw(left, y + 1, 1.0F, Theme.withAlpha(RED, ea));
-			Widgets.text(f, e, left + 10, y, RED, ea);
-		}
-		y += 12;
+		y = drawError(f, left, y, w, a, t);
 		// the big button
 		String label = this.busy ? (this.mode == Mode.SIGNUP ? "Making your account..." : forgot ? "Checking..." : "Logging in...")
 				: forgot ? "Set new password" : this.mode == Mode.SIGNUP ? "Make my account" : "Log in";
@@ -1054,12 +1099,7 @@ public class AeroLoginScreen extends GuiScreen {
 			y = strengthBar(f, left, y, w, this.newPassword.text(), fa);
 			y += 2;
 		}
-		float ea = this.error.isEmpty() ? 0 : easeOut((t - this.errorAt) / 200.0F) * a;
-		if (ea > 0.02F) {
-			PixelIcons.INFO.draw(left, y + 1, 1.0F, Theme.withAlpha(RED, ea));
-			Widgets.text(f, net.aeroclient.util.TextUtil.trim(f, this.error, (int) w - 12), left + 10, y, RED, ea);
-		}
-		y += 12;
+		y = drawError(f, left, y, w, a, t);
 		String label = this.busy ? (delete ? "Deleting..." : "Changing...") : delete ? "Delete for good" : "Change password";
 		bigButton(f, left, y, w, label, mx, my, fa, t);
 		y += 28;
@@ -1184,6 +1224,23 @@ public class AeroLoginScreen extends GuiScreen {
 	public void updateScreen() {
 		for (Input in : this.inputs) {
 			in.box.updateCursorCounter();
+		}
+		// ask now and then whether the relays answer, so a blocked network shows before you press the button
+		boolean form = this.mode == Mode.LOGIN || this.mode == Mode.SIGNUP || this.mode == Mode.FORGOT;
+		if (form && AeroServer.builtIn() && !this.netAsking && now() >= this.netNext) {
+			if (this.netSince == 0) {
+				this.netSince = now();
+			}
+			this.netAsking = true;
+			AeroHttp.request("/api/relays?wait=1500", null, "", (status, r) -> {
+				this.netAsking = false;
+				if (status == 200) {
+					this.netReach = r.optInt("reach", 0);
+					JSONArray l = r.optJSONArray("relays");
+					this.netAll = l != null && l.length() > 0 ? l.length() : 5;
+				}
+				this.netNext = now() + (this.netReach > 0 ? 6000L : 1500L);
+			});
 		}
 		if (this.mode == Mode.WELCOME && AeroAccount.getUsername().equals(EaglerProfile.getName())
 				&& now() - this.successAt > 2600L && this.mc.currentScreen == this) {

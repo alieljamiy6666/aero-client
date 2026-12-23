@@ -2,6 +2,13 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.1.0 | The new launcher
++ New launcher: a living pixel sunset that follows your mouse
++ New account screens: ticks, strength bar, show password
++ Save your recovery code as a file
+* Sign-up shows if this network can reach Aero (green or red)
+* Sign-up waits longer on slow Wi-Fi and explains what's wrong
+
 # 3.0.0 | Host World
 + Host World: play your world with friends
 + All friends or only invited, game mode, cheats

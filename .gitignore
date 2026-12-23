@@ -23,3 +23,4 @@ javascript/classes.js
 javascript/classes.js.map
 javascript/assets.epk
 javascript/*_Offline_*.htmljavascript/OfflineDownloadTemplate.aero.txt
+tools/__pycache__/
