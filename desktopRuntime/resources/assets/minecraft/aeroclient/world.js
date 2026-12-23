@@ -47,7 +47,11 @@
 	// while nothing gets lost, slower only when pieces really go missing, not when receipts are just late: a busy
 	// computer runs its timers late), each piece to one relay in turn so they share the load. Receipts go back as
 	// pieces arrive and new pieces go out as receipts arrive, so it doesn't wait for a timer.
-	var PIECE = 16000, WINDOW = 64, MAX_TRIES = 14, MIN_RATE = 6, MAX_RATE = 40;
+	// A piece: [number][when it was sent], then the stream's bytes. A receipt: [next needed][which of the 32 after
+	// that it has][the "when" of the newest piece it got], so the round trip is measured even for pieces sent
+	// again, and a slow computer on the other end (late receipts) makes it wait longer, not send more. Each
+	// piece sent again waits twice as long as the time before.
+	var PIECE = 16000, WINDOW = 64, MAX_TRIES = 12, MIN_RATE = 6, MAX_RATE = 40, BATCH_MS = 80, HEAD = 8;
 	var net = { rate: 20, tokens: 10, last: 0, timer: null, off: null, slowedAt: 0 };
 
 	/** Pieces are really going missing (not just late): slow down, at most once per round trip. */
@@ -95,24 +99,33 @@
 			if (e.scope !== "world") {
 				return;
 			}
-			var p = peers[e.from];
-			if (!p || !p.net || p.gone || e.id !== p.id) {
+			var lag = window.AERO_WORLD_LAG > 0 && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? window.AERO_WORLD_LAG : 0;
+			if (lag) { // tests on this computer only: pretend this computer is so busy it reads everything late
+				setTimeout(function () { handleNet(e); }, lag);
 				return;
 			}
-			p.heard = Date.now();
-			if (e.kind === 1) {
-				gotPiece(p, e.payload);
-				if (p.ackDirty && Date.now() - p.lastAck > 80) {
-					sendReceipt(e.from, p); // straight away, not on the next timer
-				}
-			} else if (e.kind === 2) {
-				gotReceipt(p, e.payload);
-				sendNew(e.from, p, Date.now()); // room for more: send it now
-			} else if (e.kind === 3) {
-				closePeer(e.from, true, "they said goodbye");
-			}
+			handleNet(e);
 		});
 		net.timer = setInterval(netPump, 30);
+	}
+
+	function handleNet(e) {
+		var p = peers[e.from];
+		if (!p || !p.net || p.gone || e.id !== p.id) {
+			return;
+		}
+		p.heard = Date.now();
+		if (e.kind === 1) {
+			gotPiece(p, e.payload);
+			if (p.ackDirty && Date.now() - p.lastAck > 80) {
+				sendReceipt(e.from, p); // straight away, not on the next timer
+			}
+		} else if (e.kind === 2) {
+			gotReceipt(p, e.payload);
+			sendNew(e.from, p, Date.now()); // room for more: send it now
+		} else if (e.kind === 3) {
+			closePeer(e.from, true, "they said goodbye");
+		}
 	}
 
 	function newNetPeer(name, id) {
@@ -121,7 +134,8 @@
 		var p = {
 			net: true, id: id, open: false, gone: false, pending: false, inbox: [], created: now, heard: now,
 			out: [], outLen: 0, nextSeq: 0, inflight: {}, inflightN: 0,
-			recvNext: 0, recvBuf: {}, rbuf: new Uint8Array(0), ackDirty: false, lastAck: 0, srtt: 1200, resent: 0
+			recvNext: 0, recvBuf: {}, rbuf: new Uint8Array(0), ackDirty: false, lastAck: 0, srtt: 1200, resent: 0,
+			echo: 0, queuedAt: 0
 		};
 		peers[name] = p;
 		window.AeroNet.world.start(name);
@@ -154,8 +168,9 @@
 	}
 
 	function sendReceipt(name, p) {
-		var b = new Uint8Array(8), bits = 0;
+		var b = new Uint8Array(12), bits = 0;
 		putU32(b, 0, p.recvNext);
+		putU32(b, 8, p.echo >>> 0);
 		for (var i = 0; i < 32; i++) {
 			if (p.recvBuf[p.recvNext + 1 + i]) {
 				bits |= (1 << i);
@@ -168,17 +183,18 @@
 	}
 
 	function gotReceipt(p, b) {
-		if (b.length < 8) {
+		if (b.length < 12) {
 			return;
 		}
 		var cum = u32(b, 0), bits = u32(b, 4), now = Date.now();
+		var echo = u32(b, 8), sample = ((now >>> 0) - echo) >>> 0;
+		if (echo && sample < 120000) {
+			p.srtt = p.srtt * 0.8 + sample * 0.2; // works for pieces sent again too
+		}
 		function done(sq) {
 			var f = p.inflight[sq];
 			if (!f) {
 				return;
-			}
-			if (!f.tries) {
-				p.srtt = p.srtt * 0.8 + (now - f.sent) * 0.2;
 			}
 			delete p.inflight[sq];
 			p.inflightN--;
@@ -200,9 +216,8 @@
 		if (highest > cum) {
 			for (var m = cum; m < highest; m++) {
 				var f = p.inflight[m];
-				if (f && now - f.at > Math.max(200, p.srtt)) {
-					f.at = 0; // the pump sends it first thing
-					f.lost = true;
+				if (f && !f.lost && now - f.at > Math.max(200, p.srtt)) {
+					f.lost = true; // the pump sends it first thing
 				}
 			}
 		}
@@ -231,15 +246,16 @@
 	}
 
 	function gotPiece(p, b) {
-		if (b.length < 4) {
+		if (b.length < HEAD) {
 			return;
 		}
 		var sq = u32(b, 0);
+		p.echo = u32(b, 4);
 		p.ackDirty = true;
 		if (sq < p.recvNext || p.recvBuf[sq] || sq > p.recvNext + 4096) {
 			return; // had it already (a receipt goes back anyway)
 		}
-		p.recvBuf[sq] = b.subarray(4);
+		p.recvBuf[sq] = b.subarray(HEAD);
 		while (p.recvBuf[p.recvNext]) {
 			var d = p.recvBuf[p.recvNext];
 			delete p.recvBuf[p.recvNext];
@@ -259,13 +275,13 @@
 	/** Pieces with no receipt for a while (or reported missing): again. */
 	function resend(name, p, now) {
 		refill(now);
-		var rto = Math.max(1500, Math.min(8000, p.srtt * 3));
+		var rto = Math.max(1500, Math.min(20000, p.srtt * 2 + 500));
 		for (var sq in p.inflight) {
 			if (net.tokens < 1 || p.gone) {
 				break;
 			}
 			var f = p.inflight[sq];
-			if (now - f.at > rto) {
+			if (now - f.at > (f.lost ? 0 : Math.min(60000, rto * Math.pow(2, f.tries)))) {
 				if (++f.tries > MAX_TRIES) {
 					closePeer(name, true, "piece " + f.seq + " never got a receipt");
 					break;
@@ -277,6 +293,7 @@
 				f.at = now;
 				p.resent++;
 				net.tokens--;
+				putU32(f.data, 4, now >>> 0);
 				piece(name, p, 1, f.data, f.seq + f.tries);
 			}
 		}
@@ -286,15 +303,19 @@
 	function sendNew(name, p, now) {
 		refill(now);
 		while (!p.gone && p.open && net.tokens >= 1 && p.outLen > 0 && p.inflightN < WINDOW) {
-			var body = takeBytes(p, PIECE), data = new Uint8Array(4 + body.length);
+			if (p.outLen < PIECE && now - p.queuedAt < BATCH_MS) {
+				break; // a moment for more packets to go in this piece (fewer, fuller pieces)
+			}
+			var body = takeBytes(p, PIECE), data = new Uint8Array(HEAD + body.length);
 			putU32(data, 0, p.nextSeq);
-			data.set(body, 4);
+			putU32(data, 4, now >>> 0);
+			data.set(body, HEAD);
 			p.inflight[p.nextSeq] = { seq: p.nextSeq, data: data, at: now, sent: now, tries: 0 };
 			p.inflightN++;
 			net.tokens--;
 			piece(name, p, 1, data, p.nextSeq);
 			p.nextSeq++;
-			p.lastNew = now;
+			p.queuedAt = now;
 		}
 	}
 
@@ -559,11 +580,14 @@
 				var rec = new Uint8Array(4 + bytes.length);
 				putU32(rec, 0, bytes.length);
 				rec.set(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.length), 4);
+				var t = Date.now();
+				if (!p.outLen) {
+					p.queuedAt = t;
+				}
 				p.out.push(rec);
 				p.outLen += rec.length;
-				var t = Date.now();
-				if (p.open && t - (p.lastNew || 0) > 40) {
-					sendNew(peer, p, t); // the line is quiet: go now (packets in a burst wait a moment and go together)
+				if (p.open && p.outLen >= PIECE) {
+					sendNew(peer, p, t); // a full piece is ready: no need to wait
 				}
 				return true;
 			}
@@ -601,8 +625,8 @@
 		/** Counts for tests and "is it working?": pieces in flight, waiting bytes, the pace. */
 		stats: function (peer) {
 			var p = peers[peer];
-			return JSON.stringify(p && p.net ? { inflight: p.inflightN, waiting: p.outLen, sent: p.nextSeq, got: p.recvNext,
-				rate: Math.round(net.rate), rtt: Math.round(p.srtt) } : {});
+			return JSON.stringify(p && p.net ? { inflight: p.inflightN, waiting: p.outLen, sent: p.nextSeq, resent: p.resent,
+				got: p.recvNext, rate: Math.round(net.rate), rtt: Math.round(p.srtt) } : {});
 		},
 		closeAll: function () {
 			for (var k in peers) {

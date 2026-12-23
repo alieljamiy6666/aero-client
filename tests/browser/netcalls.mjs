@@ -200,6 +200,20 @@ try {
 			+ secs.toFixed(1) + " s, " + st + ")", inOrder);
 		await A.evaluate(() => { window.AERO_WORLD_DROP = 0; });
 		await B.evaluate(() => { window.AERO_WORLD_DROP = 0; });
+		// a friend whose computer is so busy it reads everything 3 seconds late: it should wait, not resend a storm
+		const before = JSON.parse(await A.evaluate(n => AeroWorld.stats(n), nameB));
+		await B.evaluate(() => { window.AERO_WORLD_LAG = 3000; worldGot.length = 0; });
+		const tl = Date.now();
+		await A.evaluate(n => { for (let i = 0; i < 120; i++) AeroWorld.send(n, packet(i % 6 === 0 ? 60000 : 3000, i & 127, (i * 3) & 127)); }, nameB);
+		await B.waitForFunction(() => worldGot.length >= 120, null, { timeout: 120000, polling: 200 }).catch(() => {});
+		const lagged = await B.evaluate(() => worldGot.map(g => [g.first, g.last]));
+		let lagOrder = lagged.length === 120;
+		for (let i = 0; lagOrder && i < 120; i++) lagOrder = lagged[i][0] === (i & 127) && lagged[i][1] === ((i * 3) & 127);
+		const after = JSON.parse(await A.evaluate(n => AeroWorld.stats(n), nameB));
+		const sentL = after.sent - before.sent, resentL = after.resent - before.resent;
+		check("a friend 3 s behind still gets it all, in order, without a storm of resends (" + ((Date.now() - tl) / 1000).toFixed(1)
+			+ " s, " + sentL + " pieces, " + resentL + " again, round trip " + after.rtt + " ms)", lagOrder && resentL <= sentL);
+		await B.evaluate(() => { window.AERO_WORLD_LAG = 0; });
 	}
 	await A.evaluate(n => AeroWorld.close(n), nameB);
 	await B.waitForFunction(n => worldEvents.includes("closed:" + n), nameA, { timeout: 15000 });
