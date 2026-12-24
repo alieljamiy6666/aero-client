@@ -207,6 +207,35 @@ try {
 	await click(A.page, AT.createWorld, 1000);
 	const inWorld = await waitForLog(A.logs, /joined the game/, 180000);
 	check("Ali's world loads", inWorld);
+	// The game's hidden-tab handling (used while hosting): with Ali's game tab hidden behind another tab and "keep
+	// awake" on, his game must keep running on its small worker timer, and carry on normally when he comes back
+	if (inWorld) {
+		await A.page.evaluate(() => { window.__aeroKeepAwake = true; });
+		const [tab] = await Promise.all([A.ctx.waitForEvent("page", { timeout: 15000 }),
+			A.page.evaluate(() => { window.open("about:blank", "_blank"); })]);
+		await tab.bringToFront();
+		await sleep(5000);
+		const wakes = () => A.page.evaluate(() => ({ vis: document.visibilityState, worker: !!window.__aeroAwakeWorker,
+			n: window.__aeroAwakeWorker ? window.__aeroAwakeWorker.aeroNext : 0 }));
+		const st = await wakes();
+		await sleep(3000);
+		const st2 = await wakes();
+		console.log("  Ali's game tab hidden: " + JSON.stringify(st) + ", 3 s later: " + JSON.stringify(st2));
+		await tab.close().catch(() => {});
+		await A.page.bringToFront();
+		await sleep(2500);
+		check("a hidden game tab kept awake runs on its worker timer" + (st.vis === "hidden" ? "" : " (not hidden here: skipped)"),
+			st.vis !== "hidden" || (st.worker && st2.n - st.n >= 8));
+		const from = A.logs.length;
+		await A.page.keyboard.press("t");
+		await sleep(1500);
+		await A.page.keyboard.type("back again", { delay: 40 });
+		await A.page.keyboard.press("Enter");
+		check("Ali's game carries on after its tab is shown again",
+			await waitForLog(A.logs, new RegExp("\\[CHAT\\] <" + A.user + "> back again"), 20000, from));
+		await A.page.evaluate(() => { window.__aeroKeepAwake = false; });
+		await sleep(1000);
+	}
 	await sleep(6000);
 	await shot(A.page, "host 3 host world screen");
 	await click(A.page, AT.startHosting, 3000);
