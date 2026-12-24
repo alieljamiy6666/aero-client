@@ -792,7 +792,8 @@ public class PlatformInput {
 		vsync = enable;
 	}
 
-	@JSBody(params = { "doc" }, script = "return (typeof doc.visibilityState !== \"string\") || (doc.visibilityState === \"visible\");")
+	// Aero Client: tests can pretend the tab is hidden (window.__aeroPretendHidden), to check the hidden-tab handling
+	@JSBody(params = { "doc" }, script = "return ((typeof doc.visibilityState !== \"string\") || (doc.visibilityState === \"visible\")) && !window.__aeroPretendHidden;")
 	private static native boolean getVisibilityState(JSObject doc);
 
 	@JSBody(params = { "win" }, script = "return (typeof win.devicePixelRatio === \"number\") ? win.devicePixelRatio : 1.0;")

@@ -676,6 +676,6 @@ public class AeroExtras {
 	public static native void setKeepAwake(boolean on);
 
 	/** Is the game's tab hidden (another tab in front, or the window minimized)? */
-	@JSBody(script = "return typeof document !== \"undefined\" && document.visibilityState === \"hidden\";")
+	@JSBody(script = "return (typeof document !== \"undefined\" && document.visibilityState === \"hidden\") || !!window.__aeroPretendHidden;")
 	public static native boolean pageHidden();
 }
