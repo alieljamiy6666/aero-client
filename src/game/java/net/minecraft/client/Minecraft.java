@@ -895,7 +895,10 @@ public class Minecraft implements IThreadListener {
 		long i1 = EagRuntime.nanoTime() - l;
 		this.checkGLError("Pre render");
 		this.mcSoundHandler.setListener(this.player, this.timer.field_194147_b);
-		if (!Display.contextLost()) {
+		// Aero Client: a hidden tab kept awake for Host World only runs its ticks: drawing frames nobody sees would
+		// use the computer (and the other game on it) for nothing
+		boolean hiddenAwake = net.aeroclient.world.HostWorld.keepsAwake() && net.lax1dude.eaglercraft.internal.AeroExtras.pageHidden();
+		if (!Display.contextLost() && !hiddenAwake) {
 			EaglercraftGPU.optimize();
 			_wglBindFramebuffer(0x8D40, null);
 			GlStateManager.viewport(0, 0, this.displayWidth, this.displayHeight);
@@ -903,10 +906,7 @@ public class Minecraft implements IThreadListener {
 			GlStateManager.clear(RealOpenGLEnums.GL_COLOR_BUFFER_BIT | RealOpenGLEnums.GL_DEPTH_BUFFER_BIT);
 			GlStateManager.enableTexture2D();
 			
-			// Aero Client: a hidden tab kept awake for Host World only runs its ticks: drawing frames nobody sees
-			// would use the computer (and the other game on it) for nothing
-			if (!this.skipRenderWorld && !(net.aeroclient.world.HostWorld.keepsAwake()
-					&& net.lax1dude.eaglercraft.internal.AeroExtras.pageHidden())) {
+			if (!this.skipRenderWorld) {
 				this.entityRenderer.updateCameraAndRender(this.isGamePaused ? this.field_193996_ah : this.timer.field_194147_b, i1);
 				this.field_193034_aS.func_191783_a(this.scaledResolution);
 			}

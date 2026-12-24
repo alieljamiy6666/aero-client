@@ -1217,7 +1217,9 @@ public class PlatformRuntime {
 	private static void sleepAwake(int millis, final AsyncCallback<Void> callback) {
 		boolean queued;
 		try {
-			queued = awakeTimer(millis, new AwakeHandler(callback));
+			// 5 times a second is plenty for the ticks (the world's server runs in its own worker anyway), and light
+			// on a computer that's running another game too
+			queued = awakeTimer(Math.max(millis, 200), new AwakeHandler(callback));
 		} catch (Throwable t) {
 			queued = false;
 		}
