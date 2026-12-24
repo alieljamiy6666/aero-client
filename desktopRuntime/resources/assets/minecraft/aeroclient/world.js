@@ -345,8 +345,9 @@
 				}
 				continue;
 			}
-			if (now - p.heard > 30000) {
-				closePeer(name, true, "nothing from them for 30 s"); // nothing from them for a long time
+			// (a minute, not 30 s: a slow computer can stop for half a minute while it builds the world after joining)
+			if (now - p.heard > 60000) {
+				closePeer(name, true, "nothing from them for 60 s"); // nothing from them for a long time
 				continue;
 			}
 			if ((p.ackDirty && now - p.lastAck > 120) || now - p.lastAck > 4000) {

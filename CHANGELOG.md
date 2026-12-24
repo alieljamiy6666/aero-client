@@ -45,6 +45,9 @@ mod and every setting tried in a world, the launcher at 5 window sizes.
   dropped after 30 s. While you host or play in a friend's world, a hidden tab
   now waits on a tiny worker's timer, which browsers don't slow down, and only
   runs the game's ticks (no frames are drawn that nobody would see).
+- Host World gave up on a friend after 30 s without a word from their game;
+  a slow computer can stop that long while it builds the world just after
+  joining. It now waits a minute.
 
 ### Changed
 - Starting singleplayer: "Kill Task" (which switches to the slower Single
@@ -58,8 +61,10 @@ mod and every setting tried in a world, the launcher at 5 window sizes.
   from 320x240 up and tries every mod and setting in a world.
 - The browser test's Low-end Preset click follows the button's new place, and
   the step fails if no frames are counted after it. The Host World test's two
-  players use the Chromebook preset (two whole games on one test computer
-  were slow enough for a page to stop answering for 30 s).
+  players use the Chromebook preset, Chrome doesn't put either window to sleep,
+  a hidden host tab is checked on its own, and the test runs once more if it
+  fails (two whole games with software graphics on one test computer
+  sometimes stall for minutes, even with 3.2.1).
 
 ## [3.2.1] - 2026-12-23
 

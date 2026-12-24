@@ -125,7 +125,8 @@ const asGame = (page, method, url, body) => page.evaluate(([m, u, b]) => {
 // own "hidden tab" handling is tested on its own below.
 const browser = await pw.chromium.launch({ channel: process.env.CI ? "chrome" : undefined,
 	executablePath: process.env.CI ? undefined : "/usr/bin/google-chrome",
-	args: ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling"] });
+	args: ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling",
+		"--disable-popup-blocking"] });
 const errors = [];
 
 /** One player: their own browser storage, the game started and an Aero account made in its setup. */
@@ -309,8 +310,9 @@ try {
 	// Ali switches to another tab, so his game's tab is hidden (like a host checking something else): his game must
 	// keep going for Sam on its small "keep awake" timer, not freeze
 	if (talked) {
-		const other = await A.ctx.newPage();
-		await other.goto("about:blank").catch(() => {});
+		// (a new tab in Ali's window, so his game's tab is really hidden; a new window would only cover it)
+		const [other] = await Promise.all([A.ctx.waitForEvent("page", { timeout: 15000 }),
+			A.page.evaluate(() => { window.open("about:blank", "_blank"); })]);
 		await other.bringToFront();
 		await sleep(4000);
 		const st = await Promise.race([A.page.evaluate(() => ({ vis: document.visibilityState, worker: !!window.__aeroAwakeWorker,
