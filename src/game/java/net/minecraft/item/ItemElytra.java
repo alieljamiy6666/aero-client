@@ -34,8 +34,9 @@ public class ItemElytra extends Item {
 	/**
 	 * Return whether this item is repairable in an anvil.
 	 */
+	/** Aero Client (Minecraft 1.20): mended with phantom membranes instead of leather. */
 	public boolean getIsRepairable(ItemStack toRepair, ItemStack repair) {
-		return repair.getItem() == Items.LEATHER;
+		return repair.getItem() == AeroItems.PHANTOM_MEMBRANE;
 	}
 
 	public ActionResult<ItemStack> onItemRightClick(World itemStackIn, EntityPlayer worldIn, EnumHand playerIn) {

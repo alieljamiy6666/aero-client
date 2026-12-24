@@ -45,6 +45,23 @@ public final class AeroWaterSpawns {
 			}
 		}
 
+		// batch 11 (part 4): foxes (groups of 2-4) in the taigas, and pandas in the jungles (with their bamboo)
+		for (int id : new int[] { 5, 19, 30, 31, 32, 33, 133, 158, 160, 161 }) {
+			Biome b = Biome.getBiome(id);
+
+			if (b != null) {
+				b.spawnableCreatureList.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityFox.class, 8, 2, 4));
+			}
+		}
+
+		for (int id : new int[] { 21, 22, 149 }) {
+			Biome b = Biome.getBiome(id);
+
+			if (b != null) {
+				b.spawnableCreatureList.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityPanda.class, 3, 1, 2));
+			}
+		}
+
 		// 1.20's beach: sea turtles (groups of 2-5) on the sand
 		Biome.getBiome(16).spawnableCreatureList.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityTurtle.class, 5, 2, 5));
 

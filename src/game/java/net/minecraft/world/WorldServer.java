@@ -195,7 +195,15 @@ public class WorldServer extends World implements IThreadListener {
 				&& this.worldInfo.getTerrainType() != WorldType.DEBUG_WORLD) {
 			this.entitySpawner.findChunksForSpawning(this, this.spawnHostileMobs, this.spawnPeacefulMobs,
 					this.worldInfo.getWorldTotalTime() % 400L == 0L);
+
+			// Aero Client (Minecraft 1.20): the custom spawners (phantoms and pillager patrols)
+			if (this.spawnHostileMobs && this.provider.getDimensionType() == net.minecraft.world.DimensionType.OVERWORLD) {
+				net.minecraft.entity.monster.EntityPhantom.spawnFor(this);
+				net.minecraft.world.AeroRaids.spawnPatrol(this);
+			}
 		}
+
+		net.minecraft.world.AeroRaids.get(this).tick(); // (1.20's raids)
 
 		this.chunkProvider.unloadQueuedChunks();
 		alfheim$getLightingEngine().processLightUpdates();

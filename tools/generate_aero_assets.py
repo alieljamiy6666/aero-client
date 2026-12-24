@@ -547,6 +547,13 @@ BATCH11C_OTHER_TEXTURES = (["entity/warden/" + t for t in ("warden", "warden_bio
                            + ["particle/sculk_charge_%d" % i for i in range(7)]
                            + ["particle/sculk_charge_pop_%d" % i for i in range(4)]
                            + ["particle/sonic_boom_%d" % i for i in range(16)])
+# batch 11 (part 4): phantoms, foxes, pandas, pillagers, ravagers, raids
+BATCH11D_ITEM_TEXTURES = ["phantom_membrane"]
+BATCH11D_OTHER_TEXTURES = (["entity/phantom", "entity/phantom_eyes", "entity/illager/pillager", "entity/illager/ravager"]
+                           + ["entity/fox/" + t for t in ("fox", "fox_sleep", "snow_fox", "snow_fox_sleep")]
+                           + ["entity/panda/" + t for t in ("panda", "lazy_panda", "worried_panda", "playful_panda",
+                                                           "brown_panda", "weak_panda", "aggressive_panda")]
+                           + ["mob_effect/slow_falling", "mob_effect/bad_omen", "mob_effect/hero_of_the_village"])
 BATCH11_OTHER_TEXTURES = ["entity/bell/bell_body", "gui/container/stonecutter", "gui/container/grindstone",
                           "gui/container/loom", "gui/container/cartography_table"]
 BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
@@ -688,6 +695,10 @@ def real_texture_map():
     for i in BATCH11C_ITEM_TEXTURES:
         m["items/" + i] = "item/" + i
     for t in BATCH11C_OTHER_TEXTURES:
+        m[t] = t
+    for i in BATCH11D_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH11D_OTHER_TEXTURES:
         m[t] = t
     return m
 
@@ -981,6 +992,17 @@ def make_batch11c():
         if n != 16:  # (16 is the plain recovery compass's own texture)
             import_modern_item_model("recovery_compass_%02d" % n)
     import_modern_item_model("recovery_compass", overrides=True)
+
+
+def make_batch11d():
+    """Minecraft 1.20 batch 11 (part 4): mossy cobblestone stairs and slab (pillager outposts), the phantom
+    membrane."""
+    import_modern_blockstate("mossy_cobblestone_stairs")
+    import_modern_model("mossy_cobblestone_slab")
+    import_modern_model("mossy_cobblestone_slab_top")
+    slab_blockstates("mossy_cobblestone", "mossy_cobblestone_slab", "mossy_cobblestone_slab_top", "mossy_cobblestone")
+    import_modern_item_model("mossy_cobblestone_stairs")
+    import_modern_item_model("phantom_membrane")
 
 
 def expand_variants(js, props):
@@ -2518,6 +2540,10 @@ def make_recipes():
            "recovery_compass")
     shapeless("music_disc_5", [it("disc_fragment_5")] * 9, "music_disc_5")
     shaped("target", [" R ", "RHR", " R "], {"R": it("redstone"), "H": it("hay_block")}, "target")
+    # ---- batch 11 (part 4) ----
+    shaped("mossy_cobblestone_stairs", ["#  ", "## ", "###"], {"#": it("mossy_cobblestone")},
+           "mossy_cobblestone_stairs", 4)
+    shaped("mossy_cobblestone_slab", ["###"], {"#": it("mossy_cobblestone")}, "mossy_cobblestone_slab", 6)
     for pat, extra in (("flower", it("red_flower", 8)), ("creeper", it("skull", 4)), ("skull", it("skull", 1)),
                        ("mojang", it("golden_apple", 1))):
         shapeless(pat + "_banner_pattern", [it("paper"), extra], pat + "_banner_pattern")
@@ -2843,6 +2869,18 @@ def make_lang():
           "item.discFragment5.desc=Music Disc - 5", "item.record.5.desc=Samuel \u00c5berg - 5",
           "item.record.otherside.desc=Lena Raine - otherside", "effect.darkness=Darkness",
           "enchantment.swiftSneak=Swift Sneak",
+          "entity.Phantom.name=Phantom", "entity.Fox.name=Fox", "entity.Panda.name=Panda",
+          "entity.Pillager.name=Pillager", "entity.Ravager.name=Ravager", "item.phantomMembrane.name=Phantom Membrane",
+          "tile.mossyCobblestoneStairs.name=Mossy Cobblestone Stairs",
+          "tile.mossyCobblestoneSlab.name=Mossy Cobblestone Slab", "effect.slowFalling=Slow Falling",
+          "effect.badOmen=Bad Omen", "effect.heroOfTheVillage=Hero of the Village",
+          "potion.effect.slow_falling=Potion of Slow Falling",
+          "splash_potion.effect.slow_falling=Splash Potion of Slow Falling",
+          "lingering_potion.effect.slow_falling=Lingering Potion of Slow Falling",
+          "tipped_arrow.effect.slow_falling=Arrow of Slow Falling",
+          "event.minecraft.raid=Raid", "event.minecraft.raid.raiders_remaining=Raiders Remaining: %s",
+          "event.minecraft.raid.victory=Victory", "event.minecraft.raid.defeat=Defeat",
+          "block.minecraft.ominous_banner=\u00a76Ominous Banner",
           "death.attack.sonic_boom=%1$s was obliterated by a sonically-charged shriek",
           "death.attack.sonic_boom.player=%1$s was obliterated by a sonically-charged shriek while trying to escape %2$s",
           "instrument.minecraft.ponder_goat_horn=Ponder", "instrument.minecraft.sing_goat_horn=Sing",
@@ -3025,6 +3063,7 @@ def main():
     make_batch11()
     make_batch11b()
     make_batch11c()
+    make_batch11d()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

@@ -28,6 +28,9 @@ public class RenderEvoker extends RenderLiving<EntityMob> {
 						.postRender(0.0625F);
 			}
 		});
+		// Aero Client (1.20): a captain wears the ominous banner
+		this.addLayer(new net.minecraft.client.renderer.entity.layers.LayerCustomHead(
+				((ModelIllager) this.getMainModel()).field_191217_a));
 	}
 
 	/**

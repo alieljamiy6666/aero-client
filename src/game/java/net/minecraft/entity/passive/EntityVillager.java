@@ -386,6 +386,72 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		return this.careerId;
 	}
 
+	/** This villager's job by its 1.20 name (armorer, butcher, ...), "nitwit", or null. */
+	@Nullable
+	public String aeroCareerName() {
+		switch (this.getProfession()) {
+		case 0:
+			return this.careerId == 1 ? "farmer" : this.careerId == 2 ? "fisherman" : this.careerId == 3 ? "shepherd"
+					: this.careerId == 4 ? "fletcher" : null;
+		case 1:
+			return this.careerId == 1 ? "librarian" : this.careerId == 2 ? "cartographer" : null;
+		case 2:
+			return "cleric";
+		case 3:
+			return this.careerId == 1 ? "armorer" : this.careerId == 2 ? "weaponsmith" : this.careerId == 3 ? "toolsmith" : null;
+		case 4:
+			return this.careerId == 1 ? "butcher" : this.careerId == 2 ? "leatherworker" : null;
+		case 5:
+			return "nitwit";
+		default:
+			return null;
+		}
+	}
+
+	/** 1.20's Hero of the Village discount while its hero trades: first prices lowered (original counts kept here). */
+	private java.util.Map<MerchantRecipe, Integer> aeroHeroPrices;
+
+	private void aeroApplyHeroPrices(EntityPlayer player) {
+		this.aeroResetHeroPrices();
+
+		if (player == null || this.buyingList == null || net.minecraft.init.AeroPotions.HERO_OF_THE_VILLAGE == null) {
+			return;
+		}
+
+		net.minecraft.potion.PotionEffect hero = player.getActivePotionEffect(net.minecraft.init.AeroPotions.HERO_OF_THE_VILLAGE);
+
+		if (hero == null) {
+			return;
+		}
+
+		this.aeroHeroPrices = new java.util.IdentityHashMap<MerchantRecipe, Integer>();
+		double share = 0.3D + 0.0625D * hero.getAmplifier();
+
+		for (MerchantRecipe r : this.buyingList) {
+			ItemStack buy = r.getItemToBuy();
+			int n = buy.func_190916_E();
+			int off = Math.max((int) Math.floor(share * n), 1);
+			this.aeroHeroPrices.put(r, Integer.valueOf(n));
+			buy.func_190920_e(Math.max(1, n - off));
+		}
+	}
+
+	private void aeroResetHeroPrices() {
+		if (this.aeroHeroPrices != null) {
+			for (java.util.Map.Entry<MerchantRecipe, Integer> e : this.aeroHeroPrices.entrySet()) {
+				e.getKey().getItemToBuy().func_190920_e(e.getValue().intValue());
+			}
+
+			this.aeroHeroPrices = null;
+		}
+	}
+
+	/** The first price of a trade without any discount (for the harness). */
+	public int aeroBasePrice(MerchantRecipe r) {
+		Integer n = this.aeroHeroPrices == null ? null : this.aeroHeroPrices.get(r);
+		return n != null ? n.intValue() : r.getItemToBuy().func_190916_E();
+	}
+
 	/** 1.20: a villager can change jobs until someone trades with it. */
 	public boolean aeroNeverTraded() {
 		if (this.careerLevel > 1) {
@@ -438,6 +504,10 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		this.tasks.addTask(1, new EntityAIAvoidEntity(this, EntityEvoker.class, 12.0F, 0.8D, 0.8D));
 		this.tasks.addTask(1, new EntityAIAvoidEntity(this, EntityVindicator.class, 8.0F, 0.8D, 0.8D));
 		this.tasks.addTask(1, new EntityAIAvoidEntity(this, EntityVex.class, 8.0F, 0.6D, 0.6D));
+		// Aero Client (1.20): villagers also run from pillagers, illusioners and ravagers
+		this.tasks.addTask(1, new EntityAIAvoidEntity(this, net.minecraft.entity.monster.EntityPillager.class, 15.0F, 0.8D, 0.8D));
+		this.tasks.addTask(1, new EntityAIAvoidEntity(this, net.minecraft.entity.monster.EntityIllusionIllager.class, 12.0F, 0.8D, 0.8D));
+		this.tasks.addTask(1, new EntityAIAvoidEntity(this, net.minecraft.entity.monster.EntityRavager.class, 12.0F, 0.8D, 0.8D));
 		this.tasks.addTask(1, new EntityAITradePlayer(this));
 		this.tasks.addTask(1, new EntityAILookAtTradePlayer(this));
 		this.tasks.addTask(2, new EntityAIMoveIndoors(this));
@@ -451,6 +521,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		this.tasks.addTask(9, new EntityAIWanderAvoidWater(this, 0.6D));
 		this.tasks.addTask(10, new EntityAIWatchClosest(this, EntityLiving.class, 8.0F));
 		this.tasks.addTask(8, new net.minecraft.entity.ai.EntityAIAeroJobSite(this));
+		this.tasks.addTask(7, new net.minecraft.entity.ai.EntityAIAeroHeroGift(this)); // (1.20: gifts for a hero)
 	}
 
 	private void setAdditionalAItasks() {
@@ -609,7 +680,15 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		}
 
 		if (this.buyingList != null) {
+			// (saved at full price even while a hero is trading)
+			java.util.Map<MerchantRecipe, Integer> discounted = this.aeroHeroPrices;
+			EntityPlayer customer = this.buyingPlayer;
+			this.aeroResetHeroPrices();
 			compound.setTag("Offers", this.buyingList.getRecipiesAsTags());
+
+			if (discounted != null && customer != null) {
+				this.aeroApplyHeroPrices(customer);
+			}
 		}
 
 		NBTTagList nbttaglist = new NBTTagList();
@@ -754,6 +833,10 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 
 	public void setCustomer(@Nullable EntityPlayer player) {
 		this.buyingPlayer = player;
+
+		if (!this.world.isRemote) {
+			this.aeroApplyHeroPrices(player); // (Aero Client, 1.20: Hero of the Village)
+		}
 	}
 
 	@Nullable

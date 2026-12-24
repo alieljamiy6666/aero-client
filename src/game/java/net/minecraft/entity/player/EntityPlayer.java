@@ -176,6 +176,8 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	 * warning), ticks since the last warning, and the 10 second cooldown.
 	 */
 	public int aeroWardenWarning, aeroWardenTicksSinceWarning, aeroWardenCooldown;
+	/** Aero Client (1.20): ticks since the player last lay in a bed (the time_since_rest stat; phantoms). */
+	public int aeroTimeSinceRest;
 
 	/** Aero Client (Minecraft 1.20): where the player last died (for the recovery compass), or null. */
 	public net.minecraft.util.math.BlockPos aeroDeathPos;
@@ -265,6 +267,13 @@ public abstract class EntityPlayer extends EntityLivingBase {
 
 			if (this.aeroWardenCooldown > 0) {
 				--this.aeroWardenCooldown;
+			}
+
+			// time_since_rest: counts up while awake (and alive), back to 0 in bed
+			if (this.isPlayerSleeping()) {
+				this.aeroTimeSinceRest = 0;
+			} else if (this.isEntityAlive() && this.aeroTimeSinceRest < Integer.MAX_VALUE) {
+				++this.aeroTimeSinceRest;
 			}
 		}
 
@@ -983,6 +992,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 		this.aeroWardenWarning = Math.max(0, Math.min(4, warden.getInteger("warning_level")));
 		this.aeroWardenTicksSinceWarning = warden.getInteger("ticks_since_last_warning");
 		this.aeroWardenCooldown = warden.getInteger("cooldown_ticks");
+		this.aeroTimeSinceRest = compound.getInteger("AeroTimeSinceRest");
 
 		if (compound.hasKey("LastDeathLocation", 10)) {
 			NBTTagCompound d = compound.getCompoundTag("LastDeathLocation");
@@ -1041,6 +1051,7 @@ public abstract class EntityPlayer extends EntityLivingBase {
 		warden.setInteger("ticks_since_last_warning", this.aeroWardenTicksSinceWarning);
 		warden.setInteger("cooldown_ticks", this.aeroWardenCooldown);
 		compound.setTag("warden_spawn_tracker", warden);
+		compound.setInteger("AeroTimeSinceRest", this.aeroTimeSinceRest);
 
 		if (this.aeroDeathPos != null) {
 			NBTTagCompound d = new NBTTagCompound();

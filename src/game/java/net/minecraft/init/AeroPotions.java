@@ -23,8 +23,8 @@ import net.minecraft.util.ResourceLocation;
  * </ul>
  */
 public class AeroPotions {
-	public static Potion CONDUIT_POWER, DOLPHINS_GRACE, DARKNESS;
-	public static PotionType TURTLE_MASTER, LONG_TURTLE_MASTER, STRONG_TURTLE_MASTER;
+	public static Potion CONDUIT_POWER, DOLPHINS_GRACE, DARKNESS, SLOW_FALLING, BAD_OMEN, HERO_OF_THE_VILLAGE;
+	public static PotionType TURTLE_MASTER, LONG_TURTLE_MASTER, STRONG_TURTLE_MASTER, SLOW_FALLING_TYPE, LONG_SLOW_FALLING;
 
 	/** Called at the end of {@link Potion#registerPotions()}. */
 	public static void register() {
@@ -32,7 +32,14 @@ public class AeroPotions {
 		Potion.REGISTRY.register(29, new ResourceLocation("conduit_power"), CONDUIT_POWER);
 		DOLPHINS_GRACE = new PotionAero("dolphins_grace", false, 8954814).setPotionName("effect.dolphinsGrace").setBeneficial();
 		Potion.REGISTRY.register(30, new ResourceLocation("dolphins_grace"), DOLPHINS_GRACE);
-		// (31 and 32 are 1.20's Bad Omen and Hero of the Village)
+		// batch 11 (part 4): Slow Falling (phantom membranes), Bad Omen and Hero of the Village (raids)
+		SLOW_FALLING = new PotionAero("slow_falling", false, 16773073).setPotionName("effect.slowFalling").setBeneficial();
+		Potion.REGISTRY.register(28, new ResourceLocation("slow_falling"), SLOW_FALLING);
+		BAD_OMEN = new PotionAero("bad_omen", false, 745784).setPotionName("effect.badOmen");
+		Potion.REGISTRY.register(31, new ResourceLocation("bad_omen"), BAD_OMEN);
+		HERO_OF_THE_VILLAGE = new PotionAero("hero_of_the_village", false, 4521796).setPotionName("effect.heroOfTheVillage")
+				.setBeneficial();
+		Potion.REGISTRY.register(32, new ResourceLocation("hero_of_the_village"), HERO_OF_THE_VILLAGE);
 		DARKNESS = new PotionAero("darkness", true, 2696993).setPotionName("effect.darkness");
 		Potion.REGISTRY.register(33, new ResourceLocation("darkness"), DARKNESS);
 	}
@@ -45,6 +52,23 @@ public class AeroPotions {
 				new PotionEffect(MobEffects.SLOWNESS, 800, 3), new PotionEffect(MobEffects.RESISTANCE, 800, 2)));
 		STRONG_TURTLE_MASTER = PotionType.aeroRegister("strong_turtle_master", new PotionType("turtle_master",
 				new PotionEffect(MobEffects.SLOWNESS, 400, 5), new PotionEffect(MobEffects.RESISTANCE, 400, 3)));
+		SLOW_FALLING_TYPE = PotionType.aeroRegister("slow_falling",
+				new PotionType("slow_falling", new PotionEffect(SLOW_FALLING, 1800)));
+		LONG_SLOW_FALLING = PotionType.aeroRegister("long_slow_falling",
+				new PotionType("slow_falling", new PotionEffect(SLOW_FALLING, 4800)));
+	}
+
+	/**
+	 * 1.20's gravity for a falling living thing: 0.08 a tick, or 0.01 with Slow
+	 * Falling while going down (which also stops fall damage building up).
+	 */
+	public static double gravity(EntityLivingBase e) {
+		if (SLOW_FALLING != null && e.motionY <= 0.0D && e.isPotionActive(SLOW_FALLING)) {
+			e.fallDistance = 0.0F;
+			return 0.01D;
+		}
+
+		return 0.08D;
 	}
 
 	/** Water Breathing or Conduit Power: no air used under water (1.20's MobEffectUtil.hasWaterBreathing). */

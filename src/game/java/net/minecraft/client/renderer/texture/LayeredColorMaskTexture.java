@@ -38,11 +38,13 @@ public class LayeredColorMaskTexture extends AbstractTexture {
 			bufferedimage = new ImageData(bufferedimage1.width, bufferedimage1.height, false);
 			bufferedimage.drawLayer(bufferedimage1, 0, 0, bufferedimage1.width, bufferedimage1.height, 0, 0,
 					bufferedimage1.width, bufferedimage1.height);
-			bufferedimage.swapRB();
+			// Aero Client: images load with red in the low byte (the order they're uploaded in), so the
+			// dye color is put in that order and nothing else is swapped (swapping the whole image after
+			// every layer turned every other pattern's colors around: cyan showed olive, red blue)
 
 			for (int j = 0; j < 17 && j < this.listTextures.size() && j < this.listDyeColors.size(); ++j) {
 				String s = this.listTextures.get(j);
-				int k = ((EnumDyeColor) this.listDyeColors.get(j)).func_193350_e();
+				int k = ImageData.swapRB(((EnumDyeColor) this.listDyeColors.get(j)).func_193350_e());
 
 				if (s != null) {
 					InputStream inputStream = resourceManager.getResource(new ResourceLocation(s)).getInputStream();
@@ -64,7 +66,6 @@ public class LayeredColorMaskTexture extends AbstractTexture {
 
 						bufferedimage.drawLayer(bufferedimage2, 0, 0, bufferedimage2.width, bufferedimage2.height, 0, 0,
 								bufferedimage2.width, bufferedimage2.height);
-						bufferedimage.swapRB();
 					}
 				}
 			}

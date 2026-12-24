@@ -70,9 +70,39 @@ public class EntityWitch extends EntityMob implements IRangedAttackMob {
 		this.tasks.addTask(2, new EntityAIWanderAvoidWater(this, 1.0D));
 		this.tasks.addTask(3, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
 		this.tasks.addTask(3, new EntityAILookIdle(this));
-		this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false, new Class[0]));
-		this.targetTasks.addTask(2, new EntityAINearestAttackableTarget(this, EntityPlayer.class, true));
+		// Aero Client (1.20): not angry at raiders that hit it; in a raid it heals the other raiders
+		this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false, new Class[0]) {
+			public boolean shouldExecute() {
+				return !AeroRaider.isRaider(EntityWitch.this.getAITarget()) && super.shouldExecute();
+			}
+		});
+		this.targetTasks.addTask(2, new EntityAINearestAttackableTarget<EntityMob>(this, EntityMob.class, 0, true, false,
+				m -> m != null && !(m instanceof EntityWitch) && AeroRaider.isRaider(m)
+						&& AeroRaider.hasActiveRaid(EntityWitch.this)) {
+			public boolean shouldExecute() {
+				// 1.20's NearestHealableRaiderTargetGoal: every 10 seconds at most
+				if (EntityWitch.this.aeroHealCooldown > 0 || !EntityWitch.this.rand.nextBoolean()
+						|| !AeroRaider.hasActiveRaid(EntityWitch.this)) {
+					return false;
+				}
+
+				return super.shouldExecute();
+			}
+
+			public void startExecuting() {
+				EntityWitch.this.aeroHealCooldown = 200;
+				super.startExecuting();
+			}
+		});
+		this.targetTasks.addTask(3, new EntityAINearestAttackableTarget<EntityPlayer>(this, EntityPlayer.class, true) {
+			public boolean shouldExecute() {
+				return EntityWitch.this.aeroHealCooldown <= 0 && super.shouldExecute();
+			}
+		});
 	}
+
+	/** Aero Client (1.20): ticks until it may look for a raider to heal again (players aren't attacked meanwhile). */
+	private int aeroHealCooldown;
 
 	protected void entityInit() {
 		super.entityInit();
@@ -115,6 +145,10 @@ public class EntityWitch extends EntityMob implements IRangedAttackMob {
 	 */
 	public void onLivingUpdate() {
 		if (!this.world.isRemote) {
+			if (this.aeroHealCooldown > 0) {
+				--this.aeroHealCooldown;
+			}
+
 			if (this.isDrinkingPotion()) {
 				if (this.witchAttackTimer-- <= 0) {
 					this.setAggressive(false);
@@ -225,7 +259,11 @@ public class EntityWitch extends EntityMob implements IRangedAttackMob {
 			float f = MathHelper.sqrt(d1 * d1 + d3 * d3);
 			PotionType potiontype = PotionTypes.HARMING;
 
-			if (f >= 8.0F && !target.isPotionActive(MobEffects.SLOWNESS)) {
+			if (AeroRaider.isRaider(target)) {
+				// Aero Client (1.20): a raider it's healing gets healing (or regeneration)
+				potiontype = target.getHealth() <= 4.0F ? PotionTypes.HEALING : PotionTypes.REGENERATION;
+				this.setAttackTarget(null);
+			} else if (f >= 8.0F && !target.isPotionActive(MobEffects.SLOWNESS)) {
 				potiontype = PotionTypes.SLOWNESS;
 			} else if (target.getHealth() >= 8.0F && !target.isPotionActive(MobEffects.POISON)) {
 				potiontype = PotionTypes.POISON;

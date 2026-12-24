@@ -1137,6 +1137,12 @@ public abstract class EntityLivingBase extends Entity {
 	}
 
 	protected void func_190629_c(EntityLivingBase p_190629_1_) {
+		if (p_190629_1_ instanceof net.minecraft.entity.monster.EntityRavager) {
+			// Aero Client (1.20): a ravager blocked by a shield may be stunned
+			((net.minecraft.entity.monster.EntityRavager) p_190629_1_).blockedByShield(this);
+			return;
+		}
+
 		p_190629_1_.knockBack(this, 0.5F, this.posX - p_190629_1_.posX, this.posZ - p_190629_1_.posZ);
 	}
 
@@ -1922,7 +1928,7 @@ public abstract class EntityLivingBase extends Entity {
 						double d1 = vec3d.lengthVector();
 						float f4 = MathHelper.cos(f);
 						f4 = (float) ((double) f4 * (double) f4 * Math.min(1.0D, d1 / 0.4D));
-						this.motionY += -0.08D + (double) f4 * 0.06D;
+						this.motionY += -net.minecraft.init.AeroPotions.gravity(this) + (double) f4 * 0.06D;
 
 						if (this.motionY < 0.0D && d6 > 0.0D) {
 							double d2 = this.motionY * -0.1D * (double) f4;
@@ -2031,7 +2037,7 @@ public abstract class EntityLivingBase extends Entity {
 							if (!this.world.isRemote || this.world.isBlockLoaded(blockpos$pooledmutableblockpos)
 									&& this.world.getChunkFromBlockCoords(blockpos$pooledmutableblockpos).isLoaded()) {
 								if (!this.hasNoGravity()) {
-									this.motionY -= 0.08D;
+									this.motionY -= net.minecraft.init.AeroPotions.gravity(this); // (Aero: Slow Falling)
 								}
 							} else if (this.posY > 0.0D) {
 								this.motionY = -0.1D;

@@ -20,9 +20,53 @@ import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 
 public abstract class EntityMob extends EntityCreature implements IMob {
+	/** Aero Client (Minecraft 1.20): raiders' state (see {@link AeroRaider}); unused by other mobs. */
+	public int aeroRaidId, aeroWave, aeroTicksOutsideRaid, aeroSpawnType;
+	public boolean aeroCanJoinRaid, aeroPatrolLeader, aeroPatrolling, aeroCelebrating;
+	public BlockPos aeroPatrolTarget;
+
 	public EntityMob(World worldIn) {
 		super(worldIn);
 		this.experienceValue = 5;
+	}
+
+	/** 1.20's setNoActionTime(0). */
+	public void aeroResetIdle() {
+		this.entityAge = 0;
+	}
+
+	public void onDeath(net.minecraft.util.DamageSource cause) {
+		if (!this.world.isRemote && AeroRaider.isRaider(this)) {
+			AeroRaider.die(this, cause);
+		}
+
+		super.onDeath(cause);
+	}
+
+	protected void despawnEntity() {
+		if (!this.world.isRemote && AeroRaider.isRaider(this) && AeroRaider.despawn(this)) {
+			return;
+		}
+
+		super.despawnEntity();
+	}
+
+	public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound compound) {
+		super.writeEntityToNBT(compound);
+		AeroRaider.writeNBT(this, compound);
+	}
+
+	public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
+		super.readEntityFromNBT(compound);
+		AeroRaider.readNBT(this, compound);
+	}
+
+	@javax.annotation.Nullable
+	public net.minecraft.entity.IEntityLivingData onInitialSpawn(net.minecraft.world.DifficultyInstance difficulty,
+			@javax.annotation.Nullable net.minecraft.entity.IEntityLivingData livingdata) {
+		livingdata = super.onInitialSpawn(difficulty, livingdata);
+		AeroRaider.onInitialSpawn(this);
+		return livingdata;
 	}
 
 	public SoundCategory getSoundCategory() {
@@ -43,6 +87,10 @@ public abstract class EntityMob extends EntityCreature implements IMob {
 		}
 
 		super.onLivingUpdate();
+
+		if (!this.world.isRemote && AeroRaider.isRaider(this)) {
+			AeroRaider.tick(this);
+		}
 	}
 
 	/**

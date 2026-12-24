@@ -78,67 +78,123 @@ public class ModelIllager extends ModelBase {
 	}
 
 	/**
-	 * Sets the model's various rotation angles. For bipeds, par1 and par2 are used
-	 * for animating the movement of arms and legs, where par1 represents the
-	 * time(so that arms and legs swing back and forth) and par2 represents how
-	 * "far" arms and legs can swing at most.
+	 * Aero Client (Minecraft 1.20): IllagerModel.setupAnim - arms swing while
+	 * walking, the riding pose (on a ravager), and the 1.20 arm poses (crossbow
+	 * hold and charge, celebrating) next to the 1.12 ones.
 	 */
 	public void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
 			float headPitch, float scaleFactor, Entity entityIn) {
-		this.field_191217_a.rotateAngleY = netHeadYaw * 0.017453292F;
-		this.field_191217_a.rotateAngleX = headPitch * 0.017453292F;
-		this.field_191219_c.rotationPointY = 3.0F;
-		this.field_191219_c.rotationPointZ = -1.0F;
-		this.field_191219_c.rotateAngleX = -0.75F;
-		this.field_191220_d.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount * 0.5F;
-		this.field_191221_e.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F
-				* limbSwingAmount * 0.5F;
-		this.field_191220_d.rotateAngleY = 0.0F;
-		this.field_191221_e.rotateAngleY = 0.0F;
-		AbstractIllager.IllagerArmPose abstractillager$illagerarmpose = ((AbstractIllager) entityIn).func_193077_p();
+		ModelRenderer head = this.field_191217_a, arms = this.field_191219_c, rightLeg = this.field_191220_d,
+				leftLeg = this.field_191221_e, rightArm = this.field_191223_g, leftArm = this.field_191224_h;
+		head.rotateAngleY = netHeadYaw * 0.017453292F;
+		head.rotateAngleX = headPitch * 0.017453292F;
+		arms.rotationPointY = 3.0F;
+		arms.rotationPointZ = -1.0F;
+		arms.rotateAngleX = -0.75F;
+		rightArm.rotationPointX = -5.0F;
+		rightArm.rotationPointZ = 0.0F;
+		leftArm.rotationPointX = 5.0F;
+		leftArm.rotationPointZ = 0.0F;
 
-		if (abstractillager$illagerarmpose == AbstractIllager.IllagerArmPose.ATTACKING) {
+		if (this.isRiding) {
+			rightArm.rotateAngleX = -((float) Math.PI / 5F);
+			rightArm.rotateAngleY = 0.0F;
+			rightArm.rotateAngleZ = 0.0F;
+			leftArm.rotateAngleX = -((float) Math.PI / 5F);
+			leftArm.rotateAngleY = 0.0F;
+			leftArm.rotateAngleZ = 0.0F;
+			rightLeg.rotateAngleX = -1.4137167F;
+			rightLeg.rotateAngleY = ((float) Math.PI / 10F);
+			rightLeg.rotateAngleZ = 0.07853982F;
+			leftLeg.rotateAngleX = -1.4137167F;
+			leftLeg.rotateAngleY = -((float) Math.PI / 10F);
+			leftLeg.rotateAngleZ = -0.07853982F;
+		} else {
+			rightArm.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI) * 2.0F * limbSwingAmount * 0.5F;
+			rightArm.rotateAngleY = 0.0F;
+			rightArm.rotateAngleZ = 0.0F;
+			leftArm.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F) * 2.0F * limbSwingAmount * 0.5F;
+			leftArm.rotateAngleY = 0.0F;
+			leftArm.rotateAngleZ = 0.0F;
+			rightLeg.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount * 0.5F;
+			rightLeg.rotateAngleY = 0.0F;
+			rightLeg.rotateAngleZ = 0.0F;
+			leftLeg.rotateAngleX = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount * 0.5F;
+			leftLeg.rotateAngleY = 0.0F;
+			leftLeg.rotateAngleZ = 0.0F;
+		}
+
+		AbstractIllager illager = (AbstractIllager) entityIn;
+		AbstractIllager.IllagerArmPose pose = illager.func_193077_p();
+		boolean rightHanded = illager.getPrimaryHand() == EnumHandSide.RIGHT;
+
+		if (pose == AbstractIllager.IllagerArmPose.ATTACKING) {
 			float f = MathHelper.sin(this.swingProgress * (float) Math.PI);
-			float f1 = MathHelper
-					.sin((1.0F - (1.0F - this.swingProgress) * (1.0F - this.swingProgress)) * (float) Math.PI);
-			this.field_191223_g.rotateAngleZ = 0.0F;
-			this.field_191224_h.rotateAngleZ = 0.0F;
-			this.field_191223_g.rotateAngleY = 0.15707964F;
-			this.field_191224_h.rotateAngleY = -0.15707964F;
+			float f1 = MathHelper.sin((1.0F - (1.0F - this.swingProgress) * (1.0F - this.swingProgress)) * (float) Math.PI);
+			rightArm.rotateAngleZ = 0.0F;
+			leftArm.rotateAngleZ = 0.0F;
 
-			if (((EntityLivingBase) entityIn).getPrimaryHand() == EnumHandSide.RIGHT) {
-				this.field_191223_g.rotateAngleX = -1.8849558F + MathHelper.cos(ageInTicks * 0.09F) * 0.15F;
-				this.field_191224_h.rotateAngleX = -0.0F + MathHelper.cos(ageInTicks * 0.19F) * 0.5F;
-				this.field_191223_g.rotateAngleX += f * 2.2F - f1 * 0.4F;
-				this.field_191224_h.rotateAngleX += f * 1.2F - f1 * 0.4F;
+			if (illager.getHeldItemMainhand().func_190926_b()) {
+				// AnimationUtils.animateZombieArms (aggressive)
+				rightArm.rotateAngleY = -(0.1F - f * 0.6F);
+				leftArm.rotateAngleY = 0.1F - f * 0.6F;
+				rightArm.rotateAngleX = -((float) Math.PI / 1.5F) + f * 1.2F - f1 * 0.4F;
+				leftArm.rotateAngleX = -((float) Math.PI / 1.5F) + f * 1.2F - f1 * 0.4F;
 			} else {
-				this.field_191223_g.rotateAngleX = -0.0F + MathHelper.cos(ageInTicks * 0.19F) * 0.5F;
-				this.field_191224_h.rotateAngleX = -1.8849558F + MathHelper.cos(ageInTicks * 0.09F) * 0.15F;
-				this.field_191223_g.rotateAngleX += f * 1.2F - f1 * 0.4F;
-				this.field_191224_h.rotateAngleX += f * 2.2F - f1 * 0.4F;
+				// AnimationUtils.swingWeaponDown
+				rightArm.rotateAngleY = 0.15707964F;
+				leftArm.rotateAngleY = -0.15707964F;
+
+				if (rightHanded) {
+					rightArm.rotateAngleX = -1.8849558F + MathHelper.cos(ageInTicks * 0.09F) * 0.15F + f * 2.2F - f1 * 0.4F;
+					leftArm.rotateAngleX = MathHelper.cos(ageInTicks * 0.19F) * 0.5F + f * 1.2F - f1 * 0.4F;
+				} else {
+					rightArm.rotateAngleX = MathHelper.cos(ageInTicks * 0.19F) * 0.5F + f * 1.2F - f1 * 0.4F;
+					leftArm.rotateAngleX = -1.8849558F + MathHelper.cos(ageInTicks * 0.09F) * 0.15F + f * 2.2F - f1 * 0.4F;
+				}
 			}
 
-			this.field_191223_g.rotateAngleZ += MathHelper.cos(ageInTicks * 0.09F) * 0.05F + 0.05F;
-			this.field_191224_h.rotateAngleZ -= MathHelper.cos(ageInTicks * 0.09F) * 0.05F + 0.05F;
-			this.field_191223_g.rotateAngleX += MathHelper.sin(ageInTicks * 0.067F) * 0.05F;
-			this.field_191224_h.rotateAngleX -= MathHelper.sin(ageInTicks * 0.067F) * 0.05F;
-		} else if (abstractillager$illagerarmpose == AbstractIllager.IllagerArmPose.SPELLCASTING) {
-			this.field_191223_g.rotationPointZ = 0.0F;
-			this.field_191223_g.rotationPointX = -5.0F;
-			this.field_191224_h.rotationPointZ = 0.0F;
-			this.field_191224_h.rotationPointX = 5.0F;
-			this.field_191223_g.rotateAngleX = MathHelper.cos(ageInTicks * 0.6662F) * 0.25F;
-			this.field_191224_h.rotateAngleX = MathHelper.cos(ageInTicks * 0.6662F) * 0.25F;
-			this.field_191223_g.rotateAngleZ = 2.3561945F;
-			this.field_191224_h.rotateAngleZ = -2.3561945F;
-			this.field_191223_g.rotateAngleY = 0.0F;
-			this.field_191224_h.rotateAngleY = 0.0F;
-		} else if (abstractillager$illagerarmpose == AbstractIllager.IllagerArmPose.BOW_AND_ARROW) {
-			this.field_191223_g.rotateAngleY = -0.1F + this.field_191217_a.rotateAngleY;
-			this.field_191223_g.rotateAngleX = -((float) Math.PI / 2F) + this.field_191217_a.rotateAngleX;
-			this.field_191224_h.rotateAngleX = -0.9424779F + this.field_191217_a.rotateAngleX;
-			this.field_191224_h.rotateAngleY = this.field_191217_a.rotateAngleY - 0.4F;
-			this.field_191224_h.rotateAngleZ = ((float) Math.PI / 2F);
+			// AnimationUtils.bobArms
+			rightArm.rotateAngleZ += MathHelper.cos(ageInTicks * 0.09F) * 0.05F + 0.05F;
+			leftArm.rotateAngleZ -= MathHelper.cos(ageInTicks * 0.09F) * 0.05F + 0.05F;
+			rightArm.rotateAngleX += MathHelper.sin(ageInTicks * 0.067F) * 0.05F;
+			leftArm.rotateAngleX -= MathHelper.sin(ageInTicks * 0.067F) * 0.05F;
+		} else if (pose == AbstractIllager.IllagerArmPose.SPELLCASTING) {
+			rightArm.rotateAngleX = MathHelper.cos(ageInTicks * 0.6662F) * 0.25F;
+			leftArm.rotateAngleX = MathHelper.cos(ageInTicks * 0.6662F) * 0.25F;
+			rightArm.rotateAngleZ = 2.3561945F;
+			leftArm.rotateAngleZ = -2.3561945F;
+			rightArm.rotateAngleY = 0.0F;
+			leftArm.rotateAngleY = 0.0F;
+		} else if (pose == AbstractIllager.IllagerArmPose.BOW_AND_ARROW) {
+			rightArm.rotateAngleY = -0.1F + head.rotateAngleY;
+			rightArm.rotateAngleX = -((float) Math.PI / 2F) + head.rotateAngleX;
+			leftArm.rotateAngleX = -0.9424779F + head.rotateAngleX;
+			leftArm.rotateAngleY = head.rotateAngleY - 0.4F;
+			leftArm.rotateAngleZ = ((float) Math.PI / 2F);
+		} else if (pose == AbstractIllager.IllagerArmPose.CROSSBOW_HOLD) {
+			// AnimationUtils.animateCrossbowHold (right handed)
+			rightArm.rotateAngleY = -0.3F + head.rotateAngleY;
+			leftArm.rotateAngleY = 0.6F + head.rotateAngleY;
+			rightArm.rotateAngleX = -((float) Math.PI / 2F) + head.rotateAngleX + 0.1F;
+			leftArm.rotateAngleX = -1.5F + head.rotateAngleX;
+		} else if (pose == AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE) {
+			// AnimationUtils.animateCrossbowCharge (right handed)
+			rightArm.rotateAngleY = -0.8F;
+			rightArm.rotateAngleX = -0.97079635F;
+			leftArm.rotateAngleX = rightArm.rotateAngleX;
+			float duration = (float) net.minecraft.item.ItemCrossbow.chargeDuration(illager.getActiveItemStack());
+			float used = MathHelper.clamp((float) illager.getItemInUseMaxCount(), 0.0F, duration);
+			float t = duration <= 0.0F ? 1.0F : used / duration;
+			leftArm.rotateAngleY = 0.4F + (0.85F - 0.4F) * t;
+			leftArm.rotateAngleX = leftArm.rotateAngleX + (-((float) Math.PI / 2F) - leftArm.rotateAngleX) * t;
+		} else if (pose == AbstractIllager.IllagerArmPose.CELEBRATING) {
+			rightArm.rotateAngleX = MathHelper.cos(ageInTicks * 0.6662F) * 0.05F;
+			rightArm.rotateAngleZ = 2.670354F;
+			rightArm.rotateAngleY = 0.0F;
+			leftArm.rotateAngleX = MathHelper.cos(ageInTicks * 0.6662F) * 0.05F;
+			leftArm.rotateAngleZ = -2.3561945F;
+			leftArm.rotateAngleY = 0.0F;
 		}
 	}
 

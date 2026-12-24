@@ -56,6 +56,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 	private final net.minecraft.world.gen.structure.MapGenAncientCity aeroAncientCities;
 	private final net.minecraft.world.gen.structure.MapGenOceanRuin aeroOceanRuins;
 	private final net.minecraft.world.gen.structure.MapGenBuriedTreasure aeroBuriedTreasure;
+	private final net.minecraft.world.gen.structure.MapGenPillagerOutpost aeroPillagerOutposts;
 	private final WoodlandMansion field_191060_C = new WoodlandMansion(this);
 	private Biome[] biomesForGeneration;
 	double[] mainNoiseRegion;
@@ -80,6 +81,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		this.aeroAncientCities = new net.minecraft.world.gen.structure.MapGenAncientCity(scramble);
 		this.aeroOceanRuins = new net.minecraft.world.gen.structure.MapGenOceanRuin(scramble);
 		this.aeroBuriedTreasure = new net.minecraft.world.gen.structure.MapGenBuriedTreasure(scramble);
+		this.aeroPillagerOutposts = new net.minecraft.world.gen.structure.MapGenPillagerOutpost(scramble, this);
 		this.minLimitPerlinNoise = new NoiseGeneratorOctaves(this.rand, 16);
 		this.maxLimitPerlinNoise = new NoiseGeneratorOctaves(this.rand, 16);
 		this.mainPerlinNoise = new NoiseGeneratorOctaves(this.rand, 8);
@@ -103,6 +105,36 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 					: Blocks.WATER.getDefaultState();
 			worldIn.setSeaLevel(this.settings.seaLevel);
 		}
+	}
+
+	/**
+	 * Aero Client (1.20's getFirstFreeHeight with WORLD_SURFACE_WG): for each
+	 * column of chunk (x, z), the y above its top block (water counts), from
+	 * the bare terrain, before the chunk exists. Keeps this generator's own
+	 * biome array (1.12's mansions don't, see setBlocksInChunk).
+	 */
+	public int[] aeroSurfaceHeights(int x, int z) {
+		Biome[] saved = this.biomesForGeneration;
+		this.biomesForGeneration = null;
+		ChunkPrimer primer = new ChunkPrimer();
+		this.setBlocksInChunk(x, z, primer);
+		this.biomesForGeneration = saved;
+		int[] out = new int[256];
+		IBlockState air = Blocks.AIR.getDefaultState();
+
+		for (int bx = 0; bx < 16; ++bx) {
+			for (int bz = 0; bz < 16; ++bz) {
+				int y = 255;
+
+				while (y > 0 && primer.getBlockState(bx, y, bz) == air) {
+					--y;
+				}
+
+				out[bz << 4 | bx] = y + 1;
+			}
+		}
+
+		return out;
 	}
 
 	public void setBlocksInChunk(int x, int z, ChunkPrimer primer) {
@@ -233,6 +265,10 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			this.aeroAncientCities.generate(this.worldObj, x, z, chunkprimer);
 			this.aeroOceanRuins.generate(this.worldObj, x, z, chunkprimer);
 			this.aeroBuriedTreasure.generate(this.worldObj, x, z, chunkprimer);
+
+			if (this.settings.useVillages) {
+				this.aeroPillagerOutposts.generate(this.worldObj, x, z, chunkprimer);
+			}
 		}
 
 		Chunk chunk = new Chunk(this.worldObj, chunkprimer, x, z);
@@ -404,6 +440,12 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			net.lax1dude.eaglercraft.EaglercraftRandom cityRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
 					this.worldObj.getSeed() ^ ((long) x * 0x1b873593L + (long) z * 0x5bd1e995L) ^ 0x63697479L);
 			this.aeroAncientCities.generateStructure(this.worldObj, cityRand, chunkpos);
+
+			if (this.settings.useVillages) {
+				net.lax1dude.eaglercraft.EaglercraftRandom outpostRand = new net.lax1dude.eaglercraft.EaglercraftRandom(
+						this.worldObj.getSeed() ^ ((long) x * 0x2c1b3c6dL + (long) z * 0x297a2d39L) ^ 0x6f7574706fL);
+				this.aeroPillagerOutposts.generateStructure(this.worldObj, outpostRand, chunkpos);
+			}
 		}
 
 		if (biome != Biomes.DESERT && biome != Biomes.DESERT_HILLS && this.settings.useWaterLakes && !flag
@@ -496,6 +538,10 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 	}
 
 	/** Aero Client (1.20): the ancient cities (lakes and springs keep out of them). */
+	public net.minecraft.world.gen.structure.MapGenPillagerOutpost aeroPillagerOutposts() {
+		return this.aeroPillagerOutposts;
+	}
+
 	public net.minecraft.world.gen.structure.MapGenAncientCity aeroAncientCities() {
 		return this.aeroAncientCities;
 	}
@@ -507,6 +553,12 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			// Aero Client (1.20): nothing spawns in an ancient city
 			if (this.aeroAncientCities.isInsideStructure(pos)) {
 				return java.util.Collections.<Biome.SpawnListEntry>emptyList();
+			}
+
+			// Aero Client (1.20): only pillagers spawn in a pillager outpost (anywhere in its box, in daylight too)
+			if (creatureType == EnumCreatureType.MONSTER && this.settings.useVillages
+					&& this.aeroPillagerOutposts.isPositionInStructure(this.worldObj, pos)) {
+				return this.aeroPillagerOutposts.getSpawnList();
 			}
 
 			if (creatureType == EnumCreatureType.MONSTER && this.scatteredFeatureGenerator.isSwampHut(pos)) {
@@ -535,6 +587,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			return this.villageGenerator.isInsideStructure(p_193414_3_);
 		} else if ("Mineshaft".equals(p_193414_2_) && this.mineshaftGenerator != null) {
 			return this.mineshaftGenerator.isInsideStructure(p_193414_3_);
+		} else if ("Pillager_Outpost".equals(p_193414_2_)) {
+			return this.aeroPillagerOutposts.isInsideStructure(p_193414_3_);
 		} else if ("Ancient_City".equals(p_193414_2_)) {
 			return this.aeroAncientCities.isInsideStructure(p_193414_3_);
 		} else if ("Shipwreck".equals(p_193414_2_)) {
@@ -564,6 +618,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			return this.villageGenerator.getClosestStrongholdPos(worldIn, position, p_180513_4_);
 		} else if ("Mineshaft".equals(structureName) && this.mineshaftGenerator != null) {
 			return this.mineshaftGenerator.getClosestStrongholdPos(worldIn, position, p_180513_4_);
+		} else if ("Pillager_Outpost".equals(structureName)) {
+			return this.aeroPillagerOutposts.getClosestStrongholdPos(worldIn, position, p_180513_4_);
 		} else if ("Ancient_City".equals(structureName)) {
 			return this.aeroAncientCities.getClosestStrongholdPos(worldIn, position, p_180513_4_);
 		} else if ("Shipwreck".equals(structureName)) {
@@ -609,6 +665,10 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 			this.aeroAncientCities.generate(this.worldObj, x, z, (ChunkPrimer) null);
 			this.aeroOceanRuins.generate(this.worldObj, x, z, (ChunkPrimer) null);
 			this.aeroBuriedTreasure.generate(this.worldObj, x, z, (ChunkPrimer) null);
+
+			if (this.settings.useVillages) {
+				this.aeroPillagerOutposts.generate(this.worldObj, x, z, (ChunkPrimer) null);
+			}
 		}
 	}
 	

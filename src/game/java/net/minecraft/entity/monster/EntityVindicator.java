@@ -96,7 +96,8 @@ public class EntityVindicator extends AbstractIllager {
 	}
 
 	public AbstractIllager.IllagerArmPose func_193077_p() {
-		return this.func_190639_o() ? AbstractIllager.IllagerArmPose.ATTACKING : AbstractIllager.IllagerArmPose.CROSSED;
+		return this.func_190639_o() ? AbstractIllager.IllagerArmPose.ATTACKING
+				: this.aeroIsCelebrating() ? AbstractIllager.IllagerArmPose.CELEBRATING : AbstractIllager.IllagerArmPose.CROSSED;
 	}
 
 	/**

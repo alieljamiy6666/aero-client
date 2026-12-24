@@ -185,6 +185,8 @@ public class PotionHelper {
 		func_193357_a(PotionTypes.AWKWARD, net.minecraft.item.AeroItems.TURTLE_HELMET, net.minecraft.init.AeroPotions.TURTLE_MASTER);
 		func_193357_a(net.minecraft.init.AeroPotions.TURTLE_MASTER, Items.REDSTONE, net.minecraft.init.AeroPotions.LONG_TURTLE_MASTER);
 		func_193357_a(net.minecraft.init.AeroPotions.TURTLE_MASTER, Items.GLOWSTONE_DUST, net.minecraft.init.AeroPotions.STRONG_TURTLE_MASTER);
+		func_193357_a(PotionTypes.AWKWARD, net.minecraft.item.AeroItems.PHANTOM_MEMBRANE, net.minecraft.init.AeroPotions.SLOW_FALLING_TYPE);
+		func_193357_a(net.minecraft.init.AeroPotions.SLOW_FALLING_TYPE, Items.REDSTONE, net.minecraft.init.AeroPotions.LONG_SLOW_FALLING);
 	}
 
 	private static void func_193355_a(ItemPotion p_193355_0_, Item p_193355_1_, ItemPotion p_193355_2_) {

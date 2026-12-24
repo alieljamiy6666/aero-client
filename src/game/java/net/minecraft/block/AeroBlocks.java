@@ -867,6 +867,7 @@ public final class AeroBlocks {
 		AeroBlocks11.register();
 		AeroBlocks11b.register();
 		AeroBlocks11c.register();
+		AeroBlocks11d.register();
 	}
 
 	/**

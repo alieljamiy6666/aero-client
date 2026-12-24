@@ -90,6 +90,14 @@ public final class AeroSounds {
 			WARDEN_LISTENING, WARDEN_LISTENING_ANGRY, WARDEN_NEARBY_CLOSE, WARDEN_NEARBY_CLOSER, WARDEN_NEARBY_CLOSEST,
 			WARDEN_ROAR, WARDEN_SNIFF, WARDEN_SONIC_BOOM, WARDEN_SONIC_CHARGE, WARDEN_STEP, WARDEN_TENDRIL_CLICKS,
 			MUSIC_DISC_5, MUSIC_DISC_OTHERSIDE;
+	/** batch 11 (part 4): phantoms, foxes, pandas, pillagers, ravagers and raids. */
+	public static SoundEvent PHANTOM_AMBIENT, PHANTOM_BITE, PHANTOM_DEATH, PHANTOM_FLAP, PHANTOM_HURT, PHANTOM_SWOOP, FOX_AGGRO,
+			FOX_AMBIENT, FOX_BITE, FOX_DEATH, FOX_EAT, FOX_HURT, FOX_SCREECH, FOX_SLEEP, FOX_SNIFF, FOX_SPIT,
+			FOX_TELEPORT, PANDA_AGGRESSIVE_AMBIENT, PANDA_AMBIENT, PANDA_BITE, PANDA_CANT_BREED, PANDA_DEATH,
+			PANDA_EAT, PANDA_HURT, PANDA_PRE_SNEEZE, PANDA_SNEEZE, PANDA_STEP, PANDA_WORRIED_AMBIENT,
+			PILLAGER_AMBIENT, PILLAGER_CELEBRATE, PILLAGER_DEATH, PILLAGER_HURT, RAVAGER_AMBIENT, RAVAGER_ATTACK,
+			RAVAGER_CELEBRATE, RAVAGER_DEATH, RAVAGER_HURT, RAVAGER_ROAR, RAVAGER_STEP, RAVAGER_STUNNED,
+			VINDICATOR_CELEBRATE, EVOKER_CELEBRATE, WITCH_CELEBRATE, RAID_HORN;
 	/** item.goat_horn.sound.0-7: ponder, sing, seek, feel, admire, call, yearn, dream. */
 	public static final SoundEvent[] GOAT_HORN = new SoundEvent[8];
 	/** The sound a villager makes working at its job site, by job (see EntityAIAeroJobSite). */
@@ -485,6 +493,50 @@ public final class AeroSounds {
 		WARDEN_TENDRIL_CLICKS = sound("entity.warden.tendril_clicks");
 		MUSIC_DISC_5 = sound("music_disc.5");
 		MUSIC_DISC_OTHERSIDE = sound("music_disc.otherside");
+		PHANTOM_AMBIENT = sound("entity.phantom.ambient");
+		PHANTOM_BITE = sound("entity.phantom.bite");
+		PHANTOM_DEATH = sound("entity.phantom.death");
+		PHANTOM_FLAP = sound("entity.phantom.flap");
+		PHANTOM_HURT = sound("entity.phantom.hurt");
+		PHANTOM_SWOOP = sound("entity.phantom.swoop");
+		FOX_AGGRO = sound("entity.fox.aggro");
+		FOX_AMBIENT = sound("entity.fox.ambient");
+		FOX_BITE = sound("entity.fox.bite");
+		FOX_DEATH = sound("entity.fox.death");
+		FOX_EAT = sound("entity.fox.eat");
+		FOX_HURT = sound("entity.fox.hurt");
+		FOX_SCREECH = sound("entity.fox.screech");
+		FOX_SLEEP = sound("entity.fox.sleep");
+		FOX_SNIFF = sound("entity.fox.sniff");
+		FOX_SPIT = sound("entity.fox.spit");
+		FOX_TELEPORT = sound("entity.fox.teleport");
+		PANDA_AGGRESSIVE_AMBIENT = sound("entity.panda.aggressive_ambient");
+		PANDA_AMBIENT = sound("entity.panda.ambient");
+		PANDA_BITE = sound("entity.panda.bite");
+		PANDA_CANT_BREED = sound("entity.panda.cant_breed");
+		PANDA_DEATH = sound("entity.panda.death");
+		PANDA_EAT = sound("entity.panda.eat");
+		PANDA_HURT = sound("entity.panda.hurt");
+		PANDA_PRE_SNEEZE = sound("entity.panda.pre_sneeze");
+		PANDA_SNEEZE = sound("entity.panda.sneeze");
+		PANDA_STEP = sound("entity.panda.step");
+		PANDA_WORRIED_AMBIENT = sound("entity.panda.worried_ambient");
+		PILLAGER_AMBIENT = sound("entity.pillager.ambient");
+		PILLAGER_CELEBRATE = sound("entity.pillager.celebrate");
+		PILLAGER_DEATH = sound("entity.pillager.death");
+		PILLAGER_HURT = sound("entity.pillager.hurt");
+		RAVAGER_AMBIENT = sound("entity.ravager.ambient");
+		RAVAGER_ATTACK = sound("entity.ravager.attack");
+		RAVAGER_CELEBRATE = sound("entity.ravager.celebrate");
+		RAVAGER_DEATH = sound("entity.ravager.death");
+		RAVAGER_HURT = sound("entity.ravager.hurt");
+		RAVAGER_ROAR = sound("entity.ravager.roar");
+		RAVAGER_STEP = sound("entity.ravager.step");
+		RAVAGER_STUNNED = sound("entity.ravager.stunned");
+		VINDICATOR_CELEBRATE = sound("entity.vindicator.celebrate");
+		EVOKER_CELEBRATE = sound("entity.evoker.celebrate");
+		WITCH_CELEBRATE = sound("entity.witch.celebrate");
+		RAID_HORN = sound("event.raid.horn");
 		POINTED_DRIPSTONE = type("pointed_dripstone");
 		DRIPSTONE_BLOCK = type("dripstone_block");
 		POWDER_SNOW = type("powder_snow");

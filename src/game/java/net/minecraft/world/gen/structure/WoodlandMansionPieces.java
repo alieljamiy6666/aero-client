@@ -476,6 +476,7 @@ public class WoodlandMansionPieces {
 				EntityVindicator entityvindicator = new EntityVindicator(p_186175_3_);
 				entityvindicator.enablePersistence();
 				entityvindicator.moveToBlockPosAndAngles(p_186175_2_, 0.0F, 0.0F);
+				entityvindicator.aeroSpawnType = net.minecraft.entity.monster.AeroRaider.SPAWN_STRUCTURE; // (no captains)
 				entityvindicator.onInitialSpawn(p_186175_3_.getDifficultyForLocation(new BlockPos(entityvindicator)),
 						(IEntityLivingData) null);
 				p_186175_3_.spawnEntityInWorld(entityvindicator);

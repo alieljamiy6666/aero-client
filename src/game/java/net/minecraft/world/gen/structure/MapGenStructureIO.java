@@ -99,6 +99,8 @@ public class MapGenStructureIO {
 		MapGenBastion.registerPieces();
 		registerStructure(MapGenAncientCity.Start.class, MapGenAncientCity.Start::new, "AeroAncientCity"); // Aero Client (1.20)
 		MapGenAncientCity.registerPieces();
+		registerStructure(MapGenPillagerOutpost.Start.class, MapGenPillagerOutpost.Start::new, "AeroPillagerOutpost");
+		MapGenPillagerOutpost.registerPieces();
 		AeroOceanStructures.register(); // Aero Client (Minecraft 1.20): shipwrecks, ocean ruins, buried treasure
 		StructureMineshaftPieces.registerStructurePieces();
 		StructureVillagePieces.registerVillagePieces();

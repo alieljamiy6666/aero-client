@@ -52,6 +52,7 @@ public final class AeroItems {
 	/** Batch 11 (part 2): the powder snow bucket (2051) and goat horn (2052). */
 	public static Item POWDER_SNOW_BUCKET, GOAT_HORN;
 	public static Item ECHO_SHARD, RECOVERY_COMPASS, DISC_FRAGMENT_5, MUSIC_DISC_5, MUSIC_DISC_OTHERSIDE;
+	public static Item PHANTOM_MEMBRANE;
 	public static Item FLOWER_BANNER_PATTERN, CREEPER_BANNER_PATTERN, SKULL_BANNER_PATTERN, MOJANG_BANNER_PATTERN,
 			GLOBE_BANNER_PATTERN;
 	/** Batch 10: the chest boats, by EntityBoat.Type ordinal (oak to dark oak, mangrove, cherry). */
@@ -432,6 +433,9 @@ public final class AeroItems {
 		Item.registerItem(2056, "music_disc_5", MUSIC_DISC_5);
 		MUSIC_DISC_OTHERSIDE = new ItemAero120b.Record("otherside", net.minecraft.init.AeroSounds.MUSIC_DISC_OTHERSIDE);
 		Item.registerItem(2057, "music_disc_otherside", MUSIC_DISC_OTHERSIDE);
+		// batch 11 (part 4): phantoms
+		PHANTOM_MEMBRANE = new Item().setUnlocalizedName("phantomMembrane").setCreativeTab(CreativeTabs.BREWING);
+		Item.registerItem(2058, "phantom_membrane", PHANTOM_MEMBRANE);
 	}
 
 	/** A banner pattern item (1.20: "Banner Pattern", its pattern's name below, stacks of 1). */

@@ -394,6 +394,17 @@ public class EntityList {
 		// batch 11 (part 3): the warden
 		func_191303_a(235, "warden", net.minecraft.entity.monster.EntityWarden.class,
 				net.minecraft.entity.monster.EntityWarden::new, "Warden");
+		// batch 11 (part 4): phantoms, foxes, pandas, pillagers and ravagers
+		func_191303_a(236, "phantom", net.minecraft.entity.monster.EntityPhantom.class,
+				net.minecraft.entity.monster.EntityPhantom::new, "Phantom");
+		func_191303_a(237, "fox", net.minecraft.entity.passive.EntityFox.class,
+				net.minecraft.entity.passive.EntityFox::new, "Fox");
+		func_191303_a(238, "panda", net.minecraft.entity.passive.EntityPanda.class,
+				net.minecraft.entity.passive.EntityPanda::new, "Panda");
+		func_191303_a(239, "pillager", net.minecraft.entity.monster.EntityPillager.class,
+				net.minecraft.entity.monster.EntityPillager::new, "Pillager");
+		func_191303_a(240, "ravager", net.minecraft.entity.monster.EntityRavager.class,
+				net.minecraft.entity.monster.EntityRavager::new, "Ravager");
 		func_191303_a(228, "trident", net.minecraft.entity.projectile.EntityTrident.class,
 				net.minecraft.entity.projectile.EntityTrident::new, "ThrownTrident");
 		func_191305_a("axolotl", 16499171, 10890612);
@@ -418,6 +429,11 @@ public class EntityList {
 		func_191305_a("ghast", 16382457, 12369084);
 		func_191305_a("goat", 10851452, 5589310);
 		func_191305_a("warden", 1001033, 3790560);
+		func_191305_a("phantom", 4411786, 8978176);
+		func_191305_a("fox", 14005919, 13396256);
+		func_191305_a("panda", 15198183, 1776418);
+		func_191305_a("pillager", 5451574, 9804699);
+		func_191305_a("ravager", 7697520, 5984329);
 		func_191305_a("glow_squid", 611926, 8778172);
 		func_191305_a("guardian", 5931634, 15826224);
 		func_191305_a("horse", 12623485, 15656192);

@@ -14,4 +14,19 @@ public class PotionAero extends Potion {
 		this.aeroIcon = new ResourceLocation("textures/mob_effect/" + name + ".png");
 		this.setIconIndex(0, 0); // (so it has an icon: drawn from aeroIcon)
 	}
+
+	/** Bad Omen works every tick (a raid starts when its player is in a village). */
+	public boolean isReady(int duration, int amplifier) {
+		return this == net.minecraft.init.AeroPotions.BAD_OMEN || super.isReady(duration, amplifier);
+	}
+
+	public void performEffect(net.minecraft.entity.EntityLivingBase entityLivingBaseIn, int amplifier) {
+		if (this == net.minecraft.init.AeroPotions.BAD_OMEN) {
+			if (!entityLivingBaseIn.world.isRemote) {
+				net.minecraft.world.AeroRaids.badOmenTick(entityLivingBaseIn);
+			}
+		} else {
+			super.performEffect(entityLivingBaseIn, amplifier);
+		}
+	}
 }

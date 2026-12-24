@@ -235,6 +235,8 @@
     "recipes/aero/mojang_banner_pattern.json": {},
     "recipes/aero/moss_carpet.json": {},
     "recipes/aero/mossy_cobblestone_from_moss_block.json": {},
+    "recipes/aero/mossy_cobblestone_slab.json": {},
+    "recipes/aero/mossy_cobblestone_stairs.json": {},
     "recipes/aero/mossy_stone_bricks_from_moss_block.json": {},
     "recipes/aero/mud_brick_slab.json": {},
     "recipes/aero/mud_brick_stairs.json": {},

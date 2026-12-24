@@ -19934,5 +19934,813 @@
         "name": "block/sculk_catalyst/step6"
       }
     ]
+  },
+  "entity.phantom.ambient": {
+    "sounds": [
+      {
+        "name": "mob/phantom/idle1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/phantom/idle2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/phantom/idle3",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/phantom/idle4",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/phantom/idle5",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.ambient"
+  },
+  "entity.phantom.bite": {
+    "sounds": [
+      {
+        "name": "mob/phantom/bite1"
+      },
+      {
+        "name": "mob/phantom/bite2"
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.bite"
+  },
+  "entity.phantom.death": {
+    "sounds": [
+      {
+        "name": "mob/phantom/death1"
+      },
+      {
+        "name": "mob/phantom/death2"
+      },
+      {
+        "name": "mob/phantom/death3"
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.death"
+  },
+  "entity.phantom.flap": {
+    "sounds": [
+      {
+        "name": "mob/phantom/flap1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/phantom/flap2",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/phantom/flap3",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/phantom/flap4",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/phantom/flap5",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/phantom/flap6",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.flap"
+  },
+  "entity.phantom.hurt": {
+    "sounds": [
+      {
+        "name": "mob/phantom/hurt1",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/phantom/hurt2",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/phantom/hurt3",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.hurt"
+  },
+  "entity.phantom.swoop": {
+    "sounds": [
+      {
+        "name": "mob/phantom/swoop1",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/phantom/swoop2",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/phantom/swoop3",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/phantom/swoop4",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.swoop"
+  },
+  "entity.fox.aggro": {
+    "sounds": [
+      {
+        "name": "mob/fox/aggro1",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/aggro2",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/aggro3",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/aggro4",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/aggro5",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/aggro6",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.aggro"
+  },
+  "entity.fox.ambient": {
+    "sounds": [
+      {
+        "name": "mob/fox/idle1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/fox/idle2"
+      },
+      {
+        "name": "mob/fox/idle3"
+      },
+      {
+        "name": "mob/fox/idle4"
+      },
+      {
+        "name": "mob/fox/idle5"
+      },
+      {
+        "name": "mob/fox/idle6"
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.ambient"
+  },
+  "entity.fox.bite": {
+    "sounds": [
+      {
+        "name": "mob/fox/bite1",
+        "volume": 0.6,
+        "pitch": 1.1
+      },
+      {
+        "name": "mob/fox/bite2",
+        "volume": 0.6,
+        "pitch": 1.1
+      },
+      {
+        "name": "mob/fox/bite3",
+        "volume": 0.6,
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.bite"
+  },
+  "entity.fox.death": {
+    "sounds": [
+      {
+        "name": "mob/fox/death1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/fox/death2",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.death"
+  },
+  "entity.fox.eat": {
+    "sounds": [
+      {
+        "name": "mob/fox/eat1",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/eat2",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/eat3",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.eat"
+  },
+  "entity.fox.hurt": {
+    "sounds": [
+      {
+        "name": "mob/fox/hurt1",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/fox/hurt2",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/fox/hurt3",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/fox/hurt4",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.hurt"
+  },
+  "entity.fox.screech": {
+    "sounds": [
+      {
+        "name": "mob/fox/screech1",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/fox/screech2",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/fox/screech3",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/fox/screech4",
+        "volume": 0.4
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.screech"
+  },
+  "entity.fox.sleep": {
+    "sounds": [
+      {
+        "name": "mob/fox/sleep1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/fox/sleep2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/fox/sleep3",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/fox/sleep4",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/fox/sleep5",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.sleep"
+  },
+  "entity.fox.sniff": {
+    "sounds": [
+      {
+        "name": "mob/fox/sniff1",
+        "volume": 0.6
+      },
+      {
+        "name": "mob/fox/sniff2",
+        "volume": 0.6
+      },
+      {
+        "name": "mob/fox/sniff3",
+        "volume": 0.6
+      },
+      {
+        "name": "mob/fox/sniff4",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.sniff"
+  },
+  "entity.fox.spit": {
+    "sounds": [
+      {
+        "name": "mob/fox/spit1",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/fox/spit2",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/fox/spit3",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.spit"
+  },
+  "entity.fox.teleport": {
+    "sounds": [
+      {
+        "name": "mob/endermen/portal"
+      },
+      {
+        "name": "mob/endermen/portal2"
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.teleport"
+  },
+  "entity.panda.aggressive_ambient": {
+    "sounds": [
+      {
+        "name": "mob/panda/aggressive/aggressive1"
+      },
+      {
+        "name": "mob/panda/aggressive/aggressive2"
+      },
+      {
+        "name": "mob/panda/aggressive/aggressive3"
+      },
+      {
+        "name": "mob/panda/aggressive/aggressive4",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/panda/nosebreath2"
+      },
+      {
+        "name": "mob/panda/nosebreath3"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.aggressive_ambient"
+  },
+  "entity.panda.ambient": {
+    "sounds": [
+      {
+        "name": "mob/panda/idle1"
+      },
+      {
+        "name": "mob/panda/idle2"
+      },
+      {
+        "name": "mob/panda/idle3"
+      },
+      {
+        "name": "mob/panda/idle4"
+      },
+      {
+        "name": "mob/panda/nosebreath1"
+      },
+      {
+        "name": "mob/panda/nosebreath2"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.ambient"
+  },
+  "entity.panda.bite": {
+    "sounds": [
+      {
+        "name": "mob/panda/bite1"
+      },
+      {
+        "name": "mob/panda/bite2"
+      },
+      {
+        "name": "mob/panda/bite3"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.bite"
+  },
+  "entity.panda.cant_breed": {
+    "sounds": [
+      {
+        "name": "mob/panda/cant_breed1"
+      },
+      {
+        "name": "mob/panda/cant_breed2"
+      },
+      {
+        "name": "mob/panda/cant_breed3"
+      },
+      {
+        "name": "mob/panda/cant_breed4"
+      },
+      {
+        "name": "mob/panda/cant_breed5"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.cant_breed"
+  },
+  "entity.panda.death": {
+    "sounds": [
+      {
+        "name": "mob/panda/death1",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/death2",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/death3",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/death4",
+        "volume": 0.82
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.death"
+  },
+  "entity.panda.eat": {
+    "sounds": [
+      {
+        "name": "mob/panda/eat1"
+      },
+      {
+        "name": "mob/panda/eat2"
+      },
+      {
+        "name": "mob/panda/eat3"
+      },
+      {
+        "name": "mob/panda/eat4"
+      },
+      {
+        "name": "mob/panda/eat5",
+        "volume": 0.85
+      },
+      {
+        "name": "mob/panda/eat6"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.eat"
+  },
+  "entity.panda.hurt": {
+    "sounds": [
+      {
+        "name": "mob/panda/hurt1",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/hurt2",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/hurt3",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/hurt4",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/hurt5",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/hurt6",
+        "volume": 0.82
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.hurt"
+  },
+  "entity.panda.pre_sneeze": {
+    "sounds": [
+      {
+        "name": "mob/panda/pre_sneeze"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.pre_sneeze"
+  },
+  "entity.panda.sneeze": {
+    "sounds": [
+      {
+        "name": "mob/panda/sneeze1"
+      },
+      {
+        "name": "mob/panda/sneeze2"
+      },
+      {
+        "name": "mob/panda/sneeze3"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.sneeze"
+  },
+  "entity.panda.step": {
+    "sounds": [
+      {
+        "name": "mob/panda/step1"
+      },
+      {
+        "name": "mob/panda/step2"
+      },
+      {
+        "name": "mob/panda/step3"
+      },
+      {
+        "name": "mob/panda/step4"
+      },
+      {
+        "name": "mob/panda/step5"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.step"
+  },
+  "entity.panda.worried_ambient": {
+    "sounds": [
+      {
+        "name": "mob/panda/pant2"
+      },
+      {
+        "name": "mob/panda/worried/worried2"
+      },
+      {
+        "name": "mob/panda/worried/worried3"
+      },
+      {
+        "name": "mob/panda/worried/worried4"
+      },
+      {
+        "name": "mob/panda/worried/worried5"
+      },
+      {
+        "name": "mob/panda/worried/worried6"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.worried_ambient"
+  },
+  "entity.pillager.ambient": {
+    "sounds": [
+      {
+        "name": "mob/pillager/idle1"
+      },
+      {
+        "name": "mob/pillager/idle2"
+      },
+      {
+        "name": "mob/pillager/idle3"
+      },
+      {
+        "name": "mob/pillager/idle4"
+      }
+    ],
+    "subtitle": "subtitles.entity.pillager.ambient"
+  },
+  "entity.pillager.celebrate": {
+    "sounds": [
+      {
+        "name": "mob/pillager/celebrate1"
+      },
+      {
+        "name": "mob/pillager/celebrate2"
+      },
+      {
+        "name": "mob/pillager/celebrate3"
+      },
+      {
+        "name": "mob/pillager/celebrate4"
+      },
+      {
+        "name": "mob/pillager/horn_celebrate"
+      }
+    ],
+    "subtitle": "subtitles.entity.pillager.celebrate"
+  },
+  "entity.pillager.death": {
+    "sounds": [
+      {
+        "name": "mob/pillager/death1"
+      },
+      {
+        "name": "mob/pillager/death2"
+      }
+    ],
+    "subtitle": "subtitles.entity.pillager.death"
+  },
+  "entity.pillager.hurt": {
+    "sounds": [
+      {
+        "name": "mob/pillager/hurt1"
+      },
+      {
+        "name": "mob/pillager/hurt2"
+      },
+      {
+        "name": "mob/pillager/hurt3"
+      }
+    ],
+    "subtitle": "subtitles.entity.pillager.hurt"
+  },
+  "entity.ravager.ambient": {
+    "sounds": [
+      {
+        "name": "mob/ravager/idle1"
+      },
+      {
+        "name": "mob/ravager/idle2"
+      },
+      {
+        "name": "mob/ravager/idle3"
+      },
+      {
+        "name": "mob/ravager/idle4"
+      },
+      {
+        "name": "mob/ravager/idle5"
+      },
+      {
+        "name": "mob/ravager/idle6"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.ambient"
+  },
+  "entity.ravager.attack": {
+    "sounds": [
+      {
+        "name": "mob/ravager/bite1"
+      },
+      {
+        "name": "mob/ravager/bite2"
+      },
+      {
+        "name": "mob/ravager/bite3"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.attack"
+  },
+  "entity.ravager.celebrate": {
+    "sounds": [
+      {
+        "name": "mob/ravager/celebrate1"
+      },
+      {
+        "name": "mob/ravager/celebrate2"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.celebrate"
+  },
+  "entity.ravager.death": {
+    "sounds": [
+      {
+        "name": "mob/ravager/death1"
+      },
+      {
+        "name": "mob/ravager/death2"
+      },
+      {
+        "name": "mob/ravager/death3"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.death"
+  },
+  "entity.ravager.hurt": {
+    "sounds": [
+      {
+        "name": "mob/ravager/hurt1"
+      },
+      {
+        "name": "mob/ravager/hurt2"
+      },
+      {
+        "name": "mob/ravager/hurt3"
+      },
+      {
+        "name": "mob/ravager/hurt4"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.hurt"
+  },
+  "entity.ravager.roar": {
+    "sounds": [
+      {
+        "name": "mob/ravager/roar1"
+      },
+      {
+        "name": "mob/ravager/roar2"
+      },
+      {
+        "name": "mob/ravager/roar3"
+      },
+      {
+        "name": "mob/ravager/roar4"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.roar"
+  },
+  "entity.ravager.step": {
+    "sounds": [
+      {
+        "name": "mob/ravager/step1"
+      },
+      {
+        "name": "mob/ravager/step2"
+      },
+      {
+        "name": "mob/ravager/step3"
+      },
+      {
+        "name": "mob/ravager/step4"
+      },
+      {
+        "name": "mob/ravager/step5"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.step"
+  },
+  "entity.ravager.stunned": {
+    "sounds": [
+      {
+        "name": "mob/ravager/stun1"
+      },
+      {
+        "name": "mob/ravager/stun2"
+      },
+      {
+        "name": "mob/ravager/stun3"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.stunned"
+  },
+  "entity.vindicator.celebrate": {
+    "sounds": [
+      {
+        "name": "mob/vindication_illager/celebrate1"
+      },
+      {
+        "name": "mob/vindication_illager/celebrate2"
+      }
+    ],
+    "subtitle": "subtitles.entity.vindicator.celebrate"
+  },
+  "entity.evoker.celebrate": {
+    "sounds": [
+      {
+        "name": "mob/evocation_illager/celebrate"
+      },
+      {
+        "name": "mob/evocation_illager/idle1"
+      },
+      {
+        "name": "mob/evocation_illager/idle2"
+      }
+    ],
+    "subtitle": "subtitles.entity.evoker.celebrate"
+  },
+  "entity.witch.celebrate": {
+    "sounds": [
+      {
+        "name": "entity/witch/ambient1"
+      },
+      {
+        "name": "entity/witch/ambient4"
+      },
+      {
+        "name": "entity/witch/celebrate"
+      }
+    ],
+    "subtitle": "subtitles.entity.witch.celebrate"
+  },
+  "event.raid.horn": {
+    "sounds": [
+      {
+        "name": "event/raid/raidhorn_01",
+        "volume": 0.01
+      },
+      {
+        "name": "event/raid/raidhorn_02",
+        "volume": 0.01
+      },
+      {
+        "name": "event/raid/raidhorn_03",
+        "volume": 0.01
+      },
+      {
+        "name": "event/raid/raidhorn_04",
+        "volume": 0.01
+      }
+    ],
+    "subtitle": "subtitles.event.raid.horn"
   }
 }

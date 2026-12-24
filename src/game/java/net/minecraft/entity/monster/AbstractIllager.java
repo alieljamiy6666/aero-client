@@ -47,7 +47,30 @@ public abstract class AbstractIllager extends EntityMob {
 		return AbstractIllager.IllagerArmPose.CROSSED;
 	}
 
+	/** Aero Client (1.20): celebrating a raid the village lost (synced, for the arm pose). */
+	public boolean aeroIsCelebrating() {
+		return this.func_193078_a(64);
+	}
+
+	public void aeroSetCelebrating(boolean celebrating) {
+		this.func_193079_a(64, celebrating);
+	}
+
+	/** Aero Client (1.20): illagers don't hurt each other (AbstractIllager/Raider.isAlliedTo). */
+	public boolean isOnSameTeam(net.minecraft.entity.Entity entityIn) {
+		if (super.isOnSameTeam(entityIn)) {
+			return true;
+		} else if (entityIn instanceof net.minecraft.entity.EntityLivingBase
+				&& ((net.minecraft.entity.EntityLivingBase) entityIn).getCreatureAttribute() == EnumCreatureAttribute.ILLAGER) {
+			return this.getTeam() == null && entityIn.getTeam() == null;
+		} else {
+			return false;
+		}
+	}
+
 	public static enum IllagerArmPose {
-		CROSSED, ATTACKING, SPELLCASTING, BOW_AND_ARROW;
+		CROSSED, ATTACKING, SPELLCASTING, BOW_AND_ARROW,
+		/** Aero Client (Minecraft 1.20) */
+		CROSSBOW_HOLD, CROSSBOW_CHARGE, CELEBRATING, NEUTRAL;
 	}
 }

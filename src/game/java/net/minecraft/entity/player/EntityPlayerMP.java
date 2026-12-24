@@ -1116,6 +1116,11 @@ public class EntityPlayerMP extends EntityPlayer implements IContainerListener {
 		this.aeroWardenCooldown = p_193104_1_.aeroWardenCooldown;
 		this.aeroDeathPos = p_193104_1_.aeroDeathPos;
 		this.aeroDeathDim = p_193104_1_.aeroDeathDim;
+
+		if (p_193104_2_) {
+			// (dying resets time_since_rest; coming back from the End keeps it)
+			this.aeroTimeSinceRest = p_193104_1_.aeroTimeSinceRest;
+		}
 	}
 
 	/** Aero Client (1.20): tells the client where the player last died ("AERO|Death"). */

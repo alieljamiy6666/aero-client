@@ -5591,6 +5591,858 @@
       }
     ]
   },
+  "entity.phantom.ambient": {
+    "sounds": [
+      {
+        "name": "mob/phantom/idle1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/phantom/idle2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/phantom/idle3",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/phantom/idle4",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/phantom/idle5",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.ambient",
+    "subtitle_text": "Phantom screeches"
+  },
+  "entity.phantom.bite": {
+    "sounds": [
+      {
+        "name": "mob/phantom/bite1"
+      },
+      {
+        "name": "mob/phantom/bite2"
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.bite",
+    "subtitle_text": "Phantom bites"
+  },
+  "entity.phantom.death": {
+    "sounds": [
+      {
+        "name": "mob/phantom/death1"
+      },
+      {
+        "name": "mob/phantom/death2"
+      },
+      {
+        "name": "mob/phantom/death3"
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.death",
+    "subtitle_text": "Phantom dies"
+  },
+  "entity.phantom.flap": {
+    "sounds": [
+      {
+        "name": "mob/phantom/flap1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/phantom/flap2",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/phantom/flap3",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/phantom/flap4",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/phantom/flap5",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/phantom/flap6",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.flap",
+    "subtitle_text": "Phantom flaps"
+  },
+  "entity.phantom.hurt": {
+    "sounds": [
+      {
+        "name": "mob/phantom/hurt1",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/phantom/hurt2",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/phantom/hurt3",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.hurt",
+    "subtitle_text": "Phantom hurts"
+  },
+  "entity.phantom.swoop": {
+    "sounds": [
+      {
+        "name": "mob/phantom/swoop1",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/phantom/swoop2",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/phantom/swoop3",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/phantom/swoop4",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.entity.phantom.swoop",
+    "subtitle_text": "Phantom swoops"
+  },
+  "entity.fox.aggro": {
+    "sounds": [
+      {
+        "name": "mob/fox/aggro1",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/aggro2",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/aggro3",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/aggro4",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/aggro5",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/aggro6",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.aggro",
+    "subtitle_text": "Fox angers"
+  },
+  "entity.fox.ambient": {
+    "sounds": [
+      {
+        "name": "mob/fox/idle1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/fox/idle2"
+      },
+      {
+        "name": "mob/fox/idle3"
+      },
+      {
+        "name": "mob/fox/idle4"
+      },
+      {
+        "name": "mob/fox/idle5"
+      },
+      {
+        "name": "mob/fox/idle6"
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.ambient",
+    "subtitle_text": "Fox squeaks"
+  },
+  "entity.fox.bite": {
+    "sounds": [
+      {
+        "name": "mob/fox/bite1",
+        "volume": 0.6,
+        "pitch": 1.1
+      },
+      {
+        "name": "mob/fox/bite2",
+        "volume": 0.6,
+        "pitch": 1.1
+      },
+      {
+        "name": "mob/fox/bite3",
+        "volume": 0.6,
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.bite",
+    "subtitle_text": "Fox bites"
+  },
+  "entity.fox.death": {
+    "sounds": [
+      {
+        "name": "mob/fox/death1",
+        "volume": 0.9
+      },
+      {
+        "name": "mob/fox/death2",
+        "volume": 0.9
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.death",
+    "subtitle_text": "Fox dies"
+  },
+  "entity.fox.eat": {
+    "sounds": [
+      {
+        "name": "mob/fox/eat1",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/eat2",
+        "volume": 0.65
+      },
+      {
+        "name": "mob/fox/eat3",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.eat",
+    "subtitle_text": "Fox eats"
+  },
+  "entity.fox.hurt": {
+    "sounds": [
+      {
+        "name": "mob/fox/hurt1",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/fox/hurt2",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/fox/hurt3",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/fox/hurt4",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.hurt",
+    "subtitle_text": "Fox hurts"
+  },
+  "entity.fox.screech": {
+    "sounds": [
+      {
+        "name": "mob/fox/screech1",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/fox/screech2",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/fox/screech3",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/fox/screech4",
+        "volume": 0.4
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.screech",
+    "subtitle_text": "Fox screeches"
+  },
+  "entity.fox.sleep": {
+    "sounds": [
+      {
+        "name": "mob/fox/sleep1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/fox/sleep2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/fox/sleep3",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/fox/sleep4",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/fox/sleep5",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.sleep",
+    "subtitle_text": "Fox snores"
+  },
+  "entity.fox.sniff": {
+    "sounds": [
+      {
+        "name": "mob/fox/sniff1",
+        "volume": 0.6
+      },
+      {
+        "name": "mob/fox/sniff2",
+        "volume": 0.6
+      },
+      {
+        "name": "mob/fox/sniff3",
+        "volume": 0.6
+      },
+      {
+        "name": "mob/fox/sniff4",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.sniff",
+    "subtitle_text": "Fox sniffs"
+  },
+  "entity.fox.spit": {
+    "sounds": [
+      {
+        "name": "mob/fox/spit1",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/fox/spit2",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/fox/spit3",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.spit",
+    "subtitle_text": "Fox spits"
+  },
+  "entity.fox.teleport": {
+    "sounds": [
+      {
+        "name": "mob/endermen/portal"
+      },
+      {
+        "name": "mob/endermen/portal2"
+      }
+    ],
+    "subtitle": "subtitles.entity.fox.teleport",
+    "subtitle_text": "Fox teleports"
+  },
+  "entity.panda.aggressive_ambient": {
+    "sounds": [
+      {
+        "name": "mob/panda/aggressive/aggressive1"
+      },
+      {
+        "name": "mob/panda/aggressive/aggressive2"
+      },
+      {
+        "name": "mob/panda/aggressive/aggressive3"
+      },
+      {
+        "name": "mob/panda/aggressive/aggressive4",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/panda/nosebreath2"
+      },
+      {
+        "name": "mob/panda/nosebreath3"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.aggressive_ambient",
+    "subtitle_text": "Panda huffs"
+  },
+  "entity.panda.ambient": {
+    "sounds": [
+      {
+        "name": "mob/panda/idle1"
+      },
+      {
+        "name": "mob/panda/idle2"
+      },
+      {
+        "name": "mob/panda/idle3"
+      },
+      {
+        "name": "mob/panda/idle4"
+      },
+      {
+        "name": "mob/panda/nosebreath1"
+      },
+      {
+        "name": "mob/panda/nosebreath2"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.ambient",
+    "subtitle_text": "Panda pants"
+  },
+  "entity.panda.bite": {
+    "sounds": [
+      {
+        "name": "mob/panda/bite1"
+      },
+      {
+        "name": "mob/panda/bite2"
+      },
+      {
+        "name": "mob/panda/bite3"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.bite",
+    "subtitle_text": "Panda bites"
+  },
+  "entity.panda.cant_breed": {
+    "sounds": [
+      {
+        "name": "mob/panda/cant_breed1"
+      },
+      {
+        "name": "mob/panda/cant_breed2"
+      },
+      {
+        "name": "mob/panda/cant_breed3"
+      },
+      {
+        "name": "mob/panda/cant_breed4"
+      },
+      {
+        "name": "mob/panda/cant_breed5"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.cant_breed",
+    "subtitle_text": "Panda bleats"
+  },
+  "entity.panda.death": {
+    "sounds": [
+      {
+        "name": "mob/panda/death1",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/death2",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/death3",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/death4",
+        "volume": 0.82
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.death",
+    "subtitle_text": "Panda dies"
+  },
+  "entity.panda.eat": {
+    "sounds": [
+      {
+        "name": "mob/panda/eat1"
+      },
+      {
+        "name": "mob/panda/eat2"
+      },
+      {
+        "name": "mob/panda/eat3"
+      },
+      {
+        "name": "mob/panda/eat4"
+      },
+      {
+        "name": "mob/panda/eat5",
+        "volume": 0.85
+      },
+      {
+        "name": "mob/panda/eat6"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.eat",
+    "subtitle_text": "Panda eats"
+  },
+  "entity.panda.hurt": {
+    "sounds": [
+      {
+        "name": "mob/panda/hurt1",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/hurt2",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/hurt3",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/hurt4",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/hurt5",
+        "volume": 0.82
+      },
+      {
+        "name": "mob/panda/hurt6",
+        "volume": 0.82
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.hurt",
+    "subtitle_text": "Panda hurts"
+  },
+  "entity.panda.pre_sneeze": {
+    "sounds": [
+      {
+        "name": "mob/panda/pre_sneeze"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.pre_sneeze",
+    "subtitle_text": "Panda's nose tickles"
+  },
+  "entity.panda.sneeze": {
+    "sounds": [
+      {
+        "name": "mob/panda/sneeze1"
+      },
+      {
+        "name": "mob/panda/sneeze2"
+      },
+      {
+        "name": "mob/panda/sneeze3"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.sneeze",
+    "subtitle_text": "Panda sneezes"
+  },
+  "entity.panda.step": {
+    "sounds": [
+      {
+        "name": "mob/panda/step1"
+      },
+      {
+        "name": "mob/panda/step2"
+      },
+      {
+        "name": "mob/panda/step3"
+      },
+      {
+        "name": "mob/panda/step4"
+      },
+      {
+        "name": "mob/panda/step5"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.step",
+    "subtitle_text": "Panda steps"
+  },
+  "entity.panda.worried_ambient": {
+    "sounds": [
+      {
+        "name": "mob/panda/pant2"
+      },
+      {
+        "name": "mob/panda/worried/worried2"
+      },
+      {
+        "name": "mob/panda/worried/worried3"
+      },
+      {
+        "name": "mob/panda/worried/worried4"
+      },
+      {
+        "name": "mob/panda/worried/worried5"
+      },
+      {
+        "name": "mob/panda/worried/worried6"
+      }
+    ],
+    "subtitle": "subtitles.entity.panda.worried_ambient",
+    "subtitle_text": "Panda whimpers"
+  },
+  "entity.pillager.ambient": {
+    "sounds": [
+      {
+        "name": "mob/pillager/idle1"
+      },
+      {
+        "name": "mob/pillager/idle2"
+      },
+      {
+        "name": "mob/pillager/idle3"
+      },
+      {
+        "name": "mob/pillager/idle4"
+      }
+    ],
+    "subtitle": "subtitles.entity.pillager.ambient",
+    "subtitle_text": "Pillager murmurs"
+  },
+  "entity.pillager.celebrate": {
+    "sounds": [
+      {
+        "name": "mob/pillager/celebrate1"
+      },
+      {
+        "name": "mob/pillager/celebrate2"
+      },
+      {
+        "name": "mob/pillager/celebrate3"
+      },
+      {
+        "name": "mob/pillager/celebrate4"
+      },
+      {
+        "name": "mob/pillager/horn_celebrate"
+      }
+    ],
+    "subtitle": "subtitles.entity.pillager.celebrate",
+    "subtitle_text": "Pillager cheers"
+  },
+  "entity.pillager.death": {
+    "sounds": [
+      {
+        "name": "mob/pillager/death1"
+      },
+      {
+        "name": "mob/pillager/death2"
+      }
+    ],
+    "subtitle": "subtitles.entity.pillager.death",
+    "subtitle_text": "Pillager dies"
+  },
+  "entity.pillager.hurt": {
+    "sounds": [
+      {
+        "name": "mob/pillager/hurt1"
+      },
+      {
+        "name": "mob/pillager/hurt2"
+      },
+      {
+        "name": "mob/pillager/hurt3"
+      }
+    ],
+    "subtitle": "subtitles.entity.pillager.hurt",
+    "subtitle_text": "Pillager hurts"
+  },
+  "entity.ravager.ambient": {
+    "sounds": [
+      {
+        "name": "mob/ravager/idle1"
+      },
+      {
+        "name": "mob/ravager/idle2"
+      },
+      {
+        "name": "mob/ravager/idle3"
+      },
+      {
+        "name": "mob/ravager/idle4"
+      },
+      {
+        "name": "mob/ravager/idle5"
+      },
+      {
+        "name": "mob/ravager/idle6"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.ambient",
+    "subtitle_text": "Ravager grunts"
+  },
+  "entity.ravager.attack": {
+    "sounds": [
+      {
+        "name": "mob/ravager/bite1"
+      },
+      {
+        "name": "mob/ravager/bite2"
+      },
+      {
+        "name": "mob/ravager/bite3"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.attack",
+    "subtitle_text": "Ravager bites"
+  },
+  "entity.ravager.celebrate": {
+    "sounds": [
+      {
+        "name": "mob/ravager/celebrate1"
+      },
+      {
+        "name": "mob/ravager/celebrate2"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.celebrate",
+    "subtitle_text": "Ravager cheers"
+  },
+  "entity.ravager.death": {
+    "sounds": [
+      {
+        "name": "mob/ravager/death1"
+      },
+      {
+        "name": "mob/ravager/death2"
+      },
+      {
+        "name": "mob/ravager/death3"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.death",
+    "subtitle_text": "Ravager dies"
+  },
+  "entity.ravager.hurt": {
+    "sounds": [
+      {
+        "name": "mob/ravager/hurt1"
+      },
+      {
+        "name": "mob/ravager/hurt2"
+      },
+      {
+        "name": "mob/ravager/hurt3"
+      },
+      {
+        "name": "mob/ravager/hurt4"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.hurt",
+    "subtitle_text": "Ravager hurts"
+  },
+  "entity.ravager.roar": {
+    "sounds": [
+      {
+        "name": "mob/ravager/roar1"
+      },
+      {
+        "name": "mob/ravager/roar2"
+      },
+      {
+        "name": "mob/ravager/roar3"
+      },
+      {
+        "name": "mob/ravager/roar4"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.roar",
+    "subtitle_text": "Ravager roars"
+  },
+  "entity.ravager.step": {
+    "sounds": [
+      {
+        "name": "mob/ravager/step1"
+      },
+      {
+        "name": "mob/ravager/step2"
+      },
+      {
+        "name": "mob/ravager/step3"
+      },
+      {
+        "name": "mob/ravager/step4"
+      },
+      {
+        "name": "mob/ravager/step5"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.step",
+    "subtitle_text": "Ravager steps"
+  },
+  "entity.ravager.stunned": {
+    "sounds": [
+      {
+        "name": "mob/ravager/stun1"
+      },
+      {
+        "name": "mob/ravager/stun2"
+      },
+      {
+        "name": "mob/ravager/stun3"
+      }
+    ],
+    "subtitle": "subtitles.entity.ravager.stunned",
+    "subtitle_text": "Ravager stunned"
+  },
+  "entity.vindicator.celebrate": {
+    "sounds": [
+      {
+        "name": "mob/vindication_illager/celebrate1"
+      },
+      {
+        "name": "mob/vindication_illager/celebrate2"
+      }
+    ],
+    "subtitle": "subtitles.entity.vindicator.celebrate",
+    "subtitle_text": "Vindicator cheers"
+  },
+  "entity.evoker.celebrate": {
+    "sounds": [
+      {
+        "name": "mob/evocation_illager/celebrate"
+      },
+      {
+        "name": "mob/evocation_illager/idle1"
+      },
+      {
+        "name": "mob/evocation_illager/idle2"
+      }
+    ],
+    "subtitle": "subtitles.entity.evoker.celebrate",
+    "subtitle_text": "Evoker cheers"
+  },
+  "entity.witch.celebrate": {
+    "sounds": [
+      {
+        "name": "entity/witch/ambient1"
+      },
+      {
+        "name": "entity/witch/ambient4"
+      },
+      {
+        "name": "entity/witch/celebrate"
+      }
+    ],
+    "subtitle": "subtitles.entity.witch.celebrate",
+    "subtitle_text": "Witch cheers"
+  },
+  "event.raid.horn": {
+    "sounds": [
+      {
+        "name": "event/raid/raidhorn_01",
+        "volume": 0.01
+      },
+      {
+        "name": "event/raid/raidhorn_02",
+        "volume": 0.01
+      },
+      {
+        "name": "event/raid/raidhorn_03",
+        "volume": 0.01
+      },
+      {
+        "name": "event/raid/raidhorn_04",
+        "volume": 0.01
+      }
+    ],
+    "subtitle": "subtitles.event.raid.horn",
+    "subtitle_text": "Ominous horn blares"
+  },
   "block.pointed_dripstone.land": {
     "sounds": [
       {

@@ -119,6 +119,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 		if (worldIn != null && !worldIn.isRemote) {
 			this.initEntityAI();
+
+			if (this instanceof net.minecraft.entity.monster.EntityMob) {
+				// Aero Client (1.20): raiders' goals (raids, captains, patrols)
+				net.minecraft.entity.monster.AeroRaider.addGoals((net.minecraft.entity.monster.EntityMob) this);
+			}
 		}
 	}
 
@@ -144,6 +149,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 	public void setPathPriority(PathNodeType nodeType, float priority) {
 		this.mapPathPriority.put(nodeType, Float.valueOf(priority));
+	}
+
+	/** Aero Client: the goal list, for goals added from outside (1.20 raiders). */
+	public EntityAITasks aeroTasks() {
+		return this.tasks;
 	}
 
 	protected EntityBodyHelper createBodyHelper() {
@@ -716,7 +726,9 @@ public abstract class EntityLiving extends EntityLivingBase {
 		this.navigator.onUpdateNavigation();
 		this.updateAITasks();
 
-		if (this.isRiding() && this.getRidingEntity() instanceof EntityLiving) {
+		// (Aero Client, 1.20: a ravager keeps its own AI when a raider rides it)
+		if (this.isRiding() && this.getRidingEntity() instanceof EntityLiving
+				&& !(this.getRidingEntity() instanceof net.minecraft.entity.monster.EntityRavager)) {
 			EntityLiving entityliving = (EntityLiving) this.getRidingEntity();
 			entityliving.getNavigator().setPath(this.getNavigator().getPath(), 1.5D);
 			entityliving.getMoveHelper().read(this.getMoveHelper());

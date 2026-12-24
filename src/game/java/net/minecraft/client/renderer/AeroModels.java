@@ -265,6 +265,7 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.RAW_IRON);
 		moreItems.add(net.minecraft.item.AeroItems.RAW_GOLD);
 		moreItems.add(net.minecraft.item.AeroItems.SWEET_BERRIES);
+		moreItems.add(net.minecraft.item.AeroItems.PHANTOM_MEMBRANE);
 		moreItems.add(net.minecraft.item.AeroItems.FLOWER_BANNER_PATTERN);
 		moreItems.add(net.minecraft.item.AeroItems.CREEPER_BANNER_PATTERN);
 		moreItems.add(net.minecraft.item.AeroItems.SKULL_BANNER_PATTERN);
