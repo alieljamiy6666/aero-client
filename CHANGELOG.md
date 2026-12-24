@@ -13,6 +13,14 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.2.3] - 2026-12-24
+
+### Fixed
+- The website never had the launcher's own pixel font (Aero Pixel, since
+  3.1.0): the two font files weren't in the list of files the build uploads,
+  so the launcher's titles fell back to another font. Found by the browser
+  test, which now names any file the launcher can't load.
+
 ## [3.2.2] - 2026-12-23
 
 A bug hunt: every Aero screen opened at 8 window sizes from 320x240 up, every

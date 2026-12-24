@@ -2,6 +2,9 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.2.3 | The launcher's pixel font
+x The website now has the launcher's pixel font (it was left out of the upload)
+
 # 3.2.2 | Bug hunt
 x Emoji show in color again (they always fell back to the plain font)
 x Aero Settings and Profiles: Done no longer falls off short screens

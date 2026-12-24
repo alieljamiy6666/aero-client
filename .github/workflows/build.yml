@@ -107,6 +107,8 @@ jobs:
             javascript/build.json
             javascript/logo.png
             javascript/emblem.png
+            javascript/aero-pixel.ttf
+            javascript/aero-pixel-bold.ttf
             javascript/classes.js
             javascript/assets.epk
             javascript/favicon.png

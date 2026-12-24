@@ -844,8 +844,8 @@ for (const r of results) {
 }
 // The step fails when a browser didn't start, didn't get into its world, or hit errors (it used to pass anyway:
 // a moved button once stopped every browser's world test without anyone noticing)
-const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM/.test(n)));
+const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM|HTTP 4\d\d/.test(n)));
 if (bad.length) {
-  console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : r.fpsOn === 0 ? ' (no frames after the Low-end preset)' : ' (launcher)')).join(', '));
+  console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : r.fpsOn === 0 ? ' (no frames after the Low-end preset)' : ' (launcher: a problem or a missing file)')).join(', '));
   process.exitCode = 1;
 }
