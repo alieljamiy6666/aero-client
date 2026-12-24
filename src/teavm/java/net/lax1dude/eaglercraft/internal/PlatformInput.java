@@ -891,7 +891,7 @@ public class PlatformInput {
 			}
 		}else {
 			syncTimer = 0.0;
-			PlatformRuntime.sleep(50);
+			PlatformRuntime.sleepAwake(50); // Aero Client: keeps Host World going in a hidden tab
 		}
 	}
 

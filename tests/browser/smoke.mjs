@@ -53,7 +53,7 @@ const AT = {
   setupContinue: [840, 419], // Continue on that screen, after signing up
   singleplayer: [582, 222],
   aeroSettings: [582, 318],
-  lowEnd: [683, 351],
+  lowEnd: [684, 328], // Aero Settings' Low-end Preset (its short-screen layout at this size)
   settingsDone: [581, 479],
   createNew: [738, 433],
   worldName: [580, 226],
@@ -844,8 +844,8 @@ for (const r of results) {
 }
 // The step fails when a browser didn't start, didn't get into its world, or hit errors (it used to pass anyway:
 // a moved button once stopped every browser's world test without anyone noticing)
-const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM/.test(n)));
+const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM/.test(n)));
 if (bad.length) {
-  console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : ' (launcher)')).join(', '));
+  console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : r.fpsOn === 0 ? ' (no frames after the Low-end preset)' : ' (launcher)')).join(', '));
   process.exitCode = 1;
 }

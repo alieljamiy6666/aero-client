@@ -23,6 +23,7 @@ import org.teavm.interop.Async;
 import org.teavm.interop.AsyncCallback;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSExceptions;
+import org.teavm.jso.JSFunctor;
 import org.teavm.jso.JSObject;
 import org.teavm.jso.JSProperty;
 import org.teavm.jso.browser.Window;
@@ -1171,6 +1172,58 @@ public class PlatformRuntime {
 
 	private static void sleep(int millis, final AsyncCallback<Void> callback) {
 		Platform.schedule(new DumbSleepHandler(callback), millis);
+	}
+
+	// Aero Client: a hidden tab's timers run once a second (and only once a minute after 5 minutes), which froze
+	// Host World for friends when the host (or a friend) switched tabs. While Aero asks to stay awake (hosting, or in
+	// a friend's world), a hidden tab waits on a tiny worker's timer instead, which the browser doesn't slow down.
+	// (The script's own names are long, so TeaVM's one-letter names for its inputs can't clash with them.)
+	@JSFunctor
+	private static interface AwakeDone extends JSObject {
+		void done();
+	}
+
+	private static class AwakeHandler implements AwakeDone {
+		private final AsyncCallback<Void> callback;
+
+		private AwakeHandler(AsyncCallback<Void> callback) {
+			this.callback = callback;
+		}
+
+		@Override
+		public void done() {
+			callback.complete(null);
+		}
+	}
+
+	@JSBody(params = { "delayMillis", "wakeFn" }, script = "if (!window.__aeroKeepAwake || typeof Worker === \"undefined\") return false;"
+			+ "var awakeWorker = window.__aeroAwakeWorker;"
+			+ "if (awakeWorker === undefined) { awakeWorker = null;"
+			+ "try { var awakeSource = \"onmessage = function (m) { setTimeout(function () { postMessage(m.data.id); }, m.data.wait); };\";"
+			+ "awakeWorker = new Worker(URL.createObjectURL(new Blob([awakeSource], { type: \"text/javascript\" })));"
+			+ "awakeWorker.aeroWaiting = {}; awakeWorker.aeroNext = 0;"
+			+ "awakeWorker.onmessage = function (awakeMsg) { var awakeFn = awakeWorker.aeroWaiting[awakeMsg.data];"
+			+ "delete awakeWorker.aeroWaiting[awakeMsg.data]; if (awakeFn) awakeFn(); };"
+			+ "} catch (awakeErr) { awakeWorker = null; } window.__aeroAwakeWorker = awakeWorker; }"
+			+ "if (!awakeWorker) return false;"
+			+ "var awakeId = ++awakeWorker.aeroNext; awakeWorker.aeroWaiting[awakeId] = wakeFn;"
+			+ "awakeWorker.postMessage({ id: awakeId, wait: delayMillis }); return true;")
+	private static native boolean awakeTimer(int delayMillis, AwakeDone wakeFn);
+
+	/** Like {@link #sleep}, but a hidden tab that Aero keeps awake isn't slowed down by the browser. */
+	@Async
+	public static native void sleepAwake(int millis);
+
+	private static void sleepAwake(int millis, final AsyncCallback<Void> callback) {
+		boolean queued;
+		try {
+			queued = awakeTimer(millis, new AwakeHandler(callback));
+		} catch (Throwable t) {
+			queued = false;
+		}
+		if (!queued) {
+			Platform.schedule(new DumbSleepHandler(callback), millis);
+		}
 	}
 
 	private static class DumbSleepHandler implements PlatformRunnable {

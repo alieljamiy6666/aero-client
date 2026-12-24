@@ -9,6 +9,7 @@ x Main menu fits small windows: no buttons on top of each other
 x Social fits narrow windows, and says why friends didn't load
 x Wardrobe tabs and the Benchmark button fit small screens
 * Slow computers get 15 seconds before "Kill Task" shows (it switches to Single Thread Mode)
+x Host World keeps going when your game's tab is in the background
 x Launcher on phones: the setup buttons and top bar fit
 
 # 3.2.1 | Pictures that fix themselves

@@ -670,4 +670,8 @@ public class AeroExtras {
 	/** The self-test only runs on the desktop test build. */
 	public static void selfTestInstall() {
 	}
+
+	/** Host World: keep the game running at full speed when its tab is hidden (see PlatformRuntime.sleepAwake). */
+	@JSBody(params = { "on" }, script = "window.__aeroKeepAwake = !!on;")
+	public static native void setKeepAwake(boolean on);
 }

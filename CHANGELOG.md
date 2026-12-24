@@ -39,6 +39,12 @@ mod and every setting tried in a world, the launcher at 5 window sizes.
 - Launcher on phones: the setup's buttons ran off the card, and the top bar
   pushed your picture off the screen.
 
+- Host World stopped when the host's (or a friend's) game tab was in the
+  background: browsers run a hidden tab's timers once a second, and only once
+  a minute after 5 minutes, so the world froze for friends and they were
+  dropped after 30 s. While you host or play in a friend's world, a hidden tab
+  now waits on a tiny worker's timer, which browsers don't slow down.
+
 ### Changed
 - Starting singleplayer: "Kill Task" (which switches to the slower Single
   Thread Mode) shows after 15 seconds instead of 5, so a slow Chromebook gets
@@ -49,6 +55,10 @@ mod and every setting tried in a world, the launcher at 5 window sizes.
   used to pass anyway), and names any file the launcher can't load.
 - A desktop self-test (`-Daero.selftest=1`) checks every screen's buttons fit
   from 320x240 up and tries every mod and setting in a world.
+- The browser test's Low-end Preset click follows the button's new place, and
+  the step fails if no frames are counted after it. The Host World test's two
+  players use the Chromebook preset (two whole games on one test computer
+  were slow enough for a page to stop answering for 30 s).
 
 ## [3.2.1] - 2026-12-23
 

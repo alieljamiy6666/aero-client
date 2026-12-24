@@ -325,4 +325,8 @@ public class AeroExtras {
 	/** The self-test only runs on the desktop test build. */
 	public static void selfTestInstall() {
 	}
+
+	/** Host World: keep running in a hidden tab (the web version only; a desktop window isn't slowed down). */
+	public static void setKeepAwake(boolean on) {
+	}
 }

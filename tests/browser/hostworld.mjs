@@ -130,7 +130,10 @@ const SKIN_FILES = { Ali: "13.prisoner_steve.png", Sam: "08.athlete_alex.png" };
 async function player(label) {
 	const ctx = await browser.newContext({ viewport: { width: W, height: H } });
 	const png = fs.readFileSync(path.join(here, "../../desktopRuntime/resources/assets/eagler/skins/" + SKIN_FILES[label])).toString("base64");
-	const note = Buffer.from(JSON.stringify({ skin: { png, file: label + " skin.png", slim: label === "Sam" } })).toString("base64");
+	// (and the Chromebook / Max FPS preset: two whole games on one test computer were so slow that a page could stop
+	// answering for 30 s, and the world connection gave up)
+	const note = Buffer.from(JSON.stringify({ skin: { png, file: label + " skin.png", slim: label === "Sam" }, preset: "chromebook" }))
+		.toString("base64");
 	await ctx.addInitScript(([url, n]) => {
 		try {
 			localStorage.setItem("aeroRelays", url); localStorage.removeItem("aeroServerOverride");

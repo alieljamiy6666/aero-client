@@ -404,4 +404,8 @@ public class AeroExtras {
 			net.aeroclient.selftest.SelfTest.install();
 		}
 	}
+
+	/** Host World: keep running in a hidden tab (the web version only; a desktop window isn't slowed down). */
+	public static void setKeepAwake(boolean on) {
+	}
 }
