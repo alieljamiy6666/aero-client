@@ -408,4 +408,9 @@ public class AeroExtras {
 	/** Host World: keep running in a hidden tab (the web version only; a desktop window isn't slowed down). */
 	public static void setKeepAwake(boolean on) {
 	}
+
+	/** (Only the web version has tabs.) */
+	public static boolean pageHidden() {
+		return false;
+	}
 }

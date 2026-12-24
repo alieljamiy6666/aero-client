@@ -428,6 +428,11 @@ public final class HostWorld {
 		}
 	}
 
+	/** True while a hidden tab keeps running for Host World (it then skips drawing frames). */
+	public static boolean keepsAwake() {
+		return keptAwake;
+	}
+
 	public static void tick() {
 		Minecraft mc = Minecraft.getMinecraft();
 		boolean awake = hosting || !joinHost.isEmpty();

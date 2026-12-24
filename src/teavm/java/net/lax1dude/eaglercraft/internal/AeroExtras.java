@@ -674,4 +674,8 @@ public class AeroExtras {
 	/** Host World: keep the game running at full speed when its tab is hidden (see PlatformRuntime.sleepAwake). */
 	@JSBody(params = { "on" }, script = "window.__aeroKeepAwake = !!on;")
 	public static native void setKeepAwake(boolean on);
+
+	/** Is the game's tab hidden (another tab in front, or the window minimized)? */
+	@JSBody(script = "return typeof document !== \"undefined\" && document.visibilityState === \"hidden\";")
+	public static native boolean pageHidden();
 }

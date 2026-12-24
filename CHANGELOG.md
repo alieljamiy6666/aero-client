@@ -43,7 +43,8 @@ mod and every setting tried in a world, the launcher at 5 window sizes.
   background: browsers run a hidden tab's timers once a second, and only once
   a minute after 5 minutes, so the world froze for friends and they were
   dropped after 30 s. While you host or play in a friend's world, a hidden tab
-  now waits on a tiny worker's timer, which browsers don't slow down.
+  now waits on a tiny worker's timer, which browsers don't slow down, and only
+  runs the game's ticks (no frames are drawn that nobody would see).
 
 ### Changed
 - Starting singleplayer: "Kill Task" (which switches to the slower Single
