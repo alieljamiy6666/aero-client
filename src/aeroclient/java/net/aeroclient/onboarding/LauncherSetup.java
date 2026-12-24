@@ -78,6 +78,13 @@ public final class LauncherSetup {
 			if (applyPreset(preset)) {
 				did.add("preset " + preset);
 			}
+			int fps = o.optInt("fps", 0); // a frame rate cap (vsync off), e.g. for a slow computer
+			if (fps >= 10 && fps <= 250) {
+				Minecraft.getMinecraft().gameSettings.limitFramerate = fps;
+				Minecraft.getMinecraft().gameSettings.enableVsync = false;
+				Minecraft.getMinecraft().gameSettings.saveOptions();
+				did.add("fps " + fps);
+			}
 			int key = o.optInt("menuKey", 0);
 			if (key > 1 && key < 256) {
 				ClickGuiScreen.MENU_KEY = key;

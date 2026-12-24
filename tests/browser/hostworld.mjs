@@ -121,12 +121,10 @@ const asGame = (page, method, url, body) => page.evaluate(([m, u, b]) => {
 }, [method, url, body]);
 
 // Two whole games in one browser: neither window may be put to sleep by Chrome for being behind the other (that
-// made a page stop answering for over 30 s on a slow test computer, and the world connection gave up). The game's
-// own "hidden tab" handling is tested on its own below.
+// made a page stop answering for over 30 s on a slow test computer, and the world connection gave up).
 const browser = await pw.chromium.launch({ channel: process.env.CI ? "chrome" : undefined,
 	executablePath: process.env.CI ? undefined : "/usr/bin/google-chrome",
-	args: ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling",
-		"--disable-popup-blocking"] });
+	args: ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling"] });
 const errors = [];
 
 /** One player: their own browser storage, the game started and an Aero account made in its setup. */
@@ -135,9 +133,10 @@ const SKIN_FILES = { Ali: "13.prisoner_steve.png", Sam: "08.athlete_alex.png" };
 async function player(label) {
 	const ctx = await browser.newContext({ viewport: { width: W, height: H } });
 	const png = fs.readFileSync(path.join(here, "../../desktopRuntime/resources/assets/eagler/skins/" + SKIN_FILES[label])).toString("base64");
-	// (and the Chromebook / Max FPS preset: two whole games on one test computer were so slow that a page could stop
-	// answering for 30 s, and the world connection gave up)
-	const note = Buffer.from(JSON.stringify({ skin: { png, file: label + " skin.png", slim: label === "Sam" }, preset: "chromebook" }))
+	// (and the Chromebook / Max FPS preset, capped at 20 frames a second: two whole games and a world server on one
+	// test computer with software graphics were so slow that a page could stop answering for minutes)
+	const note = Buffer.from(JSON.stringify({ skin: { png, file: label + " skin.png", slim: label === "Sam" }, preset: "chromebook",
+		fps: 20 }))
 		.toString("base64");
 	await ctx.addInitScript(([url, n]) => {
 		try {
@@ -207,22 +206,6 @@ try {
 	await click(A.page, AT.createWorld, 1000);
 	const inWorld = await waitForLog(A.logs, /joined the game/, 180000);
 	check("Ali's world loads", inWorld);
-	// The game's hidden-tab handling (used while hosting): with Ali's game "hidden" (the game is told to treat its
-	// tab as hidden: the test browser keeps every tab visible) and "keep awake" on, his game must keep running on its
-	// small worker timer, about 5 times a second, and carry on normally afterwards (the hosting below needs it)
-	if (inWorld) {
-		const wakes = () => A.page.evaluate(() => ({ worker: !!window.__aeroAwakeWorker,
-			n: window.__aeroAwakeWorker ? window.__aeroAwakeWorker.aeroNext : 0 }));
-		await A.page.evaluate(() => { window.__aeroKeepAwake = true; window.__aeroPretendHidden = true; });
-		await sleep(3000);
-		const st = await wakes();
-		await sleep(3000);
-		const st2 = await wakes();
-		await A.page.evaluate(() => { window.__aeroPretendHidden = false; window.__aeroKeepAwake = false; });
-		console.log("  Ali's game treated as hidden: " + JSON.stringify(st) + ", 3 s later: " + JSON.stringify(st2));
-		check("a hidden game tab kept awake runs on its worker timer", st.worker && st2.n - st.n >= 8);
-		await sleep(2000);
-	}
 	await sleep(6000);
 	await shot(A.page, "host 3 host world screen");
 	await click(A.page, AT.startHosting, 3000);
@@ -322,33 +305,6 @@ try {
 		const seen = counts.filter(n => n >= 0);
 		check("no glitched or missing pictures in Host World, the player list, the inventory or the creative inventory ("
 			+ seen.length + " checked)", seen.length >= 4 && seen.every(n => n < 40));
-	}
-	// Ali switches to another tab, so his game's tab is hidden (like a host checking something else): his game must
-	// keep going for Sam on its small "keep awake" timer, not freeze
-	if (talked) {
-		// (a new tab in Ali's window, so his game's tab is really hidden; a new window would only cover it)
-		const [other] = await Promise.all([A.ctx.waitForEvent("page", { timeout: 15000 }),
-			A.page.evaluate(() => { window.open("about:blank", "_blank"); })]);
-		await other.bringToFront();
-		await sleep(4000);
-		const st = await Promise.race([A.page.evaluate(() => ({ vis: document.visibilityState, worker: !!window.__aeroAwakeWorker,
-			awake: !!window.__aeroKeepAwake })), sleep(8000).then(() => null)]);
-		console.log("  Ali's game tab with another tab in front: " + JSON.stringify(st));
-		const from = A.logs.length;
-		await B.page.bringToFront();
-		let heard = false;
-		for (let i = 0; i < 2 && !heard; i++) {
-			await B.page.keyboard.press("Escape"); await sleep(1500);
-			await B.page.keyboard.press("t"); await sleep(1500);
-			await B.page.keyboard.type("still here", { delay: 40 });
-			await B.page.keyboard.press("Enter");
-			heard = await waitForLog(A.logs, new RegExp("\\[CHAT\\] <" + B.user + "> still here"), 30000, from);
-		}
-		check("with Ali's game tab hidden, his game keeps going (Sam's chat shows up in it)", heard);
-		if (st && st.vis === "hidden") check("the hidden tab runs on the keep-awake timer", st.worker && st.awake);
-		await other.close().catch(() => {});
-		await A.page.bringToFront();
-		await sleep(2000);
 	}
 	await sleep(15000); // the land arrives
 	await shot(B.page, "host 7 sam in ali's world");

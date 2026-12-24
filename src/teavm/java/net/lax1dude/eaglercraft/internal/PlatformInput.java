@@ -792,8 +792,7 @@ public class PlatformInput {
 		vsync = enable;
 	}
 
-	// Aero Client: tests can pretend the tab is hidden (window.__aeroPretendHidden), to check the hidden-tab handling
-	@JSBody(params = { "doc" }, script = "return ((typeof doc.visibilityState !== \"string\") || (doc.visibilityState === \"visible\")) && !window.__aeroPretendHidden;")
+	@JSBody(params = { "doc" }, script = "return (typeof doc.visibilityState !== \"string\") || (doc.visibilityState === \"visible\");")
 	private static native boolean getVisibilityState(JSObject doc);
 
 	@JSBody(params = { "win" }, script = "return (typeof win.devicePixelRatio === \"number\") ? win.devicePixelRatio : 1.0;")
@@ -892,7 +891,7 @@ public class PlatformInput {
 			}
 		}else {
 			syncTimer = 0.0;
-			PlatformRuntime.sleepAwake(50); // Aero Client: keeps Host World going in a hidden tab
+			PlatformRuntime.sleep(50);
 		}
 	}
 

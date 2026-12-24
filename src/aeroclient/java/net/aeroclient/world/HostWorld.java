@@ -71,7 +71,6 @@ public final class HostWorld {
 
 	// hosting
 	private static boolean hosting = false;
-	private static boolean keptAwake = false;
 	private static boolean starting = false;
 	private static String session = "";
 	private static Who who = Who.FRIENDS;
@@ -428,18 +427,8 @@ public final class HostWorld {
 		}
 	}
 
-	/** True while a hidden tab keeps running for Host World (it then skips drawing frames). */
-	public static boolean keepsAwake() {
-		return keptAwake;
-	}
-
 	public static void tick() {
 		Minecraft mc = Minecraft.getMinecraft();
-		boolean awake = hosting || !joinHost.isEmpty();
-		if (awake != keptAwake) { // a hidden tab keeps the world going for friends (the browser would slow it right down)
-			keptAwake = awake;
-			AeroExtras.setKeepAwake(awake);
-		}
 		if (hostAfterLoad && inOwnWorld() && mc.currentScreen == null && mc.player != null) {
 			hostAfterLoad = false; // picked a world from the main menu's Host World: open the settings
 			mc.displayGuiScreen(new HostWorldScreen(null));

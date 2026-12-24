@@ -39,12 +39,6 @@ mod and every setting tried in a world, the launcher at 5 window sizes.
 - Launcher on phones: the setup's buttons ran off the card, and the top bar
   pushed your picture off the screen.
 
-- Host World stopped when the host's (or a friend's) game tab was in the
-  background: browsers run a hidden tab's timers once a second, and only once
-  a minute after 5 minutes, so the world froze for friends and they were
-  dropped after 30 s. While you host or play in a friend's world, a hidden tab
-  now waits on a tiny worker's timer, which browsers don't slow down, and only
-  runs the game's ticks (no frames are drawn that nobody would see).
 - Host World gave up on a friend after 30 s without a word from their game;
   a slow computer can stop that long while it builds the world just after
   joining. It now waits a minute.
@@ -61,10 +55,11 @@ mod and every setting tried in a world, the launcher at 5 window sizes.
   from 320x240 up and tries every mod and setting in a world.
 - The browser test's Low-end Preset click follows the button's new place, and
   the step fails if no frames are counted after it. The Host World test's two
-  players use the Chromebook preset, Chrome doesn't put either window to sleep,
-  a hidden host tab is checked on its own, and the test runs once more if it
-  fails (two whole games with software graphics on one test computer
-  sometimes stall for minutes, even with 3.2.1).
+  players use the Chromebook preset capped at 20 frames a second, Chrome
+  doesn't put either window to sleep, and the test runs once more if it fails
+  (two whole games with software graphics on one test computer sometimes
+  stall for minutes, even with 3.2.1).
+- The launcher's setup note can cap the frame rate (`fps`).
 
 ## [3.2.1] - 2026-12-23
 

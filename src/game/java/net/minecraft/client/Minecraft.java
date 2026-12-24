@@ -895,10 +895,7 @@ public class Minecraft implements IThreadListener {
 		long i1 = EagRuntime.nanoTime() - l;
 		this.checkGLError("Pre render");
 		this.mcSoundHandler.setListener(this.player, this.timer.field_194147_b);
-		// Aero Client: a hidden tab kept awake for Host World only runs its ticks: drawing frames nobody sees would
-		// use the computer (and the other game on it) for nothing
-		boolean hiddenAwake = net.aeroclient.world.HostWorld.keepsAwake() && net.lax1dude.eaglercraft.internal.AeroExtras.pageHidden();
-		if (!Display.contextLost() && !hiddenAwake) {
+		if (!Display.contextLost()) {
 			EaglercraftGPU.optimize();
 			_wglBindFramebuffer(0x8D40, null);
 			GlStateManager.viewport(0, 0, this.displayWidth, this.displayHeight);
