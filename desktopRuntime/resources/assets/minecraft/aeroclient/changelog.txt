@@ -2,6 +2,9 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.2.4 | Host World in the background
+x Host World keeps going when the host or a friend switches to another tab
+
 # 3.2.3 | The launcher's pixel font
 x The website now has the launcher's pixel font (it was left out of the upload)
 

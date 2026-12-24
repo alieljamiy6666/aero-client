@@ -106,7 +106,15 @@
 			}
 			handleNet(e);
 		});
-		net.timer = setInterval(netPump, 30);
+		// (a chain of timeouts, not setInterval: in a hidden tab kept awake for Host World, timeouts run on the keep-awake
+		// worker's timers, so receipts and resends keep flowing)
+		(function pumpLoop() {
+			try {
+				netPump();
+			} finally {
+				net.timer = setTimeout(pumpLoop, 30);
+			}
+		})();
 	}
 
 	function handleNet(e) {

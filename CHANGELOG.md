@@ -13,6 +13,24 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.2.4] - 2026-12-24
+
+### Fixed
+- Host World stopped for everyone when the host (or a friend) switched to
+  another tab: browsers run a hidden tab's timers only once a second, and once
+  a minute after 5 minutes. While you host or play in a hosted world, a small
+  helper now runs a hidden game tab's timers on a background worker (about 5
+  game frames a second, so a hidden tab stays light), and the world's network
+  loop no longer uses a timer the browser slows down. Tested in a really
+  hidden Chrome tab: the game kept 290 timer runs a minute for 7 minutes
+  (without it, Chrome slows a hidden tab down), and buttons work right after
+  coming back. It's off when you're not hosting or joined.
+
+### Tests
+- New browser test `tests/browser/hiddentab.mjs`: plain Chrome (Playwright
+  never really hides a tab) with the game behind another tab, keep-awake off
+  and on.
+
 ## [3.2.3] - 2026-12-24
 
 ### Fixed

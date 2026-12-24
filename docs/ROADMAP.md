@@ -369,3 +369,9 @@ better and cooler", and said sign-up wouldn't work (on a school Chromebook).
   of each other on small windows, Social tabs and "Loading..." forever,
   wardrobe tabs, a cut-off benchmark button, launcher on phones, and the
   browser test that passed even when worlds didn't load.
+
+## Host World in a background tab → v3.2.4 (done)
+
+- Host World froze for friends when the host switched tabs (browsers slow a
+  hidden tab down). While hosting or joined, a hidden game tab now keeps
+  running on a background worker. Tested in a really hidden Chrome tab.

@@ -671,4 +671,32 @@ public class AeroExtras {
 	public static void selfTestInstall() {
 	}
 
+	/**
+	 * Host World: keep the game running when its tab is hidden. Browsers run a hidden tab's timers once a second (and
+	 * only once a minute after 5 minutes), which froze the world for friends. While this is on and the tab is hidden,
+	 * the page's timers run on a tiny worker's timers, which browsers don't slow down; timers of 50 ms or more wait at
+	 * least 200 ms then (5 game frames a second is plenty for a hidden tab). Tested in a really hidden Chrome tab: the
+	 * game woke about 5 times a second, and clicks landed right after coming back. (Long names only: TeaVM renames a
+	 * script's inputs to short names, which once clashed with a script's own.)
+	 */
+	@JSBody(params = { "on" }, script = "(function () { if (window.__aeroAwakeShim) { return; } window.__aeroAwakeShim = { fired: 0 }; var nativeSet = "
+			+ "window.setTimeout, nativeClear = window.clearTimeout; var awakeWorker = null, awakeNext = 1, awakeWaiting = {}"
+			+ "; function awakeOn() { return !!window.__aeroKeepAwake && document.visibilityState === \"hidden\"; } function aw"
+			+ "akeStart() { try { var awakeSource = \"var awakeTimers = {}; onmessage = function (m) { var d = m.data; if (d.s"
+			+ "top) { clearTimeout(awakeTimers[d.id]); delete awakeTimers[d.id]; return; }\" + \" awakeTimers[d.id] = setTimeou"
+			+ "t(function () { delete awakeTimers[d.id]; postMessage(d.id); }, d.wait); };\"; awakeWorker = new Worker(URL.cre"
+			+ "ateObjectURL(new Blob([awakeSource], { type: \"text/javascript\" }))); awakeWorker.onmessage = function (awakeMs"
+			+ "g) { var awakeFn = awakeWaiting[awakeMsg.data]; delete awakeWaiting[awakeMsg.data]; if (awakeFn) { window.__ae"
+			+ "roAwakeShim.fired++; awakeFn(); } }; } catch (awakeErr) { awakeWorker = false; } } window.setTimeout = functio"
+			+ "n (awakeCallback, awakeDelay) { if (typeof awakeCallback !== \"function\" || !awakeOn()) { return nativeSet.appl"
+			+ "y(window, arguments); } if (awakeWorker === null) { awakeStart(); } if (!awakeWorker) { return nativeSet.apply"
+			+ "(window, arguments); } var awakeArgs = Array.prototype.slice.call(arguments, 2), awakeId = \"aw\" + awakeNext++;"
+			+ " var awakeWait = +awakeDelay || 0; awakeWaiting[awakeId] = function () { awakeCallback.apply(window, awakeArgs"
+			+ "); }; awakeWorker.postMessage({ id: awakeId, wait: awakeWait >= 50 ? Math.max(awakeWait, 200) : awakeWait }); "
+			+ "return awakeId; }; window.clearTimeout = function (awakeId) { if (typeof awakeId === \"string\" && awakeId.index"
+			+ "Of(\"aw\") === 0) { delete awakeWaiting[awakeId]; if (awakeWorker) { awakeWorker.postMessage({ stop: true, id: a"
+			+ "wakeId }); } return; } return nativeClear.apply(window, arguments); }; })();"
+			+ " window.__aeroKeepAwake = !!on;")
+	public static native void setKeepAwake(boolean on);
+
 }

@@ -326,4 +326,7 @@ public class AeroExtras {
 	public static void selfTestInstall() {
 	}
 
+	/** Host World: keep running in a hidden tab (only the web version has tabs). */
+	public static void setKeepAwake(boolean on) {
+	}
 }

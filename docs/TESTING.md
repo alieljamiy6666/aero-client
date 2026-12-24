@@ -764,3 +764,15 @@ It writes `SELFTEST PROBLEM ...` lines; a test script takes a picture at each
 | Emoji (browser log) | "using the plain emoji font (TypeError ... NaN)" in all 4 browsers | the script's names can't clash any more |
 | Browser test "World" column | no, no, no, no (but the step passed) | the step fails if a world doesn't load |
 
+## Version 3.2.4: Host World in a background tab
+
+Playwright always keeps its pages "visible", so the hidden-tab test
+(`tests/browser/hiddentab.mjs`) drives plain Chrome through its DevTools port
+and opens a second tab in front of the game. Checked by hand with the 3.2.3
+website build plus the keep-awake script taken from the game code:
+
+| What | Keep-awake off | Keep-awake on |
+| --- | --- | --- |
+| Main menu, hidden 7 minutes (a 50 ms page timer) | Chrome slows it (once a second, once a minute after 5 min) | 290 runs every minute, minutes 1 to 7 |
+| In a world, hidden 20 s | 0 worker wake-ups | 97 (about 5 a second) |
+| Coming back | pause menu opens (normal), clicks land | pause menu opens, "Save and Quit" lands |

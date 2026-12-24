@@ -189,6 +189,9 @@ jobs:
 
       # Host World in the real game with two players: one makes a world and hosts it, the other gets the
       # invite card and joins, through the built-in network on a local test relay.
+      - name: Test a hidden game tab kept awake for Host World
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" node tests/browser/hiddentab.mjs http://localhost:8081/play.html
+
       # (once more if it fails: two whole games with software graphics on one test computer sometimes stall
       # for minutes; a second failure in a row is a real one)
       - name: Test Host World with two players

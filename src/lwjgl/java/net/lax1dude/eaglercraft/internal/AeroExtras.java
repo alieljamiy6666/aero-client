@@ -405,4 +405,7 @@ public class AeroExtras {
 		}
 	}
 
+	/** Host World: keep running in a hidden tab (only the web version has tabs). */
+	public static void setKeepAwake(boolean on) {
+	}
 }
