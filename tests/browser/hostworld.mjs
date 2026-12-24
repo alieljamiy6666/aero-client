@@ -120,8 +120,12 @@ const asGame = (page, method, url, body) => page.evaluate(([m, u, b]) => {
 	return { status: 0 };
 }, [method, url, body]);
 
+// Two whole games in one browser: neither window may be put to sleep by Chrome for being behind the other (that
+// made a page stop answering for over 30 s on a slow test computer, and the world connection gave up). The game's
+// own "hidden tab" handling is tested on its own below.
 const browser = await pw.chromium.launch({ channel: process.env.CI ? "chrome" : undefined,
-	executablePath: process.env.CI ? undefined : "/usr/bin/google-chrome" });
+	executablePath: process.env.CI ? undefined : "/usr/bin/google-chrome",
+	args: ["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling"] });
 const errors = [];
 
 /** One player: their own browser storage, the game started and an Aero account made in its setup. */
@@ -172,7 +176,7 @@ async function player(label) {
 	await click(page, AT.setupContinue, 1000);
 	for (let i = 0; i < 4; i++) await click(page, AT.configureNext, i === 3 ? 2500 : 700);
 	await sleep(3000);
-	return { page, logs, user };
+	return { page, logs, user, ctx };
 }
 
 try {
@@ -301,6 +305,32 @@ try {
 		const seen = counts.filter(n => n >= 0);
 		check("no glitched or missing pictures in Host World, the player list, the inventory or the creative inventory ("
 			+ seen.length + " checked)", seen.length >= 4 && seen.every(n => n < 40));
+	}
+	// Ali switches to another tab, so his game's tab is hidden (like a host checking something else): his game must
+	// keep going for Sam on its small "keep awake" timer, not freeze
+	if (talked) {
+		const other = await A.ctx.newPage();
+		await other.goto("about:blank").catch(() => {});
+		await other.bringToFront();
+		await sleep(4000);
+		const st = await Promise.race([A.page.evaluate(() => ({ vis: document.visibilityState, worker: !!window.__aeroAwakeWorker,
+			awake: !!window.__aeroKeepAwake })), sleep(8000).then(() => null)]);
+		console.log("  Ali's game tab with another tab in front: " + JSON.stringify(st));
+		const from = A.logs.length;
+		await B.page.bringToFront();
+		let heard = false;
+		for (let i = 0; i < 2 && !heard; i++) {
+			await B.page.keyboard.press("Escape"); await sleep(1500);
+			await B.page.keyboard.press("t"); await sleep(1500);
+			await B.page.keyboard.type("still here", { delay: 40 });
+			await B.page.keyboard.press("Enter");
+			heard = await waitForLog(A.logs, new RegExp("\\[CHAT\\] <" + B.user + "> still here"), 30000, from);
+		}
+		check("with Ali's game tab hidden, his game keeps going (Sam's chat shows up in it)", heard);
+		if (st && st.vis === "hidden") check("the hidden tab runs on the keep-awake timer", st.worker && st.awake);
+		await other.close().catch(() => {});
+		await A.page.bringToFront();
+		await sleep(2000);
 	}
 	await sleep(15000); // the land arrives
 	await shot(B.page, "host 7 sam in ali's world");
