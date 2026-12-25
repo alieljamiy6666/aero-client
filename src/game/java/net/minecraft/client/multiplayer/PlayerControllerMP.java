@@ -169,6 +169,7 @@ public class PlayerControllerMP {
 				boolean flag = world.setBlockState(pos, Blocks.AIR.getDefaultState(), 11);
 				if (flag) {
 					net.aeroclient.module.hud.SessionStatsModule.broken(); // Aero Client: Session Stats
+					net.aeroclient.world.BuildTools.broke(pos); // Aero Client: Build Tools mirror
 				}
 
 				if (flag) {
@@ -434,6 +435,7 @@ public class PlayerControllerMP {
 					}
 
 					net.minecraft.item.Item aeroItem = itemstack.getItem(); // Aero Client: Session Stats counts blocks placed
+					net.aeroclient.world.BuildTools.beforePlace(worldIn, stack, stack.offset(pos)); // Aero Client: Build Tools mirror
 					if (this.currentGameType.isCreative()) {
 						int i = itemstack.getMetadata();
 						int j = itemstack.func_190916_E();

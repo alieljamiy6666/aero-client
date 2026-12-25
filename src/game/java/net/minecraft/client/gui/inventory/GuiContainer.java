@@ -627,6 +627,9 @@ public abstract class GuiContainer extends GuiScreen {
 		if (net.aeroclient.module.utility.InventorySearchModule.keyTyped(this, typedChar, keyCode)) {
 			return; // Aero Client: Inventory Search
 		}
+		if (net.aeroclient.module.utility.ItemGuideModule.containerKey(this, keyCode, this.theSlot)) {
+			return; // Aero Client: Item Guide (G over an item)
+		}
 		if (keyCode == 1 || keyCode == this.mc.gameSettings.keyBindInventory.getKeyCode()) {
 			this.mc.player.closeScreen();
 		}

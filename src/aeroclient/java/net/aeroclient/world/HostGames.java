@@ -66,6 +66,8 @@ public final class HostGames {
 	public static boolean allowSolo = false;
 	/** A game whose world closed before it ended: put back next time your world is open. */
 	private static Mode leftover;
+	/** Everyone's game mode before the game, to put back after (the host's own too, not the friends' setting). */
+	private static final java.util.Map<String, String> modesBefore = new java.util.LinkedHashMap<>();
 
 	private static final Pattern CHAT = Pattern.compile("^<([A-Za-z0-9_]{1,16})> ([1-5])$");
 	private static final Pattern RACE_DONE = Pattern.compile("^\\[Race\\] ([A-Za-z0-9_]{1,16}) finished!$");
@@ -161,6 +163,7 @@ public final class HostGames {
 		Minecraft mc = Minecraft.getMinecraft();
 		cmd("gamerule sendCommandFeedback false"); // no "Your game mode has been updated" in everyone's chat
 		cmd("effect @a clear");
+		rememberModes();
 		List<String> all = players();
 		switch (m) {
 		case HIDE_AND_SEEK: {
@@ -235,14 +238,37 @@ public final class HostGames {
 		cleanUp();
 	}
 
+	private static void rememberModes() {
+		modesBefore.clear();
+		Minecraft mc = Minecraft.getMinecraft();
+		if (mc.player != null && mc.playerController != null) {
+			modesBefore.put(mc.player.getName(), mc.playerController.getCurrentGameType().getName());
+		}
+		if (mc.getConnection() != null) {
+			for (NetworkPlayerInfo i : mc.getConnection().getPlayerInfoMap()) {
+				String n = i.getGameProfile().getName();
+				if (i.getGameType() != null && i.getGameType() != net.minecraft.world.GameType.NOT_SET && !modesBefore.containsKey(n)) {
+					modesBefore.put(n, i.getGameType().getName());
+				}
+			}
+		}
+	}
+
 	private static void cleanUp() {
 		Mode m = mode;
 		mode = null;
 		phase = "";
 		status = "";
 		cmd("effect @a clear");
+		// friends who joined during the game get the Host World setting; everyone else gets back what they had
 		String gm = HostWorld.gameMode == 1 ? "creative" : HostWorld.gameMode == 2 ? "adventure" : "survival";
 		cmd("gamemode " + gm + " @a");
+		for (java.util.Map.Entry<String, String> e : modesBefore.entrySet()) {
+			if (e.getKey().matches("[A-Za-z0-9_]{1,16}")) {
+				cmd("gamemode " + e.getValue() + " " + e.getKey());
+			}
+		}
+		modesBefore.clear();
 		if (m == Mode.HIDE_AND_SEEK) {
 			cmd("scoreboard objectives remove aero_found");
 			cmd("scoreboard teams remove aero_hide");

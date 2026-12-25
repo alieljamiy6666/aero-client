@@ -2,6 +2,12 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.6.0 | Building
++ Build Tools in your own worlds: fill, hollow, walls, replace, copy, paste, mirror, undo (V)
++ Item Guide: how to craft or find any item (G over an item, or search)
++ Skin Editor: paint your own skin with a 3D preview (Wardrobe, Edit My Skin)
+x Host World game modes give everyone their own game mode back afterwards
+
 # 3.5.0 | Friends
 + Share waypoints with your party or a friend (Waypoints, Share)
 + Host World game modes: Hide and Seek, Build Battle and Race

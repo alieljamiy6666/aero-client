@@ -83,6 +83,8 @@ import net.aeroclient.module.utility.RecentServersModule;
 import net.aeroclient.module.utility.BreakReminderModule;
 import net.aeroclient.module.utility.WorldBackupModule;
 import net.aeroclient.module.utility.SessionRecapModule;
+import net.aeroclient.module.utility.ItemGuideModule;
+import net.aeroclient.module.utility.BuildToolsModule;
 import net.aeroclient.module.misc.MenuBackgroundModule;
 import net.aeroclient.module.performance.BatterySaverModule;
 import net.aeroclient.module.performance.AutoTuneModule;
@@ -364,6 +366,8 @@ public final class ModuleManager {
 		register(new AutoTuneModule()); // 3.3.0: settings that fit this computer
 		register(new SessionRecapModule()); // 3.4.0: what you did, when you leave
 		register(new MenuBackgroundModule()); // 3.4.0: your world behind the menus
+		register(new ItemGuideModule()); // 3.6.0: how to make any item
+		register(new BuildToolsModule()); // 3.6.0: fill, copy, paste and mirror in your own worlds
 
 		AeroClient.EVENTS.subscribe(KeyEvent.class, this::onKey);
 		AeroClient.LOGGER.info("Registered " + modules.size() + " module(s)");

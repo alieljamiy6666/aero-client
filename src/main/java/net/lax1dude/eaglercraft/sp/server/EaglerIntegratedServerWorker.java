@@ -238,13 +238,61 @@ public class EaglerIntegratedServerWorker {
 				}
 				break;
 			}
-			case IPCPacket1DAeroCommand.ID: { // Aero Client: Host World game modes (from the host's own game only)
+			case IPCPacket1DAeroCommand.ID: { // Aero Client: Host World game modes and Build Tools (from the owner's own game only)
 				IPCPacket1DAeroCommand pkt = (IPCPacket1DAeroCommand) ipc;
 				if (!isServerStopped() && pkt.command != null && !pkt.command.isEmpty()) {
-					try {
-						currentProcess.getCommandManager().executeCommand(currentProcess, pkt.command);
-					} catch (Throwable t) {
-						logger.warn("Aero command failed: {}", t.toString());
+					String[] lines = pkt.command.split("\n");
+					net.minecraft.command.ICommandSender sender = currentProcess;
+					int first = 0;
+					if (lines[0].startsWith("#as ")) { // Build Tools: run where the owner is (their dimension), without chat messages
+						first = 1;
+						final net.minecraft.entity.player.EntityPlayerMP owner = currentProcess.getConfigurationManager()
+								.getPlayerByUsername(lines[0].substring(4).trim());
+						if (owner == null) {
+							break;
+						}
+						final EaglerMinecraftServer server = currentProcess;
+						sender = new net.minecraft.command.ICommandSender() {
+							public String getName() {
+								return owner.getName();
+							}
+
+							public boolean canCommandSenderUseCommand(int permLevel, String commandName) {
+								return true;
+							}
+
+							public net.minecraft.util.math.BlockPos getPosition() {
+								return owner.getPosition();
+							}
+
+							public net.minecraft.util.math.Vec3d getPositionVector() {
+								return owner.getPositionVector();
+							}
+
+							public net.minecraft.world.World getEntityWorld() {
+								return owner.getEntityWorld();
+							}
+
+							public net.minecraft.server.MinecraftServer getServer() {
+								return server;
+							}
+						};
+					}
+					int done = 0;
+					for (int i = first; i < lines.length; ++i) {
+						if (lines[i].isEmpty()) {
+							continue;
+						}
+						try {
+							if (currentProcess.getCommandManager().executeCommand(sender, lines[i]) > 0) {
+								++done;
+							}
+						} catch (Throwable t) {
+							logger.warn("Aero command failed: {}", t.toString());
+						}
+					}
+					if (first == 1) {
+						logger.info("Build Tools: {} of {} commands worked", done, lines.length - 1);
 					}
 				}
 				break;

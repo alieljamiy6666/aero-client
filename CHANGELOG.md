@@ -13,6 +13,52 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.6.0] - 2026-12-25
+
+Batch 4 of the 20 new ideas: Building.
+
+### Added
+- **Build Tools** (V while playing, in your own worlds only: singleplayer, or
+  a world you're hosting). Look at a block and press [ and ] to set two
+  corners (a blue outline shows the box), then **Fill** it with the block in
+  your hand, make a **Hollow Box** or **Walls**, **Clear** it, or
+  **Replace** the block you were looking at with the one in your hand.
+  **Copy** a build and **Paste** it where you look. **Mirror** copies every
+  block you place or break to the other side of a line (east-west or
+  north-south of where you stood). **Undo** puts the blocks back (the last 10
+  changes). Up to 65,536 blocks at a time, cut into pieces the game allows.
+  They use your world's own commands, run quietly as you, in your dimension;
+  they never work on servers.
+- **Item Guide** (G over an item in your inventory or a chest, or search for
+  any item): how to craft it (every recipe, with arrows to flip through),
+  what to smelt for it, what it smelts into, what it's used to make, and
+  where to find it if it can't be crafted (like diamonds: deep underground,
+  with an iron pickaxe). Click any item to look at that one; Back goes to the
+  one before. It reads the game's own recipes, so it works offline.
+- **Skin Editor** (Wardrobe, Edit My Skin): paint your skin pixel by pixel,
+  with a 3D preview you can turn. Pencil, Eraser (for the hat and jacket
+  layers), Fill (stays on one side of a body part) and Picker (or
+  right-click); 24 colors, a rainbow and shades; **Mirror** paints both sides
+  of the body at once; zoom in on one part (Face, Head, Hat Layer, Body,
+  arms, legs); Wide or Slim arms; Undo and Redo. Saving makes a new custom
+  skin and wears it (the one you had stays in your list). Other players see
+  it the next time you join.
+
+### Fixed
+- After a Host World game mode ended, everyone got the Host World game mode
+  setting (survival at first), so a host in a creative world was switched to
+  survival. Now everyone gets back the game mode they had before the game;
+  only friends who joined during the game get the Host World setting.
+
+### Tests
+- Desktop self-test "build" run: every Build Tools action checked block by
+  block in a real world (fill 100, hollow box 18 air + 82 glass, undo, copy
+  and paste, replace, walls, clear, mirror place and break), the Item Guide
+  (recipes, smelting, where to find, search, G in the inventory) and the
+  Skin Editor (painting with mirror, the face view, saving and wearing it).
+- The new screens at 8 screen sizes: buttons fit and don't overlap.
+- The game-modes run checks the host is back in creative after the games.
+
 ## [3.5.0] - 2026-12-25
 
 Batch 3 of the 20 new ideas: Friends.

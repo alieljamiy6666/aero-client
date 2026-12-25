@@ -24,7 +24,7 @@ import net.minecraft.client.gui.inventory.GuiInventory;
 public class AeroWardrobeScreen extends GuiScreen {
 
 	private static final String[] TABS = { "Hats", "Wings", "Pets", "Trails", "Name", "Capes" };
-	private static final int ID_DONE = 1, ID_CAPES = 2, TAB_H = 16, OPT_H = 20;
+	private static final int ID_DONE = 1, ID_CAPES = 2, ID_SKIN = 3, TAB_H = 16, OPT_H = 20;
 
 	private static int tab;
 
@@ -51,6 +51,7 @@ public class AeroWardrobeScreen extends GuiScreen {
 		this.listX = this.panelX + 150;
 		this.listW = this.panelW - 160;
 		this.buttonList.add(new GuiButton(ID_DONE, this.width / 2 - 100, (int) (this.panelY + this.panelH) + 6, 200, 20, "Done"));
+		this.buttonList.add(new GuiButton(ID_SKIN, (int) (this.panelX + this.panelW) - 84, (int) this.panelY + 5, 76, 18, "Edit My Skin"));
 		if (tab == 5) {
 			this.buttonList.add(new GuiButton(ID_CAPES, (int) (this.listX + this.listW / 2) - 70, (int) this.panelY + 80, 140, 20,
 					"Open the Cape Gallery"));
@@ -72,6 +73,8 @@ public class AeroWardrobeScreen extends GuiScreen {
 			this.mc.displayGuiScreen(this.parent);
 		} else if (button.id == ID_CAPES) {
 			this.mc.displayGuiScreen(new AeroCosmeticsScreen(this));
+		} else if (button.id == ID_SKIN) {
+			this.mc.displayGuiScreen(new AeroSkinEditorScreen(this)); // 3.6.0: paint your own skin
 		}
 	}
 
@@ -191,7 +194,7 @@ public class AeroWardrobeScreen extends GuiScreen {
 		float x = this.panelX, y = this.panelY, w = this.panelW, h = this.panelH;
 		AeroPanel.draw(x, y, w, h, a);
 		this.fontRendererObj.drawStringWithShadow("Wardrobe", x + 12, y + 9, Theme.accentLight);
-		TextUtil.drawTrimmed(this.fontRendererObj, "Only you see these.", x + 70, y + 9, (int) w - 80, Theme.textFaded);
+		TextUtil.drawTrimmed(this.fontRendererObj, "Only you see these.", x + 70, y + 9, (int) w - 160, Theme.textFaded);
 
 		// the preview: your player, turning to follow the mouse
 		AeroPanel.inset(x + 8, y + 26, 134, h - 34, 8.0F, a);

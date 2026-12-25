@@ -822,3 +822,16 @@ browser version runs the worker separately and isn't affected.
 | Game modes alone (desktop "games" run) | Hide and Seek: teams made, seeker blinded, ends, teams removed; Build Battle: plot marker, voting, winner; Race: countdown, finish, places. No failed commands |
 | Mini-game rules (a small Java test) | Tic-Tac-Toe diagonal win, taken spot, draw; Connect Four vertical, horizontal and diagonal wins, full column |
 | Shared waypoint message | "[Waypoint] My Base at hill @ 120, 64, -340 (Nether)" made and read back; normal chat and broken lines ignored |
+
+## Version 3.6.0: Building
+
+| What | Result |
+| --- | --- |
+| Build Tools in a real world (desktop "build" run), checked block by block | Fill: 100 of 100 stone bricks; Hollow Box: 18 air inside, 82 glass; Undo: 100 back; Copy and Paste: 100; Undo the paste: 0; Replace: 100 planks; Walls: 64; Clear: 100 air; Mirror: a placed gold block copied to the other side, and breaking it breaks the copy |
+| Mirror and a block the world says no to | not copied (it waits 5 ticks to see the block stay) |
+| Item Guide | piston recipe, iron ingot (2 recipes and smelting), diamond (where to find, smelting), search "torch", G over an item in the creative inventory opens it |
+| Skin Editor | painting with Mirror (a stripe across the face), the Face view, Save: a new custom skin, worn |
+| Item Guide, Skin Editor and Build Tools screens at 8 sizes | 43 screens, buttons fit and don't overlap |
+| Game modes (desktop "games" run) | the host is back in creative after the games (before the fix: survival) |
+| Pictures | the bigger 1720 x 830 test screen; every picture checked for glitched blocks |
+

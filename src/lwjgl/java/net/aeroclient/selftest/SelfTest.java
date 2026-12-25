@@ -39,7 +39,7 @@ public final class SelfTest {
 			{ 683, 325 }, { 683, 384 }, { 960, 540 } };
 	private static final Minecraft mc = Minecraft.getMinecraft();
 	private static final List<BooleanSupplier> steps = new ArrayList<>(); // each runs until it says it's done
-	private static int at = 0, wait = 0, ticks = 0, problems = 0, stepTicks = 0;
+	static int at = 0, wait = 0, ticks = 0, problems = 0, stepTicks = 0;
 	private static boolean planned = false;
 
 	private SelfTest() {
@@ -98,21 +98,21 @@ public final class SelfTest {
 		}
 	}
 
-	private static void then(Runnable r) {
+	static void then(Runnable r) {
 		steps.add(() -> {
 			r.run();
 			return true;
 		});
 	}
 
-	private static void pause(int n) {
+	static void pause(int n) {
 		steps.add(() -> {
 			wait = n;
 			return true;
 		});
 	}
 
-	private static void until(String what, BooleanSupplier ok, int maxTicks) {
+	static void until(String what, BooleanSupplier ok, int maxTicks) {
 		steps.add(() -> {
 			if (ok.getAsBoolean()) {
 				return true;
@@ -181,6 +181,11 @@ public final class SelfTest {
 				new net.aeroclient.module.utility.WaypointsModule.Waypoint("My Base", 120, 64, -340, 0, 0xFF38BDF8)));
 		m.put("Mini-games", () -> new net.aeroclient.social.AeroMiniGameScreen(p));
 		m.put("Host World game modes", () -> new net.aeroclient.world.AeroHostGamesScreen(p));
+		m.put("Item Guide (search)", () -> new net.aeroclient.gui.AeroItemGuideScreen(p, null));
+		m.put("Item Guide (piston)", () -> new net.aeroclient.gui.AeroItemGuideScreen(p,
+				new net.minecraft.item.ItemStack(net.minecraft.init.Blocks.PISTON)));
+		m.put("Skin Editor", () -> new net.aeroclient.gui.AeroSkinEditorScreen(p));
+		m.put("Build Tools (no world)", () -> new net.aeroclient.world.AeroBuildToolsScreen(p));
 		m.put("Main menu", net.aeroclient.gui.AeroMainMenu::new);
 		return m;
 	}
@@ -286,6 +291,8 @@ public final class SelfTest {
 		});
 		pause(60);
 		if ("games".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=games: Host World game modes, alone)
+			then(() -> mc.player.sendChatMessage("/gamemode creative")); // (the world is creative)
+			pause(10);
 			then(() -> {
 				net.aeroclient.world.HostGames.allowSolo = true;
 				net.aeroclient.world.HostGames.hideSeconds = 3;
@@ -318,9 +325,20 @@ public final class SelfTest {
 			until("Race to end", () -> net.aeroclient.world.HostGames.running() == null, 600);
 			pause(10);
 			show("Race: results", null);
+			pause(20);
+			then(() -> { // the host's own game mode comes back (this world is creative), not the friends' setting
+				log("game mode after the games: " + mc.playerController.getCurrentGameType().getName());
+				if (!mc.playerController.isInCreativeMode()) {
+					problem("the game modes left the host in " + mc.playerController.getCurrentGameType().getName());
+				}
+			});
 			then(() -> log("DONE: " + problems + " problems"));
 			pause(20);
 			then(() -> mc.shutdown());
+			return;
+		}
+		if ("build".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=build: Batch 4, alone)
+			BuildTest.plan();
 			return;
 		}
 		if ("hitbox".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=hitbox: AeroHitbox, then stop)
@@ -447,7 +465,7 @@ public final class SelfTest {
 		then(() -> mc.shutdown());
 	}
 
-	private static void show(String name, Supplier<GuiScreen> make) {
+	static void show(String name, Supplier<GuiScreen> make) {
 		then(() -> {
 			mc.displayGuiScreen(make == null ? null : make.get());
 		});
