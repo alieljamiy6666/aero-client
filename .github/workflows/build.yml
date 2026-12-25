@@ -71,6 +71,8 @@ jobs:
             echo "::error::String.format with %f crashes the browser version. Use net.aeroclient.util.TextUtil.oneDecimal."
             exit 1
           fi
+          # browser scripts in the Java code (@JSBody) that TeaVM would turn into JavaScript no browser runs
+          python3 tools/check_jsbody.py
           echo "ok"
 
       - name: Pack the game assets (CompileEPK)

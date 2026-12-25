@@ -849,3 +849,5 @@ if (bad.length) {
   console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : r.fpsOn === 0 ? ' (no frames after the Low-end preset)' : ' (launcher: a problem or a missing file)')).join(', '));
   process.exitCode = 1;
 }
+// (exit now: a browser that didn't close kept this step waiting for 30 minutes once, after it had already failed)
+process.exit(process.exitCode || 0);

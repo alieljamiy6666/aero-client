@@ -30,6 +30,13 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 - New browser test `tests/browser/hiddentab.mjs`: plain Chrome (Playwright
   never really hides a tab) with the game behind another tab, keep-awake off
   and on.
+- The first 3.2.4 test build didn't start in any browser and the tests
+  stopped it before release: TeaVM writes `(function () { ... })()` in a
+  browser script without its outer brackets, which no browser runs. The
+  helper is now written without it, and a new build check
+  (`tools/check_jsbody.py`) looks at all 366 browser scripts for it.
+- The browser test now exits as soon as it's done (after failing, a browser
+  that didn't close once kept it waiting until the 50-minute limit).
 
 ## [3.2.3] - 2026-12-24
 
