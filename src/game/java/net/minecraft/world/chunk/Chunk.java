@@ -894,6 +894,9 @@ public class Chunk {
 				chunk4.populateChunk(chunkGenrator);
 			}
 		}
+
+		// Aero Client (Minecraft 1.20): old 1.12 village pieces here may now be whole (see AeroOldVillages)
+		net.minecraft.world.gen.structure.AeroOldVillages.chunkReady(this.worldObj, this.xPosition, this.zPosition);
 	}
 
 	protected void populateChunk(IChunkGenerator generator) {

@@ -365,6 +365,12 @@ public class StructureVillagePieces {
 		protected int chooseProfession(int villagersSpawnedIn, int currentVillagerProfession) {
 			return 2;
 		}
+
+		/** Aero Client (1.20): the cleric's bed by the door, and its brewing stand by the altar. */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+			this.aeroBed(worldIn, box, 1, 1, 2, 1, 1);
+			this.aeroBlock(worldIn, box, "brewing_stand", null, 3, 1, 4);
+		}
 	}
 
 	public static class Field1 extends StructureVillagePieces.Village {
@@ -518,6 +524,11 @@ public class StructureVillagePieces {
 
 			return true;
 		}
+
+		/** Aero Client (1.20): a composter at the farm's corner (the farmer's job block). */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+			this.aeroBlock(worldIn, box, "composter", null, 0, 1, 0);
+		}
 	}
 
 	public static class Field2 extends StructureVillagePieces.Village {
@@ -627,6 +638,11 @@ public class StructureVillagePieces {
 			}
 
 			return true;
+		}
+
+		/** Aero Client (1.20): a composter at the farm's corner (the farmer's job block). */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+			this.aeroBlock(worldIn, box, "composter", null, 0, 1, 0);
 		}
 	}
 
@@ -765,6 +781,13 @@ public class StructureVillagePieces {
 		protected int chooseProfession(int villagersSpawnedIn, int currentVillagerProfession) {
 			return villagersSpawnedIn == 0 ? 4 : super.chooseProfession(villagersSpawnedIn, currentVillagerProfession);
 		}
+
+		/** Aero Client (1.20): two beds at the back, the butcher's smoker behind the counter. */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+			this.aeroBed(worldIn, box, 4, 1, 3, 4, 4);
+			this.aeroBed(worldIn, box, 7, 1, 3, 7, 4);
+			this.aeroBlock(worldIn, box, "smoker", EnumFacing.WEST, 7, 1, 1);
+		}
 	}
 
 	public static class House1 extends StructureVillagePieces.Village {
@@ -902,6 +925,12 @@ public class StructureVillagePieces {
 		protected int chooseProfession(int villagersSpawnedIn, int currentVillagerProfession) {
 			return 1;
 		}
+
+		/** Aero Client (1.20): the librarian's bed, and a lectern by the crafting table. */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+			this.aeroBed(worldIn, box, 1, 1, 3, 1, 4);
+			this.aeroBlock(worldIn, box, "lectern", EnumFacing.SOUTH, 6, 1, 1);
+		}
 	}
 
 	public static class House2 extends StructureVillagePieces.Village {
@@ -1034,6 +1063,14 @@ public class StructureVillagePieces {
 
 		protected int chooseProfession(int villagersSpawnedIn, int currentVillagerProfession) {
 			return 3;
+		}
+
+		/** Aero Client (1.20): the smith's bed, and one of the smiths' job blocks by the forge. */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+			this.aeroBed(worldIn, box, 1, 1, 2, 1, 1);
+			String[] jobs = { "blast_furnace", "grindstone", "smithing_table" };
+			int i = Math.floorMod(this.boundingBox.minX * 31 + this.boundingBox.minZ * 17, jobs.length);
+			this.aeroBlock(worldIn, box, jobs[i], EnumFacing.SOUTH, 7, 1, 3);
 		}
 	}
 
@@ -1202,6 +1239,12 @@ public class StructureVillagePieces {
 			this.spawnVillagers(worldIn, structureBoundingBoxIn, 4, 1, 2, 2);
 			return true;
 		}
+
+		/** Aero Client (1.20): two beds in the back room. */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+			this.aeroBed(worldIn, box, 4, 1, 8, 4, 9);
+			this.aeroBed(worldIn, box, 6, 1, 8, 6, 9);
+		}
 	}
 
 	public static class House4Garden extends StructureVillagePieces.Village {
@@ -1337,6 +1380,11 @@ public class StructureVillagePieces {
 
 			this.spawnVillagers(worldIn, structureBoundingBoxIn, 1, 1, 2, 1);
 			return true;
+		}
+
+		/** Aero Client (1.20): a bed along the side wall. */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+			this.aeroBed(worldIn, box, 1, 1, 2, 1, 3);
 		}
 	}
 
@@ -1644,6 +1692,127 @@ public class StructureVillagePieces {
 			tagCompound.setInteger("VCount", this.villagersSpawned);
 			tagCompound.setByte("Type", (byte) this.structureType);
 			tagCompound.setBoolean("Zombie", this.isZombieInfested);
+			tagCompound.setBoolean("AeroUpgraded", this.aeroUpgraded);
+		}
+
+		/**
+		 * Aero Client (Minecraft 1.20): whether this piece has had its 1.20
+		 * things put in (beds, a job block, the bell): see AeroOldVillages.
+		 */
+		boolean aeroUpgraded;
+
+		/** Whether the piece has been built (its height found). */
+		boolean aeroBuilt() {
+			return this.averageGroundLvl >= 0;
+		}
+
+		/**
+		 * Aero Client (Minecraft 1.20): what this 1.12 piece gets so that its
+		 * village is a 1.20 village (one villagers make by claiming beds and a
+		 * bell): a bed for each villager it was built with, the job block of
+		 * its workplace, the bell. Only into empty spots with a floor, so
+		 * nothing a player has built is replaced.
+		 */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+		}
+
+		/**
+		 * A bed, its foot at (x, y, z) and its head at (hx, y, hz), both in
+		 * the piece's own coordinates. (In those, NORTH is +z and EAST +x:
+		 * setBlockState turns the state the way it turns the coordinates.)
+		 */
+		protected void aeroBed(World worldIn, StructureBoundingBox box, int x, int y, int z, int hx, int hz) {
+			if (!this.aeroFree(worldIn, box, x, y, z) || !this.aeroFree(worldIn, box, hx, y, hz)) {
+				return;
+			}
+
+			this.aeroClear(worldIn, box, x, y, z);
+			this.aeroClear(worldIn, box, hx, y, hz);
+			EnumFacing toHead = hz > z ? EnumFacing.NORTH : hz < z ? EnumFacing.SOUTH : hx > x ? EnumFacing.EAST : EnumFacing.WEST;
+			IBlockState bed = Blocks.BED.getDefaultState().withProperty(net.minecraft.block.BlockBed.OCCUPIED, Boolean.valueOf(false))
+					.withProperty(net.minecraft.block.BlockHorizontal.FACING, toHead);
+			this.setBlockState(worldIn, bed.withProperty(net.minecraft.block.BlockBed.PART, net.minecraft.block.BlockBed.EnumPartType.FOOT),
+					x, y, z, box);
+			this.setBlockState(worldIn, bed.withProperty(net.minecraft.block.BlockBed.PART, net.minecraft.block.BlockBed.EnumPartType.HEAD),
+					hx, y, hz, box);
+		}
+
+		/** A job block (or the bell), facing {@code facing} (null: it has no facing). */
+		protected void aeroBlock(World worldIn, StructureBoundingBox box, String name, EnumFacing facing, int x, int y, int z) {
+			Block block = Block.getBlockFromName(name);
+
+			if (block == null || !this.aeroFree(worldIn, box, x, y, z)) {
+				return;
+			}
+
+			this.aeroClear(worldIn, box, x, y, z);
+			this.setBlockState(worldIn, aeroFacing(block.getDefaultState(), facing), x, y, z, box);
+		}
+
+		/** The bell, hanging from a ceiling. */
+		protected void aeroBell(World worldIn, StructureBoundingBox box, int x, int y, int z) {
+			Block bell = Block.getBlockFromName("bell");
+
+			if (bell == null || this.getBlockStateFromPos(worldIn, x, y, z, box).getMaterial() != Material.AIR
+					|| !this.getBlockStateFromPos(worldIn, x, y + 1, z, box).getMaterial().isSolid()) {
+				return;
+			}
+
+			IBlockState st = aeroFacing(bell.getDefaultState(), EnumFacing.NORTH);
+
+			for (net.minecraft.block.properties.IProperty<?> pr : st.getPropertyNames()) {
+				if ("attachment".equals(pr.getName())) {
+					st = withValue(st, pr, "ceiling");
+				}
+			}
+
+			this.setBlockState(worldIn, st, x, y, z, box);
+		}
+
+		/**
+		 * Free for a bed or job block: air, or a plant that grew there (old
+		 * huts have dirt floors, and the world's grass and flowers were put on
+		 * them), with a solid floor under it.
+		 */
+		protected boolean aeroFree(World worldIn, StructureBoundingBox box, int x, int y, int z) {
+			IBlockState st = this.getBlockStateFromPos(worldIn, x, y, z, box);
+			Block b = st.getBlock();
+			boolean free = st.getMaterial() == Material.AIR || b == Blocks.SNOW_LAYER
+					|| b instanceof net.minecraft.block.BlockBush && !(b instanceof BlockCrops) && !(b instanceof net.minecraft.block.BlockStem)
+							&& !(b instanceof net.minecraft.block.BlockNetherWart) && !(b instanceof net.minecraft.block.BlockLilyPad)
+					|| b == Blocks.VINE;
+			return free && this.getBlockStateFromPos(worldIn, x, y - 1, z, box).getMaterial().isSolid();
+		}
+
+		/** Takes away the plant (and a tall plant's top) where a bed or job block goes. */
+		protected void aeroClear(World worldIn, StructureBoundingBox box, int x, int y, int z) {
+			if (this.getBlockStateFromPos(worldIn, x, y, z, box).getMaterial() == Material.AIR) {
+				return;
+			}
+
+			if (this.getBlockStateFromPos(worldIn, x, y + 1, z, box).getBlock() instanceof net.minecraft.block.BlockDoublePlant) {
+				this.setBlockState(worldIn, Blocks.AIR.getDefaultState(), x, y + 1, z, box);
+			}
+
+			this.setBlockState(worldIn, Blocks.AIR.getDefaultState(), x, y, z, box);
+		}
+
+		private static IBlockState aeroFacing(IBlockState st, EnumFacing facing) {
+			if (facing != null) {
+				for (net.minecraft.block.properties.IProperty<?> pr : st.getPropertyNames()) {
+					if ("facing".equals(pr.getName())) {
+						st = withValue(st, pr, facing.getName());
+					}
+				}
+			}
+
+			return st;
+		}
+
+		@SuppressWarnings({ "unchecked", "rawtypes" })
+		private static IBlockState withValue(IBlockState st, net.minecraft.block.properties.IProperty pr, String value) {
+			com.google.common.base.Optional v = pr.parseValue(value);
+			return v.isPresent() ? st.withProperty(pr, (Comparable) v.get()) : st;
 		}
 
 		protected void readStructureFromNBT(NBTTagCompound tagCompound, TemplateManager p_143011_2_) {
@@ -1656,6 +1825,7 @@ public class StructureVillagePieces {
 			}
 
 			this.isZombieInfested = tagCompound.getBoolean("Zombie");
+			this.aeroUpgraded = tagCompound.getBoolean("AeroUpgraded");
 		}
 
 		@Nullable
@@ -1995,6 +2165,11 @@ public class StructureVillagePieces {
 
 			return true;
 		}
+
+		/** Aero Client (1.20): the village's bell, hanging under the well's roof. */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+			this.aeroBell(worldIn, box, 2, 14, 2);
+		}
 	}
 
 	public static class WoodHut extends StructureVillagePieces.Village {
@@ -2119,6 +2294,12 @@ public class StructureVillagePieces {
 
 			this.spawnVillagers(worldIn, structureBoundingBoxIn, 1, 1, 2, 1);
 			return true;
+		}
+
+		/** Aero Client (1.20): a bed beside the table. */
+		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
+			int x = this.tablePosition == 2 ? 1 : 2;
+			this.aeroBed(worldIn, box, x, 1, 2, x, 3);
 		}
 	}
 }

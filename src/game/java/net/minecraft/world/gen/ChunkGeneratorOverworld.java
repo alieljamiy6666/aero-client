@@ -547,6 +547,11 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		return this.aeroPillagerOutposts;
 	}
 
+	/** Aero Client (1.20): the 1.12 village generator, which keeps the old villages. */
+	public MapGenVillage aeroOldVillages() {
+		return this.villageGenerator;
+	}
+
 	public net.minecraft.world.gen.structure.MapGenAeroVillage aeroVillages() {
 		return this.aeroVillages;
 	}

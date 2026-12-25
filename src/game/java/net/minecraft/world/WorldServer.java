@@ -175,6 +175,7 @@ public class WorldServer extends World implements IThreadListener {
 	public void tick() {
 		super.tick();
 		AeroVibrations.nextTick(this);
+		net.minecraft.world.gen.structure.AeroOldVillages.tick(this);
 
 		if (this.getWorldInfo().isHardcoreModeEnabled() && this.getDifficulty() != EnumDifficulty.HARD) {
 			this.getWorldInfo().setDifficulty(EnumDifficulty.HARD);

@@ -226,4 +226,10 @@ public class ChunkGeneratorFlat implements IChunkGenerator {
 		 */
 		return provideChunk(var1, var2);
 	}
+
+	/** Aero Client (1.20): the 1.12 village generator, which keeps the old villages (null if none). */
+	public net.minecraft.world.gen.structure.MapGenVillage aeroOldVillages() {
+		MapGenStructure g = this.structureGenerators.get("VillageLegacy");
+		return g instanceof net.minecraft.world.gen.structure.MapGenVillage ? (net.minecraft.world.gen.structure.MapGenVillage) g : null;
+	}
 }
