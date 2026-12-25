@@ -222,8 +222,15 @@ public class AeroRaids extends WorldSavedData {
 		return best;
 	}
 
+	/** (batch 14) 1.20's WanderingTraderSpawner's state, saved with the raids: see EntityWanderingTrader */
+	public int traderTickDelay = 1200, traderSpawnDelay = 24000, traderSpawnChance = 25;
+
 	public void readFromNBT(NBTTagCompound nbt) {
 		this.nextAvailableId = Math.max(1, nbt.getInteger("NextAvailableID"));
+		if (nbt.hasKey("WanderingTraderSpawnDelay", 99)) {
+			this.traderSpawnDelay = nbt.getInteger("WanderingTraderSpawnDelay");
+			this.traderSpawnChance = nbt.getInteger("WanderingTraderSpawnChance");
+		}
 		this.tick = nbt.getInteger("Tick");
 		NBTTagList list = nbt.getTagList("Raids", 10);
 
@@ -235,6 +242,8 @@ public class AeroRaids extends WorldSavedData {
 
 	public NBTTagCompound writeToNBT(NBTTagCompound compound) {
 		compound.setInteger("NextAvailableID", this.nextAvailableId);
+		compound.setInteger("WanderingTraderSpawnDelay", this.traderSpawnDelay);
+		compound.setInteger("WanderingTraderSpawnChance", this.traderSpawnChance);
 		compound.setInteger("Tick", this.tick);
 		NBTTagList list = new NBTTagList();
 

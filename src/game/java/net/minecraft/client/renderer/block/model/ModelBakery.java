@@ -444,7 +444,7 @@ public class ModelBakery {
 						"dye_magenta", "dye_orange", "dye_white"));
 		this.variantNames.put(Items.POTIONITEM, Lists.newArrayList("bottle_drinkable"));
 		this.variantNames.put(Items.SKULL, Lists.newArrayList("skull_skeleton", "skull_wither", "skull_zombie",
-				"skull_char", "skull_creeper", "skull_dragon"));
+				"skull_char", "skull_creeper", "skull_dragon", "skull_piglin"));
 		this.variantNames.put(Items.SPLASH_POTION, Lists.newArrayList("bottle_splash"));
 		this.variantNames.put(Items.LINGERING_POTION, Lists.newArrayList("bottle_lingering"));
 		this.variantNames.put(Item.getItemFromBlock(Blocks.CONCRETE),

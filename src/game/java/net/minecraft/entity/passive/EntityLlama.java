@@ -259,6 +259,11 @@ public class EntityLlama extends AbstractChestHorse implements IRangedAttackMob 
 		return livingdata;
 	}
 
+	/** Aero Client (Minecraft 1.20): the trader llama (it wears the trader's decor). */
+	public boolean isTraderLlama() {
+		return false;
+	}
+
 	public boolean func_190717_dN() {
 		return this.func_190704_dO() != null;
 	}

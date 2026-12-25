@@ -378,6 +378,20 @@ public class EntityPiglin extends EntityMob implements IRangedAttackMob {
 	 * target, backs away when closer than 5, and loads, waits 1-2 seconds and
 	 * shoots while it can see the target.
 	 */
+	/** 1.20: a piglin killed by a charged creeper drops its head (not the brute). */
+	public void onDeath(net.minecraft.util.DamageSource cause) {
+		super.onDeath(cause);
+
+		if (!this.world.isRemote && cause.getEntity() instanceof EntityCreeper) {
+			EntityCreeper creeper = (EntityCreeper) cause.getEntity();
+
+			if (creeper.getPowered() && creeper.isAIEnabled()) {
+				creeper.incrementDroppedSkulls();
+				this.entityDropItem(new net.minecraft.item.ItemStack(net.minecraft.init.Items.SKULL, 1, 6), 0.0F);
+			}
+		}
+	}
+
 	static class AICrossbow extends net.minecraft.entity.ai.EntityAIBase {
 		private final EntityPiglin piglin;
 		private int state; // 0 unloaded, 1 loading, 2 loaded, 3 ready

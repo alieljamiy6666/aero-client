@@ -109,6 +109,12 @@ public final class AeroSounds {
 	public static SoundEvent CAT_STRAY_AMBIENT, CAT_EAT, CAT_BEG_FOR_FOOD, OCELOT_AMBIENT, OCELOT_HURT, OCELOT_DEATH,
 			ALLAY_AMBIENT_WITH_ITEM, ALLAY_AMBIENT_WITHOUT_ITEM, ALLAY_DEATH, ALLAY_HURT, ALLAY_ITEM_GIVEN, ALLAY_ITEM_TAKEN,
 			ALLAY_ITEM_THROWN;
+	/** batch 14: 1.14's note block instruments, and the mob heads' sounds on a note block (by skull type) */
+	public static SoundEvent NOTE_IRON_XYLOPHONE, NOTE_COW_BELL, NOTE_DIDGERIDOO, NOTE_BIT, NOTE_BANJO;
+	public static final SoundEvent[] NOTE_IMITATE = new SoundEvent[7];
+	public static SoundEvent WANDERING_TRADER_AMBIENT, WANDERING_TRADER_DEATH, WANDERING_TRADER_HURT,
+			WANDERING_TRADER_NO, WANDERING_TRADER_YES, WANDERING_TRADER_TRADE, WANDERING_TRADER_DISAPPEARED,
+			WANDERING_TRADER_REAPPEARED, WANDERING_TRADER_DRINK_MILK, WANDERING_TRADER_DRINK_POTION;
 
 	private AeroSounds() {
 	}
@@ -633,6 +639,28 @@ public final class AeroSounds {
 		NETHER_MUSIC[1] = sound("music.nether.soul_sand_valley");
 		NETHER_MUSIC[2] = sound("music.nether.crimson_forest");
 		NETHER_MUSIC[4] = sound("music.nether.basalt_deltas");
+		// Minecraft 1.20 batch 14
+		NOTE_IRON_XYLOPHONE = sound("block.note_block.iron_xylophone");
+		NOTE_COW_BELL = sound("block.note_block.cow_bell");
+		NOTE_DIDGERIDOO = sound("block.note_block.didgeridoo");
+		NOTE_BIT = sound("block.note_block.bit");
+		NOTE_BANJO = sound("block.note_block.banjo");
+		NOTE_IMITATE[0] = sound("block.note_block.imitate.skeleton");
+		NOTE_IMITATE[1] = sound("block.note_block.imitate.wither_skeleton");
+		NOTE_IMITATE[2] = sound("block.note_block.imitate.zombie");
+		NOTE_IMITATE[4] = sound("block.note_block.imitate.creeper");
+		NOTE_IMITATE[5] = sound("block.note_block.imitate.ender_dragon");
+		NOTE_IMITATE[6] = sound("block.note_block.imitate.piglin");
+		WANDERING_TRADER_AMBIENT = sound("entity.wandering_trader.ambient");
+		WANDERING_TRADER_DEATH = sound("entity.wandering_trader.death");
+		WANDERING_TRADER_HURT = sound("entity.wandering_trader.hurt");
+		WANDERING_TRADER_NO = sound("entity.wandering_trader.no");
+		WANDERING_TRADER_YES = sound("entity.wandering_trader.yes");
+		WANDERING_TRADER_TRADE = sound("entity.wandering_trader.trade");
+		WANDERING_TRADER_DISAPPEARED = sound("entity.wandering_trader.disappeared");
+		WANDERING_TRADER_REAPPEARED = sound("entity.wandering_trader.reappeared");
+		WANDERING_TRADER_DRINK_MILK = sound("entity.wandering_trader.drink_milk");
+		WANDERING_TRADER_DRINK_POTION = sound("entity.wandering_trader.drink_potion");
 	}
 
 	/** The hanging sign sounds for a wood ("bamboo" and "cherry" have their own, like 1.20). */

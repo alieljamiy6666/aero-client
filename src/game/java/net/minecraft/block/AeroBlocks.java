@@ -870,6 +870,8 @@ public final class AeroBlocks {
 		AeroBlocks11d.register();
 		// ---------------- Minecraft 1.20 batch 12: desert village blocks (1084-1087) ----------------
 		AeroBlocks12.register();
+		// ---------------- Minecraft 1.20 batch 14: 1.14/1.16 walls, stairs, slabs and blocks (1089-1129) ----------------
+		AeroBlocks14.register();
 	}
 
 	/**
@@ -1102,6 +1104,7 @@ public final class AeroBlocks {
 
 		AZALEA_LEAVES.setSoundType(AeroSounds.AZALEA_LEAVES);
 		FLOWERING_AZALEA_LEAVES.setSoundType(AeroSounds.AZALEA_LEAVES);
+		AeroBlocks14.setSounds();
 
 		for (int i = 0; i < HANGING_SIGN_WOODS.length; ++i) {
 			SoundType sign = AeroSounds.hangingSign(HANGING_SIGN_WOODS[i]);

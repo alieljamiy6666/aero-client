@@ -410,6 +410,11 @@ public class EntityList {
 				net.minecraft.entity.passive.EntityCat::new, "Cat");
 		func_191303_a(242, "allay", net.minecraft.entity.passive.EntityAllay.class,
 				net.minecraft.entity.passive.EntityAllay::new, "Allay");
+		// Aero Client (Minecraft 1.20 batch 14): the wandering trader and its llamas
+		func_191303_a(243, "wandering_trader", net.minecraft.entity.passive.EntityWanderingTrader.class,
+				net.minecraft.entity.passive.EntityWanderingTrader::new, "WanderingTrader");
+		func_191303_a(244, "trader_llama", net.minecraft.entity.passive.EntityTraderLlama.class,
+				net.minecraft.entity.passive.EntityTraderLlama::new, "TraderLlama");
 		func_191303_a(228, "trident", net.minecraft.entity.projectile.EntityTrident.class,
 				net.minecraft.entity.projectile.EntityTrident::new, "ThrownTrident");
 		func_191305_a("axolotl", 16499171, 10890612);
@@ -441,6 +446,8 @@ public class EntityList {
 		func_191305_a("ravager", 7697520, 5984329);
 		func_191305_a("cat", 15714446, 9794134);
 		func_191305_a("allay", 56063, 44543);
+		func_191305_a("wandering_trader", 4547222, 15377456);
+		func_191305_a("trader_llama", 15377456, 4547222);
 		func_191305_a("glow_squid", 611926, 8778172);
 		func_191305_a("guardian", 5931634, 15826224);
 		func_191305_a("horse", 12623485, 15656192);

@@ -104,6 +104,8 @@ public class MapGenStructureIO {
 		registerStructure(MapGenAeroVillage.Start.class, MapGenAeroVillage.Start::new, "AeroVillage");
 		MapGenAeroVillage.registerPieces();
 		AeroOceanStructures.register(); // Aero Client (Minecraft 1.20): shipwrecks, ocean ruins, buried treasure
+		MapGenRuinedPortal.register(); // (batch 14) ruined portals and trail ruins
+		MapGenTrailRuins.register();
 		StructureMineshaftPieces.registerStructurePieces();
 		StructureVillagePieces.registerVillagePieces();
 		StructureNetherBridgePieces.registerNetherFortressPieces();

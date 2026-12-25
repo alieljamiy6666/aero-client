@@ -209,6 +209,11 @@ public class WorldServer extends World implements IThreadListener {
 			if (this.spawnPeacefulMobs && this.provider.getDimensionType() == net.minecraft.world.DimensionType.OVERWORLD) {
 				this.aeroCatSpawner();
 			}
+
+			// (batch 14) the wandering trader
+			if (this.provider.getDimensionType() == net.minecraft.world.DimensionType.OVERWORLD) {
+				net.minecraft.entity.passive.EntityWanderingTrader.spawnerTick(this);
+			}
 		}
 
 		net.minecraft.world.AeroRaids.get(this).tick(); // (1.20's raids)

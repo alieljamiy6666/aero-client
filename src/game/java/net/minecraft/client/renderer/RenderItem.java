@@ -1054,6 +1054,7 @@ public class RenderItem implements IResourceManagerReloadListener {
 		this.registerItem(Items.SKULL, 3, "skull_char");
 		this.registerItem(Items.SKULL, 4, "skull_creeper");
 		this.registerItem(Items.SKULL, 5, "skull_dragon");
+		this.registerItem(Items.SKULL, 6, "skull_piglin"); // (Aero Client: 1.20's piglin head)
 		this.registerItem(Items.CARROT_ON_A_STICK, "carrot_on_a_stick");
 		this.registerItem(Items.NETHER_STAR, "nether_star");
 		this.registerItem(Items.END_CRYSTAL, "end_crystal");

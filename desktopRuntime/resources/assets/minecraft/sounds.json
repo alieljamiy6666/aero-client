@@ -21008,5 +21008,292 @@
       }
     ],
     "subtitle": "subtitles.entity.allay.item_thrown"
+  },
+  "block.note_block.iron_xylophone": {
+    "sounds": [
+      {
+        "name": "note/iron_xylophone"
+      }
+    ],
+    "subtitle": "subtitles.block.note_block.note"
+  },
+  "block.note_block.cow_bell": {
+    "sounds": [
+      {
+        "name": "note/cow_bell"
+      }
+    ],
+    "subtitle": "subtitles.block.note_block.note"
+  },
+  "block.note_block.didgeridoo": {
+    "sounds": [
+      {
+        "name": "note/didgeridoo"
+      }
+    ],
+    "subtitle": "subtitles.block.note_block.note"
+  },
+  "block.note_block.bit": {
+    "sounds": [
+      {
+        "name": "note/bit"
+      }
+    ],
+    "subtitle": "subtitles.block.note_block.note"
+  },
+  "block.note_block.banjo": {
+    "sounds": [
+      {
+        "name": "note/banjo"
+      }
+    ],
+    "subtitle": "subtitles.block.note_block.note"
+  },
+  "block.note_block.imitate.skeleton": {
+    "sounds": [
+      {
+        "name": "mob/skeleton/say1"
+      },
+      {
+        "name": "mob/skeleton/say2"
+      },
+      {
+        "name": "mob/skeleton/say3"
+      }
+    ],
+    "subtitle": "subtitles.entity.skeleton.ambient"
+  },
+  "block.note_block.imitate.wither_skeleton": {
+    "sounds": [
+      {
+        "name": "mob/wither_skeleton/idle1"
+      },
+      {
+        "name": "mob/wither_skeleton/idle2"
+      },
+      {
+        "name": "mob/wither_skeleton/idle3"
+      }
+    ],
+    "subtitle": "subtitles.entity.wither_skeleton.ambient"
+  },
+  "block.note_block.imitate.zombie": {
+    "sounds": [
+      {
+        "name": "mob/zombie/say1"
+      },
+      {
+        "name": "mob/zombie/say2"
+      },
+      {
+        "name": "mob/zombie/say3"
+      }
+    ],
+    "subtitle": "subtitles.entity.zombie.ambient"
+  },
+  "block.note_block.imitate.creeper": {
+    "sounds": [
+      {
+        "name": "random/fuse"
+      }
+    ],
+    "subtitle": "subtitles.entity.creeper.primed"
+  },
+  "block.note_block.imitate.ender_dragon": {
+    "sounds": [
+      {
+        "name": "mob/enderdragon/growl1"
+      },
+      {
+        "name": "mob/enderdragon/growl2"
+      },
+      {
+        "name": "mob/enderdragon/growl3"
+      },
+      {
+        "name": "mob/enderdragon/growl4"
+      }
+    ],
+    "subtitle": "subtitles.entity.ender_dragon.ambient"
+  },
+  "block.note_block.imitate.piglin": {
+    "sounds": [
+      {
+        "name": "mob/piglin/idle1",
+        "volume": 0.66
+      },
+      {
+        "name": "mob/piglin/idle2",
+        "volume": 0.66
+      },
+      {
+        "name": "mob/piglin/idle3",
+        "volume": 0.66
+      },
+      {
+        "name": "mob/piglin/idle4",
+        "volume": 0.66
+      },
+      {
+        "name": "mob/piglin/idle5",
+        "volume": 0.66
+      }
+    ],
+    "subtitle": "subtitles.entity.piglin.ambient"
+  },
+  "entity.wandering_trader.ambient": {
+    "sounds": [
+      {
+        "name": "mob/wandering_trader/idle1"
+      },
+      {
+        "name": "mob/wandering_trader/idle2"
+      },
+      {
+        "name": "mob/wandering_trader/idle3"
+      },
+      {
+        "name": "mob/wandering_trader/idle4"
+      },
+      {
+        "name": "mob/wandering_trader/idle5"
+      }
+    ],
+    "subtitle": "subtitles.entity.wandering_trader.ambient"
+  },
+  "entity.wandering_trader.death": {
+    "sounds": [
+      {
+        "name": "mob/wandering_trader/death"
+      }
+    ],
+    "subtitle": "subtitles.entity.wandering_trader.death"
+  },
+  "entity.wandering_trader.hurt": {
+    "sounds": [
+      {
+        "name": "mob/wandering_trader/hurt1"
+      },
+      {
+        "name": "mob/wandering_trader/hurt2"
+      },
+      {
+        "name": "mob/wandering_trader/hurt3"
+      },
+      {
+        "name": "mob/wandering_trader/hurt4"
+      }
+    ],
+    "subtitle": "subtitles.entity.wandering_trader.hurt"
+  },
+  "entity.wandering_trader.no": {
+    "sounds": [
+      {
+        "name": "mob/wandering_trader/no1"
+      },
+      {
+        "name": "mob/wandering_trader/no2"
+      },
+      {
+        "name": "mob/wandering_trader/no3"
+      },
+      {
+        "name": "mob/wandering_trader/no4"
+      },
+      {
+        "name": "mob/wandering_trader/no5"
+      }
+    ],
+    "subtitle": "subtitles.entity.wandering_trader.no"
+  },
+  "entity.wandering_trader.yes": {
+    "sounds": [
+      {
+        "name": "mob/wandering_trader/yes1"
+      },
+      {
+        "name": "mob/wandering_trader/yes2"
+      },
+      {
+        "name": "mob/wandering_trader/yes3"
+      },
+      {
+        "name": "mob/wandering_trader/yes4"
+      }
+    ],
+    "subtitle": "subtitles.entity.wandering_trader.yes"
+  },
+  "entity.wandering_trader.trade": {
+    "sounds": [
+      {
+        "name": "mob/wandering_trader/haggle1"
+      },
+      {
+        "name": "mob/wandering_trader/haggle2"
+      },
+      {
+        "name": "mob/wandering_trader/haggle3"
+      }
+    ],
+    "subtitle": "subtitles.entity.wandering_trader.trade"
+  },
+  "entity.wandering_trader.disappeared": {
+    "sounds": [
+      {
+        "name": "mob/wandering_trader/disappeared1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/wandering_trader/disappeared2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.wandering_trader.disappeared"
+  },
+  "entity.wandering_trader.reappeared": {
+    "sounds": [
+      {
+        "name": "mob/wandering_trader/reappeared1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/wandering_trader/reappeared2",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.wandering_trader.reappeared"
+  },
+  "entity.wandering_trader.drink_milk": {
+    "sounds": [
+      {
+        "name": "mob/wandering_trader/drink_milk1"
+      },
+      {
+        "name": "mob/wandering_trader/drink_milk2"
+      },
+      {
+        "name": "mob/wandering_trader/drink_milk3"
+      },
+      {
+        "name": "mob/wandering_trader/drink_milk4"
+      },
+      {
+        "name": "mob/wandering_trader/drink_milk5"
+      }
+    ],
+    "subtitle": "subtitles.entity.wandering_trader.drink_milk"
+  },
+  "entity.wandering_trader.drink_potion": {
+    "sounds": [
+      {
+        "name": "mob/wandering_trader/drink_potion",
+        "volume": 0.7
+      },
+      {
+        "name": "random/drink",
+        "volume": 0.65
+      }
+    ],
+    "subtitle": "subtitles.entity.wandering_trader.drink_potion"
   }
 }

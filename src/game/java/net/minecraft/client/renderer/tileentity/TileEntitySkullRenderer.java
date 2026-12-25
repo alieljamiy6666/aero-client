@@ -30,6 +30,8 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer<TileEntit
 	private static final ResourceLocation DRAGON_TEXTURES = new ResourceLocation(
 			"textures/entity/enderdragon/dragon.png");
 	private final ModelDragonHead dragonHead = new ModelDragonHead(0.0F);
+	private static final ResourceLocation PIGLIN_TEXTURES = new ResourceLocation("textures/entity/piglin/piglin.png");
+	private final net.minecraft.client.model.ModelPiglinHead piglinHead = new net.minecraft.client.model.ModelPiglinHead();
 	public static TileEntitySkullRenderer instance;
 	private final ModelSkeletonHead skeletonHead = new ModelSkeletonHead(0, 0, 64, 32);
 	private final ModelSkeletonHead humanoidHead = new ModelHumanoidHead();
@@ -94,6 +96,12 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer<TileEntit
 			case 5:
 				this.bindTexture(DRAGON_TEXTURES);
 				modelbase = this.dragonHead;
+				break;
+
+			case 6:
+				// Aero Client (Minecraft 1.20): the piglin head
+				this.bindTexture(PIGLIN_TEXTURES);
+				modelbase = this.piglinHead;
 			}
 		}
 

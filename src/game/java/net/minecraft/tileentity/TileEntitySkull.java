@@ -58,7 +58,7 @@ public class TileEntitySkull extends TileEntity implements ITickable {
 	 * Like the old updateEntity(), except more generic.
 	 */
 	public void update() {
-		if (this.skullType == 5) {
+		if (this.skullType == 5 || this.skullType == 6) { // (1.20: a powered piglin head flaps its ears)
 			if (this.world.isBlockPowered(this.pos)) {
 				this.dragonAnimated = true;
 				++this.dragonAnimatedTicks;

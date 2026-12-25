@@ -42,6 +42,14 @@ public final class AeroModels {
 						return new net.minecraft.client.renderer.block.model.ModelResourceLocation("aero_smooth_sandstone", "normal");
 					}
 				});
+		// (batch 14) and its red sandstone's "smooth_red_sandstone"
+		shapes.registerBlockWithStateMapper(net.minecraft.block.AeroBlocks14.SMOOTH_RED_SANDSTONE,
+				new net.minecraft.client.renderer.block.statemap.StateMapperBase() {
+					protected net.minecraft.client.renderer.block.model.ModelResourceLocation getModelResourceLocation(
+							net.minecraft.block.state.IBlockState state) {
+						return new net.minecraft.client.renderer.block.model.ModelResourceLocation("aero_smooth_red_sandstone", "normal");
+					}
+				});
 		StateMap leaves = (new StateMap.Builder()).ignore(BlockLeaves.CHECK_DECAY, BlockLeaves.DECAYABLE).build();
 		// (batch 8) the water in a waterlogged block isn't part of its model
 		shapes.registerBlockWithStateMapper(net.minecraft.block.BlockDripleaf.BIG_DRIPLEAF_STEM,
@@ -104,6 +112,8 @@ public final class AeroModels {
 	public static void addVariantNames(Map<Item, List<String>> variantNames) {
 		variantNames.put(Item.getItemFromBlock(net.minecraft.block.AeroBlocks12.SMOOTH_SANDSTONE),
 				java.util.Collections.singletonList("aero_smooth_sandstone")); // (batch 12)
+		variantNames.put(Item.getItemFromBlock(net.minecraft.block.AeroBlocks14.SMOOTH_RED_SANDSTONE),
+				java.util.Collections.singletonList("aero_smooth_red_sandstone")); // (batch 14)
 		List<String> cushions = Lists.newArrayList();
 
 		for (int i = 0; i < 16; ++i) {

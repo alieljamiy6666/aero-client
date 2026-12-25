@@ -1218,6 +1218,20 @@
         "count": 1
     },
     {
+        "in": "stone",
+        "inData": 0,
+        "out": "aero_stone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 0,
+        "out": "aero_stone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
         "in": "waxed_copper_block",
         "inData": 0,
         "out": "waxed_cut_copper",

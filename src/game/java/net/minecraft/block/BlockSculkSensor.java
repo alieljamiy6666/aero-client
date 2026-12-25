@@ -173,6 +173,21 @@ public class BlockSculkSensor extends BlockContainer {
 		world.notifyNeighborsOfStateChange(pos.down(), block, false);
 	}
 
+	/** How long it stays active (30 ticks; the calibrated sensor 10). */
+	public int activeTicks() {
+		return ACTIVE_TICKS;
+	}
+
+	/** How far it hears (8 blocks; the calibrated sensor 16). */
+	public int listenRange() {
+		return TileEntitySculkSensor.RANGE;
+	}
+
+	/** Whether it hears a vibration of this frequency (the calibrated sensor can be tuned to one). */
+	public boolean hearsFrequency(World world, BlockPos pos, IBlockState state, int frequency) {
+		return true;
+	}
+
 	/** Sets it off: active for 30 ticks with this power and frequency. */
 	public void activate(@Nullable Entity source, World world, BlockPos pos, IBlockState state, int power, int frequency) {
 		TileEntity te = world.getTileEntity(pos);
@@ -184,7 +199,7 @@ public class BlockSculkSensor extends BlockContainer {
 		}
 
 		world.setBlockState(pos, state.withProperty(PHASE, Phase.ACTIVE), 3);
-		world.scheduleUpdate(pos, this, ACTIVE_TICKS);
+		world.scheduleUpdate(pos, this, this.activeTicks());
 		updateNeighbours(world, pos, this);
 		// shriekers nearby hear it click
 		AeroVibrations.emit(world, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, AeroVibrations.SENSOR_CLICK,

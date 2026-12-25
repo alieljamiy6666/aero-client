@@ -76,8 +76,15 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 	private final WorldGenBush brownMushroomFeature = new WorldGenBush(Blocks.BROWN_MUSHROOM);
 	private final WorldGenBush redMushroomFeature = new WorldGenBush(Blocks.RED_MUSHROOM);
 	private final MapGenNetherBridge genNetherBridge;
+	/** Aero Client: the Nether's ruined portals (for tests). */
+	public net.minecraft.world.gen.structure.MapGenRuinedPortal aeroRuinedPortals() {
+		return this.genRuinedPortals;
+	}
+
 	/** Aero Client (Minecraft 1.20): bastion remnants. */
 	private final net.minecraft.world.gen.structure.MapGenBastion genBastion;
+	/** Aero Client (Minecraft 1.20 batch 14): the Nether's ruined portals. */
+	private final net.minecraft.world.gen.structure.MapGenRuinedPortal genRuinedPortals;
 	private final MapGenBase genNetherCaves;
 	/** Aero Client (Minecraft 1.20): the surface noises of the 1.20 Nether biomes. */
 	private final NoiseGeneratorPerlin selectorNoise, patchNoise, netherrackNoise, wartNoise, surfaceDepthNoise;
@@ -94,6 +101,7 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		this.rand = new EaglercraftRandom(seed, scramble);
 		this.genNetherBridge = new MapGenNetherBridge(scramble);
 		this.genBastion = new net.minecraft.world.gen.structure.MapGenBastion(scramble);
+		this.genRuinedPortals = new net.minecraft.world.gen.structure.MapGenRuinedPortal(scramble, true);
 		this.genNetherCaves = new MapGenCavesHell(scramble);
 		this.lperlinNoise1 = new NoiseGeneratorOctaves(this.rand, 16);
 		this.lperlinNoise2 = new NoiseGeneratorOctaves(this.rand, 16);
@@ -358,6 +366,7 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		if (this.generateStructures) {
 			this.genNetherBridge.generate(this.world, x, z, chunkprimer);
 			this.genBastion.generate(this.world, x, z, chunkprimer);
+			this.genRuinedPortals.generate(this.world, x, z, chunkprimer);
 		}
 
 		Chunk chunk = new Chunk(this.world, chunkprimer, x, z);
@@ -459,6 +468,8 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 
 		if (this.generateStructures) {
 			this.genBastion.generateStructure(this.world, this.rand, chunkpos);
+			this.genRuinedPortals.generateStructure(this.world, new net.lax1dude.eaglercraft.EaglercraftRandom(
+					this.world.getSeed() ^ ((long) x * 0x27d4eb2dL + (long) z * 0x165667b1L) ^ 0x7275696eL), chunkpos);
 		}
 
 		for (int k = 0; k < 8; ++k) {
@@ -825,6 +836,10 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 
 	@Nullable
 	public BlockPos getStrongholdGen(World worldIn, String structureName, BlockPos position, boolean p_180513_4_) {
+		if ("Ruined_Portal".equals(structureName)) {
+			return this.generateStructures ? this.genRuinedPortals.getClosestStrongholdPos(worldIn, position, p_180513_4_) : null;
+		}
+
 		if ("Bastion".equals(structureName)) {
 			return this.generateStructures ? this.genBastion.getClosestStrongholdPos(worldIn, position, p_180513_4_)
 					: null;
@@ -836,6 +851,10 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 	}
 
 	public boolean func_193414_a(World p_193414_1_, String p_193414_2_, BlockPos p_193414_3_) {
+		if ("Ruined_Portal".equals(p_193414_2_)) {
+			return this.generateStructures && this.genRuinedPortals.isInsideStructure(p_193414_3_);
+		}
+
 		if ("Bastion".equals(p_193414_2_)) {
 			return this.generateStructures && this.genBastion.isInsideStructure(p_193414_3_);
 		}
@@ -848,6 +867,7 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 	public void recreateStructures(Chunk chunkIn, int x, int z) {
 		this.genNetherBridge.generate(this.world, x, z, (ChunkPrimer) null);
 		this.genBastion.generate(this.world, x, z, (ChunkPrimer) null);
+		this.genRuinedPortals.generate(this.world, x, z, (ChunkPrimer) null);
 	}
 	
 	public Chunk getLoadedChunk(int var1, int var2) {

@@ -571,6 +571,12 @@ for _kind in ("villager", "zombie_villager"):
         BATCH12_VILLAGER_TEXTURES["entity/aero_%s/profession/%s" % (_kind, _p)] = "entity/%s/profession/%s" % (_kind, _p)
     for _l in ("stone", "iron", "gold", "emerald", "diamond"):
         BATCH12_VILLAGER_TEXTURES["entity/aero_%s/profession_level/%s" % (_kind, _l)] = "entity/%s/profession_level/%s" % (_kind, _l)
+# batch 14: the 1.16 Nether bricks and quartz bricks
+BATCH14_BLOCK_TEXTURES = ["quartz_bricks", "cracked_nether_bricks", "chiseled_nether_bricks",
+                          "calibrated_sculk_sensor_amethyst", "calibrated_sculk_sensor_input_side",
+                          "calibrated_sculk_sensor_top"]
+# batch 14: the wandering trader and its llamas' decor
+BATCH14_OTHER_TEXTURES = ["entity/wandering_trader", "entity/llama/decor/trader_llama"]
 BATCH11_OTHER_TEXTURES = ["entity/bell/bell_body", "gui/container/stonecutter", "gui/container/grindstone",
                           "gui/container/loom", "gui/container/cartography_table"]
 BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
@@ -720,6 +726,10 @@ def real_texture_map():
     for t in BATCH12_OTHER_TEXTURES:
         m[t] = t
     m.update(BATCH12_VILLAGER_TEXTURES)
+    for b in BATCH14_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
+    for t in BATCH14_OTHER_TEXTURES:
+        m[t] = t
     return m
 
 
@@ -840,7 +850,12 @@ TEXTURE_NAMES_112 = {"mossy_cobblestone": "cobblestone_mossy", "nether_quartz_or
                      "oak_log": "log_oak", "spruce_log": "log_spruce", "birch_log": "log_birch",
                      "jungle_log": "log_jungle", "acacia_log": "log_acacia", "dark_oak_log": "log_big_oak",
                      # batch 12 (the sandstone wall)
-                     "sandstone": "sandstone_normal"}
+                     "sandstone": "sandstone_normal",
+                     # batch 14 (the 1.14 walls, stairs and slabs of the old stones)
+                     "bricks": "brick", "stone_bricks": "stonebrick", "mossy_stone_bricks": "stonebrick_mossy",
+                     "end_stone_bricks": "end_bricks", "prismarine": "prismarine_rough",
+                     "dark_prismarine": "prismarine_dark", "red_sandstone": "red_sandstone_normal",
+                     "cut_sandstone": "sandstone_smooth", "cut_red_sandstone": "red_sandstone_smooth"}
 
 
 def convert_modern_model(js):
@@ -1063,6 +1078,49 @@ def make_batch12():
         written["textures"] += 1
 
 
+BATCH14_WALLS = ["brick", "stone_brick", "mossy_stone_brick", "nether_brick", "red_nether_brick", "end_stone_brick",
+                 "prismarine", "red_sandstone"]
+BATCH14_STAIRS = ["mossy_stone_brick", "end_stone_brick", "red_nether_brick", "prismarine", "prismarine_brick",
+                  "dark_prismarine", "smooth_quartz", "smooth_red_sandstone"]
+# slab -> its double slab's (full block's) 1.20 model
+BATCH14_SLABS = {"mossy_stone_brick": "mossy_stone_bricks", "end_stone_brick": "end_stone_bricks",
+                 "red_nether_brick": "red_nether_bricks", "prismarine": "prismarine",
+                 "prismarine_brick": "prismarine_bricks", "dark_prismarine": "dark_prismarine",
+                 "smooth_quartz": "smooth_quartz", "smooth_red_sandstone": "smooth_red_sandstone",
+                 "cut_sandstone": "cut_sandstone", "cut_red_sandstone": "cut_red_sandstone"}
+
+
+def make_batch14():
+    """Minecraft 1.20 batch 14: the walls, stairs and slabs 1.14 gave the old stones, smooth quartz, smooth red
+    sandstone, quartz bricks, cracked and chiseled nether bricks."""
+    for b in ("smooth_quartz", "quartz_bricks", "cracked_nether_bricks", "chiseled_nether_bricks"):
+        import_modern_blockstate(b)
+        import_modern_item_model(b)
+    # (1.12's cut red sandstone already has the blockstate and item model "smooth_red_sandstone")
+    import_modern_blockstate("smooth_red_sandstone", dst="aero_smooth_red_sandstone")
+    import_modern_item_model("smooth_red_sandstone", dst="aero_smooth_red_sandstone")
+    for w in BATCH14_WALLS:
+        import_modern_blockstate(w + "_wall")
+        import_modern_model(w + "_wall_inventory")
+        import_modern_item_model(w + "_wall")
+    for st in BATCH14_STAIRS:
+        import_modern_blockstate(st + "_stairs")
+        import_modern_item_model(st + "_stairs")
+    for sl, full in BATCH14_SLABS.items():
+        half = import_modern_model(sl + "_slab")
+        top = import_modern_model(sl + "_slab_top")
+        slab_blockstates(sl, half, top, import_modern_model(full))
+    # 1.14's plain stone stairs and slab, under Aero names (1.12 already uses "stone_stairs" and "stone_slab")
+    import_modern_blockstate("stone_stairs", dst="aero_stone_stairs")
+    import_modern_item_model("stone_stairs", dst="aero_stone_stairs")
+    slab_blockstates("aero_stone", import_modern_model("stone_slab"), import_modern_model("stone_slab_top"),
+                     import_modern_model("stone"))
+    import_modern_blockstate("calibrated_sculk_sensor")
+    import_modern_item_model("calibrated_sculk_sensor")
+    # the piglin head (skull type 6), drawn like the other heads
+    item_model("skull_piglin", {"parent": "item/skull"})
+
+
 def expand_variants(js, props):
     """Add properties a modern blockstate leaves out: every variant is copied for each value
     (keys sorted by property name, the way 1.12 writes them)."""
@@ -1099,7 +1157,7 @@ FLAT_112 = {"stone": ("stone", 0), "granite": ("stone", 1), "polished_granite": 
             "cobblestone_stairs": ("stone_stairs", 0), "cobblestone_wall": ("cobblestone_wall", 0),
             "mossy_cobblestone_wall": ("cobblestone_wall", 1),
             # 1.20's plain stone slab and stairs: 1.12 uses these names for other blocks
-            "stone_slab": None, "stone_stairs": None}
+            "stone_slab": ("aero_stone_slab", 0), "stone_stairs": ("aero_stone_stairs", 0)}
 
 
 def make_stonecutting_11():
@@ -2606,6 +2664,27 @@ def make_recipes():
     shaped("smooth_sandstone_stairs", ["#  ", "## ", "###"], {"#": it("smooth_sandstone")}, "smooth_sandstone_stairs", 4)
     shaped("smooth_sandstone_slab", ["###"], {"#": it("smooth_sandstone")}, "smooth_sandstone_slab", 6)
     shaped("sandstone_wall", ["###", "###"], {"#": it("sandstone", 0)}, "sandstone_wall", 6)
+    # ---- batch 14 ----
+    wall_of = {"brick": it("brick_block"), "stone_brick": it("stonebrick", 0), "mossy_stone_brick": it("stonebrick", 1),
+               "nether_brick": it("nether_brick"), "red_nether_brick": it("red_nether_brick"),
+               "end_stone_brick": it("end_bricks"), "prismarine": it("prismarine", 0),
+               "red_sandstone": it("red_sandstone", 0)}
+    for w, src in wall_of.items():
+        shaped(w + "_wall", ["###", "###"], {"#": src}, w + "_wall", 6)
+    shape_of = {"mossy_stone_brick": it("stonebrick", 1), "end_stone_brick": it("end_bricks"),
+                "red_nether_brick": it("red_nether_brick"), "prismarine": it("prismarine", 0),
+                "prismarine_brick": it("prismarine", 1), "dark_prismarine": it("prismarine", 2),
+                "smooth_quartz": it("smooth_quartz"), "smooth_red_sandstone": it("smooth_red_sandstone"),
+                "cut_sandstone": it("sandstone", 2), "cut_red_sandstone": it("red_sandstone", 2)}
+    for sh, src in shape_of.items():
+        if sh in BATCH14_STAIRS:
+            shaped(sh + "_stairs", ["#  ", "## ", "###"], {"#": src}, sh + "_stairs", 4)
+        shaped(sh + "_slab", ["###"], {"#": src}, sh + "_slab", 6)
+    shaped("quartz_bricks", ["##", "##"], {"#": it("quartz_block", 0)}, "quartz_bricks", 4)
+    shaped("aero_stone_stairs", ["#  ", "## ", "###"], {"#": it("stone", 0)}, "aero_stone_stairs", 4)
+    shaped("chiseled_nether_bricks", ["#", "#"], {"#": it("stone_slab", 6)}, "chiseled_nether_bricks")
+    shaped("calibrated_sculk_sensor", [" # ", "#X#"], {"#": it("amethyst_shard"), "X": it("sculk_sensor")},
+           "calibrated_sculk_sensor")
     for pat, extra in (("flower", it("red_flower", 8)), ("creeper", it("skull", 4)), ("skull", it("skull", 1)),
                        ("mojang", it("golden_apple", 1))):
         shapeless(pat + "_banner_pattern", [it("paper"), extra], pat + "_banner_pattern")
@@ -2746,6 +2825,40 @@ def patch_vanilla_cobblestone_recipes():
                 f.write("\n")
         patched.append(name)
     return patched
+
+
+def patch_vanilla_recipes_14():
+    """1.20's versions of the 1.12 recipes the batch 14 blocks would clash with: the nether brick fence (now
+    nether bricks and nether brick items, so 6 nether bricks make the wall), and the stone brick, sandstone and
+    red sandstone slabs (no longer from mossy stone bricks or cut sandstone, which have their own slabs)."""
+    fixed = {
+        "nether_brick_fence": {"type": "crafting_shaped", "pattern": ["W#W", "W#W"],
+                               "key": {"W": {"item": "minecraft:nether_brick"}, "#": {"item": "minecraft:netherbrick"}},
+                               "result": {"item": "minecraft:nether_brick_fence", "count": 6}},
+        "stone_brick_slab": {"type": "crafting_shaped", "pattern": ["###"],
+                             "key": {"#": {"item": "minecraft:stonebrick", "data": 0}},
+                             "result": {"item": "minecraft:stone_slab", "data": 5, "count": 6}},
+        "sandstone_slab": {"type": "crafting_shaped", "pattern": ["###"],
+                           "key": {"#": [{"item": "minecraft:sandstone", "data": 0},
+                                         {"item": "minecraft:sandstone", "data": 1}]},
+                           "result": {"item": "minecraft:stone_slab", "data": 1, "count": 6}},
+        # (1.20: stone makes the stone slab; smooth stone the smooth stone slab, a recipe of batch 11)
+        "stone_slab": {"type": "crafting_shaped", "pattern": ["###"],
+                       "key": {"#": {"item": "minecraft:stone", "data": 0}},
+                       "result": {"item": "minecraft:aero_stone_slab", "data": 0, "count": 6}},
+        "red_sandstone_slab": {"type": "crafting_shaped", "pattern": ["###"],
+                               "key": {"#": [{"item": "minecraft:red_sandstone", "data": 0},
+                                             {"item": "minecraft:red_sandstone", "data": 1}]},
+                               "result": {"item": "minecraft:stone_slab2", "data": 0, "count": 6}}}
+    for name, js in fixed.items():
+        old = read_json("recipes/%s.json" % name)
+        js = dict(js)
+        if "group" in old:
+            js["group"] = old["group"]
+        with open(path("recipes/%s.json" % name), "w") as f:
+            json.dump(js, f, indent=2)
+            f.write("\n")
+    return sorted(fixed)
 
 
 # ----------------------------------------------------------------------------
@@ -2945,6 +3058,30 @@ def make_lang():
           "block.minecraft.ominous_banner=\u00a76Ominous Banner", "entity.Villager.mason=Mason", "entity.Allay.name=Allay",
           "tile.smoothSandstoneStairs.name=Smooth Sandstone Stairs", "tile.smoothSandstoneSlab.name=Smooth Sandstone Slab",
           "tile.sandstoneWall.name=Sandstone Wall", "tile.smoothSandstone.name=Smooth Sandstone",
+          # batch 14 (and 1.12's "smooth" sandstones are 1.20's cut sandstones)
+          "tile.sandStone.smooth.name=Cut Sandstone", "tile.redSandStone.smooth.name=Cut Red Sandstone",
+          "tile.brickWall.name=Brick Wall", "tile.stoneBrickWall.name=Stone Brick Wall",
+          "tile.mossyStoneBrickWall.name=Mossy Stone Brick Wall", "tile.netherBrickWall.name=Nether Brick Wall",
+          "tile.redNetherBrickWall.name=Red Nether Brick Wall", "tile.endStoneBrickWall.name=End Stone Brick Wall",
+          "tile.prismarineWall.name=Prismarine Wall", "tile.redSandstoneWall.name=Red Sandstone Wall",
+          "tile.mossyStoneBrickStairs.name=Mossy Stone Brick Stairs", "tile.endStoneBrickStairs.name=End Stone Brick Stairs",
+          "tile.redNetherBrickStairs.name=Red Nether Brick Stairs", "tile.prismarineStairs.name=Prismarine Stairs",
+          "tile.prismarineBrickStairs.name=Prismarine Brick Stairs", "tile.darkPrismarineStairs.name=Dark Prismarine Stairs",
+          "tile.smoothQuartzStairs.name=Smooth Quartz Stairs",
+          "tile.smoothRedSandstoneStairs.name=Smooth Red Sandstone Stairs",
+          "tile.mossyStoneBrickSlab.name=Mossy Stone Brick Slab", "tile.endStoneBrickSlab.name=End Stone Brick Slab",
+          "tile.redNetherBrickSlab.name=Red Nether Brick Slab", "tile.prismarineSlab.name=Prismarine Slab",
+          "tile.prismarineBrickSlab.name=Prismarine Brick Slab", "tile.darkPrismarineSlab.name=Dark Prismarine Slab",
+          "tile.smoothQuartzSlab.name=Smooth Quartz Slab", "tile.smoothRedSandstoneSlab.name=Smooth Red Sandstone Slab",
+          "tile.cutSandstoneSlab.name=Cut Sandstone Slab", "tile.cutRedSandstoneSlab.name=Cut Red Sandstone Slab",
+          "tile.smoothQuartz.name=Smooth Quartz Block", "tile.smoothRedSandstone.name=Smooth Red Sandstone",
+          "tile.quartzBricks.name=Quartz Bricks", "tile.crackedNetherBricks.name=Cracked Nether Bricks",
+          "tile.chiseledNetherBricks.name=Chiseled Nether Bricks", "item.skull.piglin.name=Piglin Head",
+          "tile.calibratedSculkSensor.name=Calibrated Sculk Sensor",
+          "tile.aeroStoneStairs.name=Stone Stairs", "tile.aeroStoneSlab.name=Stone Slab",
+          "tile.stoneSlab.stone.name=Smooth Stone Slab",
+          "entity.WanderingTrader.name=Wandering Trader", "entity.TraderLlama.name=Trader Llama",
+          "gameRule.doTraderSpawning=Spawn Wandering Traders",
           "death.attack.sonic_boom=%1$s was obliterated by a sonically-charged shriek",
           "death.attack.sonic_boom.player=%1$s was obliterated by a sonically-charged shriek while trying to escape %2$s",
           "instrument.minecraft.ponder_goat_horn=Ponder", "instrument.minecraft.sing_goat_horn=Sing",
@@ -3129,6 +3266,7 @@ def main():
     make_batch11c()
     make_batch11d()
     make_batch12()
+    make_batch14()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)
@@ -3140,6 +3278,7 @@ def main():
     oak_sign_recipe()
     patched = patch_vanilla_plank_recipes()
     print("Vanilla recipes that now also take cobbled deepslate: %s" % ", ".join(patch_vanilla_cobblestone_recipes()))
+    print("Vanilla recipes changed to 1.20's (batch 14): %s" % ", ".join(patch_vanilla_recipes_14()))
     dyed = patch_dye_recipes()
     print("Recipes that now also take 1.20's blue/white/black/brown dye: %d (%s)" % (len(dyed), ", ".join(dyed)))
     n = make_lang()

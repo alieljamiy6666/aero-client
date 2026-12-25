@@ -37,6 +37,7 @@ public class GameRules {
 		this.addGameRule("doPatrolSpawning", "true", GameRules.ValueType.BOOLEAN_VALUE);
 		this.addGameRule("disableRaids", "false", GameRules.ValueType.BOOLEAN_VALUE);
 		this.addGameRule("doWardenSpawning", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("doTraderSpawning", "true", GameRules.ValueType.BOOLEAN_VALUE);
 	}
 
 	public void addGameRule(String key, String value, GameRules.ValueType type) {
