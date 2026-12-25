@@ -13,6 +13,46 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.8.0] - 2026-12-25
+
+Batch 6 of the 20 new ideas: Replays. That's all 20 ideas.
+
+### Added
+- **Instant Replay** (F7): Aero Client always keeps the last 30 seconds of
+  what happened around you (you, other players and mobs within 32 blocks,
+  and the blocks that changed), ready to watch. Save the clip from the
+  viewer to keep it.
+- **Recordings** (F8, or Replays in the pause menu): record up to 5 minutes
+  and watch it again later. A small red "REC" shows while recording.
+- **The replay viewer**: play and pause, 5 seconds back or ahead, a timeline
+  to jump anywhere, speeds from 1/4x to 4x, and three cameras: You (what
+  you saw), Around You (circling you, like Photo Mode) and Free (fly with
+  W A S D, R and F). The free camera works only in your own worlds; on
+  servers and friends' worlds the camera stays with you, so replays can't
+  be used to look around them. The real players and mobs are hidden while
+  you watch, the blocks change back and forth with the replay, and
+  everything is put back when you stop. Your own singleplayer world waits
+  while you watch.
+- **Save as Video** (browser): plays the replay from the start and saves it
+  as a WebM video in your downloads (made by the browser on your computer).
+- Replays are saved in this browser and play in the world they were
+  recorded in (the world itself isn't copied, so they stay small: 16
+  seconds took 3 KB).
+
+### Fixed
+- Replays don't start recording in the first two seconds after joining
+  (before the world says where you are, you'd be at the spawn).
+- Daily Challenges worked out today's date many times a tick, which is slow
+  in the browser; now once a second.
+
+### Tests
+- Desktop self-test "replay" run: walked with a pretend controller, built a
+  gold pillar; the last 30 seconds had you, the mobs and the pillar's
+  blocks; watching from the start the pillar was gone and at the end it was
+  back; all three cameras; Save Clip; after watching the pillar was still
+  there and the camera back on you; the saved clip opened again; a
+  recording was saved.
+
 ## [3.7.0] - 2026-12-25
 
 Batch 5 of the 20 new ideas: Fun and look.

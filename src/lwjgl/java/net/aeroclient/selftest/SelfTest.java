@@ -187,6 +187,7 @@ public final class SelfTest {
 		m.put("Skin Editor", () -> new net.aeroclient.gui.AeroSkinEditorScreen(p));
 		m.put("Build Tools (no world)", () -> new net.aeroclient.world.AeroBuildToolsScreen(p));
 		m.put("Challenges", () -> new net.aeroclient.challenges.AeroChallengesScreen(p));
+		m.put("Replays", () -> new net.aeroclient.replay.AeroReplaysScreen(p));
 		m.put("Challenges (event)", () -> new net.aeroclient.challenges.AeroChallengesScreen(p, true));
 		m.put("Photo preview", () -> new net.aeroclient.photo.AeroPhotoPreviewScreen(new net.aeroclient.photo.AeroPhotoModeScreen(),
 				new byte[160 * 90 * 3], 160, 90));
@@ -339,6 +340,10 @@ public final class SelfTest {
 			then(() -> log("DONE: " + problems + " problems"));
 			pause(20);
 			then(() -> mc.shutdown());
+			return;
+		}
+		if ("replay".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=replay: Batch 6, alone)
+			ReplayTest.plan();
 			return;
 		}
 		if ("fun".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=fun: Batch 5, alone)

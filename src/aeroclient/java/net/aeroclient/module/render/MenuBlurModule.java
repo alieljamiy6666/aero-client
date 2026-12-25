@@ -43,7 +43,8 @@ public class MenuBlurModule extends Module {
 		Minecraft mc = Minecraft.getMinecraft();
 		GuiScreen s = mc.currentScreen;
 		if (s == null || mc.world == null || s instanceof GuiChat || s instanceof HudEditorScreen
-				|| s instanceof net.aeroclient.photo.AeroPhotoModeScreen) { // (Photo Mode shows the world sharp)
+				|| s instanceof net.aeroclient.photo.AeroPhotoModeScreen // (Photo Mode and Replays show the world sharp)
+				|| s instanceof net.aeroclient.replay.AeroReplayScreen) {
 			return false;
 		}
 		return this.inventories.isOn() || !(s instanceof GuiContainer);

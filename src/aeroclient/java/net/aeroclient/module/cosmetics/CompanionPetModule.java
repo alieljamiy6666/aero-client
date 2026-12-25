@@ -57,6 +57,9 @@ public class CompanionPetModule extends Module {
 	}
 
 	private void draw(float partialTicks) {
+		if (net.aeroclient.replay.ReplayViewer.active()) {
+			return; // (not in replays: it would float where you are now)
+		}
 		if (this.mc.player == null || (this.mc.gameSettings.thirdPersonView == 0 && !this.firstPerson.isOn())) {
 			return;
 		}

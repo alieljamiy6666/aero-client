@@ -55,10 +55,19 @@ public final class SeasonalEvent {
 		return this.challenges;
 	}
 
+	private static int[] cachedToday;
+	private static long cachedAt;
+
 	private static int[] today() {
+		long now = System.currentTimeMillis();
+		if (cachedToday != null && now - cachedAt < 1000L && now >= cachedAt) {
+			return cachedToday; // (asked many times a tick: working out the date is slow in the browser)
+		}
 		Calendar c = Calendar.getInstance();
-		c.setTimeInMillis(System.currentTimeMillis());
-		return new int[] { c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH) };
+		c.setTimeInMillis(now);
+		cachedToday = new int[] { c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH) };
+		cachedAt = now;
+		return cachedToday;
 	}
 
 	private boolean on(int m, int d) {

@@ -387,6 +387,6 @@ Six batches, each tested in every browser, glitch-checked and released:
 | 3. Friends | 3.5.0 | #4 Shared waypoints, #5 Host World game modes, #6 Party mini-games | done |
 | 4. Building | 3.6.0 | #10 Creative build tools (your own worlds only), #11 Item guide, #20 Skin editor | done |
 | 5. Fun and look | 3.7.0 | #8 Photo mode (no freecam), #9 Daily challenges, #18 Seasonal events, #19 Accessibility pack, #3 Controller support | done |
-| 6. Replay | 3.8.0 | #7 Replay recorder and editor (the free camera only while watching a replay) | next |
+| 6. Replay | 3.8.0 | #7 Replay recorder and editor (the free camera only while watching a replay, and only in your own worlds) | done |
 
 Then a full bug hunt.

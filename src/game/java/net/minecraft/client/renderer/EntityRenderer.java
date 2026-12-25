@@ -967,6 +967,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		}
 
 		net.aeroclient.input.Controller.frame(); // Aero Client: controller support
+		net.aeroclient.replay.ReplayViewer.frame(); // Aero Client: Replays move the ghosts
 
 		if (!this.mc.skipRenderWorld) {
 			anaglyphEnable = this.mc.gameSettings.anaglyph;
@@ -1005,7 +1006,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 //                    }
 				}
 				final boolean b = !this.mc.gameSettings.hideGUI || this.mc.currentScreen != null;
-				final boolean hud = b && !net.aeroclient.photo.PhotoMode.active(); // Aero Client: Photo Mode, only the world
+				final boolean hud = b && !net.aeroclient.photo.PhotoMode.active() // Aero Client: Photo Mode, only the world
+						&& !net.aeroclient.replay.ReplayViewer.active(); // and Replays
 				if(b) {
 					this.setupOverlayRendering();
 					GlStateManager.alphaFunc(RealOpenGLEnums.GL_GREATER, 0.1F);
@@ -1103,7 +1105,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					throw new ReportedException(crashreport);
 				}
 			}
-			net.aeroclient.toast.Toasts.render(l, i1); // Aero Client: pop-up notifications, over the game and menus
+			if (!net.aeroclient.replay.AeroReplayScreen.recordingVideo()) { // (not in a replay video)
+				net.aeroclient.toast.Toasts.render(l, i1); // Aero Client: pop-up notifications, over the game and menus
+			}
 		}
 	}
 

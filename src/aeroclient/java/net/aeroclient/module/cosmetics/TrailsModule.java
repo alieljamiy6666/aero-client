@@ -40,6 +40,9 @@ public class TrailsModule extends Module {
 	}
 
 	private void tick() {
+		if (net.aeroclient.replay.ReplayViewer.active()) {
+			return; // (no trail while watching a replay)
+		}
 		if (this.mc.player == null || this.mc.world == null || this.mc.isGamePaused() || this.mc.player.isInvisible()) {
 			return;
 		}

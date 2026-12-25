@@ -356,6 +356,9 @@ public abstract class World implements IBlockAccess {
 			if (iblockstate == null) {
 				return false;
 			} else {
+				if (this.isRemote) {
+					net.aeroclient.replay.ReplayRecorder.blockChanged(pos, iblockstate, newState); // Aero Client: Replays
+				}
 				if (newState.getLightOpacity() != iblockstate.getLightOpacity()
 						|| newState.getLightValue() != iblockstate.getLightValue()) {
 					this.checkLight(pos);

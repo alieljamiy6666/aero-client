@@ -330,6 +330,16 @@ public class AeroExtras {
 	public static void setKeepAwake(boolean on) {
 	}
 
+	/** Replays, Save as Video: false (only the browser version makes videos). */
+	public static boolean videoStart(int fps) {
+		return false;
+	}
+
+	/** Replays, Save as Video: false. */
+	public static boolean videoStop(String fileName) {
+		return false;
+	}
+
 	/** Read Chat Aloud: "none" (this version has no voices). */
 	public static String speak(String text, float rate) {
 		return "none";

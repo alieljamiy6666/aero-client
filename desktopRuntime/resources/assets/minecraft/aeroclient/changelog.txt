@@ -2,6 +2,12 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.8.0 | Replays
++ Instant Replay: F7 watches the last 30 seconds (save the clip to keep it)
++ Recordings: F8 records up to 5 minutes (Replays in the pause menu)
++ Replay viewer: timeline, speeds, cameras (free camera in your own worlds only)
++ Save a replay as a video (browser)
+
 # 3.7.0 | Fun and look
 + Photo Mode (F6): a camera around you, with looks and frames
 + Daily Challenges: 3 a day, streaks and badges (main menu, Challenges)

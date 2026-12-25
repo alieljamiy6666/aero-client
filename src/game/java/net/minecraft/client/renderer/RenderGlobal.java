@@ -567,6 +567,9 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 								/ 16];
 				if (!classinheritancemultimap.isEmpty()) {
 					for (Entity entity2 : classinheritancemultimap) {
+						if (net.aeroclient.replay.ReplayViewer.hidden(entity2)) {
+							continue; // Aero Client: Replays show only who was there
+						}
 						boolean shouldRender = this.renderManager.shouldRender(entity2, camera, d0, d1, d2)
 								|| entity2.isRidingOrBeingRiddenBy(this.mc.player);
 

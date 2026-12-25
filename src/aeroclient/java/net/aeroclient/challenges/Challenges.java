@@ -120,13 +120,22 @@ public final class Challenges {
 
 	// ---------------- dates ----------------
 
+	private static long cachedDay = -1, cachedAt;
+	private static Challenge[] cachedToday;
+	private static long cachedTodayDay = -1;
+
 	/** Today's number, counting days in your own time zone (so challenges change at your midnight). */
 	public static long dayNumber() {
-		Calendar c = Calendar.getInstance();
 		long now = System.currentTimeMillis();
+		if (cachedDay >= 0 && now - cachedAt < 1000L && now >= cachedAt) {
+			return cachedDay; // (asked many times a tick: working out the date is slow in the browser)
+		}
+		Calendar c = Calendar.getInstance();
 		c.setTimeInMillis(now);
 		long offset = c.get(Calendar.ZONE_OFFSET) + c.get(Calendar.DST_OFFSET);
-		return Math.floorDiv(now + offset, 86400000L);
+		cachedDay = Math.floorDiv(now + offset, 86400000L);
+		cachedAt = now;
+		return cachedDay;
 	}
 
 	/** Milliseconds until the next challenges. */
@@ -141,6 +150,9 @@ public final class Challenges {
 	/** Today's three challenges. */
 	public static Challenge[] today() {
 		long day = dayNumber();
+		if (day == cachedTodayDay && cachedToday != null) {
+			return cachedToday;
+		}
 		Random r = new Random(day * 7919L + 17L);
 		Challenge[] out = new Challenge[3];
 		for (int i = 0; i < 3; i++) {
@@ -149,6 +161,8 @@ public final class Challenges {
 		if (out[0].goal == out[1].goal) { // (walk 1 km and walk 3 km on the same day would be the same thing)
 			out[1] = DAILY[1][0];
 		}
+		cachedToday = out;
+		cachedTodayDay = day;
 		return out;
 	}
 

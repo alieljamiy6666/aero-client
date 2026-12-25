@@ -22,6 +22,9 @@ public class HideHandModule extends Module {
 
 	/** True if the first-person hand and item shouldn't be drawn this frame. */
 	public static boolean hide() {
+		if (net.aeroclient.replay.ReplayViewer.active()) {
+			return true; // (watching a replay: the camera isn't your hand)
+		}
 		if (instance == null || !instance.isEnabled() || instance.mc.player == null) {
 			return false;
 		}

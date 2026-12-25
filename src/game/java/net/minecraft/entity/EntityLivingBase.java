@@ -2301,6 +2301,9 @@ public abstract class EntityLivingBase extends Entity {
 	}
 
 	protected void collideWithEntity(Entity entityIn) {
+		if (net.aeroclient.replay.ReplayViewer.isGhost(entityIn) || net.aeroclient.replay.ReplayViewer.isGhost(this)) {
+			return; // Aero Client: replay ghosts don't push anyone
+		}
 		entityIn.applyEntityCollision(this);
 	}
 

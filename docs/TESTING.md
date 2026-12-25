@@ -847,3 +847,15 @@ browser version runs the worker separately and isn't affected.
 | Controller (a pretend controller) | left stick walked 4 blocks, right stick turned 84 degrees, X opened the inventory, the menu cursor moved, B closed it |
 | New screens at 8 sizes | 46 screens, buttons fit and don't overlap (the narrow photo preview was fixed) |
 | Pictures | the 1720 x 830 test screen; every picture checked for glitched blocks |
+
+## Version 3.8.0: Replays
+
+| What | Result |
+| --- | --- |
+| Instant Replay (desktop "replay" run) | 14 s kept, with you, the mobs and the gold pillar's 3 block changes |
+| Watching | at the start the pillar is gone, at the end it's back; ghosts of you and the mobs move as recorded; the real ones are hidden |
+| Cameras | You, Around You and Free (own world) all draw the world and the ghosts |
+| After watching | the pillar is still there, the camera is back on you, the HUD is back |
+| Saving | Save Clip keeps it (3 KB); it opens again from Replays; an F8-style recording is saved |
+| Found and fixed while testing | the first seconds after joining recorded you at the spawn; ghosts that walked into another chunk weren't drawn; the menu blur and the pet showed in replays |
+

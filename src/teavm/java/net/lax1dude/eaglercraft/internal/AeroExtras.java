@@ -702,6 +702,34 @@ public class AeroExtras {
 	public static native void setKeepAwake(boolean on);
 
 	/**
+	 * Replays, Save as Video: starts recording the game's picture (true if it started; the browser makes a WebM
+	 * video, nothing leaves the computer).
+	 */
+	@JSBody(params = { "fps" }, script = "if (window.__aeroVideoRec) { return true; } if (!window.MediaRecorder) { return false; } var canvasList = docu"
+			+ "ment.getElementsByTagName(\"canvas\"); var gameCanvas = null; var biggestArea = 0; for (var canvasIndex = 0; c"
+			+ "anvasIndex < canvasList.length; canvasIndex++) { var oneCanvas = canvasList[canvasIndex]; var canvasArea = one"
+			+ "Canvas.width * oneCanvas.height; if (canvasArea > biggestArea && oneCanvas.captureStream) { biggestArea = canv"
+			+ "asArea; gameCanvas = oneCanvas; } } if (!gameCanvas) { return false; } var videoTypes = [\"video/webm;codecs=v"
+			+ "p9\", \"video/webm;codecs=vp8\", \"video/webm\"]; var videoMime = \"\"; for (var typeIndex = 0; typeIndex < vi"
+			+ "deoTypes.length; typeIndex++) { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(videoTypes["
+			+ "typeIndex])) { videoMime = videoTypes[typeIndex]; break; } } try { var videoStream = gameCanvas.captureStream("
+			+ "fps); var videoRec = new MediaRecorder(videoStream, videoMime ? { mimeType: videoMime, videoBitsPerSecond: 600"
+			+ "0000 } : {}); var videoChunks = []; videoRec.ondataavailable = function (videoEvt) { if (videoEvt.data && vide"
+			+ "oEvt.data.size > 0) { videoChunks.push(videoEvt.data); } }; videoRec.onstop = function () { var videoBlob = ne"
+			+ "w Blob(videoChunks, { type: \"video/webm\" }); var videoUrl = URL.createObjectURL(videoBlob); var videoLink = "
+			+ "document.createElement(\"a\"); videoLink.href = videoUrl; videoLink.download = window.__aeroVideoName || \"aer"
+			+ "o-replay.webm\"; document.body.appendChild(videoLink); videoLink.click(); document.body.removeChild(videoLink)"
+			+ "; setTimeout(function () { URL.revokeObjectURL(videoUrl); }, 60000); videoStream.getTracks().forEach(function "
+			+ "(videoTrack) { videoTrack.stop(); }); }; videoRec.start(1000); window.__aeroVideoRec = videoRec; return true; "
+			+ "} catch (videoErr) { window.__aeroVideoRec = null; return false; }")
+	public static native boolean videoStart(int fps);
+
+	/** Replays, Save as Video: stops and downloads the video with this file name (false if none was recording). */
+	@JSBody(params = { "fileName" }, script = "var videoNow = window.__aeroVideoRec; window.__aeroVideoRec = null; if (!videoNow) { return false; } window.__"
+			+ "aeroVideoName = fileName; try { videoNow.stop(); return true; } catch (stopErr) { return false; }")
+	public static native boolean videoStop(String fileName);
+
+	/**
 	 * Read Chat Aloud: says the text with a voice that's on this computer (never an online voice, so nothing is sent
 	 * anywhere). "ok", "busy" (too many waiting), "loading" (voices not ready yet), "online-only" (this computer has
 	 * no offline voice) or "none" (no speech in this browser).
