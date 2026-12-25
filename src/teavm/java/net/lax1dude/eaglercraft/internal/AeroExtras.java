@@ -710,18 +710,20 @@ public class AeroExtras {
 			+ "anvasIndex < canvasList.length; canvasIndex++) { var oneCanvas = canvasList[canvasIndex]; var canvasArea = one"
 			+ "Canvas.width * oneCanvas.height; if (canvasArea > biggestArea && oneCanvas.captureStream) { biggestArea = canv"
 			+ "asArea; gameCanvas = oneCanvas; } } if (!gameCanvas) { return false; } var videoTypes = [\"video/webm;codecs=v"
-			+ "p9\", \"video/webm;codecs=vp8\", \"video/webm\"]; var videoMime = \"\"; for (var typeIndex = 0; typeIndex < vi"
-			+ "deoTypes.length; typeIndex++) { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(videoTypes["
-			+ "typeIndex])) { videoMime = videoTypes[typeIndex]; break; } } try { var videoStream = gameCanvas.captureStream("
-			+ "fps); var videoRec = new MediaRecorder(videoStream, videoMime ? { mimeType: videoMime, videoBitsPerSecond: 600"
-			+ "0000 } : {}); var videoChunks = []; videoRec.ondataavailable = function (videoEvt) { if (videoEvt.data && vide"
-			+ "oEvt.data.size > 0) { videoChunks.push(videoEvt.data); } }; videoRec.onstop = function () { var videoBlob = ne"
-			+ "w Blob(videoChunks, { type: \"video/webm\" }); var videoUrl = URL.createObjectURL(videoBlob); var videoLink = "
-			+ "document.createElement(\"a\"); videoLink.href = videoUrl; videoLink.download = window.__aeroVideoName || \"aer"
-			+ "o-replay.webm\"; document.body.appendChild(videoLink); videoLink.click(); document.body.removeChild(videoLink)"
-			+ "; setTimeout(function () { URL.revokeObjectURL(videoUrl); }, 60000); videoStream.getTracks().forEach(function "
-			+ "(videoTrack) { videoTrack.stop(); }); }; videoRec.start(1000); window.__aeroVideoRec = videoRec; return true; "
-			+ "} catch (videoErr) { window.__aeroVideoRec = null; return false; }")
+			+ "p9\", \"video/webm;codecs=vp8\", \"video/webm\", \"video/mp4;codecs=avc1\", \"video/mp4\"]; var videoMime = \""
+			+ "\"; for (var typeIndex = 0; typeIndex < videoTypes.length; typeIndex++) { if (MediaRecorder.isTypeSupported &&"
+			+ " MediaRecorder.isTypeSupported(videoTypes[typeIndex])) { videoMime = videoTypes[typeIndex]; break; } } try { v"
+			+ "ar videoStream = gameCanvas.captureStream(fps); var videoRec = new MediaRecorder(videoStream, videoMime ? { mi"
+			+ "meType: videoMime, videoBitsPerSecond: 6000000 } : {}); var videoChunks = []; videoRec.ondataavailable = funct"
+			+ "ion (videoEvt) { if (videoEvt.data && videoEvt.data.size > 0) { videoChunks.push(videoEvt.data); } }; videoRec"
+			+ ".onstop = function () { var videoType = videoRec.mimeType || videoMime || \"video/webm\"; var videoBlob = new "
+			+ "Blob(videoChunks, { type: videoType.split(\";\")[0] }); var videoName = window.__aeroVideoName || \"aero-repla"
+			+ "y.webm\"; if (videoType.indexOf(\"mp4\") >= 0) { videoName = videoName.replace(/\\.webm$/, \".mp4\"); } var vi"
+			+ "deoUrl = URL.createObjectURL(videoBlob); var videoLink = document.createElement(\"a\"); videoLink.href = video"
+			+ "Url; videoLink.download = videoName; document.body.appendChild(videoLink); videoLink.click(); document.body.re"
+			+ "moveChild(videoLink); setTimeout(function () { URL.revokeObjectURL(videoUrl); }, 60000); videoStream.getTracks"
+			+ "().forEach(function (videoTrack) { videoTrack.stop(); }); }; videoRec.start(1000); window.__aeroVideoRec = vid"
+			+ "eoRec; return true; } catch (videoErr) { window.__aeroVideoRec = null; return false; }")
 	public static native boolean videoStart(int fps);
 
 	/** Replays, Save as Video: stops and downloads the video with this file name (false if none was recording). */

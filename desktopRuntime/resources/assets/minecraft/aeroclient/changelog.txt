@@ -2,6 +2,10 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.8.2 | More fixes
+x Turning off Bigger Text puts your own GUI scale back
+x Save as Video works in Safari (saves an MP4)
+
 # 3.8.1 | Bug fixes
 + Photo button in the pause menu (for Chromebooks, where F6 is hard to press)
 x Replays no longer undo blocks that changed while you watched

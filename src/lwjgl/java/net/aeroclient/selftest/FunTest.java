@@ -37,6 +37,7 @@ final class FunTest {
 	private static long placedBefore;
 	private static double startX, startZ;
 	private static float startYaw;
+	private static int scaleBefore;
 
 	private FunTest() {
 	}
@@ -174,6 +175,26 @@ final class FunTest {
 			mc.displayGuiScreen(null);
 		});
 		pause(4);
+		// Bigger Text sets the GUI scale to Auto, and turning it off puts your own scale back
+		then(() -> {
+			scaleBefore = mc.gameSettings.guiScale;
+			mc.gameSettings.guiScale = 2;
+			AeroClient.MODULES.getModule("Accessibility").setEnabled(true);
+			setting("Accessibility", "Bigger Text", true);
+		});
+		pause(3);
+		then(() -> {
+			expect("Bigger Text sets the GUI scale to Auto", mc.gameSettings.guiScale == 0);
+			setting("Accessibility", "Bigger Text", false);
+		});
+		pause(3);
+		then(() -> {
+			expect("turning Bigger Text off puts the GUI scale back", mc.gameSettings.guiScale == 2);
+			AeroClient.MODULES.getModule("Accessibility").setEnabled(false);
+			mc.gameSettings.guiScale = scaleBefore;
+			mc.gameSettings.saveOptions();
+		});
+		pause(3);
 
 		// Controller: a pretend controller walks, looks, jumps, opens the inventory and closes it
 		then(() -> {

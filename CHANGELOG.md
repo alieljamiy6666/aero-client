@@ -13,6 +13,17 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.8.2] - 2026-12-25
+
+More fixes from the bug hunt.
+
+### Fixed
+- **Bigger Text** (Accessibility) set the GUI scale to Auto and never put it
+  back. Turning it off (or the whole module) now brings back the GUI scale
+  you had before.
+- **Save as Video** in replays didn't work in Safari (and on iPads), which
+  can't make WebM videos. It now saves an MP4 there.
+
 ## [3.8.1] - 2026-12-25
 
 Bug fixes from the bug hunt after all 20 ideas.

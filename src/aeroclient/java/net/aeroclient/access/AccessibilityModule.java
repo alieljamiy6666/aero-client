@@ -37,10 +37,13 @@ public class AccessibilityModule extends Module {
 			"Also read messages from Aero friends and your party.", true));
 	private final NumberSetting speed = add(new NumberSetting("Reading Speed", "How fast the voice talks (1 is normal).",
 			1.0, 0.5, 2.0, 0.1));
+	/** Hidden: the GUI scale you had before Bigger Text set it to Auto (0 = none), put back when it's turned off. */
+	private final NumberSetting scaleBefore = add(new NumberSetting("GUI Scale Before Bigger Text", "", 0, 0, 10, 1));
 
 	public AccessibilityModule() {
 		super("Accessibility", "Easy-read text, bigger text, high-contrast menus and reading chat aloud.", Category.MISC, 0);
 		instance = this;
+		this.scaleBefore.visibleWhen(() -> false);
 		listen(net.aeroclient.event.TickEvent.class, e -> tickApply());
 		listen(ChatReceiveEvent.class, e -> {
 			if (!e.isCancelled() && e.getMessage() != null) {
@@ -85,6 +88,27 @@ public class AccessibilityModule extends Module {
 		highContrast = false;
 		Theme.themeChanged();
 		ReadAloud.stop();
+		restoreScale();
+	}
+
+	/** Bigger Text was turned off: the GUI scale you had before comes back. */
+	private void restoreScale() {
+		int before = this.scaleBefore.getInt();
+		if (before > 0) {
+			this.scaleBefore.set(0.0D);
+			if (this.mc.gameSettings.guiScale == 0) {
+				setScale(before);
+			}
+		}
+	}
+
+	private void setScale(int scale) {
+		this.mc.gameSettings.guiScale = scale;
+		this.mc.gameSettings.saveOptions();
+		ScaledResolution sr = this.mc.scaledResolution = new ScaledResolution(this.mc);
+		if (this.mc.currentScreen != null) {
+			this.mc.currentScreen.setWorldAndResolution(this.mc, sr.getScaledWidth(), sr.getScaledHeight());
+		}
 	}
 
 	/** Called when a setting changes too (it's cheap). */
@@ -95,13 +119,13 @@ public class AccessibilityModule extends Module {
 			highContrast = hc;
 			Theme.themeChanged();
 		}
-		if (this.isEnabled() && this.bigger.isOn() && this.mc.gameSettings.guiScale != 0) {
-			this.mc.gameSettings.guiScale = 0; // Auto: the biggest that fits
-			this.mc.gameSettings.saveOptions();
-			ScaledResolution sr = this.mc.scaledResolution = new ScaledResolution(this.mc);
-			if (this.mc.currentScreen != null) {
-				this.mc.currentScreen.setWorldAndResolution(this.mc, sr.getScaledWidth(), sr.getScaledHeight());
+		if (this.isEnabled() && this.bigger.isOn()) {
+			if (this.mc.gameSettings.guiScale != 0) {
+				this.scaleBefore.set((double) this.mc.gameSettings.guiScale); // to put back later
+				setScale(0); // Auto: the biggest that fits
 			}
+		} else {
+			restoreScale();
 		}
 		if (!this.read.isOn()) {
 			ReadAloud.stop();
@@ -113,8 +137,9 @@ public class AccessibilityModule extends Module {
 		if (instance != null) {
 			boolean e = instance.isEnabled() && instance.easy.isOn();
 			boolean h = instance.isEnabled() && instance.contrast.isOn();
-			if (e != easyRead || h != highContrast || (instance.isEnabled() && instance.bigger.isOn()
-					&& instance.mc.gameSettings.guiScale != 0)) {
+			boolean big = instance.isEnabled() && instance.bigger.isOn();
+			if (e != easyRead || h != highContrast || (big && instance.mc.gameSettings.guiScale != 0)
+					|| (!big && instance.scaleBefore.getInt() > 0)) {
 				instance.apply();
 			}
 		}
