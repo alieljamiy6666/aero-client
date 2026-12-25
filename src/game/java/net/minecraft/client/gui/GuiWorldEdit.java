@@ -35,12 +35,13 @@ public class GuiWorldEdit extends GuiScreen {
 		GuiButton guibutton = this.addButton(new GuiButton(3, this.width / 2 - 100, this.height / 4 + 24 + 12,
 				I18n.format("selectWorld.edit.resetIcon")));
 		this.buttonList.add(new GuiButton(4, this.width / 2 - 100, this.height / 4 + 48 + 12,
-				I18n.format("selectWorld.edit.openFolder")));
+				"Download Backup")); // Aero Client: was "Open World Folder", which can't work in a browser
 		this.buttonList.add(new GuiButton(0, this.width / 2 - 100, this.height / 4 + 96 + 12,
 				I18n.format("selectWorld.edit.save")));
 		this.buttonList
 				.add(new GuiButton(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.format("gui.cancel")));
 		guibutton.enabled = this.mc.getSaveLoader().getFile(this.worldId, "icon.png").exists();
+		this.buttonList.get(1).enabled = net.lax1dude.eaglercraft.sp.SingleplayerServerController.isReady(); // Aero Client
 		ISaveFormat isaveformat = this.mc.getSaveLoader();
 		WorldInfo worldinfo = isaveformat.getWorldInfo(this.worldId);
 		String s = worldinfo == null ? "" : worldinfo.getWorldName();
@@ -72,9 +73,9 @@ public class GuiWorldEdit extends GuiScreen {
 				ISaveFormat isaveformat1 = this.mc.getSaveLoader();
 				isaveformat1.getFile(this.worldId, "icon.png").delete();
 				button.enabled = false;
-			} else if (button.id == 4) {
-//                ISaveFormat isaveformat2 = this.mc.getSaveLoader();
-//                OpenGlHelper.openFile(isaveformat2.getFile(this.worldId, "icon.png").getParentFile());
+			} else if (button.id == 4) { // Aero Client: a backup of this world as a file in your downloads
+				String shown = this.nameEdit.getText().trim();
+				net.aeroclient.world.WorldBackup.download(this.lastScreen, this.worldId, shown.isEmpty() ? this.worldId : shown);
 			}
 		}
 	}

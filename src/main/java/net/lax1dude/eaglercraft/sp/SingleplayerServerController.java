@@ -492,6 +492,18 @@ public class SingleplayerServerController {
 		return issuesDetected.contains(issue);
 	}
 	
+	/**
+	 * Aero Client: asks the worker for a copy of a world as a file (IPCPacket05RequestData.REQUEST_LEVEL_EAG for .epk,
+	 * REQUEST_LEVEL_MCA for a vanilla .zip). Stops a running world first. When it is done, isReady() is true again and
+	 * getExportResponse() has the bytes (null if it failed: didLastCallFail()).
+	 */
+	public static void exportWorld(String folderName, byte format) {
+		ensureReady();
+		exportResponse = null;
+		statusState = IntegratedServerState.WORLD_EXPORTING;
+		sendIPCPacket(new IPCPacket05RequestData(folderName, format));
+	}
+
 	public static void importWorld(String name, byte[] data, int format, byte gameRules) {
 		ensureReady();
 		statusState = IntegratedServerState.WORLD_IMPORTING;

@@ -20,7 +20,8 @@ import net.minecraft.client.gui.GuiScreen;
 public class AeroSettingsScreen extends GuiScreen {
 
 	private static final int ID_BUTTONS = 1, ID_BACKGROUND = 2, ID_PREVIEW = 3, ID_DONE = 4, ID_PROFILES = 5,
-			ID_LOW_END = 6, ID_SCREENSHOTS = 7, ID_KEYBINDS = 8, ID_WELCOME = 9, ID_ACCOUNT = 20, ID_MENU_STYLE = 21;
+			ID_LOW_END = 6, ID_SCREENSHOTS = 7, ID_KEYBINDS = 8, ID_WELCOME = 9, ID_ACCOUNT = 20, ID_MENU_STYLE = 21,
+			ID_BUG = 22;
 
 	private final GuiScreen parent;
 	private final Animation.Fader appear = new Animation.Fader(300.0F);
@@ -67,6 +68,8 @@ public class AeroSettingsScreen extends GuiScreen {
 		this.buttonList.add(new GuiButton(ID_WELCOME, cx + 2, y + step * 4, 98, 20, "Welcome Guide..."));
 		int doneY = Math.min((int) (this.panelY + this.panelH) + (compact ? 4 : 6), this.height - 22); // always on the screen
 		this.buttonList.add(new GuiButton(ID_DONE, cx - 100, doneY, 200, 20, "Done"));
+		// in the panel's top corner, so the rows (and where they are) stay the same
+		this.buttonList.add(new GuiButton(ID_BUG, (int) (this.panelX + this.panelW) - 82, (int) this.panelY + 6, 74, 20, "Report Bug"));
 		this.footer = doneY + 20 + 2 <= this.height - 12; // the credit line only where it doesn't touch Done
 	}
 
@@ -140,6 +143,9 @@ public class AeroSettingsScreen extends GuiScreen {
 			break;
 		case ID_WELCOME:
 			this.mc.displayGuiScreen(new AeroWelcomeScreen(this));
+			break;
+		case ID_BUG:
+			this.mc.displayGuiScreen(new AeroBugReportScreen(this));
 			break;
 		case ID_SCREENSHOTS:
 			this.mc.displayGuiScreen(new AeroScreenshotsScreen(this));

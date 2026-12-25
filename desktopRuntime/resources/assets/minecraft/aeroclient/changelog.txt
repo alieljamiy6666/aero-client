@@ -2,6 +2,14 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.3.0 | Safety and Chromebook
++ Report a Bug: copy a report with no private info (Aero Settings, Report Bug)
++ World Backup: download a backup of any world, and get reminded after playing
++ Battery Saver: fewer frames when your Chromebook isn't plugged in
++ Auto-tune: settings that fit your computer, picked by watching your FPS
+* Friendlier crash screens with Copy Report
+x Saving a world as a file works now (it didn't in this 1.12 version)
+
 # 3.2.4 | Host World in the background
 x Host World keeps going when the host or a friend switches to another tab
 

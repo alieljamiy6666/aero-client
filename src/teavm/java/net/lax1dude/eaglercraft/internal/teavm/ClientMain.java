@@ -342,6 +342,12 @@ public class ClientMain {
 		String strAfter = str.toString();
 		
 		String strFinal = strBefore + strAfter;
+		try { // Aero Client: no IPs, server addresses, keys or your names in the report (it gets copied and shared)
+			strBefore = net.aeroclient.util.Privacy.scrub(strBefore);
+			strAfter = net.aeroclient.util.Privacy.scrub(strAfter);
+			strFinal = strBefore + strAfter;
+		}catch(Throwable tt) {
+		}
 		List<String> additionalInfo = new LinkedList<>();
 		try {
 			TeaVMClientConfigAdapter.instance.getHooks().callCrashReportHook(strFinal, additionalInfo::add);
@@ -381,11 +387,16 @@ public class ClientMain {
 			HTMLElement div = doc.createElement("div");
 			img.setAttribute("style", "z-index:100;position:absolute;top:10px;left:calc(50% - 151px);");
 			img.setAttribute("src", crashImageWrapper());
-			div.setAttribute("style", "z-index:100;position:absolute;top:135px;left:10%;right:10%;bottom:50px;background-color:white;border:1px solid #cccccc;overflow-x:hidden;overflow-y:scroll;overflow-wrap:break-word;white-space:pre-wrap;font: 14px monospace;padding:10px;");
+			div.setAttribute("style", "z-index:100;position:absolute;top:190px;left:10%;right:10%;bottom:50px;background-color:white;border:1px solid #cccccc;overflow-x:hidden;overflow-y:scroll;overflow-wrap:break-word;white-space:pre-wrap;font: 14px monospace;padding:10px;");
 			div.getClassList().add("_eaglercraftX_crash_element");
 			el.appendChild(img);
 			el.appendChild(div);
 			div.appendChild(doc.createTextNode(strFinal));
+			try {
+				net.lax1dude.eaglercraft.internal.AeroExtras.crashBar(el, "Aero Client " + net.aeroclient.AeroClient.VERSION
+						+ " crashed\n\n" + strFinal); // Aero Client: Copy report and Reload game
+			}catch(Throwable tt) {
+			}
 			
 			PlatformRuntime.removeEventHandlers();
 

@@ -60,6 +60,9 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
 		String s = this.worldSummary.getDisplayName();
 		String s1 = this.worldSummary.getFileName() + " ("
 				+ DATE_FORMAT.format(new Date(this.worldSummary.getLastTimePlayed())) + ")";
+		s1 = DATE_FORMAT.format(new Date(this.worldSummary.getLastTimePlayed())) + " \u00b7 " // Aero Client: backup status
+				+ net.aeroclient.world.WorldBackup.status(this.worldSummary.getFileName());
+		s1 = net.aeroclient.util.TextUtil.trim(this.client.fontRendererObj, s1, p_192634_4_ - 32 - 8);
 		String s2 = "";
 
 		if (StringUtils.isEmpty(s)) {

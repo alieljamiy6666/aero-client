@@ -125,7 +125,7 @@ public class WorldConverterEPK {
 		final int[] bytesWritten = new int[1];
 		final int[] filesWritten = new int[1];
 		final int[] lastUpdate = new int[1];
-		EPKCompiler c = new EPKCompiler(realWorldName, worldOwner, "epk/world188");
+		EPKCompiler c = new EPKCompiler(realWorldName, worldOwner, "epk/world1122"); // Aero Client: a 1.12 world (was marked 1.8)
 		String pfx = worldDir.getPath();
 		List<VFile2> filesList = worldDir.listFiles(true);
 		for(int i = 0, l = filesList.size(); i < l; ++i) {

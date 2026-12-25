@@ -158,6 +158,8 @@ public final class SelfTest {
 		m.put("Sign up", () -> new net.aeroclient.gui.setup.AeroLoginScreen(p, true));
 		m.put("Configure", () -> new net.aeroclient.gui.setup.AeroConfigureScreen(p));
 		m.put("Social", () -> new net.aeroclient.social.AeroSocialScreen(p));
+		m.put("Report a Bug", () -> new net.aeroclient.gui.AeroBugReportScreen(p));
+		m.put("Backup reminder", () -> new net.aeroclient.world.AeroBackupPromptScreen(p, "aeroselftest", "Aero Self Test"));
 		m.put("Main menu", net.aeroclient.gui.AeroMainMenu::new);
 		return m;
 	}
@@ -269,6 +271,27 @@ public final class SelfTest {
 		}
 		then(() -> mc.displayGuiScreen(null));
 		pause(40);
+		// 7. leave the world like Save and Quit: the backup reminder, then a real backup (export + download)
+		then(() -> {
+			log("leaving the world");
+			mc.world.sendQuittingDisconnectingPacket();
+			mc.loadWorld((net.minecraft.client.multiplayer.WorldClient) null);
+			mc.shutdownIntegratedServer(net.aeroclient.world.WorldBackup.afterQuit(new GuiMainMenu()));
+		});
+		until("the backup reminder", () -> mc.currentScreen instanceof net.aeroclient.world.AeroBackupPromptScreen, 1200);
+		pause(20);
+		then(() -> log("SHOW Backup reminder after leaving"));
+		pause(16);
+		then(() -> net.aeroclient.world.WorldBackup.download(new GuiMainMenu(), "aeroselftest", "Aero Self Test"));
+		until("the backup", () -> mc.currentScreen instanceof GuiMainMenu, 2400);
+		pause(10);
+		then(() -> {
+			log("SHOW Backup done");
+			if (net.aeroclient.world.WorldBackup.lastBackup("aeroselftest") <= 0L) {
+				problem("the backup wasn't saved");
+			}
+		});
+		pause(16);
 		then(() -> {
 			net.aeroclient.config.ConfigManager.markDirty();
 			log("DONE: " + problems + " problems");

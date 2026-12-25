@@ -113,6 +113,7 @@ public class Logger {
 						"[" + EagRuntime.currentThreadName() + "/" + level.levelName + "]" +
 						"[" + loggerName + "]: " + msg;
 				level.getPrintStream().println(line);
+				LogManager.remember(line); // Aero Client: for bug reports
 				if(LogManager.logRedirector != null) {
 					LogManager.logRedirector.log(line, level.isErr);
 				}
@@ -128,6 +129,7 @@ public class Logger {
 						"[" + EagRuntime.currentThreadName() + "/" + level.levelName + "]" +
 						"[" + loggerName + "]: " + formatParams(msg, args);
 				level.getPrintStream().println(line);
+				LogManager.remember(line); // Aero Client: for bug reports
 				if(LogManager.logRedirector != null) {
 					LogManager.logRedirector.log(line, level.isErr);
 				}

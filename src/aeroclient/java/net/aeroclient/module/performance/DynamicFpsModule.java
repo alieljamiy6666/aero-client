@@ -66,12 +66,22 @@ public class DynamicFpsModule extends Module {
 		return limit();
 	}
 
-	/** The current frame limit, or 0 for none. Background FPS Limit comes first. */
+	/** The current frame limit, or 0 for none. Background FPS Limit comes first, then the lowest of the others. */
 	public static int limit() {
 		int background = BackgroundFpsModule.limit();
 		if (background > 0) {
 			return background;
 		}
+		int battery = BatterySaverModule.limit();
+		int dynamic = dynamicLimit();
+		if (battery > 0 && dynamic > 0) {
+			return Math.min(battery, dynamic);
+		}
+		return battery > 0 ? battery : dynamic;
+	}
+
+	/** Dynamic FPS's own limit (menus, AFK), or 0 for none. */
+	private static int dynamicLimit() {
 		if (instance == null || !instance.isEnabled()) {
 			return 0;
 		}

@@ -701,4 +701,38 @@ public class AeroExtras {
 			+ ";")
 	public static native void setKeepAwake(boolean on);
 
+	/**
+	 * The battery, for Battery Saver: -1 if the browser doesn't say (Firefox and Safari don't, and the first call only
+	 * asks), otherwise the charge in percent, plus 1000 while plugged in.
+	 */
+	@JSBody(script = "if (!window.__aeroBatteryAsked) { window.__aeroBatteryAsked = true; try { if (navigator.getBattery) { navigato"
+			+ "r.getBattery().then(function (batteryObj) { window.__aeroBattery = batteryObj; }, function () {}); } } catch ("
+			+ "batteryErr) { } } var batteryNow = window.__aeroBattery; if (!batteryNow) { return -1; } return (batteryNow.ch"
+			+ "arging ? 1000 : 0) + Math.round(batteryNow.level * 100);")
+	public static native int batteryState();
+
+	/**
+	 * The friendly bar on the browser crash screen: what happened in simple words, "Copy report" (the report given,
+	 * already without private info) and "Reload game". (No "(function () { ... })()" in here: see setKeepAwake.)
+	 */
+	@JSBody(params = { "root", "report" }, script = "var crashBox = document.createElement(\"div\"); crashBox.setAttribute(\"style\", \"z-index:101;position:absolu"
+			+ "te;top:135px;left:10%;right:10%;min-height:46px;display:flex;align-items:center;gap:10px;padding:6px 12px;box-"
+			+ "sizing:border-box;background:#0e1218;color:#e6edf3;border:1px solid #2b3646;border-radius:10px;font:14px sans-"
+			+ "serif;\"); var crashText = document.createElement(\"div\"); crashText.style.flex = \"1\"; crashText.textConten"
+			+ "t = \"Aero Client crashed. Sorry! Copy the report and send it to the Aero Client team. It has no private info."
+			+ "\"; crashBox.appendChild(crashText); var crashButtonStyle = \"background:#3b82f6;color:#fff;border:0;border-ra"
+			+ "dius:8px;padding:8px 12px;font:bold 13px sans-serif;cursor:pointer;white-space:nowrap;\"; var crashCopy = docu"
+			+ "ment.createElement(\"button\"); crashCopy.textContent = \"Copy report\"; crashCopy.setAttribute(\"style\", cra"
+			+ "shButtonStyle); var crashFallback = function () { var crashArea = document.createElement(\"textarea\"); crashA"
+			+ "rea.value = report; crashArea.setAttribute(\"style\", \"position:fixed;left:-9999px;top:0;\"); document.body.a"
+			+ "ppendChild(crashArea); crashArea.select(); try { document.execCommand(\"copy\"); crashCopy.textContent = \"Cop"
+			+ "ied!\"; } catch (crashErr) { crashCopy.textContent = \"Select the text below\"; } document.body.removeChild(cr"
+			+ "ashArea); }; crashCopy.onclick = function () { if (navigator.clipboard && navigator.clipboard.writeText) { nav"
+			+ "igator.clipboard.writeText(report).then(function () { crashCopy.textContent = \"Copied!\"; }, crashFallback); "
+			+ "} else { crashFallback(); } }; crashBox.appendChild(crashCopy); var crashReload = document.createElement(\"but"
+			+ "ton\"); crashReload.textContent = \"Reload game\"; crashReload.setAttribute(\"style\", crashButtonStyle + \"ba"
+			+ "ckground:#2b3646;\"); crashReload.onclick = function () { location.reload(); }; crashBox.appendChild(crashRelo"
+			+ "ad); root.appendChild(crashBox);")
+	public static native void crashBar(org.teavm.jso.dom.html.HTMLElement root, String report);
+
 }

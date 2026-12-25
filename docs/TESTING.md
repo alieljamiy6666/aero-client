@@ -776,3 +776,20 @@ website build plus the keep-awake script taken from the game code:
 | Main menu, hidden 7 minutes (a 50 ms page timer) | Chrome slows it (once a second, once a minute after 5 min) | 290 runs every minute, minutes 1 to 7 |
 | In a world, hidden 20 s | 0 worker wake-ups | 97 (about 5 a second) |
 | Coming back | pause menu opens (normal), clicks land | pause menu opens, "Save and Quit" lands |
+
+## Version 3.3.0: Safety and Chromebook
+
+Desktop self-test (`-Daero.selftest=1`), 0 problems:
+
+| What | Result |
+| --- | --- |
+| Report a Bug and the backup reminder, at 8 screen sizes (320x240 and up) | buttons fit, nothing off screen |
+| Auto-tune, first time in a world | measured 62 FPS (cap 60): "your settings fit", nothing changed |
+| Leave the world like Save and Quit (after 9 minutes) | the backup reminder opened |
+| Download Backup | a 262 KB `.epk` (EAGPKG v2.0, `epk/world1122`) in the downloads folder, "World backed up" message |
+| Errors in the game log | none |
+
+Privacy filter checked by hand: IPv4 and IPv6 addresses, `ws://` server
+addresses, e-mails, link details after "?", `nsec1` keys, 64-character keys
+and your names are hidden; `ubuntu0.24.04.1`, clock times like `10:42:11` and
+`1.12.2` stay.

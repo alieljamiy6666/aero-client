@@ -13,6 +13,47 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.3.0] - 2026-12-25
+
+Batch 1 of the 20 new ideas: Safety and Chromebook.
+
+### Added
+- **Report a Bug** (Aero Settings, "Report Bug" in the corner): pick what
+  went wrong, say what happened, then Copy Report or Save as File. The report
+  has the Aero version, browser, graphics, screen, where you were, a few
+  settings, the modules that are on and the last 60 game messages, with no
+  private info: IPs, server and relay addresses, e-mails, keys and tokens,
+  link details and your names are taken out (`net.aeroclient.util.Privacy`).
+- **Friendlier crash screens.** The browser crash screen has a bar with
+  "Copy report" and "Reload game", and its report has no private info. The
+  world-crash screen has Copy Report and Report a Bug.
+- **World Backup** module (on by default): after you leave a world you played
+  in for 5 minutes or more, it reminds you to back it up (every 7 days per
+  world), or backs it up by itself (at most once a day). A backup is an .epk
+  file in your downloads, loaded again with Create New World, Load EPK File.
+  Edit in the world list now has **Download Backup** (instead of "Open World
+  Folder", which can't work in a browser), and the world list shows when each
+  world was last backed up.
+- **Battery Saver** module (on by default): when the computer isn't plugged
+  in, at most 30 FPS (20 under 20% battery) and at most 300 particles; back to
+  normal when plugged in. Never raises your own Max Framerate. Chrome and Edge
+  (Firefox and Safari don't tell websites about the battery).
+- **Auto-tune** module (on by default): the first time you play in a world it
+  watches your FPS for 15 seconds, and if the game is slower than "Smooth
+  Enough" (40 FPS) it turns down smooth lighting, clouds, render distance and
+  fancy graphics, a little or a lot. "Check Now" runs it again (and can turn
+  render distance up on a fast computer); "Undo" puts the settings back.
+
+### Fixed
+- World export didn't work at all in this 1.12 port (the game's world worker
+  ignored the request); it now makes .epk (and vanilla .zip) files, and marks
+  them as 1.12 worlds (they were marked 1.8).
+
+### Tests
+- The desktop self-test opens Report a Bug and the backup reminder at 8
+  screen sizes, and at the end leaves its world like Save and Quit, gets the
+  reminder and makes a real backup.
+
 ## [3.2.4] - 2026-12-24
 
 ### Fixed

@@ -749,7 +749,7 @@ button:disabled { cursor: default; }
 				<div class="setup-page on" id="s-welcome">
 					<p class="lead">A fast, fair-play Eaglercraft client for your browser. Let's get you set up. It takes about a minute.</p>
 					<div class="feats">
-						<div class="feat"><i style="background:linear-gradient(135deg,#7fd6ff,#1e9be6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><b>Fair play</b><small>160 mods, no cheats</small></div>
+						<div class="feat"><i style="background:linear-gradient(135deg,#7fd6ff,#1e9be6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><b>Fair play</b><small>163 mods, no cheats</small></div>
 						<div class="feat"><i style="background:linear-gradient(135deg,#86efac,#22c55e)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.7c1.9.8 3.1 2.6 3.5 5.3"/></svg></i><b>Friends</b><small>Chat, calls, parties</small></div>
 						<div class="feat"><i style="background:linear-gradient(135deg,#fcd34d,#f59e0b)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></i><b>Host World</b><small>Friends join your world</small></div>
 					</div>
@@ -825,7 +825,7 @@ button:disabled { cursor: default; }
 
 				<div class="setup-page" id="s-controls">
 					<div class="ctl-row">
-						<div><b>Mod Menu key</b><small>Opens Aero's 160 mods in the game</small></div>
+						<div><b>Mod Menu key</b><small>Opens Aero's 163 mods in the game</small></div>
 						<button class="keycap" id="key-btn" type="button" aria-describedby="key-hint">Right Shift</button>
 					</div>
 					<p class="hint keyhint" id="key-hint">Click it, then press the key you want.</p>
@@ -879,7 +879,7 @@ button:disabled { cursor: default; }
 					<h2 id="h-title">1.12.2</h2>
 					<div class="codename" id="h-code">Eaglercraft</div>
 					<div class="perkrow">
-						<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span id="h-mods">160 mods</span></span>
+						<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span id="h-mods">163 mods</span></span>
 						<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Fair play</span>
 						<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Host World</span>
 						<span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Friends &amp; calls</span>
@@ -2294,7 +2294,7 @@ button:disabled { cursor: default; }
 		$("h-note").textContent = v.status === "ready" ? (v.tagline || "") : "This version is still being built. 1.12.2 plays now.";
 		$("h-kick").classList.toggle("soon", v.status !== "ready");
 		$("h-kick-text").textContent = v.status === "ready" ? "Plays now" : "Coming soon";
-		$("h-mods").textContent = (modules.length || 160) + " mods";
+		$("h-mods").textContent = (modules.length || 163) + " mods";
 		paintBackground(v.art);
 		document.querySelectorAll("#cards .card").forEach(function (c, k) { c.setAttribute("aria-pressed", k === selected ? "true" : "false"); });
 	}

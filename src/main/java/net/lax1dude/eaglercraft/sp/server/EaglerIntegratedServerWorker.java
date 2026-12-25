@@ -180,7 +180,27 @@ public class EaglerIntegratedServerWorker {
 			case IPCPacket03DeleteWorld.ID: {
 				break;
 			}
-			case IPCPacket05RequestData.ID: {
+			case IPCPacket05RequestData.ID: { // Aero Client: world export (backups); it was left empty in this port
+				tryStopServer();
+				anvilConverter = new EaglerSaveFormat(new VFile2(FileUtils.dataDir, "worlds"), DataFixesManager.createFixer());
+				IPCPacket05RequestData pkt = (IPCPacket05RequestData)ipc;
+				try {
+					byte[] dat;
+					if(pkt.request == IPCPacket05RequestData.REQUEST_LEVEL_EAG) {
+						dat = WorldConverterEPK.exportWorld(pkt.worldName);
+					}else if(pkt.request == IPCPacket05RequestData.REQUEST_LEVEL_MCA) {
+						dat = WorldConverterMCA.exportWorld(pkt.worldName);
+					}else {
+						throw new IOException("Client requested an unsupported export format!");
+					}
+					if(dat == null) {
+						throw new IOException("The world could not be read");
+					}
+					sendIPCPacket(new IPCPacket09RequestResponse(dat));
+				}catch(Throwable ex) {
+					sendIPCPacket(new IPCPacket15Crashed("COULD NOT EXPORT WORLD \"" + pkt.worldName + "\"!!!\n\n" + EagRuntime.getStackTrace(ex)));
+					sendTaskFailed();
+				}
 				break;
 			}
 			case IPCPacket06RenameWorldNBT.ID: {

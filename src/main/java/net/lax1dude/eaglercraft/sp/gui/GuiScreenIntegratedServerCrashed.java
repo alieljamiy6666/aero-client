@@ -31,9 +31,12 @@ public class GuiScreenIntegratedServerCrashed extends GuiScreen {
 	
 	public void initGui() {
 		this.buttonList.clear();
-		this.buttonList.add(new GuiButton(0, this.width / 2 - 100, this.height - 50, I18n.format("singleplayer.crashed.continue")));
+		// Aero Client: copy the report (without private info) to send it, or open Report a Bug
+		this.buttonList.add(new GuiButton(1, this.width / 2 - 154, this.height - 50, 100, 20, "Copy Report"));
+		this.buttonList.add(new GuiButton(2, this.width / 2 - 50, this.height - 50, 100, 20, "Report a Bug..."));
+		this.buttonList.add(new GuiButton(0, this.width / 2 + 54, this.height - 50, 100, 20, I18n.format("singleplayer.crashed.continue")));
 		int i = mc.scaledResolution.getScaleFactor();
-		CrashScreen.showCrashReportOverlay(crashReport, 90 * i, 60 * i, (width - 180) * i, (height - 130) * i);
+		CrashScreen.showCrashReportOverlay(net.aeroclient.util.Privacy.scrub(crashReport), 90 * i, 60 * i, (width - 180) * i, (height - 130) * i);
 	}
 	
 	public void onGuiClosed() {
@@ -52,6 +55,12 @@ public class GuiScreenIntegratedServerCrashed extends GuiScreen {
 	protected void actionPerformed(GuiButton par1GuiButton) {
 		if(par1GuiButton.id == 0) {
 			this.mc.displayGuiScreen(mainmenu);
+		}else if(par1GuiButton.id == 1) { // Aero Client
+			GuiScreen.setClipboardString("Aero Client " + net.aeroclient.AeroClient.VERSION + ": the world crashed\n\n"
+					+ net.aeroclient.util.Privacy.scrub(crashReport));
+			net.aeroclient.toast.Toasts.success("Report copied", "Paste it in a message to the Aero Client team.");
+		}else if(par1GuiButton.id == 2) { // Aero Client
+			this.mc.displayGuiScreen(new net.aeroclient.gui.AeroBugReportScreen(this, "Crashed"));
 		}
 	}
 	

@@ -26,6 +26,30 @@ public class LogManager {
 	public static final Object logLock = new Object();
 	public static Level logLevel = Level.DEBUG;
 	public static ILogRedirector logRedirector = null;
+
+	// Aero Client: the last lines logged, for the bug report screen (net.aeroclient.gui.AeroBugReportScreen)
+	private static final String[] recent = new String[200];
+	private static int recentNext = 0;
+	private static int recentCount = 0;
+
+	static void remember(String line) {
+		recent[recentNext] = line.length() > 400 ? line.substring(0, 400) + "..." : line;
+		recentNext = (recentNext + 1) % recent.length;
+		if(recentCount < recent.length) {
+			++recentCount;
+		}
+	}
+
+	/** Aero Client: the last lines logged (up to 200), oldest first. */
+	public static java.util.List<String> recentLines() {
+		synchronized(logLock) {
+			java.util.List<String> out = new java.util.ArrayList<>(recentCount);
+			for(int i = 0; i < recentCount; ++i) {
+				out.add(recent[(recentNext - recentCount + i + recent.length) % recent.length]);
+			}
+			return out;
+		}
+	}
 	
 	public static Logger getLogger() {
 		return getLogger("Minecraft");
