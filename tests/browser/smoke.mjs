@@ -155,14 +155,43 @@ async function pasteTest(page, logs) {
  * frames can be off when a frame limit is on. Returns "average (low N)" or
  * null if it didn't run.
  */
-async function runBenchmark(page, logs, name, runsBefore) {
+/**
+ * Where "Start" / "Run Again" is on the benchmark screen with this many results. The screen is only as tall as what it
+ * shows, so the buttons move down once there are 3 results or more (the Low-end run, the 4th, used to click empty
+ * space and never ran). Same sums as AeroBenchmarkScreen.initGui, at GUI scale 2 (the 1166x518 page).
+ */
+function benchStartAt(results) {
+  const guiH = Math.floor(H / 2), rowH = 24;
+  const wanted = results === 0 ? 78 : 98 + Math.max(1, results - 1) * rowH + 6;
+  const panelH = Math.min(wanted, guiH - 40);
+  const panelY = Math.max(4, (guiH - panelH - 28) / 2);
+  const buttonY = Math.floor(panelY + panelH) + 6;
+  return [AT.benchStartFirst[0], (buttonY + 10) * 2];
+}
+
+/** How many benchmark results this player's game has so far (the benchmark screen lists them all). */
+function benchesDone(r) {
+  return [r.benchOff, r.benchNoBatch, r.benchBatchAgain, r.benchOn].filter(Boolean).length;
+}
+
+async function runBenchmark(page, logs, name, results) {
   const before = logs.length;
   await page.keyboard.press('ShiftRight');
   await sleep(1200);
   await click(page, AT.menuGauge, 1200);
   await shot(page, `${name} benchmark screen`);
-  await click(page, runsBefore === 0 ? AT.benchStartFirst : AT.benchStartAgain, 500);
-  const started = await waitForLog(logs, /FPS Benchmark started/, 5000, before);
+  // the button for this many results first; if that misses (a result the test didn't see), the neighbours
+  let started = false;
+  const tried = [];
+  for (const n of [results, results + 1, results - 1]) {
+    if (n < 0) continue;
+    const at = benchStartAt(n);
+    if (tried.includes(at[1])) continue;
+    tried.push(at[1]);
+    await click(page, at, 500);
+    started = await waitForLog(logs, /FPS Benchmark started/, tried.length === 1 ? 5000 : 2500, before);
+    if (started) break;
+  }
   if (!started) {
     await page.keyboard.press('Escape');
     await sleep(500);
@@ -758,11 +787,11 @@ async function testBrowser(b) {
     // the same again with Chunk Batching (on by default) turned off, to see what batching gives
     await toggleModule(page, 'chunk batching', `${b.name} 6b batching off`);
     await faceForward(page, logs);
-    result.benchNoBatch = await runBenchmark(page, logs, `${b.name} 6b`, result.benchOff ? 1 : 0);
+    result.benchNoBatch = await runBenchmark(page, logs, `${b.name} 6b`, benchesDone(result));
     await toggleModule(page, 'chunk batching', `${b.name} 6c batching on`);
     // and on again, so both sides of the comparison come after a warm-up
     await faceForward(page, logs);
-    result.benchBatchAgain = await runBenchmark(page, logs, `${b.name} 6d`, result.benchOff || result.benchNoBatch ? 1 : 0);
+    result.benchBatchAgain = await runBenchmark(page, logs, `${b.name} 6d`, benchesDone(result));
 
     // Low-end preset: Right Shift -> gear -> Low-end Preset (two clicks) -> Done -> close
     await page.keyboard.press('ShiftRight');
@@ -779,7 +808,7 @@ async function testBrowser(b) {
     await faceForward(page, logs);
     await shot(page, `${b.name} 8 in world low-end`);
     result.fpsOn = await measureFps(page, 15);
-    result.benchOn = await runBenchmark(page, logs, `${b.name} 8`, result.benchOff || result.benchNoBatch ? 1 : 0);
+    result.benchOn = await runBenchmark(page, logs, `${b.name} 8`, benchesDone(result));
 
     const crashed = await page.evaluate(() => /crash/i.test(document.body.innerText || ''));
     if (crashed) result.notes.push('CRASH SCREEN SHOWN');
