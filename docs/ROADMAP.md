@@ -384,8 +384,8 @@ Six batches, each tested in every browser, glitch-checked and released:
 | --- | --- | --- | --- |
 | 1. Safety and Chromebook | 3.3.0 | #1 Report a Bug, #2 World Backup, #15 Battery Saver, #16 Auto-tune | done |
 | 2. Your worlds | 3.4.0 | #12 Better world list, #14 Session recap, #13 World as menu background, #17 World transfer and storage | done |
-| 3. Friends | 3.5.0 | #4 Shared waypoints, #5 Host World game modes, #6 Party mini-games | next |
-| 4. Building | 3.6.0 | #10 Creative build tools (your own worlds only), #11 Item guide, #20 Skin editor | |
+| 3. Friends | 3.5.0 | #4 Shared waypoints, #5 Host World game modes, #6 Party mini-games | done |
+| 4. Building | 3.6.0 | #10 Creative build tools (your own worlds only), #11 Item guide, #20 Skin editor | next |
 | 5. Fun and look | 3.7.0 | #8 Photo mode (no freecam), #9 Daily challenges, #18 Seasonal events, #19 Accessibility pack, #3 Controller support | |
 | 6. Replay | 3.8.0 | #7 Replay recorder and editor (the free camera only while watching a replay) | |
 

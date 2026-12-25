@@ -177,6 +177,10 @@ public final class SelfTest {
 		m.put("World options", () -> new net.aeroclient.world.AeroWorldOptionsScreen(p, "aeroselftest", "Aero Self Test"));
 		m.put("Send a world", () -> new net.aeroclient.world.AeroSendWorldScreen(p, "aeroselftest", "Aero Self Test"));
 		m.put("Storage", () -> new net.aeroclient.world.AeroStorageScreen(p));
+		m.put("Share a waypoint", () -> new net.aeroclient.gui.AeroShareWaypointScreen(p,
+				new net.aeroclient.module.utility.WaypointsModule.Waypoint("My Base", 120, 64, -340, 0, 0xFF38BDF8)));
+		m.put("Mini-games", () -> new net.aeroclient.social.AeroMiniGameScreen(p));
+		m.put("Host World game modes", () -> new net.aeroclient.world.AeroHostGamesScreen(p));
 		m.put("Main menu", net.aeroclient.gui.AeroMainMenu::new);
 		return m;
 	}
@@ -281,6 +285,44 @@ public final class SelfTest {
 			mc.player.sendChatMessage("/give @p diamond_chestplate");
 		});
 		pause(60);
+		if ("games".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=games: Host World game modes, alone)
+			then(() -> {
+				net.aeroclient.world.HostGames.allowSolo = true;
+				net.aeroclient.world.HostGames.hideSeconds = 3;
+				net.aeroclient.world.HostGames.start(net.aeroclient.world.HostGames.Mode.HIDE_AND_SEEK);
+				log("game: " + net.aeroclient.world.HostGames.running());
+			});
+			pause(20);
+			show("Hide and Seek: hiding", null);
+			then(() -> log("team aero_seek: " + (mc.world.getScoreboard().getTeam("aero_seek") != null)));
+			until("Hide and Seek to end", () -> net.aeroclient.world.HostGames.running() == null, 600);
+			pause(30);
+			show("Hide and Seek: over", null);
+			then(() -> log("teams left after: " + (mc.world.getScoreboard().getTeam("aero_seek") != null)));
+			then(() -> {
+				net.aeroclient.world.HostGames.buildMinutes = 0;
+				net.aeroclient.world.HostGames.theme = "Castle";
+				net.aeroclient.world.HostGames.start(net.aeroclient.world.HostGames.Mode.BUILD_BATTLE);
+			});
+			pause(60);
+			show("Build Battle: voting", null);
+			until("Build Battle to end", () -> net.aeroclient.world.HostGames.running() == null, 900);
+			pause(20);
+			show("Build Battle: winner", null);
+			then(() -> {
+				net.aeroclient.world.HostGames.setFinishHere();
+				net.aeroclient.world.HostGames.start(net.aeroclient.world.HostGames.Mode.RACE);
+			});
+			pause(40);
+			show("Race: countdown", null);
+			until("Race to end", () -> net.aeroclient.world.HostGames.running() == null, 600);
+			pause(10);
+			show("Race: results", null);
+			then(() -> log("DONE: " + problems + " problems"));
+			pause(20);
+			then(() -> mc.shutdown());
+			return;
+		}
 		if ("hitbox".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=hitbox: AeroHitbox, then stop)
 			then(() -> {
 				net.aeroclient.module.Module hb = AeroClient.MODULES.getModule("AeroHitbox");

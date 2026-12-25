@@ -13,6 +13,36 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.5.0] - 2026-12-25
+
+Batch 3 of the 20 new ideas: Friends.
+
+### Added
+- **Shared waypoints.** Each waypoint in Waypoints (B) has Share: send it to
+  your party or to a friend. It goes as a chat message Aero Client
+  recognizes ("[Waypoint] Base @ 120, 64, -340 (Overworld)"), so it reads
+  fine anywhere. A waypoint someone sends you waits at the top of your
+  Waypoints with Add and Ignore. Only places people choose to share, never
+  where anyone is.
+- **Host World game modes** (the "Game Modes" button in Host World while
+  hosting): **Hide and Seek** (the seeker can't see or move while everyone
+  hides; hiders a seeker hits are found and join the seekers; hiders' name
+  tags are hidden from seekers), **Build Battle** (a theme, everyone builds,
+  then visits each build and votes 1-5 in chat) and **Race** (set a finish,
+  everyone starts at you, 3-2-1-GO, places at the end). Run with the host
+  game's own server commands, so friends never get cheats; teams, effects,
+  game modes and the difficulty are put back afterwards (also if the world
+  closed mid-game, the next time it's open).
+- **Party mini-games**: Tic-Tac-Toe and Connect Four against someone in your
+  party (click their name in the party bar, or ..., Mini-games). Moves go
+  through the party chat and stay out of it.
+
+### Tests
+- The browser test's helper account sends a shared waypoint and a
+  mini-game invite; the game must recognize both.
+- Desktop self-test: a game-modes run (Hide and Seek, Build Battle and Race,
+  alone) and rule checks for both mini-games.
+
 ## [3.4.0] - 2026-12-25
 
 Batch 2 of the 20 new ideas: Your worlds.

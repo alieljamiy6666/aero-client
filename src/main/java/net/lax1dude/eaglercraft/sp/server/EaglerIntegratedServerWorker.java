@@ -238,6 +238,17 @@ public class EaglerIntegratedServerWorker {
 				}
 				break;
 			}
+			case IPCPacket1DAeroCommand.ID: { // Aero Client: Host World game modes (from the host's own game only)
+				IPCPacket1DAeroCommand pkt = (IPCPacket1DAeroCommand) ipc;
+				if (!isServerStopped() && pkt.command != null && !pkt.command.isEmpty()) {
+					try {
+						currentProcess.getCommandManager().executeCommand(currentProcess, pkt.command);
+					} catch (Throwable t) {
+						logger.warn("Aero command failed: {}", t.toString());
+					}
+				}
+				break;
+			}
 			case IPCPacket0BPause.ID: {
 				IPCPacket0BPause pkt = (IPCPacket0BPause) ipc;
 				if (!isServerStopped()) {

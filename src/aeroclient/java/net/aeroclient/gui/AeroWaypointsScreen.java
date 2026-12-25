@@ -21,7 +21,7 @@ import net.minecraft.client.gui.GuiTextField;
  */
 public class AeroWaypointsScreen extends GuiScreen {
 
-	private static final int ID_DONE = 1, ID_ADD = 2, ID_ROW = 100, ROW_H = 22;
+	private static final int ID_DONE = 1, ID_ADD = 2, ID_TAKE = 3, ID_IGNORE = 4, ID_ROW = 100, ROW_H = 22;
 
 	private final GuiScreen parent;
 	private final Animation.Fader appear = new Animation.Fader(250.0F);
@@ -60,8 +60,15 @@ public class AeroWaypointsScreen extends GuiScreen {
 				break;
 			}
 			int y = (int) this.panelY + 40 + r * ROW_H;
-			this.buttonList.add(new GuiButton(ID_ROW + i * 2, right - 70, y, 44, 18, this.list.get(i).visible ? "Hide" : "Show"));
-			this.buttonList.add(new GuiButton(ID_ROW + i * 2 + 1, right - 22, y, 22, 18, "X"));
+			this.buttonList.add(new GuiButton(ID_ROW + i * 3 + 2, right - 118, y, 46, 18, "Share"));
+			this.buttonList.add(new GuiButton(ID_ROW + i * 3, right - 70, y, 44, 18, this.list.get(i).visible ? "Hide" : "Show"));
+			this.buttonList.add(new GuiButton(ID_ROW + i * 3 + 1, right - 22, y, 22, 18, "X"));
+		}
+		if (!net.aeroclient.social.SharedWaypoints.pending().isEmpty()) { // a waypoint a friend sent: add or ignore
+			GuiButton take = new GuiButton(ID_TAKE, right - 96, (int) this.panelY + 17, 46, 16, "Add");
+			take.enabled = WaypointsModule.get().worldKey() != null;
+			this.buttonList.add(take);
+			this.buttonList.add(new GuiButton(ID_IGNORE, right - 48, (int) this.panelY + 17, 48, 16, "Ignore"));
 		}
 		int bottom = (int) (this.panelY + this.panelH);
 		this.nameField = new GuiTextField(0, this.fontRendererObj, left + 1, bottom - 52, right - left - 92, 18);
@@ -90,12 +97,30 @@ public class AeroWaypointsScreen extends GuiScreen {
 			initGui();
 			return;
 		}
+		if (button.id == ID_TAKE || button.id == ID_IGNORE) {
+			java.util.List<net.aeroclient.social.SharedWaypoints.Shared> p = net.aeroclient.social.SharedWaypoints.pending();
+			if (!p.isEmpty()) {
+				net.aeroclient.social.SharedWaypoints.Shared s = p.get(0);
+				if (button.id == ID_TAKE && net.aeroclient.social.SharedWaypoints.add(s)) {
+					this.status = "Added \"" + s.name + "\" from " + s.from;
+					this.scroll = Math.max(0, m.list().size() - this.rows);
+				} else if (button.id == ID_IGNORE) {
+					net.aeroclient.social.SharedWaypoints.ignore(s);
+				}
+			}
+			initGui();
+			return;
+		}
 		if (button.id >= ID_ROW) {
-			int i = (button.id - ID_ROW) / 2;
+			int i = (button.id - ID_ROW) / 3;
 			if (i >= this.list.size()) {
 				return;
 			}
-			if ((button.id - ID_ROW) % 2 == 0) {
+			if ((button.id - ID_ROW) % 3 == 2) {
+				this.mc.displayGuiScreen(new AeroShareWaypointScreen(this, this.list.get(i)));
+				return;
+			}
+			if ((button.id - ID_ROW) % 3 == 0) {
 				this.list.get(i).visible = !this.list.get(i).visible;
 			} else {
 				this.status = "Deleted \"" + this.list.get(i).name + "\"";
@@ -167,10 +192,19 @@ public class AeroWaypointsScreen extends GuiScreen {
 		TextUtil.drawCentered(this.fontRendererObj, "Waypoints", this.width / 2.0F, y + 8, Theme.accentLight);
 		String where = this.mc.player == null ? ""
 				: this.mc.player.dimension == -1 ? "Nether" : this.mc.player.dimension == 1 ? "The End" : "Overworld";
-		TextUtil.drawCentered(this.fontRendererObj,
-				this.list.isEmpty() ? "None here yet. Type a name and click Add Here."
-						: this.list.size() + (this.list.size() == 1 ? " waypoint" : " waypoints") + " on this world. You're in the " + where + ".",
-				this.width / 2.0F, y + 20, Theme.textFaded);
+		java.util.List<net.aeroclient.social.SharedWaypoints.Shared> shared = net.aeroclient.social.SharedWaypoints.pending();
+		if (!shared.isEmpty()) { // a waypoint a friend sent, with Add and Ignore
+			net.aeroclient.social.SharedWaypoints.Shared s = shared.get(0);
+			RenderUtil.roundedRect(x + 8, y + 15, w - 16, 20, 5.0F, Theme.withAlpha(Theme.accent, 0.22F * a));
+			String line = s.from + ": \"" + s.name + "\" " + s.x + ", " + s.y + ", " + s.z
+					+ (shared.size() > 1 ? "  (+" + (shared.size() - 1) + ")" : "");
+			TextUtil.drawTrimmed(this.fontRendererObj, line, x + 14, y + 21, (int) w - 130, Theme.text);
+		} else {
+			TextUtil.drawCentered(this.fontRendererObj,
+					this.list.isEmpty() ? "None here yet. Type a name and click Add Here."
+							: this.list.size() + (this.list.size() == 1 ? " waypoint" : " waypoints") + " on this world. You're in the " + where + ".",
+					this.width / 2.0F, y + 20, Theme.textFaded);
+		}
 
 		for (int r = 0; r < this.rows; r++) {
 			int i = this.scroll + r;
@@ -184,7 +218,7 @@ public class AeroWaypointsScreen extends GuiScreen {
 			boolean here = this.mc.player != null && wp.dimension == this.mc.player.dimension;
 			String dist = here ? WorldMarker.formatDistance(WorldMarker.distance(this.mc, wp.x, wp.y, wp.z))
 					: wp.dimension == -1 ? "Nether" : wp.dimension == 1 ? "End" : "Overworld";
-			int textW = (int) (w - 16 - 30 - 76);
+			int textW = (int) (w - 16 - 30 - 124);
 			TextUtil.drawTrimmed(this.fontRendererObj, wp.name, x + 26, ry + 1, textW, wp.visible ? Theme.text : Theme.textFaded);
 			TextUtil.drawTrimmed(this.fontRendererObj, wp.x + ", " + wp.y + ", " + wp.z + "  ·  " + dist, x + 26, ry + 10,
 					textW, Theme.textFaded);

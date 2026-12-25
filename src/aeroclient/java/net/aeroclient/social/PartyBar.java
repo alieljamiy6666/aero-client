@@ -385,6 +385,8 @@ public final class PartyBar {
 		this.popRows.add(new Object[] { "Open Social (" + SocialModule.keyName() + ")",
 				(Runnable) () -> this.mc.displayGuiScreen(new AeroSocialScreen(this.screen)), null });
 		if (Party.inParty()) {
+			this.popRows.add(new Object[] { "Mini-games...", (Runnable) () -> this.mc.displayGuiScreen(new AeroMiniGameScreen(this.screen)),
+					null });
 			if (Party.inVoice()) {
 				this.popRows.add(new Object[] { "Leave voice", (Runnable) Party::toggleVoice, null });
 			}
@@ -471,6 +473,10 @@ public final class PartyBar {
 				this.mc.displayGuiScreen(s);
 				s.openChatWith(name);
 			}, null });
+		}
+		if (Party.inParty()) { // mini-games while you wait
+			this.popRows.add(new Object[] { "Play Tic-Tac-Toe", (Runnable) () -> MiniGames.challenge(name, MiniGames.TTT), null });
+			this.popRows.add(new Object[] { "Play Connect Four", (Runnable) () -> MiniGames.challenge(name, MiniGames.C4), null });
 		}
 		if (Party.isLeader()) {
 			this.popRows.add(new Object[] { "Make leader", (Runnable) () -> Party.promote(name, null), null });

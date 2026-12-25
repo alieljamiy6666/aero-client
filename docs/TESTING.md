@@ -813,3 +813,12 @@ Download Backup) and checks that the world is still in the list afterwards
 Desktop-only note: once the desktop version starts its world worker, the
 desktop's own world list reads a different folder and looks empty; the
 browser version runs the worker separately and isn't affected.
+
+## Version 3.5.0: Friends
+
+| What | Result |
+| --- | --- |
+| Share a waypoint, Mini-games, Host World game modes screens at 8 sizes | buttons fit |
+| Game modes alone (desktop "games" run) | Hide and Seek: teams made, seeker blinded, ends, teams removed; Build Battle: plot marker, voting, winner; Race: countdown, finish, places. No failed commands |
+| Mini-game rules (a small Java test) | Tic-Tac-Toe diagonal win, taken spot, draw; Connect Four vertical, horizontal and diagonal wins, full column |
+| Shared waypoint message | "[Waypoint] My Base at hill @ 120, 64, -340 (Nether)" made and read back; normal chat and broken lines ignored |

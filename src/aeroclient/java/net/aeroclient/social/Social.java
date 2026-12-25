@@ -484,6 +484,7 @@ public final class Social {
 		Message got = new Message(id, from, e.optString("text", ""), e.optLong("at", System.currentTimeMillis()));
 		got.media(e.optJSONObject("media"));
 		c.messages.add(got);
+		SharedWaypoints.seen(from, got.text); // a waypoint a friend shared: waits in the Waypoints screen
 		String pv = got.mediaKind.isEmpty() ? got.text
 				: got.mediaKind.equals("voice") ? "[voice message]" : got.mediaKind.equals("gif") ? "[GIF]" : "[picture]";
 		if (g != null) {

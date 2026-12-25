@@ -557,7 +557,11 @@ async function socialTest(page, logs, name) {
     await api('POST', '/api/messages/send', { with: user, text: 'my house', media: up1.data.id }, buddy.token);
     const up2 = await api('POST', '/api/media/upload', { kind: 'gif', mime: 'image/gif', data: SMOKE_GIF, w: 32, h: 32 }, buddy.token);
     await api('POST', '/api/messages/send', { with: user, text: '', media: up2.data.id }, buddy.token);
+    // a shared waypoint (3.5.0): the game must recognize it
+    const wpAt = logs.length;
+    await api('POST', '/api/messages/send', { with: user, text: '[Waypoint] Test Base @ 10, 64, -20 (Overworld)' }, buddy.token);
     await sleep(2500);
+    const wpNote = logs.slice(wpAt).some((l) => /Shared waypoint from .*Test Base/.test(l)) ? '; shared waypoint seen' : '; SHARED WAYPOINT NOT SEEN';
     await click(page, AT.socialFirstChat, 3500); // the newest chat is at the top: the helper's
     await shot(page, `${name} S3 chat with picture and GIF`);
     await click(page, AT.socialEmoji, 1500);
@@ -591,6 +595,14 @@ async function socialTest(page, logs, name) {
       const n = pv.data.party ? pv.data.party.members.length : 0;
       await shot(page, `${name} S7 in a party`);
       partyNote = n === 2 ? '; joined the party from the game' : '; PARTY JOIN DID NOT WORK (' + n + ' in it)';
+      if (n === 2) { // a mini-game invite (3.5.0) through the party chat
+        const mgAt = logs.length;
+        await api('POST', '/api/party/chat', { text: '[Game] ttt invite ' + user + ' t3st' }, buddy.token);
+        await sleep(2500);
+        await shot(page, `${name} S7c mini-game invite`);
+        partyNote += logs.slice(mgAt).some((l) => /Mini-game: .* invited you to Tic-Tac-Toe/.test(l)) ? ', mini-game invite seen'
+          : ', MINI-GAME INVITE NOT SEEN';
+      }
       await api('POST', '/api/party/leave', {}, buddy.token); // the next browser gets a fresh party
       await sleep(2500);
       await shot(page, `${name} S7b party left: the normal menu again`);
@@ -601,7 +613,7 @@ async function socialTest(page, logs, name) {
     }
     await sleep(800);
     return `social: request accepted in the game, ${seenOnline ? 'shown online' : 'NOT SHOWN ONLINE'}, `
-      + (gotIt ? `reply came through${emoji ? ' with an emoji' : ' (NO EMOJI)'}` : 'REPLY DID NOT COME THROUGH') + emojiNote + partyNote + callNote;
+      + (gotIt ? `reply came through${emoji ? ' with an emoji' : ' (NO EMOJI)'}` : 'REPLY DID NOT COME THROUGH') + emojiNote + wpNote + partyNote + callNote;
   } catch (e) {
     return 'SOCIAL PROBLEM: ' + e.message.split('\n')[0];
   }
@@ -891,9 +903,9 @@ for (const r of results) {
 }
 // The step fails when a browser didn't start, didn't get into its world, or hit errors (it used to pass anyway:
 // a moved button once stopped every browser's world test without anyone noticing)
-const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM|HTTP 4\d\d/.test(n)));
+const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM|HTTP 4\d\d|SHARED WAYPOINT NOT SEEN|MINI-GAME INVITE NOT SEEN/.test(n)));
 if (bad.length) {
-  console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : r.fpsOn === 0 ? ' (no frames after the Low-end preset)' : ' (launcher: a problem or a missing file)')).join(', '));
+  console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : r.fpsOn === 0 ? ' (no frames after the Low-end preset)' : ' (launcher or social: see the notes)')).join(', '));
   process.exitCode = 1;
 }
 // (exit now: a browser that didn't close kept this step waiting for 30 minutes once, after it had already failed)

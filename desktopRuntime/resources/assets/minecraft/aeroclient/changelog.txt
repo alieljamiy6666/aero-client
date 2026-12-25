@@ -2,6 +2,11 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.5.0 | Friends
++ Share waypoints with your party or a friend (Waypoints, Share)
++ Host World game modes: Hide and Seek, Build Battle and Race
++ Party mini-games: Tic-Tac-Toe and Connect Four
+
 # 3.4.0 | Your worlds
 + World list: pictures of your worlds, search, sorting, favorites and folders
 + Session Recap: what you did, when you leave a world or server

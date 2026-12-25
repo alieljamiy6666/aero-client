@@ -140,7 +140,9 @@ public final class Party {
 		if (t.isEmpty() || !inParty()) {
 			return;
 		}
-		addChat(me(), t, System.currentTimeMillis());
+		if (!t.startsWith("[Game] ")) { // mini-game moves stay out of the chat
+			addChat(me(), t, System.currentTimeMillis());
+		}
 		post("/api/party/chat", new JSONObject().put("text", t), (ok, msg, j) -> {
 			if (!ok) {
 				addChat("", "Not sent: " + msg, System.currentTimeMillis());
@@ -325,6 +327,10 @@ public final class Party {
 			break;
 		}
 		case "party-chat":
+			if (MiniGames.handle(e.optString("from", ""), e.optString("text", ""))) {
+				break; // a mini-game move, not something to show in the chat
+			}
+			SharedWaypoints.seen(e.optString("from", ""), e.optString("text", ""));
 			addChat(e.optString("from", ""), e.optString("text", ""), e.optLong("at", System.currentTimeMillis()));
 			SocialModule.notifyPartyChat(e.optString("from", ""), e.optString("text", ""));
 			break;

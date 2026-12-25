@@ -20,6 +20,10 @@ import net.minecraft.client.gui.GuiScreen;
  */
 public class HostWorldScreen extends GuiScreen {
 
+	/** The Game Modes button in the header (only while hosting): where it was drawn. */
+	private float gamesX, gamesY, gamesW;
+
+
 	private static final String[] WHO = { "All friends", "Only invited" };
 	private static final String[] MODES = { "Survival", "Creative", "Adventure", "Spectator" };
 	private static final String[] DIFFS = { "Peaceful", "Easy", "Normal", "Hard" };
@@ -164,8 +168,25 @@ public class HostWorldScreen extends GuiScreen {
 		RenderUtil.roundedOutline(ix - 13, iy - 13, 26, 26, 13, 1.0F, Theme.withAlpha(Theme.accent, 0.8F * a));
 		PixelIcons.HOME.drawCentered(ix, iy, 2.0F, Theme.withAlpha(0xFFFFFFFF, a));
 		Widgets.text(this.fontRendererObj, "Host World", this.x + 46, this.y + 15, 0xFFFFFFFF, a);
-		Widgets.text(this.fontRendererObj, trim("\"" + HostWorld.worldName() + "\"", this.w - 160), this.x + 46, this.y + 27,
-				Theme.textFaded, a);
+		// Game Modes (while hosting), left of the Hosting light
+		this.gamesW = 0;
+		if (HostWorld.isHosting()) {
+			String gl = HostGames.running() != null ? "Game on" : "Game Modes";
+			float gw = this.fontRendererObj.getStringWidth(gl) + 16;
+			float sw = this.fontRendererObj.getStringWidth("Hosting") + 22;
+			this.gamesX = this.x + this.w - 14 - sw - 6 - gw;
+			this.gamesY = this.y + 14;
+			this.gamesW = gw;
+			boolean over = Widgets.inside(mx, my, this.gamesX, this.gamesY, gw, 16);
+			RenderUtil.roundedRect(this.gamesX, this.gamesY, gw, 16, 8, Theme.withAlpha(Theme.accent, (over ? 0.5F : 0.3F) * a));
+			RenderUtil.roundedOutline(this.gamesX, this.gamesY, gw, 16, 8, 1.0F, Theme.withAlpha(Theme.accent, 0.8F * a));
+			Widgets.text(this.fontRendererObj, gl, this.gamesX + 8, this.gamesY + 4, 0xFFFFFFFF, a);
+			if (over) {
+				Widgets.handCursor();
+			}
+		}
+		Widgets.text(this.fontRendererObj, trim("\"" + HostWorld.worldName() + "\"", (int) (this.w - 160 - (this.gamesW > 0 ? this.gamesW + 6 : 0))),
+				this.x + 46, this.y + 27, Theme.textFaded, a);
 		status(this.x + this.w - 14, this.y + 18, a);
 
 		RenderUtil.rect(this.x + 14, this.y + 46, this.x + this.w - 14, this.y + 47, Theme.withAlpha(0xFF2B3646, a));
@@ -414,6 +435,11 @@ public class HostWorldScreen extends GuiScreen {
 		}
 		float[] m = unscale(mouseX, mouseY);
 		float mx = m[0], my = m[1];
+		if (this.gamesW > 0 && Widgets.inside(mx, my, this.gamesX, this.gamesY, this.gamesW, 16)) {
+			Widgets.click(1.0F);
+			this.mc.displayGuiScreen(new AeroHostGamesScreen(this));
+			return;
+		}
 		int pick;
 		if ((pick = pickIn(WHO.length, this.choiceX, choiceY(this.whoY), this.choiceW, mx, my)) >= 0 && pick != this.who) {
 			this.who = pick;
