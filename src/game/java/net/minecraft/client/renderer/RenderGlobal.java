@@ -111,6 +111,11 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 	private final TextureManager renderEngine;
 	private final RenderManager renderManager;
 	private WorldClient theWorld;
+	/** Aero Client: chunks still waiting to be built (World Pictures waits for 0). */
+	public int aeroChunksWaiting() {
+		return this.chunksToUpdate.size() + this.renderDispatcher.aeroQueueSize();
+	}
+
 	private Set<RenderChunk> chunksToUpdate = Sets.<RenderChunk>newLinkedHashSet();
 	public Set chunksToResortTransparency = Sets.newLinkedHashSet();
     public Set chunksToUpdateForced = Sets.newLinkedHashSet();

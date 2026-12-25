@@ -149,6 +149,7 @@ public final class ConfigManager {
 		client.put("menuKey", net.aeroclient.gui.clickgui.ClickGuiScreen.MENU_KEY);
 		client.put("roundedButtons", AeroButtonStyle.enabled);
 		client.put("animatedBackground", AeroMenuBackground.animated);
+		client.put("menuPanorama", AeroMenuBackground.yourWorld);
 		client.put("classicMenu", AeroMainMenu.classicMode);
 		client.put("partyLobby", AeroMainMenu.lobbyMode);
 		client.put("hudSnapping", HudEditorScreen.snapping);
@@ -320,6 +321,10 @@ public final class ConfigManager {
 		Object animated = client.opt("animatedBackground");
 		if (animated instanceof Boolean) {
 			AeroMenuBackground.animated = (Boolean) animated;
+		}
+		Object panorama = client.opt("menuPanorama");
+		if (panorama instanceof Boolean) {
+			AeroMenuBackground.yourWorld = (Boolean) panorama;
 		}
 		Object lobby = client.opt("partyLobby");
 		if (lobby instanceof Boolean) {

@@ -13,6 +13,44 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.4.0] - 2026-12-25
+
+Batch 2 of the 20 new ideas: Your worlds.
+
+### Added
+- **A better world list.** Each world has a picture now (taken by itself about
+  15 seconds into playing, once the world around you has loaded; this browser
+  version never made them). A search box, Sort (Recent or A-Z), and folders:
+  right-click a world to make it a favorite (always at the top), put it in a
+  folder, download a backup, send it to a friend or see Storage; the button
+  at the top shows one folder at a time. Each world shows when it was last
+  backed up.
+- **Session Recap** module (on by default): when you leave a world or server
+  after 3 minutes or more, a card shows what you did: time played, distance
+  walked, blocks mined and placed, mobs defeated, deaths and levels gained.
+  For servers it uses the name in your server list, never the address.
+- **Menu Background** module: stand somewhere you like and press "Take
+  Picture": a 360° picture of your world (six sides, like Minecraft's own
+  title screen) slowly turns behind the menus. Aero Settings, Menu Background
+  switches between Animated, Still and Your World.
+- **Send a world to a friend** (right-click a world, Send to a Friend): over
+  the built-in network like Host World, so nobody sees anyone's IP. Your
+  friend is asked first; worlds up to 48 MB. The world is added to their
+  world list the next time it's open.
+- **Storage** (right-click a world, Storage): how much of the browser's space
+  the game uses, and each world's size, biggest first. A warning about 30
+  seconds after starting if the space is almost full.
+
+### Fixed
+- **AeroHitbox showed nothing** for anyone who used it back when it was
+  called "Hitbox Colors": it was switched to "Toggled" with no toggle key, so
+  boxes only came with F3+B. It's set to "Always" now (once; a Toggled you
+  pick yourself stays). When a server hides hitboxes on purpose (reduced
+  debug info, which hides F3+B boxes too), AeroHitbox now says so once, with
+  how a server owner can change it, instead of just showing nothing.
+- The world list showed a strange box in the time on some computers (a
+  special space the pixel font doesn't have).
+
 ## [3.3.0] - 2026-12-25
 
 Batch 1 of the 20 new ideas: Safety and Chromebook.

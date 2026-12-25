@@ -51,7 +51,39 @@ public class GuiWorldSelection extends GuiScreen {
 		this.selectionList.handleMouseInput();
 	}
 
+	// Aero Client: the better world list's top bar (search, sort, folders); right-click a world for more
+	private GuiTextField aeroSearch;
+	private GuiButton aeroSort, aeroFolders;
+
+	private void aeroTopBar() {
+		String keep = this.aeroSearch == null ? net.aeroclient.world.WorldListPrefs.search : this.aeroSearch.getText();
+		this.aeroSearch = new GuiTextField(90, this.fontRendererObj, this.width / 2 - 153, 7, 138, 18);
+		this.aeroSearch.setMaxStringLength(40);
+		this.aeroSearch.setText(keep);
+		this.aeroSort = this.addButton(new GuiButton(91, this.width / 2 - 10, 6, 80, 20, aeroSortLabel()));
+		this.aeroFolders = this.addButton(new GuiButton(92, this.width / 2 + 74, 6, 80, 20, aeroFolderLabel()));
+	}
+
+	private static String aeroSortLabel() {
+		return "Sort: " + net.aeroclient.world.WorldListPrefs.SORTS[net.aeroclient.world.WorldListPrefs.sortIndex()];
+	}
+
+	private String aeroFolderLabel() {
+		return net.aeroclient.util.TextUtil.trim(this.fontRendererObj, net.aeroclient.world.WorldListPrefs.folderLabel(), 72);
+	}
+
+	/** Aero Client: shows the list again after the search, sort, a folder or a favorite changed. */
+	public void aeroArrange() {
+		net.aeroclient.world.WorldListPrefs.search = this.aeroSearch == null ? "" : this.aeroSearch.getText();
+		this.selectionList.arrange();
+		if (this.aeroSort != null) {
+			this.aeroSort.displayString = aeroSortLabel();
+			this.aeroFolders.displayString = aeroFolderLabel();
+		}
+	}
+
 	public void postInit() {
+		this.aeroTopBar(); // Aero Client
 		this.selectButton = this.addButton(
 				new GuiButton(1, this.width / 2 - 154, this.height - 52, 150, 20, I18n.format("selectWorld.select")));
 		this.addButton(
@@ -95,6 +127,15 @@ public class GuiWorldSelection extends GuiScreen {
 				this.mc.displayGuiScreen(this.prevScreen);
 			} else if (button.id == 5 && guilistworldselectionentry != null) {
 				guilistworldselectionentry.recreateWorld();
+			} else if (button.id == 91) { // Aero Client: sort
+				net.aeroclient.world.WorldListPrefs.nextSort();
+				this.aeroArrange();
+			} else if (button.id == 92) { // Aero Client: which folder
+				if (net.aeroclient.world.WorldListPrefs.folders().isEmpty()) {
+					net.aeroclient.toast.Toasts.info("No folders yet", "Right-click a world to put it in a folder.");
+				}
+				net.aeroclient.world.WorldListPrefs.nextFolderShown();
+				this.aeroArrange();
 			}
 		}
 	}
@@ -105,7 +146,17 @@ public class GuiWorldSelection extends GuiScreen {
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 		this.worldVersTooltip = null;
 		this.selectionList.drawScreen(mouseX, mouseY, partialTicks);
-		this.drawCenteredString(this.fontRendererObj, this.title, this.width / 2, 20, 16777215);
+		// Aero Client: the search box instead of the title
+		this.aeroSearch.drawTextBox();
+		if (this.aeroSearch.getText().isEmpty() && !this.aeroSearch.isFocused()) {
+			this.fontRendererObj.drawString("Search worlds...", this.width / 2 - 149, 12, 0xFF8A93A0);
+		}
+		if (this.selectionList.getSize() == 0 && this.selectionList.aeroAllCount() > 0) {
+			this.drawCenteredString(this.fontRendererObj, "No worlds match", this.width / 2, this.height / 2 - 30, 0xFFAAAAAA);
+		} else if (this.selectionList.getSize() > 0 && this.height >= 250) {
+			this.drawCenteredString(this.fontRendererObj, "Right-click a world: favorite, folder, backup", this.width / 2,
+					this.height - 62, 0xFF707A88);
+		}
 		super.drawScreen(mouseX, mouseY, partialTicks);
 
 		if (this.worldVersTooltip != null) {
@@ -118,8 +169,40 @@ public class GuiWorldSelection extends GuiScreen {
 	 */
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
 		super.mouseClicked(mouseX, mouseY, mouseButton);
+		this.aeroSearch.mouseClicked(mouseX, mouseY, mouseButton); // Aero Client
+		if (mouseButton == 1) { // Aero Client: right-click a world for favorite, folder and backup
+			GuiListWorldSelectionEntry e = this.selectionList.aeroEntryAt(mouseX, mouseY);
+			if (e != null) {
+				this.mc.displayGuiScreen(new net.aeroclient.world.AeroWorldOptionsScreen(this, e.aeroFolder(), e.aeroName()));
+				return;
+			}
+		}
 		this.selectionList.mouseClicked(mouseX, mouseY, mouseButton);
 	}
+
+	/** Aero Client: typing goes into the search box when it's clicked. */
+	protected void keyTyped(char typedChar, int keyCode) throws IOException {
+		if (this.aeroSearch.isFocused() && keyCode != 1) {
+			String before = this.aeroSearch.getText();
+			this.aeroSearch.textboxKeyTyped(typedChar, keyCode);
+			if (!before.equals(this.aeroSearch.getText())) {
+				this.aeroArrange();
+			}
+			return;
+		}
+		super.keyTyped(typedChar, keyCode);
+	}
+
+	public void updateScreen() {
+		super.updateScreen();
+		this.aeroSearch.updateCursorCounter(); // Aero Client
+		if (!this.aeroImportChecked) { // Aero Client: a world a friend sent is added here (the world worker is ready)
+			this.aeroImportChecked = true;
+			net.aeroclient.world.WorldTransfer.importPending(this, new GuiWorldSelection(this.prevScreen));
+		}
+	}
+
+	private boolean aeroImportChecked = false;
 
 	/**
 	 * Called when a mouse button is released.
@@ -137,6 +220,9 @@ public class GuiWorldSelection extends GuiScreen {
 	}
 
 	public void selectWorld(@Nullable GuiListWorldSelectionEntry entry) {
+		if (this.selectButton == null) {
+			return; // Aero Client: the list arranges itself before the buttons exist
+		}
 		boolean flag = entry != null;
 		this.selectButton.enabled = flag;
 		this.deleteButton.enabled = flag;

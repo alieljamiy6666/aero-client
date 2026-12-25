@@ -61,6 +61,9 @@ const AT = {
   allowCheats: [420, 320],
   createWorld: [420, 480],
   saveAndQuit: [581, 356], // "Save and Quit to Title" in the pause menu
+  firstWorld: [583, 100], // the first world in the world list
+  worldEdit: [346, 482], // Edit under the world list
+  downloadBackup: [583, 268], // Download Backup on the world's Edit screen
   menuGear: [124, 365], // Preferences in the Aero menu's sidebar
   menuGauge: [124, 259], // Benchmark in the Aero menu's sidebar
   benchStartFirst: [374, 340], // "Start" on the benchmark screen with no results yet
@@ -726,6 +729,21 @@ async function testOfflineFile(file) {
       await click(page, AT.singleplayer, 2500);
       await shot(page, 'Offline 7 world list after leaving');
       result.notes.push(logs.some((l) => /Saving|saved/i.test(l)) ? 'world saved' : 'no save message seen');
+      // a backup of it (Edit, Download Backup), then the world must still be in the list
+      const beforeBackup = logs.length;
+      await click(page, AT.firstWorld, 600);
+      await click(page, AT.worldEdit, 1500);
+      await click(page, AT.downloadBackup, 500);
+      const backedUp = await waitForLog(logs, /World backup: saved/, 60000, beforeBackup);
+      await sleep(2500);
+      await shot(page, 'Offline 8 world list after a backup');
+      const counts = logs.slice(beforeBackup).map((l) => /World list: (\d+) worlds/.exec(l)).filter(Boolean);
+      const listed = counts.length ? Number(counts[counts.length - 1][1]) : -1;
+      result.notes.push(backedUp ? 'backup made' : 'NO BACKUP MADE');
+      result.notes.push('world list after the backup: ' + (listed < 0 ? 'not seen' : listed + ' world(s)'));
+      if (!backedUp || listed < 1) {
+        result.errors.push(!backedUp ? 'Download Backup made no backup' : 'the world list was empty after a backup');
+      }
     } else {
       result.notes.push('page says: ' + (await page.evaluate(() => document.body.innerText.slice(0, 300))).replace(/\s+/g, ' '));
     }

@@ -52,6 +52,7 @@ public class SessionStatsModule extends TextHudModule {
 
 	/** Called by the game when you break a block. */
 	public static void broken() {
+		net.aeroclient.stats.SessionRecap.mined();
 		if (instance != null && instance.isEnabled()) {
 			instance.broken++;
 		}
@@ -59,6 +60,9 @@ public class SessionStatsModule extends TextHudModule {
 
 	/** Called by the game after you right-click a block with an item; counts it if a block was placed. */
 	public static EnumActionResult placed(Item item, EnumActionResult result) {
+		if (result == EnumActionResult.SUCCESS && item instanceof ItemBlock) {
+			net.aeroclient.stats.SessionRecap.placed();
+		}
 		if (instance != null && instance.isEnabled() && result == EnumActionResult.SUCCESS
 				&& item instanceof ItemBlock) {
 			instance.placed++;

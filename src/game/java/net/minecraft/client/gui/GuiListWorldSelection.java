@@ -41,10 +41,39 @@ public class GuiListWorldSelection extends GuiListExtended {
 		}
 
 		Collections.sort(list);
+		this.allWorlds = list;
+		LOGGER.info("World list: {} worlds", list.size()); // Aero Client: for tests
+		net.aeroclient.world.WorldListPrefs.forgetMissing(list); // Aero Client
+		this.arrange();
+	}
 
-		for (WorldSummary worldsummary : list) {
+	/** Aero Client: every world, before the search and folder; see arrange(). */
+	private List<WorldSummary> allWorlds = Lists.newArrayList();
+
+	/** Aero Client: shows the worlds matching the search and folder, favorites first, sorted as chosen. */
+	public void arrange() {
+		String selected = this.getSelectedWorld() == null ? null : this.getSelectedWorld().aeroFolder();
+		this.entries.clear();
+		this.selectedIdx = -1;
+		for (WorldSummary worldsummary : net.aeroclient.world.WorldListPrefs.arrange(this.allWorlds)) {
 			this.entries.add(new GuiListWorldSelectionEntry(this, worldsummary, this.mc.getSaveLoader()));
+			if (worldsummary.getFileName().equals(selected)) {
+				this.selectedIdx = this.entries.size() - 1;
+			}
 		}
+		this.worldSelectionObj.selectWorld(this.getSelectedWorld());
+	}
+
+	/** Aero Client: how many worlds there are in all, and how many are shown. */
+	public int aeroAllCount() {
+		return this.allWorlds.size();
+	}
+
+	/** Aero Client: the entry under the mouse, or null. */
+	@Nullable
+	public GuiListWorldSelectionEntry aeroEntryAt(int x, int y) {
+		int i = this.getSlotIndexFromScreenCoords(x, y);
+		return i >= 0 && i < this.entries.size() ? this.entries.get(i) : null;
 	}
 
 	/**

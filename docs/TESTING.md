@@ -793,3 +793,23 @@ Privacy filter checked by hand: IPv4 and IPv6 addresses, `ws://` server
 addresses, e-mails, link details after "?", `nsec1` keys, 64-character keys
 and your names are hidden; `ubuntu0.24.04.1`, clock times like `10:42:11` and
 `1.12.2` stay.
+
+## Version 3.4.0: Your worlds
+
+Desktop self-test, 0 problems:
+
+| What | Result |
+| --- | --- |
+| Session recap, World list, World options, Send a world, Storage at 8 screen sizes | buttons fit |
+| The world's picture | taken 10 s after the world loaded (64x64 icon.png), shown in the world list |
+| Take Picture (Menu Background) | six sides saved; the main menu shows the world upright, slowly turning |
+| Leave the world | Session Recap card, then the backup reminder, then a real backup |
+| AeroHitbox, Show Condition Always (hitbox test mode) | boxes and eye lines on the villager and mobs |
+
+The browser test now also makes a backup of the offline file's world (Edit,
+Download Backup) and checks that the world is still in the list afterwards
+("World list: N worlds" in the log).
+
+Desktop-only note: once the desktop version starts its world worker, the
+desktop's own world list reads a different folder and looks empty; the
+browser version runs the worker separately and isn't affected.

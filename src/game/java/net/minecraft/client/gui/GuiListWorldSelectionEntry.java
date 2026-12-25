@@ -60,8 +60,8 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
 		String s = this.worldSummary.getDisplayName();
 		String s1 = this.worldSummary.getFileName() + " ("
 				+ DATE_FORMAT.format(new Date(this.worldSummary.getLastTimePlayed())) + ")";
-		s1 = DATE_FORMAT.format(new Date(this.worldSummary.getLastTimePlayed())) + " \u00b7 " // Aero Client: backup status
-				+ net.aeroclient.world.WorldBackup.status(this.worldSummary.getFileName());
+		s1 = DATE_FORMAT.format(new Date(this.worldSummary.getLastTimePlayed())).replace('\u202f', ' ').replace('\u00a0', ' ')
+				+ " \u00b7 " + net.aeroclient.world.WorldBackup.status(this.worldSummary.getFileName()); // Aero Client: backup status
 		s1 = net.aeroclient.util.TextUtil.trim(this.client.fontRendererObj, s1, p_192634_4_ - 32 - 8);
 		String s2 = "";
 
@@ -97,6 +97,22 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
 			}
 		}
 
+		// Aero Client: a star for favorites, and the folder's name
+		boolean aeroFav = net.aeroclient.world.WorldListPrefs.isFavorite(this.worldSummary.getFileName());
+		String aeroFolder = net.aeroclient.world.WorldListPrefs.folderOf(this.worldSummary.getFileName());
+		int aeroRight = p_192634_2_ + p_192634_4_ - 4;
+		if (aeroFav) {
+			net.aeroclient.gui.clickgui.PixelIcons.STAR.draw(aeroRight - 9, p_192634_3_ + 2, 1.0F, 0xFFFFD25A);
+			aeroRight -= 13;
+		}
+		if (!aeroFolder.isEmpty()) {
+			int fw = this.client.fontRendererObj.getStringWidth(aeroFolder);
+			net.aeroclient.util.RenderUtil.roundedRect(aeroRight - fw - 6, p_192634_3_, fw + 6, 11, 3.0F,
+					net.aeroclient.theme.Theme.withAlpha(net.aeroclient.theme.Theme.accent, 0.35F));
+			this.client.fontRendererObj.drawString(aeroFolder, aeroRight - fw - 3, p_192634_3_ + 2, 0xFFE6EDF3);
+			aeroRight -= fw + 10;
+		}
+		s = net.aeroclient.util.TextUtil.trim(this.client.fontRendererObj, s, aeroRight - (p_192634_2_ + 35));
 		this.client.fontRendererObj.drawString(s, p_192634_2_ + 32 + 3, p_192634_3_ + 1, 16777215);
 		this.client.fontRendererObj.drawString(s1, p_192634_2_ + 32 + 3,
 				p_192634_3_ + this.client.fontRendererObj.FONT_HEIGHT + 3, 8421504);
@@ -227,6 +243,17 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
 			this.client.launchIntegratedServer(this.worldSummary.getFileName(), this.worldSummary.getDisplayName(),
 					(WorldSettings) null);
 		}
+	}
+
+	/** Aero Client: this world's folder name in storage (its id). */
+	public String aeroFolder() {
+		return this.worldSummary.getFileName();
+	}
+
+	/** Aero Client: the name shown for this world. */
+	public String aeroName() {
+		String s = this.worldSummary.getDisplayName();
+		return StringUtils.isEmpty(s) ? this.worldSummary.getFileName() : s;
 	}
 
 	private void loadServerIcon() {

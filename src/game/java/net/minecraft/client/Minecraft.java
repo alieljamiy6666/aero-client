@@ -1769,6 +1769,7 @@ public class Minecraft implements IThreadListener {
 	public void launchIntegratedServer(String folderName, String worldName, WorldSettings worldSettingsIn) {
 		net.aeroclient.AeroClient.singleplayerWorld = folderName; // Aero Client: for per-world things like Death Coordinates
 		net.aeroclient.world.WorldBackup.noteStarted(folderName); // Aero Client: backup reminders count playing time
+		net.aeroclient.world.WorldPictures.reset(folderName); // Aero Client: a new picture for the world list
 		net.aeroclient.world.HostWorld.loadedWorldName = worldName; // Aero Client: shown in Host World and its invites
 		this.loadWorld((WorldClient) null);
 		SingleplayerServerController.launchEaglercraftServer(this.mcDataDir, folderName, worldName,

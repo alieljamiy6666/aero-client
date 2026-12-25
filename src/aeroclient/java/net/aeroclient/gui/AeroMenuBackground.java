@@ -24,6 +24,9 @@ public final class AeroMenuBackground {
 	/** Turn off on slow computers: keeps the sky and hills but drops the moving parts. */
 	public static boolean animated = true;
 
+	/** Your world's 360° picture behind the menus instead of the sky (see MenuPanorama), if one was taken. */
+	public static boolean yourWorld = false;
+
 	private static final int STAR_COUNT = 150;
 	private static final int MOTE_COUNT = 46;
 
@@ -95,6 +98,13 @@ public final class AeroMenuBackground {
 			makeData();
 		}
 		lastDrawnFrame = frame;
+		if (yourWorld && MenuPanorama.draw(width, height)) {
+			// darker toward the edges and a little overall, so menus stay easy to read
+			RenderUtil.gradientV(0, 0, width, height, 0x55000000, 0x88000000);
+			RenderUtil.gradientH(0, 0, width * 0.16F, height, 0x55000000, 0x00000000);
+			RenderUtil.gradientH(width * 0.84F, 0, width, height, 0x00000000, 0x55000000);
+			return;
+		}
 		float t = animated ? Animation.seconds() : 0.0F;
 
 		// Glide toward the mouse so the parallax feels smooth, not twitchy.

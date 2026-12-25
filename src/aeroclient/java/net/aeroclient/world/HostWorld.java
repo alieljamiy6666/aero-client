@@ -389,6 +389,17 @@ public final class HostWorld {
 		if (from.isEmpty() || id.isEmpty()) {
 			return;
 		}
+		if (id.startsWith("wt-")) { // a friend sending a world (World Transfer), not a world to join
+			if ("world-invite".equals(type)) {
+				WorldTransfer.offered(from, id, e.optString("world", "a world"));
+			} else if ("world-end".equals(type)) {
+				WorldTransfer.ended(from, id);
+			} else if ("world-rtc".equals(type) && WorldTransfer.isOurs(from, id) && e.optJSONObject("data") != null) {
+				loadEngine();
+				AeroExtras.worldSignal(from, id, e.optJSONObject("data").toString());
+			}
+			return;
+		}
 		switch (type) {
 		case "world-invite": {
 			if (dismissed.contains(from.toLowerCase() + "|" + id)) {
@@ -439,6 +450,7 @@ public final class HostWorld {
 			hostAfterLoad = false; // picked a world from the main menu's Host World: open the settings
 			mc.displayGuiScreen(new HostWorldScreen(null));
 		}
+		WorldTransfer.tick(); // sending or getting a world
 		if (!engineLoaded) {
 			return;
 		}
@@ -503,6 +515,9 @@ public final class HostWorld {
 	}
 
 	private static void event(String type, String peer) {
+		if (WorldTransfer.event(type, peer)) {
+			return; // a world being sent or received
+		}
 		if (peer.isEmpty() || peer.equalsIgnoreCase(joinHost)) {
 			return; // our own connection to someone's world: the connecting screen and network manager handle it
 		}
@@ -560,6 +575,11 @@ public final class HostWorld {
 	}
 
 	// ---------------- helpers ----------------
+
+	/** World Transfer uses the same connections. */
+	static void ensureEngine() {
+		loadEngine();
+	}
 
 	private static void loadEngine() {
 		if (engineLoaded) {

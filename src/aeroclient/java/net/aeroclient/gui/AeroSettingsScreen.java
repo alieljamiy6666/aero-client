@@ -87,7 +87,10 @@ public class AeroSettingsScreen extends GuiScreen {
 	}
 
 	private static String backgroundLabel() {
-		return "Animated Background: " + (AeroMenuBackground.animated ? "ON" : "OFF");
+		if (AeroMenuBackground.yourWorld && MenuPanorama.exists()) {
+			return "Menu Background: Your World";
+		}
+		return "Menu Background: " + (AeroMenuBackground.animated ? "Animated" : "Still");
 	}
 
 	@Override
@@ -115,8 +118,19 @@ public class AeroSettingsScreen extends GuiScreen {
 			button.displayString = menuStyleLabel();
 			ConfigManager.markDirty();
 			break;
-		case ID_BACKGROUND:
-			AeroMenuBackground.animated = !AeroMenuBackground.animated;
+		case ID_BACKGROUND: // Animated, Still, then Your World (if a 360 picture was taken), then Animated again
+			if (AeroMenuBackground.yourWorld) {
+				AeroMenuBackground.yourWorld = false;
+				AeroMenuBackground.animated = true;
+			} else if (AeroMenuBackground.animated) {
+				AeroMenuBackground.animated = false;
+			} else if (MenuPanorama.exists()) {
+				AeroMenuBackground.yourWorld = true;
+			} else {
+				AeroMenuBackground.animated = true;
+				net.aeroclient.toast.Toasts.info("Your world as the background",
+						"In a world, use the Menu Background module's \"Take Picture\" to add it.");
+			}
 			button.displayString = backgroundLabel();
 			ConfigManager.markDirty();
 			break;

@@ -413,4 +413,9 @@ public class AeroExtras {
 	public static int batteryState() {
 		return -1;
 	}
+
+	/** Storage: "" (this version doesn't ask the browser). */
+	public static String storageEstimate(boolean again) {
+		return "";
+	}
 }

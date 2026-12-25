@@ -82,6 +82,8 @@ import net.aeroclient.module.utility.InventorySearchModule;
 import net.aeroclient.module.utility.RecentServersModule;
 import net.aeroclient.module.utility.BreakReminderModule;
 import net.aeroclient.module.utility.WorldBackupModule;
+import net.aeroclient.module.utility.SessionRecapModule;
+import net.aeroclient.module.misc.MenuBackgroundModule;
 import net.aeroclient.module.performance.BatterySaverModule;
 import net.aeroclient.module.performance.AutoTuneModule;
 import net.aeroclient.module.utility.MusicPlayerModule;
@@ -360,6 +362,8 @@ public final class ModuleManager {
 		register(new WorldBackupModule()); // 3.3.0: world backups
 		register(new BatterySaverModule()); // 3.3.0: fewer frames on battery
 		register(new AutoTuneModule()); // 3.3.0: settings that fit this computer
+		register(new SessionRecapModule()); // 3.4.0: what you did, when you leave
+		register(new MenuBackgroundModule()); // 3.4.0: your world behind the menus
 
 		AeroClient.EVENTS.subscribe(KeyEvent.class, this::onKey);
 		AeroClient.LOGGER.info("Registered " + modules.size() + " module(s)");

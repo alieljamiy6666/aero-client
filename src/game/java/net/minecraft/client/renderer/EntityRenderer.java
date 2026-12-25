@@ -377,6 +377,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	 * or not
 	 */
 	private float getFOVModifier(float partialTicks, boolean useFOVSetting) {
+		if (net.aeroclient.gui.MenuPanorama.fixedFov()) {
+			return 90.0F; // Aero Client: the 360 picture's six sides need exactly 90 degrees
+		}
 		if (this.debugView) {
 			return 90.0F;
 		} else {
@@ -925,11 +928,13 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				this.smoothCamPartialTicks = partialTicks;
 				f2 = this.smoothCamFilterX * f4;
 				f3 = this.smoothCamFilterY * f4;
-				this.mc.player.setAngles(f2, f3 * (float) i);
+				if (!net.aeroclient.gui.MenuPanorama.capturing()) // Aero Client: the 360 picture holds the camera
+					this.mc.player.setAngles(f2, f3 * (float) i);
 			} else {
 				this.smoothCamYaw = 0.0F;
 				this.smoothCamPitch = 0.0F;
-				this.mc.player.setAngles(f2, f3 * (float) i);
+				if (!net.aeroclient.gui.MenuPanorama.capturing()) // Aero Client: the 360 picture holds the camera
+					this.mc.player.setAngles(f2, f3 * (float) i);
 			}
 		}
 
@@ -957,8 +962,10 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					}
 				}
 
+				net.aeroclient.gui.MenuPanorama.afterWorldDrawn(this.mc); // Aero Client: the 360 menu background
 				if (this.mc.isSingleplayer() && this.timeWorldIcon < Minecraft.getSystemTime() - 1000L) {
 					this.timeWorldIcon = Minecraft.getSystemTime();
+					net.aeroclient.world.WorldPictures.afterWorldDrawn(this.mc); // Aero Client: the world list's picture
 
 					// TODO: Add support for world icons
 //                    if (!this.mc.getIntegratedServer().isWorldIconSet())

@@ -22,7 +22,7 @@
 ## What is Aero Client?
 
 Aero Client is Minecraft 1.12.2 in a web browser, with a fresh rounded look
-and 163 modules: a HUD that arranges itself (or you arrange it), zoom, custom crosshairs, chat tools,
+and 165 modules: a HUD that arranges itself (or you arrange it), zoom, custom crosshairs, chat tools,
 capes, profiles and lots of performance boosts. It runs on Chromebooks, cheap laptops
 and anything else with Chrome, Edge, Firefox or Safari. Nothing to install.
 

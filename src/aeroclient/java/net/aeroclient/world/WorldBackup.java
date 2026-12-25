@@ -78,6 +78,13 @@ public final class WorldBackup {
 		return w == null ? 0L : w.optLong("last", 0L);
 	}
 
+	/** Forgets everything about a world's backups (a deleted world, or a test starting over). */
+	public static void forget(String folder) {
+		if (data().getJSONObject("worlds").remove(folder) != null) {
+			save();
+		}
+	}
+
 	public static boolean neverAsk(String folder) {
 		JSONObject w = folder == null ? null : world(folder, false);
 		return w != null && w.optBoolean("never", false);
@@ -148,6 +155,13 @@ public final class WorldBackup {
 		Minecraft.getMinecraft().displayGuiScreen(new Starter(next, folder, shownName, false));
 	}
 
+	/** Makes a backup of a world in memory for something else (sending it to a friend): then(bytes), null if it failed. */
+	public static void export(GuiScreen next, String folder, String shownName, java.util.function.Consumer<byte[]> then) {
+		Starter s = new Starter(next, folder, shownName, false);
+		s.then = then;
+		Minecraft.getMinecraft().displayGuiScreen(s);
+	}
+
 	static String fileName(String shownName) {
 		String clean = shownName.replaceAll("[\\\\/:*?\"<>|]+", "").trim();
 		if (clean.isEmpty()) {
@@ -163,6 +177,7 @@ public final class WorldBackup {
 		private final String folder, shown;
 		private final boolean auto;
 		private boolean started;
+		java.util.function.Consumer<byte[]> then;
 
 		Starter(GuiScreen next, String folder, String shown, boolean auto) {
 			this.next = next;
@@ -180,12 +195,17 @@ public final class WorldBackup {
 			if (!SingleplayerServerController.isReady()) {
 				Toasts.warning("Backup not made", "The world was still busy. Try again from Edit in the world list.");
 				this.mc.displayGuiScreen(this.next);
+				if (this.then != null) {
+					this.then.accept(null);
+				}
 				return;
 			}
 			AeroClient.LOGGER.info("World backup: exporting \"" + this.folder + "\"");
 			SingleplayerServerController.exportWorld(this.folder, IPCPacket05RequestData.REQUEST_LEVEL_EAG);
-			this.mc.displayGuiScreen(new GuiScreenIntegratedServerBusy(new Finisher(this.next, this.folder, this.shown, this.auto),
-					"singleplayer.busy.exporting.1", "singleplayer.failed.exporting.1", SingleplayerServerController::isReady));
+			Finisher f = new Finisher(this.next, this.folder, this.shown, this.auto);
+			f.then = this.then;
+			this.mc.displayGuiScreen(new GuiScreenIntegratedServerBusy(f, "singleplayer.busy.exporting.1",
+					"singleplayer.failed.exporting.1", SingleplayerServerController::isReady));
 		}
 
 		@Override
@@ -202,6 +222,7 @@ public final class WorldBackup {
 		private final GuiScreen next;
 		private final String folder, shown;
 		private final boolean auto;
+		java.util.function.Consumer<byte[]> then;
 
 		Finisher(GuiScreen next, String folder, String shown, boolean auto) {
 			this.next = next;
@@ -213,6 +234,16 @@ public final class WorldBackup {
 		@Override
 		public void updateScreen() {
 			byte[] file = SingleplayerServerController.getExportResponse();
+			if (this.then != null) { // for something else (sending it to a friend), not a download
+				this.mc.displayGuiScreen(this.next);
+				if (file == null || file.length == 0) {
+					Toasts.error("Couldn't read the world", "Your world is still fine. Try again.");
+					this.then.accept(null);
+				} else {
+					this.then.accept(file);
+				}
+				return;
+			}
 			if (file == null || file.length == 0) {
 				Toasts.error("Backup failed", "Couldn't make a backup of " + this.shown + ". Your world is still fine.");
 			} else {

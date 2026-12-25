@@ -2,6 +2,14 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.4.0 | Your worlds
++ World list: pictures of your worlds, search, sorting, favorites and folders
++ Session Recap: what you did, when you leave a world or server
++ Menu Background: your world behind the menus (a 360 picture)
++ Send a world to a friend (they're asked first, no IPs shared)
++ Storage: how big each world is, and a warning before space runs out
+x AeroHitbox shows hitboxes again (and says so when a server hides them)
+
 # 3.3.0 | Safety and Chromebook
 + Report a Bug: copy a report with no private info (Aero Settings, Report Bug)
 + World Backup: download a backup of any world, and get reminded after playing

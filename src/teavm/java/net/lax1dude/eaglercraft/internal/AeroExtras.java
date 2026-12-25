@@ -712,6 +712,16 @@ public class AeroExtras {
 	public static native int batteryState();
 
 	/**
+	 * How much browser storage the game uses and may use, as "used,allowed" in bytes ("" until the browser answers;
+	 * again = ask it once more).
+	 */
+	@JSBody(params = { "again" }, script = "if (again || !window.__aeroStorageAsked) { window.__aeroStorageAsked = true; try { if (navigator.storage && na"
+			+ "vigator.storage.estimate) { navigator.storage.estimate().then(function (stEst) { window.__aeroStorage = stEst;"
+			+ " }, function () {}); } } catch (stErr) { } } var stNow = window.__aeroStorage; if (!stNow) { return \"\"; } re"
+			+ "turn Math.round(stNow.usage || 0) + \",\" + Math.round(stNow.quota || 0);")
+	public static native String storageEstimate(boolean again);
+
+	/**
 	 * The friendly bar on the browser crash screen: what happened in simple words, "Copy report" (the report given,
 	 * already without private info) and "Reload game". (No "(function () { ... })()" in here: see setKeepAwake.)
 	 */

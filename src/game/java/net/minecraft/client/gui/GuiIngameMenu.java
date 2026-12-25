@@ -113,12 +113,14 @@ public class GuiIngameMenu extends GuiScreen {
 			this.mc.world.sendQuittingDisconnectingPacket();
 			this.mc.loadWorld((WorldClient) null);
 
-			if (flag) { // Aero Client: then the backup reminder (or backup) for the world you leave, if it's due
-				this.mc.shutdownIntegratedServer(net.aeroclient.world.WorldBackup.afterQuit(new GuiMainMenu()));
+			// Aero Client: the Session Recap card first, then (your own world) the backup reminder or backup
+			if (flag) {
+				this.mc.shutdownIntegratedServer(net.aeroclient.stats.SessionRecap.afterQuit(
+						net.aeroclient.world.WorldBackup.afterQuit(new GuiMainMenu())));
 			} else if (friendsWorld) { // Aero Client: leaving a friend's world goes to the main menu
-				this.mc.shutdownIntegratedServer(new GuiMainMenu());
+				this.mc.shutdownIntegratedServer(net.aeroclient.stats.SessionRecap.afterQuit(new GuiMainMenu()));
 			} else {
-				this.mc.shutdownIntegratedServer(new GuiMultiplayer(new GuiMainMenu()));
+				this.mc.shutdownIntegratedServer(net.aeroclient.stats.SessionRecap.afterQuit(new GuiMultiplayer(new GuiMainMenu())));
 			}
 
 		case 2:

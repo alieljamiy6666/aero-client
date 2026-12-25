@@ -106,6 +106,56 @@ public class HitboxColorsModule extends Module {
 		tab("Projectiles", this.projectilesOn, this.projectiles);
 		tab("Items & Other", this.itemsOn, this.items, this.xpOn, this.xp, this.standsOn, this.stands);
 		listen(KeyEvent.class, this::onKey);
+		listen(net.aeroclient.event.TickEvent.class, e -> explainHidden());
+	}
+
+	/** Set when saved settings carry the marker below (saved by this version or newer). */
+	private boolean savedByNewVersion = false;
+	private Object explainedFor = null;
+
+	@Override
+	public void saveExtra(org.json.JSONObject json) {
+		super.saveExtra(json);
+		json.put("showFix", 1);
+	}
+
+	@Override
+	public void loadExtra(org.json.JSONObject json) {
+		super.loadExtra(json);
+		this.savedByNewVersion = json.optInt("showFix", 0) >= 1;
+	}
+
+	@Override
+	protected void onEnable() {
+		this.explainedFor = null;
+		// before 3.4.0, settings from "Hitbox Colors" were set to Toggled with no toggle key: nothing showed until F3+B
+		if (!this.savedByNewVersion && this.show.is("Toggled") && this.toggleKey.get() <= 0) {
+			this.show.set("Always");
+			net.aeroclient.config.ConfigManager.markDirty();
+		}
+		this.savedByNewVersion = true;
+		if (this.show.is("Toggled") && this.toggleKey.get() <= 0) {
+			Toasts.info("AeroHitbox", "Show Condition is Toggled: press F3+B, set a Toggle Key, or pick Always.");
+		} else if (this.show.is("Never")) {
+			Toasts.info("AeroHitbox", "Show Condition is Never: pick Always to see hitboxes.");
+		}
+	}
+
+	/** Once per world or server: says so when hitboxes can't show there (reduced debug info), so it isn't a mystery. */
+	private void explainHidden() {
+		if (this.mc.world == null || this.mc.player == null || this.explainedFor == this.mc.world) {
+			return;
+		}
+		if (!this.mc.isReducedDebug() || this.show.is("Never")) {
+			return;
+		}
+		this.explainedFor = this.mc.world;
+		if (this.mc.gameSettings.reducedDebugInfo) {
+			Toasts.warning("AeroHitbox: hitboxes hidden", "Reduced Debug Info is on in your Chat Settings. Turn it off to see hitboxes.");
+		} else {
+			Toasts.warning("AeroHitbox: hitboxes hidden here", "This server hides hitboxes (reduced debug info, like F3+B). "
+					+ "A server owner can change it: /gamerule reducedDebugInfo false");
+		}
 	}
 
 	private void onKey(KeyEvent e) {
@@ -123,8 +173,7 @@ public class HitboxColorsModule extends Module {
 
 	@Override
 	protected void loadOldSettings(org.json.JSONObject settings) {
-		// Hitbox Colors only colored the F3+B boxes: keep it that way (F3+B still works in "Toggled")
-		this.show.set("Toggled");
+		// (Hitbox Colors only colored the F3+B boxes; AeroHitbox shows them by itself: "Always", the default)
 		if (settings.optBoolean("Hide Item Boxes", false)) {
 			this.itemsOn.set(false);
 		}

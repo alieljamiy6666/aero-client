@@ -160,6 +160,23 @@ public final class SelfTest {
 		m.put("Social", () -> new net.aeroclient.social.AeroSocialScreen(p));
 		m.put("Report a Bug", () -> new net.aeroclient.gui.AeroBugReportScreen(p));
 		m.put("Backup reminder", () -> new net.aeroclient.world.AeroBackupPromptScreen(p, "aeroselftest", "Aero Self Test"));
+		m.put("Session recap", () -> {
+			net.aeroclient.stats.SessionRecap.Stats s = new net.aeroclient.stats.SessionRecap.Stats();
+			s.place = "Aero Self Test";
+			s.startMs = System.currentTimeMillis() - 47L * 60000L;
+			s.endMs = System.currentTimeMillis();
+			s.distance = 1834.0D;
+			s.mined = 412;
+			s.placed = 268;
+			s.mobs = 17;
+			s.deaths = 1;
+			s.levels = 6;
+			return new net.aeroclient.stats.AeroSessionRecapScreen(p, s);
+		});
+		m.put("World list", () -> new net.minecraft.client.gui.GuiWorldSelection(p));
+		m.put("World options", () -> new net.aeroclient.world.AeroWorldOptionsScreen(p, "aeroselftest", "Aero Self Test"));
+		m.put("Send a world", () -> new net.aeroclient.world.AeroSendWorldScreen(p, "aeroselftest", "Aero Self Test"));
+		m.put("Storage", () -> new net.aeroclient.world.AeroStorageScreen(p));
 		m.put("Main menu", net.aeroclient.gui.AeroMainMenu::new);
 		return m;
 	}
@@ -186,7 +203,12 @@ public final class SelfTest {
 		// 1. do the buttons fit, at every size?
 		then(() -> {
 			for (Map.Entry<String, Supplier<GuiScreen>> e : menu.entrySet()) {
+				long t0 = System.currentTimeMillis();
 				layout(e.getKey(), e.getValue());
+				long ms = System.currentTimeMillis() - t0;
+				if (ms > 1500L) {
+					log("SLOW " + e.getKey() + ": " + ms + " ms to open at " + SIZES.length + " sizes");
+				}
 			}
 			log("layout checked " + menu.size() + " screens at " + SIZES.length + " sizes");
 		});
@@ -196,6 +218,36 @@ public final class SelfTest {
 		}
 		then(() -> mc.displayGuiScreen(new GuiMainMenu()));
 		pause(20);
+		if ("worldlist".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=worldlist: list, backup, list)
+			then(() -> mc.displayGuiScreen(new net.lax1dude.eaglercraft.sp.gui.GuiScreenIntegratedServerStartup(new GuiMainMenu())));
+			until("the world worker", () -> net.lax1dude.eaglercraft.sp.SingleplayerServerController.isIntegratedServerWorkerStarted()
+					&& !(mc.currentScreen instanceof net.lax1dude.eaglercraft.sp.gui.GuiScreenIntegratedServerStartup), 1200);
+			then(() -> {
+				try {
+					log("worlds before: " + mc.getSaveLoader().getSaveList().size());
+				} catch (Throwable t) {
+					problem("list: " + t);
+				}
+			});
+			then(() -> net.aeroclient.world.WorldBackup.download(new GuiMainMenu(), "aeroselftest", "Aero Self Test"));
+			until("the backup", () -> mc.currentScreen instanceof GuiMainMenu, 2400);
+			pause(20);
+			then(() -> {
+				try {
+					int n = mc.getSaveLoader().getSaveList().size();
+					log("worlds after: " + n);
+					net.minecraft.world.storage.WorldInfo wi = mc.getSaveLoader().getWorldInfo("aeroselftest");
+					log("aeroselftest info: " + (wi == null ? "null" : wi.getWorldName() + " v" + wi.getSaveVersion()));
+				} catch (Throwable t) {
+					problem("list after: " + t);
+					t.printStackTrace(System.out);
+				}
+			});
+			then(() -> log("DONE: " + problems + " problems"));
+			pause(20);
+			then(() -> mc.shutdown());
+			return;
+		}
 		if ("menus".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=menus: only the menus)
 			then(() -> log("DONE: " + problems + " problems"));
 			pause(40);
@@ -229,6 +281,26 @@ public final class SelfTest {
 			mc.player.sendChatMessage("/give @p diamond_chestplate");
 		});
 		pause(60);
+		if ("hitbox".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=hitbox: AeroHitbox, then stop)
+			then(() -> {
+				net.aeroclient.module.Module hb = AeroClient.MODULES.getModule("AeroHitbox");
+				for (net.aeroclient.module.setting.Setting<?> st : hb.getSettings()) {
+					if (st.getName().equals("Show Condition")) {
+						((net.aeroclient.module.setting.ModeSetting) st).set("Always");
+					}
+				}
+				hb.setEnabled(true);
+				mc.player.rotationYaw = 0.0F; // facing the mobs summoned in front (+z)
+				mc.player.rotationPitch = 25.0F;
+				log("AeroHitbox on (Always), reduced debug: " + mc.isReducedDebug());
+			});
+			pause(40);
+			show("AeroHitbox on", null);
+			then(() -> log("DONE: " + problems + " problems"));
+			pause(20);
+			then(() -> mc.shutdown());
+			return;
+		}
 		show("World, mods as they are", null);
 		// 4. every mod on and off, and every one of its settings tried
 		List<Module> mods = AeroClient.MODULES.getModules();
@@ -271,13 +343,29 @@ public final class SelfTest {
 		}
 		then(() -> mc.displayGuiScreen(null));
 		pause(40);
-		// 7. leave the world like Save and Quit: the backup reminder, then a real backup (export + download)
+		// 7. a 360 picture for the menu background
+		then(() -> net.aeroclient.gui.MenuPanorama.start());
+		until("the 360 picture", () -> !net.aeroclient.gui.MenuPanorama.capturing(), 600);
+		then(() -> {
+			if (!net.aeroclient.gui.MenuPanorama.exists()) {
+				problem("the 360 picture wasn't saved");
+			}
+		});
+		pause(20);
+		// 8. leave the world like Save and Quit: the session recap, the backup reminder, then a real backup
+		then(() -> net.aeroclient.world.WorldBackup.forget("aeroselftest")); // (a backup from an earlier test run)
 		then(() -> {
 			log("leaving the world");
 			mc.world.sendQuittingDisconnectingPacket();
 			mc.loadWorld((net.minecraft.client.multiplayer.WorldClient) null);
-			mc.shutdownIntegratedServer(net.aeroclient.world.WorldBackup.afterQuit(new GuiMainMenu()));
+			mc.shutdownIntegratedServer(net.aeroclient.stats.SessionRecap.afterQuit( // like the pause menu's Save and Quit
+					net.aeroclient.world.WorldBackup.afterQuit(new GuiMainMenu())));
 		});
+		until("the session recap", () -> mc.currentScreen instanceof net.aeroclient.stats.AeroSessionRecapScreen, 1200);
+		pause(30);
+		then(() -> log("SHOW Session recap after leaving"));
+		pause(16);
+		then(() -> ((net.aeroclient.stats.AeroSessionRecapScreen) mc.currentScreen).continueNow());
 		until("the backup reminder", () -> mc.currentScreen instanceof net.aeroclient.world.AeroBackupPromptScreen, 1200);
 		pause(20);
 		then(() -> log("SHOW Backup reminder after leaving"));
@@ -291,6 +379,23 @@ public final class SelfTest {
 				problem("the backup wasn't saved");
 			}
 		});
+		pause(16);
+		then(() -> mc.displayGuiScreen(new net.minecraft.client.gui.GuiWorldSelection(new GuiMainMenu())));
+		pause(20);
+		then(() -> {
+			log("SHOW World list with the world's picture");
+			if (!mc.getSaveLoader().getFile("aeroselftest", "icon.png").exists()) {
+				problem("the world's picture wasn't taken");
+			}
+		});
+		pause(16);
+		then(() -> mc.displayGuiScreen(new net.aeroclient.world.AeroStorageScreen(new GuiMainMenu())));
+		pause(40);
+		then(() -> log("SHOW Storage with sizes"));
+		pause(16);
+		then(() -> mc.displayGuiScreen(new GuiMainMenu()));
+		pause(30);
+		then(() -> log("SHOW Main menu with your world behind it"));
 		pause(16);
 		then(() -> {
 			net.aeroclient.config.ConfigManager.markDirty();
