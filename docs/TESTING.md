@@ -247,6 +247,17 @@ usually a little faster anyway, because the game has warmed up). It needs
 testing on a real Chromebook, where each drawing is more expensive: run the
 FPS Benchmark with Chunk Batching on, then off (Performance tab).
 
+**On a real Chromebook** (the owner's, 2026-12-25, Aero Client 3.8.2, FPS
+Benchmark in a singleplayer world, same spot):
+
+| Batching on | Batching off |
+| --- | --- |
+| 40 FPS average | 39 FPS average |
+
+About the same: batching doesn't slow anything down and draws the world with
+far fewer drawings, so it stays on by default. It may help more in busy
+places (big builds, villages, lots of chunks in view) than in this test.
+
 **HUD, part 2**, with all 10 new modules on (and Auto Arrange):
 
 | Module | What was done | Result |
