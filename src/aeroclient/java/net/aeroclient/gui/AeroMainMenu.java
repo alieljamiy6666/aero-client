@@ -62,7 +62,7 @@ public class AeroMainMenu extends GuiMainMenu {
 
 	private static final int ID_OPTIONS = 0, ID_SINGLEPLAYER = 1, ID_MULTIPLAYER = 2, ID_LANGUAGE = 5,
 			ID_AERO_SETTINGS = 301, ID_MODS = 306, ID_HOST = 307, ID_SOCIAL = 308, ID_COSMETICS = 303, ID_QUICKPLAY = 309,
-			ID_ACCOUNT = 310;
+			ID_ACCOUNT = 310, ID_CHALLENGES = 311;
 	private static final String[] CORNER_TIPS = { "Light or dark look", "What's new", "Credits", "Fullscreen",
 			"Back to the launcher" };
 
@@ -139,6 +139,7 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.buttonList.add(new GuiButton(ID_HOST, 8, ly + 22, sw, 18, "Host World"));
 		this.buttonList.add(new GuiButton(ID_SOCIAL, 8, ly + 42, sw, 18, "Social"));
 		this.buttonList.add(new GuiButton(ID_COSMETICS, 8, ly + 62, sw, 18, "Cosmetics"));
+		this.buttonList.add(new GuiButton(ID_CHALLENGES, 8, ly + 82, sw, 18, "Challenges")); // 3.7.0
 
 		// the right: your player, your account, and the play panel under them (like the party photo)
 		int rx = this.width - 8 - sw;
@@ -309,6 +310,9 @@ public class AeroMainMenu extends GuiMainMenu {
 		case ID_COSMETICS:
 			this.mc.displayGuiScreen(new AeroWardrobeScreen(this));
 			break;
+		case ID_CHALLENGES:
+			this.mc.displayGuiScreen(new net.aeroclient.challenges.AeroChallengesScreen(this));
+			break;
 		case ID_OPTIONS:
 			this.mc.displayGuiScreen(new GuiOptions(this, this.mc.gameSettings));
 			break;
@@ -388,6 +392,12 @@ public class AeroMainMenu extends GuiMainMenu {
 
 	@Override
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+		if (this.lobby == null && mouseButton == 0 && !this.accountOpen && !this.quickOpen
+				&& net.aeroclient.challenges.SeasonalMenu.overBanner(mouseX, mouseY)) {
+			click();
+			this.mc.displayGuiScreen(new net.aeroclient.challenges.AeroChallengesScreen(this, true));
+			return;
+		}
 		if (this.lobby != null && mouseButton == 0 && !this.accountOpen) {
 			if (this.partyBar.click(mouseX, mouseY) || this.playPanel.click(mouseX, mouseY)
 					|| this.lobby.click(mouseX, mouseY, mouseButton)) {
@@ -512,6 +522,7 @@ public class AeroMainMenu extends GuiMainMenu {
 		}
 		AeroMenuBackground.draw(this.mc, this.width, this.height, mouseX, mouseY);
 		RenderUtil.gradientV(0, 0, this.width, this.height, 0x30000000, 0x70000000);
+		net.aeroclient.challenges.SeasonalMenu.draw(this.width, this.height); // 3.7.0: snow, leaves, petals or sunshine
 
 		// the logo above the buttons
 		int scale = logoScale();
@@ -531,6 +542,7 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.partyBar.draw(8, this.height - 24, this.width / 2 - 22, mouseX, mouseY);
 
 		drawCorner(mouseX, mouseY);
+		net.aeroclient.challenges.SeasonalMenu.drawBanner(this.fontRendererObj, mouseX, mouseY); // the event, top left
 		if (this.quickOpen) {
 			drawQuickplay(mouseX, mouseY);
 		}
@@ -585,6 +597,9 @@ public class AeroMainMenu extends GuiMainMenu {
 				case ID_COSMETICS:
 					icon = PixelIcons.CAPE;
 					break;
+				case ID_CHALLENGES:
+					icon = TROPHY;
+					break;
 				default:
 					break;
 			}
@@ -596,7 +611,7 @@ public class AeroMainMenu extends GuiMainMenu {
 			if (b.id == ID_QUICKPLAY) {
 				ix = b.xPosition + 6;
 			}
-			int bh = b.id == ID_QUICKPLAY || b.id == ID_HOST || b.id == ID_SOCIAL || b.id == ID_COSMETICS ? 18 : 20;
+			int bh = b.id == ID_QUICKPLAY || b.id == ID_HOST || b.id == ID_SOCIAL || b.id == ID_COSMETICS || b.id == ID_CHALLENGES ? 18 : 20;
 			icon.draw(Math.round(ix), b.yPosition + (bh - 8) / 2, 1.0F, b.enabled ? 0xFFDDE6F0 : 0xFF7A8494);
 		}
 		// the small arrows on the lists that open
@@ -700,6 +715,15 @@ public class AeroMainMenu extends GuiMainMenu {
 			"#.#..#.#",
 			"###..###");
 	private static final PixelIcons.Icon HOST = PixelIcons.HOME;
+	private static final PixelIcons.Icon TROPHY = PixelIcons.Icon.of(
+			"########",
+			"########",
+			".######.",
+			"..####..",
+			"...##...",
+			"...##...",
+			"..####..",
+			".######.");
 	private static final PixelIcons.Icon BELL = PixelIcons.Icon.of(
 			"...##...",
 			"..####..",

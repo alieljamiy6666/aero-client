@@ -88,6 +88,7 @@ public class GuiIngameMenu extends GuiScreen {
 			SingleplayerServerController.autoSave();
 		}
 		net.aeroclient.module.utility.QuickRejoinModule.addButton(this.mc, this.buttonList, this.width); // Aero Client: Quick Rejoin
+		this.buttonList.add(new GuiButton(312, 6, this.height - 26, 86, 20, "Challenges")); // Aero Client: Daily Challenges
 	}
 
 	/**
@@ -97,6 +98,10 @@ public class GuiIngameMenu extends GuiScreen {
 	protected void actionPerformed(GuiButton button) throws IOException {
 		if (net.aeroclient.module.utility.QuickRejoinModule.action(this.mc, button)) {
 			return; // Aero Client: Quick Rejoin
+		}
+		if (button.id == 312) { // Aero Client: Daily Challenges
+			this.mc.displayGuiScreen(new net.aeroclient.challenges.AeroChallengesScreen(this));
+			return;
 		}
 		switch (button.id) {
 		case 0:

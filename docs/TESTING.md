@@ -835,3 +835,15 @@ browser version runs the worker separately and isn't affected.
 | Game modes (desktop "games" run) | the host is back in creative after the games (before the fix: survival) |
 | Pictures | the bigger 1720 x 830 test screen; every picture checked for glitched blocks |
 
+
+## Version 3.7.0: Fun and look
+
+| What | Result |
+| --- | --- |
+| Photo Mode (desktop "fun" run) | camera circles you, HUD and hand hidden, the world sharp (no menu blur); a photo with Old Photo, Instant Photo and dark corners saved to the gallery; Photo Mode off afterwards |
+| Daily Challenges | placing a real block counts; finishing a challenge marks it done and gives the First Step badge |
+| Seasonal Events | Dec 25 is Winter Wonderland; its three challenges unlock the Santa Hat (worn in the picture) |
+| Accessibility | Easy-Read Text and High-Contrast Menus on the Challenges screen |
+| Controller (a pretend controller) | left stick walked 4 blocks, right stick turned 84 degrees, X opened the inventory, the menu cursor moved, B closed it |
+| New screens at 8 sizes | 46 screens, buttons fit and don't overlap (the narrow photo preview was fixed) |
+| Pictures | the 1720 x 830 test screen; every picture checked for glitched blocks |

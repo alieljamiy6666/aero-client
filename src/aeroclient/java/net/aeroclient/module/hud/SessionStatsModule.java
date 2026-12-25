@@ -62,6 +62,7 @@ public class SessionStatsModule extends TextHudModule {
 	public static EnumActionResult placed(Item item, EnumActionResult result) {
 		if (result == EnumActionResult.SUCCESS && item instanceof ItemBlock) {
 			net.aeroclient.stats.SessionRecap.placed();
+			net.aeroclient.challenges.Challenges.placed(item); // Daily Challenges and Seasonal Events
 		}
 		if (instance != null && instance.isEnabled() && result == EnumActionResult.SUCCESS
 				&& item instanceof ItemBlock) {

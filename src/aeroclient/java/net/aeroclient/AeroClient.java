@@ -22,7 +22,7 @@ public final class AeroClient {
 	public static final String NAME = "Aero Client";
 
 	/** The client's version. Raise it for every release: 1.0.1, 1.1.0, and so on. */
-	public static final String VERSION = "3.6.0";
+	public static final String VERSION = "3.7.0";
 
 	/** Who made Aero Client. */
 	public static final String AUTHOR = "AliEljamiy6666";
@@ -66,6 +66,7 @@ public final class AeroClient {
 			net.aeroclient.onboarding.LauncherSetup.writeProfile(); // your name and skin's face, for the launcher
 			net.aeroclient.stats.PlayStats.install(); // playtime for the launcher's Stats page (this browser only)
 			net.aeroclient.stats.SessionRecap.init(); // what you did, for the card when you leave a world
+			net.aeroclient.challenges.Challenges.init(); // Daily Challenges, badges and Seasonal Events
 			net.aeroclient.world.AeroStorageScreen.watch(); // a warning when the browser's space is almost full
 			net.aeroclient.world.HostGames.install(); // Host World game modes
 			net.aeroclient.social.Social.install(); // friends, chats and calls with the Aero account

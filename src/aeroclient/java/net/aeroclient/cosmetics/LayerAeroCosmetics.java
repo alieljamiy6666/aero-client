@@ -70,7 +70,8 @@ public class LayerAeroCosmetics implements LayerRenderer<AbstractClientPlayer> {
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 	}
 
-	private static void drawHat(String hat, float age) {
+	/** Draws a hat at the top of a head (model space: 1/16 per pixel, y down). Also used by menus to show a hat. */
+	public static void drawHat(String hat, float age) {
 		Tessellator t = Tessellator.getInstance();
 		WorldRenderer w = t.getBuffer();
 		w.begin(7, DefaultVertexFormats.POSITION_COLOR);
@@ -116,6 +117,44 @@ public class LayerAeroCosmetics implements LayerRenderer<AbstractClientPlayer> {
 			Shapes.box(w, -3.5F * PX, y - 0.5F * PX, 2.5F * PX, 3.5F * PX, y + 0.5F * PX, 3.5F * PX, c, 0.95F);
 			Shapes.box(w, -3.5F * PX, y - 0.5F * PX, -2.5F * PX, -2.5F * PX, y + 0.5F * PX, 2.5F * PX, c, 0.95F);
 			Shapes.box(w, 2.5F * PX, y - 0.5F * PX, -2.5F * PX, 3.5F * PX, y + 0.5F * PX, 2.5F * PX, c, 0.95F);
+			break;
+		}
+		case "Santa Hat": { // 3.7.0: Winter Wonderland
+			int red = 0xFFD62828, white = 0xFFF8FAFC;
+			Shapes.box(w, -4.4F * PX, top - 1.6F * PX, -4.4F * PX, 4.4F * PX, top + 0.6F * PX, 4.4F * PX, white, 1.0F);
+			for (int i = 0; i < 6; i++) { // leans back as it goes up
+				float hw = 3.8F - i * 0.55F, back = i * 0.5F;
+				Shapes.box(w, -hw * PX, top - (i + 2.6F) * PX, (-hw + back) * PX, hw * PX, top - (i + 1.6F) * PX, (hw + back) * PX, red, 1.0F);
+			}
+			Shapes.box(w, -0.9F * PX, top - 9.4F * PX, 2.1F * PX, 0.9F * PX, top - 7.6F * PX, 3.9F * PX, white, 1.0F);
+			break;
+		}
+		case "Pumpkin Head": { // 3.7.0: Spooky Season
+			int orange = 0xFFE67E22, face = 0xFF4A2A06, stem = 0xFF4D7C0F;
+			Shapes.box(w, -4.6F * PX, top - 0.6F * PX, -4.6F * PX, 4.6F * PX, top + 8.6F * PX, 4.6F * PX, orange, 1.0F);
+			Shapes.box(w, -2.6F * PX, top + 2.0F * PX, -4.7F * PX, -1.0F * PX, top + 3.6F * PX, -4.6F * PX, face, 1.0F);
+			Shapes.box(w, 1.0F * PX, top + 2.0F * PX, -4.7F * PX, 2.6F * PX, top + 3.6F * PX, -4.6F * PX, face, 1.0F);
+			Shapes.box(w, -2.8F * PX, top + 5.2F * PX, -4.7F * PX, 2.8F * PX, top + 6.4F * PX, -4.6F * PX, face, 1.0F);
+			Shapes.box(w, -0.6F * PX, top - 2.2F * PX, -0.6F * PX, 0.6F * PX, top - 0.6F * PX, 0.6F * PX, stem, 1.0F);
+			break;
+		}
+		case "Flower Crown": { // 3.7.0: Spring Bloom
+			int leaf = 0xFF4ADE80;
+			int[] petals = { 0xFFFDA4AF, 0xFFFDE047, 0xFFFFFFFF, 0xFF93C5FD };
+			Shapes.box(w, -4.3F * PX, top - 1.0F * PX, -4.3F * PX, 4.3F * PX, top + 0.2F * PX, 4.3F * PX, leaf, 1.0F);
+			for (int i = 0; i < 8; i++) {
+				float ang = (float) (i * Math.PI / 4.0D);
+				float fx = (float) Math.sin(ang) * 4.2F, fz = (float) Math.cos(ang) * 4.2F;
+				Shapes.box(w, (fx - 0.9F) * PX, top - 2.0F * PX, (fz - 0.9F) * PX, (fx + 0.9F) * PX, top - 0.4F * PX, (fz + 0.9F) * PX,
+						petals[i % 4], 1.0F);
+			}
+			break;
+		}
+		case "Sun Hat": { // 3.7.0: Summer Splash
+			int straw = 0xFFE9C46A, band = 0xFF2A9D8F;
+			Shapes.box(w, -7.5F * PX, top - 0.4F * PX, -7.5F * PX, 7.5F * PX, top + 0.3F * PX, 7.5F * PX, straw, 1.0F);
+			Shapes.box(w, -4.2F * PX, top - 3.6F * PX, -4.2F * PX, 4.2F * PX, top - 0.4F * PX, 4.2F * PX, straw, 1.0F);
+			Shapes.box(w, -4.3F * PX, top - 1.6F * PX, -4.3F * PX, 4.3F * PX, top - 0.4F * PX, 4.3F * PX, band, 1.0F);
 			break;
 		}
 		default:

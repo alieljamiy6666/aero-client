@@ -485,6 +485,34 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		double d1 = entity.prevPosY + (entity.posY - entity.prevPosY) * (double) partialTicks + (double) f;
 		double d2 = entity.prevPosZ + (entity.posZ - entity.prevPosZ) * (double) partialTicks;
 
+		if (net.aeroclient.photo.PhotoMode.active() && !this.mc.gameSettings.debugCamEnable) {
+			// Aero Client: Photo Mode, a camera circling the player (walls stop it, like the third-person view)
+			float pyaw = net.aeroclient.photo.PhotoMode.yaw(), ppitch = net.aeroclient.photo.PhotoMode.pitch();
+			double pd = net.aeroclient.photo.PhotoMode.distance();
+			double px = (double) (-MathHelper.sin(pyaw * 0.017453292F) * MathHelper.cos(ppitch * 0.017453292F)) * pd;
+			double pz = (double) (MathHelper.cos(pyaw * 0.017453292F) * MathHelper.cos(ppitch * 0.017453292F)) * pd;
+			double py = (double) (-MathHelper.sin(ppitch * 0.017453292F)) * pd;
+			for (int i = 0; i < 8; ++i) {
+				float f3 = (float) ((i & 1) * 2 - 1) * 0.1F;
+				float f4 = (float) ((i >> 1 & 1) * 2 - 1) * 0.1F;
+				float f5 = (float) ((i >> 2 & 1) * 2 - 1) * 0.1F;
+				RayTraceResult hit = this.mc.world.rayTraceBlocks(new Vec3d(d0 + (double) f3, d1 + (double) f4, d2 + (double) f5),
+						new Vec3d(d0 - px + (double) f3 + (double) f5, d1 - py + (double) f4, d2 - pz + (double) f5));
+				if (hit != null) {
+					double dist = hit.hitVec.distanceTo(new Vec3d(d0, d1, d2));
+					if (dist < pd) {
+						pd = dist;
+					}
+				}
+			}
+			GlStateManager.translate(0.0F, 0.0F, (float) (-pd));
+			GlStateManager.rotate(ppitch, 1.0F, 0.0F, 0.0F);
+			GlStateManager.rotate(pyaw + 180.0F, 0.0F, 1.0F, 0.0F);
+			GlStateManager.translate(0.0F, -f, 0.0F);
+			this.cloudFog = this.mc.renderGlobal.hasCloudFog(d0, d1, d2, partialTicks);
+			return;
+		}
+
 		if (entity instanceof EntityLivingBase && ((EntityLivingBase) entity).isPlayerSleeping()) {
 			f = (float) ((double) f + 1.0D);
 			GlStateManager.translate(0.0F, 0.3F, 0.0F);
@@ -938,13 +966,16 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			}
 		}
 
+		net.aeroclient.input.Controller.frame(); // Aero Client: controller support
+
 		if (!this.mc.skipRenderWorld) {
 			anaglyphEnable = this.mc.gameSettings.anaglyph;
 			final ScaledResolution scaledresolution = mc.scaledResolution;
 			int l = scaledresolution.getScaledWidth();
 			int i1 = scaledresolution.getScaledHeight();
-			final int j1 = Mouse.getX() * l / this.mc.displayWidth;
-			final int k1 = i1 - Mouse.getY() * i1 / this.mc.displayHeight - 1;
+			final boolean pad = net.aeroclient.input.Controller.cursorOn(); // Aero Client: the controller's menu cursor
+			final int j1 = pad ? net.aeroclient.input.Controller.scaledX() : Mouse.getX() * l / this.mc.displayWidth;
+			final int k1 = pad ? net.aeroclient.input.Controller.scaledY() : i1 - Mouse.getY() * i1 / this.mc.displayHeight - 1;
 			int l1 = this.mc.gameSettings.limitFramerate;
 
 			if (this.mc.world != null) {
@@ -974,6 +1005,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 //                    }
 				}
 				final boolean b = !this.mc.gameSettings.hideGUI || this.mc.currentScreen != null;
+				final boolean hud = b && !net.aeroclient.photo.PhotoMode.active(); // Aero Client: Photo Mode, only the world
 				if(b) {
 					this.setupOverlayRendering();
 					GlStateManager.alphaFunc(RealOpenGLEnums.GL_GREATER, 0.1F);
@@ -985,7 +1017,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 						GlStateManager.clearColor(0.0f, 0.0f, 0.0f, 0.0f);
 						GlStateManager.clear(RealOpenGLEnums.GL_COLOR_BUFFER_BIT | RealOpenGLEnums.GL_DEPTH_BUFFER_BIT);
 						GlStateManager.enableOverlayFramebufferBlending();
-						if (b) {
+						if (hud) { // Aero Client: (was b)
 							this.func_190563_a(i1, j1, partialTicks);
 							this.mc.ingameGUI.renderGameOverlay(partialTicks);
 						}
@@ -993,7 +1025,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 						this.overlayFramebuffer.endRender();
 					}
 				}
-				if (b) {
+				if (hud) { // Aero Client: (was b)
 					GlStateManager.disableLighting();
 					GlStateManager.enableBlend();
 					if (Minecraft.isFancyGraphicsEnabled()
@@ -1041,6 +1073,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					net.aeroclient.theme.Theme.beginScreen(this.mc.currentScreen); // Aero Client: light mode and tints
 					this.mc.currentScreen.drawScreen(j1, k1, this.mc.func_193989_ak());
 					net.aeroclient.theme.Theme.endScreen();
+					net.aeroclient.input.Controller.drawCursor(); // Aero Client: the controller's menu cursor
 				} catch (Throwable throwable) {
 					net.aeroclient.theme.Theme.endScreen(); // Aero Client
 					CrashReport crashreport = CrashReport.makeCrashReport(throwable, "Rendering screen");

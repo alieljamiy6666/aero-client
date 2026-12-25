@@ -702,6 +702,27 @@ public class AeroExtras {
 	public static native void setKeepAwake(boolean on);
 
 	/**
+	 * Read Chat Aloud: says the text with a voice that's on this computer (never an online voice, so nothing is sent
+	 * anywhere). "ok", "busy" (too many waiting), "loading" (voices not ready yet), "online-only" (this computer has
+	 * no offline voice) or "none" (no speech in this browser).
+	 */
+	@JSBody(params = { "text", "rate" }, script = "var synth = window.speechSynthesis; if (!synth || typeof SpeechSynthesisUtterance === \"undefined\") { return "
+			+ "\"none\"; } var allVoices = synth.getVoices() || []; var localVoice = null; for (var voiceIndex = 0; voiceInde"
+			+ "x < allVoices.length; voiceIndex++) { var oneVoice = allVoices[voiceIndex]; if (oneVoice.localService) { var l"
+			+ "angNow = (navigator.language || \"en\").substring(0, 2); if (!localVoice || (oneVoice.lang && oneVoice.lang.su"
+			+ "bstring(0, 2) === langNow && (!localVoice.lang || localVoice.lang.substring(0, 2) !== langNow))) { localVoice "
+			+ "= oneVoice; } } } if (!localVoice) { return allVoices.length === 0 ? \"loading\" : \"online-only\"; } var sayT"
+			+ "his = new SpeechSynthesisUtterance(text); sayThis.voice = localVoice; sayThis.rate = rate; if (synth.pending |"
+			+ "| synth.speaking) { if (window.__aeroSpeakQueue === undefined) { window.__aeroSpeakQueue = 0; } if (window.__a"
+			+ "eroSpeakQueue > 4) { return \"busy\"; } window.__aeroSpeakQueue++; sayThis.onend = function () { window.__aero"
+			+ "SpeakQueue = Math.max(0, window.__aeroSpeakQueue - 1); }; } synth.speak(sayThis); return \"ok\";")
+	public static native String speak(String text, float rate);
+
+	/** Read Chat Aloud: stop talking. */
+	@JSBody(script = "var synthStop = window.speechSynthesis; if (synthStop) { synthStop.cancel(); } window.__aeroSpeakQueue = 0;")
+	public static native void speechStop();
+
+	/**
 	 * The battery, for Battery Saver: -1 if the browser doesn't say (Firefox and Safari don't, and the first call only
 	 * asks), otherwise the charge in percent, plus 1000 while plugged in.
 	 */

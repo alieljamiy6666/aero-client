@@ -59,7 +59,8 @@ public final class Theme {
 	 * the HUD editor (which shows the HUD as it looks in game) don't.
 	 */
 	public static void beginScreen(Object screen) {
-		remapping = (lightMode || tint != 0) && screen != null && isThemedScreen(screen);
+		remapping = (lightMode || tint != 0 || net.aeroclient.access.AccessibilityModule.highContrast) && screen != null
+				&& isThemedScreen(screen);
 		paused = 0;
 	}
 
@@ -138,6 +139,13 @@ public final class Theme {
 			h = ((r - g) / chroma + 4.0F) / 6.0F;
 		}
 		boolean grey = chroma < 0.2F;
+		if (net.aeroclient.access.AccessibilityModule.highContrast) { // Accessibility: High-Contrast Menus
+			if (grey) {
+				// panels black, lines and hover states a clear grey, text and light greys white
+				return (argb & 0xFF000000) | (l < 0.17F ? 0x000000 : l < 0.42F ? 0x5A5A5A : 0xFFFFFF);
+			}
+			return (argb & 0xFF000000) | hsl(h, 1.0F, l < 0.35F ? 0.22F : 0.62F); // colors bright and strong
+		}
 		if (grey) {
 			if (tint != 0 && tint < TINT_HUE.length) {
 				h = TINT_HUE[tint];

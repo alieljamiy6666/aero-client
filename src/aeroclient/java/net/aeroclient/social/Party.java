@@ -331,6 +331,7 @@ public final class Party {
 				break; // a mini-game move, not something to show in the chat
 			}
 			SharedWaypoints.seen(e.optString("from", ""), e.optString("text", ""));
+			net.aeroclient.access.ReadAloud.friend(e.optString("from", ""), e.optString("text", "")); // Read Chat Aloud
 			addChat(e.optString("from", ""), e.optString("text", ""), e.optLong("at", System.currentTimeMillis()));
 			SocialModule.notifyPartyChat(e.optString("from", ""), e.optString("text", ""));
 			break;

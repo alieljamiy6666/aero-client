@@ -2,6 +2,13 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.7.0 | Fun and look
++ Photo Mode (F6): a camera around you, with looks and frames
++ Daily Challenges: 3 a day, streaks and badges (main menu, Challenges)
++ Seasonal Events: Winter Wonderland is on, finish it for a free Santa Hat
++ Accessibility: easy-read text, bigger text, high contrast, read chat aloud
++ Controller support: play and use menus with a game controller
+
 # 3.6.0 | Building
 + Build Tools in your own worlds: fill, hollow, walls, replace, copy, paste, mirror, undo (V)
 + Item Guide: how to craft or find any item (G over an item, or search)

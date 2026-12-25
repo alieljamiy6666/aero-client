@@ -389,7 +389,8 @@ public class GuiNewChat extends Gui {
 	 * Returns the chatscale from mc.gameSettings.chatScale
 	 */
 	public float getChatScale() {
-		return net.aeroclient.module.chat.ChatSizeModule.scale(this.mc.gameSettings.chatScale); // Aero Client: Chat Size
+		return net.aeroclient.access.AccessibilityModule.chatScale( // Aero Client: Bigger Text
+				net.aeroclient.module.chat.ChatSizeModule.scale(this.mc.gameSettings.chatScale)); // Aero Client: Chat Size
 	}
 
 	public static int calculateChatboxWidth(float scale) {

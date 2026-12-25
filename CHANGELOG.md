@@ -13,6 +13,54 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.7.0] - 2026-12-25
+
+Batch 5 of the 20 new ideas: Fun and look.
+
+### Added
+- **Photo Mode** (F6): the camera circles around you (drag to turn, scroll to
+  zoom, 1.5 to 8 blocks away; walls stop it like the third-person view, so
+  it's not a freecam). The HUD and your hand are hidden. Space takes the
+  photo, then pick a look (Warm, Cool, Black & White, Old Photo, Vivid,
+  Dreamy), a frame (White Border, Instant Photo, Movie) and dark corners,
+  and save it to your Screenshots.
+- **Daily Challenges** (main menu or pause menu, Challenges): three new
+  challenges every day (easy, medium and hard; the same for everyone on the
+  same date), like "Walk 1 km", "Chop 16 logs" or "Defeat 5 zombies". They
+  count in your worlds, friends' worlds and servers. Finish all three every
+  day for a streak. **Badges** for milestones (First Step, Hat Trick, On a
+  Roll, Week Warrior, Miner, Builder, Explorer, Monster Hunter and more).
+  Optional **Challenge Tracker** on the HUD. Only counted on this computer;
+  nothing in the game changes.
+- **Seasonal Events**: a few weeks each year with three event challenges
+  and a free hat for finishing them: Winter Wonderland (Dec 15 to Jan 6,
+  Santa Hat), Spring Bloom (Flower Crown), Summer Splash (Sun Hat) and Spooky
+  Season (Pumpkin Head). During an event the main menu gets snow, falling
+  leaves, petals or sunshine, and a banner at the top left. Winter
+  Wonderland is on now.
+- **Accessibility** module: Easy-Read Text (more space between letters, no
+  shadows, no slanted letters), Bigger Text (menus as big as fit, chat 1.5
+  times as big), High-Contrast Menus (black and white with bright colors)
+  and Read Chat Aloud (all chat, or only mentions and whispers, and Aero
+  friends and party). It uses only a voice that's on your computer, so chat
+  is never sent anywhere to be read.
+- **Controller** support: left stick moves (as far as you push it), right
+  stick looks, A jump, B sneak, X inventory, Y swap hands, LT use or place,
+  RT attack or mine, LB/RB and the D-pad the hotbar, stick clicks sprint and
+  camera view, D-pad up chat, D-pad down drop, Back the player list, Start
+  the pause menu. In menus the left stick moves a cursor, A clicks, X
+  right-clicks, Y moves a stack across and B goes back. In Photo Mode the
+  right stick turns the camera. Look speed, dead zone and invert in the
+  Controller module.
+
+### Tests
+- Desktop self-test "fun" run: Photo Mode on, a photo with a look and a
+  frame saved to the gallery and Photo Mode off again; placing a block
+  counts; a daily challenge and the first badge; Winter Wonderland's three
+  challenges unlock the Santa Hat; easy-read and high-contrast menus; a
+  pretend controller walks, looks, opens the inventory, moves the menu
+  cursor and closes the menu with B.
+
 ## [3.6.0] - 2026-12-25
 
 Batch 4 of the 20 new ideas: Building.

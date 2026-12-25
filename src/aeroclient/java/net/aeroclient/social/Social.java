@@ -485,6 +485,9 @@ public final class Social {
 		got.media(e.optJSONObject("media"));
 		c.messages.add(got);
 		SharedWaypoints.seen(from, got.text); // a waypoint a friend shared: waits in the Waypoints screen
+		if (got.mediaKind.isEmpty()) {
+			net.aeroclient.access.ReadAloud.friend(from, got.text); // Accessibility: Read Chat Aloud
+		}
 		String pv = got.mediaKind.isEmpty() ? got.text
 				: got.mediaKind.equals("voice") ? "[voice message]" : got.mediaKind.equals("gif") ? "[GIF]" : "[picture]";
 		if (g != null) {

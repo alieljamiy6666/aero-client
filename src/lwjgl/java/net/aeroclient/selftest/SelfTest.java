@@ -186,6 +186,10 @@ public final class SelfTest {
 				new net.minecraft.item.ItemStack(net.minecraft.init.Blocks.PISTON)));
 		m.put("Skin Editor", () -> new net.aeroclient.gui.AeroSkinEditorScreen(p));
 		m.put("Build Tools (no world)", () -> new net.aeroclient.world.AeroBuildToolsScreen(p));
+		m.put("Challenges", () -> new net.aeroclient.challenges.AeroChallengesScreen(p));
+		m.put("Challenges (event)", () -> new net.aeroclient.challenges.AeroChallengesScreen(p, true));
+		m.put("Photo preview", () -> new net.aeroclient.photo.AeroPhotoPreviewScreen(new net.aeroclient.photo.AeroPhotoModeScreen(),
+				new byte[160 * 90 * 3], 160, 90));
 		m.put("Main menu", net.aeroclient.gui.AeroMainMenu::new);
 		return m;
 	}
@@ -335,6 +339,10 @@ public final class SelfTest {
 			then(() -> log("DONE: " + problems + " problems"));
 			pause(20);
 			then(() -> mc.shutdown());
+			return;
+		}
+		if ("fun".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=fun: Batch 5, alone)
+			FunTest.plan();
 			return;
 		}
 		if ("build".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=build: Batch 4, alone)

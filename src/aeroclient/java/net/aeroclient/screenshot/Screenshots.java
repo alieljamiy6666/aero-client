@@ -53,6 +53,12 @@ public final class Screenshots {
 	 */
 	public static String capture() {
 		int w = Display.getWidth(), h = Display.getHeight();
+		byte[] rgb = grab(w, h);
+		return rgb == null ? null : save(rgb, w, h);
+	}
+
+	/** What's on screen right now as RGB bytes, top row first ({@code w} x {@code h}: the screen's size), or null. */
+	public static byte[] grab(int w, int h) {
 		if (w <= 0 || h <= 0) {
 			return null;
 		}
@@ -74,6 +80,11 @@ public final class Screenshots {
 		} finally {
 			EagRuntime.freeByteBuffer(buf);
 		}
+		return rgb;
+	}
+
+	/** Starts saving a picture (RGB bytes, top row first) to the gallery. Returns the name it will have. */
+	public static String save(byte[] rgb, int w, int h) {
 		String name = newName();
 		try {
 			new VFile2(FOLDER, name + THUMB).setAllBytes(new PngEncoder(THUMB_W, thumbHeight(w, h),

@@ -384,7 +384,8 @@ public class FontRenderer implements IResourceManagerReloadListener {
 		this.resetStyles();
 		int i;
 
-		if (dropShadow && !net.aeroclient.theme.Theme.isLightNow()) { // Aero Client: no dark shadows on light menus
+		if (dropShadow && !net.aeroclient.theme.Theme.isLightNow() // Aero Client: no dark shadows on light menus
+				&& !net.aeroclient.access.AccessibilityModule.easyRead) { // or with Easy-Read Text
 			i = this.renderString(text, x + 1.0F, y + 1.0F, color, true);
 			i = Math.max(i, this.renderString(text, x, y, color, false));
 		} else {
@@ -563,7 +564,10 @@ public class FontRenderer implements IResourceManagerReloadListener {
 					this.posY -= f1;
 				}
 
-				float f = this.renderChar(c0, this.italicStyle);
+				float f = this.renderChar(c0, this.italicStyle && !net.aeroclient.access.AccessibilityModule.easyRead); // Aero Client
+				if (f > 0.0F && net.aeroclient.access.AccessibilityModule.easyRead) {
+					f += 1.0F; // Aero Client: Easy-Read Text, a little more space between letters
+				}
 
 				if (flag) {
 					this.posX += f1;
@@ -578,7 +582,7 @@ public class FontRenderer implements IResourceManagerReloadListener {
 						this.posY -= f1;
 					}
 
-					this.renderChar(c0, this.italicStyle);
+					this.renderChar(c0, this.italicStyle && !net.aeroclient.access.AccessibilityModule.easyRead); // Aero Client
 					this.posX -= f1;
 
 					if (flag) {
@@ -716,6 +720,11 @@ public class FontRenderer implements IResourceManagerReloadListener {
 	 * Returns the width of this character as rendered.
 	 */
 	public int getCharWidth(char character) {
+		int w = this.getCharWidth0(character);
+		return w > 0 && net.aeroclient.access.AccessibilityModule.easyRead ? w + 1 : w; // Aero Client: Easy-Read Text
+	}
+
+	private int getCharWidth0(char character) { // Aero Client: was getCharWidth
 		if (character == 167) {
 			return -1;
 		} else if (character == ' ') {

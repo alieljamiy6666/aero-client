@@ -170,6 +170,7 @@ public class PlayerControllerMP {
 				if (flag) {
 					net.aeroclient.module.hud.SessionStatsModule.broken(); // Aero Client: Session Stats
 					net.aeroclient.world.BuildTools.broke(pos); // Aero Client: Build Tools mirror
+					net.aeroclient.challenges.Challenges.mined(iblockstate); // Aero Client: Daily Challenges
 				}
 
 				if (flag) {

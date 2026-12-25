@@ -610,6 +610,15 @@ public abstract class GuiContainer extends GuiScreen {
 	/**
 	 * Called when the mouse is clicked over a slot or outside the gui.
 	 */
+	/** Aero Client: the controller's Y button moves the stack under the cursor across (like shift-click). */
+	public boolean aeroQuickMove() {
+		if (this.theSlot != null && this.theSlot.getHasStack()) {
+			this.handleMouseClick(this.theSlot, this.theSlot.slotNumber, 0, ClickType.QUICK_MOVE);
+			return true;
+		}
+		return false;
+	}
+
 	protected void handleMouseClick(Slot slotIn, int slotId, int mouseButton, ClickType type) {
 		if (slotIn != null) {
 			slotId = slotIn.slotNumber;

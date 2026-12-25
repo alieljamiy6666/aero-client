@@ -9,7 +9,9 @@ public class HatsModule extends Module {
 
 	private static HatsModule instance;
 
-	public static final String[] HATS = { "Top Hat", "Crown", "Party Hat", "Cap", "Halo" };
+	/** The last four are Seasonal Event rewards: they're worn only once unlocked. */
+	public static final String[] HATS = { "Top Hat", "Crown", "Party Hat", "Cap", "Halo", "Santa Hat", "Pumpkin Head",
+			"Flower Crown", "Sun Hat" };
 
 	private final ModeSetting hat = add(new ModeSetting("Hat", "Which hat you wear.", "Crown", HATS));
 
@@ -20,7 +22,16 @@ public class HatsModule extends Module {
 
 	/** The hat to draw, or null for none. */
 	public static String current() {
-		return instance != null && instance.isEnabled() ? instance.hat.get() : null;
+		if (instance == null || !instance.isEnabled()) {
+			return null;
+		}
+		String h = instance.hat.get();
+		return available(h) ? h : null;
+	}
+
+	/** False for an event hat that isn't unlocked yet. */
+	public static boolean available(String hat) {
+		return !net.aeroclient.challenges.SeasonalEvent.isReward(hat) || net.aeroclient.challenges.Challenges.unlocked(hat);
 	}
 
 	/** Wears a hat (or none, with null) and turns the module on or off to match. */

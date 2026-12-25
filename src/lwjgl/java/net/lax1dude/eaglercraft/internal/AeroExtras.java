@@ -409,6 +409,15 @@ public class AeroExtras {
 	public static void setKeepAwake(boolean on) {
 	}
 
+	/** Read Chat Aloud: "none" (this version has no voices). */
+	public static String speak(String text, float rate) {
+		return "none";
+	}
+
+	/** Read Chat Aloud: stop talking. */
+	public static void speechStop() {
+	}
+
 	/** Battery Saver: -1, this version can't see the battery. */
 	public static int batteryState() {
 		return -1;

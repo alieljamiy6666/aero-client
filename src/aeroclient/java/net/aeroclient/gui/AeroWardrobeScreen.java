@@ -81,8 +81,17 @@ public class AeroWardrobeScreen extends GuiScreen {
 	/** The options on a tab ("None" first), and which is on now. */
 	private static String[] options(int t) {
 		switch (t) {
-		case 0:
-			return withNone(HatsModule.HATS);
+		case 0: { // event hats: once unlocked, or while their event is on (locked until its challenges are done)
+			java.util.List<String> hats = new java.util.ArrayList<>();
+			net.aeroclient.challenges.SeasonalEvent ev = net.aeroclient.challenges.SeasonalEvent.current();
+			for (String h : HatsModule.HATS) {
+				if (!net.aeroclient.challenges.SeasonalEvent.isReward(h) || net.aeroclient.challenges.Challenges.unlocked(h)
+						|| (ev != null && ev.reward.equals(h))) {
+					hats.add(h);
+				}
+			}
+			return withNone(hats.toArray(new String[0]));
+		}
 		case 1:
 			return withNone(WingsModule.WINGS);
 		case 2:
@@ -130,6 +139,12 @@ public class AeroWardrobeScreen extends GuiScreen {
 
 	private static void choose(int t, String option) {
 		String v = "None".equals(option) ? null : option;
+		if (t == 0 && v != null && !HatsModule.available(v)) {
+			net.aeroclient.challenges.SeasonalEvent ev = net.aeroclient.challenges.SeasonalEvent.ofReward(v);
+			net.aeroclient.toast.Toasts.info(v + " is locked", "Finish the " + (ev == null ? "event" : ev.name)
+					+ " challenges to unlock it (main menu, Challenges).");
+			return;
+		}
 		switch (t) {
 		case 0:
 			HatsModule.wear(v);
@@ -239,8 +254,12 @@ public class AeroWardrobeScreen extends GuiScreen {
 			RenderUtil.roundedRect(ox, oy, ow, OPT_H, 6.0F, on ? Theme.accent : over ? 0xFF3A4658 : 0xFF2A3342);
 			RenderUtil.roundedRect(ox + 1, oy + 1, ow - 2, OPT_H - 2, 5.0F, on ? 0xFF15304F : over ? 0xFF1D2633 : 0xFF161C26);
 			String label = tab == 4 && !"None".equals(opts[i]) ? NameColorModule.paint(opts[i], opts[i]) : opts[i];
+			boolean locked = tab == 0 && !"None".equals(opts[i]) && !HatsModule.available(opts[i]);
+			if (locked) {
+				label = opts[i] + " (locked)";
+			}
 			TextUtil.drawCentered(this.fontRendererObj, (on ? "✔ " : "") + label, ox + ow / 2.0F, oy + 6,
-					on ? 0xFFFFFFFF : Theme.text);
+					on ? 0xFFFFFFFF : locked ? Theme.textFaded : Theme.text);
 		}
 		if (tab == 5) {
 			TextUtil.drawCentered(this.fontRendererObj, "Capes have their own gallery with previews.",

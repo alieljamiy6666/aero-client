@@ -85,6 +85,7 @@ import net.aeroclient.module.utility.WorldBackupModule;
 import net.aeroclient.module.utility.SessionRecapModule;
 import net.aeroclient.module.utility.ItemGuideModule;
 import net.aeroclient.module.utility.BuildToolsModule;
+import net.aeroclient.module.misc.PhotoModeModule;
 import net.aeroclient.module.misc.MenuBackgroundModule;
 import net.aeroclient.module.performance.BatterySaverModule;
 import net.aeroclient.module.performance.AutoTuneModule;
@@ -368,6 +369,11 @@ public final class ModuleManager {
 		register(new MenuBackgroundModule()); // 3.4.0: your world behind the menus
 		register(new ItemGuideModule()); // 3.6.0: how to make any item
 		register(new BuildToolsModule()); // 3.6.0: fill, copy, paste and mirror in your own worlds
+		register(new PhotoModeModule()); // 3.7.0: a camera around you for photos
+		register(new net.aeroclient.challenges.SeasonalEventsModule()); // 3.7.0: events with free hats
+		register(new net.aeroclient.challenges.ChallengeTrackerModule()); // 3.7.0: today's challenges on screen
+		register(new net.aeroclient.access.AccessibilityModule()); // 3.7.0: easy-read, bigger text, contrast, read aloud
+		register(new net.aeroclient.input.ControllerModule()); // 3.7.0: play with a controller
 
 		AeroClient.EVENTS.subscribe(KeyEvent.class, this::onKey);
 		AeroClient.LOGGER.info("Registered " + modules.size() + " module(s)");
