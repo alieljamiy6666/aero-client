@@ -13,13 +13,13 @@ Output (in desktopRuntime/resources/assets/minecraft):
   structures/aero_pillager_outpost/<piece>.nbt  the outpost's pieces as 1.12
       structure templates (1.20 blocks changed to their 1.12/Aero equivalents,
       jigsaw blocks left out, the ominous wall banners with their patterns,
-      the caged iron golem as a 1.12 villager_golem; the allays of the third
-      cage are left out, 1.12 has none);
+      the caged iron golem as a 1.12 villager_golem and the allays of the
+      third cage as Aero's allays);
   structures/aero_pillager_outpost/jigsaw.nbt  every piece's size and jigsaw
       connectors, and the template pools;
   loot_tables/chests/pillager_outpost.json and
   loot_tables/gameplay/hero_of_the_village/<job>_gift.json in 1.12's format
-      (the mason's gift is left out: 1.12 has no masons).
+      (the mason's too: Aero has 1.20's masons).
 
 Usage: python3 convert_pillager_outpost.py /path/to/1.20.1/data/minecraft
 """
@@ -99,14 +99,18 @@ def convert_block_nbt(n112, name120, nbt):
 
 
 def convert_entity(e):
-    """A template entity -> 1.12 (an iron golem only; None to leave it out)."""
+    """A template entity -> 1.12 (the caged iron golem and allays; None to leave it out)."""
     nbt = e["nbt"]
-    if nbt.get("id") != "minecraft:iron_golem":
-        return None
     pos, bpos = e["pos"], e["blockPos"]
     rot = nbt.get("Rotation", [0.0, 0.0])
-    data = C({"id": S("minecraft:villager_golem"), "Rotation": L([("f", float(r)) for r in rot]),
-              "Health": ("f", 100.0), "PlayerCreated": ("b", 0)})
+    if nbt.get("id") == "minecraft:iron_golem":
+        data = C({"id": S("minecraft:villager_golem"), "Rotation": L([("f", float(r)) for r in rot]),
+                  "Health": ("f", 100.0), "PlayerCreated": ("b", 0)})
+    elif nbt.get("id") == "minecraft:allay":
+        data = C({"id": S("minecraft:allay"), "Rotation": L([("f", float(r)) for r in rot]), "Health": ("f", float(nbt.get("Health", 20.0))),
+                  "PersistenceRequired": ("b", 1)})
+    else:
+        return None
     return C({"pos": L([("d", float(x)) for x in pos]), "blockPos": L([I(x) for x in bpos]), "nbt": data})
 
 
@@ -275,8 +279,6 @@ def main(data):
         gdir = "/home/claude/packs/data1201/data/minecraft/loot_tables/gameplay/hero_of_the_village"
     n = 0
     for f in sorted(os.listdir(gdir)):
-        if f.startswith("mason"):
-            continue
         write_json("loot_tables/gameplay/hero_of_the_village/" + f, convert_loot(os.path.join(gdir, f)))
         n += 1
     print("blocks: %d, unknown: %s, gift tables: %d" % (stats.get("blocks", 0), sorted(stats.get("unknown", [])), n))

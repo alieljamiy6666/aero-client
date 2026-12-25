@@ -57,6 +57,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 	private final net.minecraft.world.gen.structure.MapGenOceanRuin aeroOceanRuins;
 	private final net.minecraft.world.gen.structure.MapGenBuriedTreasure aeroBuriedTreasure;
 	private final net.minecraft.world.gen.structure.MapGenPillagerOutpost aeroPillagerOutposts;
+	/** Aero Client (1.20): 1.20's villages (1.12's only keep the ones old worlds already have). */
+	private final net.minecraft.world.gen.structure.MapGenAeroVillage aeroVillages;
 	private final WoodlandMansion field_191060_C = new WoodlandMansion(this);
 	private Biome[] biomesForGeneration;
 	double[] mainNoiseRegion;
@@ -82,6 +84,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		this.aeroOceanRuins = new net.minecraft.world.gen.structure.MapGenOceanRuin(scramble);
 		this.aeroBuriedTreasure = new net.minecraft.world.gen.structure.MapGenBuriedTreasure(scramble);
 		this.aeroPillagerOutposts = new net.minecraft.world.gen.structure.MapGenPillagerOutpost(scramble, this);
+		this.aeroVillages = new net.minecraft.world.gen.structure.MapGenAeroVillage(scramble, this);
 		this.minLimitPerlinNoise = new NoiseGeneratorOctaves(this.rand, 16);
 		this.maxLimitPerlinNoise = new NoiseGeneratorOctaves(this.rand, 16);
 		this.mainPerlinNoise = new NoiseGeneratorOctaves(this.rand, 8);
@@ -268,6 +271,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 
 			if (this.settings.useVillages) {
 				this.aeroPillagerOutposts.generate(this.worldObj, x, z, chunkprimer);
+				this.aeroVillages.generate(this.worldObj, x, z, chunkprimer);
 			}
 		}
 
@@ -413,6 +417,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 
 			if (this.settings.useVillages) {
 				flag = this.villageGenerator.generateStructure(this.worldObj, this.rand, chunkpos);
+				flag |= this.aeroVillages.generateStructure(this.worldObj, this.rand, chunkpos); // (no lakes in a village)
 			}
 
 			if (this.settings.useStrongholds) {
@@ -542,6 +547,10 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		return this.aeroPillagerOutposts;
 	}
 
+	public net.minecraft.world.gen.structure.MapGenAeroVillage aeroVillages() {
+		return this.aeroVillages;
+	}
+
 	public net.minecraft.world.gen.structure.MapGenAncientCity aeroAncientCities() {
 		return this.aeroAncientCities;
 	}
@@ -584,7 +593,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		} else if ("Monument".equals(p_193414_2_) && this.oceanMonumentGenerator != null) {
 			return this.oceanMonumentGenerator.isInsideStructure(p_193414_3_);
 		} else if ("Village".equals(p_193414_2_) && this.villageGenerator != null) {
-			return this.villageGenerator.isInsideStructure(p_193414_3_);
+			return this.aeroVillages.isInsideStructure(p_193414_3_) || this.villageGenerator.isInsideStructure(p_193414_3_);
 		} else if ("Mineshaft".equals(p_193414_2_) && this.mineshaftGenerator != null) {
 			return this.mineshaftGenerator.isInsideStructure(p_193414_3_);
 		} else if ("Pillager_Outpost".equals(p_193414_2_)) {
@@ -615,7 +624,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		} else if ("Monument".equals(structureName) && this.oceanMonumentGenerator != null) {
 			return this.oceanMonumentGenerator.getClosestStrongholdPos(worldIn, position, p_180513_4_);
 		} else if ("Village".equals(structureName) && this.villageGenerator != null) {
-			return this.villageGenerator.getClosestStrongholdPos(worldIn, position, p_180513_4_);
+			return this.aeroVillages.getClosestStrongholdPos(worldIn, position, p_180513_4_); // (1.20's villages)
 		} else if ("Mineshaft".equals(structureName) && this.mineshaftGenerator != null) {
 			return this.mineshaftGenerator.getClosestStrongholdPos(worldIn, position, p_180513_4_);
 		} else if ("Pillager_Outpost".equals(structureName)) {
@@ -668,6 +677,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 
 			if (this.settings.useVillages) {
 				this.aeroPillagerOutposts.generate(this.worldObj, x, z, (ChunkPrimer) null);
+				this.aeroVillages.generate(this.worldObj, x, z, (ChunkPrimer) null);
 			}
 		}
 	}
@@ -679,5 +689,10 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		 * chunk from the map seed and chunk seed
 		 */
 		return provideChunk(var1, var2);
+	}
+
+	/** Aero Client (1.20's CatSpawner): is this in a witch hut? */
+	public boolean aeroIsSwampHut(BlockPos pos) {
+		return this.mapFeaturesEnabled && this.scatteredFeatureGenerator.isSwampHut(pos);
 	}
 }

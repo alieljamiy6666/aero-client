@@ -936,6 +936,7 @@ public class ComponentScatteredFeaturePieces {
 
 	public static class SwampHut extends ComponentScatteredFeaturePieces.Feature {
 		private boolean hasWitch;
+		private boolean aeroHasCat;
 
 		public SwampHut() {
 		}
@@ -947,11 +948,13 @@ public class ComponentScatteredFeaturePieces {
 		protected void writeStructureToNBT(NBTTagCompound tagCompound) {
 			super.writeStructureToNBT(tagCompound);
 			tagCompound.setBoolean("Witch", this.hasWitch);
+			tagCompound.setBoolean("Cat", this.aeroHasCat);
 		}
 
 		protected void readStructureFromNBT(NBTTagCompound tagCompound, TemplateManager p_143011_2_) {
 			super.readStructureFromNBT(tagCompound, p_143011_2_);
 			this.hasWitch = tagCompound.getBoolean("Witch");
+			this.aeroHasCat = tagCompound.getBoolean("Cat");
 		}
 
 		public boolean addComponentParts(World worldIn, EaglercraftRandom randomIn,
@@ -1035,6 +1038,23 @@ public class ComponentScatteredFeaturePieces {
 						entitywitch.onInitialSpawn(worldIn.getDifficultyForLocation(new BlockPos(l, i1, k)),
 								(IEntityLivingData) null);
 						worldIn.spawnEntityInWorld(entitywitch);
+					}
+				}
+
+				// Aero Client (1.20): and a black cat
+				if (!this.aeroHasCat) {
+					int l = this.getXWithOffset(2, 5);
+					int i1 = this.getYWithOffset(2);
+					int k = this.getZWithOffset(2, 5);
+
+					if (structureBoundingBoxIn.isVecInside(new BlockPos(l, i1, k))) {
+						this.aeroHasCat = true;
+						net.minecraft.entity.passive.EntityCat cat = new net.minecraft.entity.passive.EntityCat(worldIn);
+						cat.enablePersistence();
+						cat.setLocationAndAngles((double) l + 0.5D, (double) i1, (double) k + 0.5D, 0.0F, 0.0F);
+						cat.onInitialSpawn(worldIn.getDifficultyForLocation(new BlockPos(l, i1, k)), (IEntityLivingData) null);
+						cat.setVariant(net.minecraft.entity.passive.EntityCat.ALL_BLACK);
+						worldIn.spawnEntityInWorld(cat);
 					}
 				}
 

@@ -25,6 +25,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.datafix.DataFixer;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.World;
 import net.minecraft.world.storage.loot.LootTableList;
@@ -42,6 +43,13 @@ public class EntityZombieVillager extends EntityZombie {
 	private int conversionTime;
 	private EaglercraftUUID field_191992_by;
 
+	/** Aero Client (1.20): its type (clothes), and the job and level badge the client draws. */
+	private static final DataParameter<Integer> AERO_TYPE = EntityDataManager.<Integer>createKey(18, DataSerializers.VARINT);
+	private static final DataParameter<Integer> AERO_JOB = EntityDataManager.<Integer>createKey(19, DataSerializers.VARINT);
+	private static final DataParameter<Integer> AERO_LEVEL = EntityDataManager.<Integer>createKey(20, DataSerializers.VARINT);
+	/** What it keeps of the villager it was (job, trades, type), for when it is cured. */
+	private NBTTagCompound aeroVillagerData = new NBTTagCompound();
+
 	public EntityZombieVillager(World p_i47277_1_) {
 		super(p_i47277_1_);
 	}
@@ -50,14 +58,52 @@ public class EntityZombieVillager extends EntityZombie {
 		super.entityInit();
 		this.dataManager.register(CONVERTING, Boolean.valueOf(false));
 		this.dataManager.register(field_190739_c, Integer.valueOf(0));
+		this.dataManager.register(AERO_TYPE, Integer.valueOf(0));
+		this.dataManager.register(AERO_JOB, Integer.valueOf(0));
+		this.dataManager.register(AERO_LEVEL, Integer.valueOf(1));
 	}
 
 	public void func_190733_a(int p_190733_1_) {
 		this.dataManager.set(field_190739_c, Integer.valueOf(p_190733_1_));
+		this.aeroSyncLooks();
+	}
+
+	public int aeroType() {
+		return MathHelper.clamp(this.dataManager.get(AERO_TYPE).intValue(), 0, EntityVillager.AERO_TYPES.length - 1);
+	}
+
+	public void setAeroType(int t) {
+		this.dataManager.set(AERO_TYPE, Integer.valueOf(t));
+		this.aeroVillagerData.setInteger("AeroType", t);
+	}
+
+	public int aeroJob() {
+		return MathHelper.clamp(this.dataManager.get(AERO_JOB).intValue(), 0, EntityVillager.AERO_JOBS.length - 1);
+	}
+
+	public int aeroLevel() {
+		return MathHelper.clamp(this.dataManager.get(AERO_LEVEL).intValue(), 1, 5);
+	}
+
+	/** Takes on what the villager it was had (1.20 keeps its job, trades and type). */
+	public void aeroSetVillagerData(NBTTagCompound t) {
+		this.aeroVillagerData = t == null ? new NBTTagCompound() : t.copy();
+		this.dataManager.set(AERO_TYPE, Integer.valueOf(this.aeroVillagerData.getInteger("AeroType")));
+		this.aeroSyncLooks();
+	}
+
+	private void aeroSyncLooks() {
+		if (this.world == null || this.world.isRemote) {
+			return;
+		}
+
+		this.dataManager.set(AERO_JOB, Integer.valueOf(EntityVillager.aeroJobIndex(this.func_190736_dl(),
+				this.aeroVillagerData.getInteger("Career"))));
+		this.dataManager.set(AERO_LEVEL, Integer.valueOf(MathHelper.clamp(this.aeroVillagerData.getInteger("CareerLevel"), 1, 5)));
 	}
 
 	public int func_190736_dl() {
-		return Math.max(((Integer) this.dataManager.get(field_190739_c)).intValue() % 6, 0);
+		return Math.max(((Integer) this.dataManager.get(field_190739_c)).intValue() % 8, 0); // (1.20: jobless and mason too)
 	}
 
 	public static void func_190737_b(DataFixer p_190737_0_) {
@@ -70,6 +116,8 @@ public class EntityZombieVillager extends EntityZombie {
 	public void writeEntityToNBT(NBTTagCompound compound) {
 		super.writeEntityToNBT(compound);
 		compound.setInteger("Profession", this.func_190736_dl());
+		compound.setInteger("AeroType", this.aeroType());
+		compound.setTag("AeroVillager", this.aeroVillagerData);
 		compound.setInteger("ConversionTime", this.isConverting() ? this.conversionTime : -1);
 
 		if (this.field_191992_by != null) {
@@ -82,6 +130,9 @@ public class EntityZombieVillager extends EntityZombie {
 	 */
 	public void readEntityFromNBT(NBTTagCompound compound) {
 		super.readEntityFromNBT(compound);
+		this.aeroVillagerData = compound.getCompoundTag("AeroVillager");
+		this.aeroVillagerData.setInteger("AeroType", compound.getInteger("AeroType"));
+		this.dataManager.set(AERO_TYPE, Integer.valueOf(compound.getInteger("AeroType")));
 		this.func_190733_a(compound.getInteger("Profession"));
 
 		if (compound.hasKey("ConversionTime", 99) && compound.getInteger("ConversionTime") > -1) {
@@ -100,6 +151,8 @@ public class EntityZombieVillager extends EntityZombie {
 	 */
 	public IEntityLivingData onInitialSpawn(DifficultyInstance difficulty, @Nullable IEntityLivingData livingdata) {
 		this.func_190733_a(this.world.rand.nextInt(6));
+		// (1.20: a zombie villager wears its biome's clothes)
+		this.setAeroType(EntityVillager.aeroTypeForBiome(this.world.getBiome(new BlockPos(this))));
 		return super.onInitialSpawn(difficulty, livingdata);
 	}
 
@@ -180,6 +233,7 @@ public class EntityZombieVillager extends EntityZombie {
 		entityvillager.setProfession(this.func_190736_dl());
 		entityvillager.func_190672_a(this.world.getDifficultyForLocation(new BlockPos(entityvillager)),
 				(IEntityLivingData) null, false);
+		entityvillager.aeroApplyVillagerData(this.aeroVillagerData); // (1.20: its job, trades and type back)
 		entityvillager.setLookingForHome();
 
 		if (this.isChild()) {

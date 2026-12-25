@@ -68,6 +68,7 @@ public class EntityCreeper extends EntityMob {
 		this.tasks.addTask(1, new EntityAISwimming(this));
 		this.tasks.addTask(2, new EntityAICreeperSwell(this));
 		this.tasks.addTask(3, new EntityAIAvoidEntity(this, EntityOcelot.class, 6.0F, 1.0D, 1.2D));
+		this.tasks.addTask(3, new EntityAIAvoidEntity(this, net.minecraft.entity.passive.EntityCat.class, 6.0F, 1.0D, 1.2D)); // (1.20)
 		this.tasks.addTask(4, new EntityAIAttackMelee(this, 1.0D, false));
 		this.tasks.addTask(5, new EntityAIWanderAvoidWater(this, 0.8D));
 		this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));

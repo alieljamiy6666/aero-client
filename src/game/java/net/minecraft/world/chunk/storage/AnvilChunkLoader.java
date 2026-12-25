@@ -203,6 +203,7 @@ public class AnvilChunkLoader implements IChunkLoader {
 		compound.setLong("LastUpdate", worldIn.getTotalWorldTime());
 		compound.setIntArray("HeightMap", chunkIn.getHeightMap());
 		compound.setBoolean("TerrainPopulated", chunkIn.isTerrainPopulated());
+		compound.setBoolean("AeroPoi", chunkIn.aeroPoiScanned);
 		compound.setBoolean("AeroDeepslate", chunkIn.aeroDeepslate);
 		compound.setByte("AeroNether120", chunkIn.aeroNether120);
 		compound.setBoolean("LightPopulated", chunkIn.alfheim$isLightInitialized());
@@ -295,6 +296,7 @@ public class AnvilChunkLoader implements IChunkLoader {
 		Chunk chunk = new Chunk(worldIn, i, j);
 		chunk.setHeightMap(compound.getIntArray("HeightMap"));
 		chunk.setTerrainPopulated(compound.getBoolean("TerrainPopulated"));
+		chunk.aeroPoiScanned = compound.getBoolean("AeroPoi");
 		chunk.setLightPopulated(compound.getBoolean("LightPopulated"));
 		chunk.setInhabitedTime(compound.getLong("InhabitedTime"));
 		NBTTagList nbttaglist = compound.getTagList("Sections", 10);

@@ -99,6 +99,14 @@ public class ChunkProviderServer implements IChunkProvider {
 				this.id2ChunkMap.put(ChunkPos.asLong(x, z), chunk);
 				this.id2ChunkListing.add(chunk);
 				chunk.onChunkLoad();
+
+				if (!chunk.aeroPoiScanned) {
+					// (saved before 1.20's POIs: its beds, bells and job blocks are looked up once)
+					net.minecraft.world.AeroPoi.get(this.worldObj).scanChunk(chunk);
+					chunk.aeroPoiScanned = true;
+					chunk.setChunkModified();
+				}
+
 				chunk.populateChunk(this, this.chunkGenerator);
 			}
 		}
@@ -129,6 +137,7 @@ public class ChunkProviderServer implements IChunkProvider {
 
 			this.id2ChunkMap.put(i, chunk);
 			this.id2ChunkListing.add(chunk);
+			chunk.aeroPoiScanned = true; // (new: its POIs are added as they're placed)
 			chunk.onChunkLoad();
 			chunk.populateChunk(this, this.chunkGenerator);
 		} else {

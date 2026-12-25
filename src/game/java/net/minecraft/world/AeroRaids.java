@@ -46,7 +46,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
-import net.minecraft.village.Village;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.storage.WorldSavedData;
 
@@ -61,8 +60,8 @@ import net.minecraft.world.storage.WorldSavedData;
  * <p>Also 1.20's PatrolSpawner ({@link #spawnPatrol}): pillager patrols in the
  * daytime from day 5 on, away from villages.
  *
- * <p>1.12 has no village POIs: "in a village" is near a 1.12 village (its
- * doors) here ({@link #isVillage}).
+ * <p>"In a village" is 1.20's: near beds, bells or job blocks villagers have
+ * claimed ({@link AeroPoi}).
  */
 public class AeroRaids extends WorldSavedData {
 	public static final String NAME = "raids";
@@ -165,9 +164,23 @@ public class AeroRaids extends WorldSavedData {
 			return null;
 		}
 
+		// (1.20: the centre is the middle of the claimed beds, bells and job blocks within 64 blocks)
 		BlockPos pos = new BlockPos(player);
-		Village v = nearestVillage(this.world, pos, 32);
-		BlockPos center = v != null ? v.getCenter() : pos;
+		List<AeroPoi.Record> pois = AeroPoi.get(this.world).inRange(AeroPoi.VILLAGE, pos, 64, AeroPoi.Occupancy.IS_OCCUPIED);
+		BlockPos center = pos;
+
+		if (!pois.isEmpty()) {
+			double x = 0.0D, y = 0.0D, z = 0.0D;
+
+			for (AeroPoi.Record r : pois) {
+				x += r.pos.getX();
+				y += r.pos.getY();
+				z += r.pos.getZ();
+			}
+
+			int n = pois.size();
+			center = new BlockPos(x / n, y / n, z / n);
+		}
 		Raid raid = this.getOrCreateRaid(center);
 		boolean fresh = false;
 
@@ -237,20 +250,9 @@ public class AeroRaids extends WorldSavedData {
 
 	// ---------------------------------------------------------------- villages
 
-	/** The 1.12 village whose area (its radius, plus margin) holds pos (and not too far up or down). */
-	@Nullable
-	public static Village nearestVillage(World w, BlockPos pos, int margin) {
-		if (w.getVillageCollection() == null) {
-			return null;
-		}
-
-		Village v = w.getVillageCollection().getNearestVillage(pos, margin);
-		return v != null && Math.abs(v.getCenter().getY() - pos.getY()) <= 40 ? v : null;
-	}
-
-	/** 1.20's ServerLevel.isVillage (within two sections of the village). */
+	/** 1.20's ServerLevel.isVillage: within a section of claimed beds, bells or job blocks. */
 	public static boolean isVillage(World w, BlockPos pos) {
-		return nearestVillage(w, pos, 16) != null;
+		return AeroPoi.isVillage(w, pos);
 	}
 
 	// ---------------------------------------------------------------- Bad Omen
@@ -336,8 +338,8 @@ public class AeroRaids extends WorldSavedData {
 
 		EntityPlayer player = forced != null ? forced : world.playerEntities.get(r.nextInt(n));
 
-		if (player.isSpectator() || isVillage(world, new BlockPos(player))) {
-			return 0;
+		if (player.isSpectator() || AeroPoi.isCloseToVillage(world, new BlockPos(player), 2)) {
+			return 0; // (1.20: not within 2 sections of a village)
 		}
 
 		int dx = (24 + r.nextInt(24)) * (r.nextBoolean() ? -1 : 1);
@@ -797,12 +799,28 @@ public class AeroRaids extends WorldSavedData {
 			}
 		}
 
-		/** 1.20's moveRaidCenterToNearbyVillageSection: a nearby spot that is still in the village. */
+		/** 1.20's moveRaidCenterToNearbyVillageSection: the closest section within 2 that is in the village. */
 		private void moveRaidCenterToNearbyVillage() {
-			Village v = nearestVillage(this.world, this.center, 48);
+			int sx = this.center.getX() >> 4, sy = this.center.getY() >> 4, sz = this.center.getZ() >> 4;
+			BlockPos best = null;
+			double bestD = Double.MAX_VALUE;
 
-			if (v != null) {
-				this.center = v.getCenter();
+			for (int x = sx - 2; x <= sx + 2; ++x) {
+				for (int y = Math.max(0, sy - 2); y <= Math.min(15, sy + 2); ++y) {
+					for (int z = sz - 2; z <= sz + 2; ++z) {
+						BlockPos c = new BlockPos((x << 4) + 8, (y << 4) + 8, (z << 4) + 8);
+						double d = c.distanceSq(this.center);
+
+						if (d < bestD && isVillage(this.world, c)) {
+							bestD = d;
+							best = c;
+						}
+					}
+				}
+			}
+
+			if (best != null) {
+				this.center = best;
 			}
 		}
 

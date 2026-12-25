@@ -41,6 +41,7 @@ public class TileEntityNote extends TileEntity {
 	public void triggerNote(World worldIn, BlockPos posIn) {
 		if (worldIn.getBlockState(posIn.up()).getMaterial() == Material.AIR) {
 			net.minecraft.world.AeroVibrations.emit(worldIn, posIn, net.minecraft.world.AeroVibrations.NOTE_BLOCK_PLAY, null, null);
+			net.minecraft.entity.passive.EntityAllay.hearNoteblock(worldIn, posIn); // (1.20: allays like note blocks)
 			IBlockState iblockstate = worldIn.getBlockState(posIn.down());
 			Material material = iblockstate.getMaterial();
 			int i = 0;

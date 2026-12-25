@@ -10,7 +10,6 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
-import net.minecraft.entity.passive.EntityOcelot;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.IInventory;
@@ -486,12 +485,13 @@ public class BlockChest extends BlockContainer {
 	}
 
 	private boolean isOcelotSittingOnChest(World worldIn, BlockPos pos) {
-		for (Entity entity : worldIn.getEntitiesWithinAABB(EntityOcelot.class,
+		// (Aero Client, 1.20: cats)
+		for (Entity entity : worldIn.getEntitiesWithinAABB(net.minecraft.entity.passive.EntityTameable.class,
 				new AxisAlignedBB((double) pos.getX(), (double) (pos.getY() + 1), (double) pos.getZ(),
 						(double) (pos.getX() + 1), (double) (pos.getY() + 2), (double) (pos.getZ() + 1)))) {
-			EntityOcelot entityocelot = (EntityOcelot) entity;
+			net.minecraft.entity.passive.EntityTameable entityocelot = (net.minecraft.entity.passive.EntityTameable) entity;
 
-			if (entityocelot.isSitting()) {
+			if (entityocelot instanceof net.minecraft.entity.passive.EntityCat && entityocelot.isSitting()) {
 				return true;
 			}
 		}

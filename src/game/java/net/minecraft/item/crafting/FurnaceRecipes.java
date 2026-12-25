@@ -125,6 +125,7 @@ public class FurnaceRecipes {
 
 		// Aero Client (Minecraft 1.20): copper, and more logs to charcoal
 		this.addSmeltingRecipe(new ItemStack(Blocks.STONE, 1, 0), new ItemStack(net.minecraft.block.AeroBlocks11.SMOOTH_STONE), 0.1F);
+		this.addSmeltingRecipe(new ItemStack(Blocks.SANDSTONE, 1, 0), new ItemStack(net.minecraft.block.AeroBlocks12.SMOOTH_SANDSTONE), 0.1F); // (1.20)
 		this.addSmelting(net.minecraft.item.AeroItems.RAW_IRON, new ItemStack(Items.IRON_INGOT), 0.7F);
 		this.addSmelting(net.minecraft.item.AeroItems.RAW_GOLD, new ItemStack(Items.GOLD_INGOT), 1.0F);
 		this.addSmelting(net.minecraft.item.AeroItems.RAW_COPPER,

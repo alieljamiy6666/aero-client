@@ -61,6 +61,8 @@ public class EntityAIAeroJobSite extends EntityAIBase {
 			return new int[] { 4, 1 };
 		} else if (b == Blocks.CAULDRON) {
 			return new int[] { 4, 2 };
+		} else if (b == AeroBlocks11.STONECUTTER) {
+			return new int[] { 7, 1 }; // (1.20's mason)
 		}
 
 		return null;
@@ -92,6 +94,8 @@ public class EntityAIAeroJobSite extends EntityAIBase {
 			return AeroSounds.VILLAGER_WORK_BUTCHER;
 		case 42:
 			return AeroSounds.VILLAGER_WORK_LEATHERWORKER;
+		case 71:
+			return AeroSounds.VILLAGER_WORK_MASON;
 		default:
 			return null;
 		}

@@ -26,8 +26,6 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.village.Village;
-import net.minecraft.village.VillageDoorInfo;
 import net.minecraft.world.AeroRaids;
 import net.minecraft.world.World;
 
@@ -455,7 +453,7 @@ public final class AeroRaider {
 		}
 	}
 
-	/** 1.20's RaiderMoveThroughVillageGoal: in the village, go from house to house (its doors here). */
+	/** 1.20's RaiderMoveThroughVillageGoal: in the village, go from bed to bed (its homes). */
 	static class MoveThroughVillageGoal extends EntityAIBase {
 		private final EntityMob mob;
 		private final double speed;
@@ -480,34 +478,19 @@ public final class AeroRaider {
 		}
 
 		private boolean hasSuitablePoi() {
-			Village v = AeroRaids.nearestVillage(this.mob.world, new BlockPos(this.mob), 48);
+			// (1.20: a random home (bed) within 48 blocks it hasn't been to)
+			List<net.minecraft.world.AeroPoi.Record> homes = new ArrayList<net.minecraft.world.AeroPoi.Record>();
 
-			if (v == null) {
-				return false;
-			}
-
-			List<VillageDoorInfo> doors = new ArrayList<VillageDoorInfo>(v.getVillageDoorInfoList());
-			BlockPos me = new BlockPos(this.mob);
-			BlockPos best = null;
-			double bestD = Double.MAX_VALUE;
-
-			for (VillageDoorInfo d : doors) {
-				BlockPos p = d.getDoorBlockPos();
-
-				if (this.visited.contains(p) || p.distanceSq(me) > 48.0D * 48.0D) {
-					continue;
-				}
-
-				double dd = p.distanceSq(me) + this.mob.getRNG().nextInt(400);
-
-				if (dd < bestD) {
-					bestD = dd;
-					best = p;
+			for (net.minecraft.world.AeroPoi.Record r : net.minecraft.world.AeroPoi.get(this.mob.world).inRange(
+					t -> t == net.minecraft.world.AeroPoi.Type.HOME, new BlockPos(this.mob), 48,
+					net.minecraft.world.AeroPoi.Occupancy.ANY)) {
+				if (!this.visited.contains(r.pos)) {
+					homes.add(r);
 				}
 			}
 
-			this.poiPos = best;
-			return best != null;
+			this.poiPos = homes.isEmpty() ? null : homes.get(this.mob.getRNG().nextInt(homes.size())).pos;
+			return this.poiPos != null;
 		}
 
 		public boolean continueExecuting() {

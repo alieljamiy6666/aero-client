@@ -868,6 +868,8 @@ public final class AeroBlocks {
 		AeroBlocks11b.register();
 		AeroBlocks11c.register();
 		AeroBlocks11d.register();
+		// ---------------- Minecraft 1.20 batch 12: desert village blocks (1084-1087) ----------------
+		AeroBlocks12.register();
 	}
 
 	/**

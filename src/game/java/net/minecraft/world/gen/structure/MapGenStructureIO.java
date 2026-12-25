@@ -101,6 +101,8 @@ public class MapGenStructureIO {
 		MapGenAncientCity.registerPieces();
 		registerStructure(MapGenPillagerOutpost.Start.class, MapGenPillagerOutpost.Start::new, "AeroPillagerOutpost");
 		MapGenPillagerOutpost.registerPieces();
+		registerStructure(MapGenAeroVillage.Start.class, MapGenAeroVillage.Start::new, "AeroVillage");
+		MapGenAeroVillage.registerPieces();
 		AeroOceanStructures.register(); // Aero Client (Minecraft 1.20): shipwrecks, ocean ruins, buried treasure
 		StructureMineshaftPieces.registerStructurePieces();
 		StructureVillagePieces.registerVillagePieces();

@@ -396,14 +396,18 @@ public class EntityPhantom extends EntityFlying implements IMob {
 			}
 
 			if (EntityPhantom.this.ticksExisted % 20 == 0) {
-				List<EntityOcelot> cats = EntityPhantom.this.world.getEntitiesWithinAABB(EntityOcelot.class,
-						EntityPhantom.this.getEntityBoundingBox().expandXyz(16.0D));
+				// (1.20: any cat nearby hisses, and the phantom gives up)
+				List<net.minecraft.entity.passive.EntityCat> cats = EntityPhantom.this.world.getEntitiesWithinAABB(
+						net.minecraft.entity.passive.EntityCat.class, EntityPhantom.this.getEntityBoundingBox().expandXyz(16.0D));
 
-				for (EntityOcelot c : cats) {
-					if (c.isTamed()) {
-						c.playSound(net.minecraft.init.SoundEvents.ENTITY_CAT_HISS, 1.0F, 1.0F);
-						return false;
+				for (net.minecraft.entity.passive.EntityCat c : cats) {
+					if (c.isEntityAlive()) {
+						c.hiss();
 					}
+				}
+
+				if (!cats.isEmpty()) {
+					return false;
 				}
 			}
 

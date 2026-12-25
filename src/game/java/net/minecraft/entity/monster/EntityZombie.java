@@ -496,6 +496,7 @@ public class EntityZombie extends EntityMob {
 			entityzombievillager.onInitialSpawn(this.world.getDifficultyForLocation(new BlockPos(entityzombievillager)),
 					new EntityZombie.GroupData(false));
 			entityzombievillager.func_190733_a(entityvillager.getProfession());
+			entityzombievillager.aeroSetVillagerData(entityvillager.aeroVillagerData()); // (1.20 keeps its job, trades and type)
 			entityzombievillager.setChild(entityvillager.isChild());
 			entityzombievillager.setNoAI(entityvillager.isAIDisabled());
 

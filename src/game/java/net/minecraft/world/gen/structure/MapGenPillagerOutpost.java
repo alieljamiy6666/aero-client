@@ -43,7 +43,7 @@ import net.minecraft.world.gen.structure.template.TemplateManager;
  * <p>
  * Placement follows 1.20's pillager_outposts structure set: one chance per
  * 32×32 chunk cell (8 apart), kept 1 time in 5 (1.20's legacy_type_1), never
- * within 10 chunks of a village's spot, in deserts, plains, savannas, snowy
+ * within 10 chunks of a village's spot (1.20's villages), in deserts, plains, savannas, snowy
  * plains, taigas and mountains. 1.20's beard_thin terrain adaptation (the
  * ground is flattened under and around the pieces) is done here when the
  * pieces are built: the ground under each piece's box is filled up to it,
@@ -51,8 +51,8 @@ import net.minecraft.world.gen.structure.template.TemplateManager;
  */
 public class MapGenPillagerOutpost extends MapGenStructure {
 	public static final int SPACING = 32, SEPARATION = 8, SALT = 165745296, MAX_DISTANCE = 80, MAX_DEPTH = 7;
-	/** The villages' structure set (1.12's MapGenVillage: 32 apart, salt 10387312), for the exclusion zone. */
-	static final int VILLAGE_SPACING = 32, VILLAGE_SALT = 10387312, EXCLUSION_CHUNKS = 10;
+	/** The villages' structure set (1.20's: 34 apart, 8 between, salt 10387312), for the exclusion zone. */
+	static final int VILLAGE_SPACING = MapGenAeroVillage.SPACING, VILLAGE_SALT = MapGenAeroVillage.SALT, EXCLUSION_CHUNKS = 10;
 	private static final List<Biome.SpawnListEntry> SPAWNS = Collections.singletonList(
 			new Biome.SpawnListEntry(net.minecraft.entity.monster.EntityPillager.class, 1, 1, 1));
 
@@ -91,7 +91,7 @@ public class MapGenPillagerOutpost extends MapGenStructure {
 		return f.nextInt(5) == 0;
 	}
 
-	/** 1.20's exclusion zone: a village's spot (1.12's village placement) within 10 chunks. */
+	/** 1.20's exclusion zone: a village's spot (1.20's village placement) within 10 chunks. */
 	public static boolean nearVillageSpot(long seed, int chunkX, int chunkZ, boolean scramble) {
 		int rx0 = Math.floorDiv(chunkX - EXCLUSION_CHUNKS, VILLAGE_SPACING);
 		int rx1 = Math.floorDiv(chunkX + EXCLUSION_CHUNKS, VILLAGE_SPACING);
@@ -102,8 +102,8 @@ public class MapGenPillagerOutpost extends MapGenStructure {
 			for (int rz = rz0; rz <= rz1; ++rz) {
 				EaglercraftRandom r = new EaglercraftRandom(
 						(long) rx * 341873128712L + (long) rz * 132897987541L + seed + VILLAGE_SALT, scramble);
-				int vx = rx * VILLAGE_SPACING + r.nextInt(VILLAGE_SPACING - 8);
-				int vz = rz * VILLAGE_SPACING + r.nextInt(VILLAGE_SPACING - 8);
+				int vx = rx * VILLAGE_SPACING + r.nextInt(VILLAGE_SPACING - MapGenAeroVillage.SEPARATION);
+				int vz = rz * VILLAGE_SPACING + r.nextInt(VILLAGE_SPACING - MapGenAeroVillage.SEPARATION);
 
 				if (Math.abs(vx - chunkX) <= EXCLUSION_CHUNKS && Math.abs(vz - chunkZ) <= EXCLUSION_CHUNKS) {
 					return true;

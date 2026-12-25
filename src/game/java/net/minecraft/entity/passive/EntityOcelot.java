@@ -42,9 +42,16 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.World;
 import net.minecraft.world.storage.loot.LootTableList;
 
+/**
+ * The ocelot. Aero Client (Minecraft 1.20): ocelots can't be tamed any more
+ * (cats are their own animal, {@link EntityCat}); fed raw cod or salmon they
+ * come to trust the player and stop running away. Tamed ocelots from old
+ * worlds turn into cats.
+ */
 public class EntityOcelot extends EntityTameable {
 	private static final DataParameter<Integer> OCELOT_VARIANT = EntityDataManager.<Integer>createKey(15,
 			DataSerializers.VARINT);
+	private static final DataParameter<Boolean> TRUSTING = EntityDataManager.<Boolean>createKey(16, DataSerializers.BOOLEAN);
 	private EntityAIAvoidEntity<EntityPlayer> avoidEntity;
 
 	/**
@@ -59,12 +66,14 @@ public class EntityOcelot extends EntityTameable {
 
 	protected void initEntityAI() {
 		this.aiSit = new EntityAISit(this);
-		this.aiTempt = new EntityAITempt(this, 0.6D, Items.FISH, true);
+		// (1.20: an ocelot that doesn't trust the player is only tempted while the player is slow or still)
+		this.aiTempt = new EntityAITempt(this, 0.6D, Items.FISH, true) {
+			protected boolean isTempting(ItemStack stack) {
+				return EntityCat.isFish(stack);
+			}
+		};
 		this.tasks.addTask(1, new EntityAISwimming(this));
-		this.tasks.addTask(2, this.aiSit);
 		this.tasks.addTask(3, this.aiTempt);
-		this.tasks.addTask(5, new EntityAIFollowOwner(this, 1.0D, 10.0F, 5.0F));
-		this.tasks.addTask(6, new EntityAIOcelotSit(this, 0.8D));
 		this.tasks.addTask(7, new EntityAILeapAtTarget(this, 0.3F));
 		this.tasks.addTask(8, new EntityAIOcelotAttack(this));
 		this.tasks.addTask(9, new EntityAIMate(this, 0.8D));
@@ -78,6 +87,34 @@ public class EntityOcelot extends EntityTameable {
 	protected void entityInit() {
 		super.entityInit();
 		this.dataManager.register(OCELOT_VARIANT, Integer.valueOf(0));
+		this.dataManager.register(TRUSTING, Boolean.valueOf(false));
+	}
+
+	public boolean isTrusting() {
+		return this.dataManager.get(TRUSTING).booleanValue();
+	}
+
+	public void setTrusting(boolean b) {
+		this.dataManager.set(TRUSTING, Boolean.valueOf(b));
+		this.setupTamedAI();
+	}
+
+	/** Aero Client (1.20): a tamed ocelot from an old world becomes a cat (the kind kept). */
+	public void onUpdate() {
+		if (!this.world.isRemote && !this.isDead && (this.isTamed() || this.getTameSkin() > 0)) {
+			EntityCat cat = new EntityCat(this.world);
+			NBTTagCompound tag = new NBTTagCompound();
+			this.writeEntityToNBT(tag);
+			cat.readEntityFromNBT(tag);
+			cat.setVariant(Math.max(1, Math.min(3, this.getTameSkin())));
+			cat.setLocationAndAngles(this.posX, this.posY, this.posZ, this.rotationYaw, this.rotationPitch);
+			cat.setHealth(this.getHealth());
+			this.world.spawnEntityInWorld(cat);
+			this.setDead();
+			return;
+		}
+
+		super.onUpdate();
 	}
 
 	public void updateAITasks() {
@@ -104,7 +141,7 @@ public class EntityOcelot extends EntityTameable {
 	 * Determines if an entity can be despawned, used on idle far away entities
 	 */
 	protected boolean canDespawn() {
-		return !this.isTamed() && this.ticksExisted > 2400;
+		return !this.isTrusting() && this.ticksExisted > 2400;
 	}
 
 	protected void applyEntityAttributes() {
@@ -126,6 +163,7 @@ public class EntityOcelot extends EntityTameable {
 	public void writeEntityToNBT(NBTTagCompound compound) {
 		super.writeEntityToNBT(compound);
 		compound.setInteger("CatType", this.getTameSkin());
+		compound.setBoolean("Trusting", this.isTrusting());
 	}
 
 	/**
@@ -134,27 +172,24 @@ public class EntityOcelot extends EntityTameable {
 	public void readEntityFromNBT(NBTTagCompound compound) {
 		super.readEntityFromNBT(compound);
 		this.setTameSkin(compound.getInteger("CatType"));
+		this.setTrusting(compound.getBoolean("Trusting"));
 	}
 
 	@Nullable
 	protected SoundEvent getAmbientSound() {
-		if (this.isTamed()) {
-			if (this.isInLove()) {
-				return SoundEvents.ENTITY_CAT_PURR;
-			} else {
-				return this.rand.nextInt(4) == 0 ? SoundEvents.ENTITY_CAT_PURREOW : SoundEvents.ENTITY_CAT_AMBIENT;
-			}
-		} else {
-			return null;
-		}
+		return net.minecraft.init.AeroSounds.OCELOT_AMBIENT; // (1.20's own ocelot sounds)
+	}
+
+	public int getTalkInterval() {
+		return 900;
 	}
 
 	protected SoundEvent getHurtSound(DamageSource p_184601_1_) {
-		return SoundEvents.ENTITY_CAT_HURT;
+		return net.minecraft.init.AeroSounds.OCELOT_HURT;
 	}
 
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.ENTITY_CAT_DEATH;
+		return net.minecraft.init.AeroSounds.OCELOT_DEATH;
 	}
 
 	/**
@@ -188,29 +223,22 @@ public class EntityOcelot extends EntityTameable {
 		return LootTableList.ENTITIES_OCELOT;
 	}
 
+	/** 1.20: fed (while it's tempted) an ocelot comes to trust the player, a third of the time. */
 	public boolean processInteract(EntityPlayer player, EnumHand hand) {
 		ItemStack itemstack = player.getHeldItem(hand);
 
-		if (this.isTamed()) {
-			if (this.isOwner(player) && !this.world.isRemote && !this.isBreedingItem(itemstack)) {
-				this.aiSit.setSitting(!this.isSitting());
-			}
-		} else if ((this.aiTempt == null || this.aiTempt.isRunning()) && itemstack.getItem() == Items.FISH
+		if ((this.aiTempt == null || this.aiTempt.isRunning()) && !this.isTrusting() && EntityCat.isFish(itemstack)
 				&& player.getDistanceSqToEntity(this) < 9.0D) {
-			if (!player.capabilities.isCreativeMode) {
-				itemstack.func_190918_g(1);
-			}
+			this.consumeItemFromStack(player, itemstack);
 
 			if (!this.world.isRemote) {
 				if (this.rand.nextInt(3) == 0) {
-					this.func_193101_c(player);
-					this.setTameSkin(1 + this.world.rand.nextInt(3));
+					this.setTrusting(true);
 					this.playTameEffect(true);
-					this.aiSit.setSitting(true);
-					this.world.setEntityState(this, (byte) 7);
+					this.world.setEntityState(this, (byte) 41);
 				} else {
 					this.playTameEffect(false);
-					this.world.setEntityState(this, (byte) 6);
+					this.world.setEntityState(this, (byte) 40);
 				}
 			}
 
@@ -220,16 +248,18 @@ public class EntityOcelot extends EntityTameable {
 		return super.processInteract(player, hand);
 	}
 
-	public EntityOcelot createChild(EntityAgeable ageable) {
-		EntityOcelot entityocelot = new EntityOcelot(this.world);
-
-		if (this.isTamed()) {
-			entityocelot.setOwnerId(this.getOwnerId());
-			entityocelot.setTamed(true);
-			entityocelot.setTameSkin(this.getTameSkin());
+	public void handleStatusUpdate(byte id) {
+		if (id == 41) {
+			this.playTameEffect(true);
+		} else if (id == 40) {
+			this.playTameEffect(false);
+		} else {
+			super.handleStatusUpdate(id);
 		}
+	}
 
-		return entityocelot;
+	public EntityOcelot createChild(EntityAgeable ageable) {
+		return new EntityOcelot(this.world);
 	}
 
 	/**
@@ -237,28 +267,14 @@ public class EntityOcelot extends EntityTameable {
 	 * (wheat, carrots or seeds depending on the animal type)
 	 */
 	public boolean isBreedingItem(ItemStack stack) {
-		return stack.getItem() == Items.FISH;
+		return EntityCat.isFish(stack);
 	}
 
 	/**
 	 * Returns true if the mob is currently able to mate with the specified mob.
 	 */
 	public boolean canMateWith(EntityAnimal otherAnimal) {
-		if (otherAnimal == this) {
-			return false;
-		} else if (!this.isTamed()) {
-			return false;
-		} else if (!(otherAnimal instanceof EntityOcelot)) {
-			return false;
-		} else {
-			EntityOcelot entityocelot = (EntityOcelot) otherAnimal;
-
-			if (!entityocelot.isTamed()) {
-				return false;
-			} else {
-				return this.isInLove() && entityocelot.isInLove();
-			}
-		}
+		return otherAnimal != this && otherAnimal instanceof EntityOcelot && this.isInLove() && otherAnimal.isInLove();
 	}
 
 	public int getTameSkin() {
@@ -308,7 +324,7 @@ public class EntityOcelot extends EntityTameable {
 		if (this.hasCustomName()) {
 			return this.getCustomNameTag();
 		} else {
-			return this.isTamed() ? I18n.translateToLocal("entity.Cat.name") : super.getName();
+			return super.getName();
 		}
 	}
 
@@ -319,7 +335,7 @@ public class EntityOcelot extends EntityTameable {
 
 		this.tasks.removeTask(this.avoidEntity);
 
-		if (!this.isTamed()) {
+		if (!this.isTrusting()) {
 			this.tasks.addTask(4, this.avoidEntity);
 		}
 	}

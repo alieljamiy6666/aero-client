@@ -180,6 +180,9 @@ public abstract class World implements IBlockAccess {
 	/** Aero Client: vibrations made this tick and last tick (see {@link AeroVibrations}). */
 	/** Aero Client (1.20): this world's raids ({@link AeroRaids#get}). */
 	public AeroRaids aeroRaids;
+
+	/** Aero Client (1.20): this world's points of interest ({@link AeroPoi#get}). */
+	public AeroPoi aeroPoi;
 	public java.util.List<AeroVibrations.Event> aeroVibrations = new java.util.ArrayList<AeroVibrations.Event>(),
 			aeroVibrationsPrev = new java.util.ArrayList<AeroVibrations.Event>();
 

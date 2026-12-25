@@ -34,6 +34,14 @@ public final class AeroModels {
 
 	/** Called at the end of {@link BlockModelShapes#registerAllBlocks()}. */
 	static void registerStateMappers(BlockModelShapes shapes) {
+		// (batch 12) 1.12's cut sandstone already uses the blockstate file "smooth_sandstone"
+		shapes.registerBlockWithStateMapper(net.minecraft.block.AeroBlocks12.SMOOTH_SANDSTONE,
+				new net.minecraft.client.renderer.block.statemap.StateMapperBase() {
+					protected net.minecraft.client.renderer.block.model.ModelResourceLocation getModelResourceLocation(
+							net.minecraft.block.state.IBlockState state) {
+						return new net.minecraft.client.renderer.block.model.ModelResourceLocation("aero_smooth_sandstone", "normal");
+					}
+				});
 		StateMap leaves = (new StateMap.Builder()).ignore(BlockLeaves.CHECK_DECAY, BlockLeaves.DECAYABLE).build();
 		// (batch 8) the water in a waterlogged block isn't part of its model
 		shapes.registerBlockWithStateMapper(net.minecraft.block.BlockDripleaf.BIG_DRIPLEAF_STEM,
@@ -94,6 +102,8 @@ public final class AeroModels {
 
 	/** Called from ModelBakery: item models for items that use metadata. */
 	public static void addVariantNames(Map<Item, List<String>> variantNames) {
+		variantNames.put(Item.getItemFromBlock(net.minecraft.block.AeroBlocks12.SMOOTH_SANDSTONE),
+				java.util.Collections.singletonList("aero_smooth_sandstone")); // (batch 12)
 		List<String> cushions = Lists.newArrayList();
 
 		for (int i = 0; i < 16; ++i) {
@@ -214,7 +224,9 @@ public final class AeroModels {
 		}
 		more.add(net.minecraft.block.AeroMangroveBlocks.FROGSPAWN);
 		for (Block block : more) {
-			r.registerBlock(block, 0, Block.REGISTRY.getNameForObject(block).getResourcePath());
+			// (batch 12: smooth sandstone's item model has its own name, 1.12's cut sandstone has "smooth_sandstone")
+			r.registerBlock(block, 0, block == net.minecraft.block.AeroBlocks12.SMOOTH_SANDSTONE ? "aero_smooth_sandstone"
+					: Block.REGISTRY.getNameForObject(block).getResourcePath());
 		}
 
 		java.util.List<Item> moreItems = new java.util.ArrayList<Item>();

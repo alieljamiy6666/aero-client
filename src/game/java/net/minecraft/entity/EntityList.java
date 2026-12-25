@@ -405,6 +405,11 @@ public class EntityList {
 				net.minecraft.entity.monster.EntityPillager::new, "Pillager");
 		func_191303_a(240, "ravager", net.minecraft.entity.monster.EntityRavager.class,
 				net.minecraft.entity.monster.EntityRavager::new, "Ravager");
+		// batch 12: 1.20's cat (its own animal again) and the allay
+		func_191303_a(241, "cat", net.minecraft.entity.passive.EntityCat.class,
+				net.minecraft.entity.passive.EntityCat::new, "Cat");
+		func_191303_a(242, "allay", net.minecraft.entity.passive.EntityAllay.class,
+				net.minecraft.entity.passive.EntityAllay::new, "Allay");
 		func_191303_a(228, "trident", net.minecraft.entity.projectile.EntityTrident.class,
 				net.minecraft.entity.projectile.EntityTrident::new, "ThrownTrident");
 		func_191305_a("axolotl", 16499171, 10890612);
@@ -434,6 +439,8 @@ public class EntityList {
 		func_191305_a("panda", 15198183, 1776418);
 		func_191305_a("pillager", 5451574, 9804699);
 		func_191305_a("ravager", 7697520, 5984329);
+		func_191305_a("cat", 15714446, 9794134);
+		func_191305_a("allay", 56063, 44543);
 		func_191305_a("glow_squid", 611926, 8778172);
 		func_191305_a("guardian", 5931634, 15826224);
 		func_191305_a("horse", 12623485, 15656192);

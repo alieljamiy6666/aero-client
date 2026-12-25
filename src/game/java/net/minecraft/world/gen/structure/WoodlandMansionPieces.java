@@ -481,6 +481,17 @@ public class WoodlandMansionPieces {
 						(IEntityLivingData) null);
 				p_186175_3_.spawnEntityInWorld(entityvindicator);
 				p_186175_3_.setBlockState(p_186175_2_, Blocks.AIR.getDefaultState(), 2);
+			} else if ("Group of Allays".equals(p_186175_1_)) {
+				// (1.19+: one to three allays in each cell of room 2x2_a1)
+				int n = p_186175_3_.rand.nextInt(3) + 1;
+				for (int i = 0; i < n; ++i) {
+					net.minecraft.entity.passive.EntityAllay allay = new net.minecraft.entity.passive.EntityAllay(p_186175_3_);
+					allay.moveToBlockPosAndAngles(p_186175_2_, 0.0F, 0.0F);
+					allay.onInitialSpawn(p_186175_3_.getDifficultyForLocation(new BlockPos(allay)), (IEntityLivingData) null);
+					allay.enablePersistence();
+					p_186175_3_.spawnEntityInWorld(allay);
+				}
+				p_186175_3_.setBlockState(p_186175_2_, Blocks.AIR.getDefaultState(), 2);
 			}
 		}
 	}

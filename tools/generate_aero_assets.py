@@ -554,6 +554,23 @@ BATCH11D_OTHER_TEXTURES = (["entity/phantom", "entity/phantom_eyes", "entity/ill
                            + ["entity/panda/" + t for t in ("panda", "lazy_panda", "worried_panda", "playful_panda",
                                                            "brown_panda", "weak_panda", "aggressive_panda")]
                            + ["mob_effect/slow_falling", "mob_effect/bad_omen", "mob_effect/hero_of_the_village"])
+# batch 12: 1.20's cats (all eleven kinds and the collar) and the allay
+BATCH12_OTHER_TEXTURES = (["entity/cat/" + t for t in ("tabby", "black", "red", "siamese", "british_shorthair", "calico",
+                                                        "persian", "ragdoll", "white", "jellie", "all_black", "ocelot",
+                                                        "cat_collar")]
+                          + ["entity/allay/allay"])
+# batch 12: 1.20's villager and zombie villager layers (base, biome type, job, level badge), under Aero's own folders
+# (1.12's villager textures keep their names)
+BATCH12_VILLAGER_TEXTURES = {}
+for _kind in ("villager", "zombie_villager"):
+    BATCH12_VILLAGER_TEXTURES["entity/aero_%s/%s" % (_kind, _kind)] = "entity/%s/%s" % (_kind, _kind)
+    for _t in ("desert", "jungle", "plains", "savanna", "snow", "swamp", "taiga"):
+        BATCH12_VILLAGER_TEXTURES["entity/aero_%s/type/%s" % (_kind, _t)] = "entity/%s/type/%s" % (_kind, _t)
+    for _p in ("armorer", "butcher", "cartographer", "cleric", "farmer", "fisherman", "fletcher", "leatherworker",
+               "librarian", "mason", "nitwit", "shepherd", "toolsmith", "weaponsmith"):
+        BATCH12_VILLAGER_TEXTURES["entity/aero_%s/profession/%s" % (_kind, _p)] = "entity/%s/profession/%s" % (_kind, _p)
+    for _l in ("stone", "iron", "gold", "emerald", "diamond"):
+        BATCH12_VILLAGER_TEXTURES["entity/aero_%s/profession_level/%s" % (_kind, _l)] = "entity/%s/profession_level/%s" % (_kind, _l)
 BATCH11_OTHER_TEXTURES = ["entity/bell/bell_body", "gui/container/stonecutter", "gui/container/grindstone",
                           "gui/container/loom", "gui/container/cartography_table"]
 BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
@@ -700,6 +717,9 @@ def real_texture_map():
         m["items/" + i] = "item/" + i
     for t in BATCH11D_OTHER_TEXTURES:
         m[t] = t
+    for t in BATCH12_OTHER_TEXTURES:
+        m[t] = t
+    m.update(BATCH12_VILLAGER_TEXTURES)
     return m
 
 
@@ -818,7 +838,9 @@ TEXTURE_NAMES_112 = {"mossy_cobblestone": "cobblestone_mossy", "nether_quartz_or
                      "granite": "stone_granite", "polished_granite": "stone_granite_smooth",
                      "smooth_stone": "stone_slab_top", "smooth_stone_slab_side": "stone_slab_side",
                      "oak_log": "log_oak", "spruce_log": "log_spruce", "birch_log": "log_birch",
-                     "jungle_log": "log_jungle", "acacia_log": "log_acacia", "dark_oak_log": "log_big_oak"}
+                     "jungle_log": "log_jungle", "acacia_log": "log_acacia", "dark_oak_log": "log_big_oak",
+                     # batch 12 (the sandstone wall)
+                     "sandstone": "sandstone_normal"}
 
 
 def convert_modern_model(js):
@@ -1003,6 +1025,42 @@ def make_batch11d():
     slab_blockstates("mossy_cobblestone", "mossy_cobblestone_slab", "mossy_cobblestone_slab_top", "mossy_cobblestone")
     import_modern_item_model("mossy_cobblestone_stairs")
     import_modern_item_model("phantom_membrane")
+
+
+def make_batch12():
+    """Minecraft 1.20 batch 12: the jobless villager and the mason, from 1.20's villager layers
+    (base, plains type, profession) in 1.12's villager layout (its robe is 18 pixels long, not 20); smooth
+    sandstone, its stairs and slab, and the sandstone wall (desert villages)."""
+    # (1.12's cut sandstone already has the blockstate and item model "smooth_sandstone")
+    import_modern_blockstate("smooth_sandstone", dst="aero_smooth_sandstone")
+    import_modern_item_model("smooth_sandstone", dst="aero_smooth_sandstone")
+    import_modern_blockstate("smooth_sandstone_stairs")
+    import_modern_model("smooth_sandstone_slab")
+    import_modern_model("smooth_sandstone_slab_top")
+    slab_blockstates("smooth_sandstone", "smooth_sandstone_slab", "smooth_sandstone_slab_top", "smooth_sandstone")
+    import_modern_blockstate("sandstone_wall")
+    import_modern_model("sandstone_wall_inventory")
+    for i in ("smooth_sandstone_stairs", "sandstone_wall"):
+        import_modern_item_model(i)
+    if not REAL120_DIR:
+        return
+    base_dir = os.path.join(REAL120_DIR, "textures", "entity", "villager")
+    for name, prof in (("aero_unemployed", None), ("aero_mason", "mason")):
+        img = Image.open(os.path.join(base_dir, "villager.png")).convert("RGBA")
+        layers = [os.path.join(base_dir, "type", "plains.png")]
+        if prof:
+            layers.append(os.path.join(base_dir, "profession", prof + ".png"))
+        for lp in layers:
+            img = Image.alpha_composite(img, Image.open(lp).convert("RGBA").crop((0, 0, 64, 64)))
+        out = img.copy()
+        # robe (0,38) 8x20x6 in 1.20 -> 8x18x6 in 1.12: keep the top 16 rows of its sides and the 2-row hem
+        out.paste(img.crop((0, 44, 28, 60)), (0, 44))
+        out.paste(img.crop((0, 62, 28, 64)), (0, 60))
+        out.paste(Image.new("RGBA", (28, 2), (0, 0, 0, 0)), (0, 62))
+        dp = path("textures/entity/villager/%s.png" % name)
+        os.makedirs(os.path.dirname(dp), exist_ok=True)
+        out.save(dp)
+        written["textures"] += 1
 
 
 def expand_variants(js, props):
@@ -2544,6 +2602,10 @@ def make_recipes():
     shaped("mossy_cobblestone_stairs", ["#  ", "## ", "###"], {"#": it("mossy_cobblestone")},
            "mossy_cobblestone_stairs", 4)
     shaped("mossy_cobblestone_slab", ["###"], {"#": it("mossy_cobblestone")}, "mossy_cobblestone_slab", 6)
+    # ---- batch 12 ----
+    shaped("smooth_sandstone_stairs", ["#  ", "## ", "###"], {"#": it("smooth_sandstone")}, "smooth_sandstone_stairs", 4)
+    shaped("smooth_sandstone_slab", ["###"], {"#": it("smooth_sandstone")}, "smooth_sandstone_slab", 6)
+    shaped("sandstone_wall", ["###", "###"], {"#": it("sandstone", 0)}, "sandstone_wall", 6)
     for pat, extra in (("flower", it("red_flower", 8)), ("creeper", it("skull", 4)), ("skull", it("skull", 1)),
                        ("mojang", it("golden_apple", 1))):
         shapeless(pat + "_banner_pattern", [it("paper"), extra], pat + "_banner_pattern")
@@ -2880,7 +2942,9 @@ def make_lang():
           "tipped_arrow.effect.slow_falling=Arrow of Slow Falling",
           "event.minecraft.raid=Raid", "event.minecraft.raid.raiders_remaining=Raiders Remaining: %s",
           "event.minecraft.raid.victory=Victory", "event.minecraft.raid.defeat=Defeat",
-          "block.minecraft.ominous_banner=\u00a76Ominous Banner",
+          "block.minecraft.ominous_banner=\u00a76Ominous Banner", "entity.Villager.mason=Mason", "entity.Allay.name=Allay",
+          "tile.smoothSandstoneStairs.name=Smooth Sandstone Stairs", "tile.smoothSandstoneSlab.name=Smooth Sandstone Slab",
+          "tile.sandstoneWall.name=Sandstone Wall", "tile.smoothSandstone.name=Smooth Sandstone",
           "death.attack.sonic_boom=%1$s was obliterated by a sonically-charged shriek",
           "death.attack.sonic_boom.player=%1$s was obliterated by a sonically-charged shriek while trying to escape %2$s",
           "instrument.minecraft.ponder_goat_horn=Ponder", "instrument.minecraft.sing_goat_horn=Sing",
@@ -3064,6 +3128,7 @@ def main():
     make_batch11b()
     make_batch11c()
     make_batch11d()
+    make_batch12()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

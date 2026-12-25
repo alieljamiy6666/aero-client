@@ -201,6 +201,10 @@ public class WorldServer extends World implements IThreadListener {
 				net.minecraft.entity.monster.EntityPhantom.spawnFor(this);
 				net.minecraft.world.AeroRaids.spawnPatrol(this);
 			}
+
+			if (this.spawnPeacefulMobs && this.provider.getDimensionType() == net.minecraft.world.DimensionType.OVERWORLD) {
+				this.aeroCatSpawner();
+			}
 		}
 
 		net.minecraft.world.AeroRaids.get(this).tick(); // (1.20's raids)
@@ -1240,5 +1244,67 @@ public class WorldServer extends World implements IThreadListener {
 	static class ServerBlockEventList extends ArrayList<BlockEventData> {
 		private ServerBlockEventList() {
 		}
+	}
+
+	private int aeroCatTick;
+
+	/** Aero Client: 1.20's CatSpawner (every minute: stray cats in villages, a black cat in a witch hut). */
+	private void aeroCatSpawner() {
+		if (--this.aeroCatTick > 0) {
+			return;
+		}
+
+		this.aeroCatTick = 1200;
+		this.aeroTrySpawnCat(null);
+	}
+
+	/** One try (also for the harness, at a player). */
+	public int aeroTrySpawnCat(@Nullable EntityPlayer forced) {
+		int n = this.playerEntities.size();
+
+		if (n == 0 && forced == null) {
+			return 0;
+		}
+
+		EntityPlayer player = forced != null ? forced : this.playerEntities.get(this.rand.nextInt(n));
+		int dx = (8 + this.rand.nextInt(24)) * (this.rand.nextBoolean() ? -1 : 1);
+		int dz = (8 + this.rand.nextInt(24)) * (this.rand.nextBoolean() ? -1 : 1);
+		BlockPos pos = new BlockPos(player).add(dx, 0, dz);
+
+		if (!this.isAreaLoaded(pos.add(-10, 0, -10), pos.add(10, 0, 10))
+				|| !WorldEntitySpawner.canCreatureTypeSpawnAtLocation(net.minecraft.entity.EntityLiving.SpawnPlacementType.ON_GROUND, this, pos)) {
+			return 0;
+		}
+
+		if (AeroPoi.isCloseToVillage(this, pos, 2)) {
+			if (AeroPoi.get(this).count(t -> t == AeroPoi.Type.HOME, pos, 48, AeroPoi.Occupancy.IS_OCCUPIED) > 4
+					&& this.getEntitiesWithinAABB(net.minecraft.entity.passive.EntityCat.class,
+							new net.minecraft.util.math.AxisAlignedBB(pos).expand(48.0D, 8.0D, 48.0D)).size() < 5) {
+				return this.aeroSpawnCat(pos);
+			}
+		} else if (this.getChunkProvider().aeroGenerator() instanceof net.minecraft.world.gen.ChunkGeneratorOverworld
+				&& ((net.minecraft.world.gen.ChunkGeneratorOverworld) this.getChunkProvider().aeroGenerator()).aeroIsSwampHut(pos)
+				&& this.getEntitiesWithinAABB(net.minecraft.entity.passive.EntityCat.class,
+						new net.minecraft.util.math.AxisAlignedBB(pos).expand(16.0D, 8.0D, 16.0D)).isEmpty()) {
+			int r = this.aeroSpawnCat(pos);
+
+			for (net.minecraft.entity.passive.EntityCat c : this.getEntitiesWithinAABB(net.minecraft.entity.passive.EntityCat.class,
+					new net.minecraft.util.math.AxisAlignedBB(pos).expandXyz(1.0D))) {
+				c.setVariant(net.minecraft.entity.passive.EntityCat.ALL_BLACK);
+				c.enablePersistence();
+			}
+
+			return r;
+		}
+
+		return 0;
+	}
+
+	private int aeroSpawnCat(BlockPos pos) {
+		net.minecraft.entity.passive.EntityCat cat = new net.minecraft.entity.passive.EntityCat(this);
+		cat.setLocationAndAngles(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
+		cat.onInitialSpawn(this.getDifficultyForLocation(pos), null);
+		this.spawnEntityInWorld(cat);
+		return 1;
 	}
 }

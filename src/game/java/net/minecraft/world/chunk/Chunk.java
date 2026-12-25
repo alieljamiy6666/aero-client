@@ -79,6 +79,9 @@ public class Chunk {
 	private final int[] heightMap;
 
 	/** The x coordinate of the chunk. */
+	/** Aero Client (1.20): its beds, bells and job blocks are in the world's POIs ({@link net.minecraft.world.AeroPoi}). */
+	public boolean aeroPoiScanned;
+
 	public final int xPosition;
 
 	/** The z coordinate of the chunk. */
@@ -535,6 +538,11 @@ public class Chunk {
 				}
 
 				this.isModified = true;
+
+				if (!this.worldObj.isRemote) {
+					net.minecraft.world.AeroPoi.onBlockChanged(this.worldObj, pos, iblockstate, state); // (1.20 POIs)
+				}
+
 				return iblockstate;
 			}
 		}

@@ -104,7 +104,11 @@ public final class AeroSounds {
 	public static SoundEvent VILLAGER_WORK_FARMER, VILLAGER_WORK_FISHERMAN, VILLAGER_WORK_SHEPHERD,
 			VILLAGER_WORK_FLETCHER, VILLAGER_WORK_LIBRARIAN, VILLAGER_WORK_CARTOGRAPHER, VILLAGER_WORK_CLERIC,
 			VILLAGER_WORK_ARMORER, VILLAGER_WORK_WEAPONSMITH, VILLAGER_WORK_TOOLSMITH, VILLAGER_WORK_BUTCHER,
-			VILLAGER_WORK_LEATHERWORKER;
+			VILLAGER_WORK_LEATHERWORKER, VILLAGER_WORK_MASON, VILLAGER_CELEBRATE;
+	/** batch 12: cats, ocelots and allays */
+	public static SoundEvent CAT_STRAY_AMBIENT, CAT_EAT, CAT_BEG_FOR_FOOD, OCELOT_AMBIENT, OCELOT_HURT, OCELOT_DEATH,
+			ALLAY_AMBIENT_WITH_ITEM, ALLAY_AMBIENT_WITHOUT_ITEM, ALLAY_DEATH, ALLAY_HURT, ALLAY_ITEM_GIVEN, ALLAY_ITEM_TAKEN,
+			ALLAY_ITEM_THROWN;
 
 	private AeroSounds() {
 	}
@@ -586,6 +590,21 @@ public final class AeroSounds {
 		VILLAGER_WORK_WEAPONSMITH = sound("entity.villager.work_weaponsmith");
 		VILLAGER_WORK_TOOLSMITH = sound("entity.villager.work_toolsmith");
 		VILLAGER_WORK_BUTCHER = sound("entity.villager.work_butcher");
+		VILLAGER_WORK_MASON = sound("entity.villager.work_mason");
+		VILLAGER_CELEBRATE = sound("entity.villager.celebrate");
+		CAT_STRAY_AMBIENT = sound("entity.cat.stray_ambient");
+		CAT_EAT = sound("entity.cat.eat");
+		CAT_BEG_FOR_FOOD = sound("entity.cat.beg_for_food");
+		OCELOT_AMBIENT = sound("entity.ocelot.ambient");
+		OCELOT_HURT = sound("entity.ocelot.hurt");
+		OCELOT_DEATH = sound("entity.ocelot.death");
+		ALLAY_AMBIENT_WITH_ITEM = sound("entity.allay.ambient_with_item");
+		ALLAY_AMBIENT_WITHOUT_ITEM = sound("entity.allay.ambient_without_item");
+		ALLAY_DEATH = sound("entity.allay.death");
+		ALLAY_HURT = sound("entity.allay.hurt");
+		ALLAY_ITEM_GIVEN = sound("entity.allay.item_given");
+		ALLAY_ITEM_TAKEN = sound("entity.allay.item_taken");
+		ALLAY_ITEM_THROWN = sound("entity.allay.item_thrown");
 		VILLAGER_WORK_LEATHERWORKER = sound("entity.villager.work_leatherworker");
 		SWEET_BERRY_BUSH = new SoundType(1.0F, 1.0F, sound("block.sweet_berry_bush.break"), get("block.grass.step"),
 				sound("block.sweet_berry_bush.place"), get("block.grass.hit"), get("block.grass.fall"));

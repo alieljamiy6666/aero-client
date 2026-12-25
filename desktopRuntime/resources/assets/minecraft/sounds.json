@@ -20742,5 +20742,271 @@
       }
     ],
     "subtitle": "subtitles.event.raid.horn"
+  },
+  "entity.villager.work_mason": {
+    "sounds": [
+      {
+        "name": "ui/stonecutter/cut1"
+      },
+      {
+        "name": "ui/stonecutter/cut1",
+        "pitch": 0.92
+      },
+      {
+        "name": "ui/stonecutter/cut2"
+      },
+      {
+        "name": "ui/stonecutter/cut2",
+        "pitch": 0.92
+      }
+    ],
+    "subtitle": "subtitles.entity.villager.work_mason"
+  },
+  "entity.villager.celebrate": {
+    "sounds": [
+      {
+        "name": "mob/villager/yes1"
+      },
+      {
+        "name": "mob/villager/yes2"
+      },
+      {
+        "name": "mob/villager/yes3"
+      }
+    ],
+    "subtitle": "subtitles.entity.villager.celebrate"
+  },
+  "entity.cat.stray_ambient": {
+    "sounds": [
+      {
+        "name": "mob/cat/stray/idle1",
+        "volume": 0.35
+      },
+      {
+        "name": "mob/cat/stray/idle2",
+        "volume": 0.35
+      },
+      {
+        "name": "mob/cat/stray/idle3",
+        "volume": 0.35
+      },
+      {
+        "name": "mob/cat/stray/idle4",
+        "volume": 0.35
+      }
+    ],
+    "subtitle": "subtitles.entity.cat.ambient"
+  },
+  "entity.cat.eat": {
+    "sounds": [
+      {
+        "name": "mob/cat/eat1"
+      },
+      {
+        "name": "mob/cat/eat2"
+      }
+    ],
+    "subtitle": "subtitles.entity.cat.eat"
+  },
+  "entity.cat.beg_for_food": {
+    "sounds": [
+      {
+        "name": "mob/cat/beg1",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/cat/beg2",
+        "volume": 0.7
+      },
+      {
+        "name": "mob/cat/beg3",
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.entity.cat.beg_for_food"
+  },
+  "entity.ocelot.ambient": {
+    "sounds": [
+      {
+        "name": "mob/cat/ocelot/idle1",
+        "volume": 0.3
+      },
+      {
+        "name": "mob/cat/ocelot/idle2",
+        "volume": 0.3
+      },
+      {
+        "name": "mob/cat/ocelot/idle3",
+        "volume": 0.35
+      },
+      {
+        "name": "mob/cat/ocelot/idle4",
+        "volume": 0.45
+      }
+    ],
+    "subtitle": "subtitles.entity.cat.ambient"
+  },
+  "entity.ocelot.hurt": {
+    "sounds": [
+      {
+        "name": "mob/cat/hitt1",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/cat/hitt2",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/cat/hitt3",
+        "volume": 0.45
+      }
+    ],
+    "subtitle": "subtitles.entity.cat.hurt"
+  },
+  "entity.ocelot.death": {
+    "sounds": [
+      {
+        "name": "mob/cat/ocelot/death1",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/cat/ocelot/death2",
+        "volume": 0.45
+      },
+      {
+        "name": "mob/cat/ocelot/death3",
+        "volume": 0.45
+      }
+    ],
+    "subtitle": "subtitles.entity.cat.death"
+  },
+  "entity.allay.ambient_with_item": {
+    "sounds": [
+      {
+        "name": "mob/allay/idle_with_item1",
+        "volume": 0.3,
+        "pitch": 1.25
+      },
+      {
+        "name": "mob/allay/idle_with_item2",
+        "volume": 0.3,
+        "pitch": 1.25
+      },
+      {
+        "name": "mob/allay/idle_with_item3",
+        "volume": 0.3,
+        "pitch": 1.25
+      },
+      {
+        "name": "mob/allay/idle_with_item4",
+        "volume": 0.3,
+        "pitch": 1.25
+      }
+    ],
+    "subtitle": "subtitles.entity.allay.ambient_with_item"
+  },
+  "entity.allay.ambient_without_item": {
+    "sounds": [
+      {
+        "name": "mob/allay/idle_without_item1",
+        "volume": 0.25
+      },
+      {
+        "name": "mob/allay/idle_without_item2",
+        "volume": 0.25
+      },
+      {
+        "name": "mob/allay/idle_without_item3",
+        "volume": 0.25
+      },
+      {
+        "name": "mob/allay/idle_without_item4",
+        "volume": 0.25
+      }
+    ],
+    "subtitle": "subtitles.entity.allay.ambient_without_item"
+  },
+  "entity.allay.death": {
+    "sounds": [
+      {
+        "name": "mob/allay/death1",
+        "volume": 0.6
+      },
+      {
+        "name": "mob/allay/death2",
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.entity.allay.death"
+  },
+  "entity.allay.hurt": {
+    "sounds": [
+      {
+        "name": "mob/allay/hurt1",
+        "volume": 0.8,
+        "pitch": 1.5
+      },
+      {
+        "name": "mob/allay/hurt2",
+        "volume": 0.8,
+        "pitch": 1.5
+      }
+    ],
+    "subtitle": "subtitles.entity.allay.hurt"
+  },
+  "entity.allay.item_given": {
+    "sounds": [
+      {
+        "name": "mob/allay/item_given1",
+        "volume": 0.1
+      },
+      {
+        "name": "mob/allay/item_given2",
+        "volume": 0.1
+      },
+      {
+        "name": "mob/allay/item_given3",
+        "volume": 0.1
+      },
+      {
+        "name": "mob/allay/item_given4",
+        "volume": 0.1
+      }
+    ],
+    "subtitle": "subtitles.entity.allay.item_given"
+  },
+  "entity.allay.item_taken": {
+    "sounds": [
+      {
+        "name": "mob/allay/item_taken1",
+        "volume": 0.1,
+        "pitch": 1.25
+      },
+      {
+        "name": "mob/allay/item_taken2",
+        "volume": 0.1,
+        "pitch": 1.25
+      },
+      {
+        "name": "mob/allay/item_taken3",
+        "volume": 0.1,
+        "pitch": 1.25
+      },
+      {
+        "name": "mob/allay/item_taken4",
+        "volume": 0.1,
+        "pitch": 1.25
+      }
+    ],
+    "subtitle": "subtitles.entity.allay.item_taken"
+  },
+  "entity.allay.item_thrown": {
+    "sounds": [
+      {
+        "name": "mob/allay/item_thrown1",
+        "volume": 0.25
+      }
+    ],
+    "subtitle": "subtitles.entity.allay.item_thrown"
   }
 }

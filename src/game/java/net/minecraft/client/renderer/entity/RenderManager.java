@@ -161,6 +161,8 @@ public class RenderManager {
 		this.entityRenderMap.put(EntityWolf.class, new RenderWolf(this));
 		this.entityRenderMap.put(EntityChicken.class, new RenderChicken(this));
 		this.entityRenderMap.put(EntityOcelot.class, new RenderOcelot(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntityCat.class, new RenderCat(this));
+		this.entityRenderMap.put(net.minecraft.entity.passive.EntityAllay.class, new RenderAllay(this));
 		this.entityRenderMap.put(EntityRabbit.class, new RenderRabbit(this));
 		this.entityRenderMap.put(EntityParrot.class, new RenderParrot(this));
 		this.entityRenderMap.put(EntitySilverfish.class, new RenderSilverfish(this));
