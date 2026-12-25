@@ -62,6 +62,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 	/** Aero Client (Minecraft 1.20 batch 14): ruined portals and trail ruins. */
 	private final net.minecraft.world.gen.structure.MapGenRuinedPortal aeroRuinedPortals;
 	private final net.minecraft.world.gen.structure.MapGenTrailRuins aeroTrailRuins;
+	/** Aero Client (1.20): the structures' terrain adaptation for the chunk whose terrain is being made, or null. */
+	private net.minecraft.world.gen.structure.AeroBeardifier aeroBeard;
 	private final WoodlandMansion field_191060_C = new WoodlandMansion(this);
 	private Biome[] biomesForGeneration;
 	double[] mainNoiseRegion;
@@ -88,7 +90,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		this.aeroBuriedTreasure = new net.minecraft.world.gen.structure.MapGenBuriedTreasure(scramble);
 		this.aeroPillagerOutposts = new net.minecraft.world.gen.structure.MapGenPillagerOutpost(scramble, this);
 		this.aeroVillages = new net.minecraft.world.gen.structure.MapGenAeroVillage(scramble, this);
-		this.aeroRuinedPortals = new net.minecraft.world.gen.structure.MapGenRuinedPortal(scramble, false);
+		this.aeroRuinedPortals = new net.minecraft.world.gen.structure.MapGenRuinedPortal(scramble, false,
+				this::aeroNoiseChunk);
 		this.aeroTrailRuins = new net.minecraft.world.gen.structure.MapGenTrailRuins(scramble, this);
 		this.minLimitPerlinNoise = new NoiseGeneratorOctaves(this.rand, 16);
 		this.maxLimitPerlinNoise = new NoiseGeneratorOctaves(this.rand, 16);
@@ -122,11 +125,7 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 	 * biome array (1.12's mansions don't, see setBlocksInChunk).
 	 */
 	public int[] aeroSurfaceHeights(int x, int z) {
-		Biome[] saved = this.biomesForGeneration;
-		this.biomesForGeneration = null;
-		ChunkPrimer primer = new ChunkPrimer();
-		this.setBlocksInChunk(x, z, primer);
-		this.biomesForGeneration = saved;
+		ChunkPrimer primer = this.aeroNoiseChunk(x, z);
 		int[] out = new int[256];
 		IBlockState air = Blocks.AIR.getDefaultState();
 
@@ -145,7 +144,96 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		return out;
 	}
 
+	/**
+	 * Aero Client (1.20's noise column, as getBaseColumn gives it): chunk (x,
+	 * z)'s bare terrain - stone, water and air - before its surface, caves and
+	 * structures, as a new primer. Keeps this generator's own biome array.
+	 */
+	public ChunkPrimer aeroNoiseChunk(int x, int z) {
+		Biome[] saved = this.biomesForGeneration;
+		net.minecraft.world.gen.structure.AeroBeardifier beard = this.aeroBeard;
+		this.biomesForGeneration = null;
+		this.aeroBeard = null;
+		ChunkPrimer primer = new ChunkPrimer();
+
+		try {
+			this.setBlocksInChunk(x, z, primer);
+		} finally {
+			this.biomesForGeneration = saved;
+			this.aeroBeard = beard;
+		}
+
+		return primer;
+	}
+
+	/**
+	 * Tests: chunk (x, z)'s bare terrain made with and without the trail
+	 * ruins' Beardifier: { blocks it adds to, blocks where it is past
+	 * 0.4584 (solid whatever the terrain), of those not solid, blocks it adds
+	 * nothing to that changed, blocks made solid, blocks made not solid }.
+	 */
+	public int[] aeroTestBeardNoise(int x, int z) {
+		this.aeroTrailRuins.generate(this.worldObj, x, z, null);
+		net.minecraft.world.gen.structure.AeroBeardifier beard = this.aeroTrailRuins.beardifier(x, z);
+		ChunkPrimer plain = this.aeroNoiseChunk(x, z);
+		int[] out = new int[6];
+
+		if (beard == null) {
+			return out;
+		}
+
+		ChunkPrimer packed = new ChunkPrimer();
+		Biome[] saved = this.biomesForGeneration;
+		this.biomesForGeneration = null;
+		this.aeroBeard = beard;
+
+		try {
+			this.setBlocksInChunk(x, z, packed);
+		} finally {
+			this.aeroBeard = null;
+			this.biomesForGeneration = saved;
+		}
+
+		for (int lx = 0; lx < 16; ++lx) {
+			for (int lz = 0; lz < 16; ++lz) {
+				for (int y = 0; y < 256; ++y) {
+					double b = beard.at(lx, y, lz);
+					boolean a = plain.getBlockState(lx, y, lz) == STONE, c = packed.getBlockState(lx, y, lz) == STONE;
+
+					if (b != 0.0D) {
+						++out[0];
+					}
+
+					if (b > 0.4584D) {
+						++out[1];
+
+						if (!c) {
+							++out[2];
+						}
+					}
+
+					if (b == 0.0D && plain.getBlockState(lx, y, lz) != packed.getBlockState(lx, y, lz)) {
+						++out[3];
+					}
+
+					if (c && !a) {
+						++out[4];
+					}
+
+					if (a && !c) {
+						++out[5];
+					}
+				}
+			}
+		}
+
+		return out;
+	}
+
 	public void setBlocksInChunk(int x, int z, ChunkPrimer primer) {
+		// Aero Client (1.20): the structures' terrain adaptation (only while provideChunk makes this chunk)
+		net.minecraft.world.gen.structure.AeroBeardifier beard = this.aeroBeard;
+
 		this.biomesForGeneration = this.worldObj.getBiomeProvider().getBiomesForGeneration(this.biomesForGeneration,
 				x * 4 - 2, z * 4 - 2, 10, 10);
 		this.generateHeightmap(x * 4, 0, z * 4);
@@ -184,7 +272,10 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 							double lvt_45_1_ = d10 - d16;
 
 							for (int l2 = 0; l2 < 4; ++l2) {
-								if ((lvt_45_1_ += d16) > 0.0D) {
+								lvt_45_1_ += d16;
+
+								if (beard == null ? lvt_45_1_ > 0.0D
+										: beard.solid(lvt_45_1_, i * 4 + k2, i2 * 8 + j2, l * 4 + l2)) {
 									primer.setBlockState(i * 4 + k2, i2 * 8 + j2, l * 4 + l2, STONE);
 								} else if (i2 * 8 + j2 < this.settings.seaLevel) {
 									primer.setBlockState(i * 4 + k2, i2 * 8 + j2, l * 4 + l2, this.oceanBlock);
@@ -222,7 +313,20 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 	public Chunk provideChunk(int x, int z) {
 		this.rand.setSeed((long) x * 341873128712L + (long) z * 132897987541L);
 		ChunkPrimer chunkprimer = new ChunkPrimer();
-		this.setBlocksInChunk(x, z, chunkprimer);
+
+		// Aero Client (Minecraft 1.20): structures that fit the ground to them (trail ruins, buried) start before
+		// the terrain is made, which then packs the ground around them (1.20's Beardifier)
+		if (this.mapFeaturesEnabled) {
+			this.aeroTrailRuins.generate(this.worldObj, x, z, chunkprimer);
+			this.aeroBeard = this.aeroTrailRuins.beardifier(x, z);
+		}
+
+		try {
+			this.setBlocksInChunk(x, z, chunkprimer);
+		} finally {
+			this.aeroBeard = null;
+		}
+
 		this.biomesForGeneration = this.worldObj.getBiomeProvider().getBiomes(this.biomesForGeneration, x * 16, z * 16,
 				16, 16);
 		this.replaceBiomeBlocks(x, z, chunkprimer, this.biomesForGeneration);

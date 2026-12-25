@@ -4,18 +4,15 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import net.lax1dude.eaglercraft.EagRuntime;
 import net.lax1dude.eaglercraft.EaglercraftRandom;
 import net.minecraft.block.AeroBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockDirt;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.init.Blocks;
 import net.minecraft.inventory.IInventory;
@@ -28,7 +25,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
@@ -95,8 +91,9 @@ public class MapGenTrailRuins extends MapGenStructure {
 		return new MapGenAeroVillage.Heights(this.generator, 64);
 	}
 
-	static EaglercraftRandom startRandom(long seed, int chunkX, int chunkZ) {
-		return new EaglercraftRandom(seed ^ ((long) chunkX * 0x4f9939f508L + (long) chunkZ * 0x1ef1565bd5L) ^ 0x747261696cL);
+	/** 1.20's Structure.GenerationContext random (setLargeFeatureSeed), so a seed lays the ruins out as 1.20 does. */
+	static EaglercraftRandom startRandom(long seed, int chunkX, int chunkZ, boolean scramble) {
+		return MapGenRuinedPortal.startRandom(seed, chunkX, chunkZ, scramble);
 	}
 
 	boolean canStart(World world, int chunkX, int chunkZ) {
@@ -108,7 +105,7 @@ public class MapGenTrailRuins extends MapGenStructure {
 		Boolean b = this.spotCache.get(key);
 
 		if (b == null) {
-			b = Boolean.valueOf(chooseStart(world, chunkX, chunkZ, startRandom(world.getSeed(), chunkX, chunkZ), this.heights()) != null);
+			b = Boolean.valueOf(chooseStart(world, chunkX, chunkZ, startRandom(world.getSeed(), chunkX, chunkZ, this.scramble), this.heights()) != null);
 			this.spotCache.put(key, b);
 		}
 
@@ -128,6 +125,49 @@ public class MapGenTrailRuins extends MapGenStructure {
 		ChunkPos c = AeroOceanStructures.nearest(pos.getX() >> 4, pos.getZ() >> 4, SPACING, 160,
 				(x, z) -> this.canStart(worldIn, x, z), worldIn.getSeed(), SEPARATION, SALT, this.scramble);
 		return c == null ? null : new BlockPos(c.chunkXPos << 4, 64, c.chunkZPos << 4);
+	}
+
+	/**
+	 * 1.20's Beardifier for chunk (x, z): the ruins near it buried (each
+	 * piece within 12 blocks, and its junctions), or null if none are.
+	 */
+	public AeroBeardifier beardifier(int chunkX, int chunkZ) {
+		AeroBeardifier beard = null;
+		int x0 = chunkX << 4, z0 = chunkZ << 4;
+
+		for (int sx = chunkX - 8; sx <= chunkX + 8; ++sx) {
+			for (int sz = chunkZ - 8; sz <= chunkZ + 8; ++sz) {
+				StructureStart start = this.structureMap.get(ChunkPos.asLong(sx, sz));
+
+				if (!(start instanceof Start) || start.getComponents().isEmpty()) {
+					continue;
+				}
+
+				for (StructureComponent c : start.getComponents()) {
+					Piece p = (Piece) c;
+					StructureBoundingBox b = p.getBoundingBox();
+
+					// (1.20's isCloseToChunk(chunk, 12))
+					if (p.ground == Piece.UNSET || !b.intersectsWith(x0 - 12, z0 - 12, x0 + 15 + 12, z0 + 15 + 12)) {
+						continue;
+					}
+
+					if (beard == null) {
+						beard = new AeroBeardifier(chunkX, chunkZ);
+					}
+
+					beard.addBury(b, p.ground);
+
+					for (int[] j : p.junctions) {
+						if (j[0] > x0 - 12 && j[2] > z0 - 12 && j[0] < x0 + 15 + 12 && j[2] < z0 + 15 + 12) {
+							beard.addJunction(j[0], j[1], j[2]);
+						}
+					}
+				}
+			}
+		}
+
+		return beard == null || beard.isEmpty() ? null : beard;
 	}
 
 	// ------------------------------------------------------------------ data
@@ -173,6 +213,10 @@ public class MapGenTrailRuins extends MapGenStructure {
 					p.jigsaws.add(jg);
 				}
 
+				// (1.20's order before it shuffles them: by y, then x, then z)
+				Collections.sort(p.jigsaws, (a, b) -> a.pos.getY() != b.pos.getY() ? Integer.compare(a.pos.getY(), b.pos.getY())
+						: a.pos.getX() != b.pos.getX() ? Integer.compare(a.pos.getX(), b.pos.getX())
+								: Integer.compare(a.pos.getZ(), b.pos.getZ()));
 				PIECES.put(t.getString("name"), p);
 			}
 
@@ -221,7 +265,11 @@ public class MapGenTrailRuins extends MapGenStructure {
 		BlockPos at;
 	}
 
-	/** The start (a tower, turned at random) 15 under the ground at its middle, if its biome is a trail ruins one. */
+	/**
+	 * The start (a tower, turned at random) 15 under the ground at its
+	 * middle, if its biome is a trail ruins one: 1.20's
+	 * JigsawPlacement.addPieces, its turn then its tower.
+	 */
 	static Chosen chooseStart(World world, int chunkX, int chunkZ, EaglercraftRandom rand, MapGenAeroVillage.Heights h) {
 		Pool starts = POOLS.get("minecraft:trail_ruins/tower");
 
@@ -229,8 +277,8 @@ public class MapGenTrailRuins extends MapGenStructure {
 			return null;
 		}
 
-		Element first = starts.expanded.get(rand.nextInt(starts.expanded.size()));
 		Rotation rot = Rotation.values()[rand.nextInt(4)];
+		Element first = starts.expanded.get(rand.nextInt(starts.expanded.size()));
 		BlockPos at = new BlockPos(chunkX << 4, 0, chunkZ << 4);
 		StructureBoundingBox b0 = box(first, at, rot);
 		int cx = (b0.minX + b0.maxX) / 2, cz = (b0.minZ + b0.maxZ) / 2;
@@ -263,12 +311,13 @@ public class MapGenTrailRuins extends MapGenStructure {
 	/** 1.20's JigsawPlacement.addPieces (every piece rigid, no expansion hack). */
 	static void assemble(List<StructureComponent> out, EaglercraftRandom rand, Chosen c) {
 		Piece start = new Piece(c.element, c.at, c.rotation, box(c.element, c.at, c.rotation));
-		out.add(start);
 		StructureBoundingBox b = start.getBoundingBox();
-		int cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
-		MapGenBastion.Space global = new MapGenBastion.Space(new StructureBoundingBox(cx - MAX_DISTANCE,
-				Math.max(1, b.minY - MAX_DISTANCE), cz - MAX_DISTANCE, cx + MAX_DISTANCE, Math.min(255, b.minY + MAX_DISTANCE),
-				cz + MAX_DISTANCE));
+		// (1.20: every piece's ground level is the start's, its floor + 1)
+		start.ground = b.minY + 1;
+		out.add(start);
+		int cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2, cy = start.ground;
+		MapGenBastion.Space global = new MapGenBastion.Space(new StructureBoundingBox(cx - MAX_DISTANCE, cy - MAX_DISTANCE,
+				cz - MAX_DISTANCE, cx + MAX_DISTANCE, cy + MAX_DISTANCE, cz + MAX_DISTANCE));
 		global.taken.add(b);
 		LinkedList<Placed> queue = new LinkedList<Placed>();
 		queue.add(new Placed(start, global, 0));
@@ -358,6 +407,10 @@ public class MapGenTrailRuins extends MapGenStructure {
 
 						space.taken.add(cb);
 						Piece child = new Piece(cand, childPos, r2, cb);
+						child.ground = piece.ground;
+						// (1.20's jigsaw junctions, a small beard of ground where the two join)
+						piece.junctions.add(new int[] { conn.getX(), piece.ground, conn.getZ() });
+						child.junctions.add(new int[] { jpos.getX(), piece.ground - front.getFrontOffsetY(), jpos.getZ() });
 						out.add(child);
 
 						if (parent.depth + 1 <= MAX_DEPTH) {
@@ -381,7 +434,7 @@ public class MapGenTrailRuins extends MapGenStructure {
 			super(chunkX, chunkZ);
 
 			if (load()) {
-				EaglercraftRandom rand = startRandom(world.getSeed(), chunkX, chunkZ);
+				EaglercraftRandom rand = startRandom(world.getSeed(), chunkX, chunkZ, gen.scramble);
 				Chosen c = chooseStart(world, chunkX, chunkZ, rand, gen.heights());
 
 				if (c != null) {
@@ -396,16 +449,23 @@ public class MapGenTrailRuins extends MapGenStructure {
 			return !this.components.isEmpty();
 		}
 
-		/** All of it buried first (1.20's bury), then the pieces placed. */
+		/** Ruins saved before their ground levels were: every piece's is the start's floor + 1. */
+		public void readFromNBT(NBTTagCompound tag) {
+			if (!this.components.isEmpty()) {
+				int g = this.components.get(0).getBoundingBox().minY + 1;
+
+				for (StructureComponent c : this.components) {
+					if (((Piece) c).ground == Piece.UNSET) {
+						((Piece) c).ground = g;
+					}
+				}
+			}
+		}
+
+		/** The pieces placed (the ground was packed around them when the terrain was made: see beardifier). */
 		public void generateStructure(World worldIn, EaglercraftRandom rand, StructureBoundingBox box) {
 			if (!(worldIn instanceof WorldServer)) {
 				return;
-			}
-
-			for (StructureComponent c : this.components) {
-				if (c.getBoundingBox().intersectsWith(box)) {
-					((Piece) c).bury(worldIn, box);
-				}
 			}
 
 			for (StructureComponent c : this.components) {
@@ -422,6 +482,11 @@ public class MapGenTrailRuins extends MapGenStructure {
 		Element element;
 		BlockPos position;
 		Rotation rotation;
+		/** The structure's ground level (1.20's piece floor + its groundLevelDelta), which its bury is around. */
+		int ground = UNSET;
+		static final int UNSET = Integer.MIN_VALUE;
+		/** Its jigsaw junctions: x, ground y, z. */
+		final List<int[]> junctions = new ArrayList<int[]>();
 
 		public Piece() {
 		}
@@ -445,6 +510,14 @@ public class MapGenTrailRuins extends MapGenStructure {
 			tag.setInteger("TPY", this.position.getY());
 			tag.setInteger("TPZ", this.position.getZ());
 			tag.setString("Rot", this.rotation.name());
+			tag.setInteger("Ground", this.ground);
+			int[] j = new int[this.junctions.size() * 3];
+
+			for (int i = 0; i < this.junctions.size(); ++i) {
+				System.arraycopy(this.junctions.get(i), 0, j, i * 3, 3);
+			}
+
+			tag.setIntArray("Junctions", j);
 		}
 
 		protected void readStructureFromNBT(NBTTagCompound tag, TemplateManager manager) {
@@ -456,32 +529,29 @@ public class MapGenTrailRuins extends MapGenStructure {
 			this.element.processors = tag.getString("Processors");
 			this.position = new BlockPos(tag.getInteger("TPX"), tag.getInteger("TPY"), tag.getInteger("TPZ"));
 			this.rotation = Rotation.valueOf(tag.getString("Rot"));
+			this.ground = tag.hasKey("Ground") ? tag.getInteger("Ground") : UNSET;
+			int[] j = tag.getIntArray("Junctions");
+
+			for (int i = 0; i + 2 < j.length; i += 3) {
+				this.junctions.add(new int[] { j[i], j[i + 1], j[i + 2] });
+			}
+		}
+
+		public int ground() {
+			return this.ground;
+		}
+
+		public Rotation rotation() {
+			return this.rotation;
+		}
+
+		public int junctionCount() {
+			return this.junctions.size();
 		}
 
 		/** (placed by the start, in its order) */
 		public boolean addComponentParts(World worldIn, EaglercraftRandom randomIn, StructureBoundingBox chunkBox) {
 			return true;
-		}
-
-		/** 1.20's bury (simply): the air, water and lava in and just around the piece, under the ground, filled. */
-		void bury(World w, StructureBoundingBox chunkBox) {
-			StructureBoundingBox b = this.boundingBox;
-
-			for (int x = Math.max(b.minX - 2, chunkBox.minX); x <= Math.min(b.maxX + 2, chunkBox.maxX); ++x) {
-				for (int z = Math.max(b.minZ - 2, chunkBox.minZ); z <= Math.min(b.maxZ + 2, chunkBox.maxZ); ++z) {
-					int ground = MapGenRuinedPortal.Piece.surface(w, x, z, true);
-					Biome biome = w.getBiome(new BlockPos(x, 64, z));
-
-					for (int y = Math.max(2, b.minY - 2); y <= Math.min(ground - 1, b.maxY + 2); ++y) {
-						BlockPos p = new BlockPos(x, y, z);
-						Material m = w.getBlockState(p).getMaterial();
-
-						if (m == Material.AIR || m.isLiquid()) {
-							w.setBlockState(p, y >= ground - 3 ? biome.fillerBlock : Blocks.STONE.getDefaultState(), 2);
-						}
-					}
-				}
-			}
 		}
 
 		private static final int COMMON = 0, RARE = 1;
@@ -500,7 +570,6 @@ public class MapGenTrailRuins extends MapGenStructure {
 			boolean rules = houses || roads;
 			List<Template.BlockInfo> blocks = t.aeroBlocks();
 			List<IBlockState> states = new ArrayList<IBlockState>(blocks.size());
-			List<Integer> gravel = new ArrayList<Integer>();
 
 			for (int i = 0; i < blocks.size(); ++i) {
 				Template.BlockInfo info = blocks.get(i);
@@ -511,23 +580,31 @@ public class MapGenTrailRuins extends MapGenStructure {
 				}
 
 				states.add(st);
-
-				if (st.getBlock() == Blocks.GRAVEL) {
-					gravel.add(Integer.valueOf(i));
-				}
 			}
 
-			EaglercraftRandom r = new EaglercraftRandom(w.getSeed() ^ this.position.toLong() * 0x2545F4914F6CDD1DL);
+			// 1.20's capped processors: all the blocks in a random order (from the world's seed and the piece's
+			// place), the first 6 (roads and tower tops 2) gravel common, the next 3 in the houses rare
+			EaglercraftRandom r = new EaglercraftRandom(MapGenRuinedPortal.seed20(this.position)
+					^ new EaglercraftRandom(w.getSeed()).nextLong());
+			int[] order = new int[states.size()];
 
-			for (int i = gravel.size() - 1; i > 0; --i) {
-				Collections.swap(gravel, i, r.nextInt(i + 1));
+			for (int i = 0; i < order.length; ++i) {
+				order[i] = i;
+			}
+
+			for (int i = order.length; i > 1; --i) {
+				int k = r.nextInt(i), o = order[i - 1];
+				order[i - 1] = order[k];
+				order[k] = o;
 			}
 
 			Map<Integer, Integer> suspicious = new HashMap<Integer, Integer>();
 			int common = houses ? 6 : 2, rare = houses ? 3 : 0;
 
-			for (int i = 0; i < gravel.size() && i < common + rare; ++i) {
-				suspicious.put(gravel.get(i), Integer.valueOf(i < common ? COMMON : RARE));
+			for (int i = 0; i < order.length && suspicious.size() < common + rare; ++i) {
+				if (states.get(order[i]).getBlock() == Blocks.GRAVEL) {
+					suspicious.put(Integer.valueOf(order[i]), Integer.valueOf(suspicious.size() < common ? COMMON : RARE));
+				}
 			}
 
 			for (int i = 0; i < blocks.size(); ++i) {
@@ -582,7 +659,7 @@ public class MapGenTrailRuins extends MapGenStructure {
 		/** 1.20's trail ruins rules: gravel 20% dirt, else 10% coarse dirt; mud bricks 10% packed mud. */
 		static IBlockState rule(IBlockState st, BlockPos p) {
 			Block b = st.getBlock();
-			EaglercraftRandom r = new EaglercraftRandom(MathHelper.getPositionRandom(p));
+			EaglercraftRandom r = new EaglercraftRandom(MapGenRuinedPortal.seed20(p));
 
 			if (b == Blocks.GRAVEL) {
 				if (r.nextFloat() < 0.2F) {
@@ -632,6 +709,12 @@ public class MapGenTrailRuins extends MapGenStructure {
 		}
 
 		return names;
+	}
+
+	/** Tests: the pieces of the ruins that start in this chunk, as the generator lays them out (none if they can't). */
+	public static List<StructureComponent> testStart(World world, MapGenTrailRuins gen, int chunkX, int chunkZ) {
+		return isStartChunk(world, chunkX, chunkZ, gen.scramble) ? new Start(world, gen, chunkX, chunkZ).getComponents()
+				: new ArrayList<StructureComponent>();
 	}
 
 	/** Tests: a start chunk of the ruins near this chunk whose biome fits (or null). */

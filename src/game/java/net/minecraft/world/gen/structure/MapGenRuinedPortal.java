@@ -28,6 +28,8 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.chunk.ChunkPrimer;
+import net.minecraft.world.gen.MapGenBase;
 import net.minecraft.world.gen.structure.template.ITemplateProcessor;
 import net.minecraft.world.gen.structure.template.PlacementSettings;
 import net.minecraft.world.gen.structure.template.Template;
@@ -63,11 +65,63 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			{ { 1.0F, IN_NETHER, 0.5F, 0, 0.0F, 0, 0, 1 } } };
 
 	private final boolean scramble, nether;
+	@Nullable
+	private final Terrain terrain;
 
-	public MapGenRuinedPortal(boolean scramble, boolean nether) {
+	/** The bare terrain of a chunk, before its surface, caves and structures (1.20's noise columns). */
+	public interface Terrain {
+		ChunkPrimer noiseChunk(int chunkX, int chunkZ);
+	}
+
+	private final Map<Long, ChunkPrimer> noise = new java.util.LinkedHashMap<Long, ChunkPrimer>(8, 0.75F, true) {
+		protected boolean removeEldestEntry(Map.Entry<Long, ChunkPrimer> eldest) {
+			return this.size() > 6;
+		}
+	};
+
+	public MapGenRuinedPortal(boolean scramble, boolean nether, @Nullable Terrain terrain) {
 		super(scramble);
 		this.scramble = scramble;
 		this.nether = nether;
+		this.terrain = terrain;
+	}
+
+	@Nullable
+	ChunkPrimer noiseChunk(int chunkX, int chunkZ) {
+		if (this.terrain == null) {
+			return null;
+		}
+
+		Long key = Long.valueOf(ChunkPos.asLong(chunkX, chunkZ));
+		ChunkPrimer p = this.noise.get(key);
+
+		if (p == null) {
+			p = this.terrain.noiseChunk(chunkX, chunkZ);
+			this.noise.put(key, p);
+		}
+
+		return p;
+	}
+
+	/** 1.20's Structure.GenerationContext random: setLargeFeatureSeed(seed, chunkX, chunkZ). */
+	static EaglercraftRandom startRandom(long seed, int chunkX, int chunkZ, boolean scramble) {
+		EaglercraftRandom r = new EaglercraftRandom(0L, scramble);
+		MapGenBase.func_191068_a(seed, r, chunkX, chunkZ);
+		return r;
+	}
+
+	/** 1.20's Mth.getSeed(pos) (1.12's position random, shifted as 1.13 and later do). */
+	static long seed20(BlockPos pos) {
+		return MathHelper.getPositionRandom(pos) >> 16;
+	}
+
+	/** 1.20's BoundingBox.getCenter. */
+	static int centerX(StructureBoundingBox b) {
+		return b.minX + (b.maxX - b.minX + 1) / 2;
+	}
+
+	static int centerZ(StructureBoundingBox b) {
+		return b.minZ + (b.maxZ - b.minZ + 1) / 2;
 	}
 
 	public String getStructureName() {
@@ -128,7 +182,8 @@ public class MapGenRuinedPortal extends MapGenStructure {
 	}
 
 	protected StructureStart getStructureStart(int chunkX, int chunkZ) {
-		return new Start(this.worldObj, this.rand, chunkX, chunkZ, kindAt(this.worldObj, chunkX, chunkZ, this.scramble, this.nether));
+		return new Start(this.worldObj, this, startRandom(this.worldObj.getSeed(), chunkX, chunkZ, this.scramble), chunkX,
+				chunkZ, kindAt(this.worldObj, chunkX, chunkZ, this.scramble, this.nether));
 	}
 
 	public BlockPos getClosestStrongholdPos(World worldIn, BlockPos pos, boolean findUnexplored) {
@@ -139,11 +194,47 @@ public class MapGenRuinedPortal extends MapGenStructure {
 		return c == null ? null : new BlockPos(c.chunkXPos << 4, 64, c.chunkZPos << 4);
 	}
 
+	/** 1.20's noise columns: the chunks' bare terrain. */
+	static class NoiseColumns implements Piece.Columns {
+		final MapGenRuinedPortal gen;
+
+		NoiseColumns(MapGenRuinedPortal gen) {
+			this.gen = gen;
+		}
+
+		IBlockState at(int x, int y, int z) {
+			ChunkPrimer p = y < 0 || y > 255 ? null : this.gen.noiseChunk(x >> 4, z >> 4);
+			return p == null ? Blocks.AIR.getDefaultState() : p.getBlockState(x & 15, y, z & 15);
+		}
+
+		public int top(int x, int z, boolean oceanFloor) {
+			for (int y = 255; y > 0; --y) {
+				if (this.opaque(x, y, z, oceanFloor)) {
+					return y;
+				}
+			}
+
+			return 0;
+		}
+
+		public boolean opaque(int x, int y, int z, boolean oceanFloor) {
+			IBlockState s = this.at(x, y, z);
+			return s.getMaterial() != Material.AIR && (!oceanFloor || s.getMaterial().blocksMovement());
+		}
+	}
+
 	public static class Start extends StructureStart {
 		public Start() {
 		}
 
-		public Start(World world, EaglercraftRandom rand, int chunkX, int chunkZ, int kind) {
+		/**
+		 * 1.20's RuinedPortalStructure.findGenerationPoint, with its random
+		 * numbers in its order (so a seed gives the same portal, turned the
+		 * same way, as 1.20 does); its height from the chunk's bare terrain,
+		 * as 1.20's from its noise columns (or, with no generator, found in
+		 * the world when it is built).
+		 */
+		public Start(World world, @Nullable MapGenRuinedPortal gen, EaglercraftRandom rand, int chunkX, int chunkZ, int kind) {
 			super(chunkX, chunkZ);
 
 			if (kind < 0) {
@@ -173,7 +264,8 @@ public class MapGenRuinedPortal extends MapGenStructure {
 				}
 			}
 
-			boolean airPocket = rand.nextFloat() < setup[2];
+			// (1.20's sample: no random number for a chance of 0 or 1)
+			boolean airPocket = setup[2] == 0.0F ? false : setup[2] == 1.0F ? true : rand.nextFloat() < setup[2];
 			String name = rand.nextFloat() < 0.05F ? "giant_portal_" + (1 + rand.nextInt(3)) : "portal_" + (1 + rand.nextInt(10));
 			Template t = AeroOceanStructures.template(world, "aero_ruined_portal", name);
 
@@ -184,7 +276,12 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			Rotation rot = Rotation.values()[rand.nextInt(4)];
 			Mirror mirror = rand.nextFloat() < 0.5F ? Mirror.NONE : Mirror.FRONT_BACK;
 			Piece p = new Piece(name, t.getSize(), new BlockPos(chunkX << 4, 0, chunkZ << 4), rot, mirror, kind, setup,
-					airPocket, rand.nextLong());
+					airPocket, (long) chunkX * 341873128712L + (long) chunkZ * 132897987541L ^ world.getSeed());
+
+			if (gen != null && gen.terrain != null) {
+				p.settle(world, new NoiseColumns(gen), rand);
+			}
+
 			this.components.add(p);
 			this.updateBoundingBox();
 		}
@@ -199,6 +296,9 @@ public class MapGenRuinedPortal extends MapGenStructure {
 		boolean airPocket, canBeCold, overgrown, vines, blackstone, cold, placed;
 		float mossiness;
 		long seed;
+		/** Its height (the template's bottom), or UNSETTLED until it is found. */
+		int y = UNSETTLED;
+		static final int UNSETTLED = Integer.MIN_VALUE;
 
 		public Piece() {
 		}
@@ -253,6 +353,27 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			return KINDS[this.kind];
 		}
 
+		public Rotation rotation() {
+			return this.rotation;
+		}
+
+		public Mirror mirror() {
+			return this.mirror;
+		}
+
+		/** Its height (the template's bottom), or Integer.MIN_VALUE if not found yet. */
+		public int height() {
+			return this.y;
+		}
+
+		public boolean isCold() {
+			return this.cold;
+		}
+
+		public boolean hasAirPocket() {
+			return this.airPocket;
+		}
+
 		protected void writeStructureToNBT(NBTTagCompound tag) {
 			tag.setString("Template", this.name);
 			tag.setInteger("SX", this.size.getX());
@@ -273,6 +394,10 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			tag.setBoolean("Placed", this.placed);
 			tag.setFloat("Mossiness", this.mossiness);
 			tag.setLong("Seed", this.seed);
+
+			if (this.y != UNSETTLED) {
+				tag.setInteger("Y", this.y);
+			}
 		}
 
 		protected void readStructureFromNBT(NBTTagCompound tag, TemplateManager manager) {
@@ -292,6 +417,7 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			this.placed = tag.getBoolean("Placed");
 			this.mossiness = tag.getFloat("Mossiness");
 			this.seed = tag.getLong("Seed");
+			this.y = tag.hasKey("Y") ? tag.getInteger("Y") : UNSETTLED;
 		}
 
 		// ------------------------------------------------------------ heights
@@ -323,12 +449,36 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			return !notTerrain(s) && (!oceanFloor || s.getMaterial().blocksMovement());
 		}
 
+		/** Where its height is looked for: 1.20's noise columns, or (with no generator) the world. */
+		interface Columns {
+			/** The y of the top block of WORLD_SURFACE_WG (anything but air) or OCEAN_FLOOR_WG (what blocks movement). */
+			int top(int x, int z, boolean oceanFloor);
+
+			boolean opaque(int x, int y, int z, boolean oceanFloor);
+		}
+
+		static class WorldColumns implements Columns {
+			final World world;
+
+			WorldColumns(World world) {
+				this.world = world;
+			}
+
+			public int top(int x, int z, boolean oceanFloor) {
+				return surface(this.world, x, z, oceanFloor);
+			}
+
+			public boolean opaque(int x, int y, int z, boolean oceanFloor) {
+				return Piece.opaque(this.world.getBlockState(new BlockPos(x, y, z)), oceanFloor);
+			}
+		}
+
 		private static int between(EaglercraftRandom r, int min, int max) {
 			return min + r.nextInt(max - min + 1);
 		}
 
 		/** 1.20's findSuitableY: down from the setup's height to where 3 of the 4 corners are in the ground. */
-		int findY(World w, EaglercraftRandom r, int surfaceY, StructureBoundingBox bb) {
+		int findY(Columns col, EaglercraftRandom r, int surfaceY, StructureBoundingBox bb) {
 			int min = 15;
 			int y;
 
@@ -354,13 +504,27 @@ public class MapGenRuinedPortal extends MapGenStructure {
 				int n = 0;
 
 				for (int[] c : corners) {
-					if (opaque(w.getBlockState(new BlockPos(c[0], l, c[1])), floor) && ++n == 3) {
+					if (col.opaque(c[0], l, c[1], floor) && ++n == 3) {
 						return l;
 					}
 				}
 			}
 
 			return l;
+		}
+
+		/**
+		 * Its height, as 1.20 finds it (the top of the terrain at its middle,
+		 * then findSuitableY with the start's random numbers), and whether
+		 * it's cold (1.20: its biome at the chunk's corner, at that height).
+		 */
+		void settle(World world, Columns col, EaglercraftRandom r) {
+			StructureBoundingBox flat = this.box(0);
+			int top = col.top(centerX(flat), centerZ(flat), this.placement == ON_OCEAN_FLOOR);
+			this.y = this.findY(col, r, top, flat);
+			this.boundingBox = this.box(this.y);
+			BlockPos at = new BlockPos(this.corner.getX(), this.y, this.corner.getZ());
+			this.cold = this.canBeCold && world.getBiomeProvider().getBiome(at).getFloatTemperature(at) < 0.15F;
 		}
 
 		// ------------------------------------------------------------ building
@@ -371,7 +535,7 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			}
 
 			StructureBoundingBox flat = this.box(0);
-			int cx = (flat.minX + flat.maxX) / 2, cz = (flat.minZ + flat.maxZ) / 2;
+			int cx = centerX(flat), cz = centerZ(flat);
 
 			// (1.20: built all at once, from the chunk holding its middle)
 			if (cx < chunkBox.minX || cx > chunkBox.maxX || cz < chunkBox.minZ || cz > chunkBox.maxZ) {
@@ -385,14 +549,13 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			}
 
 			this.placed = true;
-			EaglercraftRandom yr = new EaglercraftRandom(this.seed);
-			int surfaceY = surface(world, cx, cz, this.placement == ON_OCEAN_FLOOR);
-			int y = this.findY(world, yr, surfaceY, flat);
-			this.boundingBox = this.box(y);
-			BlockPos mid = new BlockPos((this.boundingBox.minX + this.boundingBox.maxX) / 2,
-					(this.boundingBox.minY + this.boundingBox.maxY) / 2, (this.boundingBox.minZ + this.boundingBox.maxZ) / 2);
-			this.cold = this.canBeCold && world.getBiome(mid).getFloatTemperature(new BlockPos(this.corner.getX(), y,
-					this.corner.getZ())) < 0.15F;
+
+			if (this.y == UNSETTLED) {
+				// (made with no generator to hand, or before its height was found when it started: found here)
+				this.settle(world, new WorldColumns(world), new EaglercraftRandom(this.seed));
+			}
+
+			int y = this.y;
 			t.addBlocksToWorld(world, this.origin(y), new Processor(this), this.settings(), 2);
 			this.spreadNetherrack(rand, world);
 			this.dripsBelowPortal(rand, world);
@@ -423,7 +586,7 @@ public class MapGenRuinedPortal extends MapGenStructure {
 		private void spreadNetherrack(EaglercraftRandom random, World w) {
 			boolean onSurface = this.placement == ON_LAND_SURFACE || this.placement == ON_OCEAN_FLOOR;
 			StructureBoundingBox b = this.boundingBox;
-			int cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
+			int cx = centerX(b), cz = centerZ(b);
 			float[] probs = { 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 1.0F, 0.9F, 0.9F, 0.8F, 0.7F, 0.6F, 0.4F, 0.2F };
 			int n = probs.length;
 			int k = (this.size.getX() + this.size.getZ()) / 2;
@@ -540,7 +703,7 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			}
 
 			// the rules (one random per block, as 1.20's RuleProcessor)
-			EaglercraftRandom r = new EaglercraftRandom(MathHelper.getPositionRandom(pos));
+			EaglercraftRandom r = new EaglercraftRandom(seed20(pos));
 
 			if (b == Blocks.GOLD_BLOCK && r.nextFloat() < 0.3F) {
 				s = Blocks.AIR.getDefaultState();
@@ -557,7 +720,7 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			}
 
 			// the block age
-			s = this.age(new EaglercraftRandom(MathHelper.getPositionRandom(pos)), s);
+			s = this.age(new EaglercraftRandom(seed20(pos)), s);
 
 			// blocks features can't replace stay
 			IBlockState there = w.getBlockState(pos);
@@ -731,10 +894,33 @@ public class MapGenRuinedPortal extends MapGenStructure {
 		MapGenStructureIO.registerStructureComponent(Piece.class, Piece::new, "AeroRuinedPortal");
 	}
 
-	/** Tests: builds a portal of this kind (and template, or null for a random one) at this chunk. */
+	/** The ruined portals of this world's generator (the Nether's or the overworld's), or null. */
+	@Nullable
+	static MapGenRuinedPortal of(World world) {
+		if (world instanceof net.minecraft.world.WorldServer) {
+			net.minecraft.world.gen.IChunkGenerator g = ((net.minecraft.world.WorldServer) world).getChunkProvider().aeroGenerator();
+
+			if (g instanceof net.minecraft.world.gen.ChunkGeneratorOverworld) {
+				return ((net.minecraft.world.gen.ChunkGeneratorOverworld) g).aeroRuinedPortals();
+			}
+
+			if (g instanceof net.minecraft.world.gen.ChunkGeneratorHell) {
+				return ((net.minecraft.world.gen.ChunkGeneratorHell) g).aeroRuinedPortals();
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Tests: builds a portal of this kind (and template, or null for a random
+	 * one) at this chunk, its random numbers from this seed, its height from
+	 * the bare terrain as a new one's.
+	 */
 	public static Piece testBuild(World world, int chunkX, int chunkZ, int kind, @Nullable String template, long seed) {
 		EaglercraftRandom rand = new EaglercraftRandom(seed);
-		Start s = new Start(world, rand, chunkX, chunkZ, kind);
+		MapGenRuinedPortal gen = of(world);
+		Start s = new Start(world, gen, rand, chunkX, chunkZ, kind);
 
 		if (s.components.isEmpty()) {
 			return null;
@@ -746,11 +932,29 @@ public class MapGenRuinedPortal extends MapGenStructure {
 			Template t = AeroOceanStructures.template(world, "aero_ruined_portal", template);
 			p = new Piece(template, t.getSize(), p.corner, p.rotation, p.mirror, kind, SETUPS[kind][SETUPS[kind].length - 1],
 					p.airPocket, p.seed);
+
+			if (gen != null) {
+				p.settle(world, new NoiseColumns(gen), rand);
+			}
 		}
 
 		StructureBoundingBox flat = p.box(0);
-		int cx = (flat.minX + flat.maxX) / 2, cz = (flat.minZ + flat.maxZ) / 2;
+		int cx = centerX(flat), cz = centerZ(flat);
 		p.addComponentParts(world, rand, new StructureBoundingBox(cx - 1, 1, cz - 1, cx + 1, 255, cz + 1));
 		return p;
+	}
+
+	/** Tests: the portal that starts in this chunk (if one does), as the world's generator makes it, not built. */
+	@Nullable
+	public static Piece testStart(World world, int chunkX, int chunkZ) {
+		MapGenRuinedPortal gen = of(world);
+
+		if (gen == null) {
+			return null;
+		}
+
+		int kind = kindAt(world, chunkX, chunkZ, gen.scramble, gen.nether);
+		Start s = new Start(world, gen, startRandom(world.getSeed(), chunkX, chunkZ, gen.scramble), chunkX, chunkZ, kind);
+		return s.components.isEmpty() ? null : (Piece) s.components.get(0);
 	}
 }

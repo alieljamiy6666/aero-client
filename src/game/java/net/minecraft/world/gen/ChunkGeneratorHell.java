@@ -101,7 +101,8 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 		this.rand = new EaglercraftRandom(seed, scramble);
 		this.genNetherBridge = new MapGenNetherBridge(scramble);
 		this.genBastion = new net.minecraft.world.gen.structure.MapGenBastion(scramble);
-		this.genRuinedPortals = new net.minecraft.world.gen.structure.MapGenRuinedPortal(scramble, true);
+		this.genRuinedPortals = new net.minecraft.world.gen.structure.MapGenRuinedPortal(scramble, true,
+				this::aeroNoiseChunk);
 		this.genNetherCaves = new MapGenCavesHell(scramble);
 		this.lperlinNoise1 = new NoiseGeneratorOctaves(this.rand, 16);
 		this.lperlinNoise2 = new NoiseGeneratorOctaves(this.rand, 16);
@@ -213,6 +214,16 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Aero Client (1.20's noise column): chunk (x, z)'s bare Nether -
+	 * netherrack, lava and air - before its surface, caves and structures.
+	 */
+	public ChunkPrimer aeroNoiseChunk(int x, int z) {
+		ChunkPrimer primer = new ChunkPrimer();
+		this.prepareHeights(x, z, primer);
+		return primer;
 	}
 
 	public void prepareHeights(int p_185936_1_, int p_185936_2_, ChunkPrimer primer) {
