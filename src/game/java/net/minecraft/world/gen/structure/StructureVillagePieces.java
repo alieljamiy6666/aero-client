@@ -1069,7 +1069,7 @@ public class StructureVillagePieces {
 		void aeroUpgrade(World worldIn, StructureBoundingBox box) {
 			this.aeroBed(worldIn, box, 1, 1, 2, 1, 1);
 			String[] jobs = { "blast_furnace", "grindstone", "smithing_table" };
-			int i = Math.floorMod(this.boundingBox.minX * 31 + this.boundingBox.minZ * 17, jobs.length);
+			int i = ((this.boundingBox.minX * 31 + this.boundingBox.minZ * 17) % jobs.length + jobs.length) % jobs.length;
 			this.aeroBlock(worldIn, box, jobs[i], EnumFacing.SOUTH, 7, 1, 3);
 		}
 	}

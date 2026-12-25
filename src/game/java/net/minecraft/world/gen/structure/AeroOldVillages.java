@@ -4,7 +4,6 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -30,8 +29,6 @@ public final class AeroOldVillages {
 	/** Off only in tests (to make a village as 1.12 had it). */
 	public static boolean ENABLED = true;
 
-	private static final Map<World, ArrayDeque<Long>> QUEUES = new WeakHashMap<World, ArrayDeque<Long>>();
-
 	private AeroOldVillages() {
 	}
 
@@ -41,16 +38,7 @@ public final class AeroOldVillages {
 			return;
 		}
 
-		synchronized (QUEUES) {
-			ArrayDeque<Long> q = QUEUES.get(world);
-
-			if (q == null) {
-				q = new ArrayDeque<Long>();
-				QUEUES.put(world, q);
-			}
-
-			q.add(Long.valueOf((long) chunkX << 32 ^ (chunkZ & 0xffffffffL)));
-		}
+		((WorldServer) world).aeroOldVillageChunks.add(Long.valueOf((long) chunkX << 32 ^ (chunkZ & 0xffffffffL)));
 	}
 
 	/** The world's 1.12 village generator (it keeps the old villages), or null. */
@@ -76,16 +64,14 @@ public final class AeroOldVillages {
 
 		Set<Long> chunks = new HashSet<Long>();
 
-		synchronized (QUEUES) {
-			ArrayDeque<Long> q = QUEUES.get(world);
+		ArrayDeque<Long> q = world.aeroOldVillageChunks;
 
-			if (q == null || q.isEmpty()) {
-				return;
-			}
+		if (q.isEmpty()) {
+			return;
+		}
 
-			while (!q.isEmpty() && chunks.size() < 256) {
-				chunks.add(q.poll());
-			}
+		while (!q.isEmpty() && chunks.size() < 256) {
+			chunks.add(q.poll());
 		}
 
 		MapGenVillage gen = oldVillages(world);
@@ -182,7 +168,8 @@ public final class AeroOldVillages {
 
 			StructureVillagePieces.Village v = (StructureVillagePieces.Village) c;
 			String k = c.getClass().getSimpleName();
-			kinds.merge(k, 1, Integer::sum);
+			Integer n = kinds.get(k);
+			kinds.put(k, Integer.valueOf(n == null ? 1 : n.intValue() + 1));
 
 			if (!v.aeroBuilt()) {
 				continue;

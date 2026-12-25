@@ -172,6 +172,9 @@ public class WorldServer extends World implements IThreadListener {
 	/**
 	 * Runs a single tick for the world
 	 */
+	/** Aero Client (1.20): chunks loaded or populated since the last tick, for AeroOldVillages. */
+	public final java.util.ArrayDeque<Long> aeroOldVillageChunks = new java.util.ArrayDeque<Long>();
+
 	public void tick() {
 		super.tick();
 		AeroVibrations.nextTick(this);
