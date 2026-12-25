@@ -177,6 +177,33 @@ function benchesDone(r) {
   return [r.benchOff, r.benchNoBatch, r.benchBatchAgain, r.benchOn].filter(Boolean).length;
 }
 
+/** 3.7.0 Photo Mode (F6) and 3.8.0 Instant Replay (F7): they open, show the world and close without errors. */
+async function replayAndPhotoTest(page, logs, name) {
+  const out = [];
+  let before = logs.length;
+  await page.keyboard.press('F7');
+  const watching = await waitForLog(logs, /Replay: watching/, 6000, before);
+  await sleep(2500);
+  await shot(page, `${name} 9 instant replay`);
+  await page.keyboard.press('Escape');
+  await sleep(1500);
+  out.push(watching ? 'instant replay watched' : 'INSTANT REPLAY NOT OPENED');
+  before = logs.length;
+  await page.keyboard.press('F6');
+  await sleep(1500);
+  await shot(page, `${name} 9b photo mode`);
+  await page.keyboard.press('Space');
+  await sleep(2000);
+  await shot(page, `${name} 9c photo preview`);
+  await page.keyboard.press('Escape'); // back to Photo Mode
+  await sleep(800);
+  await page.keyboard.press('Escape'); // out
+  await sleep(1000);
+  const errs = logs.slice(before).filter((l) => /Exception|ERROR\]/.test(l) && !/WebSocket|UnknownHost|ERR_NAME|eagler\.host/i.test(l));
+  out.push(errs.length ? 'PHOTO MODE ERRORS: ' + errs[0].slice(0, 80) : 'photo mode worked');
+  return out.join(', ');
+}
+
 async function runBenchmark(page, logs, name, results) {
   const before = logs.length;
   await page.keyboard.press('ShiftRight');
@@ -839,6 +866,9 @@ async function testBrowser(b) {
     await shot(page, `${b.name} 8 in world low-end`);
     result.fpsOn = await measureFps(page, 15);
     result.benchOn = await runBenchmark(page, logs, `${b.name} 8`, benchesDone(result));
+    if (result.world) {
+      result.notes.push(await replayAndPhotoTest(page, logs, b.name));
+    }
 
     const crashed = await page.evaluate(() => /crash/i.test(document.body.innerText || ''));
     if (crashed) result.notes.push('CRASH SCREEN SHOWN');
@@ -903,7 +933,7 @@ for (const r of results) {
 }
 // The step fails when a browser didn't start, didn't get into its world, or hit errors (it used to pass anyway:
 // a moved button once stopped every browser's world test without anyone noticing)
-const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM|HTTP 4\d\d|SHARED WAYPOINT NOT SEEN|MINI-GAME INVITE NOT SEEN/.test(n)));
+const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM|HTTP 4\d\d|SHARED WAYPOINT NOT SEEN|MINI-GAME INVITE NOT SEEN|INSTANT REPLAY NOT OPENED|PHOTO MODE ERRORS/.test(n)));
 if (bad.length) {
   console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : r.fpsOn === 0 ? ' (no frames after the Low-end preset)' : ' (launcher or social: see the notes)')).join(', '));
   process.exitCode = 1;

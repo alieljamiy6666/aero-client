@@ -2,6 +2,13 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.8.1 | Bug fixes
++ Photo button in the pause menu (for Chromebooks, where F6 is hard to press)
+x Replays no longer undo blocks that changed while you watched
+x The camera goes back to normal if the world closes during a replay
+x Arm swings and hits show at the right moments in replays
+x The winter banner fits on small screens
+
 # 3.8.0 | Replays
 + Instant Replay: F7 watches the last 30 seconds (save the clip to keep it)
 + Recordings: F8 records up to 5 minutes (Replays in the pause menu)

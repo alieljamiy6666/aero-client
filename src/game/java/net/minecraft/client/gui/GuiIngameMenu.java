@@ -90,6 +90,7 @@ public class GuiIngameMenu extends GuiScreen {
 		net.aeroclient.module.utility.QuickRejoinModule.addButton(this.mc, this.buttonList, this.width); // Aero Client: Quick Rejoin
 		this.buttonList.add(new GuiButton(312, 6, this.height - 26, 86, 20, "Challenges")); // Aero Client: Daily Challenges
 		this.buttonList.add(new GuiButton(313, 96, this.height - 26, 70, 20, "Replays")); // Aero Client: Replays
+		this.buttonList.add(new GuiButton(314, 170, this.height - 26, 60, 20, "Photo")); // Aero Client: Photo Mode
 	}
 
 	/**
@@ -106,6 +107,10 @@ public class GuiIngameMenu extends GuiScreen {
 		}
 		if (button.id == 313) { // Aero Client: Replays
 			this.mc.displayGuiScreen(new net.aeroclient.replay.AeroReplaysScreen(this));
+			return;
+		}
+		if (button.id == 314) { // Aero Client: Photo Mode (for keyboards without an easy F6, like Chromebooks)
+			this.mc.displayGuiScreen(new net.aeroclient.photo.AeroPhotoModeScreen());
 			return;
 		}
 		switch (button.id) {

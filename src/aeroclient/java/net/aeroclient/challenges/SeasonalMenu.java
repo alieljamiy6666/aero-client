@@ -73,7 +73,7 @@ public final class SeasonalMenu {
 	}
 
 	/** The event banner at the top left of the main menu. */
-	public static void drawBanner(FontRenderer font, int mouseX, int mouseY) {
+	public static void drawBanner(FontRenderer font, int screenWidth, int mouseX, int mouseY) {
 		if (!on()) {
 			bannerW = 0;
 			return;
@@ -81,6 +81,9 @@ public final class SeasonalMenu {
 		SeasonalEvent ev = SeasonalEvent.current();
 		int done = (Challenges.eventDone(0) ? 1 : 0) + (Challenges.eventDone(1) ? 1 : 0) + (Challenges.eventDone(2) ? 1 : 0);
 		String text = ev.name + " " + ev.until() + "  (" + done + "/3)";
+		if (font.getStringWidth(text) + 16 > screenWidth - 140) { // small screens: leave room for the icons at the top right
+			text = ev.name + " (" + done + "/3)";
+		}
 		bannerX = 6;
 		bannerY = 6;
 		bannerW = font.getStringWidth(text) + 16;

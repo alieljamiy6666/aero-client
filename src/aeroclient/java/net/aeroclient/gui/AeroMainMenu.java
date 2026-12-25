@@ -542,7 +542,7 @@ public class AeroMainMenu extends GuiMainMenu {
 		this.partyBar.draw(8, this.height - 24, this.width / 2 - 22, mouseX, mouseY);
 
 		drawCorner(mouseX, mouseY);
-		net.aeroclient.challenges.SeasonalMenu.drawBanner(this.fontRendererObj, mouseX, mouseY); // the event, top left
+		net.aeroclient.challenges.SeasonalMenu.drawBanner(this.fontRendererObj, this.width, mouseX, mouseY); // the event, top left
 		if (this.quickOpen) {
 			drawQuickplay(mouseX, mouseY);
 		}

@@ -23,7 +23,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -191,9 +190,23 @@ public final class ReplayViewer {
 		return out;
 	}
 
+	private static boolean ownChange;
+
 	private static void setBlock(int x, int y, int z, int state) {
 		Minecraft mc = Minecraft.getMinecraft();
-		mc.world.setBlockState(new BlockPos(x, y, z), Block.getStateById(state), 2);
+		ownChange = true;
+		try {
+			mc.world.setBlockState(new BlockPos(x, y, z), Block.getStateById(state), 2);
+		} finally {
+			ownChange = false;
+		}
+	}
+
+	/** A block the world itself changed while watching (a server, say): that's what to put back at the end. */
+	static void liveChanged(BlockPos pos, IBlockState after) {
+		if (replay != null && !ownChange) {
+			live.put(pos, after);
+		}
 	}
 
 	public static void setCamera(int mode) {
@@ -240,9 +253,11 @@ public final class ReplayViewer {
 		}
 		ghosts.clear();
 		shown.clear();
-		for (Map.Entry<BlockPos, IBlockState> e : live.entrySet()) { // the world as it was before watching
+		ownChange = true;
+		for (Map.Entry<BlockPos, IBlockState> e : live.entrySet()) { // the world as it is (before watching, or newer)
 			mc.world.setBlockState(e.getKey(), e.getValue(), 2);
 		}
+		ownChange = false;
 		live.clear();
 		mc.setRenderViewEntity(mc.player);
 		mc.gameSettings.thirdPersonView = oldView;
@@ -321,10 +336,17 @@ public final class ReplayViewer {
 			return;
 		}
 		Minecraft mc = Minecraft.getMinecraft();
-		if (mc.world == null || mc.player == null) {
+		if (mc.world == null || mc.player == null) { // left the world while watching: just put the view back
 			replay = null;
 			ghosts.clear();
 			shown.clear();
+			live.clear();
+			if (camMode == CAM_AROUND) {
+				PhotoMode.stop();
+			}
+			mc.gameSettings.thirdPersonView = oldView;
+			mc.gameSettings.hideGUI = oldHideGui;
+			camera = null;
 			return;
 		}
 		long now = System.currentTimeMillis();
@@ -391,6 +413,17 @@ public final class ReplayViewer {
 		}
 	}
 
+	/** The latest tick (up to {@code within} ticks back) where this actor's flag started, or -1. */
+	private static int lastFlag(int actor, int t, int flag, int within) {
+		for (int k = t; k >= 0 && k > t - within; k--) {
+			State s = replay.stateOf(k, actor), prev = k > 0 ? replay.stateOf(k - 1, actor) : null;
+			if (s != null && (s.flags & flag) != 0 && (flag == 2 || prev == null || (prev.flags & flag) == 0)) {
+				return k;
+			}
+		}
+		return -1;
+	}
+
 	private static float lerpAngle(float a, float b, float f) {
 		return a + MathHelper.wrapDegrees(b - a) * f;
 	}
@@ -419,13 +452,19 @@ public final class ReplayViewer {
 				float amount = Math.min(1.0F, (s1 - s0));
 				l.prevLimbSwingAmount = l.limbSwingAmount = amount;
 			}
-			if (t0 != lastTickSeen) { // things that happen once, when this tick is reached
-				if ((a.flags & 2) != 0) {
-					l.swingArm(EnumHand.MAIN_HAND);
-				}
-				if ((a.flags & 4) != 0 && l.hurtTime == 0) {
-					l.hurtTime = l.maxHurtTime = 10;
-				}
+			// arm swings and the red hurt flash, worked out from the recording (so they look right paused or seeking)
+			int swingAt = lastFlag(actor, t0, 2, 6), hurtAt = lastFlag(actor, t0, 4, 10);
+			if (swingAt >= 0) {
+				float p = Math.min(1.0F, (t0 - swingAt + f) / 6.0F);
+				l.prevSwingProgress = l.swingProgress = p;
+				l.isSwingInProgress = p < 1.0F;
+			} else {
+				l.prevSwingProgress = l.swingProgress = 0.0F;
+				l.isSwingInProgress = false;
+			}
+			l.maxHurtTime = 10;
+			l.hurtTime = hurtAt >= 0 ? Math.max(0, 10 - (t0 - hurtAt)) : 0;
+			if (t0 != lastTickSeen) { // things that change once, when this tick is reached
 				Item item = a.item == 0 ? null : Item.getItemById(a.item);
 				ItemStack now = l.getHeldItemMainhand();
 				if (item == null && !now.func_190926_b()) {

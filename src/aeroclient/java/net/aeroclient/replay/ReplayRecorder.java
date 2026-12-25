@@ -208,7 +208,11 @@ public final class ReplayRecorder {
 
 	/** Called by the game when a block changes in the world you see. */
 	public static void blockChanged(BlockPos pos, IBlockState before, IBlockState after) {
-		if (ReplayViewer.active() || world == null || before == after) {
+		if (ReplayViewer.active()) {
+			ReplayViewer.liveChanged(pos, after);
+			return;
+		}
+		if (world == null || before == after) {
 			return;
 		}
 		Minecraft mc = Minecraft.getMinecraft();

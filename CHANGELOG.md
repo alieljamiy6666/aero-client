@@ -13,6 +13,27 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.8.1] - 2026-12-25
+
+Bug fixes from the bug hunt after all 20 ideas.
+
+### Added
+- A **Photo** button in the pause menu, next to Challenges and Replays, for
+  keyboards where F6 is hard to press (like Chromebooks).
+
+### Fixed
+- Watching a replay in your own world could undo blocks that changed while
+  you watched (a friend building, water flowing, a creeper). Those changes
+  are now kept when the replay closes.
+- If the world closed while you watched a replay (the server kicked you or
+  the connection dropped), the camera could stay in third person with the
+  HUD hidden. It now goes back to normal.
+- Arm swings and getting hurt in a replay now come from the recording, so
+  scrubbing back and ahead shows them at the right moments.
+- The Winter Wonderland banner on the main menu was cut off on small
+  screens; it now shows a shorter text there.
+- The browser test now opens Instant Replay and Photo Mode in every browser.
+
 ## [3.8.0] - 2026-12-25
 
 Batch 6 of the 20 new ideas: Replays. That's all 20 ideas.
