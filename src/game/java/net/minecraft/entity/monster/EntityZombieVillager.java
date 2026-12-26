@@ -234,6 +234,10 @@ public class EntityZombieVillager extends EntityZombie {
 		entityvillager.func_190672_a(this.world.getDifficultyForLocation(new BlockPos(entityvillager)),
 				(IEntityLivingData) null, false);
 		entityvillager.aeroApplyVillagerData(this.aeroVillagerData); // (1.20: its job, trades and type back)
+
+		if (this.field_191992_by != null) {
+			entityvillager.aeroCuredBy(this.field_191992_by); // (1.20: it likes whoever cured it, and lowers its prices)
+		}
 		entityvillager.setLookingForHome();
 
 		if (this.isChild()) {

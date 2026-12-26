@@ -104,6 +104,46 @@ public class MerchantRecipeList extends ArrayList<MerchantRecipe> {
 		return merchantrecipelist;
 	}
 
+	// ---- Aero Client (Minecraft 1.20): what 1.20's trade screen shows of the trader, sent after the 1.12 list
+	// (a 1.12 client stops reading before it; from a 1.12 server there's nothing, and the screen shows no level)
+
+	private static final int AERO_MAGIC = 0x41455231;
+	/** Told by the server: the trader's level (1-5, 0 if it has none), XP, and whether it has an XP bar and restocks. */
+	public boolean aeroInfo, aeroShowProgress, aeroCanRestock;
+	public int aeroLevel, aeroXp;
+
+	public void aeroWriteExtras(PacketBuffer buffer, int level, int xp, boolean showProgress, boolean canRestock) {
+		buffer.writeInt(AERO_MAGIC);
+		buffer.writeVarIntToBuffer(level);
+		buffer.writeVarIntToBuffer(xp);
+		buffer.writeBoolean(showProgress);
+		buffer.writeBoolean(canRestock);
+
+		for (int i = 0; i < this.size(); ++i) {
+			MerchantRecipe r = (MerchantRecipe) this.get(i);
+			buffer.writeVarIntToBuffer(r.aeroBaseItemToBuy().func_190916_E());
+			buffer.writeVarIntToBuffer(r.aeroXp);
+		}
+	}
+
+	public void aeroReadExtras(PacketBuffer buffer) {
+		if (buffer.readableBytes() < 4 || buffer.readInt() != AERO_MAGIC) {
+			return;
+		}
+
+		this.aeroInfo = true;
+		this.aeroLevel = buffer.readVarIntFromBuffer();
+		this.aeroXp = buffer.readVarIntFromBuffer();
+		this.aeroShowProgress = buffer.readBoolean();
+		this.aeroCanRestock = buffer.readBoolean();
+
+		for (int i = 0; i < this.size(); ++i) {
+			MerchantRecipe r = (MerchantRecipe) this.get(i);
+			r.aeroShownBase = buffer.readVarIntFromBuffer();
+			r.aeroXp = buffer.readVarIntFromBuffer();
+		}
+	}
+
 	public void readRecipiesFromTags(NBTTagCompound compound) {
 		NBTTagList nbttaglist = compound.getTagList("Recipes", 10);
 

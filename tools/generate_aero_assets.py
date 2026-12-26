@@ -580,6 +580,8 @@ BATCH14_OTHER_TEXTURES = ["entity/wandering_trader", "entity/llama/decor/trader_
 # batch 16: the light's pictures, leather horse armor, the plain shulker (box), the zombified piglin
 BATCH16_ITEM_TEXTURES = ["light_%02d" % _i for _i in range(16)] + ["leather_horse_armor"]
 BATCH16_OTHER_TEXTURES = ["entity/shulker/shulker", "entity/piglin/zombified_piglin"]
+# batch 17: 1.20's trade screen
+BATCH17_OTHER_TEXTURES = ["gui/container/villager2"]
 BATCH11_OTHER_TEXTURES = ["entity/bell/bell_body", "gui/container/stonecutter", "gui/container/grindstone",
                           "gui/container/loom", "gui/container/cartography_table"]
 BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
@@ -736,6 +738,8 @@ def real_texture_map():
     for i in BATCH16_ITEM_TEXTURES:
         m["items/" + i] = "item/" + i
     for t in BATCH16_OTHER_TEXTURES:
+        m[t] = t
+    for t in BATCH17_OTHER_TEXTURES:
         m[t] = t
     # (1.12 names the shulker boxes' tops "shulker_top_<color>")
     m["blocks/shulker_top_plain"] = "block/shulker_box"
@@ -3371,6 +3375,8 @@ def make_lang():
         with open(os.path.join(REAL120_DIR, "lang", "en_us.json"), encoding="utf-8") as f:
             lang120 = json.load(f)
         L += ["%s=%s" % (k, v.replace("\n", " ")) for k, v in sorted(lang120.items()) if k.startswith("advancements.")]
+        # batch 17: the trade screen (level names, "Trades", restocking)
+        L += ["%s=%s" % (k, v) for k, v in sorted(lang120.items()) if k.startswith("merchant.")]
     p = path("lang/en_us.lang")
     with open(p, encoding="utf-8") as f:
         text = f.read()

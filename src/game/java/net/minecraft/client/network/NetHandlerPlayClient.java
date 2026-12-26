@@ -1842,6 +1842,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 						&& k == this.gameController.player.openContainer.windowId) {
 					IMerchant imerchant = ((GuiMerchant) guiscreen).getMerchant();
 					MerchantRecipeList merchantrecipelist = MerchantRecipeList.readFromBuf(packetbuffer);
+					merchantrecipelist.aeroReadExtras(packetbuffer); // (Aero Client: 1.20's level, XP and prices, if sent)
 					imerchant.setRecipes(merchantrecipelist);
 				}
 			} catch (IOException ioexception) {

@@ -5623,4 +5623,13 @@ advancements.story.upgrade_tools.title=Getting an Upgrade
 advancements.toast.challenge=Challenge Complete!
 advancements.toast.goal=Goal Reached!
 advancements.toast.task=Advancement Made!
+merchant.current_level=Trader's current level
+merchant.deprecated=Villagers restock up to two times per day.
+merchant.level.1=Novice
+merchant.level.2=Apprentice
+merchant.level.3=Journeyman
+merchant.level.4=Expert
+merchant.level.5=Master
+merchant.next_level=Trader's next level
+merchant.trades=Trades
 # --- END AERO CLIENT ---

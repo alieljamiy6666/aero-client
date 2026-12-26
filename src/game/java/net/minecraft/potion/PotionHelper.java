@@ -206,6 +206,17 @@ public class PotionHelper {
 		POTION_TYPE_CONVERSIONS.add(new PotionHelper.MixPredicate(p_193356_0_, p_193356_1_, p_193356_2_));
 	}
 
+	/** Aero Client (1.20's PotionBrewing.isBrewablePotion): a brewing stand can make it. */
+	public static boolean aeroIsBrewable(PotionType type) {
+		for (int i = 0; i < POTION_TYPE_CONVERSIONS.size(); ++i) {
+			if (POTION_TYPE_CONVERSIONS.get(i).output == type) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	static class MixPredicate<T> {
 		final T input;
 		final Ingredient reagent;

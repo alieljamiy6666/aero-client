@@ -550,6 +550,8 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		t.setInteger("Career", this.careerId);
 		t.setInteger("CareerLevel", this.careerLevel);
 		t.setInteger("AeroType", this.aeroType());
+		t.setInteger("Xp", this.aeroXp);
+		t.setTag("Gossips", this.aeroGossips.write());
 
 		if (this.buyingList != null) {
 			t.setTag("Offers", this.buyingList.getRecipiesAsTags());
@@ -569,6 +571,8 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		}
 
 		this.setAeroType(t.getInteger("AeroType"));
+		this.aeroXp = t.getInteger("Xp");
+		this.aeroGossips.read(t.getTagList("Gossips", 10));
 
 		if (t.hasKey("Offers", 10)) {
 			this.buyingList = new MerchantRecipeList(t.getCompoundTag("Offers"));
@@ -604,53 +608,156 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		}
 	}
 
-	/** 1.20's Hero of the Village discount while its hero trades: first prices lowered (original counts kept here). */
-	private java.util.Map<MerchantRecipe, Integer> aeroHeroPrices;
+	// ---- Aero Client (1.20): trading like 1.14+ (levels and XP, restocking at the job block, demand, reputation)
 
-	private void aeroApplyHeroPrices(EntityPlayer player) {
-		this.aeroResetHeroPrices();
+	/** The villager's trading XP (levels at 10, 70, 150 and 250). */
+	public int aeroXp;
+	private boolean aeroLevelUpPending;
+	public long aeroLastRestock, aeroLastRestockCheckDay;
+	public int aeroRestocksToday;
+	public final AeroGossips aeroGossips = new AeroGossips();
+	private long aeroLastGossipDecay;
 
-		if (player == null || this.buyingList == null || net.minecraft.init.AeroPotions.HERO_OF_THE_VILLAGE == null) {
+	/** 1.20's updateSpecialPrices: reputation (times each trade's multiplier) and Hero of the Village. */
+	private void aeroUpdateSpecialPrices(EntityPlayer player) {
+		this.aeroResetSpecialPrices();
+
+		if (player == null || this.buyingList == null) {
 			return;
 		}
 
-		net.minecraft.potion.PotionEffect hero = player.getActivePotionEffect(net.minecraft.init.AeroPotions.HERO_OF_THE_VILLAGE);
+		int reputation = this.aeroGossips.reputation(player.getUniqueID());
 
-		if (hero == null) {
-			return;
+		if (reputation != 0) {
+			for (MerchantRecipe r : this.buyingList) {
+				r.aeroSpecialPrice += -MathHelper.floor((float) reputation * r.aeroPriceMultiplier);
+			}
 		}
 
-		this.aeroHeroPrices = new java.util.IdentityHashMap<MerchantRecipe, Integer>();
-		double share = 0.3D + 0.0625D * hero.getAmplifier();
+		net.minecraft.potion.PotionEffect hero = net.minecraft.init.AeroPotions.HERO_OF_THE_VILLAGE == null ? null
+				: player.getActivePotionEffect(net.minecraft.init.AeroPotions.HERO_OF_THE_VILLAGE);
 
-		for (MerchantRecipe r : this.buyingList) {
-			ItemStack buy = r.getItemToBuy();
-			int n = buy.func_190916_E();
-			int off = Math.max((int) Math.floor(share * n), 1);
-			this.aeroHeroPrices.put(r, Integer.valueOf(n));
-			buy.func_190920_e(Math.max(1, n - off));
+		if (hero != null) {
+			double share = 0.3D + 0.0625D * hero.getAmplifier();
+
+			for (MerchantRecipe r : this.buyingList) {
+				int off = (int) Math.floor(share * (double) r.aeroBaseItemToBuy().func_190916_E());
+				r.aeroSpecialPrice += -Math.max(off, 1);
+			}
 		}
 	}
 
-	private void aeroResetHeroPrices() {
-		if (this.aeroHeroPrices != null) {
-			for (java.util.Map.Entry<MerchantRecipe, Integer> e : this.aeroHeroPrices.entrySet()) {
-				e.getKey().getItemToBuy().func_190920_e(e.getValue().intValue());
+	private void aeroResetSpecialPrices() {
+		if (this.buyingList != null) {
+			for (MerchantRecipe r : this.buyingList) {
+				r.aeroSpecialPrice = 0;
+			}
+		}
+	}
+
+	/** The first price of a trade without any discount or demand (for the harness). */
+	public int aeroBasePrice(MerchantRecipe r) {
+		return r.aeroBaseItemToBuy().func_190916_E();
+	}
+
+	/** This villager's 1.20 level (1 Novice - 5 Master). */
+	public int aeroTradeLevel() {
+		return MathHelper.clamp(this.careerLevel, 1, 5);
+	}
+
+	/** 1.20's shouldIncreaseLevel. */
+	public boolean aeroShouldIncreaseLevel() {
+		int level = this.aeroTradeLevel();
+		return level < 5 && this.aeroXp >= AeroTrades.maxXp(level);
+	}
+
+	/** 1.20's increaseMerchantCareer: the next level and 2 of its trades. */
+	public void aeroIncreaseLevel() {
+		if (this.careerLevel >= 5) {
+			return;
+		}
+
+		this.careerLevel = Math.max(this.careerLevel, 1) + 1;
+
+		if (this.buyingList == null) {
+			this.buyingList = new MerchantRecipeList();
+		}
+
+		this.aeroAddLevelTrades(this.aeroCareerName(), this.careerLevel);
+	}
+
+	private void aeroAddLevelTrades(@Nullable String job, int level) {
+		if (job == null || this.buyingList == null) {
+			return;
+		}
+
+		List<MerchantRecipe> add = new java.util.ArrayList<MerchantRecipe>();
+		AeroTrades.addOffers(this, add, AeroTrades.listings(job, level), 2, this.rand);
+		this.buyingList.addAll(add);
+	}
+
+	/** 1.20's shouldRestock (asked while working at the job block). */
+	public boolean aeroShouldRestock() {
+		long now = this.world.getTotalWorldTime();
+		boolean reset = now > this.aeroLastRestock + 12000L;
+		long day = this.world.getWorldTime();
+
+		if (this.aeroLastRestockCheckDay > 0L) {
+			reset |= day / 24000L > this.aeroLastRestockCheckDay / 24000L;
+		}
+
+		this.aeroLastRestockCheckDay = day;
+
+		if (reset) {
+			this.aeroLastRestock = now;
+			this.aeroRestocksToday = 0;
+		}
+
+		boolean allowed = this.aeroRestocksToday == 0 || this.aeroRestocksToday < 2 && now > this.aeroLastRestock + 2400L;
+		boolean needs = false;
+
+		if (this.buyingList != null) {
+			for (MerchantRecipe r : this.buyingList) {
+				needs |= r.getToolUses() > 0;
+			}
+		}
+
+		return allowed && needs;
+	}
+
+	/** 1.20's restock: demand updated, every trade back in stock. */
+	public void aeroRestock() {
+		if (this.buyingList != null) {
+			for (MerchantRecipe r : this.buyingList) {
+				r.aeroUpdateDemand();
 			}
 
-			this.aeroHeroPrices = null;
+			for (MerchantRecipe r : this.buyingList) {
+				r.aeroResetUses();
+			}
+		}
+
+		this.aeroResendOffers();
+		this.aeroLastRestock = this.world.getTotalWorldTime();
+		++this.aeroRestocksToday;
+	}
+
+	private void aeroResendOffers() {
+		if (this.buyingPlayer instanceof EntityPlayerMP
+				&& this.buyingPlayer.openContainer instanceof net.minecraft.inventory.ContainerMerchant) {
+			((EntityPlayerMP) this.buyingPlayer).aeroSendTrades(this);
 		}
 	}
 
-	/** The first price of a trade without any discount (for the harness). */
-	public int aeroBasePrice(MerchantRecipe r) {
-		Integer n = this.aeroHeroPrices == null ? null : this.aeroHeroPrices.get(r);
-		return n != null ? n.intValue() : r.getItemToBuy().func_190916_E();
+	/** 1.20's ZOMBIE_VILLAGER_CURED reputation event: the player who cured it is liked a lot. */
+	public void aeroCuredBy(net.lax1dude.eaglercraft.EaglercraftUUID player) {
+		this.aeroGossips.add(player, AeroGossips.Type.MAJOR_POSITIVE, 20);
+		this.aeroGossips.add(player, AeroGossips.Type.MINOR_POSITIVE, 25);
 	}
 
 	/** 1.20: a villager can change jobs until someone trades with it. */
 	public boolean aeroNeverTraded() {
-		if (this.careerLevel > 1) {
+		if (this.careerLevel > 1 || this.aeroXp > 0) {
 			return false;
 		}
 
@@ -671,6 +778,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		this.setProfession(profession);
 		this.careerId = career;
 		this.careerLevel = 0;
+		this.aeroXp = 0;
 		this.buyingList = null;
 		this.aeroKeepCareer = true;
 		this.populateBuyingList();
@@ -853,6 +961,10 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 			this.aeroLastWorkCheck = now;
 
 			if (this.getDistanceSqToCenter(this.aeroJobSite) <= 3.0D) {
+				if (this.aeroShouldRestock()) {
+					this.aeroRestock(); // (1.20: restocks at its job block, up to twice a day)
+				}
+
 				SoundEvent s = net.minecraft.entity.ai.EntityAIAeroJobSite.workSound(this.getProfession(), this.careerId);
 
 				if (s != null) {
@@ -1117,6 +1229,8 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 				&& (now < other.aeroLastGossip || now >= other.aeroLastGossip + 1200L)) {
 			this.aeroLastGossip = now;
 			other.aeroLastGossip = now;
+			this.aeroGossips.transferFrom(other.aeroGossips, this.rand, 10);
+			other.aeroGossips.transferFrom(this.aeroGossips, other.rand, 10);
 			this.aeroSpawnGolemIfNeeded(5);
 		}
 	}
@@ -1385,28 +1499,29 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 			}
 		}
 
+		// (1.20: a villager that has enough XP goes up a level 2 seconds after the trading ends)
 		if (!this.isTrading() && this.timeUntilReset > 0) {
 			--this.timeUntilReset;
 
 			if (this.timeUntilReset <= 0) {
-				if (this.needsInitilization) {
-					for (MerchantRecipe merchantrecipe : this.buyingList) {
-						if (merchantrecipe.isRecipeDisabled()) {
-							merchantrecipe.increaseMaxTradeUses(this.rand.nextInt(6) + this.rand.nextInt(6) + 2);
-						}
-					}
-
-					this.populateBuyingList();
-					this.needsInitilization = false;
-
-					if (this.villageObj != null && this.lastBuyingPlayer != null) {
-						this.world.setEntityState(this, (byte) 14);
-						this.villageObj.modifyPlayerReputation(this.lastBuyingPlayer, 1);
-					}
+				if (this.aeroLevelUpPending) {
+					this.aeroIncreaseLevel();
+					this.aeroLevelUpPending = false;
 				}
 
+				this.needsInitilization = false;
 				this.addPotionEffect(new PotionEffect(MobEffects.REGENERATION, 200, 0));
 			}
+		}
+
+		// (1.20: gossip fades once a day)
+		long gossipNow = this.world.getTotalWorldTime();
+
+		if (this.aeroLastGossipDecay == 0L) {
+			this.aeroLastGossipDecay = gossipNow;
+		} else if (gossipNow >= this.aeroLastGossipDecay + 24000L) {
+			this.aeroGossips.decay();
+			this.aeroLastGossipDecay = gossipNow;
 		}
 
 		super.updateAITasks();
@@ -1506,16 +1621,16 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		compound.setInteger("AeroType", this.aeroType());
 
 		if (this.buyingList != null) {
-			// (saved at full price even while a hero is trading)
-			java.util.Map<MerchantRecipe, Integer> discounted = this.aeroHeroPrices;
-			EntityPlayer customer = this.buyingPlayer;
-			this.aeroResetHeroPrices();
-			compound.setTag("Offers", this.buyingList.getRecipiesAsTags());
-
-			if (discounted != null && customer != null) {
-				this.aeroApplyHeroPrices(customer);
-			}
+			compound.setTag("Offers", this.buyingList.getRecipiesAsTags()); // (base prices: discounts aren't kept)
 		}
+
+		// (1.20's trading XP, restocks and gossip)
+		compound.setInteger("Xp", this.aeroXp);
+		compound.setLong("LastRestock", this.aeroLastRestock);
+		compound.setLong("LastRestockCheckDay", this.aeroLastRestockCheckDay);
+		compound.setInteger("RestocksToday", this.aeroRestocksToday);
+		compound.setLong("LastGossipDecay", this.aeroLastGossipDecay);
+		compound.setTag("Gossips", this.aeroGossips.write());
 
 		NBTTagList nbttaglist = new NBTTagList();
 
@@ -1556,6 +1671,13 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 			NBTTagCompound nbttagcompound = compound.getCompoundTag("Offers");
 			this.buyingList = new MerchantRecipeList(nbttagcompound);
 		}
+
+		this.aeroXp = compound.getInteger("Xp");
+		this.aeroLastRestock = compound.getLong("LastRestock");
+		this.aeroLastRestockCheckDay = compound.getLong("LastRestockCheckDay");
+		this.aeroRestocksToday = compound.getInteger("RestocksToday");
+		this.aeroLastGossipDecay = compound.getLong("LastGossipDecay");
+		this.aeroGossips.read(compound.getTagList("Gossips", 10));
 
 		NBTTagList nbttaglist = compound.getTagList("Inventory", 10);
 
@@ -1634,6 +1756,10 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 	public void setRevengeTarget(@Nullable EntityLivingBase livingBase) {
 		super.setRevengeTarget(livingBase);
 
+		if (livingBase != null && !this.world.isRemote) {
+			this.aeroGossips.add(livingBase.getUniqueID(), AeroGossips.Type.MINOR_NEGATIVE, 25); // (1.20: VILLAGER_HURT)
+		}
+
 		if (this.villageObj != null && livingBase != null) {
 			this.villageObj.addOrRenewAgressor(livingBase);
 
@@ -1663,6 +1789,16 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 			}
 
 			this.aeroReleaseAll(); // (1.20: its bed, bell and job block are free again)
+			Entity murderer = cause.getEntity();
+
+			if (murderer != null) {
+				// (1.20: the villagers who saw it remember the murderer)
+				for (EntityVillager witness : this.world.getEntitiesWithinAABB(EntityVillager.class, this.getEntityBoundingBox().expandXyz(16.0D))) {
+					if (witness != this && witness.canEntityBeSeen(this)) {
+						witness.aeroGossips.add(murderer.getUniqueID(), AeroGossips.Type.MAJOR_NEGATIVE, 25);
+					}
+				}
+			}
 		}
 
 		if (this.villageObj != null) {
@@ -1690,7 +1826,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		this.buyingPlayer = player;
 
 		if (!this.world.isRemote) {
-			this.aeroApplyHeroPrices(player); // (Aero Client, 1.20: Hero of the Village)
+			this.aeroUpdateSpecialPrices(player); // (Aero Client, 1.20: reputation and Hero of the Village)
 		}
 	}
 
@@ -1744,19 +1880,22 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		this.livingSoundTime = -this.getTalkInterval();
 		this.playSound(SoundEvents.ENTITY_VILLAGER_YES, this.getSoundVolume(), this.getSoundPitch());
 		int i = 3 + this.rand.nextInt(4);
+		// (1.20: the villager gets the trade's XP; enough of it and it goes up a level when the trading ends)
+		this.aeroXp += recipe.aeroXp;
+		this.lastBuyingPlayer = this.buyingPlayer != null ? this.buyingPlayer.getName() : null;
+
+		if (this.aeroShouldIncreaseLevel()) {
+			this.timeUntilReset = 40;
+			this.aeroLevelUpPending = true;
+			i += 5;
+		}
 
 		if (recipe.getToolUses() == 1 || this.rand.nextInt(5) == 0) {
-			this.timeUntilReset = 40;
-			this.needsInitilization = true;
 			this.isWillingToMate = true;
+		}
 
-			if (this.buyingPlayer != null) {
-				this.lastBuyingPlayer = this.buyingPlayer.getName();
-			} else {
-				this.lastBuyingPlayer = null;
-			}
-
-			i += 5;
+		if (this.buyingPlayer != null && !this.world.isRemote) {
+			this.aeroGossips.add(this.buyingPlayer.getUniqueID(), AeroGossips.Type.TRADING, 2);
 		}
 
 		if (recipe.getItemToBuy().getItem() == Items.EMERALD) {
@@ -1800,44 +1939,33 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		return this.buyingList;
 	}
 
+	/** 1.20's updateTrades: the job's trades of its level (2 of each level's, at random). */
 	private void populateBuyingList() {
-		List<List<List>> aentityvillager$itradelist = (List<List<List>>) DEFAULT_TRADE_LIST_MAP.get(this.getProfession());
-		int size = aentityvillager$itradelist.size();
-		if (size == 0) {
-			// (jobless villagers and nitwits: no trades)
-			this.careerId = 0;
-			this.careerLevel = 0;
-
-			if (this.buyingList == null) {
-				this.buyingList = new MerchantRecipeList();
-			}
-
-			return;
-		} else if (this.careerId != 0 && this.careerLevel != 0) {
-			++this.careerLevel;
-		} else if (this.aeroKeepCareer) {
-			this.careerLevel = 1;
-		} else {
-			this.careerId = this.rand.nextInt(size) + 1;
-			this.careerLevel = 1;
-		}
-
 		if (this.buyingList == null) {
 			this.buyingList = new MerchantRecipeList();
 		}
 
-		int i = this.careerId - 1;
-		int j = this.careerLevel - 1;
+		int careers = ((List<?>) DEFAULT_TRADE_LIST_MAP.get(this.getProfession())).size();
 
-		if (i >= 0 && i < size) {
-			List<List> aentityvillager$itradelist1 = (List<List>) aentityvillager$itradelist.get(i);
+		if (careers == 0) {
+			// (jobless villagers and nitwits: no trades)
+			this.careerId = 0;
+			this.careerLevel = 0;
+			return;
+		}
 
-			if (j >= 0 && j < aentityvillager$itradelist1.size()) {
-				List<EntityVillager.ITradeList> aentityvillager$itradelist2 = aentityvillager$itradelist1.get(j);
+		if (this.careerId <= 0 || this.careerId > careers) {
+			this.careerId = this.rand.nextInt(careers) + 1;
+		}
 
-				for (EntityVillager.ITradeList entityvillager$itradelist : aentityvillager$itradelist2) {
-					entityvillager$itradelist.func_190888_a(this, this.buyingList, this.rand);
-				}
+		String job = this.aeroCareerName();
+
+		if (this.careerLevel <= 0) {
+			this.careerLevel = 1;
+			this.aeroAddLevelTrades(job, 1);
+		} else if (this.buyingList.isEmpty()) {
+			for (int level = 1; level <= Math.min(this.careerLevel, 5); ++level) {
+				this.aeroAddLevelTrades(job, level);
 			}
 		}
 	}

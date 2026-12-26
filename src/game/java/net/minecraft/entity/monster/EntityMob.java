@@ -188,10 +188,29 @@ public abstract class EntityMob extends EntityCreature implements IMob {
 	/**
 	 * Checks to make sure the light is not too bright where the mob is spawning
 	 */
+	/** Aero Client (1.18): set while a monster spawner asks whether its mob can spawn. */
+	public static boolean aeroFromSpawner;
+
+	/**
+	 * Aero Client (Minecraft 1.18's isDarkEnoughToSpawn): monsters only spawn where the light from blocks is 0
+	 * (any block light in the Nether); sky light still stops them as before, and in the Nether the light test is
+	 * a fixed 7. The zombie, skeleton, spider and cave spider spawners of dungeons and mineshafts spawn up to
+	 * block light 11 (their CustomSpawnRules).
+	 */
 	protected boolean isValidLightLevel() {
 		BlockPos blockpos = new BlockPos(this.posX, this.getEntityBoundingBox().minY, this.posZ);
+		Class<?> c = this.getClass();
+
+		if (aeroFromSpawner && (c == EntityZombie.class || c == EntitySkeleton.class || c == EntitySpider.class
+				|| c == EntityCaveSpider.class)) {
+			return this.world.getLightFor(EnumSkyBlock.BLOCK, blockpos) <= 11;
+		}
+
+		boolean nether = this.world.provider.getDimensionType() == net.minecraft.world.DimensionType.NETHER;
 
 		if (this.world.getLightFor(EnumSkyBlock.SKY, blockpos) > this.rand.nextInt(32)) {
+			return false;
+		} else if (!nether && this.world.getLightFor(EnumSkyBlock.BLOCK, blockpos) > 0) {
 			return false;
 		} else {
 			int i = this.world.getLightFromNeighbors(blockpos);
@@ -203,7 +222,7 @@ public abstract class EntityMob extends EntityCreature implements IMob {
 				this.world.setSkylightSubtracted(j);
 			}
 
-			return i <= this.rand.nextInt(8);
+			return i <= (nether ? 7 : this.rand.nextInt(8));
 		}
 	}
 

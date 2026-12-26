@@ -703,6 +703,7 @@
   "gui/container/loom": "gui/container/loom",
   "gui/container/smithing": "gui/container/smithing",
   "gui/container/stonecutter": "gui/container/stonecutter",
+  "gui/container/villager2": "gui/container/villager2",
   "gui/hanging_signs/acacia": "gui/hanging_signs/acacia",
   "gui/hanging_signs/bamboo": "gui/hanging_signs/bamboo",
   "gui/hanging_signs/birch": "gui/hanging_signs/birch",

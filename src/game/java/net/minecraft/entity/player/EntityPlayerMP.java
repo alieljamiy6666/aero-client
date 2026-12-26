@@ -886,12 +886,28 @@ public class EntityPlayerMP extends EntityPlayer implements IContainerListener {
 		ITextComponent itextcomponent = villager.getDisplayName();
 		this.connection.sendPacket(new SPacketOpenWindow(this.currentWindowId, "minecraft:villager", itextcomponent,
 				iinventory.getSizeInventory()));
+		this.aeroSendTrades(villager);
+	}
+
+	/**
+	 * Sends a merchant's trades to this player's trade screen (1.12's MC|TrList, then 1.20's level, XP and
+	 * prices for this client's 1.20 screen).
+	 */
+	public void aeroSendTrades(IMerchant villager) {
 		MerchantRecipeList merchantrecipelist = villager.getRecipes(this);
 
 		if (merchantrecipelist != null) {
 			PacketBuffer packetbuffer = new PacketBuffer(Unpooled.buffer());
-			packetbuffer.writeInt(this.currentWindowId);
+			packetbuffer.writeInt(this.openContainer.windowId);
 			merchantrecipelist.writeToBuf(packetbuffer);
+
+			if (villager instanceof net.minecraft.entity.passive.EntityVillager) {
+				net.minecraft.entity.passive.EntityVillager v = (net.minecraft.entity.passive.EntityVillager) villager;
+				merchantrecipelist.aeroWriteExtras(packetbuffer, v.aeroTradeLevel(), v.aeroXp, true, true);
+			} else {
+				merchantrecipelist.aeroWriteExtras(packetbuffer, 0, 0, false, false);
+			}
+
 			this.connection.sendPacket(new SPacketCustomPayload("MC|TrList", packetbuffer));
 		}
 	}

@@ -47,6 +47,10 @@ public class NpcMerchant implements IMerchant {
 
 	public void useRecipe(MerchantRecipe recipe) {
 		recipe.incrementToolUses();
+
+		if (this.recipeList != null && this.recipeList.aeroInfo) {
+			this.recipeList.aeroXp += recipe.aeroXp; // (1.20: the XP bar moves at once)
+		}
 	}
 
 	/**

@@ -1392,6 +1392,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 
 				if (container instanceof ContainerMerchant) {
 					((ContainerMerchant) container).setCurrentRecipeIndex(k);
+					((ContainerMerchant) container).aeroTryMoveItems(k); // (1.20: the payment moved in from the inventory)
 				}
 			} catch (Exception exception5) {
 				LOGGER.error("Couldn't select trade", (Throwable) exception5);

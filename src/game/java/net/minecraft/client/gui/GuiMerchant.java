@@ -2,9 +2,8 @@ package net.minecraft.client.gui;
 
 import io.netty.buffer.Unpooled;
 import java.io.IOException;
-
+import net.lax1dude.eaglercraft.Mouse;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
@@ -15,238 +14,344 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.network.play.client.CPacketCustomPayload;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.village.MerchantRecipe;
 import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
+/**
+ * Aero Client (Minecraft 1.20): 1.20's MerchantScreen. The trades are listed on the left (7 at a time, with
+ * a scroll bar); picking one fills the payment slots. The title has the villager's level (Novice to Master)
+ * and an XP bar shows how far it is to the next one, with the picked trade's XP. A trade that's out of stock
+ * is crossed out, and a discounted price shows the usual price struck through.
+ */
 public class GuiMerchant extends GuiContainer {
-	private static final Logger LOGGER = LogManager.getLogger();
+	private static final ResourceLocation VILLAGER_LOCATION = new ResourceLocation("textures/gui/container/villager2.png");
+	private static final int TEX_W = 512, TEX_H = 256;
+	private static final int NUMBER_OF_OFFER_BUTTONS = 7;
 
-	/** The GUI texture for the villager merchant GUI. */
-	private static final ResourceLocation MERCHANT_GUI_TEXTURE = new ResourceLocation(
-			"textures/gui/container/villager.png");
-
-	/** The current IMerchant instance in use for this specific merchant. */
 	private final IMerchant merchant;
-
-	/** The button which proceeds to the next available merchant recipe. */
-	private GuiMerchant.MerchantButton nextButton;
-
-	/** Returns to the previous Merchant recipe if one is applicable. */
-	private GuiMerchant.MerchantButton previousButton;
-
-	/**
-	 * The integer value corresponding to the currently selected merchant recipe.
-	 */
-	private int selectedMerchantRecipe;
-
-	/** The chat component utilized by this GuiMerchant instance. */
 	private final ITextComponent chatComponent;
+	/** The picked trade. */
+	private int shopItem;
+	private final TradeOfferButton[] tradeOfferButtons = new TradeOfferButton[NUMBER_OF_OFFER_BUTTONS];
+	private int scrollOff;
+	private boolean isDragging;
 
-	public GuiMerchant(InventoryPlayer p_i45500_1_, IMerchant p_i45500_2_, World worldIn) {
-		super(new ContainerMerchant(p_i45500_1_, p_i45500_2_, worldIn));
-		this.merchant = p_i45500_2_;
-		this.chatComponent = p_i45500_2_.getDisplayName();
+	public GuiMerchant(InventoryPlayer playerInventory, IMerchant merchant, World worldIn) {
+		super(new ContainerMerchant(playerInventory, merchant, worldIn));
+		this.merchant = merchant;
+		this.chatComponent = merchant.getDisplayName();
+		this.xSize = 276;
+		this.ySize = 166;
 	}
 
-	/**
-	 * Adds the buttons (and other controls) to the screen in question. Called when
-	 * the GUI is displayed and when the window resizes, the buttonList is cleared
-	 * beforehand.
-	 */
 	public void initGui() {
 		super.initGui();
 		int i = (this.width - this.xSize) / 2;
 		int j = (this.height - this.ySize) / 2;
-		this.nextButton = (GuiMerchant.MerchantButton) this
-				.addButton(new GuiMerchant.MerchantButton(1, i + 120 + 27, j + 24 - 1, true));
-		this.previousButton = (GuiMerchant.MerchantButton) this
-				.addButton(new GuiMerchant.MerchantButton(2, i + 36 - 19, j + 24 - 1, false));
-		this.nextButton.enabled = false;
-		this.previousButton.enabled = false;
-	}
+		int k = j + 16 + 2;
 
-	/**
-	 * Draw the foreground layer for the GuiContainer (everything in front of the
-	 * items)
-	 */
-	protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-		String s = this.chatComponent.getUnformattedText();
-		this.fontRendererObj.drawString(s, this.xSize / 2 - this.fontRendererObj.getStringWidth(s) / 2, 6, 4210752);
-		this.fontRendererObj.drawString(I18n.format("container.inventory"), 8, this.ySize - 96 + 2, 4210752);
-	}
-
-	/**
-	 * Called from the main game loop to update the screen.
-	 */
-	public void updateScreen() {
-		super.updateScreen();
-		MerchantRecipeList merchantrecipelist = this.merchant.getRecipes(this.mc.player);
-
-		if (merchantrecipelist != null) {
-			this.nextButton.enabled = this.selectedMerchantRecipe < merchantrecipelist.size() - 1;
-			this.previousButton.enabled = this.selectedMerchantRecipe > 0;
+		for (int l = 0; l < NUMBER_OF_OFFER_BUTTONS; ++l) {
+			this.tradeOfferButtons[l] = (TradeOfferButton) this.addButton(new TradeOfferButton(100 + l, i + 5, k, l));
+			k += 20;
 		}
 	}
 
-	/**
-	 * Called by the controls from the buttonList when activated. (Mouse pressed for
-	 * buttons)
-	 */
+	private MerchantRecipeList offers() {
+		return this.merchant.getRecipes(this.mc.player);
+	}
+
+	public int aeroSelectedTrade() {
+		return this.shopItem;
+	}
+
+	public int aeroScroll() {
+		return this.scrollOff;
+	}
+
+	/** 1.20's postButtonClick: the trade is picked here and on the server (which fills the payment slots). */
+	private void postButtonClick() {
+		((ContainerMerchant) this.inventorySlots).setCurrentRecipeIndex(this.shopItem);
+		PacketBuffer packetbuffer = new PacketBuffer(Unpooled.buffer());
+		packetbuffer.writeInt(this.shopItem);
+		this.mc.getConnection().sendPacket(new CPacketCustomPayload("MC|TrSel", packetbuffer));
+	}
+
+	/** Picks a trade, as a click on it in the list would. */
+	public void aeroPick(int index) {
+		this.shopItem = index;
+		this.postButtonClick();
+	}
+
 	protected void actionPerformed(GuiButton button) throws IOException {
-		boolean flag = false;
-
-		if (button == this.nextButton) {
-			++this.selectedMerchantRecipe;
-			MerchantRecipeList merchantrecipelist = this.merchant.getRecipes(this.mc.player);
-
-			if (merchantrecipelist != null && this.selectedMerchantRecipe >= merchantrecipelist.size()) {
-				this.selectedMerchantRecipe = merchantrecipelist.size() - 1;
-			}
-
-			flag = true;
-		} else if (button == this.previousButton) {
-			--this.selectedMerchantRecipe;
-
-			if (this.selectedMerchantRecipe < 0) {
-				this.selectedMerchantRecipe = 0;
-			}
-
-			flag = true;
-		}
-
-		if (flag) {
-			((ContainerMerchant) this.inventorySlots).setCurrentRecipeIndex(this.selectedMerchantRecipe);
-			PacketBuffer packetbuffer = new PacketBuffer(Unpooled.buffer());
-			packetbuffer.writeInt(this.selectedMerchantRecipe);
-			this.mc.getConnection().sendPacket(new CPacketCustomPayload("MC|TrSel", packetbuffer));
+		if (button instanceof TradeOfferButton) {
+			this.shopItem = ((TradeOfferButton) button).index + this.scrollOff;
+			this.postButtonClick();
 		}
 	}
 
-	/**
-	 * Draws the background layer of this container (behind the items).
-	 */
+	protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
+		MerchantRecipeList offers = this.offers();
+		int level = offers == null || !offers.aeroInfo ? 0 : offers.aeroLevel;
+		String title = this.chatComponent.getFormattedText();
+
+		if (level > 0 && level <= 5 && offers.aeroShowProgress) {
+			title = title + " - " + I18n.format("merchant.level." + level);
+		}
+
+		this.fontRendererObj.drawString(title, 49 + this.xSize / 2 - this.fontRendererObj.getStringWidth(title) / 2, 6, 4210752);
+		this.fontRendererObj.drawString(I18n.format("container.inventory"), 107, this.ySize - 94, 4210752);
+		String trades = I18n.format("merchant.trades");
+		this.fontRendererObj.drawString(trades, 5 - this.fontRendererObj.getStringWidth(trades) / 2 + 48, 6, 4210752);
+	}
+
 	protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-		this.mc.getTextureManager().bindTexture(MERCHANT_GUI_TEXTURE);
+		this.mc.getTextureManager().bindTexture(VILLAGER_LOCATION);
 		int i = (this.width - this.xSize) / 2;
 		int j = (this.height - this.ySize) / 2;
-		this.drawTexturedModalRect(i, j, 0, 0, this.xSize, this.ySize);
-		MerchantRecipeList merchantrecipelist = this.merchant.getRecipes(this.mc.player);
+		drawModalRectWithCustomSizedTexture(i, j, 0.0F, 0.0F, this.xSize, this.ySize, TEX_W, TEX_H);
+		MerchantRecipeList offers = this.offers();
 
-		if (merchantrecipelist != null && !merchantrecipelist.isEmpty()) {
-			int k = this.selectedMerchantRecipe;
+		if (offers != null && !offers.isEmpty()) {
+			int k = this.shopItem;
 
-			if (k < 0 || k >= merchantrecipelist.size()) {
+			if (k < 0 || k >= offers.size()) {
 				return;
 			}
 
-			MerchantRecipe merchantrecipe = (MerchantRecipe) merchantrecipelist.get(k);
-
-			if (merchantrecipe.isRecipeDisabled()) {
-				this.mc.getTextureManager().bindTexture(MERCHANT_GUI_TEXTURE);
-				GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-				GlStateManager.disableLighting();
-				this.drawTexturedModalRect(this.guiLeft + 83, this.guiTop + 21, 212, 0, 28, 21);
-				this.drawTexturedModalRect(this.guiLeft + 83, this.guiTop + 51, 212, 0, 28, 21);
+			if (((MerchantRecipe) offers.get(k)).isRecipeDisabled()) {
+				drawModalRectWithCustomSizedTexture(this.guiLeft + 83 + 99, this.guiTop + 35, 311.0F, 0.0F, 28, 21, TEX_W, TEX_H);
 			}
 		}
 	}
 
-	/**
-	 * Draws the screen and all the components in it.
-	 */
-	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		this.drawDefaultBackground();
-		super.drawScreen(mouseX, mouseY, partialTicks);
-		MerchantRecipeList merchantrecipelist = this.merchant.getRecipes(this.mc.player);
+	private void renderProgressBar(int x, int y, MerchantRecipe offer, MerchantRecipeList offers) {
+		int level = offers.aeroLevel;
+		int xp = offers.aeroXp;
 
-		if (merchantrecipelist != null && !merchantrecipelist.isEmpty()) {
-			int i = (this.width - this.xSize) / 2;
-			int j = (this.height - this.ySize) / 2;
-			int k = this.selectedMerchantRecipe;
-			MerchantRecipe merchantrecipe = (MerchantRecipe) merchantrecipelist.get(k);
-			ItemStack itemstack = merchantrecipe.getItemToBuy();
-			ItemStack itemstack1 = merchantrecipe.getSecondItemToBuy();
-			ItemStack itemstack2 = merchantrecipe.getItemToSell();
-			GlStateManager.pushMatrix();
-			RenderHelper.enableGUIStandardItemLighting();
-			GlStateManager.disableLighting();
-			GlStateManager.enableRescaleNormal();
-			GlStateManager.enableColorMaterial();
-			GlStateManager.enableLighting();
-			this.itemRender.zLevel = 100.0F;
-			this.itemRender.renderItemAndEffectIntoGUI(itemstack, i + 36, j + 24);
-			this.itemRender.renderItemOverlays(this.fontRendererObj, itemstack, i + 36, j + 24);
+		if (level < 5) {
+			this.mc.getTextureManager().bindTexture(VILLAGER_LOCATION);
+			drawModalRectWithCustomSizedTexture(x + 136, y + 16, 0.0F, 186.0F, 102, 5, TEX_W, TEX_H);
+			int min = net.minecraft.entity.passive.AeroTrades.minXp(level);
 
-			if (!itemstack1.func_190926_b()) {
-				this.itemRender.renderItemAndEffectIntoGUI(itemstack1, i + 62, j + 24);
-				this.itemRender.renderItemOverlays(this.fontRendererObj, itemstack1, i + 62, j + 24);
+			if (xp >= min && level >= 1) {
+				float f = 100.0F / (float) (net.minecraft.entity.passive.AeroTrades.maxXp(level) - min);
+				int done = Math.min(MathHelper.floor(f * (float) (xp - min)), 100);
+				drawModalRectWithCustomSizedTexture(x + 136, y + 16, 0.0F, 191.0F, done + 1, 5, TEX_W, TEX_H);
+				int future = offer.aeroXp;
+
+				if (future > 0) {
+					int w = Math.min(MathHelper.floor((float) future * f), 100 - done);
+					drawModalRectWithCustomSizedTexture(x + 136 + done + 1, y + 16 + 1, 2.0F, 182.0F, w, 3, TEX_W, TEX_H);
+				}
+			}
+		}
+	}
+
+	private void renderScroller(int x, int y, MerchantRecipeList offers) {
+		int i = offers.size() + 1 - NUMBER_OF_OFFER_BUTTONS;
+		this.mc.getTextureManager().bindTexture(VILLAGER_LOCATION);
+
+		if (i > 1) {
+			int j = 139 - (27 + (i - 1) * 139 / i);
+			int k = 1 + j / i + 139 / i;
+			int top = Math.min(113, this.scrollOff * k);
+
+			if (this.scrollOff == i - 1) {
+				top = 113;
 			}
 
-			this.itemRender.renderItemAndEffectIntoGUI(itemstack2, i + 120, j + 24);
-			this.itemRender.renderItemOverlays(this.fontRendererObj, itemstack2, i + 120, j + 24);
+			drawModalRectWithCustomSizedTexture(x + 94, y + 18 + top, 0.0F, 199.0F, 6, 27, TEX_W, TEX_H);
+		} else {
+			drawModalRectWithCustomSizedTexture(x + 94, y + 18, 6.0F, 199.0F, 6, 27, TEX_W, TEX_H);
+		}
+	}
+
+	private void renderItem(ItemStack stack, int x, int y, String text) {
+		RenderHelper.enableGUIStandardItemLighting();
+		GlStateManager.enableDepth();
+		this.itemRender.renderItemAndEffectIntoGUI(stack, x, y);
+		this.itemRender.renderItemOverlayIntoGUI(this.fontRendererObj, stack, x, y, text);
+		RenderHelper.disableStandardItemLighting();
+	}
+
+	/** 1.20's renderAndDecorateCostA: a changed price shows the usual one struck through, then the new one. */
+	private void renderCostA(ItemStack real, int base, int x, int y) {
+		RenderHelper.enableGUIStandardItemLighting();
+		GlStateManager.enableDepth();
+		this.itemRender.renderItemAndEffectIntoGUI(real, x, y);
+
+		if (base < 0 || base == real.func_190916_E()) {
+			this.itemRender.renderItemOverlayIntoGUI(this.fontRendererObj, real, x, y, null);
+			RenderHelper.disableStandardItemLighting();
+		} else {
+			ItemStack shown = real.copy();
+			shown.func_190920_e(base);
+			this.itemRender.renderItemOverlayIntoGUI(this.fontRendererObj, shown, x, y, base == 1 ? "1" : null);
+			this.itemRender.renderItemOverlayIntoGUI(this.fontRendererObj, real, x + 14, y, real.func_190916_E() == 1 ? "1" : null);
+			RenderHelper.disableStandardItemLighting();
+			GlStateManager.disableDepth();
+			GlStateManager.disableLighting();
+			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+			this.mc.getTextureManager().bindTexture(VILLAGER_LOCATION);
+			drawModalRectWithCustomSizedTexture(x + 7, y + 12, 0.0F, 176.0F, 9, 2, TEX_W, TEX_H);
+			GlStateManager.enableDepth();
+		}
+	}
+
+	private void renderButtonArrows(MerchantRecipe offer, int x, int y) {
+		GlStateManager.disableDepth();
+		GlStateManager.disableLighting();
+		GlStateManager.enableBlend();
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		this.mc.getTextureManager().bindTexture(VILLAGER_LOCATION);
+		drawModalRectWithCustomSizedTexture(x + 5 + 35 + 20, y + 3, offer.isRecipeDisabled() ? 25.0F : 15.0F, 171.0F, 10, 9, TEX_W, TEX_H);
+		GlStateManager.enableDepth();
+	}
+
+	private boolean canScroll(int size) {
+		return size > NUMBER_OF_OFFER_BUTTONS;
+	}
+
+	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+		MerchantRecipeList offers = this.offers();
+
+		for (TradeOfferButton b : this.tradeOfferButtons) {
+			b.visible = offers != null && b.index < offers.size();
+		}
+
+		this.drawDefaultBackground();
+		super.drawScreen(mouseX, mouseY, partialTicks);
+
+		if (offers != null && !offers.isEmpty()) {
+			int i = (this.width - this.xSize) / 2;
+			int j = (this.height - this.ySize) / 2;
+			int k = j + 16 + 1;
+			int l = i + 5 + 5;
+			GlStateManager.pushMatrix();
+			GlStateManager.disableLighting();
+			GlStateManager.disableDepth();
+			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+			this.renderScroller(i, j, offers);
+			this.itemRender.zLevel = 100.0F;
+			int index = 0;
+
+			for (MerchantRecipe offer : offers) {
+				if (this.canScroll(offers.size()) && (index < this.scrollOff || index >= NUMBER_OF_OFFER_BUTTONS + this.scrollOff)) {
+					++index;
+				} else {
+					int y = k + 2;
+					this.renderCostA(offer.getItemToBuy(), offer.aeroShownBase, l, y);
+					ItemStack b = offer.getSecondItemToBuy();
+
+					if (!b.func_190926_b()) {
+						this.renderItem(b, i + 5 + 35, y, null);
+					}
+
+					this.renderButtonArrows(offer, i, y);
+					this.renderItem(offer.getItemToSell(), i + 5 + 68, y, null);
+					k += 20;
+					++index;
+				}
+			}
+
 			this.itemRender.zLevel = 0.0F;
 			GlStateManager.disableLighting();
+			GlStateManager.disableDepth();
+			MerchantRecipe selected = (MerchantRecipe) offers.get(MathHelper.clamp(this.shopItem, 0, offers.size() - 1));
 
-			if (this.isPointInRegion(36, 24, 16, 16, mouseX, mouseY) && !itemstack.func_190926_b()) {
-				this.renderToolTip(itemstack, mouseX, mouseY);
-			} else if (!itemstack1.func_190926_b() && this.isPointInRegion(62, 24, 16, 16, mouseX, mouseY)
-					&& !itemstack1.func_190926_b()) {
-				this.renderToolTip(itemstack1, mouseX, mouseY);
-			} else if (!itemstack2.func_190926_b() && this.isPointInRegion(120, 24, 16, 16, mouseX, mouseY)
-					&& !itemstack2.func_190926_b()) {
-				this.renderToolTip(itemstack2, mouseX, mouseY);
-			} else if (merchantrecipe.isRecipeDisabled() && (this.isPointInRegion(83, 21, 28, 21, mouseX, mouseY)
-					|| this.isPointInRegion(83, 51, 28, 21, mouseX, mouseY))) {
+			if (offers.aeroInfo && offers.aeroShowProgress) {
+				GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+				this.renderProgressBar(i, j, selected, offers);
+			}
+
+			if (selected.isRecipeDisabled() && this.isPointInRegion(186, 35, 22, 21, mouseX, mouseY) && offers.aeroCanRestock) {
 				this.drawCreativeTabHoveringText(I18n.format("merchant.deprecated"), mouseX, mouseY);
 			}
 
+			for (TradeOfferButton b : this.tradeOfferButtons) {
+				if (b.visible && mouseX >= b.xPosition && mouseY >= b.yPosition && mouseX < b.xPosition + b.width
+						&& mouseY < b.yPosition + b.height && offers.size() > b.index + this.scrollOff) {
+					MerchantRecipe offer = (MerchantRecipe) offers.get(b.index + this.scrollOff);
+
+					if (mouseX < b.xPosition + 20) {
+						this.renderToolTip(offer.getItemToBuy(), mouseX, mouseY);
+					} else if (mouseX < b.xPosition + 50 && mouseX > b.xPosition + 30) {
+						if (!offer.getSecondItemToBuy().func_190926_b()) {
+							this.renderToolTip(offer.getSecondItemToBuy(), mouseX, mouseY);
+						}
+					} else if (mouseX > b.xPosition + 65) {
+						this.renderToolTip(offer.getItemToSell(), mouseX, mouseY);
+					}
+				}
+			}
+
 			GlStateManager.popMatrix();
-			GlStateManager.enableLighting();
 			GlStateManager.enableDepth();
-			RenderHelper.enableStandardItemLighting();
 		}
 
 		this.func_191948_b(mouseX, mouseY);
+	}
+
+	public void handleMouseInput() throws IOException {
+		super.handleMouseInput();
+		int d = Mouse.getEventDWheel();
+		MerchantRecipeList offers = this.offers();
+
+		if (d != 0 && offers != null && this.canScroll(offers.size())) {
+			int max = offers.size() - NUMBER_OF_OFFER_BUTTONS;
+			this.scrollOff = MathHelper.clamp(this.scrollOff - (d > 0 ? 1 : -1), 0, max);
+		}
+	}
+
+	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+		this.isDragging = false;
+		MerchantRecipeList offers = this.offers();
+		int i = (this.width - this.xSize) / 2;
+		int j = (this.height - this.ySize) / 2;
+
+		if (offers != null && this.canScroll(offers.size()) && mouseX > i + 94 && mouseX < i + 94 + 6 && mouseY > j + 18
+				&& mouseY <= j + 18 + 139 + 1) {
+			this.isDragging = true;
+		}
+
+		super.mouseClicked(mouseX, mouseY, mouseButton);
+	}
+
+	protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
+		MerchantRecipeList offers = this.offers();
+
+		if (this.isDragging && offers != null) {
+			int j = this.guiTop + 18;
+			int k = j + 139;
+			int l = offers.size() - NUMBER_OF_OFFER_BUTTONS;
+			float f = ((float) mouseY - (float) j - 13.5F) / ((float) (k - j) - 27.0F);
+			f = f * (float) l + 0.5F;
+			this.scrollOff = MathHelper.clamp((int) f, 0, l);
+		} else {
+			super.mouseClickMove(mouseX, mouseY, clickedMouseButton, timeSinceLastClick);
+		}
+	}
+
+	protected void mouseReleased(int mouseX, int mouseY, int state) {
+		this.isDragging = false;
+		super.mouseReleased(mouseX, mouseY, state);
 	}
 
 	public IMerchant getMerchant() {
 		return this.merchant;
 	}
 
-	static class MerchantButton extends GuiButton {
-		private final boolean forward;
+	/** A row of the list: the trade's items are drawn over it by the screen. */
+	static class TradeOfferButton extends GuiButton {
+		final int index;
 
-		public MerchantButton(int buttonID, int x, int y, boolean p_i1095_4_) {
-			super(buttonID, x, y, 12, 19, "");
-			this.forward = p_i1095_4_;
-		}
-
-		public void func_191745_a(Minecraft p_191745_1_, int p_191745_2_, int p_191745_3_, float p_191745_4_) {
-			if (this.visible) {
-				p_191745_1_.getTextureManager().bindTexture(GuiMerchant.MERCHANT_GUI_TEXTURE);
-				GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-				boolean flag = p_191745_2_ >= this.xPosition && p_191745_3_ >= this.yPosition
-						&& p_191745_2_ < this.xPosition + this.width && p_191745_3_ < this.yPosition + this.height;
-				int i = 0;
-				int j = 176;
-
-				if (!this.enabled) {
-					j += this.width * 2;
-				} else if (flag) {
-					j += this.width;
-				}
-
-				if (!this.forward) {
-					i += this.height;
-				}
-
-				this.drawTexturedModalRect(this.xPosition, this.yPosition, j, i, this.width, this.height);
-			}
+		TradeOfferButton(int id, int x, int y, int index) {
+			super(id, x, y, 88, 20, "");
+			this.index = index;
 		}
 	}
 }
