@@ -101,12 +101,15 @@ public final class EditProject {
 		this.tracks.get(kind).sort((a, b) -> Integer.compare(a.tick, b.tick));
 	}
 
-	/** Moves a keyframe in time; if another one is already there, that one goes. */
+	/** Moves a keyframe in time (while it's dragged, it can pass over others; see {@link #dropped}). */
 	public void move(int kind, Key k, int tick) {
-		List<Key> t = this.tracks.get(kind);
-		t.removeIf(o -> o != k && o.tick == tick);
 		k.tick = tick;
 		sort(kind);
+	}
+
+	/** A dragged keyframe was let go: if another one is at the same moment, it replaces that one. */
+	public void dropped(int kind, Key k) {
+		this.tracks.get(kind).removeIf(o -> o != k && o.tick == k.tick);
 	}
 
 	/** Which track a keyframe is on, or -1. */

@@ -248,6 +248,9 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 		case EditProject.SPEED:
 			return new double[] { v != null ? v[0] : ReplayViewer.speed() };
 		case EditProject.CUTS: // the camera you're using now, with its settings
+			if (ReplayViewer.camera() == ReplayViewer.CAM_TRACK) {
+				return ReplayViewer.lookAtSpot(); // (Look At: where it stands now)
+			}
 			return new double[] { ReplayViewer.camera(), ReplayViewer.camDistance, ReplayViewer.camHeight, ReplayViewer.camTurn,
 					ReplayViewer.orbitSpeed };
 		default:
@@ -360,7 +363,7 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 		}
 	}
 
-	/** Opens a side panel tab (0 Players, 1 Visuals, 2 Keyframe) or a window (0 none, 1 Export, 2 Help). */
+	/** Opens a side panel tab (0 Players, 1 Visuals, 2 Camera, 3 Keyframe) or a window (0 none, 1 Export, 2 Help). */
 	public void show(int tab, int window) {
 		this.sideTab = tab;
 		this.popup = window;
@@ -368,6 +371,17 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 
 	public void exit() {
 		this.mc.displayGuiScreen(this.parent);
+	}
+
+	/** Self-test: what a click here would do (its tip), or null. */
+	public String testTipAt(float x, float y) {
+		Zone z = zoneAt(x, y);
+		return z == null ? null : z.tip == null ? "" : z.tip;
+	}
+
+	/** Self-test: scroll the side panel. */
+	public void testScrollSide(float by) {
+		this.sideScroll = by;
 	}
 
 	// ---------------- keys ----------------
@@ -477,7 +491,7 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 
 	/** The free camera flies with W A S D, E or R up, Q or F down (Ctrl: faster), smoothly every frame. */
 	private void flyFree(float dt) {
-		if (ReplayViewer.camera() != ReplayViewer.CAM_FREE || this.popup != 0 || ReplayEditor.exporting()) {
+		if (!flies() || this.popup != 0 || ReplayEditor.exporting()) {
 			return;
 		}
 		float fw = (Keyboard.isKeyDown(17) ? 1 : 0) - (Keyboard.isKeyDown(31) ? 1 : 0);
@@ -492,6 +506,11 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 		ReplayEditor.cameraMovedByHand();
 		float s = this.flySpeed * dt * (Keyboard.isKeyDown(29) ? 3.0F : 1.0F);
 		ReplayViewer.moveCamera(fw * s, -st * s, up * s);
+	}
+
+	/** The cameras you can fly: Free, and Look At (it keeps looking at them while it moves). */
+	private static boolean flies() {
+		return ReplayViewer.camera() == ReplayViewer.CAM_FREE || ReplayViewer.camera() == ReplayViewer.CAM_TRACK;
 	}
 
 	// ---------------- mouse ----------------
@@ -700,6 +719,9 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 
 	@Override
 	protected void mouseReleased(int mouseX, int mouseY, int state) {
+		if (this.drag == KEY && this.dragMoved && this.dragKey != null && project() != null) {
+			project().dropped(this.dragKind, this.dragKey); // (only where it's let go does it replace another)
+		}
 		this.drag = NONE;
 		this.dragKey = null;
 		this.dragZone = null;
@@ -717,9 +739,11 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 			zoom(1.0D / Math.max(0.5F, Math.min(2.0F, factor)), x >= this.laneX ? xToTick(x) : ReplayViewer.time());
 		} else if (ReplayViewer.camera() == ReplayViewer.CAM_AROUND) {
 			PhotoMode.zoom((1.0F - factor) * 6.0F);
-		} else if (ReplayViewer.camera() == ReplayViewer.CAM_FREE) {
+		} else if (flies()) {
 			this.flySpeed = clamp(this.flySpeed * factor, 1.0F, 40.0F);
 		} else if (ReplayViewer.camera() >= ReplayViewer.CAM_ORBIT) {
+			// 5. (like the mouse wheel: you're steering it now, so Camera Cuts let go until you play or seek)
+			ReplayEditor.cameraMovedByHand();
 			ReplayViewer.camDistance = clamp(ReplayViewer.camDistance / factor, 1.5F, maxDistance());
 		}
 	}
@@ -752,7 +776,7 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 		}
 		if (ReplayViewer.camera() == ReplayViewer.CAM_AROUND) {
 			PhotoMode.zoom(wheel > 0 ? -0.4F : 0.4F);
-		} else if (ReplayViewer.camera() == ReplayViewer.CAM_FREE) {
+		} else if (flies()) {
 			this.flySpeed = clamp(this.flySpeed * (wheel > 0 ? 1.25F : 0.8F), 1.0F, 40.0F);
 			say("Fly speed: " + Math.round(this.flySpeed) + " blocks a second");
 		} else if (ReplayViewer.camera() >= ReplayViewer.CAM_ORBIT && ReplayViewer.camera() != ReplayViewer.CAM_TRACK) {
@@ -984,14 +1008,16 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 				"Pick a camera (C)"));
 		this.fontRendererObj.drawString(cam, 9, (int) this.menuH + 7, ReplayViewer.pathDriving() ? Theme.accentLight : Theme.text);
 		boolean touch = net.aeroclient.input.TouchInput.touchMode();
-		String hint = ReplayViewer.camera() == ReplayViewer.CAM_FREE
+		String hint = ReplayViewer.camera() == ReplayViewer.CAM_TRACK
+				? (touch ? "Hold the buttons to move it  -  it keeps looking at them" : "W A S D, E, Q: move it  -  it keeps looking at them")
+				: ReplayViewer.camera() == ReplayViewer.CAM_FREE
 				? (touch ? "Drag to look  -  hold the buttons to fly  -  pinch: speed" : "Drag to look  -  W A S D, E up, Q down  -  scroll: speed")
 				: touch ? "Drag to look  -  + Camera Keyframe adds one" : "Drag to look  -  K: add camera keyframe";
 		if (this.vw > this.fontRendererObj.getStringWidth(hint) + 24 && !ReplayViewer.pathDriving() && !ReplayPov.hudShown()) {
 			RenderUtil.roundedRect(4, this.tlY - 17, this.fontRendererObj.getStringWidth(hint) + 10, 13, 5, 0x77101318);
 			this.fontRendererObj.drawString(hint, 9, (int) this.tlY - 14, Theme.textFaded);
 		}
-		if (net.aeroclient.input.TouchInput.touchMode() && ReplayViewer.camera() == ReplayViewer.CAM_FREE) {
+		if (net.aeroclient.input.TouchInput.touchMode() && flies()) {
 			drawFlyPad();
 		}
 		if (this.flash != null && System.currentTimeMillis() < this.flashUntil) {
@@ -1067,6 +1093,7 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 			tx += tw;
 		}
 		float cy = y + 21;
+		int firstZone = this.zones.size();
 		RenderUtil.pushClip(x, cy - 1, x + w, y + h);
 		// tabs taller than the panel scroll (mouse wheel, or drag an empty spot)
 		this.contentBottom = cy;
@@ -1088,12 +1115,27 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 			break;
 		}
 		RenderUtil.popClip();
+		clipZones(firstZone, y + 20, y + h);
 		float overflow = this.sideTab == 0 ? 0 : this.contentBottom + this.sideScroll - (y + h) + 4;
 		this.sideScroll = Math.max(0, Math.min(this.sideScroll, Math.max(0, overflow)));
 		if (overflow > 0 && this.sideTab != 0) { // a little bar shows there's more
 			float barH = Math.max(10, (h - 21) * (h - 21) / (h - 21 + overflow));
 			float barY = y + 21 + (h - 21 - barH) * (this.sideScroll / overflow);
 			RenderUtil.roundedRect(x + w - 3, barY, 2, barH, 1, 0x88FFFFFF);
+		}
+	}
+
+	/** Click areas made since {@code from} only count where they can be seen (between top and bottom). */
+	private void clipZones(int from, float top, float bottom) {
+		for (int i = this.zones.size() - 1; i >= from; i--) {
+			Zone z = this.zones.get(i);
+			if (z.y1 <= top || z.y0 >= bottom) {
+				this.zones.remove(i);
+			} else if (z.y0 < top || z.y1 > bottom) {
+				Zone c = new Zone(z.x0, Math.max(top, z.y0), z.x1, Math.min(bottom, z.y1), z.click, z.drag, z.tip);
+				c.hold = z.hold;
+				this.zones.set(i, c);
+			}
 		}
 	}
 
@@ -1213,10 +1255,8 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 			ry = slider(x + 6, ry, w - 12, "Fly Speed " + Math.round(this.flySpeed), this.flySpeed, 1, 40, null,
 					v -> this.flySpeed = (float) v, mouseX, mouseY);
 		}
-		if (ry + 14 < bottom) {
-			smallButton(x + 4, ry, w - 8, 12, "+ Cut to This Camera Here", mouseX, mouseY, true, () -> addKey(EditProject.CUTS, now()),
-					"Add a Camera Cuts keyframe: the video switches to this camera at the playhead");
-		}
+		smallButton(x + 4, ry, w - 8, 12, "+ Cut to This Camera Here", mouseX, mouseY, true, () -> addKey(EditProject.CUTS, now()),
+				"Add a Camera Cuts keyframe: the video switches to this camera at the playhead");
 	}
 
 	private void drawVisuals(float x, float y, float w, int mouseX, int mouseY) {
@@ -1339,6 +1379,10 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 
 	/** A Camera Cuts keyframe: which camera the video switches to here, and its settings. */
 	private void drawCutKey(Key k, float x, float y, float w, int mouseX, int mouseY) {
+		if (project().has(EditProject.CAMERA)) { // the camera path wins over cuts
+			y = wrapped("Camera keyframes are in charge: turn them off (the eye on the Camera track) to use cuts.", x + w / 2, y, w - 10,
+					0xFFFBBF24) + 3;
+		}
 		this.fontRendererObj.drawString("Switch to:", (int) x + 6, (int) y, Theme.textFaded);
 		float ry = y + 10, cw = (w - 10) / 2.0F;
 		int mode = (int) Math.round(k.v[0]);
@@ -1355,7 +1399,7 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 			}, null, ReplayViewer.CAM_HELP[i]));
 		}
 		ry += ((ReplayViewer.CAM_COUNT + 1) / 2) * 13 + 3;
-		if (mode >= ReplayViewer.CAM_ORBIT && mode != ReplayViewer.CAM_TRACK) {
+		if (mode >= ReplayViewer.CAM_ORBIT) { // (Look At: where it stands, from who it looks at)
 			ry = slider(x + 6, ry, w - 12, "Distance " + Math.round(k.v[1] * 10) / 10.0, k.v[1], 1.5, maxDistance(), ReplayEditor::remember,
 					v -> k.v[1] = Math.round(v * 10) / 10.0, mouseX, mouseY);
 			ry = slider(x + 6, ry, w - 12, "Height " + Math.round(k.v[2] * 10) / 10.0, k.v[2], -3, 10, ReplayEditor::remember,

@@ -109,8 +109,9 @@ public final class TouchControls {
 			by[SNEAK] = by[ATTACK] + br[ATTACK] * 0.6F;
 		}
 		// the small buttons along the top right
-		float r = s * 0.5F;
 		int[] top = { PAUSE, INVENTORY, CHAT, VIEW, EMOTE, MODS };
+		// (smaller if the row wouldn't fit across a narrow screen)
+		float r = Math.min(s * 0.5F, (sw - 4 - m * 0.6F - (top.length - 1) * gap * 0.8F) / (top.length * 2.0F));
 		for (int i = 0; i < top.length; i++) {
 			br[top[i]] = r;
 			bx[top[i]] = sw - m * 0.6F - r - i * (r * 2 + gap * 0.8F);
@@ -299,6 +300,8 @@ public final class TouchControls {
 			releaseAll(mc);
 			if (net.aeroclient.emote.EmotesModule.get() != null && net.aeroclient.emote.EmotesModule.get().isEnabled()) {
 				mc.displayGuiScreen(new net.aeroclient.emote.AeroEmoteWheelScreen(0));
+			} else {
+				net.aeroclient.toast.Toasts.info("Emotes are off", "Turn on Emotes in the Mods menu to use them.");
 			}
 			break;
 		default:

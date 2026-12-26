@@ -2,6 +2,15 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.1.1 | Bug fixes
+x Dragging a keyframe past another one no longer deletes it
+x Hidden side panel buttons can't be clicked by accident anymore
+x Look At can be moved, and its camera cuts stand in the same place every time
+x Follow Behind no longer glides across the world after a jump
+x The camera isn't stuck facing you after an emote and a replay
+x Phone typing with predictive text doesn't double letters
+x Touch buttons fit narrow screens; more small fixes
+
 # 4.1.0 | More cameras and emotes
 + 6 new replay cameras: Orbit, Follow Behind, From Above, Side View, Facing You, Look At
 + Camera Cuts: switch cameras by themselves while the replay plays

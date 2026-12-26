@@ -97,6 +97,10 @@ public class AeroReplaysScreen extends GuiScreen {
 	}
 
 	private void watch(Replay r, boolean instant) {
+		if (r == null && !instant) {
+			Toasts.info("This replay won't open", "The file may be damaged, or made by a newer Aero Client.");
+			return;
+		}
 		String no = ReplayViewer.whyNot(r);
 		if (no != null) {
 			Toasts.info("Can't watch it here", no);

@@ -13,6 +13,40 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.1.1] - 2026-12-26
+
+Bug hunt over everything new since 3.9.0 (Replay Editor, touch, cameras,
+emotes): 15 bugs fixed.
+
+### Fixed
+- Dragging a keyframe past another one on the timeline deleted that one.
+  Now only letting go right on top of another replaces it.
+- After scrolling the editor's side panel, buttons scrolled out of sight
+  could still be clicked, so a click on the tabs or the X could do
+  something else.
+- "+ Cut to This Camera Here" disappeared on small screens instead of
+  scrolling into view.
+- The Look At camera couldn't be moved. Now W A S D, E and Q (or the touch
+  buttons) move it, and it keeps looking at who it follows.
+- A Camera Cut to Look At stood somewhere different every time the video
+  played. It now stands where the cut says (distance, height and angle).
+- Follow Behind glided slowly across the world after jumping the playhead.
+- Pinching to zoom a moving camera didn't let go of Camera Cuts like the
+  mouse wheel does.
+- Camera Cuts did nothing while camera keyframes were on, with no reason
+  given. The cut's panel now says so.
+- Opening a replay or Photo Mode during an emote left the camera stuck
+  facing you afterwards.
+- An emote could twist the arm you see in first person.
+- Typing on phones with predictive text (like Gboard) could double
+  letters; words now come through as typed, autocorrect included.
+- The touch buttons along the top could go off the side of narrow screens
+  with Large buttons, and the Emote button did nothing when Emotes was off
+  (it now says so).
+- A replay file that won't open said "Nothing was recorded yet"; it now
+  says it can't be opened.
+- After changing worlds, an emote could briefly play on someone else.
+
 ## [4.1.0] - 2026-12-26
 
 More replay cameras, the real "You" view in replays, and emotes.

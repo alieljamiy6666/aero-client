@@ -38,7 +38,15 @@ public class EmotesModule extends Module {
 				this.mc.displayGuiScreen(new AeroEmoteWheelScreen(this.key.getKey()));
 			}
 		});
+		listen(net.aeroclient.event.WorldLoadEvent.class, e -> {
+			if (!net.aeroclient.replay.ReplayViewer.active()) {
+				Emotes.clear();
+			}
+		});
 		listen(TickEvent.class, e -> {
+			if (net.aeroclient.replay.ReplayViewer.active() || net.aeroclient.photo.PhotoMode.active()) {
+				return; // (they have the camera now and put it back after: then it's this one's turn)
+			}
 			if (this.viewBefore >= 0 && System.currentTimeMillis() > this.viewUntil) {
 				if (this.mc.gameSettings.thirdPersonView == this.viewDuring) { // (unless you changed it yourself)
 					this.mc.gameSettings.thirdPersonView = this.viewBefore;

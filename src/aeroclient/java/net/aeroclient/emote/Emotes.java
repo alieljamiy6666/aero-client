@@ -37,6 +37,8 @@ public final class Emotes {
 	private static final Map<ModelBiped, float[]> bases = new HashMap<>();
 	private static final Set<ModelBiped> moved = new HashSet<>();
 	private static long lastShared;
+	/** True while the game draws just your arm in first person (no emote poses there). */
+	public static boolean armOnly;
 
 	private Emotes() {
 	}
@@ -55,6 +57,11 @@ public final class Emotes {
 		} else {
 			playing.put(e.getEntityId(), new long[] { emote, System.currentTimeMillis() });
 		}
+	}
+
+	/** A new world: nobody's playing one (the same entity numbers get used again for others). */
+	public static void clear() {
+		playing.clear();
 	}
 
 	/** The emote this entity is playing (1 to 8), or 0. */
@@ -178,7 +185,7 @@ public final class Emotes {
 			m.bipedBody.rotateAngleZ = b[5];
 			m.bipedHead.rotateAngleZ = b[6];
 		}
-		if (e == null || playing.isEmpty() && !drawingPreview) {
+		if (e == null || armOnly || playing.isEmpty() && !drawingPreview) {
 			return;
 		}
 		int emote;

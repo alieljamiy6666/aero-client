@@ -26,6 +26,7 @@ final class ReplayTest {
 
 	private static final Minecraft mc = Minecraft.getMinecraft();
 	private static BlockPos pillar;
+	private static double[] lookAtFirst;
 	private static int savedBefore;
 
 	private ReplayTest() {
@@ -77,7 +78,9 @@ final class ReplayTest {
 			mc.player.sendChatMessage("/replaceitem entity @p slot.weapon.offhand shield");
 			mc.player.sendChatMessage("/replaceitem entity @p slot.armor.head iron_helmet");
 			mc.player.sendChatMessage("/replaceitem entity @p slot.armor.chest diamond_chestplate");
+			mc.player.sendChatMessage("/xp -1000L @p"); // (the test world is kept between runs: start from the same place)
 			mc.player.sendChatMessage("/xp 7L");
+			mc.player.sendChatMessage("/effect @p instant_health 1 5");
 			mc.player.sendChatMessage("/effect @p instant_damage 1 0");
 			mc.player.inventory.currentItem = 0;
 		});
@@ -135,8 +138,16 @@ final class ReplayTest {
 			expect("you and the mobs are in it", r != null && r.actors.size() >= 3);
 			if (r != null && r.self() != null) {
 				Replay.State last = r.stateOf(r.length() - 1, r.self().id);
+				float lowest = 99;
+				for (int t = 0; t < r.length(); t++) {
+					Replay.State s = r.stateOf(t, r.self().id);
+					if (s != null && s.hud != null) {
+						lowest = Math.min(lowest, s.hud.health);
+					}
+				}
+				log("lowest health recorded: " + lowest);
 				expect("your hotbar and hearts were recorded", last != null && last.hud != null && last.hud.items[0] != 0
-						&& last.hud.health > 0 && last.hud.health < 20 && !last.hud.creative);
+						&& lowest > 0 && lowest < 20 && !last.hud.creative);
 				expect("your armor and shield were recorded", last != null && last.armor != null && last.armor[1] != 0 && last.offItem != 0);
 				int danced = 0;
 				for (int t = 0; t < r.length(); t++) {
@@ -298,6 +309,80 @@ final class ReplayTest {
 		then(() -> expect("your ghost dances in the replay", net.aeroclient.emote.Emotes.emoteOf(ReplayViewer.ghostOfYou()) == 3));
 		then(() -> log("SHOW Replay: your dance (Facing You camera)"));
 		pause(12);
+		then(() -> ReplayViewer.setCamera(ReplayViewer.CAM_YOU));
+		pause(6);
+		then(() -> log("SHOW Replay: You camera during your dance"));
+		pause(12);
+		// bug hunt: keyframes dragged over others, Look At cuts, Follow Behind after a jump, side panel clicks
+		then(() -> {
+			EditProject p = ReplayEditor.project();
+			java.util.List<EditProject.Key> fov = p.keys(EditProject.FOV);
+			int before = fov.size();
+			EditProject.Key a = p.add(EditProject.FOV, 5, new double[] { 40 });
+			p.add(EditProject.FOV, 9, new double[] { 80 });
+			p.move(EditProject.FOV, a, 9); // dragged over the other one...
+			p.move(EditProject.FOV, a, 13); // ...and on past it
+			p.dropped(EditProject.FOV, a);
+			expect("dragging a keyframe over another doesn't delete it", fov.size() == before + 2);
+			p.move(EditProject.FOV, a, 9);
+			p.dropped(EditProject.FOV, a);
+			expect("letting go on another one replaces it", fov.size() == before + 1);
+			fov.removeIf(k -> k.tick == 9);
+		});
+		then(() -> {
+			EditProject p = ReplayEditor.project();
+			p.on[EditProject.CAMERA] = false;
+			int len = ReplayViewer.replay().length();
+			p.add(EditProject.CUTS, (int) (len * 0.1), new double[] { ReplayViewer.CAM_TRACK, 4, 1, 90, 0 });
+			ReplayViewer.setFreePose(new double[] { pillar.getX() + 20, pillar.getY() + 10, pillar.getZ(), 0, 0, 0 });
+			ReplayViewer.setCamera(ReplayViewer.CAM_FREE);
+			ReplayEditor.seek(len * 0.15);
+		});
+		pause(3);
+		then(() -> {
+			double[] first = ReplayViewer.currentPose();
+			ReplayViewer.setFreePose(new double[] { pillar.getX() - 20, pillar.getY() + 2, pillar.getZ() + 7, 0, 0, 0 });
+			ReplayViewer.setCamera(ReplayViewer.CAM_FREE);
+			ReplayEditor.cameraMovedByHand();
+			ReplayEditor.seek(ReplayViewer.replay().length() * 0.15);
+			ReplayTest.lookAtFirst = first;
+		});
+		pause(3);
+		then(() -> {
+			double[] again = ReplayViewer.currentPose();
+			log("look at cut: " + Math.round(lookAtFirst[0] * 10) / 10.0 + " / " + Math.round(again[0] * 10) / 10.0);
+			expect("a Look At cut stands in the same place every time", ReplayViewer.camera() == ReplayViewer.CAM_TRACK
+					&& Math.abs(lookAtFirst[0] - again[0]) < 0.01 && Math.abs(lookAtFirst[2] - again[2]) < 0.01);
+			ReplayEditor.project().keys(EditProject.CUTS).clear();
+			ReplayViewer.camDistance = 4.0F;
+			ReplayViewer.camHeight = 1.0F;
+			ReplayViewer.camTurn = 0.0F;
+			ReplayViewer.setCamera(ReplayViewer.CAM_CHASE);
+			ReplayEditor.cameraMovedByHand();
+			ReplayEditor.seek(0);
+		});
+		pause(10);
+		then(() -> ReplayEditor.seek(ReplayViewer.replay().length() * 0.95)); // a big jump
+		pause(1);
+		then(() -> {
+			double[] pose = ReplayViewer.currentPose();
+			net.minecraft.entity.Entity self = ReplayViewer.ghostOfYou();
+			double d = Math.sqrt(Math.pow(pose[0] - self.posX, 2) + Math.pow(pose[2] - self.posZ, 2));
+			log("follow behind right after a jump: " + Math.round(d * 10) / 10.0 + " blocks away");
+			expect("Follow Behind jumps with the playhead (no long glide)", d < 6.0);
+			ReplayViewer.setCamera(ReplayViewer.CAM_ORBIT);
+			editor().show(2, 0);
+			editor().testScrollSide(400);
+		});
+		pause(3);
+		then(() -> {
+			AeroReplayScreen s = editor();
+			String exitTip = s.testTipAt(s.width - 10, 7), tabTip = s.testTipAt(s.width - 30, s.height * 0 + 14 + 9);
+			log("after scrolling the side panel: X button = " + exitTip + ", tab = " + tabTip);
+			expect("buttons scrolled out of sight don't take clicks", "Exit the replay (Esc)".equals(exitTip) && "".equals(tabTip));
+			s.testScrollSide(0);
+			ReplayEditor.project().on[EditProject.CAMERA] = true;
+		});
 		// Camera Cuts: the video switches cameras by itself
 		then(() -> {
 			EditProject p = ReplayEditor.project();
@@ -370,6 +455,15 @@ final class ReplayTest {
 		pause(6);
 		then(() -> {
 			expect("stopped again", !ReplayViewer.active());
+			mc.gameSettings.thirdPersonView = 0;
+			net.aeroclient.emote.EmotesModule.doEmote(1); // wave...
+			mc.displayGuiScreen(new AeroReplayScreen(null, ReplayRecorder.instantReplay(), true)); // ...and open a replay right away
+		});
+		pause(60);
+		then(() -> mc.displayGuiScreen(null));
+		pause(10);
+		then(() -> {
+			expect("after the replay, the camera isn't stuck facing you", mc.gameSettings.thirdPersonView == 0);
 			ReplayRecorder.start();
 			mc.player.sendChatMessage("/gamemode creative");
 		});

@@ -176,6 +176,7 @@ public final class ReplayEditor {
 	/** You moved the camera yourself: it stays where you put it until you play or move the playhead. */
 	public static void cameraMovedByHand() {
 		followPath = false;
+		ReplayViewer.forgetCut();
 	}
 
 	/** Every frame, before the replay moves on: applies the keyframes and the Visuals. */
@@ -222,12 +223,25 @@ public final class ReplayEditor {
 		if (path == null && followPath) {
 			double[] cut = project.eval(EditProject.CUTS, t);
 			if (cut != null) {
-				ReplayViewer.applyCut((int) Math.round(cut[0]), (float) cut[1], (float) cut[2], (float) cut[3], (float) cut[4]);
+				ReplayViewer.applyCut((int) Math.round(cut[0]), (float) cut[1], (float) cut[2], (float) cut[3], (float) cut[4],
+						cutTickAt(t));
 			}
 		}
 		if (exporting && (ReplayViewer.time() >= exportEnd || !ReplayViewer.playing())) {
 			finishExport(false);
 		}
+	}
+
+	/** The tick of the Camera Cuts keyframe in charge at time t. */
+	private static int cutTickAt(double t) {
+		List<EditProject.Key> keys = project.keys(EditProject.CUTS);
+		int tick = keys.isEmpty() ? 0 : keys.get(0).tick;
+		for (EditProject.Key k : keys) {
+			if (k.tick <= t) {
+				tick = k.tick;
+			}
+		}
+		return tick;
 	}
 
 	private static void restoreWorld() {

@@ -278,7 +278,13 @@ public final class SelfTest {
 			ws.enableCommands();
 			mc.launchIntegratedServer("aeroselftest", "Aero Self Test", ws);
 		});
-		until("the world", () -> mc.player != null && mc.world != null && mc.currentScreen == null, 2400);
+		until("the world", () -> {
+			if (mc.player != null && mc.currentScreen instanceof net.minecraft.client.gui.GuiGameOver) {
+				mc.player.respawnPlayer(); // (the test world is kept between runs: a run that ended dead starts here)
+				mc.displayGuiScreen(null);
+			}
+			return mc.player != null && mc.world != null && mc.currentScreen == null;
+		}, 2400);
 		pause(100);
 		then(() -> {
 			log("in the world");

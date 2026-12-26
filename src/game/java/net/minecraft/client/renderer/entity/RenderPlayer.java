@@ -185,7 +185,9 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 		GlStateManager.enableBlend();
 		modelplayer.swingProgress = 0.0F;
 		modelplayer.isSneak = false;
+		net.aeroclient.emote.Emotes.armOnly = true; // Aero Client: emotes don't pose the first-person arm
 		modelplayer.setRotationAngles(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, clientPlayer);
+		net.aeroclient.emote.Emotes.armOnly = false;
 		modelplayer.bipedRightArm.rotateAngleX = 0.0F;
 		modelplayer.bipedRightArm.render(0.0625F);
 		((ModelPlayer) modelplayer).bipedRightArmwear.rotateAngleX = 0.0F;
@@ -205,7 +207,9 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 		GlStateManager.enableBlend();
 		modelplayer.isSneak = false;
 		modelplayer.swingProgress = 0.0F;
+		net.aeroclient.emote.Emotes.armOnly = true; // Aero Client: emotes don't pose the first-person arm
 		modelplayer.setRotationAngles(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, clientPlayer);
+		net.aeroclient.emote.Emotes.armOnly = false;
 		modelplayer.bipedLeftArm.rotateAngleX = 0.0F;
 		modelplayer.bipedLeftArm.render(0.0625F);
 		((ModelPlayer) modelplayer).bipedLeftArmwear.rotateAngleX = 0.0F;

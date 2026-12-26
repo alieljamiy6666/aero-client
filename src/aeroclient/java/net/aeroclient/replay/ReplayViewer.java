@@ -260,8 +260,14 @@ public final class ReplayViewer {
 		}
 	}
 
-	/** Replay Editor, Camera Cuts: switch to this camera with these settings. */
-	public static void applyCut(int mode, float distance, float height, float turn, float speed) {
+	private static int lastCutTick = Integer.MIN_VALUE;
+
+	/**
+	 * Replay Editor, Camera Cuts: switch to this camera with these settings (the cut keyframe is at cutTick). Look At
+	 * stands where the cut says (distance, height and angle from who it follows, at the moment of the cut), so a video
+	 * looks the same every time.
+	 */
+	public static void applyCut(int mode, float distance, float height, float turn, float speed, int cutTick) {
 		camDistance = distance;
 		camHeight = height;
 		camTurn = turn;
@@ -269,16 +275,42 @@ public final class ReplayViewer {
 		if (needsFree(mode) && !freeAllowed()) {
 			mode = CAM_AROUND; // (on servers: no free cameras, so these cuts go to Around You)
 		}
+		if (mode == CAM_TRACK && (camMode != CAM_TRACK || pathDriving || cutTick != lastCutTick)) {
+			double[] eye = eyeAt(cutTick);
+			double a = Math.toRadians(turn);
+			camX = eye[0] - Math.sin(a) * distance;
+			camY = eye[1] + height;
+			camZ = eye[2] + Math.cos(a) * distance;
+		}
+		lastCutTick = cutTick;
 		if (mode != camMode || pathDriving) {
-			if (mode == CAM_TRACK && camMode != CAM_TRACK && freeAllowed()) {
-				// (Look At stays where the camera is)
-				double[] p = currentPose();
-				camX = p[0];
-				camY = p[1];
-				camZ = p[2];
-			}
 			setCamera(mode);
 		}
+	}
+
+	/** You moved the camera yourself: the next cut puts Look At where it says again. */
+	public static void forgetCut() {
+		lastCutTick = Integer.MIN_VALUE;
+	}
+
+	/** Where the eyes of who the camera follows were at this tick (or are now, if they weren't there then). */
+	private static double[] eyeAt(int tick) {
+		Entity e = followed();
+		int actor = follow >= 0 && freeAllowed() ? follow : replay != null && replay.self() != null ? replay.self().id : -1;
+		State s = replay != null && actor >= 0 ? replay.stateOf(Math.max(0, Math.min(replay.length() - 1, tick)), actor) : null;
+		if (s != null) {
+			return new double[] { s.x, s.y + e.getEyeHeight(), s.z };
+		}
+		return new double[] { e.posX, e.posY + e.getEyeHeight(), e.posZ };
+	}
+
+	/** Look At, as a Camera Cuts keyframe: {camera, distance, height, angle, 0} of where it stands now. */
+	public static double[] lookAtSpot() {
+		Entity e = followed();
+		double ex = e.posX, ey = e.posY + e.getEyeHeight(), ez = e.posZ;
+		double dx = camX - ex, dz = camZ - ez;
+		return new double[] { CAM_TRACK, Math.round(Math.sqrt(dx * dx + dz * dz) * 10) / 10.0D, Math.round((camY - ey) * 10) / 10.0D,
+				Math.round(Math.toDegrees(Math.atan2(-dx, dz))), 0 };
 	}
 
 	/** Where a moving camera is this frame: around who it follows, by its settings. */
@@ -549,6 +581,7 @@ public final class ReplayViewer {
 
 	public static void seek(double t) {
 		time = Math.max(0, Math.min(replay.length() - 1, t));
+		chaseReady = false; // (Follow Behind jumps there too, instead of gliding over)
 		lastTickSeen = (int) time - 1;
 		applyBlocks();
 	}
