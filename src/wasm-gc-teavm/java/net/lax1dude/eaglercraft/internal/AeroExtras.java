@@ -351,6 +351,13 @@ public class AeroExtras {
 		return false;
 	}
 
+	public static boolean videoStartWithMusic(int fps, int bitsPerSecond, byte[] song, String mime, float volume, float start) {
+		return false;
+	}
+
+	public static void musicSeek(float seconds) {
+	}
+
 	/** Replays, Save as Video: false. */
 	public static boolean videoStop(String fileName) {
 		return false;

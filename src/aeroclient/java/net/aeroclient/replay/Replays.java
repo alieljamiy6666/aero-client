@@ -24,6 +24,8 @@ public final class Replays {
 	public static final class Info {
 		public final String name, place, placeKey;
 		public final int dimension, seconds, size;
+		/** Who sent it ("" for your own). */
+		public final String from;
 		public final long recordedAt;
 
 		Info(String name, JSONObject j, int size) {
@@ -34,6 +36,7 @@ public final class Replays {
 			this.seconds = j.optInt("seconds", 0);
 			this.recordedAt = j.optLong("at", 0L);
 			this.size = size;
+			this.from = j.optString("from", "");
 		}
 
 		/** True if it can be watched where you are now. */
@@ -78,6 +81,107 @@ public final class Replays {
 			return name;
 		} catch (Throwable t) {
 			AeroClient.LOGGER.error("Couldn't save the replay: " + t);
+			return null;
+		}
+	}
+
+	// ---------------- sending to a friend ----------------
+
+	private static final byte[] PACK_MAGIC = { 'A', 'E', 'R', 'P', '1' };
+
+	/**
+	 * One replay (its recording, its info and its Replay Editor edits) as one file to send to a friend, or null.
+	 * The file: "AERP1", 4 bytes for the size of the info, the info (JSON), then the recording.
+	 */
+	public static byte[] pack(String name) {
+		try {
+			byte[] data = new VFile2(FOLDER, name + ".areplay").getAllBytes();
+			if (data == null) {
+				return null;
+			}
+			JSONObject head = new JSONObject();
+			VFile2 info = new VFile2(FOLDER, name + ".json");
+			head.put("info", info.exists() ? new JSONObject(new String(info.getAllBytes(), StandardCharsets.UTF_8)) : new JSONObject());
+			VFile2 edits = new VFile2(FOLDER, name + ".aedit");
+			if (edits.exists()) {
+				head.put("edits", new String(edits.getAllBytes(), StandardCharsets.UTF_8));
+			}
+			byte[] h = head.toString().getBytes(StandardCharsets.UTF_8);
+			byte[] out = new byte[PACK_MAGIC.length + 4 + h.length + data.length];
+			System.arraycopy(PACK_MAGIC, 0, out, 0, PACK_MAGIC.length);
+			int p = PACK_MAGIC.length;
+			out[p] = (byte) (h.length >>> 24);
+			out[p + 1] = (byte) (h.length >>> 16);
+			out[p + 2] = (byte) (h.length >>> 8);
+			out[p + 3] = (byte) h.length;
+			System.arraycopy(h, 0, out, p + 4, h.length);
+			System.arraycopy(data, 0, out, p + 4 + h.length, data.length);
+			return out;
+		} catch (Throwable t) {
+			AeroClient.LOGGER.error("Couldn't pack the replay: " + t);
+			return null;
+		}
+	}
+
+	/** The info inside a sent replay (place, seconds...), or null if it isn't one. */
+	public static JSONObject packedInfo(byte[] packed) {
+		try {
+			if (packed == null || packed.length < PACK_MAGIC.length + 4) {
+				return null;
+			}
+			for (int i = 0; i < PACK_MAGIC.length; i++) {
+				if (packed[i] != PACK_MAGIC[i]) {
+					return null;
+				}
+			}
+			int p = PACK_MAGIC.length;
+			int n = ((packed[p] & 255) << 24) | ((packed[p + 1] & 255) << 16) | ((packed[p + 2] & 255) << 8) | (packed[p + 3] & 255);
+			if (n < 2 || p + 4 + n > packed.length) {
+				return null;
+			}
+			return new JSONObject(new String(packed, p + 4, n, StandardCharsets.UTF_8));
+		} catch (Throwable t) {
+			return null;
+		}
+	}
+
+	/** Saves a replay a friend sent; returns its name (or null if it isn't a working replay). */
+	public static String saveReceived(byte[] packed, String from) {
+		JSONObject head = packedInfo(packed);
+		if (head == null) {
+			return null;
+		}
+		try {
+			int p = PACK_MAGIC.length;
+			int n = ((packed[p] & 255) << 24) | ((packed[p + 1] & 255) << 16) | ((packed[p + 2] & 255) << 8) | (packed[p + 3] & 255);
+			byte[] data = new byte[packed.length - p - 4 - n];
+			System.arraycopy(packed, p + 4 + n, data, 0, data.length);
+			if (Replay.read(data) == null) {
+				return null; // (not a replay this version can open)
+			}
+			JSONObject info = head.optJSONObject("info");
+			if (info == null) {
+				info = new JSONObject();
+			}
+			info.put("from", from);
+			String who = from.replaceAll("[^A-Za-z0-9_]", "");
+			Calendar c = Calendar.getInstance();
+			c.setTimeInMillis(System.currentTimeMillis());
+			String base = "from-" + (who.isEmpty() ? "friend" : who) + "_" + c.get(Calendar.YEAR) + "-" + two(c.get(Calendar.MONTH) + 1) + "-"
+					+ two(c.get(Calendar.DAY_OF_MONTH)) + "_" + two(c.get(Calendar.HOUR_OF_DAY)) + "-" + two(c.get(Calendar.MINUTE));
+			String name = base;
+			for (int i = 2; new VFile2(FOLDER, name + ".areplay").exists(); i++) {
+				name = base + "_" + i;
+			}
+			new VFile2(FOLDER, name + ".areplay").setAllBytes(data);
+			new VFile2(FOLDER, name + ".json").setAllBytes(info.toString().getBytes(StandardCharsets.UTF_8));
+			String edits = head.optString("edits", "");
+			if (!edits.isEmpty()) {
+				new VFile2(FOLDER, name + ".aedit").setAllBytes(edits.getBytes(StandardCharsets.UTF_8));
+			}
+			return name;
+		} catch (Throwable t) {
+			AeroClient.LOGGER.error("Couldn't save a sent replay: " + t);
 			return null;
 		}
 	}

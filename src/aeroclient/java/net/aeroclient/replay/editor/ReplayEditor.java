@@ -349,8 +349,24 @@ public final class ReplayEditor {
 			return false;
 		}
 		exportName = videoName();
-		if (!AeroExtras.videoStartWith(fps, bitsPerSecond)) {
+		// music under the video: a song from the Music Player
+		byte[] song = null;
+		if (!project.musicId.isEmpty()) {
+			song = net.aeroclient.module.utility.MusicPlayerModule.songBytes(project.musicId);
+			if (song == null) {
+				Toasts.info("Song not found", "\"" + project.musicName + "\" isn't in your Music Player anymore, so the video has no music.");
+			}
+		}
+		boolean started = song != null
+				? AeroExtras.videoStartWithMusic(fps, bitsPerSecond, song, net.aeroclient.module.utility.MusicPlayerModule.mime(project.musicId) != null
+						? net.aeroclient.module.utility.MusicPlayerModule.mime(project.musicId) : "audio/mpeg", (float) project.musicVolume,
+						(float) project.musicStart)
+				: AeroExtras.videoStartWith(fps, bitsPerSecond);
+		if (!started) {
 			return false;
+		}
+		if (song != null) {
+			net.lax1dude.eaglercraft.internal.AeroExtras.musicPause(); // (the Music Player waits, so only the video's song plays)
 		}
 		exporting = true;
 		exportEnd = Math.max(from + 1, to);

@@ -13,6 +13,7 @@ import net.aeroclient.gui.clickgui.PixelIcons;
 import net.aeroclient.gui.clickgui.Widgets;
 import net.aeroclient.theme.Theme;
 import net.aeroclient.util.RenderUtil;
+import net.aeroclient.toast.Toasts;
 import net.aeroclient.util.TextUtil;
 import net.lax1dude.eaglercraft.Keyboard;
 import net.lax1dude.eaglercraft.Mouse;
@@ -1036,12 +1037,85 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 		return Math.min(fit, grow);
 	}
 
+	/** The replays saved from chats this time (by message), so the card says Saved. */
+	private static final java.util.Map<String, String> savedReplays = new java.util.HashMap<>();
+
+	/** A replay a friend sent (or you sent): its length, and a button to save it to your replays. */
+	private void drawReplayCard(float mx, float my, Social.Message m, float x, float y, float maxW, float h, float top, float bottom) {
+		float w = Math.min(maxW, 170);
+		RenderUtil.roundedRect(x, y, w, h, 7.0F, 0xFF1F2834);
+		RenderUtil.circle(x + 12, y + h / 2.0F, 7.0F, Theme.accent);
+		PixelIcons.PLAY.drawCentered(x + 12.5F, y + h / 2.0F, 1.0F, 0xFFFFFFFF);
+		boolean plan = m.mediaKind.equals("plan");
+		int secs = Math.max(1, m.mediaDur / 1000);
+		this.fontRendererObj.drawString(plan ? "Build plan" : "Replay", x + 24, y + 4, 0xFFFFFFFF, false);
+		this.fontRendererObj.drawString(plan ? "a ghost to build" : secs / 60 + ":" + (secs % 60 < 10 ? "0" : "") + secs % 60, x + 24, y + 14,
+				0xFF9CA3AF, false);
+		if (m.mediaId.isEmpty()) {
+			this.fontRendererObj.drawString(m.failed ? "Didn't send" : "Sending...", x + w - 62, y + h / 2.0F - 4,
+					m.failed ? Theme.danger : 0xFF9CA3AF, false);
+			return;
+		}
+		boolean mine = m.from.equalsIgnoreCase(net.aeroclient.account.AeroAccount.getUsername());
+		String saved = savedReplays.get(m.mediaId);
+		String label;
+		if (mine) {
+			label = "Sent";
+		} else if (saved != null) {
+			label = "Saved";
+		} else {
+			Media.Item it = y + h >= top && y <= bottom ? Media.get(m.mediaId, m.mediaKind) : null;
+			String act = plan ? "Show It" : "Save";
+			label = it == null ? act : it.failed ? "Gone" : it.file == null ? "Getting..." : act;
+		}
+		float bw = 48, bx = x + w - bw - 5, by = y + 5;
+		boolean can = !mine && saved == null && ("Save".equals(label) || "Show It".equals(label));
+		boolean over = can && Widgets.inside(mx, my, bx, by, bw, h - 10) && my >= top && my < bottom;
+		RenderUtil.roundedRect(bx, by, bw, h - 10, 5.0F, can ? (over ? Theme.accentLight : Theme.accent) : 0xFF2B3646);
+		TextUtil.drawCentered(this.fontRendererObj, label, bx + bw / 2, by + (h - 10) / 2.0F - 4, can ? 0xFF0B1220 : 0xFF9CA3AF);
+		if (over) {
+			Widgets.handCursor();
+			this.tip = plan ? "Save it to your plans and show it where it was placed" : "Save it to your replays (watch it where it was recorded)";
+			hit(bx, by, bw, h - 10, () -> {
+				Media.Item it = Media.get(m.mediaId, m.mediaKind);
+				if (it.file == null) {
+					return;
+				}
+				if (plan) {
+					net.aeroclient.buildplan.BuildPlan p = net.aeroclient.buildplan.BuildPlan.fromBytes(it.file);
+					if (p == null || !net.aeroclient.buildplan.BuildPlansModule.store(p)) {
+						Toasts.error("Couldn't open that plan", "It may be from a newer Aero Client.");
+						return;
+					}
+					savedReplays.put(m.mediaId, p.name);
+					if (net.aeroclient.buildplan.BuildPlansModule.allowed()) {
+						net.aeroclient.buildplan.BuildPlansModule.get().place(p, true);
+						Toasts.success("Showing " + p.name, "Build along with the ghost.");
+					} else {
+						Toasts.success("Plan saved", "Show it in your own world or a friend's hosted world (Mods, Build Plans).");
+					}
+					return;
+				}
+				String name = net.aeroclient.replay.Replays.saveReceived(it.file, m.from);
+				if (name == null) {
+					Toasts.error("Couldn't save it", "That replay didn't open (it may be from a newer Aero Client).");
+					return;
+				}
+				savedReplays.put(m.mediaId, name);
+				Toasts.success("Replay saved", "Watch it in Replays (pause menu), where it was recorded.");
+			});
+		}
+	}
+
 	private float mediaHeight(Social.Message m, float maxW) {
 		if (m.mediaKind.isEmpty()) {
 			return 0;
 		}
 		if (m.mediaKind.equals("voice")) {
 			return 18;
+		}
+		if (m.mediaKind.equals("replay") || m.mediaKind.equals("plan")) {
+			return 26;
 		}
 		if (m.mediaId.isEmpty()) {
 			return 40; // still uploading
@@ -1054,6 +1128,10 @@ public class AeroSocialScreen extends GuiScreen implements Social.Listener {
 	private void drawMedia(float mx, float my, Social.Message m, float x, float y, float maxW, float h, float top,
 			float bottom) {
 		boolean visible = y + h >= top && y <= bottom;
+		if (m.mediaKind.equals("replay") || m.mediaKind.equals("plan")) {
+			drawReplayCard(mx, my, m, x, y, maxW, h, top, bottom);
+			return;
+		}
 		if (m.mediaKind.equals("voice")) {
 			float w = Math.min(maxW, 130);
 			RenderUtil.roundedRect(x, y, w, h, 7.0F, 0xFF1F2834);

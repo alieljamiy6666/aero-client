@@ -68,9 +68,18 @@ public class RenderScaleModule extends Module {
 		this.current = 0.75F;
 	}
 
-	/** The scale the world is drawn at right now, as a percentage (100 when off). */
+	/** The scale the world is drawn at right now, as a percentage (100 when full size). */
 	public static int currentPercent() {
-		return instance == null || !instance.isEnabled() ? 100 : Math.round(instance.current * 100.0F);
+		if (instance == null) {
+			return 100;
+		}
+		float own = instance.isEnabled() ? instance.current : 1.0F;
+		return Math.round(Math.min(own, AutoSmoothModule.scale()) * 100.0F);
+	}
+
+	/** True when Render Scale's own Auto is in charge of the scale (Auto Smooth then leaves it alone). */
+	public static boolean autoOn() {
+		return instance != null && instance.isEnabled() && instance.auto.isOn();
 	}
 
 	/**
@@ -88,6 +97,7 @@ public class RenderScaleModule extends Module {
 			m.updateScale();
 			scale = m.current;
 		}
+		scale = Math.min(scale, AutoSmoothModule.scale()); // Auto Smooth: fewer pixels while it's laggy
 		// the Replay Editor shows the game in a box: the world is drawn as a picture that size
 		int[] box = net.aeroclient.replay.editor.ReplayEditor.viewport();
 		m.box = box;

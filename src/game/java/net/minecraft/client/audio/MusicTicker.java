@@ -21,6 +21,14 @@ public class MusicTicker implements ITickable {
 	 * Like the old updateEntity(), except more generic.
 	 */
 	public void update() {
+		if (net.aeroclient.module.utility.MusicPlayerModule.holdsMinecraftMusic()) { // Aero Client: your own music is playing
+			if (this.currentMusic != null) {
+				this.mc.getSoundHandler().stopSound(this.currentMusic);
+				this.currentMusic = null;
+			}
+			this.timeUntilNextMusic = Math.max(this.timeUntilNextMusic, 600);
+			return;
+		}
 		MusicTicker.MusicType musicticker$musictype = this.mc.getAmbientMusicType();
 
 		if (this.currentMusic != null) {

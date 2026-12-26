@@ -489,7 +489,8 @@ public final class Social {
 			net.aeroclient.access.ReadAloud.friend(from, got.text); // Accessibility: Read Chat Aloud
 		}
 		String pv = got.mediaKind.isEmpty() ? got.text
-				: got.mediaKind.equals("voice") ? "[voice message]" : got.mediaKind.equals("gif") ? "[GIF]" : "[picture]";
+				: got.mediaKind.equals("voice") ? "[voice message]" : got.mediaKind.equals("gif") ? "[GIF]"
+						: got.mediaKind.equals("replay") ? "[replay]" : got.mediaKind.equals("plan") ? "[build plan]" : "[picture]";
 		if (g != null) {
 			g.previewFrom = from;
 			g.previewText = pv;
@@ -829,7 +830,8 @@ public final class Social {
 			}
 			body.put("with", f != null ? f.name : key.substring(3));
 		}
-		String what = kind.equals("voice") ? "[voice message]" : kind.equals("gif") ? "[GIF]" : "[picture]";
+		String what = kind.equals("voice") ? "[voice message]" : kind.equals("gif") ? "[GIF]" : kind.equals("replay") ? "[replay]"
+				: kind.equals("plan") ? "[build plan]" : "[picture]";
 		if (key.startsWith("g:")) {
 			Group g = group(Integer.parseInt(key.substring(2)));
 			if (g != null) {

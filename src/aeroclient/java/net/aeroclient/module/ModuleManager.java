@@ -284,6 +284,7 @@ public final class ModuleManager {
 		// Performance modules (the ones with no visible change are on by default; the Low-end
 		// preset in Aero Settings turns on the rest)
 		register(new RenderScaleModule());
+		register(new net.aeroclient.module.performance.AutoSmoothModule());
 		register(new EntityCullingModule());
 		register(new EntityDistanceModule());
 		register(new BlockEntityDistanceModule());
@@ -301,6 +302,8 @@ public final class ModuleManager {
 		register(new AutoRenderDistanceModule());
 		// Misc modules (chat and screenshots)
 		register(new ChatTimestampsModule());
+		register(new net.aeroclient.module.chat.ServerPopupsModule());
+		register(new net.aeroclient.buildplan.BuildPlansModule());
 		register(new NameMentionModule());
 		register(new ChatStackingModule());
 		register(new ChatCopyModule());

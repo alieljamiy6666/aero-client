@@ -362,6 +362,10 @@ public final class SelfTest {
 			PhoneTest.plan();
 			return;
 		}
+		if ("v43".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=v43: 4.3.0)
+			V43Test.plan();
+			return;
+		}
 		if ("v42".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=v42: 4.2.0 touch layout and proximity voice)
 			V42Test.plan();
 			return;

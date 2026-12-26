@@ -808,6 +808,52 @@ async function testOfflineFile(file) {
  * iPhone). It starts from the phone start screen, turns touch controls on, and keeps up with taps and swipes
  * (the game reads every touch), with no errors.
  */
+// Install as an app: the helper saves the launcher and the game, then with no internet the launcher opens and the game starts.
+async function appTest(browser) {
+  let context;
+  try {
+    context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  } catch (e) {
+    return 'app: could not start (' + e.message.split('\n')[0].slice(0, 60) + ')';
+  }
+  try {
+    await context.addInitScript(() => {
+      try { localStorage.setItem('aeroLauncher.setupDone', '1'); localStorage.setItem('aeroLauncher.account', JSON.stringify({ guest: true })); } catch (e) {}
+    });
+    const page = await context.newPage();
+    await page.goto(LAUNCHER_URL.replace(/index\.html$/, ''), { waitUntil: 'load' });
+    let saved = [];
+    let ready = false;
+    for (let i = 0; i < 120 && !ready; i++) {
+      await page.waitForTimeout(1000);
+      saved = await page.evaluate(async () => {
+        const out = [];
+        for (const n of await caches.keys()) { const c = await caches.open(n); for (const r of await c.keys()) out.push(new URL(r.url).pathname); }
+        return out;
+      }).catch(() => []);
+      const charge = await page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)).catch(() => false);
+      ready = charge && saved.includes('/classes.js') && saved.includes('/assets.epk');
+    }
+    if (!ready) return 'app: NOT SAVED FOR NO INTERNET (' + saved.length + ' files saved)';
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'load' }).catch(() => {});
+    await page.waitForTimeout(2500);
+    const opened = await page.evaluate(() => !!document.getElementById('h-launch')).catch(() => false);
+    if (!opened) return 'app: saved ' + saved.length + ' files, but the launcher DID NOT OPEN with no internet';
+    await page.click('#h-launch').catch(() => {});
+    let started = false;
+    for (let i = 0; i < 90 && !started; i++) {
+      await page.waitForTimeout(1000);
+      started = await page.evaluate(() => typeof window.main === 'function' && !!document.querySelector('#game_frame canvas')).catch(() => false);
+    }
+    return 'app: saved ' + saved.length + ' files; with no internet the launcher opened and the game ' + (started ? 'started' : 'DID NOT START');
+  } catch (e) {
+    return 'app: test stopped (' + e.message.split('\n')[0].slice(0, 80) + ')';
+  } finally {
+    await context.close().catch(() => {});
+  }
+}
+
 async function phoneTest(browser, name) {
   const iphone = name.startsWith('WebKit');
   let context;
@@ -896,6 +942,7 @@ async function testBrowser(b) {
   try {
     if (b.name === 'Chrome' && LAUNCHER_URL !== URL) {
       result.notes.push(await launcherTest(browser, b.name));
+      result.notes.push(await appTest(browser));
     }
     if (b.name === 'Chrome' || b.name.startsWith('WebKit')) {
       result.notes.push(await phoneTest(browser, b.name));

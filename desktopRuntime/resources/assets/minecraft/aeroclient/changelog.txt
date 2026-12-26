@@ -2,6 +2,16 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.3.0 | Apps, music, titles and build plans
++ Install as an app: opens full screen and plays with no internet
++ Auto Smooth: turns quality down a little when it's laggy, back up when it's smooth
++ Replay Editor: title cards, slow motion, and music under your videos
++ Music Player screen: your songs, back, play, next, shuffle, repeat, volume
++ Send a replay to a friend (Replays, Send)
++ Server pop-ups: servers can send [Popup] messages that show as pop-ups
++ Build Plans: save a build and follow its see-through ghost, with your party
+x Slow speed keyframes no longer dip to almost stopped
+
 # 4.2.1 | Phone fixes
 x Jump works with a quick tap (so do Use, Attack and Sneak)
 x A Close button (X) for the inventory, chests, crafting tables and furnaces on phones

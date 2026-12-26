@@ -24,11 +24,13 @@ public class AutoRenderDistanceModule extends Module {
 	private final NumberSetting max = add(new NumberSetting("Max Distance",
 			"Never go above this many chunks (also what you get back when it's turned off).", 8, 2, 16, 1));
 
+	private static AutoRenderDistanceModule instance;
 	private long lastChange, lowSince, highSince;
 
 	public AutoRenderDistanceModule() {
 		super("Auto Render Distance", "Changes render distance by itself to keep your FPS steady.",
 				Category.PERFORMANCE, 0);
+		instance = this;
 		listen(TickEvent.class, e -> tick());
 	}
 
@@ -69,6 +71,11 @@ public class AutoRenderDistanceModule extends Module {
 		} else if (this.highSince != 0L && now - this.highSince > 15000L && distance < hi) {
 			setDistance(distance + 1);
 		}
+	}
+
+	/** True when this is on (Auto Smooth then leaves render distance to it). */
+	public static boolean isOn() {
+		return instance != null && instance.isEnabled();
 	}
 
 	private void setDistance(int chunks) {

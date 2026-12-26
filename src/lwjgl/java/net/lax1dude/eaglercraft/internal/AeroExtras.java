@@ -9,35 +9,74 @@ public class AeroExtras {
 	public static final int MUSIC_STOPPED = 0, MUSIC_PLAYING = 1, MUSIC_PAUSED = 2, MUSIC_ENDED = 3, MUSIC_FAILED = 4;
 	public static final int CLIP_PENDING = 0, CLIP_DONE = 1, CLIP_FAILED = 2;
 
+	/** Self-test: a pretend music player (every song is 3 minutes long), so the Music Player can be tested here. */
+	public static boolean testMusic;
+	private static int testState = MUSIC_STOPPED;
+	private static float testAt;
+	private static long testSince;
+	public static float testVolume = -1.0F;
+	public static int testSongBytes;
+
 	public static boolean musicSupported() {
-		return false;
+		return testMusic;
+	}
+
+	private static float testPos() {
+		float p = testAt + (testState == MUSIC_PLAYING ? (System.currentTimeMillis() - testSince) / 1000.0F : 0.0F);
+		return Math.min(180.0F, p);
 	}
 
 	public static void musicPlay(byte[] data, String mime, float volume) {
+		if (testMusic) {
+			testState = MUSIC_PLAYING;
+			testAt = 0.0F;
+			testSince = System.currentTimeMillis();
+			testVolume = volume;
+			testSongBytes = data == null ? 0 : data.length;
+		}
 	}
 
 	public static void musicPause() {
+		if (testState == MUSIC_PLAYING) {
+			testAt = testPos();
+			testState = MUSIC_PAUSED;
+		}
 	}
 
 	public static void musicResume() {
+		if (testState == MUSIC_PAUSED) {
+			testSince = System.currentTimeMillis();
+			testState = MUSIC_PLAYING;
+		}
 	}
 
 	public static void musicStop() {
+		testState = MUSIC_STOPPED;
+		testAt = 0.0F;
 	}
 
 	public static void musicSetVolume(float volume) {
+		testVolume = volume;
+	}
+
+	public static void musicSeek(float seconds) {
+		testAt = Math.max(0.0F, Math.min(179.9F, seconds));
+		testSince = System.currentTimeMillis();
 	}
 
 	public static int musicState() {
-		return MUSIC_STOPPED;
+		if (testState == MUSIC_PLAYING && testPos() >= 180.0F) {
+			testState = MUSIC_ENDED;
+		}
+		return testState;
 	}
 
 	public static float musicPosition() {
-		return 0.0F;
+		return testState == MUSIC_STOPPED ? 0.0F : testPos();
 	}
 
 	public static float musicDuration() {
-		return 0.0F;
+		return testState == MUSIC_STOPPED ? 0.0F : 180.0F;
 	}
 
 	public static void copyImage(byte[] png) {
@@ -434,6 +473,14 @@ public class AeroExtras {
 
 	/** Replay Editor export: false (only the browser version makes videos). */
 	public static boolean videoStartWith(int fps, int bitsPerSecond) {
+		return false;
+	}
+
+	/** Self-test: what the last export with music asked for (song size, volume, start). */
+	public static String testVideoMusic = "";
+
+	public static boolean videoStartWithMusic(int fps, int bitsPerSecond, byte[] song, String mime, float volume, float start) {
+		testVideoMusic = (song == null ? 0 : song.length) + " bytes " + mime + " volume " + volume + " from " + start;
 		return false;
 	}
 

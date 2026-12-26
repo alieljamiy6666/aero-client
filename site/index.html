@@ -7,7 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Aero Client">
-<link rel="apple-touch-icon" href="emblem.png">
+<link rel="apple-touch-icon" href="apple-icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0f15">
 <title>Aero Client</title>
 <meta name="description" content="Aero Client: a fast, fair-play Eaglercraft client for your browser. Pick a version and play.">
 <meta property="og:title" content="Aero Client">
@@ -525,6 +527,9 @@ button:disabled { cursor: default; }
 	background: var(--panel-solid); border: 1px solid var(--line-2); box-shadow: var(--shadow), 0 0 0 1px rgba(0, 0, 0, 0.2); display: none; transform-origin: top right; }
 .pop.on { display: block; animation: pop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
+.inst-lead { margin: 0 0 10px; color: var(--text); font-size: 13px; line-height: 1.45; }
+.inst-steps { margin: 0; padding-left: 20px; color: var(--dim); font-size: 13px; line-height: 1.6; }
+.inst-steps b { color: var(--text); }
 .pop h4 { margin: 4px 0 10px; font: 700 11px/1 var(--pixel); letter-spacing: 0.14em; color: var(--dim); text-transform: uppercase; }
 .pop .sect { margin-bottom: 18px; }
 .pop a.row, .pop button.row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px; border-radius: 10px; color: var(--text); text-decoration: none;
@@ -707,6 +712,8 @@ button:disabled { cursor: default; }
 	.top .brand { display: none; }
 	.top { grid-template-columns: 1fr auto; }
 	.top nav { justify-self: start; }
+	.top .right { gap: 2px; }
+	.top .right .icon-btn { width: 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
@@ -954,6 +961,7 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 				<button role="tab" aria-selected="false" data-page="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11"/><path d="M12 20V5"/><path d="M19 20v-6"/></svg>Stats</button>
 			</nav>
 			<div class="right">
+				<button class="icon-btn" id="install" aria-label="Install as an app" title="Install as an app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/></svg></button>
 				<button class="icon-btn" id="bell" aria-label="What's new" data-pop="pop-news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot" id="bell-dot"></span></button>
 				<button class="icon-btn" id="gear" aria-label="Launcher settings" data-pop="pop-settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 				<button class="avatar-btn" id="me" aria-label="Your Aero account" data-pop="pop-account"><span class="avatar guest" id="avatar">?</span><span class="who"><b id="me-name">Guest</b><small><i id="me-dot"></i><span id="me-sub">Not logged in</span></small></span></button>
@@ -1073,6 +1081,10 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 
 		<!-- pop-ups -->
 		<div class="pop" id="pop-news" role="dialog" aria-label="What's new"><h4>What's new</h4><div id="news"></div></div>
+		<div class="pop" id="pop-install" role="dialog" aria-label="Install as an app"><h4>Install as an app</h4>
+			<p class="inst-lead">Aero Client opens full screen like an app, and plays with no internet once it's installed.</p>
+			<ol class="inst-steps" id="inst-steps"></ol>
+		</div>
 		<div class="pop" id="pop-settings" role="dialog" aria-label="Launcher settings">
 			<div class="sect"><h4>Look</h4>
 				<div class="seg" id="look"><button data-look="dark" aria-pressed="true">Dark</button><button data-look="light" aria-pressed="false">Light</button></div>
@@ -2689,12 +2701,49 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 		});
 	}
 
+	// ---------------- installing as an app (and playing with no internet) ----------------
+	// the game files are named by release (classes.js?v=...), so a saved old copy never mixes with a new release
+	function gameFile(name) { return DATA && DATA.key ? name + "?v=" + encodeURIComponent(DATA.key) : name; }
+	var installEvent = null;
+	function installed() {
+		try { if (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches) return true; } catch (e) { }
+		return navigator.standalone === true;
+	}
+	function setupInstall() {
+		if (BOOT !== "web" || !/^https?:$/.test(location.protocol)) return;
+		if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
+			navigator.serviceWorker.register("sw.js").catch(function () { });
+		}
+		var btn = $("install");
+		var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints || 0) > 1);
+		function show() { btn.hidden = installed(); }
+		window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvent = e; show(); });
+		window.addEventListener("appinstalled", function () { installEvent = null; btn.hidden = true; closePops(); });
+		if (apple && !installed()) show(); // (Safari has no install button: the steps say how)
+		btn.addEventListener("click", function (e) {
+			e.stopPropagation();
+			if (installEvent) {
+				var ev = installEvent;
+				installEvent = null;
+				ev.prompt();
+				(ev.userChoice || Promise.resolve({})).then(function (r) { if (r && r.outcome === "accepted") btn.hidden = true; else installEvent = ev; });
+				return;
+			}
+			var steps = apple
+				? ["Tap the <b>Share</b> button (the square with an arrow).", "Tap <b>Add to Home Screen</b>, then <b>Add</b>.", "Open <b>Aero Client</b> from your home screen."]
+				: ["Open your browser's menu (the three dots).", "Tap <b>Install app</b> or <b>Add to Home screen</b>.", "Open <b>Aero Client</b> from your home screen or apps."];
+			$("inst-steps").innerHTML = steps.map(function (s) { return "<li>" + s + "</li>"; }).join("");
+			togglePop("pop-install");
+		});
+		window.aeroInstallState = function () { return { shown: !btn.hidden, prompt: !!installEvent, installed: installed() }; };
+	}
+
 	// ---------------- starting the game ----------------
 	var fetches = { started: false, done: false, failed: false, files: [], urls: {}, waiters: [] };
 	function prefetch() {
 		if (BOOT !== "web" || fetches.started || !window.fetch || location.protocol === "file:") return;
 		fetches.started = true;
-		var list = [{ key: "classes", url: "classes.js", type: "text/javascript" }, { key: "assets", url: "assets.epk", type: "application/octet-stream" }];
+		var list = [{ key: "classes", url: gameFile("classes.js"), type: "text/javascript" }, { key: "assets", url: gameFile("assets.epk"), type: "application/octet-stream" }];
 		var left = list.length;
 		list.forEach(function (f) {
 			f.got = 0; f.size = sizes[f.key] || 0;
@@ -2774,7 +2823,7 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 					setStart(null, null, from + (1 - from) * k);
 					if (k >= 1) {
 						clearInterval(iv);
-						setTimeout(function () { loadScript(fetches.done ? fetches.urls.classes : "classes.js", fetches.done ? fetches.urls.assets : "assets.epk"); }, 60);
+						setTimeout(function () { loadScript(fetches.done ? fetches.urls.classes : gameFile("classes.js"), fetches.done ? fetches.urls.assets : gameFile("assets.epk")); }, 60);
 					}
 				}, 40);
 			} else {
@@ -3008,6 +3057,7 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 			$("ver").textContent = (build.version || "") + (DATA && DATA.built && DATA.built.charAt(0) !== "$" ? " (built " + DATA.built + ")" : "");
 			if (BOOT === "offline") $("offline-link").hidden = true;
 			wire();
+			setupInstall();
 			ready = true;
 		});
 		var iv = setInterval(function () {

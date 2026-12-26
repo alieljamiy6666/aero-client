@@ -1063,7 +1063,7 @@
 		if (c.has(id)) return null;
 		let media = null;
 		if (b.media && typeof b.media.id === "string" && typeof b.media.key === "string") {
-			media = { id: b.media.id.slice(0, 40), kind: ["voice", "gif", "image"].includes(b.media.kind) ? b.media.kind : "image",
+			media = { id: b.media.id.slice(0, 40), kind: ["voice", "gif", "image", "replay", "plan"].includes(b.media.kind) ? b.media.kind : "image",
 				mime: String(b.media.mime || "").slice(0, 40), w: b.media.w | 0, h: b.media.h | 0, dur: b.media.dur | 0,
 				key: b.media.key, n: Math.min(80, b.media.n | 0) };
 			this.media.set(media.id, media);
@@ -1091,7 +1091,7 @@
 		const from = !m.from ? "" : m.from === this.pk ? "You" : this.disp(m.from);
 		let text = m.text;
 		if (m.media) {
-			const what = m.media.kind === "voice" ? "[voice message]" : m.media.kind === "gif" ? "[GIF]" : "[picture]";
+			const what = m.media.kind === "voice" ? "[voice message]" : m.media.kind === "gif" ? "[GIF]" : m.media.kind === "replay" ? "[replay]" : m.media.kind === "plan" ? "[build plan]" : "[picture]";
 			text = text ? what + " " + text : what;
 		}
 		return { from, text: text.length > 60 ? text.slice(0, 60) + "..." : text, at: m.at };
@@ -1213,7 +1213,7 @@
 		try { data = unb64(String(b.data || "")); } catch (e) { return bad(400, "That file didn't work."); }
 		if (!data.length) return bad(400, "That file is empty.");
 		if (data.length > MAX_MEDIA) return bad(400, "That file is too big (1.5 MB at most).");
-		const kind = b.kind === "voice" ? "voice" : b.kind === "gif" ? "gif" : "image";
+		const kind = b.kind === "voice" ? "voice" : b.kind === "gif" ? "gif" : b.kind === "replay" ? "replay" : b.kind === "plan" ? "plan" : "image";
 		const id = hex(rand(12)), key = rand(32), n = Math.ceil(data.length / CHUNK);
 		const tag = await tagFrom(key, "media|" + id);
 		let next = 0, failed = false;

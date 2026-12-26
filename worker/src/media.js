@@ -30,6 +30,8 @@ const KINDS = {
 	image: ["image/png", "image/jpeg", "image/webp"],
 	gif: ["image/gif"],
 	voice: ["audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg"],
+	replay: ["application/x-aero-replay"],
+	plan: ["application/x-aero-plan"],
 };
 
 function b64decode(s) {

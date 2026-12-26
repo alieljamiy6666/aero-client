@@ -16,6 +16,7 @@ Everything the launcher needs (versions, mods, news, the Aero server address)
 is put inside the page, so it works without fetching anything.
 """
 import base64
+import hashlib
 import json
 import os
 import re
@@ -98,11 +99,13 @@ def skins():
     return out
 
 
-def data(boot, sizes=None, built=""):
+def data(boot, sizes=None, built="", key=""):
     d = {"boot": boot, "version": version(), "news": news(), "versions": versions(), "modules": modules(), "server": server(),
          "ns": namespace(), "skins": skins()}
     if sizes:
         d["sizes"] = sizes
+    if key:
+        d["key"] = key  # (the game files are fetched as classes.js?v=<key>, so a new release never mixes with a saved old one)
     if built:
         d["built"] = "__AERO_BUILT__"
     text = json.dumps(d, separators=(",", ":"), ensure_ascii=False)
@@ -138,15 +141,26 @@ def web(out):
     game = os.path.join(out, "index.html")
     if os.path.exists(game):
         shutil.move(game, os.path.join(out, "play.html"))
-    for name in ("logo.png", "emblem.png", "versions.json", "aero-pixel.ttf", "aero-pixel-bold.ttf"):
+    for name in ("logo.png", "emblem.png", "versions.json", "aero-pixel.ttf", "aero-pixel-bold.ttf", "manifest.webmanifest",
+                 "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-icon-180.png"):
         shutil.copy(os.path.join(SITE, name), os.path.join(out, name))
     sizes = {}
+    digest = hashlib.sha1()
     for key, name in (("classes", "classes.js"), ("assets", "assets.epk")):
         p = os.path.join(out, name)
         if os.path.exists(p):
             sizes[key] = os.path.getsize(p)
+            with open(p, "rb") as f:
+                for chunk in iter(lambda: f.read(1 << 20), b""):
+                    digest.update(chunk)
+    build_key = re.sub(r"[^0-9A-Za-z.]", "", version()) + "-" + digest.hexdigest()[:10]
+    # install as an app: the helper that keeps the game for playing with no internet
+    with open(os.path.join(SITE, "sw.js"), encoding="utf-8") as f:
+        sw = f.read()
+    with open(os.path.join(out, "sw.js"), "w", encoding="utf-8") as f:
+        f.write(sw.replace("__AERO_CACHE__", build_key).replace("__AERO_KEY__", build_key))
     page = launcher()
-    page = page.replace("<!--AERO_DATA-->", "<script>window.AERO_DATA = " + data("web", sizes) + ";</script>\n" + net_script())
+    page = page.replace("<!--AERO_DATA-->", "<script>window.AERO_DATA = " + data("web", sizes, key=build_key) + ";</script>\n" + net_script())
     page = page.replace("<!--AERO_HEAD-->", "").replace("<!--AERO_GAME-->", "")
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)

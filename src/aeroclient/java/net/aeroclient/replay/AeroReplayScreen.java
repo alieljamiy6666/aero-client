@@ -247,6 +247,8 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 					: Math.floorMod(this.mc.world.getWorldTime(), 24000L) };
 		case EditProject.SPEED:
 			return new double[] { v != null ? v[0] : ReplayViewer.speed() };
+		case EditProject.TITLES: // 3 seconds, big, in the middle, white
+			return new double[] { 3, 2, 1, 0 };
 		case EditProject.CUTS: // the camera you're using now, with its settings
 			if (ReplayViewer.camera() == ReplayViewer.CAM_TRACK) {
 				return ReplayViewer.lookAtSpot(); // (Look At: where it stands now)
@@ -262,6 +264,10 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 		ReplayEditor.remember();
 		project().on[kind] = true;
 		Key k = project().add(kind, Math.max(0, Math.min(length() - 1, tick)), currentValue(kind));
+		if (kind == EditProject.TITLES && k.text.isEmpty()) {
+			k.text = "Your Title";
+			focusTitle(k);
+		}
 		ReplayEditor.selected = k;
 		this.sideTab = TAB_KEY;
 		say(EditProject.NAMES[kind] + " keyframe added");
@@ -395,6 +401,23 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 			}
 			return;
 		}
+		if (typingTitle()) { // the words of a title
+			if (keyCode == 1 || keyCode == 28 || keyCode == 156) {
+				this.titleField.setFocused(false); // (Esc or Enter: done typing)
+				return;
+			}
+			String before = this.titleField.getText();
+			this.titleField.textboxKeyTyped(typedChar, keyCode);
+			if (!before.equals(this.titleField.getText())) {
+				if (!this.titleTyping) {
+					ReplayEditor.remember(); // (one undo step for the whole word)
+					this.titleTyping = true;
+				}
+				this.titleFieldKey.text = this.titleField.getText();
+			}
+			return;
+		}
+		this.titleTyping = false;
 		switch (keyCode) {
 		case 1: // Esc
 			if (this.menuOpen != null || this.popup != 0 || this.ctxKey != null) {
@@ -532,6 +555,10 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 		}
 		this.lastX = mouseX;
 		this.lastY = mouseY;
+		if (this.titleField != null) {
+			this.titleField.setFocused(false); // (clicking the words box focuses it again)
+			this.titleTyping = false;
+		}
 		if (!ReplayEditor.shown) {
 			Zone z = zoneAt(mouseX, mouseY); // (the "show the editor" button)
 			if (z != null && z.click != null) {
@@ -821,8 +848,10 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 		// the You camera: your hotbar, hearts and hunger as they were (in videos too)
 		if (uiShown()) {
 			ReplayPov.drawHud(0, this.menuH, this.vw, this.vh, this.width);
+			net.aeroclient.replay.editor.TitleCards.draw(0, this.menuH, this.vw, this.vh, ReplayViewer.time());
 		} else {
 			ReplayPov.drawHud(0, 0, this.width, this.height, this.width);
+			net.aeroclient.replay.editor.TitleCards.draw(0, 0, this.width, this.height, ReplayViewer.time());
 		}
 		if (ReplayEditor.exporting()) {
 			return; // nothing else on top of the video
@@ -946,6 +975,8 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 						i == 0 ? "C" : "", allowed, () -> setCamera(mode));
 			}
 			item(items, acts, enabled, keys, "Add Camera Keyframe", "K", true, this::addCameraKey);
+			item(items, acts, enabled, keys, "Add a Title Here", "", true, () -> addKey(EditProject.TITLES, now()));
+			item(items, acts, enabled, keys, "Add Slow Motion Here", "", true, this::addSlowMo);
 			item(items, acts, enabled, keys, (ReplayViewer.pathDriving() ? "> " : "   ") + "Follow the Keyframes", "",
 					project().has(EditProject.CAMERA), () -> ReplayEditor.seek(ReplayViewer.time()));
 			item(items, acts, enabled, keys, (ReplayEditor.showPath ? "Hide" : "Show") + " Camera Path", "", true,
@@ -1325,6 +1356,10 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 			drawCutKey(k, x, ry, w, mouseX, mouseY);
 			return;
 		}
+		if (kind == EditProject.TITLES) {
+			drawTitleKey(k, x, ry, w, mouseX, mouseY);
+			return;
+		}
 		this.fontRendererObj.drawString("Moving to the next:", (int) x + 6, (int) ry, Theme.textFaded);
 		ry += 10;
 		float ew = (w - 12) / 3.0F;
@@ -1375,6 +1410,122 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 					v -> k.v[0] = Math.round(v * 100) / 100.0, mouseX, mouseY);
 			break;
 		}
+	}
+
+	// ---------------- titles ----------------
+
+	private net.minecraft.client.gui.GuiTextField titleField;
+	private Key titleFieldKey;
+	private boolean titleTyping;
+
+	private void focusTitle(Key k) {
+		titleFieldSized(this.titleField == null ? 100 : this.titleField.getWidth());
+		this.titleFieldKey = k;
+		this.titleField.setText(k.text);
+		this.titleField.setFocused(true);
+		this.titleField.setCursorPositionEnd();
+		this.titleField.setSelectionPos(0); // (all picked: typing replaces it)
+	}
+
+	/** The words box, made again when the panel's width changes (its width can't change). */
+	private void titleFieldSized(int w) {
+		if (this.titleField != null && this.titleField.getWidth() == w) {
+			return;
+		}
+		net.minecraft.client.gui.GuiTextField old = this.titleField;
+		this.titleField = new net.minecraft.client.gui.GuiTextField(0, this.fontRendererObj, 0, 0, w, 14);
+		this.titleField.setMaxStringLength(120);
+		if (old != null) {
+			this.titleField.setText(old.getText());
+			this.titleField.setFocused(old.isFocused());
+			this.titleField.setCursorPositionEnd();
+		}
+	}
+
+	/** True while you're typing a title (keys go to the words, not the editor's shortcuts). */
+	private boolean typingTitle() {
+		return this.titleField != null && this.titleField.isFocused() && this.titleFieldKey == ReplayEditor.selected
+				&& this.titleFieldKey != null;
+	}
+
+	/** A title: its words, how long it shows, size, place and color. */
+	private void drawTitleKey(Key k, float x, float y, float w, int mouseX, int mouseY) {
+		if (this.titleField == null || this.titleFieldKey != k) {
+			focusTitle(k); // (another title picked: its words, not typing yet)
+			this.titleField.setFocused(false);
+		}
+		this.fontRendererObj.drawString("Words:", (int) x + 6, (int) y, Theme.textFaded);
+		y += 10;
+		titleFieldSized((int) w - 12);
+		this.titleField.xPosition = (int) x + 6;
+		this.titleField.yPosition = (int) y;
+		this.titleField.drawTextBox();
+		this.zones.add(new Zone(x + 6, y, x + w - 6, y + 14, () -> this.titleField.setFocused(true), null, "Type the title"));
+		y += 18;
+		y = slider(x + 6, y, w - 12, "Shows for " + Math.round(k.v[0] * 10) / 10.0 + " s", k.v[0], 0.5, 15, ReplayEditor::remember,
+				v -> k.v[0] = Math.round(v * 2) / 2.0, mouseX, mouseY);
+		y = row3(x, y, w, "Size", EditProject.TITLE_SIZES, k, 1, mouseX, mouseY);
+		y = row3(x, y, w, "Place", EditProject.TITLE_PLACES, k, 2, mouseX, mouseY);
+		// colors: little swatches
+		this.fontRendererObj.drawString("Color", (int) x + 6, (int) y + 2, Theme.textFaded);
+		float sx = x + 36, sw = Math.min(16, (w - 42) / EditProject.TITLE_COLORS.length - 2);
+		for (int i = 0; i < EditProject.TITLE_COLORS.length; i++) {
+			final int ci = i;
+			float cx = sx + i * (sw + 2);
+			boolean on = Math.round(k.v[3]) == i;
+			RenderUtil.roundedRect(cx - (on ? 1 : 0), y - (on ? 1 : 0), sw + (on ? 2 : 0), 12 + (on ? 2 : 0), 4, on ? 0xFFFFFFFF : Theme.border);
+			RenderUtil.roundedRect(cx + 1, y + 1, sw - 2, 10, 3, EditProject.TITLE_COLORS[i]);
+			this.zones.add(new Zone(cx, y, cx + sw, y + 12, () -> {
+				ReplayEditor.remember();
+				k.v[3] = ci;
+			}, null, EditProject.TITLE_COLOR_NAMES[i]));
+		}
+	}
+
+	/** A row of three choices for value c of a keyframe. */
+	private float row3(float x, float y, float w, String label, String[] names, Key k, int c, int mouseX, int mouseY) {
+		this.fontRendererObj.drawString(label, (int) x + 6, (int) y + 2, Theme.textFaded);
+		float bx = x + 36, bw = (w - 42 - 4) / 3.0F;
+		for (int i = 0; i < 3; i++) {
+			final int ci = i;
+			choice(bx + i * (bw + 2), y, bw, names[i], Math.round(k.v[c]) == i, () -> {
+				ReplayEditor.remember();
+				k.v[c] = ci;
+			}, mouseX, mouseY);
+		}
+		return y + 15;
+	}
+
+	/** Self-test: the editor's Add Slow Motion Here, Add a Title Here and Export Video (window) actions. */
+	public void testSlowMo() {
+		addSlowMo();
+	}
+
+	public Key testAddTitle(String words) {
+		addKey(EditProject.TITLES, now());
+		Key k = ReplayEditor.selected;
+		k.text = words;
+		this.titleField = null; // (the words box shows the new words)
+		return k;
+	}
+
+	public void testExportWindow() {
+		this.popup = 1;
+	}
+
+	/** Slow motion around the playhead: speeds down to 25%, stays there for 2 seconds, then back up (four Speed keyframes). */
+	private void addSlowMo() {
+		int t = now(), len = length();
+		double normal = project().eval(EditProject.SPEED, t) != null ? 1.0D : ReplayViewer.speed();
+		ReplayEditor.remember();
+		project().on[EditProject.SPEED] = true;
+		int[] at = { t - 20, t - 4, t + 40, t + 56 };
+		double[] v = { normal, 0.25D, 0.25D, normal };
+		for (int i = 0; i < 4; i++) {
+			Key k = project().add(EditProject.SPEED, Math.max(0, Math.min(len - 1, at[i])), new double[] { v[i] });
+			k.ease = i == 1 ? EditProject.LINEAR : EditProject.SMOOTH; // (ease in, hold steady, ease out)
+		}
+		say("Slow motion added: it slows down here and speeds up again");
 	}
 
 	/** A Camera Cuts keyframe: which camera the video switches to here, and its settings. */
@@ -1694,11 +1845,12 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 		String note = "Size: " + this.mc.displayWidth + " x " + this.mc.displayHeight + " (your game window; fullscreen makes it bigger)."
 				+ " The editor hides while it records and the camera follows your keyframes. Esc stops it early.";
 		int noteLines = this.fontRendererObj.listFormattedStringToWidth(note, (int) w - 16).size();
-		float h = 22 + 17 * 3 + 4 + noteLines * 10 + 28;
+		boolean song = !project().musicId.isEmpty();
+		float h = 22 + 17 * 3 + 17 + (song ? 42 : 0) + 4 + noteLines * 10 + 28;
 		float y = windowBox(w, h, "Export Video"), x = this.width / 2.0F - w / 2;
 		int[] range = this.exPart == 1 ? new int[] { 0, length() - 1 } : ReplayEditor.defaultRange();
 		float lw = 16 + Math.max(this.fontRendererObj.getStringWidth("Frame rate"),
-				Math.max(this.fontRendererObj.getStringWidth("Quality"), this.fontRendererObj.getStringWidth("Part")));
+				Math.max(this.fontRendererObj.getStringWidth("Quality"), this.fontRendererObj.getStringWidth("Music")));
 		float ry = y + 22;
 		this.fontRendererObj.drawString("Part", (int) (x + 10), (int) ry + 3, Theme.textFaded);
 		String part = this.exPart == 1 ? "Whole Replay" : project().in >= 0 || project().out >= 0 ? "In to Out"
@@ -1718,7 +1870,20 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 			final int qi = i;
 			choice(x + lw + i * (qw + 4), ry, qw, q[i], this.exQuality == i, () -> this.exQuality = qi, mouseX, mouseY);
 		}
-		ry += 19;
+		ry += 17;
+		// music under the video: tap to go through your Music Player's songs
+		this.fontRendererObj.drawString("Music", (int) (x + 10), (int) ry + 3, Theme.textFaded);
+		smallButton(x + lw, ry, w - lw - 10, 12, song ? "Song: " + net.aeroclient.module.utility.MusicPlayerModule.title(project().musicName)
+				: "None (tap to pick a song)", mouseX, mouseY, true, this::nextVideoSong, "Songs come from the Music Player (add them there)");
+		ry += 17;
+		if (song) {
+			ry = slider(x + 10, ry, w - 20, "Music volume " + Math.round(project().musicVolume * 100) + "%", project().musicVolume, 0, 1,
+					ReplayEditor::remember, v -> project().musicVolume = Math.round(v * 20) / 20.0, mouseX, mouseY);
+			ry = slider(x + 10, ry, w - 20, "Start the song at " + (int) project().musicStart / 60 + ":" + ((int) project().musicStart % 60 < 10 ? "0" : "")
+					+ (int) project().musicStart % 60, project().musicStart, 0, 300, ReplayEditor::remember,
+					v -> project().musicStart = Math.round(v), mouseX, mouseY);
+		}
+		ry += 2;
 		wrapped(note, this.width / 2.0F, ry, w - 16, Theme.textFaded);
 		float by = y + h - 22, bw2 = (w - 26) / 2;
 		smallButton(x + 10, by, bw2, 15, "Cancel", mouseX, mouseY, true, () -> this.popup = 0, null);
@@ -1726,6 +1891,24 @@ public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.
 		RenderUtil.roundedRect(x + 16 + bw2, by, bw2, 15, 5, hov ? Theme.accentLight : Theme.accent);
 		TextUtil.drawCentered(this.fontRendererObj, "Start Export", x + 16 + bw2 * 1.5F, by + 4, 0xFF0B1220);
 		this.zones.add(new Zone(x + 16 + bw2, by, x + 16 + bw2 * 2, by + 15, this::exportVideo, null, "Enter"));
+	}
+
+	/** Export window: the next song from the Music Player under the video (after the last one: none). */
+	private void nextVideoSong() {
+		java.util.List<String> songs = net.aeroclient.module.utility.MusicPlayerModule.get().songs();
+		if (songs.isEmpty()) {
+			say("No songs yet: add some in the Music Player (Mods, Music Player)");
+			return;
+		}
+		ReplayEditor.remember();
+		int i = songs.indexOf(project().musicId);
+		if (i + 1 >= songs.size()) {
+			project().musicId = "";
+			project().musicName = "";
+		} else {
+			project().musicId = songs.get(i + 1);
+			project().musicName = songs.get(i + 1);
+		}
 	}
 
 	private void choice(float x, float y, float w, String label, boolean on, Runnable act, int mouseX, int mouseY) {

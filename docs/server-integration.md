@@ -78,3 +78,37 @@ Aero Client pins one server, Youth Center SMP, to the top of the server list:
 The player count, message of the day and icon come from the same status
 check the server list uses (an Eaglercraft MOTD query). The title screen asks
 at most once every 30 seconds while it's open.
+
+## Pop-ups for Aero players
+
+A server can show Aero players a pop-up (a small card in the corner) instead
+of a chat line. Send a normal chat message that **starts** with one of these
+tags. The part before `|` is the title, and the part after it is the text:
+
+| Message | What Aero players see |
+| ------- | --------------------- |
+| `[Popup] Bedwars starting! \| Get to your island` | A blue pop-up |
+| `[Popup!] Lava is rising \| Climb up!` | A warning pop-up |
+| `[Popup+] You won! \| +50 coins` | A green "good news" pop-up |
+
+Players without Aero Client just see the message in chat, so it's safe to
+send to everyone. Only a message that starts with the tag counts, so a
+player who types `[Popup]` in chat can't make one, because their message
+starts with their name. Colors are removed, the title is cut at 60 letters
+and the text at 140. A player gets at most one new pop-up a second. Aero
+players can turn pop-ups off (Mods, Server Pop-ups) or keep the message in
+chat too.
+
+Skript examples (Minecraft 1.12, Skript 2.6):
+
+```
+on join:
+    send "[Popup] Welcome to the server! | Type /help to get started" to player
+
+command /bedwarsstart:
+    trigger:
+        send "[Popup] Bedwars starting! | Get to your island" to all players
+
+on death of player:
+    send "[Popup!] You died | You'll be back in 5 seconds" to victim
+```

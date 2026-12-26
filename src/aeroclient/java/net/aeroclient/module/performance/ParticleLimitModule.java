@@ -27,7 +27,7 @@ public class ParticleLimitModule extends Module {
 	/** Most particles allowed right now (no limit when the module is off). */
 	public static int limit() {
 		int own = instance != null && instance.isEnabled() ? instance.max.getInt() : Integer.MAX_VALUE;
-		return Math.min(own, BatterySaverModule.particleLimit()); // fewer while on battery
+		return Math.min(Math.min(own, BatterySaverModule.particleLimit()), AutoSmoothModule.particleLimit()); // fewer while on battery or laggy
 	}
 
 	/** True if particles behind the camera can be skipped while drawing (first person only). */

@@ -175,7 +175,7 @@ function preview(hub, me, last) {
 	let text = last.text;
 	if (last.media) {
 		const m = mediaInfo(hub, last.media);
-		const what = !m ? "" : m.kind === "voice" ? "[voice message]" : m.kind === "gif" ? "[GIF]" : "[picture]";
+		const what = !m ? "" : m.kind === "voice" ? "[voice message]" : m.kind === "gif" ? "[GIF]" : m.kind === "replay" ? "[replay]" : m.kind === "plan" ? "[build plan]" : "[picture]";
 		text = text ? what + " " + text : what;
 	}
 	return { from, text: text.length > 60 ? text.slice(0, 60) + "..." : text, at: last.created };

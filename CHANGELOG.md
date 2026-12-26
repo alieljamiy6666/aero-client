@@ -13,6 +13,58 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.3.0] - 2026-12-26
+
+Install as an app, Auto Smooth, titles and music for replay videos, a real
+Music Player, sending replays to friends, server pop-ups and build plans.
+
+### Added
+- **Install as an app**: an Install button in the launcher (on iPhone and
+  iPad it shows the Add to Home Screen steps). Installed, Aero Client opens
+  full screen like an app, and it **plays with no internet**: the launcher
+  and the game are kept in the browser, and each release replaces the last.
+- **Auto Smooth**: when the game gets laggy it turns quality down a little,
+  one step at a time (sharpness first, then fewer particles, then render
+  distance), and puts it back when it's smooth. Your own render distance
+  always comes back. On by default on phones, tablets and Chromebooks.
+- **Title cards** in the Replay Editor: a Titles track with big words or
+  captions (size, place, color, how long), fading in and out, in the
+  exported video too.
+- **Slow motion**: "Add Slow Motion Here" eases the replay down to 25%,
+  holds it, and eases back up.
+- **Music under replay videos**: pick a song from your Music Player in the
+  Export Video window, with its volume and where in the song to start.
+- **Music Player screen**: your songs, back / play / next, shuffle, repeat
+  (all, one, off), volume and a bar to jump around in the song. Minecraft's
+  own music waits while yours plays.
+- **Send a replay to a friend**: a Send button in Replays. It arrives in
+  your chat as a card; they tap Save and watch it where it was recorded.
+- **Server pop-ups**: a server message that starts with `[Popup]` shows as
+  a pop-up for Aero players (`[Popup!]` a warning, `[Popup+]` good news).
+  Everyone else sees it in chat. How-to with Skript examples in
+  docs/server-integration.md.
+- **Build Plans**: mark two corners and save a build, then show it anywhere
+  as a see-through ghost and build along with it. It counts what's done,
+  shows wrong blocks in red, turns and moves, and you can send it to your
+  party so they see it in the same spot. Only in your own worlds and
+  friends' hosted worlds, and it never places blocks for you.
+
+### Fixed
+- Smooth Speed (and FOV, time, shake) keyframes could swing past their
+  values between keyframes, so slow motion dipped to almost stopped. They
+  stay between their keyframes now.
+- The launcher's top bar fits narrow phones with the new Install button.
+
+### Tests
+- A new 4.3.0 self-test checks all of it: Auto Smooth's steps and that
+  your render distance comes back, pop-ups (and that players can't fake
+  one), saving and showing a build plan and counting placed blocks, the
+  Music Player's buttons, titles, slow motion and export music, and
+  sending, saving and listing a replay.
+- The browser test installs Aero, cuts the internet, and checks that the
+  launcher opens and the game starts.
+- The network test sends a replay between two friends.
+
 ## [4.2.1] - 2026-12-26
 
 Phone fixes: Jump, closing the inventory, and everything found by testing

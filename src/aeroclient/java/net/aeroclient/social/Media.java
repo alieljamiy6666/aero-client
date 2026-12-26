@@ -36,6 +36,8 @@ public final class Media {
 		final List<Integer> delays = new ArrayList<>();
 		int totalDelay;
 		byte[] voice;
+		/** A sent replay's file (once downloaded). */
+		public byte[] file;
 		String mime = "";
 
 		Item(String id, String kind) {
@@ -95,7 +97,9 @@ public final class Media {
 			try {
 				byte[] bytes = Base64.decodeBase64(json.optString("data", ""));
 				it.mime = json.optString("mime", "");
-				if ("voice".equals(it.kind)) {
+				if ("replay".equals(it.kind) || "plan".equals(it.kind)) {
+					it.file = bytes;
+				} else if ("voice".equals(it.kind)) {
 					it.voice = bytes;
 				} else if ("image/gif".equals(it.mime)) {
 					GifDecoder.Gif gif = GifDecoder.decode(bytes, MAX_SIDE);

@@ -264,6 +264,26 @@ test("pictures go in locked pieces and come back the same", async () => {
 	assert.equal(r.status, 404); // Zoe wasn't sent it: she has no key
 });
 
+test("replays go to a friend the same way, and say [replay]", async () => {
+	const bytes = new Uint8Array(30000);
+	for (let i = 0; i < bytes.length; i++) bytes[i] = (i * 13) & 255;
+	const data = Buffer.from(bytes).toString("base64");
+	let r = await ali.call("/api/media/upload", { kind: "replay", mime: "application/x-aero-replay", data, w: 0, h: 0, dur: 23000 });
+	assert.equal(r.status, 200, JSON.stringify(r.data));
+	assert.equal(r.data.kind, "replay");
+	const id = r.data.id;
+	r = await ali.call("/api/messages/send", { with: "Sam", text: "", media: id });
+	assert.equal(r.status, 200);
+	const m = await sam.waitFor(e => e.type === "message" && e.media && e.media.id === id);
+	assert.equal(m.media.kind, "replay");
+	assert.equal(m.media.dur, 23000);
+	r = await sam.call("/api/media?id=" + id);
+	assert.equal(r.status, 200, JSON.stringify(r.data));
+	assert.equal(r.data.data, data);
+	r = await zoe.call("/api/media?id=" + id);
+	assert.equal(r.status, 404); // only the friend it was sent to
+});
+
 test("calls ring the friend (only friends who are online)", async () => {
 	ali.send({ type: "call", to: "Sam", id: "c1", kind: "voice" });
 	const ring = await sam.waitFor(e => e.type === "call");

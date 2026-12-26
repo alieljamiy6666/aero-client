@@ -91,6 +91,16 @@ public class AeroExtras {
 		return stateImpl();
 	}
 
+	@JSBody(params = { "seconds" }, script = "var musicStore = window.__aeroMusic; if (musicStore && musicStore.a && isFinite(musicStore.a.duration)) { musi"
+			+ "cStore.a.currentTime = Math.max(0, Math.min(musicStore.a.duration - 0.05, seconds)); musicStore.ended = false;"
+			+ " }")
+	private static native void seekImpl(float seconds);
+
+	/** Music Player: jumps to this many seconds into the song. */
+	public static void musicSeek(float seconds) {
+		seekImpl(seconds);
+	}
+
 	/** Seconds into the song, and the song's length (0 if not known yet). */
 	public static float musicPosition() {
 		return (float) positionImpl();
@@ -766,6 +776,63 @@ public class AeroExtras {
 			+ "e, id: awakeId }); } return; } return nativeClear.apply(window, arguments); }; } window.__aeroKeepAwake = !!on"
 			+ ";")
 	public static native void setKeepAwake(boolean on);
+
+	private static TeaVMBlobURLHandle videoMusicUrl;
+
+	@JSBody(params = { "fps", "bitsPerSecond", "musicUrl", "musicVolume", "musicStart" }, script = "if (window.__aeroVideoRec) { return true; } if (!window.MediaRecorder) { return false; } var canvasList = docu"
+			+ "ment.getElementsByTagName(\"canvas\"); var gameCanvas = null; var biggestArea = 0; for (var canvasIndex = 0; c"
+			+ "anvasIndex < canvasList.length; canvasIndex++) { var oneCanvas = canvasList[canvasIndex]; var canvasArea = one"
+			+ "Canvas.width * oneCanvas.height; if (canvasArea > biggestArea && oneCanvas.captureStream) { biggestArea = canv"
+			+ "asArea; gameCanvas = oneCanvas; } } if (!gameCanvas) { return false; } var songPlayer = null; var songContext "
+			+ "= null; var songOut = null; try { var ContextKind = window.AudioContext || window.webkitAudioContext; if (musi"
+			+ "cUrl && ContextKind) { songContext = new ContextKind(); songPlayer = new Audio(); songPlayer.src = musicUrl; s"
+			+ "ongPlayer.preload = \"auto\"; var songSource = songContext.createMediaElementSource(songPlayer); var songGain "
+			+ "= songContext.createGain(); songGain.gain.value = Math.max(0, Math.min(1, musicVolume)); songOut = songContext"
+			+ ".createMediaStreamDestination(); songSource.connect(songGain); songGain.connect(songOut); songGain.connect(son"
+			+ "gContext.destination); } } catch (songErr) { songPlayer = null; songOut = null; } var videoTypes = songOut ? ["
+			+ "\"video/webm;codecs=vp9,opus\", \"video/webm;codecs=vp8,opus\", \"video/webm\", \"video/mp4;codecs=avc1,mp4a.4"
+			+ "0.2\", \"video/mp4\"] : [\"video/webm;codecs=vp9\", \"video/webm;codecs=vp8\", \"video/webm\", \"video/mp4;cod"
+			+ "ecs=avc1\", \"video/mp4\"]; var videoMime = \"\"; for (var typeIndex = 0; typeIndex < videoTypes.length; typeI"
+			+ "ndex++) { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(videoTypes[typeIndex])) { videoMi"
+			+ "me = videoTypes[typeIndex]; break; } } try { var videoStream = gameCanvas.captureStream(fps); if (songOut) { v"
+			+ "ar songTracks = songOut.stream.getAudioTracks(); for (var trackIndex = 0; trackIndex < songTracks.length; trac"
+			+ "kIndex++) { videoStream.addTrack(songTracks[trackIndex]); } } var recorderOptions = videoMime ? { mimeType: vi"
+			+ "deoMime, videoBitsPerSecond: bitsPerSecond } : {}; if (songOut && videoMime) { recorderOptions.audioBitsPerSec"
+			+ "ond = 128000; } var videoRec = new MediaRecorder(videoStream, recorderOptions); var videoChunks = []; videoRec"
+			+ ".ondataavailable = function (videoEvt) { if (videoEvt.data && videoEvt.data.size > 0) { videoChunks.push(video"
+			+ "Evt.data); } }; videoRec.onstop = function () { if (songPlayer) { try { songPlayer.pause(); songPlayer.src = \""
+			+ "\"; } catch (stopErr) { } } if (songContext && songContext.close) { try { songContext.close(); } catch (closeE"
+			+ "rr) { } } var videoType = videoRec.mimeType || videoMime || \"video/webm\"; var videoBlob = new Blob(videoChun"
+			+ "ks, { type: videoType.split(\";\")[0] }); var videoName = window.__aeroVideoName || \"aero-replay.webm\"; if ("
+			+ "videoType.indexOf(\"mp4\") >= 0) { videoName = videoName.replace(/\\.webm$/, \".mp4\"); } var videoUrl = URL.c"
+			+ "reateObjectURL(videoBlob); var videoLink = document.createElement(\"a\"); videoLink.href = videoUrl; videoLink"
+			+ ".download = videoName; document.body.appendChild(videoLink); videoLink.click(); document.body.removeChild(vide"
+			+ "oLink); setTimeout(function () { URL.revokeObjectURL(videoUrl); }, 60000); videoStream.getTracks().forEach(fun"
+			+ "ction (videoTrack) { videoTrack.stop(); }); }; videoRec.start(1000); window.__aeroVideoRec = videoRec; if (son"
+			+ "gPlayer) { var startSong = function () { try { songPlayer.currentTime = Math.max(0, musicStart); } catch (seek"
+			+ "Err) { } if (songContext.resume) { songContext.resume(); } var songPlaying = songPlayer.play(); if (songPlayin"
+			+ "g && songPlaying.catch) { songPlaying.catch(function () { }); } }; if (songPlayer.readyState >= 1) { startSong"
+			+ "(); } else { songPlayer.addEventListener(\"loadedmetadata\", startSong, { once: true }); } } return true; } ca"
+			+ "tch (videoErr) { window.__aeroVideoRec = null; if (songPlayer) { try { songPlayer.pause(); } catch (pauseErr) "
+			+ "{ } } return false; }")
+	private static native boolean videoStartMusicImpl(int fps, int bitsPerSecond, String musicUrl, float musicVolume, float musicStart);
+
+	/**
+	 * Replay Editor export with music: like videoStartWith, and the song (the bytes of an mp3, ogg... file) plays under
+	 * the video from {@code start} seconds in, at {@code volume} (you hear it too while it records).
+	 */
+	public static boolean videoStartWithMusic(int fps, int bitsPerSecond, byte[] song, String mime, float volume, float start) {
+		if (videoMusicUrl != null) {
+			videoMusicUrl.release();
+			videoMusicUrl = null;
+		}
+		String url = null;
+		if (song != null) {
+			videoMusicUrl = TeaVMBlobURLManager.registerNewURLByte(song, mime);
+			url = videoMusicUrl.toExternalForm();
+		}
+		return videoStartMusicImpl(fps, bitsPerSecond, url, volume, start);
+	}
 
 	/** Replay Editor export: like videoStart, with the quality (bits per second) too. */
 	@JSBody(params = { "fps", "bitsPerSecond" }, script = "if (window.__aeroVideoRec) { return true; } if (!window.MediaRecorder) { return false; } var canvasList = docu"

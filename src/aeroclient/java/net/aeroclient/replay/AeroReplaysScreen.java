@@ -19,7 +19,7 @@ import net.minecraft.client.gui.GuiScreen;
  */
 public class AeroReplaysScreen extends GuiScreen {
 
-	private static final int ID_DONE = 1, ID_INSTANT = 2, ID_RECORD = 3, ROW_H = 26, ID_WATCH = 100, ID_DELETE = 200;
+	private static final int ID_DONE = 1, ID_INSTANT = 2, ID_RECORD = 3, ROW_H = 26, ID_WATCH = 100, ID_DELETE = 200, ID_SEND = 300;
 
 	private final GuiScreen parent;
 	private final Animation.Fader appear = new Animation.Fader(250.0F);
@@ -58,10 +58,11 @@ public class AeroReplaysScreen extends GuiScreen {
 		for (int i = 0; i < this.rows && i + this.scroll < this.list.size(); i++) {
 			Replays.Info info = this.list.get(i + this.scroll);
 			int ry = y + 66 + i * ROW_H;
-			GuiButton watch = new GuiButton(ID_WATCH + i, x + w - 112, ry + 3, 56, 18, "Open");
+			this.buttonList.add(new GuiButton(ID_SEND + i, x + w - 146, ry + 3, 42, 18, "Send"));
+			GuiButton watch = new GuiButton(ID_WATCH + i, x + w - 100, ry + 3, 48, 18, "Open");
 			watch.enabled = info.here();
 			this.buttonList.add(watch);
-			this.buttonList.add(new GuiButton(ID_DELETE + i, x + w - 52, ry + 3, 52, 18,
+			this.buttonList.add(new GuiButton(ID_DELETE + i, x + w - 48, ry + 3, 48, 18,
 					info.name.equals(this.confirmDelete) ? "Sure?" : "Delete"));
 		}
 		this.buttonList.add(new GuiButton(ID_DONE, this.width / 2 - 60, (int) (this.panelY + this.panelH) + 4, 120, 20, "Done"));
@@ -81,6 +82,8 @@ public class AeroReplaysScreen extends GuiScreen {
 				Toasts.info("Recording", "Up to 5 minutes. Stop it here or with F8.");
 			}
 			initGui();
+		} else if (button.id >= ID_SEND && button.id < ID_SEND + 50) {
+			this.mc.displayGuiScreen(new AeroReplaySendScreen(this, this.list.get(button.id - ID_SEND + this.scroll)));
 		} else if (button.id >= ID_WATCH && button.id < ID_WATCH + 50) {
 			Replays.Info info = this.list.get(button.id - ID_WATCH + this.scroll);
 			watch(Replays.load(info.name), false);
@@ -157,9 +160,10 @@ public class AeroReplaysScreen extends GuiScreen {
 			float ry = y + 66 + i * ROW_H;
 			RenderUtil.roundedRect(x + 8, ry, w - 16, ROW_H - 2, 6.0F, 0xFF1B2230);
 			String title = info.place + "  -  " + info.seconds / 60 + ":" + (info.seconds % 60 < 10 ? "0" : "") + info.seconds % 60;
-			TextUtil.drawTrimmed(this.fontRendererObj, title, x + 14, ry + 3, (int) w - 140, info.here() ? Theme.text : Theme.textFaded);
-			TextUtil.drawTrimmed(this.fontRendererObj, when(info.recordedAt) + (info.here() ? "" : "  (watch it there)"), x + 14,
-					ry + 13, (int) w - 140, Theme.textFaded);
+			TextUtil.drawTrimmed(this.fontRendererObj, title, x + 14, ry + 3, (int) w - 172, info.here() ? Theme.text : Theme.textFaded);
+			TextUtil.drawTrimmed(this.fontRendererObj, (info.from.isEmpty() ? "" : "From " + info.from + ", ") + when(info.recordedAt)
+					+ (info.here() ? "" : "  (watch it there)"), x + 14, ry + 13, (int) w - 172, info.from.isEmpty() ? Theme.textFaded
+							: Theme.accentLight);
 		}
 		super.drawScreen(mouseX, mouseY, partialTicks);
 	}

@@ -920,6 +920,9 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	 * Prints a chatmessage in the chat GUI
 	 */
 	public void handleChat(SPacketChat packetIn) {
+		if (net.aeroclient.module.chat.ServerPopupsModule.handle(packetIn.getChatComponent())) {
+			return; // Aero Client: a server's "[Popup] ..." message became a pop-up
+		}
 		// Aero Client: let modules see (and change or hide) chat messages before they're shown
 		net.aeroclient.event.ChatReceiveEvent event = net.aeroclient.AeroClient.EVENTS.post(
 				new net.aeroclient.event.ChatReceiveEvent(packetIn.func_192590_c(), packetIn.getChatComponent()));
