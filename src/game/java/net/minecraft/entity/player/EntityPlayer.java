@@ -1073,6 +1073,32 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	/**
 	 * Called when the entity is attacked.
 	 */
+	/**
+	 * Aero Client (Minecraft 1.20): Player.isInvulnerableTo, with the
+	 * drowningDamage, fallDamage (falls and stalagmites), fireDamage (fire,
+	 * lava, magma, fireballs) and freezeDamage game rules.
+	 */
+	public boolean isEntityInvulnerable(DamageSource source) {
+		if (super.isEntityInvulnerable(source)) {
+			return true;
+		}
+
+		net.minecraft.world.GameRules r = this.world.getGameRules();
+		String t = source.getDamageType();
+
+		if ("drown".equals(t)) {
+			return !r.getBoolean("drowningDamage");
+		} else if ("fall".equals(t) || "stalagmite".equals(t)) {
+			return !r.getBoolean("fallDamage");
+		} else if (source.isFireDamage()) {
+			return !r.getBoolean("fireDamage");
+		} else if ("freeze".equals(t)) {
+			return !r.getBoolean("freezeDamage");
+		}
+
+		return false;
+	}
+
 	public boolean attackEntityFrom(DamageSource source, float amount) {
 		if (this.isEntityInvulnerable(source)) {
 			return false;

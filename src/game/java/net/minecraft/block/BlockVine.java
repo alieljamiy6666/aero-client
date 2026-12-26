@@ -186,7 +186,8 @@ public class BlockVine extends Block {
 
 	public void updateTick(World worldIn, BlockPos pos, IBlockState state, EaglercraftRandom rand) {
 		if (!worldIn.isRemote) {
-			if (worldIn.rand.nextInt(4) == 0) {
+			// Aero Client (Minecraft 1.20): the doVinesSpread game rule (checked first, as 1.20 does)
+			if (worldIn.getGameRules().getBoolean("doVinesSpread") && worldIn.rand.nextInt(4) == 0) {
 				int i = 4;
 				int j = 5;
 				boolean flag = false;

@@ -349,6 +349,7 @@ public class EntityCat extends EntityTameable {
 
 				if (this.rand.nextInt(3) == 0) {
 					this.func_193101_c(player);
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "tame_cat:" + this.variantName()); // (1.20's A Complete Catalogue)
 					this.aiSit.setSitting(true);
 					this.playTameEffect(true);
 					this.world.setEntityState(this, (byte) 7);

@@ -74,6 +74,7 @@ public final class AeroCopper {
 			waxParticles(world, pos, 1.0D, 0.71D, 0.0D);
 		} else {
 			world.setBlockState(pos, convert(state.getBlock(), state, waxed), 11);
+			net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "husbandry/wax_on"); // (1.20's advancement)
 		}
 
 		return true;
@@ -186,6 +187,7 @@ public final class AeroCopper {
 			} else {
 				world.setBlockState(pos, convert(block, state, ((Waxed) block).unwaxed()), 11);
 				held.damageItem(1, player);
+				net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "husbandry/wax_off"); // (1.20's advancement)
 			}
 
 			return true;

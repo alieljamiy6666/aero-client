@@ -1,24 +1,31 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:end_stone"
-        },
-        "title": {
-            "translate": "advancements.end.root.title"
-        },
-        "description": {
-            "translate": "advancements.end.root.description"
-        },
-        "background": "minecraft:textures/gui/advancements/backgrounds/end.png",
-        "show_toast": false,
-        "announce_to_chat": false
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:textures/gui/advancements/backgrounds/end.png",
+    "description": {
+      "translate": "advancements.end.root.description"
     },
-    "criteria": {
-        "entered_end": {
-            "trigger": "minecraft:changed_dimension",
-            "conditions": {
-                "to": "the_end"
-            }
-        }
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:end_stone"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.end.root.title"
     }
+  },
+  "criteria": {
+    "entered_end": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "the_end"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "entered_end"
+    ]
+  ]
 }

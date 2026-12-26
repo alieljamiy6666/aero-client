@@ -97,6 +97,10 @@ public class BlockRespawnAnchor extends Block {
 		if (isFuel(stack) && charges(state) < 4) {
 			if (!worldIn.isRemote) {
 				worldIn.setBlockState(pos, state.withProperty(CHARGES, Integer.valueOf(charges(state) + 1)), 3);
+
+				if (charges(state) + 1 == 4) {
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire(playerIn, "nether/charge_respawn_anchor"); // (1.20's advancement: fully charged)
+				}
 				worldIn.playSound((EntityPlayer) null, (double) pos.getX() + 0.5D, (double) pos.getY() + 0.5D,
 						(double) pos.getZ() + 0.5D, AeroSounds.RESPAWN_ANCHOR_CHARGE, SoundCategory.BLOCKS, 1.0F,
 						1.0F);

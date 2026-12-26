@@ -244,6 +244,11 @@ public class EntityWarden extends EntityMob implements AeroVibrations.Listener {
 
 	// ---------------------------------------------------------------- hearing
 
+	/** Aero Client (Minecraft 1.20): Sneak 100. */
+	public boolean aeroCanTriggerAvoidVibration() {
+		return true;
+	}
+
 	public Vec3d aeroListenPos() {
 		return new Vec3d(this.posX, this.posY + this.getEyeHeight(), this.posZ);
 	}

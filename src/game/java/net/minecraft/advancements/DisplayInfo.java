@@ -114,7 +114,18 @@ public class DisplayInfo {
 		} else {
 			Item item = JSONUtils.getItem(p_193221_0_, "item");
 			int i = p_193221_0_.optInt("data", 0);
-			return new ItemStack(item, 1, i);
+			ItemStack stack = new ItemStack(item, 1, i);
+
+			// Aero Client (Minecraft 1.20): icons with NBT (the ominous banner)
+			if (p_193221_0_.has("nbt")) {
+				try {
+					stack.setTagCompound(net.minecraft.nbt.JsonToNBT.getTagFromJson(p_193221_0_.getString("nbt")));
+				} catch (net.minecraft.nbt.NBTException e) {
+					throw new JSONException("Invalid icon nbt: " + e.getMessage());
+				}
+			}
+
+			return stack;
 		}
 	}
 

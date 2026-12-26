@@ -1,0 +1,31 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.husbandry.silk_touch_nest.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:bee_nest"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.husbandry.silk_touch_nest.title"
+    }
+  },
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "silk_touch_nest": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "husbandry/silk_touch_nest"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "silk_touch_nest"
+    ]
+  ]
+}

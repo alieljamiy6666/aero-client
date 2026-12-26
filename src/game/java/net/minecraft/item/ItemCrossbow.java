@@ -337,6 +337,7 @@ public class ItemCrossbow extends Item {
 
 		if (shooter instanceof EntityPlayer) {
 			((EntityPlayer) shooter).addStat(StatList.getObjectUseStats(crossbow.getItem()));
+			net.minecraft.advancements.critereon.AeroEventTrigger.fire((EntityPlayer) shooter, "adventure/ol_betsy"); // (1.20's shot_crossbow)
 		}
 	}
 

@@ -79,6 +79,11 @@ public class BlockHoney extends BlockBreakable {
 			entityIn.motionY = -0.05D;
 			entityIn.fallDistance = 0.0F;
 
+			// Aero Client (Minecraft 1.20): Sticky Situation (slide_down_block)
+			if (entityIn instanceof net.minecraft.entity.player.EntityPlayer && !worldIn.isRemote) {
+				net.minecraft.advancements.critereon.AeroEventTrigger.fire((net.minecraft.entity.player.EntityPlayer) entityIn, "adventure/honey_block_slide");
+			}
+
 			if (worldIn.rand.nextInt(5) == 0) {
 				entityIn.playSound(AeroSounds.HONEY_BLOCK_SLIDE, 1.0F, 1.0F);
 			}

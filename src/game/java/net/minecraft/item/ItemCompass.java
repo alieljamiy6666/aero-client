@@ -135,6 +135,7 @@ public class ItemCompass extends Item {
 			tag.setString("LodestoneDimension", dimensionName(worldIn.provider.getDimensionType().getId()));
 			tag.setBoolean("LodestoneTracked", true);
 			target.setTagCompound(tag);
+			net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "nether/use_lodestone"); // (1.20's advancement)
 
 			if (!single) {
 				if (!player.capabilities.isCreativeMode) {

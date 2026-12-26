@@ -56,8 +56,10 @@ public class CommandClone extends CommandBase {
 					blockpos2.add(structureboundingbox.getLength()));
 			int i = structureboundingbox.getXSize() * structureboundingbox.getYSize() * structureboundingbox.getZSize();
 
-			if (i > 32768) {
-				throw new CommandException("commands.clone.tooManyBlocks", new Object[] { i, Integer.valueOf(32768) });
+			int aeroLimit = sender.getEntityWorld().getGameRules().getInt("commandModificationBlockLimit"); // Aero Client (1.20's game rule)
+
+			if (i > aeroLimit) {
+				throw new CommandException("commands.clone.tooManyBlocks", new Object[] { i, Integer.valueOf(aeroLimit) });
 			} else {
 				boolean flag = false;
 				Block block = null;

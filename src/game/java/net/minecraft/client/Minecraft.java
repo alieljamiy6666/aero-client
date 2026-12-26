@@ -243,6 +243,8 @@ public class Minecraft implements IThreadListener {
 	private boolean wasPaused;
 	private float field_193996_ah;
 	private int dontPauseTimer = 0;
+	/** Aero Client (Minecraft 1.20): the world's doImmediateRespawn game rule, from its server. */
+	public boolean aeroImmediateRespawn;
 
 	/** The font renderer used for displaying and measuring text */
 	public FontRenderer fontRendererObj;
@@ -788,7 +790,12 @@ public class Minecraft implements IThreadListener {
 		if (guiScreenIn == null && this.world == null) {
 			guiScreenIn = new GuiMainMenu();
 		} else if (guiScreenIn == null && this.player.getHealth() <= 0.0F) {
-			guiScreenIn = new GuiGameOver((ITextComponent) null);
+			if (this.aeroImmediateRespawn) {
+				// Aero Client (Minecraft 1.20): the doImmediateRespawn game rule, no death screen
+				this.player.respawnPlayer();
+			} else {
+				guiScreenIn = new GuiGameOver((ITextComponent) null);
+			}
 		}
 
 		// Aero Client: show the Aero main menu instead of the classic one (unless Classic Menu was picked)

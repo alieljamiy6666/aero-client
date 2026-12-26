@@ -255,26 +255,79 @@ public class WorldServer extends World implements IThreadListener {
 	}
 
 	/**
+	 * Aero Client (Minecraft 1.20): Biome.shouldSnow and ServerLevel's snow:
+	 * a layer where it's cold enough, dark enough and air (or a snow layer to
+	 * add to, below the snowAccumulationHeight game rule's height).
+	 */
+	void aeroSnow(BlockPos pos) {
+		int max = this.getGameRules().getInt("snowAccumulationHeight");
+
+		if (max <= 0 || pos.getY() < 0 || pos.getY() >= 256 || this.getBiome(pos).getFloatTemperature(pos) >= 0.15F
+				|| this.getLightFor(EnumSkyBlock.BLOCK, pos) >= 10) {
+			return;
+		}
+
+		IBlockState state = this.getBlockState(pos);
+
+		if (state.getBlock() == Blocks.SNOW_LAYER) {
+			int layers = ((Integer) state.getValue(net.minecraft.block.BlockSnow.LAYERS)).intValue();
+
+			if (layers < Math.min(max, 8)) {
+				this.setBlockState(pos, state.withProperty(net.minecraft.block.BlockSnow.LAYERS, Integer.valueOf(layers + 1)));
+			}
+		} else if (state.getMaterial() == Material.AIR && Blocks.SNOW_LAYER.canPlaceBlockAt(this, pos)) {
+			this.setBlockState(pos, Blocks.SNOW_LAYER.getDefaultState());
+		}
+	}
+
+	/** 1.20's SleepStatus.sleepersNeeded: of the players who aren't spectators, the playersSleepingPercentage game rule's share (at least 1). */
+	int aeroSleepersNeeded() {
+		int active = 0;
+
+		for (int k = 0, l = this.playerEntities.size(); k < l; ++k) {
+			if (!this.playerEntities.get(k).isSpectator()) {
+				++active;
+			}
+		}
+
+		return Math.max(1, MathHelper.ceil((float) (active * this.getGameRules().getInt("playersSleepingPercentage")) / 100.0F));
+	}
+
+	private int aeroLastSleeping = -1;
+
+	/**
 	 * Updates the flag that indicates whether or not all players in the world are
-	 * sleeping.
+	 * sleeping. Aero Client (Minecraft 1.20): enough of them, by the
+	 * playersSleepingPercentage game rule, with 1.20's "x/y players sleeping"
+	 * message when there's more than one player.
 	 */
 	public void updateAllPlayersSleepingFlag() {
 		this.allPlayersSleeping = false;
 
 		if (!this.playerEntities.isEmpty()) {
-			int i = 0;
 			int j = 0;
 
 			for (int k = 0, l = this.playerEntities.size(); k < l; ++k) {
 				EntityPlayer entityplayer = this.playerEntities.get(k);
-				if (entityplayer.isSpectator()) {
-					++i;
-				} else if (entityplayer.isPlayerSleeping()) {
+				if (!entityplayer.isSpectator() && entityplayer.isPlayerSleeping()) {
 					++j;
 				}
 			}
 
-			this.allPlayersSleeping = j > 0 && j >= this.playerEntities.size() - i;
+			int needed = this.aeroSleepersNeeded();
+			this.allPlayersSleeping = j > 0 && j >= needed;
+
+			if (j != this.aeroLastSleeping && this.playerEntities.size() > 1 && this.provider.isSurfaceWorld()) {
+				net.minecraft.util.text.ITextComponent msg = this.allPlayersSleeping
+						? new net.minecraft.util.text.TextComponentTranslation("sleep.skipping_night")
+						: new net.minecraft.util.text.TextComponentTranslation("sleep.players_sleeping", Integer.valueOf(j), Integer.valueOf(needed));
+
+				for (int k = 0, l = this.playerEntities.size(); k < l; ++k) {
+					this.playerEntities.get(k).addChatComponentMessage(msg, true);
+				}
+			}
+
+			this.aeroLastSleeping = j;
 		}
 	}
 
@@ -308,14 +361,17 @@ public class WorldServer extends World implements IThreadListener {
 	 */
 	public boolean areAllPlayersAsleep() {
 		if (this.allPlayersSleeping && !this.isRemote) {
+			// Aero Client (Minecraft 1.20): SleepStatus.areEnoughDeepSleeping
+			int deep = 0;
+
 			for (int k = 0, l = this.playerEntities.size(); k < l; ++k) {
 				EntityPlayer entityplayer = this.playerEntities.get(k);
-				if (!entityplayer.isSpectator() && !entityplayer.isPlayerFullyAsleep()) {
-					return false;
+				if (!entityplayer.isSpectator() && entityplayer.isPlayerFullyAsleep()) {
+					++deep;
 				}
 			}
 
-			return true;
+			return deep >= this.aeroSleepersNeeded();
 		} else {
 			return false;
 		}
@@ -421,8 +477,9 @@ public class WorldServer extends World implements IThreadListener {
 						this.setBlockState(blockpos2, Blocks.ICE.getDefaultState());
 					}
 
-					if (flag && this.canSnowAt(blockpos1, true)) {
-						this.setBlockState(blockpos1, Blocks.SNOW_LAYER.getDefaultState());
+					if (flag) {
+						// Aero Client (Minecraft 1.20): snow piles up to the snowAccumulationHeight game rule's layers
+						this.aeroSnow(blockpos1);
 					}
 
 					if (flag && this.getBiome(blockpos2).canRain()) {

@@ -1272,6 +1272,11 @@ public abstract class EntityLivingBase extends Entity {
 				if (!this.aeroXpConsumed && net.minecraft.tileentity.TileEntitySculkCatalyst.onDeath(this,
 						this.getExperiencePoints(this.attackingPlayer), !this.isChild())) {
 					this.aeroXpConsumed = true;
+
+					// Aero Client (Minecraft 1.20): It Spreads, a player's kill near a catalyst
+					if (this.getAITarget() instanceof EntityPlayer) {
+						net.minecraft.advancements.critereon.AeroEventTrigger.fire((EntityPlayer) this.getAITarget(), "adventure/kill_mob_near_sculk_catalyst");
+					}
 				}
 
 				int i = 0;

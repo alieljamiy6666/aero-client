@@ -1,64 +1,69 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:diamond_chestplate"
-        },
-        "title": {
-            "translate": "advancements.story.shiny_gear.title"
-        },
-        "description": {
-            "translate": "advancements.story.shiny_gear.description"
-        }
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.story.shiny_gear.description"
     },
-    "parent": "minecraft:story/mine_diamond",
-    "criteria": {
-        "diamond_helmet": {
-            "trigger": "minecraft:inventory_changed",
-            "conditions": {
-                "items": [
-                    {
-                        "item": "minecraft:diamond_helmet"
-                    }
-                ]
-            }
-        },
-        "diamond_chestplate": {
-            "trigger": "minecraft:inventory_changed",
-            "conditions": {
-                "items": [
-                    {
-                        "item": "minecraft:diamond_chestplate"
-                    }
-                ]
-            }
-        },
-        "diamond_leggings": {
-            "trigger": "minecraft:inventory_changed",
-            "conditions": {
-                "items": [
-                    {
-                        "item": "minecraft:diamond_leggings"
-                    }
-                ]
-            }
-        },
-        "diamond_boots": {
-            "trigger": "minecraft:inventory_changed",
-            "conditions": {
-                "items": [
-                    {
-                        "item": "minecraft:diamond_boots"
-                    }
-                ]
-            }
-        }
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:diamond_chestplate",
+      "nbt": "{Damage:0}"
     },
-    "requirements": [
-        [
-            "diamond_helmet",
-            "diamond_chestplate",
-            "diamond_leggings",
-            "diamond_boots"
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.story.shiny_gear.title"
+    }
+  },
+  "parent": "minecraft:story/mine_diamond",
+  "criteria": {
+    "diamond_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:diamond_boots"
+          }
         ]
+      }
+    },
+    "diamond_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:diamond_chestplate"
+          }
+        ]
+      }
+    },
+    "diamond_helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:diamond_helmet"
+          }
+        ]
+      }
+    },
+    "diamond_leggings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:diamond_leggings"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "diamond_helmet",
+      "diamond_chestplate",
+      "diamond_leggings",
+      "diamond_boots"
     ]
+  ]
 }

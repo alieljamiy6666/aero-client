@@ -70,6 +70,8 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 	private java.util.Set<Integer> piercedIds;
 	/** Aero Client (1.20): shot from a crossbow (plays the crossbow's hit sound). */
 	public boolean shotFromCrossbow;
+	/** Aero Client (Minecraft 1.20): what this arrow killed (crossbow advancements). */
+	private java.util.List<EntityLivingBase> aeroKilled;
 
 	public EntityArrow(World worldIn) {
 		super(worldIn);
@@ -396,6 +398,17 @@ public abstract class EntityArrow extends Entity implements IProjectile {
 					}
 
 					this.arrowHit(entitylivingbase);
+
+					// Aero Client (Minecraft 1.20): killed_by_crossbow, everything one crossbow arrow killed
+					if (!this.world.isRemote && this.shotFromCrossbow && this.shootingEntity instanceof EntityPlayerMP
+							&& !entitylivingbase.isEntityAlive()) {
+						if (this.aeroKilled == null) {
+							this.aeroKilled = new java.util.ArrayList<EntityLivingBase>();
+						}
+
+						this.aeroKilled.add(entitylivingbase);
+						net.minecraft.advancements.AeroAdvancements.crossbowKills((EntityPlayerMP) this.shootingEntity, this.aeroKilled);
+					}
 
 					if (this.shootingEntity != null && entitylivingbase != this.shootingEntity
 							&& entitylivingbase instanceof EntityPlayer

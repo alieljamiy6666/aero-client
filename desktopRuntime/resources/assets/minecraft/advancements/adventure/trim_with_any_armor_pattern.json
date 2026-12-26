@@ -1,0 +1,136 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.trim_with_any_armor_pattern.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:dune_armor_trim_smithing_template"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.trim_with_any_armor_pattern.title"
+    }
+  },
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "armor_trimmed_minecraft:coast_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:coast_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:dune_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:dune_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:eye_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:eye_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:host_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:host_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:raiser_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:raiser_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:rib_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:rib_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:sentry_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:sentry_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:shaper_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:shaper_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:silence_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:silence_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:snout_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:snout_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:spire_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:spire_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:tide_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:tide_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:vex_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:vex_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:ward_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:ward_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:wayfinder_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:wayfinder_armor_trim_smithing_template_smithing_trim"
+      }
+    },
+    "armor_trimmed_minecraft:wild_armor_trim_smithing_template_smithing_trim": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "crafted:wild_armor_trim_smithing_template_smithing_trim"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "armor_trimmed_minecraft:snout_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:raiser_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:dune_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:tide_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:silence_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:eye_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:spire_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:vex_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:shaper_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:wayfinder_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:coast_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:rib_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:host_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:ward_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:sentry_armor_trim_smithing_template_smithing_trim",
+      "armor_trimmed_minecraft:wild_armor_trim_smithing_template_smithing_trim"
+    ]
+  ]
+}

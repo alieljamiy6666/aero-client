@@ -655,6 +655,14 @@ public class EntityFrog extends EntityAnimal {
 			++this.time;
 
 			if (this.time >= 60 && this.frog.getDistanceSqToEntity(this.mate) < 9.0D) {
+				// Aero Client (Minecraft 1.20): bred_animals (no baby: the frog lays spawn), for Two by Two
+				net.minecraft.entity.player.EntityPlayerMP who = this.frog.func_191993_do() != null ? this.frog.func_191993_do() : this.mate.func_191993_do();
+
+				if (who != null) {
+					who.addStat(net.minecraft.stats.StatList.ANIMALS_BRED);
+					net.minecraft.advancements.CriteriaTriggers.field_192134_n.func_192168_a(who, this.frog, this.mate, (EntityAgeable) null);
+				}
+
 				this.frog.setGrowingAge(6000);
 				this.mate.setGrowingAge(6000);
 				this.frog.resetInLove();

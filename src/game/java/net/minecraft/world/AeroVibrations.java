@@ -63,6 +63,9 @@ public final class AeroVibrations {
 		@Nullable
 		public final Entity source, owner;
 
+		/** Aero Client (Minecraft 1.20): made sneaking, so not heard (but listeners count it for Sneak 100). */
+		public boolean sneaky;
+
 		Event(double x, double y, double z, int frequency, Entity source, Entity owner) {
 			this.x = x;
 			this.y = y;
@@ -83,6 +86,11 @@ public final class AeroVibrations {
 		boolean aeroCanHear(World world, Event e);
 
 		void aeroHear(World world, Event e, float distance);
+
+		/** 1.20's canTriggerAvoidVibration: sculk sensors and wardens (not shriekers). */
+		default boolean aeroCanTriggerAvoidVibration() {
+			return false;
+		}
 	}
 
 	/** A vibration on its way to a listener. */
@@ -143,6 +151,13 @@ public final class AeroVibrations {
 			int sneak = sneakKind(frequency);
 
 			if (sneak != 0 && source.isSneaking() && !(source instanceof EntityItem)) {
+				// (1.20: a listener that would have heard it gives the player Sneak 100)
+				if (source instanceof EntityPlayer) {
+					Event e = new Event(x, y, z, frequency, source, source);
+					e.sneaky = true;
+					world.aeroVibrations.add(e);
+				}
+
 				return;
 			}
 
@@ -210,6 +225,16 @@ public final class AeroVibrations {
 			Event e = events.get(i);
 			double dx = e.x - at.xCoord, dy = e.y - at.yCoord, dz = e.z - at.zCoord;
 			double d = dx * dx + dy * dy + dz * dz;
+
+			if (e.sneaky) {
+				// Aero Client (Minecraft 1.20): Sneak 100, a vibration this listener would have heard
+				if (l.aeroCanTriggerAvoidVibration() && d <= range * range && l.aeroCanHear(world, e)
+						&& !occluded(world, e.x, e.y, e.z, at.xCoord, at.yCoord, at.zCoord)) {
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire((EntityPlayer) e.source, "adventure/avoid_vibration");
+				}
+
+				continue;
+			}
 
 			if (d > range * range || d >= bestD) {
 				continue;

@@ -185,6 +185,18 @@ public class EntitySniffer extends EntityAnimal {
 
 	// ---------------------------------------------------------------- breeding
 
+	/** Aero Client (Minecraft 1.20): Little Sniffs, feeding a snifflet (player_interacted_with_entity). */
+	public boolean processInteract(EntityPlayer player, net.minecraft.util.EnumHand hand) {
+		boolean feed = this.isChild() && this.isBreedingItem(player.getHeldItem(hand));
+		boolean done = super.processInteract(player, hand);
+
+		if (done && feed && !this.world.isRemote) {
+			net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "husbandry/feed_snifflet");
+		}
+
+		return done;
+	}
+
 	public boolean isBreedingItem(ItemStack stack) {
 		return stack.getItem() == Items.TORCHFLOWER_SEEDS;
 	}
@@ -199,6 +211,15 @@ public class EntitySniffer extends EntityAnimal {
 	 */
 	@Nullable
 	public EntityAgeable createChild(EntityAgeable ageable) {
+		// Aero Client (Minecraft 1.20): bred_animals (no baby: the pair lays an egg), for Two by Two
+		net.minecraft.entity.player.EntityPlayerMP who = this.func_191993_do() != null ? this.func_191993_do()
+				: ageable instanceof EntityAnimal ? ((EntityAnimal) ageable).func_191993_do() : null;
+
+		if (who != null && ageable instanceof EntityAnimal) {
+			who.addStat(net.minecraft.stats.StatList.ANIMALS_BRED);
+			net.minecraft.advancements.CriteriaTriggers.field_192134_n.func_192168_a(who, this, (EntityAnimal) ageable, (EntityAgeable) null);
+		}
+
 		this.setGrowingAge(6000);
 		ageable.setGrowingAge(6000);
 		this.resetInLove();

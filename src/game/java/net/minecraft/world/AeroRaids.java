@@ -776,6 +776,10 @@ public class AeroRaids extends WorldSavedData {
 							if (e instanceof EntityLivingBase && !(e instanceof EntityPlayer && ((EntityPlayer) e).isSpectator())) {
 								((EntityLivingBase) e).addPotionEffect(new PotionEffect(AeroPotions.HERO_OF_THE_VILLAGE, 48000,
 										this.badOmenLevel - 1, false, false));
+
+								if (e instanceof EntityPlayer) {
+									net.minecraft.advancements.critereon.AeroEventTrigger.fire((EntityPlayer) e, "adventure/hero_of_the_village"); // (1.20's raid_win)
+								}
 							}
 						}
 					}

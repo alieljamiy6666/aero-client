@@ -395,6 +395,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	 */
 	public void handleJoinGame(SPacketJoinGame packetIn) {
 		this.gameController.playerController = new PlayerControllerMP(this.gameController, this);
+		this.gameController.aeroImmediateRespawn = false; // (a 1.20 world's server says otherwise next)
 		this.clientWorldController = new WorldClient(this, new WorldSettings(0L, packetIn.getGameType(), false,
 				packetIn.isHardcoreMode(), packetIn.getWorldType()), packetIn.getDimension(), packetIn.getDifficulty());
 		this.clientWorldController.aeroLushSeed = this.aeroLushSeed;
@@ -1362,6 +1363,12 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		float f = packetIn.getValue();
 		int j = MathHelper.floor(f + 0.5F);
 
+		if (i == 11) {
+			// Aero Client (Minecraft 1.20): the doImmediateRespawn game rule
+			this.gameController.aeroImmediateRespawn = f == 1.0F;
+			return;
+		}
+
 		if (i >= 0 && i < SPacketChangeGameState.MESSAGE_NAMES.length
 				&& SPacketChangeGameState.MESSAGE_NAMES[i] != null) {
 			entityplayer.addChatComponentMessage(
@@ -1554,7 +1561,8 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			Entity entity = this.clientWorldController.getEntityByID(packetIn.playerId);
 
 			if (entity == this.gameController.player) {
-				this.gameController.displayGuiScreen(new GuiGameOver(packetIn.deathMessage));
+				// Aero Client (Minecraft 1.20): no death screen with doImmediateRespawn (see Minecraft.displayGuiScreen)
+				this.gameController.displayGuiScreen(this.gameController.aeroImmediateRespawn ? null : new GuiGameOver(packetIn.deathMessage));
 			}
 		}
 	}

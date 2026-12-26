@@ -1,23 +1,31 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:beacon"
-        },
-        "title": {
-            "translate": "advancements.nether.create_full_beacon.title"
-        },
-        "description": {
-            "translate": "advancements.nether.create_full_beacon.description"
-        },
-        "frame": "goal"
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.nether.create_full_beacon.description"
     },
-    "parent": "minecraft:nether/create_beacon",
-    "criteria": {
-        "beacon": {
-            "trigger": "minecraft:construct_beacon",
-            "conditions": {
-                "level": 4
-            }
-        }
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:beacon"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.nether.create_full_beacon.title"
     }
+  },
+  "parent": "minecraft:nether/create_beacon",
+  "criteria": {
+    "beacon": {
+      "trigger": "minecraft:construct_beacon",
+      "conditions": {
+        "level": 4
+      }
+    }
+  },
+  "requirements": [
+    [
+      "beacon"
+    ]
+  ]
 }

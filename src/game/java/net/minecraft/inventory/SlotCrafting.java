@@ -74,6 +74,21 @@ public class SlotCrafting extends Slot {
 		InventoryCraftResult inventorycraftresult = (InventoryCraftResult) this.inventory;
 		IRecipe irecipe = inventorycraftresult.func_193055_i();
 
+		// Aero Client (Minecraft 1.20): Careful Restoration, a decorated pot from 4 sherds (no bricks)
+		if (!this.thePlayer.world.isRemote && irecipe instanceof net.minecraft.item.crafting.RecipeDecoratedPot
+				&& this.craftMatrix.getWidth() == 3) {
+			boolean sherds = true;
+
+			for (int i = 1; i < 9; i += 2) {
+				String n = net.minecraft.item.AeroItems.sherdName(this.craftMatrix.getStackInSlot(i).getItem());
+				sherds &= n != null && !"brick".equals(n);
+			}
+
+			if (sherds) {
+				net.minecraft.advancements.critereon.AeroEventTrigger.fire(this.thePlayer, "adventure/craft_decorated_pot_using_only_sherds");
+			}
+		}
+
 		if (irecipe != null && !irecipe.func_192399_d()) {
 			this.thePlayer.func_192021_a(Lists.newArrayList(irecipe));
 			inventorycraftresult.func_193056_a((IRecipe) null);

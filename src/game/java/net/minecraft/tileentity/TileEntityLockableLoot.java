@@ -44,6 +44,8 @@ public abstract class TileEntityLockableLoot extends TileEntityLockable implemen
 
 	public void fillWithLoot(@Nullable EntityPlayer player) {
 		if (this.lootTable != null) {
+			// Aero Client (Minecraft 1.20): player_generates_container_loot, for its advancements
+			net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "loot:" + this.lootTable.getResourcePath());
 			LootTable loottable = this.world.getLootTableManager().getLootTableFromLocation(this.lootTable);
 			this.lootTable = null;
 			EaglercraftRandom random;

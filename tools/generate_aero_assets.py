@@ -3362,6 +3362,12 @@ def make_lang():
               "tile.concreteStairs.%s.name=%s Concrete Stairs" % (unloc, english),
               "tile.woolSlab.%s.name=%s Wool Slab" % (unloc, english),
               "tile.concreteSlab.%s.name=%s Concrete Slab" % (unloc, english)]
+    # batch 16 (part 3): 1.20's advancement titles and descriptions, and its sleep messages
+    L += ["sleep.players_sleeping=%s/%s players sleeping", "sleep.skipping_night=Sleeping through this night"]
+    if REAL120_DIR and os.path.exists(os.path.join(REAL120_DIR, "lang", "en_us.json")):
+        with open(os.path.join(REAL120_DIR, "lang", "en_us.json"), encoding="utf-8") as f:
+            lang120 = json.load(f)
+        L += ["%s=%s" % (k, v.replace("\n", " ")) for k, v in sorted(lang120.items()) if k.startswith("advancements.")]
     p = path("lang/en_us.lang")
     with open(p, encoding="utf-8") as f:
         text = f.read()
@@ -3382,6 +3388,8 @@ def main():
     ap.add_argument("--real120", help="Minecraft 1.20.1 assets/minecraft folder: 1.20 content uses its files")
     ap.add_argument("--real", help="a modern Minecraft assets/minecraft folder (e.g. 26.3) to take the official "
                                    "textures and models from")
+    ap.add_argument("--data120", default="/home/claude/misode/mcmeta/data/minecraft",
+                    help="Minecraft 1.20.1's data/minecraft folder (misode's mcmeta): its advancements are converted")
     args = ap.parse_args()
     FORCE = args.force_textures
     global REAL_DIR, REAL
@@ -3416,6 +3424,10 @@ def main():
     make_batch12()
     make_batch14()
     make_batch16()
+    if os.path.isdir(os.path.join(args.data120, "advancements")):
+        import convert_advancements
+        adv, rep = convert_advancements.convert(args.data120, path(""))
+        print("1.20 advancements: %d (%d criteria by event)" % (len(adv), len(rep["events"])))
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

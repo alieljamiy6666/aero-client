@@ -68,6 +68,14 @@ public class CommandGameRule extends CommandBase {
 	}
 
 	public static void notifyGameRuleChange(GameRules rules, String p_184898_1_, MinecraftServer server) {
+		// Aero Client (Minecraft 1.20): players learn when doImmediateRespawn changes (1.15's game event 11)
+		if ("doImmediateRespawn".equals(p_184898_1_)) {
+			for (EntityPlayerMP entityplayermp : server.getPlayerList().getPlayerList()) {
+				entityplayermp.connection.sendPacket(new net.minecraft.network.play.server.SPacketChangeGameState(11,
+						rules.getBoolean(p_184898_1_) ? 1.0F : 0.0F));
+			}
+		}
+
 		if ("reducedDebugInfo".equals(p_184898_1_)) {
 			byte b0 = (byte) (rules.getBoolean(p_184898_1_) ? 22 : 23);
 

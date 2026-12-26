@@ -1,28 +1,37 @@
 {
-    "display": {
-        "icon": {
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.nether.get_wither_skull.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:skull",
+      "data": 1
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.nether.get_wither_skull.title"
+    }
+  },
+  "parent": "minecraft:nether/find_fortress",
+  "criteria": {
+    "wither_skull": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
             "item": "minecraft:skull",
             "data": 1
-        },
-        "title": {
-            "translate": "advancements.nether.get_wither_skull.title"
-        },
-        "description": {
-            "translate": "advancements.nether.get_wither_skull.description"
-        }
-    },
-    "parent": "minecraft:nether/find_fortress",
-    "criteria": {
-        "wither_skull": {
-            "trigger": "minecraft:inventory_changed",
-            "conditions": {
-                "items": [
-                    {
-                        "item": "minecraft:skull",
-                        "data": 1
-                    }
-                ]
-            }
-        }
+          }
+        ]
+      }
     }
+  },
+  "requirements": [
+    [
+      "wither_skull"
+    ]
+  ]
 }

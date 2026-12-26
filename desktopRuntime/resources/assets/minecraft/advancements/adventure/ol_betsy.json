@@ -1,0 +1,32 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.ol_betsy.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:crossbow",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.ol_betsy.title"
+    }
+  },
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "ol_betsy": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "adventure/ol_betsy"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ol_betsy"
+    ]
+  ]
+}

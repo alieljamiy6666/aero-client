@@ -64,8 +64,10 @@ public class CommandFill extends CommandBase {
 			int i = (blockpos3.getX() - blockpos2.getX() + 1) * (blockpos3.getY() - blockpos2.getY() + 1)
 					* (blockpos3.getZ() - blockpos2.getZ() + 1);
 
-			if (i > 32768) {
-				throw new CommandException("commands.fill.tooManyBlocks", new Object[] { i, Integer.valueOf(32768) });
+			int aeroLimit = sender.getEntityWorld().getGameRules().getInt("commandModificationBlockLimit"); // Aero Client (1.20's game rule)
+
+			if (i > aeroLimit) {
+				throw new CommandException("commands.fill.tooManyBlocks", new Object[] { i, Integer.valueOf(aeroLimit) });
 			} else if (blockpos2.getY() >= 0 && blockpos3.getY() < 256) {
 				World world = sender.getEntityWorld();
 

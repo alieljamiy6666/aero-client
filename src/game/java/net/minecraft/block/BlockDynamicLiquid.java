@@ -59,7 +59,10 @@ public class BlockDynamicLiquid extends BlockLiquid {
 				}
 			}
 
-			if (this.adjacentSourceBlocks >= 2 && this.blockMaterial == Material.WATER) {
+			// Aero Client (Minecraft 1.20): the waterSourceConversion and lavaSourceConversion game rules
+			if (this.adjacentSourceBlocks >= 2 && (this.blockMaterial == Material.WATER
+					? worldIn.getGameRules().getBoolean("waterSourceConversion")
+					: this.blockMaterial == Material.LAVA && worldIn.getGameRules().getBoolean("lavaSourceConversion"))) {
 				IBlockState iblockstate = worldIn.getBlockState(pos.down());
 
 				if (iblockstate.getMaterial().isSolid()) {

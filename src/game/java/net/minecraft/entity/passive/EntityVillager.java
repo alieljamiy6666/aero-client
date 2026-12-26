@@ -1770,6 +1770,11 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		if (this.buyingPlayer instanceof EntityPlayerMP) {
 			CriteriaTriggers.field_192138_r.func_192234_a((EntityPlayerMP) this.buyingPlayer, this,
 					recipe.getItemToSell());
+
+			// Aero Client (Minecraft 1.20): Star Trader, a trade at the top of the world
+			if (this.buyingPlayer.posY >= net.minecraft.advancements.AeroAdvancements.TOP) {
+				net.minecraft.advancements.critereon.AeroEventTrigger.fire(this.buyingPlayer, "adventure/trade_at_world_height");
+			}
 		}
 	}
 

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.spyglass_at_dragon.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:spyglass"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.spyglass_at_dragon.title"
+    }
+  },
+  "parent": "minecraft:adventure/spyglass_at_ghast",
+  "criteria": {
+    "spyglass_at_dragon": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "adventure/spyglass_at_dragon"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "spyglass_at_dragon"
+    ]
+  ]
+}

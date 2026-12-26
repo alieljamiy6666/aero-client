@@ -182,6 +182,20 @@ public class EntityPigZombie extends EntityZombie {
 		return this.angerLevel > 0;
 	}
 
+	/** Aero Client (Minecraft 1.20): for AeroNeutralMobs. */
+	public boolean aeroIsAngry() {
+		return this.angerLevel > 0;
+	}
+
+	public boolean aeroIsAngryAt(EntityPlayer player) {
+		return this.angerLevel > 0 && player.getUniqueID().equals(this.angerTargetUUID);
+	}
+
+	public void aeroForgive() {
+		this.angerLevel = 0;
+		this.angerTargetUUID = null;
+	}
+
 	protected SoundEvent getAmbientSound() {
 		return net.minecraft.init.AeroSounds.ZOMBIFIED_PIGLIN_AMBIENT;
 	}
@@ -237,8 +251,30 @@ public class EntityPigZombie extends EntityZombie {
 			super(p_i45829_1_, EntityPlayer.class, true);
 		}
 
+		/**
+		 * Aero Client (Minecraft 1.20): angry zombified piglins go after the
+		 * player they're angry at, or (universalAnger game rule) the nearest.
+		 */
 		public boolean shouldExecute() {
-			return ((EntityPigZombie) this.taskOwner).isAngry() && super.shouldExecute();
+			EntityPigZombie z = (EntityPigZombie) this.taskOwner;
+
+			if (!z.isAngry()) {
+				return false;
+			}
+
+			if (z.world.getGameRules().getBoolean("universalAnger")) {
+				return super.shouldExecute();
+			}
+
+			EntityPlayer p = z.angerTargetUUID == null ? null : z.world.getPlayerEntityByUUID(z.angerTargetUUID);
+
+			if (p == null || z.getDistanceSqToEntity(p) > this.getTargetDistance() * this.getTargetDistance()
+					|| !this.isSuitableTarget(p, false)) {
+				return false;
+			}
+
+			this.targetEntity = p;
+			return true;
 		}
 	}
 }

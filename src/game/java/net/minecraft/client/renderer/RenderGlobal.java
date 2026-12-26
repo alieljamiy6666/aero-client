@@ -1916,6 +1916,17 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 		EaglercraftRandom random = this.theWorld.rand;
 
 		switch (type) {
+		// Aero Client (Minecraft 1.20): the wither's spawn, the dragon's death and the end portal opening,
+		// heard only nearby when the globalSoundEvents game rule is off
+		case 1023:
+			this.theWorld.playSound(blockPosIn, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1.0F, 1.0F, false);
+			break;
+		case 1028:
+			this.theWorld.playSound(blockPosIn, SoundEvents.ENTITY_ENDERDRAGON_DEATH, SoundCategory.HOSTILE, 5.0F, 1.0F, false);
+			break;
+		case 1038:
+			this.theWorld.playSound(blockPosIn, SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.HOSTILE, 1.0F, 1.0F, false);
+			break;
 		case 1000:
 			this.theWorld.playSound(blockPosIn, SoundEvents.BLOCK_DISPENSER_DISPENSE, SoundCategory.BLOCKS, 1.0F, 1.0F,
 					false);

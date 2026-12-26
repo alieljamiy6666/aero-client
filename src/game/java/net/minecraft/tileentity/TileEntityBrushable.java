@@ -65,6 +65,11 @@ public class TileEntityBrushable extends TileEntity {
 
 		if (this.item.func_190926_b()) {
 			this.item = pickLoot(this.lootTable, ((BlockSuspicious) state.getBlock()).isGravel(), this.world.rand);
+
+			if (this.lootTable != null) {
+				// Aero Client (Minecraft 1.20): player_generates_container_loot (Respecting the Remnants)
+				net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "loot:" + this.lootTable);
+			}
 		}
 
 		int before = this.completionState();

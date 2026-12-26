@@ -89,6 +89,8 @@ public interface AeroBucketable {
 
 		if (!mob.world.isRemote) {
 			ItemStack bucket = b.getBucketItemStack();
+			// Aero Client (Minecraft 1.20): filled_bucket, for its advancements
+			net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "filled_bucket:" + net.minecraft.item.Item.REGISTRY.getNameForObject(bucket.getItem()).getResourcePath());
 			NBTTagCompound tag = new NBTTagCompound();
 			b.saveToBucketTag(tag);
 			bucket.setTagCompound(tag);

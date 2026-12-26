@@ -1,26 +1,35 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:obsidian"
-        },
-        "title": {
-            "translate": "advancements.story.form_obsidian.title"
-        },
-        "description": {
-            "translate": "advancements.story.form_obsidian.description"
-        }
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.story.form_obsidian.description"
     },
-    "parent": "minecraft:story/lava_bucket",
-    "criteria": {
-        "obsidian": {
-            "trigger": "minecraft:inventory_changed",
-            "conditions": {
-                "items": [
-                    {
-                        "item": "minecraft:obsidian"
-                    }
-                ]
-            }
-        }
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:obsidian"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.story.form_obsidian.title"
     }
+  },
+  "parent": "minecraft:story/lava_bucket",
+  "criteria": {
+    "obsidian": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:obsidian"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "obsidian"
+    ]
+  ]
 }

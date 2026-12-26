@@ -129,6 +129,7 @@ public final class AeroSigns {
 			} else if (glowInk && sign.hasText(back) && !sign.isGlowing(back)) {
 				sign.setGlowing(back, true);
 				applied = AeroSounds.GLOW_INK_SAC_USE;
+				net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "husbandry/make_a_sign_glow"); // (1.20's advancement)
 			} else if (ink && sign.hasText(back) && sign.isGlowing(back)) {
 				sign.setGlowing(back, false);
 				applied = AeroSounds.INK_SAC_USE;

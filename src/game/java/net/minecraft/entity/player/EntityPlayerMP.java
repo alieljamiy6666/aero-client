@@ -338,8 +338,14 @@ public class EntityPlayerMP extends EntityPlayer implements IContainerListener {
 	/**
 	 * Called to update the entity's position/logic.
 	 */
+	/** Aero Client (Minecraft 1.20): advancement state (see AeroAdvancements). */
+	public double aeroFallStartY = Double.NaN;
+	public net.minecraft.util.math.Vec3d aeroLavaRideStart;
+	public net.minecraft.entity.Entity aeroLastVehicle;
+
 	public void onUpdate() {
 		this.interactionManager.updateBlockRemoving();
+		net.minecraft.advancements.AeroAdvancements.tick(this); // Aero Client (Minecraft 1.20's advancements)
 		--this.respawnInvulnerabilityTicks;
 
 		if (this.hurtResistantTime > 0) {
@@ -477,6 +483,8 @@ public class EntityPlayerMP extends EntityPlayer implements IContainerListener {
 	 * Called when the mob's health reaches 0.
 	 */
 	public void onDeath(DamageSource cause) {
+		// Aero Client (Minecraft 1.20): the forgiveDeadPlayers game rule
+		net.minecraft.entity.AeroNeutralMobs.playerDied(this);
 		// Aero Client (1.20): the recovery compass points here
 		this.aeroDeathPos = new BlockPos(this);
 		this.aeroDeathDim = this.dimension;

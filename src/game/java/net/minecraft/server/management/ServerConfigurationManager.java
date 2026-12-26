@@ -797,6 +797,9 @@ public abstract class ServerConfigurationManager {
 				worldIn.getGameRules().getBoolean("doDaylightCycle")));
 		BlockPos blockpos = worldIn.getSpawnPoint();
 		playerIn.connection.sendPacket(new SPacketSpawnPosition(blockpos));
+		// Aero Client (Minecraft 1.20): the doImmediateRespawn game rule (1.15's game event 11)
+		playerIn.connection.sendPacket(new SPacketChangeGameState(11,
+				this.mcServer.worldServers[0].getGameRules().getBoolean("doImmediateRespawn") ? 1.0F : 0.0F));
 
 		if (worldIn.isRaining()) {
 			playerIn.connection.sendPacket(new SPacketChangeGameState(1, 0.0F));

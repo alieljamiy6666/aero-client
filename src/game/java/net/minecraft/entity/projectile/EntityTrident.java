@@ -202,8 +202,15 @@ public class EntityTrident extends EntityArrow {
 			BlockPos at = new BlockPos(entity);
 
 			if (this.world.canSeeSky(at)) {
-				this.world.addWeatherEffect(new EntityLightningBolt(this.world, (double) at.getX() + 0.5D, (double) at.getY(),
-						(double) at.getZ() + 0.5D, false));
+				EntityLightningBolt bolt = new EntityLightningBolt(this.world, (double) at.getX() + 0.5D, (double) at.getY(),
+						(double) at.getZ() + 0.5D, false);
+
+				// Aero Client (Minecraft 1.20): the thrower caused it (channeled_lightning)
+				if (this.shootingEntity instanceof net.minecraft.entity.player.EntityPlayerMP) {
+					bolt.aeroCause = (net.minecraft.entity.player.EntityPlayerMP) this.shootingEntity;
+				}
+
+				this.world.addWeatherEffect(bolt);
 				sound = AeroSounds.TRIDENT_THUNDER;
 				volume = 5.0F;
 			}

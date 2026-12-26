@@ -285,6 +285,14 @@ public class EntityPiglin extends EntityMob implements IRangedAttackMob {
 		if (stack.getItem() == Items.GOLD_INGOT && !this.isAdmiring() && !this.isChild()
 				&& this.getAttackTarget() == null) {
 			this.onItemPickup(itemEntity, 1);
+
+			// Aero Client (Minecraft 1.20): Oh Shiny (thrown_item_picked_up_by_entity), the thrower not in gold
+			EntityPlayer thrower = itemEntity.getThrower() == null ? null : this.world.getPlayerEntityByName(itemEntity.getThrower());
+
+			if (thrower != null && !wearsGold(thrower)) {
+				net.minecraft.advancements.critereon.AeroEventTrigger.fire(thrower, "nether/distract_piglin:distract_piglin");
+			}
+
 			ItemStack one = stack.splitStack(1);
 
 			if (stack.func_190926_b()) {
@@ -300,6 +308,11 @@ public class EntityPiglin extends EntityMob implements IRangedAttackMob {
 
 		if (held.getItem() == Items.GOLD_INGOT && !this.isAdmiring() && this.getAttackTarget() == null) {
 			if (!this.world.isRemote) {
+				// Aero Client (Minecraft 1.20): Oh Shiny (player_interacted_with_entity), not wearing gold
+				if (!this.isChild() && !wearsGold(player)) {
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "nether/distract_piglin:distract_piglin_directly");
+				}
+
 				ItemStack one = held.copy();
 				one.func_190920_e(1);
 

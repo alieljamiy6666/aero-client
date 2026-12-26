@@ -59,6 +59,31 @@ public class ModelHoglin extends ModelBase {
 	public void render(Entity entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw,
 			float headPitch, float scale) {
 		this.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale, entityIn);
+
+		if (this.isChild) {
+			// Aero Client (Minecraft 1.20 batch 16): a baby, as 1.20's AgeableListModel(true, 8, 6, 1.9, 2, 24)
+			// draws it: the body at half size, the head bigger than that
+			this.head.isHidden = true;
+			net.lax1dude.eaglercraft.opengl.GlStateManager.pushMatrix();
+			net.lax1dude.eaglercraft.opengl.GlStateManager.scale(0.5F, 0.5F, 0.5F);
+			net.lax1dude.eaglercraft.opengl.GlStateManager.translate(0.0F, 24.0F * scale, 0.0F);
+			this.renderBody(scale);
+			net.lax1dude.eaglercraft.opengl.GlStateManager.popMatrix();
+			this.head.isHidden = false;
+			net.lax1dude.eaglercraft.opengl.GlStateManager.pushMatrix();
+			float f = 1.5F / 1.9F;
+			net.lax1dude.eaglercraft.opengl.GlStateManager.scale(f, f, f);
+			net.lax1dude.eaglercraft.opengl.GlStateManager.translate(0.0F, 8.0F * scale, 6.0F * scale);
+			this.body.postRender(scale);
+			this.head.render(scale);
+			net.lax1dude.eaglercraft.opengl.GlStateManager.popMatrix();
+			return;
+		}
+
+		this.renderBody(scale);
+	}
+
+	private void renderBody(float scale) {
 		this.body.render(scale);
 		this.rightFrontLeg.render(scale);
 		this.leftFrontLeg.render(scale);

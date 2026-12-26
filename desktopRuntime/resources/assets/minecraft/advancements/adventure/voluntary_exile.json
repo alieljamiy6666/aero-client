@@ -1,0 +1,33 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.voluntary_exile.description"
+    },
+    "frame": "task",
+    "hidden": true,
+    "icon": {
+      "item": "minecraft:banner",
+      "data": 15,
+      "nbt": "{BlockEntityTag:{Patterns:[{Color:9,Pattern:\"mr\"},{Color:8,Pattern:\"bs\"},{Color:7,Pattern:\"cs\"},{Color:8,Pattern:\"bo\"},{Color:15,Pattern:\"ms\"},{Color:8,Pattern:\"hh\"},{Color:8,Pattern:\"mc\"},{Color:15,Pattern:\"bo\"}],id:\"minecraft:banner\"}}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.voluntary_exile.title"
+    }
+  },
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "voluntary_exile": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "adventure/voluntary_exile"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "voluntary_exile"
+    ]
+  ]
+}

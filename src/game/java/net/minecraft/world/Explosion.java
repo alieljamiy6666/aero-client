@@ -42,6 +42,21 @@ public class Explosion {
 	private final List<BlockPos> affectedBlockPositions;
 	private final Map<EntityPlayer, Vec3d> playerKnockbackMap;
 
+	/**
+	 * Aero Client (Minecraft 1.20): the chance a destroyed block drops. 1.20's
+	 * blockExplosionDropDecay (beds, respawn anchors, end crystals: no entity),
+	 * tntExplosionDropDecay (TNT, TNT minecarts) and mobExplosionDropDecay
+	 * (creepers, ghast fireballs, withers): with decay 1 in the explosion's
+	 * size, as 1.12; without it every block drops.
+	 */
+	float aeroDropChance() {
+		String rule = this.exploder == null ? "blockExplosionDropDecay"
+				: this.exploder instanceof net.minecraft.entity.item.EntityTNTPrimed
+						|| this.exploder instanceof net.minecraft.entity.item.EntityMinecartTNT ? "tntExplosionDropDecay"
+								: "mobExplosionDropDecay";
+		return this.worldObj.getGameRules().getBoolean(rule) ? 1.0F / this.explosionSize : 1.0F;
+	}
+
 	public Explosion(World worldIn, Entity entityIn, double x, double y, double z, float size,
 			List<BlockPos> affectedPositions) {
 		this(worldIn, entityIn, x, y, z, size, false, true, affectedPositions);
@@ -227,7 +242,7 @@ public class Explosion {
 				if (iblockstate.getMaterial() != Material.AIR) {
 					if (block.canDropFromExplosion(this)) {
 						block.dropBlockAsItemWithChance(this.worldObj, blockpos, this.worldObj.getBlockState(blockpos),
-								1.0F / this.explosionSize, 0);
+								this.aeroDropChance(), 0);
 					}
 
 					this.worldObj.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 3);

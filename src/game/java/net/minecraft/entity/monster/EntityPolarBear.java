@@ -69,6 +69,7 @@ public class EntityPolarBear extends EntityAnimal {
 		this.tasks.addTask(7, new EntityAILookIdle(this));
 		this.targetTasks.addTask(1, new EntityPolarBear.AIHurtByTarget());
 		this.targetTasks.addTask(2, new EntityPolarBear.AIAttackPlayer());
+		this.targetTasks.addTask(8, new net.minecraft.entity.AeroNeutralMobs.UniversalAnger(this)); // Aero Client (1.20's universalAnger)
 	}
 
 	protected void applyEntityAttributes() {

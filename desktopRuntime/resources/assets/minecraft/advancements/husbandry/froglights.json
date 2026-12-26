@@ -1,0 +1,41 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.husbandry.froglights.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:verdant_froglight"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.husbandry.froglights.title"
+    }
+  },
+  "parent": "minecraft:husbandry/leash_all_frog_variants",
+  "criteria": {
+    "froglights": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:ochre_froglight"
+          },
+          {
+            "item": "minecraft:pearlescent_froglight"
+          },
+          {
+            "item": "minecraft:verdant_froglight"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "froglights"
+    ]
+  ]
+}

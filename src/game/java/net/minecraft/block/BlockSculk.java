@@ -197,6 +197,19 @@ public class BlockSculk extends Block {
 					: f.getAxis() == EnumFacing.Axis.Z ? Math.max(x, y) : Math.max(x, z);
 			int power = Math.max(1, (int) Math.ceil(15.0D * net.minecraft.util.math.MathHelper.clamp((0.5D - d) / 0.5D, 0.0D, 1.0D)));
 			int ticks = projectile instanceof net.minecraft.entity.projectile.EntityArrow ? 20 : 8;
+			// Aero Client (Minecraft 1.20): Bullseye, the middle of a target from 30 blocks away
+			Entity owner = projectile instanceof net.minecraft.entity.projectile.EntityArrow
+					? ((net.minecraft.entity.projectile.EntityArrow) projectile).shootingEntity
+					: projectile instanceof net.minecraft.entity.projectile.EntityThrowable
+							? ((net.minecraft.entity.projectile.EntityThrowable) projectile).getThrower() : null;
+
+			if (power == 15 && owner instanceof net.minecraft.entity.player.EntityPlayer) {
+				double dx = owner.posX - projectile.posX, dz = owner.posZ - projectile.posZ;
+
+				if (dx * dx + dz * dz >= 900.0D) {
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire((net.minecraft.entity.player.EntityPlayer) owner, "adventure/bullseye");
+				}
+			}
 
 			if (s.getValue(POWER).intValue() < power || !world.isUpdateScheduled(pos, s.getBlock())) {
 				world.setBlockState(pos, s.withProperty(POWER, Integer.valueOf(power)), 3);

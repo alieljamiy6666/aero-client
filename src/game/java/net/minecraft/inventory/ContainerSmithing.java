@@ -63,6 +63,14 @@ public class ContainerSmithing extends Container {
 
 			public ItemStack func_190901_a(EntityPlayer player, ItemStack stack) {
 				stack.onCrafting(player.world, player, stack.func_190916_E());
+				// Aero Client (Minecraft 1.20): recipe_crafted, for the trim advancements
+				ItemStack template = ContainerSmithing.this.inputs.getStackInSlot(TEMPLATE);
+				String tn = template.func_190926_b() ? "" : net.minecraft.item.Item.REGISTRY.getNameForObject(template.getItem()).getResourcePath();
+
+				if (tn.endsWith("_armor_trim_smithing_template")) {
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "crafted:" + tn + "_smithing_trim");
+				}
+
 				ContainerSmithing.this.useUpInputs();
 
 				if (!player.world.isRemote) {

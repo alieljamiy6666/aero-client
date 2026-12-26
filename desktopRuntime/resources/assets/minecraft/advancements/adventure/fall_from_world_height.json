@@ -1,0 +1,31 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.fall_from_world_height.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:water_bucket"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.fall_from_world_height.title"
+    }
+  },
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "fall_from_world_height": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "adventure/fall_from_world_height"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fall_from_world_height"
+    ]
+  ]
+}

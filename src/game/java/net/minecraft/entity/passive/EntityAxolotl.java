@@ -362,6 +362,7 @@ public class EntityAxolotl extends EntityAnimal implements AeroBucketable {
 		if (regen == null || regen.getDuration() <= 2399) {
 			int had = regen != null ? regen.getDuration() : 0;
 			player.addPotionEffect(new PotionEffect(MobEffects.REGENERATION, Math.min(2400, 100 + had), 0));
+			net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "husbandry/kill_axolotl_target"); // (1.20's The Healing Power of Friendship!)
 		}
 
 		player.removePotionEffect(MobEffects.MINING_FATIGUE);

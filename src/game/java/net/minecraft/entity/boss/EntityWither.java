@@ -255,7 +255,7 @@ public class EntityWither extends EntityMob implements IRangedAttackMob {
 			if (j1 <= 0) {
 				this.world.newExplosion(this, this.posX, this.posY + (double) this.getEyeHeight(), this.posZ, 7.0F,
 						false, this.world.getGameRules().getBoolean("mobGriefing"));
-				this.world.playBroadcastSound(1023, new BlockPos(this), 0);
+				this.world.aeroGlobalEvent(1023, new BlockPos(this), 0);
 			}
 
 			this.setInvulTime(j1);

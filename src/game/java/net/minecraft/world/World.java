@@ -2281,6 +2281,19 @@ public abstract class World implements IBlockAccess {
 	/**
 	 * Checks to see if a given block can accumulate snow from it snowing
 	 */
+	/**
+	 * Aero Client (Minecraft 1.20): ServerLevel.globalLevelEvent. Heard by
+	 * every player (1.12's broadcast sound), or, with the globalSoundEvents
+	 * game rule off, only near {@code pos}.
+	 */
+	public void aeroGlobalEvent(int id, BlockPos pos, int data) {
+		if (!this.isRemote && !this.getGameRules().getBoolean("globalSoundEvents")) {
+			this.playEvent(id, pos, data);
+		} else {
+			this.playBroadcastSound(id, pos, data);
+		}
+	}
+
 	public boolean canSnowAt(BlockPos pos, boolean checkLight) {
 		Biome biome = this.getBiome(pos);
 		float f = biome.getFloatTemperature(pos);

@@ -337,6 +337,15 @@ public class EntityAllay extends EntityCreature implements IAnimals {
 		}
 
 		e.setDefaultPickupDelay();
+		// Aero Client (Minecraft 1.20): for its advancements (thrown_item_picked_up_by_player, allay_drop_item_on_block)
+		e.aeroThrownByAllay = true;
+		boolean toNoteBlock = this.likedNoteblock != null && target.xCoord == this.likedNoteblock.getX() + 0.5D
+				&& target.zCoord == this.likedNoteblock.getZ() + 0.5D;
+
+		if (toNoteBlock && s.getItem() == net.minecraft.init.Items.CAKE) {
+			net.minecraft.advancements.critereon.AeroEventTrigger.fire(this.likedPlayer(), "husbandry/allay_deliver_cake_to_note_block");
+		}
+
 		this.world.spawnEntityInWorld(e);
 		this.playSound(AeroSounds.ALLAY_ITEM_THROWN, 1.0F, 1.0F);
 		this.pickupCooldownUntil = this.world.getTotalWorldTime() + 60L;

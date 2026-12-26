@@ -1,0 +1,52 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.husbandry.tactical_fishing.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:pufferfish_bucket"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.husbandry.tactical_fishing.title"
+    }
+  },
+  "parent": "minecraft:husbandry/fishy_business",
+  "criteria": {
+    "cod_bucket": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "filled_bucket:cod_bucket"
+      }
+    },
+    "pufferfish_bucket": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "filled_bucket:pufferfish_bucket"
+      }
+    },
+    "salmon_bucket": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "filled_bucket:salmon_bucket"
+      }
+    },
+    "tropical_fish_bucket": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "filled_bucket:tropical_fish_bucket"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cod_bucket",
+      "tropical_fish_bucket",
+      "pufferfish_bucket",
+      "salmon_bucket"
+    ]
+  ]
+}

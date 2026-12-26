@@ -1127,6 +1127,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 			if (itemstack.getItem() == Items.LEAD && this.canBeLeashedTo(player)) {
 				this.setLeashedToEntity(player, true);
+
+				// Aero Client (Minecraft 1.20): When the Squad Hops into Town (each kind of frog on a lead)
+				if (this instanceof net.minecraft.entity.passive.EntityFrog) {
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "leash_frog:" + net.minecraft.entity.passive.EntityFrog.VARIANTS[((net.minecraft.entity.passive.EntityFrog) this).getVariant()]);
+				}
 				itemstack.func_190918_g(1);
 				return true;
 			} else {

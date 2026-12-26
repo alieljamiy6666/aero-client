@@ -41,6 +41,7 @@ public class EntityHoglin extends EntityMob {
 
 	protected void initEntityAI() {
 		this.tasks.addTask(0, new EntityAISwimming(this));
+		this.tasks.addTask(1, new AIMate(this)); // (batch 16: 1.20's hoglin breeding)
 		this.tasks.addTask(2, new EntityAIAttackMelee(this, 1.0D, true));
 		this.tasks.addTask(5, new EntityAIWanderAvoidWater(this, 0.4D));
 		this.tasks.addTask(6, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
@@ -99,6 +100,14 @@ public class EntityHoglin extends EntityMob {
 		if (id == 4) {
 			this.attackAnimation = 10;
 			this.playSound(this.attackSound(), 1.0F, this.getSoundPitch());
+		} else if (id == 18) {
+			for (int i = 0; i < 7; ++i) {
+				this.world.spawnParticle(net.minecraft.util.EnumParticleTypes.HEART,
+						this.posX + (double) (this.rand.nextFloat() * this.width * 2.0F) - (double) this.width,
+						this.posY + 0.5D + (double) (this.rand.nextFloat() * this.height),
+						this.posZ + (double) (this.rand.nextFloat() * this.width * 2.0F) - (double) this.width,
+						this.rand.nextGaussian() * 0.02D, this.rand.nextGaussian() * 0.02D, this.rand.nextGaussian() * 0.02D);
+			}
 		} else {
 			super.handleStatusUpdate(id);
 		}
@@ -106,6 +115,22 @@ public class EntityHoglin extends EntityMob {
 
 	public void onLivingUpdate() {
 		super.onLivingUpdate();
+
+		if (!this.world.isRemote) {
+			if (this.growingAge < 0 && ++this.growingAge == 0) {
+				this.setChild(false);
+			} else if (this.growingAge > 0) {
+				--this.growingAge;
+			}
+
+			if (this.inLove > 0) {
+				--this.inLove;
+
+				if (this.inLove % 10 == 0) {
+					this.world.setEntityState(this, (byte) 18);
+				}
+			}
+		}
 
 		if (this.attackAnimation > 0) {
 			--this.attackAnimation;
@@ -124,9 +149,182 @@ public class EntityHoglin extends EntityMob {
 	/** Ticks spent out of the Nether. */
 	public int timeInOverworld;
 
+	private static final net.minecraft.network.datasync.DataParameter<Boolean> BABY = net.minecraft.network.datasync.EntityDataManager
+			.<Boolean>createKey(13, net.minecraft.network.datasync.DataSerializers.BOOLEAN);
+
 	protected void entityInit() {
 		super.entityInit();
 		this.dataManager.register(IMMUNE_TO_ZOMBIFICATION, Boolean.valueOf(false));
+		this.dataManager.register(BABY, Boolean.valueOf(false));
+	}
+
+	// ------------------------------------------------------------ Minecraft 1.20 (batch 16): breeding and babies
+
+	/** 1.20's AgeableMob age: below 0 a baby growing up, above 0 an adult that can't breed yet. */
+	private int growingAge;
+	/** Ticks left in love (1.20's Animal.inLove). */
+	private int inLove;
+	@Nullable
+	private net.lax1dude.eaglercraft.EaglercraftUUID lover;
+
+	public boolean isChild() {
+		return ((Boolean) this.dataManager.get(BABY)).booleanValue();
+	}
+
+	public void setChild(boolean child) {
+		this.dataManager.set(BABY, Boolean.valueOf(child));
+		this.growingAge = child ? -24000 : 0;
+		this.experienceValue = child ? 1 : 5;
+		this.getEntityAttribute(SharedMonsterAttributes.ATTACK_DAMAGE).setBaseValue(child ? 0.5D : 6.0D);
+		this.aeroSize();
+	}
+
+	private void aeroSize() {
+		// (1.20: a baby hoglin is half as big)
+		boolean child = this.isChild();
+		this.setSize(child ? 0.6982422F : 1.3964844F, child ? 0.7F : 1.4F);
+	}
+
+	public void notifyDataManagerChange(net.minecraft.network.datasync.DataParameter<?> key) {
+		if (BABY.equals(key)) {
+			this.aeroSize();
+		}
+
+		super.notifyDataManagerChange(key);
+	}
+
+	/** 1.20's Hoglin.finalizeSpawn: one in five is a baby. */
+	@Nullable
+	public net.minecraft.entity.IEntityLivingData onInitialSpawn(net.minecraft.world.DifficultyInstance difficulty,
+			@Nullable net.minecraft.entity.IEntityLivingData livingdata) {
+		livingdata = super.onInitialSpawn(difficulty, livingdata);
+
+		if (this.rand.nextFloat() < 0.2F) {
+			this.setChild(true);
+		}
+
+		return livingdata;
+	}
+
+	public boolean isInLove() {
+		return this.inLove > 0;
+	}
+
+	/** 1.20: crimson fungus puts an adult in love, and makes a baby grow up a tenth faster. */
+	protected boolean processInteract(EntityPlayer player, net.minecraft.util.EnumHand hand) {
+		net.minecraft.item.ItemStack held = player.getHeldItem(hand);
+
+		if (net.minecraft.block.AeroBlocks.CRIMSON_FUNGUS == null
+				|| held.getItem() != net.minecraft.item.Item.getItemFromBlock(net.minecraft.block.AeroBlocks.CRIMSON_FUNGUS)) {
+			return super.processInteract(player, hand);
+		}
+
+		if (this.isChild()) {
+			if (!this.world.isRemote) {
+				this.consume(player, held);
+				this.growingAge += -this.growingAge / 10;
+			}
+
+			return true;
+		}
+
+		if (this.growingAge == 0 && this.inLove <= 0) {
+			if (!this.world.isRemote) {
+				this.consume(player, held);
+				this.inLove = 600;
+				this.lover = player.getUniqueID();
+				this.world.setEntityState(this, (byte) 18);
+			}
+
+			return true;
+		}
+
+		return super.processInteract(player, hand);
+	}
+
+	private void consume(EntityPlayer player, net.minecraft.item.ItemStack held) {
+		if (!player.capabilities.isCreativeMode) {
+			held.func_190918_g(1);
+		}
+
+		this.playSound(AeroSounds.HOGLIN_AMBIENT, 1.0F, this.getSoundPitch());
+	}
+
+	/** 1.20's breeding: a baby hoglin, and 1-7 experience. */
+	void breedWith(EntityHoglin mate) {
+		EntityHoglin baby = new EntityHoglin(this.world);
+		baby.setChild(true);
+		baby.setLocationAndAngles(this.posX, this.posY, this.posZ, 0.0F, 0.0F);
+		this.world.spawnEntityInWorld(baby);
+		this.world.setEntityState(this, (byte) 18);
+		net.minecraft.entity.player.EntityPlayerMP who = this.loverPlayer() != null ? this.loverPlayer() : mate.loverPlayer();
+
+		if (who != null) {
+			who.addStat(net.minecraft.stats.StatList.ANIMALS_BRED);
+			net.minecraft.advancements.CriteriaTriggers.field_192134_n.aeroTrigger(who, this, mate, baby);
+		}
+
+		this.growingAge = mate.growingAge = 6000;
+		this.inLove = mate.inLove = 0;
+		this.lover = mate.lover = null;
+		this.world.spawnEntityInWorld(new net.minecraft.entity.item.EntityXPOrb(this.world, this.posX, this.posY, this.posZ,
+				this.rand.nextInt(7) + 1));
+	}
+
+	@Nullable
+	private net.minecraft.entity.player.EntityPlayerMP loverPlayer() {
+		EntityPlayer p = this.lover == null ? null : this.world.getPlayerEntityByUUID(this.lover);
+		return p instanceof net.minecraft.entity.player.EntityPlayerMP ? (net.minecraft.entity.player.EntityPlayerMP) p : null;
+	}
+
+	/** Two hoglins in love find each other and, after 3 seconds together, have a baby (1.20's BreedGoal). */
+	static class AIMate extends net.minecraft.entity.ai.EntityAIBase {
+		private final EntityHoglin hoglin;
+		private EntityHoglin mate;
+		private int time;
+
+		AIMate(EntityHoglin hoglin) {
+			this.hoglin = hoglin;
+			this.setMutexBits(3);
+		}
+
+		public boolean shouldExecute() {
+			if (!this.hoglin.isInLove()) {
+				return false;
+			}
+
+			this.mate = null;
+			double best = Double.MAX_VALUE;
+
+			for (EntityHoglin h : this.hoglin.world.getEntitiesWithinAABB(EntityHoglin.class,
+					this.hoglin.getEntityBoundingBox().expandXyz(8.0D))) {
+				if (h != this.hoglin && h.isInLove() && !h.isChild() && this.hoglin.getDistanceSqToEntity(h) < best) {
+					this.mate = h;
+					best = this.hoglin.getDistanceSqToEntity(h);
+				}
+			}
+
+			return this.mate != null;
+		}
+
+		public boolean continueExecuting() {
+			return this.mate.isEntityAlive() && this.mate.isInLove() && this.hoglin.isInLove() && this.time < 60;
+		}
+
+		public void resetTask() {
+			this.mate = null;
+			this.time = 0;
+		}
+
+		public void updateTask() {
+			this.hoglin.getLookHelper().setLookPositionWithEntity(this.mate, 10.0F, (float) this.hoglin.getVerticalFaceSpeed());
+			this.hoglin.getNavigator().tryMoveToEntityLiving(this.mate, 1.0D);
+			++this.time;
+
+			if (this.time >= 60 && this.hoglin.getDistanceSqToEntity(this.mate) < 9.0D) {
+				this.hoglin.breedWith(this.mate);
+			}
+		}
 	}
 
 	public boolean isImmuneToZombification() {
@@ -187,16 +385,26 @@ public class EntityHoglin extends EntityMob {
 		}
 
 		compound.setInteger("TimeInOverworld", this.timeInOverworld);
+		compound.setInteger("Age", this.growingAge);
+		compound.setInteger("InLove", this.inLove);
 	}
 
 	public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
 		super.readEntityFromNBT(compound);
 		this.setImmuneToZombification(compound.getBoolean("IsImmuneToZombification"));
 		this.timeInOverworld = compound.getInteger("TimeInOverworld");
+		int age = compound.getInteger("Age");
+		this.setChild(age < 0);
+		this.growingAge = age;
+		this.inLove = compound.getInteger("InLove");
 	}
 
 	/** 1.20's entities/hoglin loot: 2-4 porkchops (cooked when on fire) and 0-1 leather. */
 	protected void dropFewItems(boolean wasRecentlyHit, int lootingModifier) {
+		if (this.isChild()) {
+			return;
+		}
+
 		int chops = 2 + this.rand.nextInt(3) + (lootingModifier > 0 ? this.rand.nextInt(lootingModifier + 1) : 0);
 		this.dropItem(this.isBurning() ? Items.COOKED_PORKCHOP : Items.PORKCHOP, chops);
 		int leather = this.rand.nextInt(2) + (lootingModifier > 0 ? this.rand.nextInt(lootingModifier + 1) : 0);

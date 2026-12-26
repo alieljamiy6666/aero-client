@@ -1,30 +1,38 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:map"
-        },
-        "title": {
-            "translate": "advancements.nether.fast_travel.title"
-        },
-        "description": {
-            "translate": "advancements.nether.fast_travel.description"
-        },
-        "frame": "challenge"
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.nether.fast_travel.description"
     },
-    "parent": "minecraft:nether/root",
-    "rewards": {
-        "experience": 100
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:map"
     },
-    "criteria": {
-        "travelled": {
-            "trigger": "minecraft:nether_travel",
-            "conditions": {
-                "distance": {
-                    "horizontal": {
-                        "min": 7000
-                    }
-                }
-            }
-        }
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.nether.fast_travel.title"
     }
+  },
+  "parent": "minecraft:nether/root",
+  "rewards": {
+    "experience": 100
+  },
+  "criteria": {
+    "travelled": {
+      "trigger": "minecraft:nether_travel",
+      "conditions": {
+        "distance": {
+          "horizontal": {
+            "min": 7000.0
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "travelled"
+    ]
+  ]
 }

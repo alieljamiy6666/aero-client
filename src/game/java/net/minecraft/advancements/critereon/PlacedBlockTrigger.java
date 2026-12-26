@@ -114,6 +114,7 @@ public class PlacedBlockTrigger implements ICriterionTrigger<PlacedBlockTrigger.
 	}
 
 	public void func_193173_a(EntityPlayerMP p_193173_1_, BlockPos p_193173_2_, ItemStack p_193173_3_) {
+		net.minecraft.advancements.AeroAdvancements.placed(p_193173_1_, p_193173_2_); // Aero Client (Minecraft 1.20)
 		IBlockState iblockstate = p_193173_1_.world.getBlockState(p_193173_2_);
 		PlacedBlockTrigger.Listeners placedblocktrigger$listeners = this.field_193175_b
 				.get(p_193173_1_.func_192039_O());

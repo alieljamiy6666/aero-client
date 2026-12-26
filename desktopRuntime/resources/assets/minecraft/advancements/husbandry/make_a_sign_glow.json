@@ -1,0 +1,31 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.husbandry.make_a_sign_glow.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:glow_ink_sac"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.husbandry.make_a_sign_glow.title"
+    }
+  },
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "make_a_sign_glow": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "husbandry/make_a_sign_glow"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "make_a_sign_glow"
+    ]
+  ]
+}

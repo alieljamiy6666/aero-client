@@ -26,6 +26,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class EntityItem extends Entity {
+	/** Aero Client (Minecraft 1.20): thrown by an allay (an advancement). */
+	public boolean aeroThrownByAllay;
 	private static final Logger LOGGER = LogManager.getLogger();
 	private static final DataParameter<ItemStack> ITEM = EntityDataManager.<ItemStack>createKey(6,
 			DataSerializers.OPTIONAL_ITEM_STACK);
@@ -365,6 +367,11 @@ public class EntityItem extends Entity {
 					&& (this.owner == null || 6000 - this.age <= 200 || this.owner.equals(entityIn.getName()))
 					&& entityIn.inventory.addItemStackToInventory(itemstack)) {
 				entityIn.onItemPickup(this, i);
+
+				// Aero Client (Minecraft 1.20): You've Got a Friend in Me (an item an allay threw)
+				if (this.aeroThrownByAllay) {
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire(entityIn, "husbandry/allay_deliver_item_to_player");
+				}
 
 				if (itemstack.func_190926_b()) {
 					this.setDead();

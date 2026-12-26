@@ -26,6 +26,11 @@ public class TileEntitySculkSensor extends TileEntity implements ITickable, Aero
 		}
 	}
 
+	/** Aero Client (Minecraft 1.20): Sneak 100. */
+	public boolean aeroCanTriggerAvoidVibration() {
+		return true;
+	}
+
 	public Vec3d aeroListenPos() {
 		return new Vec3d(this.pos.getX() + 0.5D, this.pos.getY() + 0.5D, this.pos.getZ() + 0.5D);
 	}

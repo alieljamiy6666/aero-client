@@ -670,7 +670,7 @@ public class EntityDragon extends EntityLiving implements IEntityMultiPart, IMob
 			}
 
 			if (this.deathTicks == 1) {
-				this.world.playBroadcastSound(1028, new BlockPos(this), 0);
+				this.world.aeroGlobalEvent(1028, new BlockPos(this), 0);
 			}
 		}
 

@@ -184,6 +184,11 @@ public final class AeroRaider {
 				player = (EntityPlayer) ((EntityWolf) killer).getOwner();
 			}
 
+			// Aero Client (Minecraft 1.20): Voluntary Exile, a raid captain killed by a player
+			if (AeroRaids.isOminousBanner(head) && killer instanceof EntityPlayer) {
+				net.minecraft.advancements.critereon.AeroEventTrigger.fire((EntityPlayer) killer, "adventure/voluntary_exile");
+			}
+
 			if (AeroRaids.isOminousBanner(head) && player != null) {
 				PotionEffect old = player.getActivePotionEffect(AeroPotions.BAD_OMEN);
 				int level = 1;

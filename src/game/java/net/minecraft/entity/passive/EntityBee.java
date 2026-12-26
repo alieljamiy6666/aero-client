@@ -119,6 +119,7 @@ public class EntityBee extends EntityAnimal implements EntityFlying {
 		this.tasks.addTask(9, new EntityAISwimming(this));
 		this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, true, new Class[0]));
 		this.targetTasks.addTask(2, new AngryAtGoal(this));
+		this.targetTasks.addTask(8, new net.minecraft.entity.AeroNeutralMobs.UniversalAnger(this)); // Aero Client (1.20's universalAnger)
 	}
 
 	protected void applyEntityAttributes() {
@@ -253,6 +254,15 @@ public class EntityBee extends EntityAnimal implements EntityFlying {
 			this.dataManager.set(ANGER_TIME, Integer.valueOf(400 + this.rand.nextInt(380)));
 			this.angryAt = target.getUniqueID();
 		}
+	}
+
+	/** Aero Client (Minecraft 1.20): for AeroNeutralMobs. */
+	public boolean aeroIsAngryAt(net.minecraft.entity.player.EntityPlayer player) {
+		return this.isAngry() && player.getUniqueID().equals(this.angryAt);
+	}
+
+	public void aeroForgive() {
+		this.stopBeingAngry();
 	}
 
 	private void stopBeingAngry() {

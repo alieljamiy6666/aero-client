@@ -230,6 +230,10 @@ public class BlockBeehive extends BlockContainer {
 			worldIn.playSound(playerIn, playerIn.posX, playerIn.posY, playerIn.posZ, SoundEvents.ITEM_BOTTLE_FILL,
 					SoundCategory.NEUTRAL, 1.0F, 1.0F);
 
+			if (!worldIn.isRemote && isSedated(worldIn, pos)) {
+				net.minecraft.advancements.critereon.AeroEventTrigger.fire(playerIn, "husbandry/safely_harvest_honey"); // (1.20's advancement: bottled over a campfire's smoke)
+			}
+
 			if (!worldIn.isRemote) {
 				ItemStack bottle = new ItemStack(AeroItems.HONEY_BOTTLE);
 
@@ -340,6 +344,10 @@ public class BlockBeehive extends BlockContainer {
 
 		if (EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, stack) > 0
 				&& te instanceof TileEntityBeehive) {
+			if (this.nest && ((TileEntityBeehive) te).getOccupantCount() == 3) {
+				net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "husbandry/silk_touch_nest"); // (1.20's advancement: a nest with 3 bees, silk touch)
+			}
+
 			spawnAsEntity(worldIn, pos, this.itemWithContents((TileEntityBeehive) te));
 		} else if (!this.nest) {
 			spawnAsEntity(worldIn, pos, new ItemStack(this));
