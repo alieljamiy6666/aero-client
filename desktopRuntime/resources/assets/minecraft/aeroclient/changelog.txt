@@ -2,6 +2,11 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.0.1 | Clearer touch buttons
+* Every touch button has its name on it (Jump, Sneak, Use, Attack, Items...)
+* Clearer pictures: a gear for Mods, an eye for View, a chest for Items
++ A "how to play with touch" card the first 3 times
+
 # 4.0.0 | Phones and tablets
 + Touch Controls: a stick to move, drag to look, tap to use, hold to break
 + Jump, sneak, use, attack, inventory, chat, camera and Aero buttons

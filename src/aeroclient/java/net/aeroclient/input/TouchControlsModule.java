@@ -22,11 +22,15 @@ public class TouchControlsModule extends Module {
 	private final NumberSetting opacity = add(new NumberSetting("Button Opacity", "How see-through the buttons are (%).", 60, 20,
 			100, 5));
 	private final BooleanSetting tap = add(new BooleanSetting("Tap to Use", "A quick tap uses or places (or hits a mob).", true));
+	private final BooleanSetting labels = add(new BooleanSetting("Button Names", "A word under each button saying what it does.", true));
+	/** Hidden: how many more times the "how to play" card shows. */
+	private final NumberSetting tipsLeft = add(new NumberSetting("Touch Tips Left", "", 3, 0, 3, 1));
 
 	public TouchControlsModule() {
 		super("Touch Controls", "Play on a phone or tablet: a stick to move, drag to look, tap to use, hold to break.",
 				Category.UTILITY, 0);
 		enabledByDefault();
+		this.tipsLeft.visibleWhen(() -> false);
 		listen(TickEvent.class, e -> sync());
 	}
 
@@ -36,6 +40,13 @@ public class TouchControlsModule extends Module {
 		TouchControls.lookSpeed = this.look.getFloat();
 		TouchControls.opacity = this.opacity.getFloat() / 100.0F;
 		TouchControls.tapToUse = this.tap.isOn();
+		TouchControls.labels = this.labels.isOn();
+		if (TouchControls.tipCountChanged) { // the tip was shown: remember one fewer
+			TouchControls.tipCountChanged = false;
+			this.tipsLeft.set((double) TouchControls.tipsLeft);
+		} else {
+			TouchControls.tipsLeft = this.tipsLeft.getInt();
+		}
 	}
 
 	@Override

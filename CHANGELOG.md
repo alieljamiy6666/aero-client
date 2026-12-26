@@ -13,6 +13,17 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.0.1] - 2026-12-25
+
+### Changed
+- **Every touch button says what it does**: Jump, Sneak, Use, Attack, and
+  Mods, View, Chat, Items, Pause along the top, plus "Move" on the stick.
+  Clearer pictures too: a gear for the Aero menu, an eye for the camera
+  view and a chest for the inventory. (Touch Controls, Button Names turns
+  the words off.)
+- A "how to play with touch" card shows for a few seconds the first 3
+  times.
+
 ## [4.0.0] - 2026-12-25
 
 Phones and tablets: Aero Client can now be played with a touch screen.

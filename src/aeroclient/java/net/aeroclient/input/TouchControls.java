@@ -30,9 +30,15 @@ public final class TouchControls {
 	public static int show;
 	public static float size = 1.0F, lookSpeed = 1.0F, opacity = 0.6F;
 	public static boolean tapToUse = true;
+	/** A word under each button, so it's clear what it does. */
+	public static boolean labels = true;
+	/** How many more times the "how to play" tip shows (set by the module, which remembers it). */
+	public static int tipsLeft = 3;
 
 	private static final int JUMP = 0, SNEAK = 1, USE = 2, ATTACK = 3, PAUSE = 4, INVENTORY = 5, CHAT = 6, VIEW = 7, MODS = 8, COUNT = 9;
 	private static final String[] TIPS = { "Jump", "Sneak", "Use", "Attack", "Pause", "Inventory", "Chat", "Camera", "Aero" };
+	/** The word shown under each button. */
+	private static final String[] LABELS = { "Jump", "Sneak", "Use", "Attack", "Pause", "Items", "Chat", "View", "Mods" };
 	private static final float[] bx = new float[COUNT], by = new float[COUNT], br = new float[COUNT];
 	private static final int[] holder = new int[COUNT];
 
@@ -41,9 +47,7 @@ public final class TouchControls {
 	private static final Icon SWORD = Icon.of("......##", ".....###", "....###.", "#..###..", ".####...", "..##....", ".#.#....", "#...#...");
 	private static final Icon HAND = Icon.of(".#.#.#..", ".#.#.#..", ".#.#.#.#", ".#######", "########", ".#######", "..#####.", "..#####.");
 	private static final Icon PAUSE_ICON = Icon.of("##.##", "##.##", "##.##", "##.##", "##.##", "##.##");
-	private static final Icon BAG = Icon.of("..###..", ".#...#.", "#######", "#.....#", "#.###.#", "#.....#", "#######");
-	private static final Icon CAMERA = Icon.of(".##....", "#######", "#..#..#", "#.###.#", "#..#..#", "#######");
-	private static final Icon AERO = Icon.of("..##..", ".#..#.", "#....#", "######", "#....#", "#....#");
+	private static final Icon CHEST = Icon.of("########", "#......#", "#......#", "###..###", "#..##..#", "#......#", "#......#", "########");
 
 	// fingers
 	private static final int NONE = 0, STICK = 1, LOOK = 2, BUTTON = 3, HOTBAR = 4;
@@ -426,14 +430,26 @@ public final class TouchControls {
 			RenderUtil.circle(hx, hy, stickR, (a / 4) << 24 | 0x101318);
 			RenderUtil.circle(hx, hy, stickR * 0.45F, (a / 3) << 24 | 0xFFFFFF);
 		}
-		Icon[] icons = { JUMP_ICON, SNEAK_ICON, HAND, SWORD, PAUSE_ICON, BAG, PixelIcons.CHAT, CAMERA, AERO };
+		Icon[] icons = { JUMP_ICON, SNEAK_ICON, HAND, SWORD, PAUSE_ICON, CHEST, PixelIcons.CHAT, PixelIcons.EYE, PixelIcons.GEAR };
 		for (int b = 0; b < COUNT; b++) {
 			boolean pressed = holder[b] >= 0 || (b == SNEAK && sneakOn) || (b == ATTACK && mining);
 			RenderUtil.circle(bx[b], by[b], br[b] + 1, edge);
 			RenderUtil.circle(bx[b], by[b], br[b], pressed ? on : fill);
-			float px = Math.max(1.0F, Math.round(br[b] / 6.0F));
-			icons[b].drawCentered(bx[b], by[b], px, pressed ? 0xFF0B1220 : iconCol);
+			boolean big = b <= ATTACK;
+			float px = Math.max(1.0F, (float) Math.floor(br[b] / (big && labels ? 9.5F : 6.0F)));
+			// big buttons: the icon a little higher, the word inside under it; small ones: the word under the button
+			float iconY = big && labels ? by[b] - br[b] * 0.24F : by[b];
+			icons[b].drawCentered(bx[b], iconY, px, pressed ? 0xFF0B1220 : iconCol);
+			if (labels) {
+				float ly = big ? by[b] + br[b] * 0.36F : by[b] + br[b] + 2;
+				label(mc, LABELS[b], bx[b], ly, pressed && big ? 0xFF0B1220 : 0xFFFFFFFF, big ? 0.75F : 0.7F, !big || !pressed);
+			}
 		}
+		if (labels && !stickOn) {
+			float hx = stickR + s * 0.6F, hy = sh - stickR - s * 0.6F;
+			label(mc, "Move", hx, hy + stickR * 0.55F, 0xDDFFFFFF, 0.75F, true);
+		}
+		drawTip(mc);
 		if (mc.displayHeight > mc.displayWidth) { // held upright: a hint to turn it
 			String t = "Turn your device sideways for more room";
 			int tw = mc.fontRendererObj.getStringWidth(t);
@@ -442,6 +458,56 @@ public final class TouchControls {
 		}
 		GlStateManager.enableDepth();
 	}
+
+	/** A small word, centered at x (y is the top). */
+	private static void label(Minecraft mc, String text, float x, float y, int color, float scale, boolean shadow) {
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(x, y, 0);
+		GlStateManager.scale(scale, scale, 1);
+		int w = mc.fontRendererObj.getStringWidth(text);
+		if (shadow) {
+			mc.fontRendererObj.drawStringWithShadow(text, -w / 2.0F, 0, color);
+		} else {
+			mc.fontRendererObj.drawString(text, -w / 2, 0, color);
+		}
+		GlStateManager.popMatrix();
+	}
+
+	private static long tipShownAt;
+
+	/** The first few times: a card saying how to play with touch, for a few seconds. */
+	private static void drawTip(Minecraft mc) {
+		long now = System.currentTimeMillis();
+		if (tipShownAt == 0) {
+			if (tipsLeft <= 0) {
+				return;
+			}
+			tipShownAt = now;
+			tipsLeft--;
+			tipCountChanged = true;
+		}
+		long age = now - tipShownAt;
+		if (age > 9000L) {
+			return;
+		}
+		String[] lines = { "Touch controls", "Left side: move (push all the way to run)", "Drag anywhere else: look around",
+				"Tap: use or place  -  Hold still: break", "Tap a hotbar slot to pick it, hold it to drop" };
+		float w = 0;
+		for (String l : lines) {
+			w = Math.max(w, mc.fontRendererObj.getStringWidth(l));
+		}
+		w += 16;
+		float h = lines.length * 10 + 10, x = sw / 2 - w / 2, y = sh * 0.18F;
+		float fade = age > 8000L ? (9000L - age) / 1000.0F : 1.0F;
+		RenderUtil.roundedRect(x, y, w, h, 6, Theme.withAlpha(0xFF101318, 0.85F * fade));
+		for (int i = 0; i < lines.length; i++) {
+			int col = Theme.withAlpha(i == 0 ? Theme.accentLight : Theme.text, fade);
+			TextUtil.drawCentered(mc.fontRendererObj, lines[i], sw / 2, y + 6 + i * 10, col);
+		}
+	}
+
+	/** True once after the tip was shown (so the module can remember it). */
+	static boolean tipCountChanged;
 
 	/** Self-test: the middle of a button (GUI units). */
 	public static float[] buttonAt(String name) {
