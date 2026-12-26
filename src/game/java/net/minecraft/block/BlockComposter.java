@@ -101,7 +101,7 @@ public class BlockComposter extends Block {
 					"cherry_sapling", "mangrove_propagule", "poplar_leaves", "poplar_sapling");
 			add(0.5F, "dried_kelp_block", "double_plant@2", "flowering_azalea_leaves", "cactus", "reeds", "vine",
 					"nether_sprouts", "weeping_vines", "twisting_vines", "melon", "glow_lichen");
-			add(0.65F, "sea_pickle", "waterlily", "pumpkin", "lit_pumpkin", "melon_block", "apple", "beetroot",
+			add(0.65F, "sea_pickle", "waterlily", "pumpkin", "aero_pumpkin", "lit_pumpkin", "melon_block", "apple", "beetroot",
 					"carrot", "dye@3", "potato", "wheat", "brown_mushroom", "red_mushroom", "mushroom_stem",
 					"crimson_fungus", "warped_fungus", "nether_wart", "crimson_roots", "warped_roots", "shroomlight",
 					"yellow_flower", "red_flower", "cornflower", "lily_of_the_valley", "wither_rose", "tallgrass@2",

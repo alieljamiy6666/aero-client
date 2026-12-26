@@ -185,6 +185,32 @@ public class BlockCauldron extends Block {
 					}
 				}
 
+				// Aero Client (Minecraft 1.20): leather horse armor and dyed shulker boxes are washed too
+				if (i > 0 && item instanceof net.minecraft.item.ItemLeatherHorseArmor
+						&& net.minecraft.item.ItemLeatherHorseArmor.hasColor(itemstack) && !worldIn.isRemote) {
+					net.minecraft.item.ItemLeatherHorseArmor.removeColor(itemstack);
+					this.setWaterLevel(worldIn, pos, state, i - 1);
+					playerIn.addStat(StatList.ARMOR_CLEANED);
+					return true;
+				}
+
+				if (i > 0 && Block.getBlockFromItem(item) instanceof BlockShulkerBox
+						&& Block.getBlockFromItem(item) != AeroBlocks16.SHULKER_BOX && AeroBlocks16.SHULKER_BOX != null) {
+					if (!worldIn.isRemote) {
+						ItemStack washed = new ItemStack(AeroBlocks16.SHULKER_BOX, 1);
+
+						if (itemstack.hasTagCompound()) {
+							washed.setTagCompound(itemstack.getTagCompound().copy());
+						}
+
+						playerIn.setHeldItem(hand, washed);
+						this.setWaterLevel(worldIn, pos, state, i - 1);
+						playerIn.addStat(StatList.AERO_SHULKER_BOX_CLEANED);
+					}
+
+					return true;
+				}
+
 				if (i > 0 && item instanceof ItemBanner) {
 					if (TileEntityBanner.getPatterns(itemstack) > 0 && !worldIn.isRemote) {
 						ItemStack itemstack1 = itemstack.copy();

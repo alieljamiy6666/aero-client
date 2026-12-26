@@ -165,6 +165,17 @@ public class BlockModelShapes {
 			if (block == Blocks.BLACK_SHULKER_BOX) {
 				return this.modelManager.getTextureMap().getAtlasSprite("minecraft:blocks/shulker_top_black");
 			}
+
+			// Aero Client (Minecraft 1.20): the plain shulker box, and the light (its item's picture for its level)
+			if (block == net.minecraft.block.AeroBlocks16.SHULKER_BOX) {
+				return this.modelManager.getTextureMap().getAtlasSprite("minecraft:blocks/shulker_top_plain");
+			}
+
+			if (block == net.minecraft.block.AeroBlocks16.LIGHT) {
+				int level = ((Integer) state.getValue(net.minecraft.block.BlockLight.LEVEL)).intValue();
+				return this.modelManager.getTextureMap()
+						.getAtlasSprite("minecraft:items/light_" + (level < 10 ? "0" : "") + level);
+			}
 		}
 
 		if (ibakedmodel == null) {
@@ -215,7 +226,7 @@ public class BlockModelShapes {
 				Blocks.YELLOW_SHULKER_BOX, Blocks.LIME_SHULKER_BOX, Blocks.PINK_SHULKER_BOX, Blocks.GRAY_SHULKER_BOX,
 				Blocks.SILVER_SHULKER_BOX, Blocks.CYAN_SHULKER_BOX, Blocks.PURPLE_SHULKER_BOX, Blocks.BLUE_SHULKER_BOX,
 				Blocks.BROWN_SHULKER_BOX, Blocks.GREEN_SHULKER_BOX, Blocks.RED_SHULKER_BOX, Blocks.BLACK_SHULKER_BOX,
-				Blocks.BED);
+				Blocks.BED, net.minecraft.block.AeroBlocks16.SHULKER_BOX, net.minecraft.block.AeroBlocks16.LIGHT);
 		// Aero Client (Minecraft 1.20): the bubble column is only water (drawn as a waterlogged block)
 		this.registerBuiltInBlocks(net.minecraft.block.AeroOceanBlocks.BUBBLE_COLUMN);
 		this.registerBlockWithStateMapper(Blocks.STONE, (new StateMap.Builder()).withName(BlockStone.VARIANT).build());

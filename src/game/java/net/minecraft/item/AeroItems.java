@@ -21,6 +21,8 @@ import net.minecraft.util.ResourceLocation;
 public final class AeroItems {
 
 	public static final int FIRST_ITEM_ID = 454;
+	/** Minecraft 1.20 batch 16: 1.14's leather horse armor (item 2059). */
+	public static Item LEATHER_HORSE_ARMOR;
 	public static final int LAST_ITEM_ID = 511;
 
 	/** Minecraft 1.20 batch 2 (items 508-511). */
@@ -243,6 +245,12 @@ public final class AeroItems {
 			}
 		}
 
+		// ---- Minecraft 1.20 batch 16: the plain shulker box's and the light's items ----
+		Item.registerItemBlock(net.minecraft.block.AeroBlocks16.SHULKER_BOX,
+				new ItemShulkerBox(net.minecraft.block.AeroBlocks16.SHULKER_BOX));
+		Item.registerItemBlock(net.minecraft.block.AeroBlocks16.LIGHT,
+				new net.minecraft.block.AeroBlocks16.ItemLight(net.minecraft.block.AeroBlocks16.LIGHT));
+
 		// ---- Minecraft 1.20 batch 3: honey and the spyglass (items 2000-2002) ----
 		HONEYCOMB = (new ItemHoneycomb()).setUnlocalizedName("honeycomb");
 		Item.registerItem(2000, "honeycomb", HONEYCOMB);
@@ -436,6 +444,9 @@ public final class AeroItems {
 		// batch 11 (part 4): phantoms
 		PHANTOM_MEMBRANE = new Item().setUnlocalizedName("phantomMembrane").setCreativeTab(CreativeTabs.BREWING);
 		Item.registerItem(2058, "phantom_membrane", PHANTOM_MEMBRANE);
+		// batch 16: 1.14's leather horse armor
+		LEATHER_HORSE_ARMOR = new ItemLeatherHorseArmor();
+		Item.registerItem(2059, "leather_horse_armor", LEATHER_HORSE_ARMOR);
 	}
 
 	/** A banner pattern item (1.20: "Banner Pattern", its pattern's name below, stacks of 1). */

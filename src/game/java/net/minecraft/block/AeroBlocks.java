@@ -872,6 +872,8 @@ public final class AeroBlocks {
 		AeroBlocks12.register();
 		// ---------------- Minecraft 1.20 batch 14: 1.14/1.16 walls, stairs, slabs and blocks (1089-1129) ----------------
 		AeroBlocks14.register();
+		// ---------------- Minecraft 1.20 batch 16: plain pumpkin, plain shulker box, light (1134-1136) ----------------
+		AeroBlocks16.register();
 	}
 
 	/**

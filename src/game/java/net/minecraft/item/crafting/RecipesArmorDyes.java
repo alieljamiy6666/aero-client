@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.EnumDyeColor;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.NonNullList;
@@ -22,10 +23,10 @@ public class RecipesArmorDyes implements IRecipe {
 			ItemStack itemstack1 = inv.getStackInSlot(i);
 
 			if (!itemstack1.func_190926_b()) {
-				if (itemstack1.getItem() instanceof ItemArmor) {
-					ItemArmor itemarmor = (ItemArmor) itemstack1.getItem();
-
-					if (itemarmor.getArmorMaterial() != ItemArmor.ArmorMaterial.LEATHER || !itemstack.func_190926_b()) {
+				if (itemstack1.getItem() instanceof ItemArmor
+						|| itemstack1.getItem() instanceof net.minecraft.item.ItemLeatherHorseArmor) {
+					// (Aero Client, 1.20: leather horse armor dyes too)
+					if (!net.minecraft.item.ItemLeatherHorseArmor.isDyeable(itemstack1) || !itemstack.func_190926_b()) {
 						return false;
 					}
 
@@ -51,24 +52,25 @@ public class RecipesArmorDyes implements IRecipe {
 		int[] aint = new int[3];
 		int i = 0;
 		int j = 0;
-		ItemArmor itemarmor = null;
+		Item itemarmor = null;
 
 		for (int k = 0; k < inv.getSizeInventory(); ++k) {
 			ItemStack itemstack1 = inv.getStackInSlot(k);
 
 			if (!itemstack1.func_190926_b()) {
-				if (itemstack1.getItem() instanceof ItemArmor) {
-					itemarmor = (ItemArmor) itemstack1.getItem();
+				if (itemstack1.getItem() instanceof ItemArmor
+						|| itemstack1.getItem() instanceof net.minecraft.item.ItemLeatherHorseArmor) {
+					itemarmor = itemstack1.getItem();
 
-					if (itemarmor.getArmorMaterial() != ItemArmor.ArmorMaterial.LEATHER || !itemstack.func_190926_b()) {
+					if (!net.minecraft.item.ItemLeatherHorseArmor.isDyeable(itemstack1) || !itemstack.func_190926_b()) {
 						return ItemStack.field_190927_a;
 					}
 
 					itemstack = itemstack1.copy();
 					itemstack.func_190920_e(1);
 
-					if (itemarmor.hasColor(itemstack1)) {
-						int l = itemarmor.getColor(itemstack);
+					if (net.minecraft.item.ItemLeatherHorseArmor.hasColor(itemstack1)) {
+						int l = net.minecraft.item.ItemLeatherHorseArmor.getColor(itemstack);
 						float f = (float) (l >> 16 & 255) / 255.0F;
 						float f1 = (float) (l >> 8 & 255) / 255.0F;
 						float f2 = (float) (l & 255) / 255.0F;
@@ -109,7 +111,7 @@ public class RecipesArmorDyes implements IRecipe {
 			k1 = (int) ((float) k1 * f3 / f4);
 			int k2 = (i1 << 8) + j1;
 			k2 = (k2 << 8) + k1;
-			itemarmor.setColor(itemstack, k2);
+			net.minecraft.item.ItemLeatherHorseArmor.setColor(itemstack, k2);
 			return itemstack;
 		}
 	}

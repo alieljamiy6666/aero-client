@@ -117,7 +117,9 @@ def convert_state_dry(n, p):
     if n == "jack_o_lantern":
         return "minecraft:lit_pumpkin", {"facing": p.get("facing", "north")}
     if n == "pumpkin":
-        return "minecraft:pumpkin", {"facing": "south"}  # (1.12's only pumpkin has a face)
+        return "minecraft:aero_pumpkin", {}  # (batch 16: 1.13's plain pumpkin; 1.12's has a face)
+    if n == "carved_pumpkin":
+        return "minecraft:pumpkin", {"facing": p.get("facing", "north")}
     if n in ("cauldron", "water_cauldron"):
         return "minecraft:cauldron", {"level": p.get("level", "0") if n == "water_cauldron" else "0"}
     if n == "dandelion":
@@ -441,7 +443,7 @@ def convert_processors(path):
 
 # ---------------------------------------------------------------- loot
 
-ITEM_MAP = {"lapis_lazuli": ("dye", 4), "green_dye": ("dye", 2), "yellow_dye": ("dye", 11), "cod": ("fish", 0),
+ITEM_MAP = {"pumpkin": ("aero_pumpkin", None), "carved_pumpkin": ("pumpkin", None), "lapis_lazuli": ("dye", 4), "green_dye": ("dye", 2), "yellow_dye": ("dye", 11), "cod": ("fish", 0),
             "salmon": ("fish", 1), "dandelion": ("yellow_flower", 0), "poppy": ("red_flower", 0),
             "dead_bush": ("deadbush", 0), "grass": ("tallgrass", 1), "fern": ("tallgrass", 2),
             "tall_grass": ("double_plant", 2), "large_fern": ("double_plant", 3), "snow_block": ("snow", 0),

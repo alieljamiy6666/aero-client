@@ -31,6 +31,12 @@ public class ItemColors {
 				return tintIndex > 0 ? -1 : ((ItemArmor) stack.getItem()).getColor(stack);
 			}
 		}, Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
+		// Aero Client (Minecraft 1.20): leather horse armor
+		itemcolors.registerItemColorHandler(new IItemColor() {
+			public int getColorFromItemstack(ItemStack stack, int tintIndex) {
+				return tintIndex > 0 ? -1 : net.minecraft.item.ItemLeatherHorseArmor.getColor(stack);
+			}
+		}, net.minecraft.item.AeroItems.LEATHER_HORSE_ARMOR);
 		itemcolors.registerItemColorHandler(new IItemColor() {
 			public int getColorFromItemstack(ItemStack stack, int tintIndex) {
 				BlockDoublePlant.EnumPlantType blockdoubleplant$enumplanttype = BlockDoublePlant.EnumPlantType

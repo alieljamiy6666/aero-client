@@ -1141,10 +1141,10 @@ public class Block {
 		registerBlock(38, "red_flower",
 				(new BlockRedFlower()).setHardness(0.0F).setSoundType(SoundType.PLANT).setUnlocalizedName("flower2"));
 		Block block3 = (new BlockMushroom()).setHardness(0.0F).setSoundType(SoundType.PLANT).setLightLevel(0.125F)
-				.setUnlocalizedName("mushroom");
+				.setUnlocalizedName("mushroomBrown"); // (Aero Client, 1.20: separate names)
 		registerBlock(39, "brown_mushroom", block3);
 		Block block4 = (new BlockMushroom()).setHardness(0.0F).setSoundType(SoundType.PLANT)
-				.setUnlocalizedName("mushroom");
+				.setUnlocalizedName("mushroomRed");
 		registerBlock(40, "red_mushroom", block4);
 		registerBlock(41, "gold_block",
 				(new Block(Material.IRON, MapColor.GOLD)).setHardness(3.0F).setResistance(10.0F)
@@ -1230,13 +1230,13 @@ public class Block {
 		registerBlock(76, "redstone_torch", (new BlockRedstoneTorch(true)).setHardness(0.0F).setLightLevel(0.5F)
 				.setSoundType(SoundType.WOOD).setUnlocalizedName("notGate").setCreativeTab(CreativeTabs.REDSTONE));
 		registerBlock(77, "stone_button",
-				(new BlockButtonStone()).setHardness(0.5F).setSoundType(SoundType.STONE).setUnlocalizedName("button"));
+				(new BlockButtonStone()).setHardness(0.5F).setSoundType(SoundType.STONE).setUnlocalizedName("buttonStone"));
 		registerBlock(78, "snow_layer", (new BlockSnow()).setHardness(0.1F).setSoundType(SoundType.SNOW)
 				.setUnlocalizedName("snow").setLightOpacity(0));
 		registerBlock(79, "ice", (new BlockIce()).setHardness(0.5F).setLightOpacity(1) /* (1.20: 1) */.setSoundType(SoundType.GLASS)
 				.setUnlocalizedName("ice"));
 		registerBlock(80, "snow",
-				(new BlockSnowBlock()).setHardness(0.2F).setSoundType(SoundType.SNOW).setUnlocalizedName("snow"));
+				(new BlockSnowBlock()).setHardness(0.2F).setSoundType(SoundType.SNOW).setUnlocalizedName("snowBlock"));
 		registerBlock(81, "cactus",
 				(new BlockCactus()).setHardness(0.4F).setSoundType(SoundType.CLOTH).setUnlocalizedName("cactus"));
 		registerBlock(82, "clay",
@@ -1276,9 +1276,9 @@ public class Block {
 				.setUnlocalizedName("stonebricksmooth");
 		registerBlock(98, "stonebrick", block8);
 		registerBlock(99, "brown_mushroom_block", (new BlockHugeMushroom(Material.WOOD, MapColor.DIRT, block3))
-				.setHardness(0.2F).setSoundType(SoundType.WOOD).setUnlocalizedName("mushroom"));
+				.setHardness(0.2F).setSoundType(SoundType.WOOD).setUnlocalizedName("mushroomBlockBrown"));
 		registerBlock(100, "red_mushroom_block", (new BlockHugeMushroom(Material.WOOD, MapColor.RED, block4))
-				.setHardness(0.2F).setSoundType(SoundType.WOOD).setUnlocalizedName("mushroom"));
+				.setHardness(0.2F).setSoundType(SoundType.WOOD).setUnlocalizedName("mushroomBlockRed"));
 		registerBlock(101, "iron_bars", (new BlockPane(Material.IRON, true)).setHardness(5.0F).setResistance(10.0F)
 				.setSoundType(SoundType.METAL).setUnlocalizedName("fenceIron"));
 		registerBlock(102, "glass_pane", (new BlockPane(Material.GLASS, false)).setHardness(0.3F)
@@ -1373,7 +1373,7 @@ public class Block {
 		registerBlock(141, "carrots", (new BlockCarrot()).setUnlocalizedName("carrots"));
 		registerBlock(142, "potatoes", (new BlockPotato()).setUnlocalizedName("potatoes"));
 		registerBlock(143, "wooden_button",
-				(new BlockButtonWood()).setHardness(0.5F).setSoundType(SoundType.WOOD).setUnlocalizedName("button"));
+				(new BlockButtonWood()).setHardness(0.5F).setSoundType(SoundType.WOOD).setUnlocalizedName("buttonOak"));
 		registerBlock(144, "skull",
 				(new BlockSkull()).setHardness(1.0F).setSoundType(SoundType.STONE).setUnlocalizedName("skull"));
 		registerBlock(145, "anvil", (new BlockAnvil()).setHardness(5.0F).setSoundType(SoundType.ANVIL)

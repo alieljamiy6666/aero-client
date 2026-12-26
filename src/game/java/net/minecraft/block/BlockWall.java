@@ -98,7 +98,7 @@ public class BlockWall extends Block {
 
 	protected static boolean func_194143_e(Block p_194143_0_) {
 		return Block.func_193382_c(p_194143_0_) || p_194143_0_ == Blocks.BARRIER || p_194143_0_ == Blocks.MELON_BLOCK
-				|| p_194143_0_ == Blocks.PUMPKIN || p_194143_0_ == Blocks.LIT_PUMPKIN;
+				|| p_194143_0_ == Blocks.PUMPKIN || p_194143_0_ == Blocks.LIT_PUMPKIN || p_194143_0_ == AeroBlocks16.PUMPKIN;
 	}
 
 	/**

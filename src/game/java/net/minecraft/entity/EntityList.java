@@ -490,6 +490,12 @@ public class EntityList {
 		func_191305_a("zoglin", 13004373, 15132390);
 		func_191305_a("zombie_pigman", 15373203, 5009705);
 		func_191305_a("zombie_villager", 5651507, 7969893);
+		// Aero Client (Minecraft 1.20): 1.19.3's golem eggs, and the wither's and the ender dragon's (commands only)
+		func_191305_a("villager_golem", 14405058, 7643954);
+		func_191305_a("snowman", 14283506, 8496292);
+		func_191305_a("wither", 1315860, 5075616);
+		func_191305_a("ender_dragon", 1842204, 14711290);
+		aeroSortEggs();
 		field_191309_d.add(field_191307_a);
 	}
 
@@ -512,6 +518,72 @@ public class EntityList {
 
 			classToConstructorMapping.put(entityClass, entityConstructor);
 		}
+	}
+
+	/** Aero Client (Minecraft 1.20): the spawn eggs in 1.20's creative order (by their names). */
+	private static void aeroSortEggs() {
+		java.util.List<ResourceLocation> keys = new java.util.ArrayList<ResourceLocation>(ENTITY_EGGS.keySet());
+		java.util.Collections.sort(keys, (a, b) -> eggSortName(a).compareTo(eggSortName(b)));
+		Map<ResourceLocation, EntityList.EntityEggInfo> sorted = Maps.<ResourceLocation, EntityList.EntityEggInfo>newLinkedHashMap();
+
+		for (ResourceLocation k : keys) {
+			sorted.put(k, ENTITY_EGGS.get(k));
+		}
+
+		ENTITY_EGGS.clear();
+		ENTITY_EGGS.putAll(sorted);
+	}
+
+	/** An egg's 1.20 name, where it differs from its 1.12 id. */
+	private static String eggSortName(ResourceLocation id) {
+		String p = id.getResourcePath();
+
+		switch (p) {
+		case "villager_golem":
+			return "iron_golem";
+		case "snowman":
+			return "snow_golem";
+		case "zombie_pigman":
+			return "zombified_piglin";
+		case "evocation_illager":
+			return "evoker";
+		case "vindication_illager":
+			return "vindicator";
+		case "illusion_illager":
+			return "illusioner";
+		default:
+			return p;
+		}
+	}
+
+	/** 1.12's id for a 1.20 mob name ("zombified_piglin" is "zombie_pigman"); other names as they are. */
+	public static String aeroModernName(String name) {
+		String n = name.startsWith("minecraft:") ? name.substring(10) : name;
+
+		switch (n) {
+		case "zombified_piglin":
+			return "zombie_pigman";
+		case "iron_golem":
+			return "villager_golem";
+		case "snow_golem":
+			return "snowman";
+		case "evoker":
+			return "evocation_illager";
+		case "vindicator":
+			return "vindication_illager";
+		case "illusioner":
+			return "illusion_illager";
+		case "tnt":
+			return "tnt";
+		default:
+			return name;
+		}
+	}
+
+	/** Spawn eggs 1.20 keeps out of the creative inventory (/give only). */
+	public static boolean aeroCommandOnlyEgg(ResourceLocation id) {
+		String p = id.getResourcePath();
+		return p.equals("wither") || p.equals("ender_dragon");
 	}
 
 	protected static EntityList.EntityEggInfo func_191305_a(String p_191305_0_, int p_191305_1_, int p_191305_2_) {

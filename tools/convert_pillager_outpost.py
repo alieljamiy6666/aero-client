@@ -68,8 +68,8 @@ def convert_state(name, props):
     if n == "wall_torch":
         return "minecraft:torch", {"facing": p.get("facing", "north")}
     if n == "pumpkin":
-        # (1.12's only pumpkin has a face: turned away from the middle of the camp)
-        return "minecraft:pumpkin", {"facing": "south"}
+        # (batch 16: 1.13's plain pumpkin)
+        return "minecraft:aero_pumpkin", {}
     if n == "carved_pumpkin":
         return "minecraft:pumpkin", {"facing": p.get("facing", "north")}
     if n == "hay_block":

@@ -40,7 +40,7 @@ public class TileEntityShulkerBoxRenderer extends TileEntitySpecialRenderer<Tile
 			GlStateManager.translate(0.0625F, 0.0625F, 0.0625F);
 			GlStateManager.matrixMode(5888);
 		} else {
-			this.bindTexture(RenderShulker.SHULKER_ENDERGOLEM_TEXTURE[p_192841_1_.func_190592_s().getMetadata()]);
+			this.bindTexture(RenderShulker.aeroTexture(p_192841_1_.func_190592_s()));
 		}
 
 		GlStateManager.pushMatrix();

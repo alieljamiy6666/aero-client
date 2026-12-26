@@ -27,6 +27,7 @@ import org.apache.commons.lang3.StringUtils;
 
 public class TileEntityItemStackRenderer {
 	private static final TileEntityShulkerBox[] field_191274_b = new TileEntityShulkerBox[16];
+	private static final TileEntityShulkerBox AERO_PLAIN_SHULKER_BOX = TileEntityShulkerBox.aeroPlain();
 	public static TileEntityItemStackRenderer instance;
 	private final net.minecraft.client.model.ModelTrident aeroTrident = new net.minecraft.client.model.ModelTrident();
 	private final TileEntityChest chestBasic = new TileEntityChest(BlockChest.Type.BASIC);
@@ -111,6 +112,9 @@ public class TileEntityItemStackRenderer {
 			TileEntityRendererDispatcher.instance.func_192855_a(this.enderChest, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
 		} else if (item == Item.getItemFromBlock(Blocks.TRAPPED_CHEST)) {
 			TileEntityRendererDispatcher.instance.func_192855_a(this.chestTrap, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
+		} else if (Block.getBlockFromItem(item) == net.minecraft.block.AeroBlocks16.SHULKER_BOX) {
+			// Aero Client (Minecraft 1.20): the plain shulker box
+			TileEntityRendererDispatcher.instance.func_192855_a(AERO_PLAIN_SHULKER_BOX, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
 		} else if (Block.getBlockFromItem(item) instanceof BlockShulkerBox) {
 			TileEntityRendererDispatcher.instance.func_192855_a(
 					field_191274_b[BlockShulkerBox.func_190955_b(item).getMetadata()], 0.0D, 0.0D, 0.0D, 0.0F,

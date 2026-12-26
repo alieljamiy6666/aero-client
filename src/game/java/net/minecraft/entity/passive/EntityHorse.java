@@ -34,6 +34,9 @@ public class EntityHorse extends AbstractHorse {
 			DataSerializers.VARINT);
 	private static final DataParameter<Integer> HORSE_ARMOR = EntityDataManager.<Integer>createKey(89,
 			DataSerializers.VARINT);
+	/** Aero Client (Minecraft 1.20): the color of its leather horse armor (-1: none). */
+	private static final DataParameter<Integer> AERO_ARMOR_COLOR = EntityDataManager.<Integer>createKey(90,
+			DataSerializers.VARINT);
 	private static final String[] HORSE_TEXTURES = new String[] { "textures/entity/horse/horse_white.png",
 			"textures/entity/horse/horse_creamy.png", "textures/entity/horse/horse_chestnut.png",
 			"textures/entity/horse/horse_brown.png", "textures/entity/horse/horse_black.png",
@@ -56,6 +59,7 @@ public class EntityHorse extends AbstractHorse {
 		super.entityInit();
 		this.dataManager.register(HORSE_VARIANT, Integer.valueOf(0));
 		this.dataManager.register(HORSE_ARMOR, Integer.valueOf(HorseArmorType.NONE.getOrdinal()));
+		this.dataManager.register(AERO_ARMOR_COLOR, Integer.valueOf(-1));
 	}
 
 	public static void registerFixesHorse(DataFixer fixer) {
@@ -114,8 +118,16 @@ public class EntityHorse extends AbstractHorse {
 		this.horseTexturesArray[0] = HORSE_TEXTURES[j];
 		this.horseTexturesArray[1] = HORSE_MARKING_TEXTURES[k];
 		this.horseTexturesArray[2] = horsearmortype.getTextureName();
-		this.texturePrefix = "horse/" + HORSE_TEXTURES_ABBR[j] + HORSE_MARKING_TEXTURES_ABBR[k]
-				+ horsearmortype.getHash();
+		String hash = horsearmortype.getHash();
+
+		// Aero Client (Minecraft 1.20): leather horse armor's texture is tinted with its color
+		if (horsearmortype == HorseArmorType.LEATHER) {
+			String color = Integer.toHexString(((Integer) this.dataManager.get(AERO_ARMOR_COLOR)).intValue() & 0xFFFFFF);
+			this.horseTexturesArray[2] = horsearmortype.getTextureName() + "#" + color;
+			hash = hash + color;
+		}
+
+		this.texturePrefix = "horse/" + HORSE_TEXTURES_ABBR[j] + HORSE_MARKING_TEXTURES_ABBR[k] + hash;
 	}
 
 	public String getHorseTexture() {
@@ -148,6 +160,8 @@ public class EntityHorse extends AbstractHorse {
 	public void setHorseArmorStack(ItemStack itemStackIn) {
 		HorseArmorType horsearmortype = HorseArmorType.getByItemStack(itemStackIn);
 		this.dataManager.set(HORSE_ARMOR, Integer.valueOf(horsearmortype.getOrdinal()));
+		this.dataManager.set(AERO_ARMOR_COLOR, Integer.valueOf(horsearmortype == HorseArmorType.LEATHER
+				? net.minecraft.item.ItemLeatherHorseArmor.getColor(itemStackIn) : -1));
 		this.resetTexturePrefix();
 
 		if (!this.world.isRemote) {

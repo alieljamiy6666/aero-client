@@ -105,7 +105,7 @@ public class TileEntityNote extends TileEntity {
 				i = 10;
 			} else if (block == Blocks.SOUL_SAND) {
 				i = 11;
-			} else if (block == Blocks.PUMPKIN) {
+			} else if (block == net.minecraft.block.AeroBlocks16.PUMPKIN) {
 				i = 12;
 			} else if (block == Blocks.EMERALD_BLOCK) {
 				i = 13;

@@ -1142,7 +1142,7 @@ public class MapGenAeroVillage extends MapGenStructure {
 		}
 
 		case "pile_pumpkin":
-			blockPile(w, r, pos, () -> (r.nextInt(20) == 0 ? Blocks.LIT_PUMPKIN : Blocks.PUMPKIN).getDefaultState()
+			blockPile(w, r, pos, () -> (r.nextInt(20) == 0 ? Blocks.LIT_PUMPKIN : net.minecraft.block.AeroBlocks16.PUMPKIN).getDefaultState()
 					.withProperty(net.minecraft.block.BlockHorizontal.FACING, EnumFacing.Plane.HORIZONTAL.random(r)));
 			return;
 

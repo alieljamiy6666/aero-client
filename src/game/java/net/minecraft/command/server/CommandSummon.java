@@ -52,6 +52,8 @@ public class CommandSummon extends CommandBase {
 			throw new WrongUsageException("commands.summon.usage", new Object[0]);
 		} else {
 			String s = args[0];
+			// Aero Client (Minecraft 1.20): 1.20's names for the mobs 1.12 calls something else
+			s = net.minecraft.entity.EntityList.aeroModernName(s);
 			BlockPos blockpos = sender.getPosition();
 			Vec3d vec3d = sender.getPositionVector();
 			double d0 = vec3d.xCoord;

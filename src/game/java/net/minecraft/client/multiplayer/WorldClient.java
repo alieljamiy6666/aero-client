@@ -324,6 +324,8 @@ public class WorldClient extends World {
 		}
 	}
 
+	private boolean aeroMarkLights;
+
 	public void doVoidFogParticles(int posX, int posY, int posZ) {
 		int i = 32;
 		EaglercraftRandom random = new EaglercraftRandom();
@@ -331,6 +333,11 @@ public class WorldClient extends World {
 		boolean flag = this.mc.playerController.getCurrentGameType() == GameType.CREATIVE && !itemstack.func_190926_b()
 				&& itemstack.getItem() == Item.getItemFromBlock(Blocks.BARRIER);
 		BlockPos blockpos$mutableblockpos = new BlockPos();
+		// Aero Client (Minecraft 1.20): holding a light, light blocks can be pointed at (and, in Creative, are marked)
+		net.minecraft.block.BlockLight.holdingLight = !itemstack.func_190926_b()
+				&& itemstack.getItem() == Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.LIGHT);
+		this.aeroMarkLights = net.minecraft.block.BlockLight.holdingLight
+				&& this.mc.playerController.getCurrentGameType() == GameType.CREATIVE;
 
 		for (int j = 0; j < 667; ++j) {
 			this.showBarrierParticles(posX, posY, posZ, 16, random, flag, blockpos$mutableblockpos);
@@ -356,6 +363,12 @@ public class WorldClient extends World {
 				this.spawnParticle(kind.particle, (double) i + random.nextDouble(), (double) j + random.nextDouble(),
 						(double) k + random.nextDouble(), 0.0D, 0.0D, 0.0D, new int[0]);
 			}
+		}
+
+		if (this.aeroMarkLights && iblockstate.getBlock() == net.minecraft.block.AeroBlocks16.LIGHT) {
+			int level = ((Integer) iblockstate.getValue(net.minecraft.block.BlockLight.LEVEL)).intValue();
+			this.mc.effectRenderer.addEffect(new net.minecraft.client.particle.Barrier.LightMarker(this,
+					(double) ((float) i + 0.5F), (double) ((float) j + 0.5F), (double) ((float) k + 0.5F), 15 - level));
 		}
 
 		if (p_184153_6_ && iblockstate.getBlock() == Blocks.BARRIER) {

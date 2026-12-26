@@ -68,6 +68,16 @@ public class ModelBakery {
 			new ResourceLocation("blocks/shulker_top_purple"), new ResourceLocation("blocks/shulker_top_blue"),
 			new ResourceLocation("blocks/shulker_top_brown"), new ResourceLocation("blocks/shulker_top_green"),
 			new ResourceLocation("blocks/shulker_top_red"), new ResourceLocation("blocks/shulker_top_black"),
+			// Aero Client (1.20): the plain shulker box's top (its break particles), and the light's pictures
+			new ResourceLocation("blocks/shulker_top_plain"), new ResourceLocation("items/light_00"),
+			new ResourceLocation("items/light_01"), new ResourceLocation("items/light_02"),
+			new ResourceLocation("items/light_03"), new ResourceLocation("items/light_04"),
+			new ResourceLocation("items/light_05"), new ResourceLocation("items/light_06"),
+			new ResourceLocation("items/light_07"), new ResourceLocation("items/light_08"),
+			new ResourceLocation("items/light_09"), new ResourceLocation("items/light_10"),
+			new ResourceLocation("items/light_11"), new ResourceLocation("items/light_12"),
+			new ResourceLocation("items/light_13"), new ResourceLocation("items/light_14"),
+			new ResourceLocation("items/light_15"),
 			// Aero Client (1.20): the smithing screen's empty-slot icons
 			new ResourceLocation("items/empty_slot_smithing_template_armor_trim"),
 			new ResourceLocation("items/empty_slot_smithing_template_netherite_upgrade"),

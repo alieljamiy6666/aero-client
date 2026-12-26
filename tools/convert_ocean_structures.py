@@ -167,7 +167,8 @@ def convert_template(src, dest, stats):
 # ---------------------------------------------------------------- loot
 
 ITEM_MAP = {"lapis_lazuli": ("dye", 4), "cooked_cod": ("cooked_fish", 0), "cooked_salmon": ("cooked_fish", 1),
-            "enchanted_golden_apple": ("golden_apple", 1)}
+            "enchanted_golden_apple": ("golden_apple", 1), "pumpkin": ("aero_pumpkin", None),
+            "carved_pumpkin": ("pumpkin", None)}
 
 
 def convert_loot(src):

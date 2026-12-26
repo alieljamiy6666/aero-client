@@ -151,7 +151,7 @@ public class BlockFence extends Block {
 
 	protected static boolean func_194142_e(Block p_194142_0_) {
 		return Block.func_193382_c(p_194142_0_) || p_194142_0_ == Blocks.BARRIER || p_194142_0_ == Blocks.MELON_BLOCK
-				|| p_194142_0_ == Blocks.PUMPKIN || p_194142_0_ == Blocks.LIT_PUMPKIN;
+				|| p_194142_0_ == Blocks.PUMPKIN || p_194142_0_ == Blocks.LIT_PUMPKIN || p_194142_0_ == AeroBlocks16.PUMPKIN;
 	}
 
 	public boolean shouldSideBeRendered(IBlockState blockState, IBlockAccess blockAccess, BlockPos pos,

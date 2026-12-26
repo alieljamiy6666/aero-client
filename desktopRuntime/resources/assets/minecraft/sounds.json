@@ -21295,5 +21295,69 @@
       }
     ],
     "subtitle": "subtitles.entity.wandering_trader.drink_potion"
+  },
+  "block.pumpkin.carve": {
+    "sounds": [
+      {
+        "name": "block/pumpkin/carve1"
+      },
+      {
+        "name": "block/pumpkin/carve2"
+      }
+    ],
+    "subtitle": "subtitles.block.pumpkin.carve"
+  },
+  "entity.zombified_piglin.ambient": {
+    "sounds": [
+      {
+        "name": "mob/zombified_piglin/zpig1"
+      },
+      {
+        "name": "mob/zombified_piglin/zpig2"
+      },
+      {
+        "name": "mob/zombified_piglin/zpig3"
+      },
+      {
+        "name": "mob/zombified_piglin/zpig4"
+      }
+    ],
+    "subtitle": "subtitles.entity.zombified_piglin.ambient"
+  },
+  "entity.zombified_piglin.angry": {
+    "sounds": [
+      {
+        "name": "mob/zombified_piglin/zpigangry1"
+      },
+      {
+        "name": "mob/zombified_piglin/zpigangry2"
+      },
+      {
+        "name": "mob/zombified_piglin/zpigangry3"
+      },
+      {
+        "name": "mob/zombified_piglin/zpigangry4"
+      }
+    ],
+    "subtitle": "subtitles.entity.zombified_piglin.angry"
+  },
+  "entity.zombified_piglin.death": {
+    "sounds": [
+      {
+        "name": "mob/zombified_piglin/zpigdeath"
+      }
+    ],
+    "subtitle": "subtitles.entity.zombified_piglin.death"
+  },
+  "entity.zombified_piglin.hurt": {
+    "sounds": [
+      {
+        "name": "mob/zombified_piglin/zpighurt1"
+      },
+      {
+        "name": "mob/zombified_piglin/zpighurt2"
+      }
+    ],
+    "subtitle": "subtitles.entity.zombified_piglin.hurt"
   }
 }

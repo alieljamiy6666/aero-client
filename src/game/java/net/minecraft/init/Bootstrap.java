@@ -481,6 +481,10 @@ public class Bootstrap {
 					Item.getItemFromBlock(BlockShulkerBox.func_190952_a(enumdyecolor)),
 					new Bootstrap.BehaviorDispenseShulkerBox());
 		}
+
+		// Aero Client (Minecraft 1.20): the plain shulker box
+		BlockDispenser.DISPENSE_BEHAVIOR_REGISTRY.putObject(
+				Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.SHULKER_BOX), new Bootstrap.BehaviorDispenseShulkerBox());
 	}
 
 	/**

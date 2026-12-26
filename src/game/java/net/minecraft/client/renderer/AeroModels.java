@@ -114,6 +114,13 @@ public final class AeroModels {
 				java.util.Collections.singletonList("aero_smooth_sandstone")); // (batch 12)
 		variantNames.put(Item.getItemFromBlock(net.minecraft.block.AeroBlocks14.SMOOTH_RED_SANDSTONE),
 				java.util.Collections.singletonList("aero_smooth_red_sandstone")); // (batch 14)
+		List<String> lights = Lists.newArrayList();
+
+		for (int i = 0; i < 16; ++i) {
+			lights.add("light_" + (i < 10 ? "0" : "") + i);
+		}
+
+		variantNames.put(Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.LIGHT), lights); // (batch 16)
 		List<String> cushions = Lists.newArrayList();
 
 		for (int i = 0; i < 16; ++i) {
@@ -306,10 +313,21 @@ public final class AeroModels {
 		moreItems.add(net.minecraft.item.AeroItems.DRIED_KELP);
 		moreItems.add(net.minecraft.item.AeroItems.TADPOLE_BUCKET);
 		moreItems.add(Item.getByNameOrId("mangrove_door"));
+		// batch 16: leather horse armor, the plain shulker box (drawn like the others)
+		moreItems.add(net.minecraft.item.AeroItems.LEATHER_HORSE_ARMOR);
+		moreItems.add(Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.SHULKER_BOX));
 		moreItems.add(Item.getByNameOrId("crimson_door"));
 		moreItems.add(Item.getByNameOrId("warped_door"));
 		for (Item item : moreItems) {
 			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());
+		}
+
+		// batch 16: the light, its picture by level (item damage 15 - level)
+		Item light = Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.LIGHT);
+
+		for (int m = 0; m < 16; ++m) {
+			int level = 15 - m;
+			r.registerItem(light, m, "light_" + (level < 10 ? "0" : "") + level);
 		}
 
 		Item[] items = { Items.CHERRY_DOOR, Items.BAMBOO_DOOR, Items.NETHERITE_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_SWORD, Items.NETHERITE_SHOVEL,

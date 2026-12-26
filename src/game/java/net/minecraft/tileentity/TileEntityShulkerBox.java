@@ -341,7 +341,21 @@ public class TileEntityShulkerBox extends TileEntityLockableLoot implements ITic
 		return this.field_190601_k + (this.field_190600_j - this.field_190601_k) * p_190585_1_;
 	}
 
+	/** Aero Client (Minecraft 1.20): a plain shulker box drawn as an item. */
+	private boolean aeroPlain;
+
+	public static TileEntityShulkerBox aeroPlain() {
+		TileEntityShulkerBox t = new TileEntityShulkerBox((EnumDyeColor) null);
+		t.aeroPlain = true;
+		return t;
+	}
+
+	/** Its color, or null for 1.13's plain shulker box. */
 	public EnumDyeColor func_190592_s() {
+		if (this.aeroPlain || this.field_190602_l == null && this.getBlockType() == net.minecraft.block.AeroBlocks16.SHULKER_BOX) {
+			return null;
+		}
+
 		if (this.field_190602_l == null) {
 			this.field_190602_l = BlockShulkerBox.func_190954_c(this.getBlockType());
 		}

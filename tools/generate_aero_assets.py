@@ -577,6 +577,9 @@ BATCH14_BLOCK_TEXTURES = ["quartz_bricks", "cracked_nether_bricks", "chiseled_ne
                           "calibrated_sculk_sensor_top"]
 # batch 14: the wandering trader and its llamas' decor
 BATCH14_OTHER_TEXTURES = ["entity/wandering_trader", "entity/llama/decor/trader_llama"]
+# batch 16: the light's pictures, leather horse armor, the plain shulker (box), the zombified piglin
+BATCH16_ITEM_TEXTURES = ["light_%02d" % _i for _i in range(16)] + ["leather_horse_armor"]
+BATCH16_OTHER_TEXTURES = ["entity/shulker/shulker", "entity/piglin/zombified_piglin"]
 BATCH11_OTHER_TEXTURES = ["entity/bell/bell_body", "gui/container/stonecutter", "gui/container/grindstone",
                           "gui/container/loom", "gui/container/cartography_table"]
 BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
@@ -730,6 +733,12 @@ def real_texture_map():
         m["blocks/" + b] = "block/" + b
     for t in BATCH14_OTHER_TEXTURES:
         m[t] = t
+    for i in BATCH16_ITEM_TEXTURES:
+        m["items/" + i] = "item/" + i
+    for t in BATCH16_OTHER_TEXTURES:
+        m[t] = t
+    # (1.12 names the shulker boxes' tops "shulker_top_<color>")
+    m["blocks/shulker_top_plain"] = "block/shulker_box"
     return m
 
 
@@ -1119,6 +1128,92 @@ def make_batch14():
     import_modern_item_model("calibrated_sculk_sensor")
     # the piglin head (skull type 6), drawn like the other heads
     item_model("skull_piglin", {"parent": "item/skull"})
+
+
+def make_batch16():
+    """Minecraft 1.20 batch 16: 1.13's plain pumpkin, the light's item pictures, leather horse armor."""
+    import_modern_blockstate("pumpkin", dst="aero_pumpkin")
+    import_modern_item_model("pumpkin", dst="aero_pumpkin")
+    for i in range(16):
+        import_modern_item_model("light_%02d" % i)
+    import_modern_item_model("leather_horse_armor")
+    make_leather_horse_armor()
+    plain_mansion_pumpkins()
+
+
+def plain_mansion_pumpkins():
+    """The woodland mansion's pumpkin farm room (1x2_a8) grows 1.13's plain pumpkins, like 1.20's."""
+    sys.path.insert(0, HERE)
+    import convert_villages as cv
+    p = path("structures/mansion/1x2_a8.nbt")
+    d = cv.load_nbt(p)
+    changed = False
+    for e in d[1]["palette"][1]:
+        if e[1]["Name"][1] == "minecraft:pumpkin":
+            e[1]["Name"] = ("str", "minecraft:aero_pumpkin")
+            e[1].pop("Properties", None)
+            changed = True
+    if changed:
+        cv.save_nbt(p, d)
+
+
+# 1.20's horse model (64x64) and 1.12's (128x128): each box's texture offset and size (u, v, w, h, d)
+HORSE_120 = {"body": (0, 32, 10, 10, 22), "neck": (0, 35, 4, 12, 7), "head": (0, 13, 6, 5, 7),
+             "mane": (56, 36, 2, 16, 2), "mouth": (0, 25, 4, 5, 5), "leg": (48, 21, 4, 11, 4)}
+HORSE_112 = {"body": (0, 34, 10, 10, 24), "neck": (0, 12, 4, 14, 8), "head": (0, 0, 5, 5, 7),
+             "mane": (58, 0, 2, 16, 4), "upper_mouth": (24, 18, 4, 3, 6), "lower_mouth": (24, 27, 4, 2, 5),
+             "back_leg": [(78, 29, 4, 9, 5), (96, 29, 4, 9, 5)], "front_leg": [(44, 29, 3, 8, 4), (60, 29, 3, 8, 4)],
+             "shin": [(78, 43, 3, 5, 3), (96, 43, 3, 5, 3), (44, 41, 3, 5, 3), (60, 41, 3, 5, 3)],
+             "hoof": [(78, 51, 4, 3, 4), (96, 51, 4, 3, 4), (44, 51, 4, 3, 4), (60, 51, 4, 3, 4)]}
+
+
+def box_faces(u, v, w, h, d):
+    """A model box's 6 texture rectangles (x, y, width, height), the way 1.12 and 1.20 both lay them out."""
+    return {"up": (u + d, v, w, d), "down": (u + d + w, v, w, d), "west": (u, v + d, d, h),
+            "north": (u + d, v + d, w, h), "east": (u + d + w, v + d, d, h), "south": (u + d + w + d, v + d, w, h)}
+
+
+def make_leather_horse_armor():
+    """1.12's horse model is 1.12's (128x128 texture), so 1.20's leather horse armor (for the 1.14 model, 64x64)
+    is moved box face by box face onto it: body, neck, head, mane, mouth (split into 1.12's upper and lower
+    jaw) and the legs (each 1.20 leg split into 1.12's thigh, shin and hoof)."""
+    dst = path("textures/entity/horse/armor/horse_armor_leather.png")
+    if REAL120_DIR is None:
+        return
+    src = Image.open(os.path.join(REAL120_DIR, "textures", "entity", "horse", "armor",
+                                  "horse_armor_leather.png")).convert("RGBA")
+    out = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+
+    def put(sbox, dbox, rows=None):
+        sf, df = box_faces(*sbox), box_faces(*dbox)
+        for face in sf:
+            sx, sy, sw, sh = sf[face]
+            dx, dy, dw, dh = df[face]
+            if rows and face not in ("up", "down"):
+                # only these rows (as a share of the height) of the 1.20 side faces
+                a, b = rows
+                sy, sh = sy + int(round(sh * a)), max(1, int(round(sh * b)) - int(round(sh * a)))
+            if dw <= 0 or dh <= 0 or sw <= 0 or sh <= 0:
+                continue
+            if rows and face == "up" and rows[0] > 0 or rows and face == "down" and rows[1] < 1:
+                continue
+            part = src.crop((sx, sy, sx + sw, sy + sh)).resize((dw, dh), Image.NEAREST)
+            out.paste(part, (dx, dy))
+
+    put(HORSE_120["body"], HORSE_112["body"])
+    put(HORSE_120["neck"], HORSE_112["neck"])
+    put(HORSE_120["head"], HORSE_112["head"])
+    put(HORSE_120["mane"], HORSE_112["mane"])
+    put(HORSE_120["mouth"], HORSE_112["upper_mouth"], (0.0, 0.6))
+    put(HORSE_120["mouth"], HORSE_112["lower_mouth"], (0.6, 1.0))
+    for thigh in HORSE_112["back_leg"] + HORSE_112["front_leg"]:
+        put(HORSE_120["leg"], thigh, (0.0, 0.55))
+    for shin in HORSE_112["shin"]:
+        put(HORSE_120["leg"], shin, (0.55, 0.8))
+    for hoof in HORSE_112["hoof"]:
+        put(HORSE_120["leg"], hoof, (0.75, 1.0))
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    out.save(dst)
 
 
 def expand_variants(js, props):
@@ -2685,6 +2780,8 @@ def make_recipes():
     shaped("chiseled_nether_bricks", ["#", "#"], {"#": it("stone_slab", 6)}, "chiseled_nether_bricks")
     shaped("calibrated_sculk_sensor", [" # ", "#X#"], {"#": it("amethyst_shard"), "X": it("sculk_sensor")},
            "calibrated_sculk_sensor")
+    # batch 16: 1.14's leather horse armor
+    shaped("leather_horse_armor", ["X X", "XXX", "X X"], {"X": it("leather")}, "leather_horse_armor")
     for pat, extra in (("flower", it("red_flower", 8)), ("creeper", it("skull", 4)), ("skull", it("skull", 1)),
                        ("mojang", it("golden_apple", 1))):
         shapeless(pat + "_banner_pattern", [it("paper"), extra], pat + "_banner_pattern")
@@ -2850,6 +2947,16 @@ def patch_vanilla_recipes_14():
                                "key": {"#": [{"item": "minecraft:red_sandstone", "data": 0},
                                              {"item": "minecraft:red_sandstone", "data": 1}]},
                                "result": {"item": "minecraft:stone_slab2", "data": 0, "count": 6}}}
+    # batch 16: shulker shells and a chest make 1.13's plain shulker box; pumpkin pie and seeds take the plain pumpkin
+    fixed["purple_shulker_box"] = {"type": "crafting_shaped", "pattern": ["-", "#", "-"],
+                                   "key": {"#": {"item": "minecraft:chest"}, "-": {"item": "minecraft:shulker_shell"}},
+                                   "result": {"item": "minecraft:shulker_box"}}
+    fixed["pumpkin_pie"] = {"type": "crafting_shapeless",
+                            "ingredients": [{"item": "minecraft:aero_pumpkin"}, {"item": "minecraft:sugar"},
+                                            {"item": "minecraft:egg"}],
+                            "result": {"item": "minecraft:pumpkin_pie"}}
+    fixed["pumpkin_seeds"] = {"type": "crafting_shapeless", "ingredients": [{"item": "minecraft:aero_pumpkin"}],
+                              "result": {"item": "minecraft:pumpkin_seeds", "count": 4}}
     for name, js in fixed.items():
         old = read_json("recipes/%s.json" % name)
         js = dict(js)
@@ -3058,6 +3165,47 @@ def make_lang():
           "block.minecraft.ominous_banner=\u00a76Ominous Banner", "entity.Villager.mason=Mason", "entity.Allay.name=Allay",
           "tile.smoothSandstoneStairs.name=Smooth Sandstone Stairs", "tile.smoothSandstoneSlab.name=Smooth Sandstone Slab",
           "tile.sandstoneWall.name=Sandstone Wall", "tile.smoothSandstone.name=Smooth Sandstone",
+          # batch 16: the plain pumpkin (1.12's has a face: the carved pumpkin), plain shulker box, light, leather
+          # horse armor, the zombified piglin, and 1.20's names for the things 1.12 calls something else
+          "tile.aeroPumpkin.name=Pumpkin", "tile.pumpkin.name=Carved Pumpkin", "tile.shulkerBox.name=Shulker Box",
+          "tile.light.name=Light", "item.horsearmorleather.name=Leather Horse Armor",
+          "entity.PigZombie.name=Zombified Piglin", "item.monsterPlacer.name=Spawn Egg",
+          "item.monsterPlacer.named=%s Spawn Egg", "stat.cleanShulkerBox=Shulker Boxes Cleaned",
+          "tile.wood.oak.name=Oak Planks", "tile.wood.spruce.name=Spruce Planks", "tile.wood.birch.name=Birch Planks",
+          "tile.wood.jungle.name=Jungle Planks", "tile.wood.acacia.name=Acacia Planks",
+          "tile.wood.big_oak.name=Dark Oak Planks", "tile.tallgrass.shrub.name=Dead Bush",
+          "tile.doublePlant.grass.name=Tall Grass", "tile.stoneSlab.wood.name=Petrified Oak Slab",
+          "tile.stoneSlab.brick.name=Brick Slab", "tile.stoneSlab.smoothStoneBrick.name=Stone Brick Slab",
+          "tile.woodSlab.oak.name=Oak Slab", "tile.woodSlab.spruce.name=Spruce Slab", "tile.woodSlab.birch.name=Birch Slab",
+          "tile.woodSlab.jungle.name=Jungle Slab", "tile.woodSlab.acacia.name=Acacia Slab",
+          "tile.woodSlab.big_oak.name=Dark Oak Slab", "tile.stoneMoss.name=Mossy Cobblestone",
+          "tile.stairsWood.name=Oak Stairs", "tile.stairsWoodSpruce.name=Spruce Stairs",
+          "tile.stairsWoodBirch.name=Birch Stairs", "tile.stairsWoodJungle.name=Jungle Stairs",
+          "tile.stairsWoodAcacia.name=Acacia Stairs", "tile.stairsWoodDarkOak.name=Dark Oak Stairs",
+          "tile.doorWood.name=Oak Door", "tile.pressurePlateWood.name=Oak Pressure Plate",
+          "tile.weightedPlate_light.name=Light Weighted Pressure Plate",
+          "tile.weightedPlate_heavy.name=Heavy Weighted Pressure Plate", "tile.buttonStone.name=Stone Button",
+          "tile.buttonOak.name=Oak Button", "tile.reeds.name=Sugar Cane", "item.reeds.name=Sugar Cane",
+          "tile.portal.name=Nether Portal", "tile.blockLapis.name=Block of Lapis Lazuli",
+          "tile.trapdoor.name=Oak Trapdoor", "tile.monsterStoneEgg.stone.name=Infested Stone",
+          "tile.monsterStoneEgg.cobble.name=Infested Cobblestone", "tile.monsterStoneEgg.brick.name=Infested Stone Bricks",
+          "tile.monsterStoneEgg.mossybrick.name=Infested Mossy Stone Bricks",
+          "tile.monsterStoneEgg.crackedbrick.name=Infested Cracked Stone Bricks",
+          "tile.monsterStoneEgg.chiseledbrick.name=Infested Chiseled Stone Bricks",
+          "tile.enchantmentTable.name=Enchanting Table", "tile.anvil.slightlyDamaged.name=Chipped Anvil",
+          "tile.anvil.veryDamaged.name=Damaged Anvil", "tile.daylightDetector.name=Daylight Detector",
+          "tile.quartzBlock.lines.name=Quartz Pillar", "tile.grassPath.name=Dirt Path",
+          "tile.redNetherBrick.name=Red Nether Bricks", "tile.netherBrick.name=Nether Bricks",
+          "tile.snowBlock.name=Snow Block", "tile.mushroomBrown.name=Brown Mushroom", "tile.mushroomRed.name=Red Mushroom",
+          "tile.mushroomBlockBrown.name=Brown Mushroom Block", "tile.mushroomBlockRed.name=Red Mushroom Block",
+          "item.seeds.name=Wheat Seeds", "item.helmetChain.name=Chainmail Helmet",
+          "item.chestplateChain.name=Chainmail Chestplate", "item.leggingsChain.name=Chainmail Leggings",
+          "item.bootsChain.name=Chainmail Boots", "item.redstone.name=Redstone Dust", "item.milk.name=Milk Bucket",
+          "item.dyePowder.red.name=Red Dye", "item.dyePowder.green.name=Green Dye",
+          "item.dyePowder.yellow.name=Yellow Dye", "item.speckledMelon.name=Glistering Melon Slice",
+          "item.melon.name=Melon Slice", "item.clay.name=Clay Ball", "item.skull.char.name=Player Head",
+          "item.horsearmorgold.name=Golden Horse Armor", "item.appleGoldEnchanted.name=Enchanted Golden Apple",
+          "entity.PrimedTnt.name=Primed TNT",
           # batch 14 (and 1.12's "smooth" sandstones are 1.20's cut sandstones)
           "tile.sandStone.smooth.name=Cut Sandstone", "tile.redSandStone.smooth.name=Cut Red Sandstone",
           "tile.brickWall.name=Brick Wall", "tile.stoneBrickWall.name=Stone Brick Wall",
@@ -3267,6 +3415,7 @@ def main():
     make_batch11d()
     make_batch12()
     make_batch14()
+    make_batch16()
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

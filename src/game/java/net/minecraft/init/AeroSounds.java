@@ -111,6 +111,9 @@ public final class AeroSounds {
 			ALLAY_ITEM_THROWN;
 	/** batch 14: 1.14's note block instruments, and the mob heads' sounds on a note block (by skull type) */
 	public static SoundEvent NOTE_IRON_XYLOPHONE, NOTE_COW_BELL, NOTE_DIDGERIDOO, NOTE_BIT, NOTE_BANJO;
+	/** Minecraft 1.20 batch 16: carving a pumpkin, the zombified piglin. */
+	public static SoundEvent PUMPKIN_CARVE, ZOMBIFIED_PIGLIN_AMBIENT, ZOMBIFIED_PIGLIN_ANGRY, ZOMBIFIED_PIGLIN_DEATH,
+			ZOMBIFIED_PIGLIN_HURT;
 	public static final SoundEvent[] NOTE_IMITATE = new SoundEvent[7];
 	public static SoundEvent WANDERING_TRADER_AMBIENT, WANDERING_TRADER_DEATH, WANDERING_TRADER_HURT,
 			WANDERING_TRADER_NO, WANDERING_TRADER_YES, WANDERING_TRADER_TRADE, WANDERING_TRADER_DISAPPEARED,
@@ -651,6 +654,12 @@ public final class AeroSounds {
 		NOTE_IMITATE[4] = sound("block.note_block.imitate.creeper");
 		NOTE_IMITATE[5] = sound("block.note_block.imitate.ender_dragon");
 		NOTE_IMITATE[6] = sound("block.note_block.imitate.piglin");
+		// Minecraft 1.20 batch 16
+		PUMPKIN_CARVE = sound("block.pumpkin.carve");
+		ZOMBIFIED_PIGLIN_AMBIENT = sound("entity.zombified_piglin.ambient");
+		ZOMBIFIED_PIGLIN_ANGRY = sound("entity.zombified_piglin.angry");
+		ZOMBIFIED_PIGLIN_DEATH = sound("entity.zombified_piglin.death");
+		ZOMBIFIED_PIGLIN_HURT = sound("entity.zombified_piglin.hurt");
 		WANDERING_TRADER_AMBIENT = sound("entity.wandering_trader.ambient");
 		WANDERING_TRADER_DEATH = sound("entity.wandering_trader.death");
 		WANDERING_TRADER_HURT = sound("entity.wandering_trader.hurt");

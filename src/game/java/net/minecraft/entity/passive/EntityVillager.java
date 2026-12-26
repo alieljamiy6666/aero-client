@@ -144,7 +144,8 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 								new EntityVillager.PriceInfo(15, 19)),
 						new EntityVillager.ListItemForEmeralds(Items.BREAD, new EntityVillager.PriceInfo(-4, -2))),
 						Arrays.asList(
-								new EntityVillager.EmeraldForItems(Item.getItemFromBlock(Blocks.PUMPKIN),
+								// (Aero Client, 1.20: plain pumpkins)
+								new EntityVillager.EmeraldForItems(Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.PUMPKIN),
 										new EntityVillager.PriceInfo(8, 13)),
 								new EntityVillager.ListItemForEmeralds(Items.PUMPKIN_PIE,
 										new EntityVillager.PriceInfo(-3, -2))),
@@ -438,10 +439,21 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 			}
 		}
 
+		// 1.14: the leatherworker sells leather horse armor (6 emeralds)
+		if (net.minecraft.item.AeroItems.LEATHER_HORSE_ARMOR != null) {
+			aeroAddTrade(4, 1, 2, new EntityVillager.ListItemForEmeralds(net.minecraft.item.AeroItems.LEATHER_HORSE_ARMOR,
+					new EntityVillager.PriceInfo(6, 6)));
+		}
+
 		if (net.minecraft.item.AeroItems.GLOBE_BANNER_PATTERN != null) {
 			aeroAddTrade(1, 1, -1, new EntityVillager.ListItemForEmeralds(net.minecraft.item.AeroItems.GLOBE_BANNER_PATTERN,
 					new EntityVillager.PriceInfo(8, 8)));
 		}
+	}
+
+	/** Tests: a profession's careers (each a list of levels, each a list of trades). */
+	public static Object aeroTradeList(int profession) {
+		return DEFAULT_TRADE_LIST_MAP.get(profession);
 	}
 
 	private static void aeroAddTrade(int profession, int career, int level, EntityVillager.ITradeList trade) {

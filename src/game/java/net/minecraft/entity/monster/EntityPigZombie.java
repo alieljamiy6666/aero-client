@@ -79,7 +79,7 @@ public class EntityPigZombie extends EntityZombie {
 		}
 
 		if (this.randomSoundDelay > 0 && --this.randomSoundDelay == 0) {
-			this.playSound(SoundEvents.ENTITY_ZOMBIE_PIG_ANGRY, this.getSoundVolume() * 2.0F,
+			this.playSound(net.minecraft.init.AeroSounds.ZOMBIFIED_PIGLIN_ANGRY, this.getSoundVolume() * 2.0F,
 					((this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 1.0F) * 1.8F);
 		}
 
@@ -183,15 +183,15 @@ public class EntityPigZombie extends EntityZombie {
 	}
 
 	protected SoundEvent getAmbientSound() {
-		return SoundEvents.ENTITY_ZOMBIE_PIG_AMBIENT;
+		return net.minecraft.init.AeroSounds.ZOMBIFIED_PIGLIN_AMBIENT;
 	}
 
 	protected SoundEvent getHurtSound(DamageSource p_184601_1_) {
-		return SoundEvents.ENTITY_ZOMBIE_PIG_HURT;
+		return net.minecraft.init.AeroSounds.ZOMBIFIED_PIGLIN_HURT;
 	}
 
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.ENTITY_ZOMBIE_PIG_DEATH;
+		return net.minecraft.init.AeroSounds.ZOMBIFIED_PIGLIN_DEATH;
 	}
 
 	@Nullable
