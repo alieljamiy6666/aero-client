@@ -14,14 +14,17 @@ import org.json.JSONObject;
  */
 public final class EditProject {
 
-	public static final int CAMERA = 0, FOV = 1, TIME = 2, SPEED = 3, SHAKE = 4, KINDS = 5;
-	public static final String[] NAMES = { "Camera", "FOV", "Time of Day", "Speed", "Camera Shake" };
+	public static final int CAMERA = 0, FOV = 1, TIME = 2, SPEED = 3, SHAKE = 4, CUTS = 5, KINDS = 6;
+	public static final String[] NAMES = { "Camera", "FOV", "Time of Day", "Speed", "Camera Shake", "Camera Cuts" };
 	/** The names on the timeline, where there's little room. */
-	public static final String[] SHORT_NAMES = { "Camera", "FOV", "Time", "Speed", "Shake" };
-	/** How many numbers each kind of keyframe holds (the camera: x, y, z, yaw, pitch, roll). */
-	public static final int[] SIZES = { 6, 1, 1, 1, 1 };
+	public static final String[] SHORT_NAMES = { "Camera", "FOV", "Time", "Speed", "Shake", "Cuts" };
+	/**
+	 * How many numbers each kind of keyframe holds (the camera: x, y, z, yaw, pitch, roll; a camera cut: which camera,
+	 * distance, height, turn, orbit speed).
+	 */
+	public static final int[] SIZES = { 6, 1, 1, 1, 1, 5 };
 	/** Each track's color on the timeline. */
-	public static final int[] COLORS = { 0xFF38BDF8, 0xFFA78BFA, 0xFFFBBF24, 0xFF4ADE80, 0xFFF87171 };
+	public static final int[] COLORS = { 0xFF38BDF8, 0xFFA78BFA, 0xFFFBBF24, 0xFF4ADE80, 0xFFF87171, 0xFFF472B6 };
 	public static final int SMOOTH = 0, LINEAR = 1, HOLD = 2;
 	public static final String[] EASE_NAMES = { "Smooth", "Linear", "Hold" };
 
@@ -84,7 +87,7 @@ public final class EditProject {
 		}
 		double[] v = new double[SIZES[kind]];
 		System.arraycopy(values, 0, v, 0, Math.min(values.length, v.length));
-		Key k = new Key(tick, v, SMOOTH);
+		Key k = new Key(tick, v, kind == CUTS ? HOLD : SMOOTH); // (a cut is a jump to another camera)
 		t.add(k);
 		sort(kind);
 		return k;
@@ -148,7 +151,7 @@ public final class EditProject {
 			i++;
 		}
 		Key a = keys.get(i), b = keys.get(i + 1);
-		if (a.ease == HOLD) {
+		if (a.ease == HOLD || kind == CUTS) {
 			return a.v.clone();
 		}
 		double span = Math.max(1, b.tick - a.tick);

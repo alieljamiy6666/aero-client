@@ -36,8 +36,18 @@ import net.minecraft.util.math.MathHelper;
  */
 public final class ReplayViewer {
 
-	public static final int CAM_YOU = 0, CAM_AROUND = 1, CAM_FREE = 2;
-	public static final String[] CAM_NAMES = { "You", "Around You", "Free" };
+	public static final int CAM_YOU = 0, CAM_AROUND = 1, CAM_FREE = 2, CAM_ORBIT = 3, CAM_CHASE = 4, CAM_TOP = 5, CAM_SIDE = 6,
+			CAM_FRONT = 7, CAM_TRACK = 8, CAM_COUNT = 9;
+	public static final String[] CAM_NAMES = { "You", "Around You", "Free", "Orbit", "Follow Behind", "From Above", "Side View",
+			"Facing You", "Look At" };
+	/** What each camera does, in a few words. */
+	public static final String[] CAM_HELP = { "See what they saw", "Turn around them yourself", "Fly anywhere (your worlds)",
+			"Circles around them by itself", "Follows behind them smoothly", "Looks straight down at them", "From the side, like a 2D game",
+			"In front of them, looking back", "Stays put and keeps looking at them (your worlds)" };
+	/** Settings for the moving cameras (Orbit, Follow Behind, From Above, Side View, Facing You). */
+	public static float camDistance = 5.0F, camHeight = 1.0F, orbitSpeed = 20.0F, camTurn = 0.0F;
+	private static double chaseX, chaseY, chaseZ;
+	private static boolean chaseReady;
 	private static final int GHOST_IDS = -1000000;
 
 	private static Replay replay;
@@ -216,9 +226,14 @@ public final class ReplayViewer {
 		}
 	}
 
+	/** True for cameras that go anywhere (your own worlds only). */
+	public static boolean needsFree(int mode) {
+		return mode == CAM_FREE || mode == CAM_TRACK;
+	}
+
 	public static void setCamera(int mode) {
 		Minecraft mc = Minecraft.getMinecraft();
-		if (mode == CAM_FREE && !freeAllowed()) {
+		if (mode < 0 || mode >= CAM_COUNT || needsFree(mode) && !freeAllowed()) {
 			mode = CAM_AROUND;
 		}
 		if (camMode == CAM_AROUND && mode != CAM_AROUND) {
@@ -233,15 +248,102 @@ public final class ReplayViewer {
 			mc.setRenderViewEntity(self != null ? self : mc.player);
 			PhotoMode.start();
 			break;
-		case CAM_FREE:
-			mc.gameSettings.thirdPersonView = 0;
-			mc.setRenderViewEntity(camera);
-			break;
-		default:
+		case CAM_YOU:
 			mc.gameSettings.thirdPersonView = 0;
 			mc.setRenderViewEntity(self != null ? self : mc.player);
 			break;
+		default: // the free camera and the moving cameras use the camera entity
+			mc.gameSettings.thirdPersonView = 0;
+			mc.setRenderViewEntity(camera);
+			chaseReady = false;
+			break;
 		}
+	}
+
+	/** Replay Editor, Camera Cuts: switch to this camera with these settings. */
+	public static void applyCut(int mode, float distance, float height, float turn, float speed) {
+		camDistance = distance;
+		camHeight = height;
+		camTurn = turn;
+		orbitSpeed = speed;
+		if (needsFree(mode) && !freeAllowed()) {
+			mode = CAM_AROUND; // (on servers: no free cameras, so these cuts go to Around You)
+		}
+		if (mode != camMode || pathDriving) {
+			if (mode == CAM_TRACK && camMode != CAM_TRACK && freeAllowed()) {
+				// (Look At stays where the camera is)
+				double[] p = currentPose();
+				camX = p[0];
+				camY = p[1];
+				camZ = p[2];
+			}
+			setCamera(mode);
+		}
+	}
+
+	/** Where a moving camera is this frame: around who it follows, by its settings. */
+	private static void movingCamera(float dt) {
+		Entity e = followed();
+		if (e == null) {
+			return;
+		}
+		double ex = e.posX, ey = e.posY + e.getEyeHeight(), ez = e.posZ;
+		double d = Math.max(1.0D, camDistance), x = camX, y = camY, z = camZ;
+		float yaw;
+		switch (camMode) {
+		case CAM_ORBIT: { // goes round by itself, on the replay's clock (so it's the same every time you play it)
+			double a = Math.toRadians(camTurn + time / 20.0D * orbitSpeed);
+			x = ex - Math.sin(a) * d;
+			z = ez + Math.cos(a) * d;
+			y = ey + camHeight;
+			break;
+		}
+		case CAM_CHASE: { // behind them, catching up smoothly
+			yaw = (float) Math.toRadians(e.rotationYaw + camTurn);
+			double tx = ex + Math.sin(yaw) * d, tz = ez - Math.cos(yaw) * d, ty = ey + camHeight;
+			if (!chaseReady) {
+				chaseX = tx;
+				chaseY = ty;
+				chaseZ = tz;
+				chaseReady = true;
+			}
+			double k = 1.0D - Math.exp(-dt * 5.0D);
+			chaseX += (tx - chaseX) * k;
+			chaseY += (ty - chaseY) * k;
+			chaseZ += (tz - chaseZ) * k;
+			x = chaseX;
+			y = chaseY;
+			z = chaseZ;
+			break;
+		}
+		case CAM_TOP: { // straight above
+			x = ex;
+			y = ey + d + Math.max(0, camHeight);
+			z = ez;
+			apply(x, y, z, MathHelper.wrapDegrees(camTurn + 180.0F), 90.0F);
+			return;
+		}
+		case CAM_SIDE: { // from one side of the world, not turning with them
+			double a = Math.toRadians(camTurn + 90.0D);
+			x = ex - Math.sin(a) * d;
+			z = ez + Math.cos(a) * d;
+			y = ey + camHeight * 0.5D;
+			break;
+		}
+		case CAM_FRONT: { // in front of them, looking back at them
+			yaw = (float) Math.toRadians(e.rotationYaw + camTurn);
+			x = ex - Math.sin(yaw) * d;
+			z = ez + Math.cos(yaw) * d;
+			y = ey + camHeight * 0.5D;
+			break;
+		}
+		default: // Look At: stays where it is
+			break;
+		}
+		double dx = ex - x, dy = ey - y, dz = ez - z;
+		float lookYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+		float lookPitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+		apply(x, y, z, lookYaw, lookPitch);
 	}
 
 	public static int camera() {
@@ -275,6 +377,12 @@ public final class ReplayViewer {
 		return follow;
 	}
 
+	/** Self-test: the ghost of you (or your player). */
+	public static Entity ghostOfYou() {
+		Entity e = replay != null && replay.self() != null ? ghosts.get(replay.self().id) : null;
+		return e != null ? e : Minecraft.getMinecraft().player;
+	}
+
 	public static boolean pathDriving() {
 		return pathDriving;
 	}
@@ -303,7 +411,12 @@ public final class ReplayViewer {
 			mc.gameSettings.thirdPersonView = 0;
 			mc.setRenderViewEntity(camera);
 		}
-		double x = pose[0], y = pose[1], z = pose[2];
+		apply(pose[0], pose[1], pose[2], (float) pose[3], (float) pose[4]);
+	}
+
+	/** Puts the camera here; on servers no more than 8 blocks from you and never through walls (like Photo Mode). */
+	private static void apply(double x, double y, double z, float yaw, float pitch) {
+		Minecraft mc = Minecraft.getMinecraft();
 		if (!freeAllowed()) {
 			Entity self = followed();
 			net.minecraft.util.math.Vec3d eye = new net.minecraft.util.math.Vec3d(self.posX, self.posY + self.getEyeHeight(), self.posZ);
@@ -326,14 +439,14 @@ public final class ReplayViewer {
 		camX = x;
 		camY = y;
 		camZ = z;
-		camYaw = (float) pose[3];
-		camPitch = MathHelper.clamp((float) pose[4], -90.0F, 90.0F);
+		camYaw = yaw;
+		camPitch = MathHelper.clamp(pitch, -90.0F, 90.0F);
 	}
 
 	/** What the camera shows right now, as x, y, z (the eye), yaw, pitch, roll: for a new camera keyframe. */
 	public static double[] currentPose() {
 		Minecraft mc = Minecraft.getMinecraft();
-		if (camMode == CAM_FREE || pathDriving) {
+		if (camMode == CAM_FREE || pathDriving || camMode >= CAM_ORBIT) {
 			return new double[] { camX, camY, camZ, camYaw, camPitch, 0 };
 		}
 		Entity e = followed();
@@ -391,6 +504,7 @@ public final class ReplayViewer {
 		pathDriving = false;
 		for (Map.Entry<Integer, Entity> g : ghosts.entrySet()) {
 			mc.world.removeEntityFromWorld(GHOST_IDS - g.getKey());
+			net.aeroclient.emote.Emotes.replayed(g.getValue(), 0, 0);
 		}
 		ghosts.clear();
 		shown.clear();
@@ -521,7 +635,10 @@ public final class ReplayViewer {
 			shown.add(e);
 		}
 		lastTickSeen = t0;
-		if ((camMode == CAM_FREE || pathDriving) && camera != null) {
+		if (camMode >= CAM_ORBIT && !pathDriving) {
+			movingCamera(dt); // (after the ghosts moved, so it keeps up with them)
+		}
+		if ((camMode == CAM_FREE || pathDriving || camMode >= CAM_ORBIT) && camera != null) {
 			camera.prevPosX = camera.posX = camX;
 			camera.prevPosY = camera.posY = camY - camera.getEyeHeight();
 			camera.prevPosZ = camera.posZ = camZ;
@@ -609,15 +726,54 @@ public final class ReplayViewer {
 			l.maxHurtTime = 10;
 			l.hurtTime = hurtAt >= 0 ? Math.max(0, 10 - (t0 - hurtAt)) : 0;
 			if (t0 != lastTickSeen) { // things that change once, when this tick is reached
-				Item item = a.item == 0 ? null : Item.getItemById(a.item);
-				ItemStack now = l.getHeldItemMainhand();
-				if (item == null && !now.func_190926_b()) {
-					l.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, ItemStack.field_190927_a);
-				} else if (item != null && (now.func_190926_b() || now.getItem() != item || now.getMetadata() != a.itemMeta)) {
-					l.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, new ItemStack(item, 1, a.itemMeta));
+				wear(l, EntityEquipmentSlot.MAINHAND, a.item, a.itemMeta);
+				wear(l, EntityEquipmentSlot.OFFHAND, a.offItem, a.offMeta);
+				for (int k = 0; k < 4; k++) {
+					wear(l, ARMOR[k], a.armor == null ? 0 : a.armor[k], 0);
 				}
 			}
 		}
+		// an emote they were playing (on the replay's clock, so it pauses and seeks with it)
+		if (a.emote > 0) {
+			float age = a.emoteAge + (b.emote == a.emote && b.emoteAge > a.emoteAge ? f : 0);
+			net.aeroclient.emote.Emotes.replayed(e, a.emote, age);
+		} else {
+			net.aeroclient.emote.Emotes.replayed(e, 0, 0);
+		}
+	}
+
+	private static final EntityEquipmentSlot[] ARMOR = { EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST, EntityEquipmentSlot.LEGS,
+			EntityEquipmentSlot.FEET };
+
+	/** Puts an item in a ghost's hand or armor slot, if it isn't there already. */
+	private static void wear(EntityLivingBase l, EntityEquipmentSlot slot, int id, int meta) {
+		Item item = id == 0 ? null : Item.getItemById(id);
+		ItemStack now = l.getItemStackFromSlot(slot);
+		if (item == null && !now.func_190926_b()) {
+			l.setItemStackToSlot(slot, ItemStack.field_190927_a);
+		} else if (item != null && (now.func_190926_b() || now.getItem() != item || now.getMetadata() != meta)) {
+			l.setItemStackToSlot(slot, new ItemStack(item, 1, meta));
+		}
+	}
+
+	/** The ghost the camera follows right now (you, unless another was picked), or your player. */
+	public static Entity followedEntity() {
+		return followed();
+	}
+
+	/** True when the camera follows your own ghost (not someone else's). */
+	public static boolean followingYou() {
+		Entity e = followed();
+		return replay != null && replay.self() != null && e == ghosts.get(replay.self().id);
+	}
+
+	/** What your screen showed at this moment of the replay (hotbar, hearts...), or null (older replays don't have it). */
+	public static Replay.Hud hudNow() {
+		if (replay == null || replay.self() == null) {
+			return null;
+		}
+		State s = replay.stateOf((int) time, replay.self().id);
+		return s == null ? null : s.hud;
 	}
 
 	// ---------------- the free camera ----------------

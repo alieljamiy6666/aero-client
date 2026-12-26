@@ -728,7 +728,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			boolean flag = this.mc.getRenderViewEntity() instanceof EntityLivingBase
 					&& ((EntityLivingBase) this.mc.getRenderViewEntity()).isPlayerSleeping();
 
-			if (this.mc.gameSettings.thirdPersonView == 0 && !flag && !this.mc.gameSettings.hideGUI
+			if (net.aeroclient.replay.ReplayPov.handShown()) { // Aero Client: replays, the You camera shows their hand
+				this.enableLightmap();
+				net.aeroclient.replay.ReplayPov.renderHand(this.itemRenderer, partialTicks);
+				this.disableLightmap();
+			} else if (this.mc.gameSettings.thirdPersonView == 0 && !flag && !this.mc.gameSettings.hideGUI
 					&& !this.mc.playerController.isSpectator()
 					&& !net.aeroclient.module.render.HideHandModule.hide()) { // Aero Client: Hide Hand
 				this.enableLightmap();

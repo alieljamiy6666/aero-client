@@ -236,7 +236,7 @@ public class ItemRenderer {
 		float f6 = MathHelper.sin(f1 * (float) Math.PI);
 		GlStateManager.rotate(f * f6 * 70.0F, 0.0F, 1.0F, 0.0F);
 		GlStateManager.rotate(f * f5 * -20.0F, 0.0F, 0.0F, 1.0F);
-		AbstractClientPlayer abstractclientplayer = this.mc.player;
+		AbstractClientPlayer abstractclientplayer = net.aeroclient.replay.ReplayPov.armOwner(this.mc.player); // Aero Client: replay POV (their arm)
 		this.mc.getTextureManager().bindTexture(abstractclientplayer.getLocationSkin());
 		GlStateManager.translate(f * -1.0F, 3.6F, 3.5F);
 		GlStateManager.rotate(f * 120.0F, 0.0F, 0.0F, 1.0F);

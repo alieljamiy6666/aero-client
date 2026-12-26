@@ -19,7 +19,8 @@ import net.lax1dude.eaglercraft.EaglerZLIB;
 public final class Replay {
 
 	public static final int MAGIC = 0x41524550; // "AREP"
-	public static final int VERSION = 1;
+	/** 2: off-hand items, armor, emotes, and your hotbar, hearts, hunger and XP (for the You camera). */
+	public static final int VERSION = 2;
 
 	/** Someone in the recording. */
 	public static final class Actor {
@@ -46,6 +47,77 @@ public final class Replay {
 		/** 1 sneaking, 2 started swinging an arm, 4 hurt, 8 on the ground, 16 sprinting, 32 on fire. */
 		public int flags;
 		public short item, itemMeta;
+		/** The item in the other hand, and the armor worn (head, chest, legs, feet: item ids, 0 for none). */
+		public short offItem, offMeta;
+		public short[] armor;
+		/** An emote being played (1 to 8, 0 for none) and how long it's been playing, in ticks. */
+		public byte emote;
+		public short emoteAge;
+		/** Only for you: what your screen showed (hotbar, hearts, hunger, armor, XP). */
+		public Hud hud;
+	}
+
+	/** What your screen showed in a tick: the hotbar and the bars above it. */
+	public static final class Hud {
+		public final short[] items = new short[9], metas = new short[9];
+		public final byte[] counts = new byte[9];
+		/** One bit per hotbar slot: the item is enchanted (it shimmers). */
+		public int glint;
+		public byte slot;
+		public float health, maxHealth, absorption, xp;
+		public byte food, armor;
+		public short level;
+		/** True in Creative or Spectator (no hearts or hunger). */
+		public boolean creative;
+
+		public boolean same(Hud o) {
+			return o != null && java.util.Arrays.equals(this.items, o.items) && java.util.Arrays.equals(this.metas, o.metas)
+					&& java.util.Arrays.equals(this.counts, o.counts) && this.glint == o.glint && this.slot == o.slot
+					&& this.health == o.health && this.maxHealth == o.maxHealth && this.absorption == o.absorption && this.xp == o.xp
+					&& this.food == o.food && this.armor == o.armor && this.level == o.level && this.creative == o.creative;
+		}
+
+		void write(DataOutputStream o) throws IOException {
+			for (int i = 0; i < 9; i++) {
+				o.writeShort(this.items[i]);
+				if (this.items[i] != 0) {
+					o.writeShort(this.metas[i]);
+					o.writeByte(this.counts[i]);
+				}
+			}
+			o.writeShort(this.glint);
+			o.writeByte(this.slot);
+			o.writeFloat(this.health);
+			o.writeFloat(this.maxHealth);
+			o.writeFloat(this.absorption);
+			o.writeFloat(this.xp);
+			o.writeByte(this.food);
+			o.writeByte(this.armor);
+			o.writeShort(this.level);
+			o.writeBoolean(this.creative);
+		}
+
+		static Hud read(DataInputStream i) throws IOException {
+			Hud h = new Hud();
+			for (int k = 0; k < 9; k++) {
+				h.items[k] = i.readShort();
+				if (h.items[k] != 0) {
+					h.metas[k] = i.readShort();
+					h.counts[k] = i.readByte();
+				}
+			}
+			h.glint = i.readShort() & 0x1FF;
+			h.slot = (byte) Math.max(0, Math.min(8, i.readByte()));
+			h.health = i.readFloat();
+			h.maxHealth = i.readFloat();
+			h.absorption = i.readFloat();
+			h.xp = i.readFloat();
+			h.food = i.readByte();
+			h.armor = i.readByte();
+			h.level = i.readShort();
+			h.creative = i.readBoolean();
+			return h;
+		}
 	}
 
 	/** A block that changed in a tick. */
@@ -142,6 +214,25 @@ public final class Replay {
 				o.writeByte(s.flags);
 				o.writeShort(s.item);
 				o.writeShort(s.itemMeta);
+				// version 2: what's extra, then the extras (most actors have none, so files stay small)
+				int extra = (s.offItem != 0 ? 1 : 0) | (s.armor != null ? 2 : 0) | (s.emote != 0 ? 4 : 0) | (s.hud != null ? 8 : 0);
+				o.writeByte(extra);
+				if (s.offItem != 0) {
+					o.writeShort(s.offItem);
+					o.writeShort(s.offMeta);
+				}
+				if (s.armor != null) {
+					for (int k = 0; k < 4; k++) {
+						o.writeShort(s.armor[k]);
+					}
+				}
+				if (s.emote != 0) {
+					o.writeByte(s.emote);
+					o.writeShort(s.emoteAge);
+				}
+				if (s.hud != null) {
+					s.hud.write(o);
+				}
 			}
 		}
 		o.writeInt(this.blocks.size());
@@ -163,7 +254,8 @@ public final class Replay {
 		if (d.readInt() != MAGIC) {
 			throw new IOException("not a replay");
 		}
-		if (d.readInt() > VERSION) {
+		int version = d.readInt();
+		if (version > VERSION) {
 			throw new IOException("made by a newer Aero Client");
 		}
 		InputStream z = EaglerZLIB.newInflaterInputStream(d);
@@ -192,6 +284,26 @@ public final class Replay {
 				s.flags = i.readByte() & 0xFF;
 				s.item = i.readShort();
 				s.itemMeta = i.readShort();
+				if (version >= 2) {
+					int extra = i.readByte();
+					if ((extra & 1) != 0) {
+						s.offItem = i.readShort();
+						s.offMeta = i.readShort();
+					}
+					if ((extra & 2) != 0) {
+						s.armor = new short[4];
+						for (int slot = 0; slot < 4; slot++) {
+							s.armor[slot] = i.readShort();
+						}
+					}
+					if ((extra & 4) != 0) {
+						s.emote = i.readByte();
+						s.emoteAge = i.readShort();
+					}
+					if ((extra & 8) != 0) {
+						s.hud = Hud.read(i);
+					}
+				}
 				t[j] = s;
 			}
 			r.ticks.add(t);

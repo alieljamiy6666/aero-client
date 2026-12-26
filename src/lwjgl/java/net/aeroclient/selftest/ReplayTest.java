@@ -68,6 +68,21 @@ final class ReplayTest {
 		});
 		pause(30);
 		then(() -> {
+			mc.player.sendChatMessage("/gamemode survival");
+			String[] hotbar = { "diamond_sword", "bow", "cooked_beef 12", "stone 64", "torch 30", "golden_apple 3", "iron_pickaxe",
+					"water_bucket", "planks 40" };
+			for (int i = 0; i < hotbar.length; i++) {
+				mc.player.sendChatMessage("/replaceitem entity @p slot.hotbar." + i + " " + hotbar[i]);
+			}
+			mc.player.sendChatMessage("/replaceitem entity @p slot.weapon.offhand shield");
+			mc.player.sendChatMessage("/replaceitem entity @p slot.armor.head iron_helmet");
+			mc.player.sendChatMessage("/replaceitem entity @p slot.armor.chest diamond_chestplate");
+			mc.player.sendChatMessage("/xp 7L");
+			mc.player.sendChatMessage("/effect @p instant_damage 1 0");
+			mc.player.inventory.currentItem = 0;
+		});
+		pause(20);
+		then(() -> {
 			mc.player.sendChatMessage("/summon cow ~4 ~ ~6");
 			mc.player.sendChatMessage("/summon zombie ~-4 ~ ~8 {NoAI:1b,PersistenceRequired:1b}");
 			mc.ingameGUI.getChatGUI().clearChatMessages(true);
@@ -81,6 +96,24 @@ final class ReplayTest {
 		pause(70);
 		then(() -> {
 			Controller.testSticks(0, 0, 0, 0);
+			net.aeroclient.emote.AeroEmoteWheelScreen wheel = new net.aeroclient.emote.AeroEmoteWheelScreen(21);
+			wheel.testPoint = 2; // Dance
+			mc.displayGuiScreen(wheel);
+		});
+		pause(14);
+		then(() -> log("SHOW Emote wheel"));
+		pause(12);
+		then(() -> {
+			((net.aeroclient.emote.AeroEmoteWheelScreen) mc.currentScreen).testChoose(2);
+			expect("the emote wheel starts a dance", net.aeroclient.emote.Emotes.emoteOf(mc.player) == 3 && mc.currentScreen == null);
+			expect("the camera turns to face you for it", mc.gameSettings.thirdPersonView == 2);
+		});
+		pause(30);
+		then(() -> log("SHOW Emote: dancing (F5)"));
+		pause(66);
+		then(() -> {
+			expect("the dance ended and the camera came back", net.aeroclient.emote.Emotes.emoteOf(mc.player) == 0
+					&& mc.gameSettings.thirdPersonView == 0);
 			pillar = new BlockPos(mc.player).add(0, 0, 3);
 			mc.player.sendChatMessage("/fill " + pillar.getX() + " " + pillar.getY() + " " + pillar.getZ() + " " + pillar.getX() + " "
 					+ (pillar.getY() + 2) + " " + pillar.getZ() + " gold_block");
@@ -100,6 +133,29 @@ final class ReplayTest {
 					+ " block changes"));
 			expect("the pillar's blocks were recorded", r != null && r.blocks.size() >= 3);
 			expect("you and the mobs are in it", r != null && r.actors.size() >= 3);
+			if (r != null && r.self() != null) {
+				Replay.State last = r.stateOf(r.length() - 1, r.self().id);
+				expect("your hotbar and hearts were recorded", last != null && last.hud != null && last.hud.items[0] != 0
+						&& last.hud.health > 0 && last.hud.health < 20 && !last.hud.creative);
+				expect("your armor and shield were recorded", last != null && last.armor != null && last.armor[1] != 0 && last.offItem != 0);
+				int danced = 0;
+				for (int t = 0; t < r.length(); t++) {
+					Replay.State s = r.stateOf(t, r.self().id);
+					if (s != null && s.emote == 3) {
+						danced++;
+					}
+				}
+				log("dance recorded in " + danced + " ticks");
+				expect("your dance was recorded", danced > 40);
+				try {
+					Replay back = Replay.read(r.write());
+					Replay.State b = back.stateOf(back.length() - 1, back.self().id);
+					expect("saved and opened again, it's all still there", b != null && b.hud != null && b.hud.same(last.hud)
+							&& b.armor != null && b.armor[1] == last.armor[1] && b.offItem == last.offItem);
+				} catch (java.io.IOException e) {
+					problem("replay file: " + e);
+				}
+			}
 			if (r != null && r.self() != null) {
 				int have = 0;
 				for (int t = 0; t < r.length(); t++) {
@@ -132,7 +188,11 @@ final class ReplayTest {
 			ReplayViewer.setCamera(ReplayViewer.CAM_YOU);
 		});
 		pause(10);
-		then(() -> log("camera: " + ReplayViewer.debug()));
+		then(() -> {
+			log("camera: " + ReplayViewer.debug());
+			expect("the You camera shows your hand", net.aeroclient.replay.ReplayPov.handShown());
+			expect("the You camera shows your hotbar and hearts", net.aeroclient.replay.ReplayPov.hudShown());
+		});
 		then(() -> log("SHOW Replay: as you saw it"));
 		pause(16);
 		then(() -> {
@@ -166,7 +226,7 @@ final class ReplayTest {
 			expect("two camera keyframes", p.keys(EditProject.CAMERA).size() == 2);
 			ReplayEditor.seek(ReplayViewer.replay().length() * 0.35); // halfway along the path
 			ReplayEditor.selected = p.keys(EditProject.CAMERA).get(1);
-			editor().show(2, 0);
+			editor().show(3, 0);
 		});
 		pause(10);
 		then(() -> {
@@ -192,8 +252,81 @@ final class ReplayTest {
 		pause(4);
 		then(() -> log("SHOW Replay Editor: export"));
 		pause(16);
+		// the new cameras: each one sits near who it follows and looks at them
+		for (int mode = ReplayViewer.CAM_ORBIT; mode < ReplayViewer.CAM_COUNT; mode++) {
+			final int m = mode;
+			then(() -> {
+				editor().show(2, 0);
+				ReplayEditor.cameraMovedByHand();
+				ReplayViewer.camDistance = 5.0F;
+				ReplayViewer.camHeight = 1.0F;
+				ReplayViewer.setCamera(m);
+			});
+			pause(4);
+			then(() -> {
+				double[] pose = ReplayViewer.currentPose();
+				net.minecraft.entity.Entity self = ReplayViewer.ghostOfYou();
+				double d = Math.sqrt(Math.pow(pose[0] - self.posX, 2) + Math.pow(pose[1] - self.posY - self.getEyeHeight(), 2)
+						+ Math.pow(pose[2] - self.posZ, 2));
+				log("camera " + ReplayViewer.CAM_NAMES[m] + ": " + Math.round(d * 10) / 10.0 + " blocks away, yaw " + Math.round(pose[3])
+						+ ", pitch " + Math.round(pose[4]));
+				expect(ReplayViewer.CAM_NAMES[m] + " camera works", ReplayViewer.camera() == m && !Double.isNaN(pose[0])
+						&& (m == ReplayViewer.CAM_TRACK || d > 2.0 && d < 9.0));
+			});
+			if (mode == ReplayViewer.CAM_ORBIT || mode == ReplayViewer.CAM_TOP) {
+				then(() -> log("SHOW Replay Editor camera: " + ReplayViewer.CAM_NAMES[m]));
+				pause(12);
+			}
+		}
+		// your dance, seen from the front
 		then(() -> {
-			editor().show(2, 0);
+			int t = -1;
+			Replay r = ReplayViewer.replay();
+			for (int k = 0; k < r.length() && t < 0; k++) {
+				Replay.State s = r.stateOf(k, r.self().id);
+				if (s != null && s.emote == 3 && s.emoteAge >= 25) {
+					t = k;
+				}
+			}
+			ReplayEditor.project().on[EditProject.CAMERA] = false; // (not the camera keyframes)
+			ReplayEditor.seek(Math.max(0, t));
+			ReplayViewer.camDistance = 3.5F;
+			ReplayViewer.camHeight = 0.6F;
+			ReplayViewer.setCamera(ReplayViewer.CAM_FRONT);
+		});
+		pause(6);
+		then(() -> expect("your ghost dances in the replay", net.aeroclient.emote.Emotes.emoteOf(ReplayViewer.ghostOfYou()) == 3));
+		then(() -> log("SHOW Replay: your dance (Facing You camera)"));
+		pause(12);
+		// Camera Cuts: the video switches cameras by itself
+		then(() -> {
+			EditProject p = ReplayEditor.project();
+			p.on[EditProject.CAMERA] = false; // (the camera path would win)
+			int len = ReplayViewer.replay().length();
+			p.add(EditProject.CUTS, 0, new double[] { ReplayViewer.CAM_ORBIT, 5, 1, 0, 30 });
+			p.add(EditProject.CUTS, (int) (len * 0.5), new double[] { ReplayViewer.CAM_CHASE, 4, 1.5, 0, 20 });
+			ReplayEditor.seek(len * 0.2);
+		});
+		pause(4);
+		then(() -> {
+			expect("a camera cut switches to Orbit", ReplayViewer.camera() == ReplayViewer.CAM_ORBIT);
+			ReplayEditor.seek(ReplayViewer.replay().length() * 0.7);
+		});
+		pause(4);
+		then(() -> {
+			expect("the next cut switches to Follow Behind", ReplayViewer.camera() == ReplayViewer.CAM_CHASE);
+			ReplayEditor.selected = ReplayEditor.project().keys(EditProject.CUTS).get(1);
+			editor().show(3, 0);
+		});
+		pause(4);
+		then(() -> log("SHOW Replay Editor: camera cuts"));
+		pause(12);
+		then(() -> {
+			ReplayEditor.project().on[EditProject.CAMERA] = true;
+			ReplayEditor.project().keys(EditProject.CUTS).clear();
+		});
+		then(() -> {
+			editor().show(3, 0);
 			int before = ReplayEditor.project().keys(EditProject.CAMERA).size();
 			ReplayEditor.remember();
 			ReplayEditor.project().add(EditProject.CAMERA, 5, ReplayViewer.currentPose());
@@ -238,6 +371,7 @@ final class ReplayTest {
 		then(() -> {
 			expect("stopped again", !ReplayViewer.active());
 			ReplayRecorder.start();
+			mc.player.sendChatMessage("/gamemode creative");
 		});
 		pause(50);
 		then(() -> {

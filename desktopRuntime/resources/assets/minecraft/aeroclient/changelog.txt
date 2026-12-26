@@ -2,6 +2,15 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.1.0 | More cameras and emotes
++ 6 new replay cameras: Orbit, Follow Behind, From Above, Side View, Facing You, Look At
++ Camera Cuts: switch cameras by themselves while the replay plays
++ The You camera shows your hand, item, hotbar, hearts and hunger as they were
++ Emotes: press Y for Wave, Clap, Dance, Cheer, Bow, Point, Facepalm and Shrug
++ Your Aero party sees your emotes on the same server, and replays record them
+* Replay ghosts wear their armor and hold their shield
+* Fair play: on servers the cameras stay within 8 blocks of you
+
 # 4.0.1 | Clearer touch buttons
 * Every touch button has its name on it (Jump, Sneak, Use, Attack, Items...)
 * Clearer pictures: a gear for Mods, an eye for View, a chest for Items

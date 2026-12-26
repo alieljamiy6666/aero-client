@@ -31,6 +31,8 @@ public final class ReplayEditor {
 
 	// Visuals
 	public static boolean names = true, showPath = true, night;
+	/** The You camera shows the hand, hotbar, hearts and hunger as they were. */
+	public static boolean pov = true;
 	/** -1 = as it is, otherwise 0 to 24000 (6:00 in the morning is 0, noon is 6000). */
 	public static int timeOfDay = -1;
 	/** 0 = as it is, 1 clear, 2 rain, 3 thunderstorm. */
@@ -214,8 +216,15 @@ public final class ReplayEditor {
 			mc.world.setThunderStrength(savedThunder);
 			changedWeather = false;
 		}
-		// the camera path
-		ReplayViewer.drivePath(followPath ? project.eval(EditProject.CAMERA, t) : null);
+		// the camera path, or else the camera cuts
+		double[] path = followPath ? project.eval(EditProject.CAMERA, t) : null;
+		ReplayViewer.drivePath(path);
+		if (path == null && followPath) {
+			double[] cut = project.eval(EditProject.CUTS, t);
+			if (cut != null) {
+				ReplayViewer.applyCut((int) Math.round(cut[0]), (float) cut[1], (float) cut[2], (float) cut[3], (float) cut[4]);
+			}
+		}
 		if (exporting && (ReplayViewer.time() >= exportEnd || !ReplayViewer.playing())) {
 			finishExport(false);
 		}

@@ -266,6 +266,7 @@ public class ModelBiped extends ModelBase {
 			this.bipedLeftArm.rotateAngleX = -((float) Math.PI / 2F) + this.bipedHead.rotateAngleX;
 		}
 
+		net.aeroclient.emote.Emotes.pose(this, entityIn); // Aero Client: emotes
 		copyModelAngles(this.bipedHead, this.bipedHeadwear);
 	}
 

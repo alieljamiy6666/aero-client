@@ -375,6 +375,7 @@ public final class ModuleManager {
 		register(new net.aeroclient.access.AccessibilityModule()); // 3.7.0: easy-read, bigger text, contrast, read aloud
 		register(new net.aeroclient.input.ControllerModule()); // 3.7.0: play with a controller
 		register(new net.aeroclient.input.TouchControlsModule()); // 4.0.0: phones and tablets
+		register(new net.aeroclient.emote.EmotesModule()); // 4.1.0: the emote wheel
 		register(new net.aeroclient.replay.ReplayModule()); // 3.8.0: Instant Replay and recordings
 
 		AeroClient.EVENTS.subscribe(KeyEvent.class, this::onKey);

@@ -13,6 +13,38 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.1.0] - 2026-12-26
+
+More replay cameras, the real "You" view in replays, and emotes.
+
+### Added
+- **6 new replay cameras**: Orbit (circles around by itself), Follow Behind,
+  From Above, Side View, Facing You, and Look At (stays put and keeps
+  looking; your own worlds only). Each has Distance, Height, Angle and
+  Speed sliders in the new **Camera** tab of the Replay Editor.
+- **Camera Cuts**: a new timeline track that switches cameras by itself
+  while the replay plays (like cuts in a video).
+- **The You camera shows what you saw**: your hand with the item you held,
+  your hotbar, hearts, hunger, armor and XP from that moment, in the editor
+  and in videos. Following someone else (your own worlds), you see their
+  hand and item, never their health. Turn it off in Visuals ("Hand and
+  Hotbar").
+- Replays now record armor and the item in the other hand, so ghosts wear
+  what they wore.
+- **Emotes**: press **Y** for the emote wheel (Wave, Clap, Dance, Cheer, Bow,
+  Point, Facepalm, Shrug). The camera turns to face you while it plays.
+  Emotes are recorded in replays. Your Aero party sees your emotes when
+  they're on the same server; nobody else does. Touch screens have an
+  Emote button.
+
+### Changed
+- The Replay Editor's side panel scrolls when it's taller than the screen,
+  and the timeline makes room for every track on small screens.
+
+### Fair play
+- On servers the new cameras stay within 8 blocks of you and stop at walls,
+  like Photo Mode. Free and Look At only work in your own worlds.
+
 ## [4.0.1] - 2026-12-25
 
 ### Changed

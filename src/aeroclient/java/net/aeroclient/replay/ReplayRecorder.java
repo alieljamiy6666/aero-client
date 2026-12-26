@@ -192,6 +192,31 @@ public final class ReplayRecorder {
 				s.item = (short) Item.getIdFromItem(held.getItem());
 				s.itemMeta = (short) held.getMetadata();
 			}
+			ItemStack off = l.getHeldItemOffhand();
+			if (!off.func_190926_b()) {
+				s.offItem = (short) Item.getIdFromItem(off.getItem());
+				s.offMeta = (short) off.getMetadata();
+			}
+			// the armor they wear (everyone can see it anyway)
+			short[] armor = null;
+			for (int k = 0; k < 4; k++) {
+				ItemStack worn = l.getItemStackFromSlot(ARMOR_SLOTS[k]);
+				if (!worn.func_190926_b()) {
+					if (armor == null) {
+						armor = new short[4];
+					}
+					armor[k] = (short) Item.getIdFromItem(worn.getItem());
+				}
+			}
+			s.armor = armor;
+		}
+		int emote = net.aeroclient.emote.Emotes.emoteOf(e);
+		if (emote > 0) {
+			s.emote = (byte) emote;
+			s.emoteAge = (short) Math.min(Short.MAX_VALUE, net.aeroclient.emote.Emotes.ageTicks(e));
+		}
+		if (self && e instanceof EntityPlayer) {
+			s.hud = hudOf((EntityPlayer) e);
 		}
 		if (e.onGround) {
 			f |= 8;
@@ -204,6 +229,41 @@ public final class ReplayRecorder {
 		}
 		s.flags = f;
 		out.add(s);
+	}
+
+	private static final net.minecraft.inventory.EntityEquipmentSlot[] ARMOR_SLOTS = { net.minecraft.inventory.EntityEquipmentSlot.HEAD,
+			net.minecraft.inventory.EntityEquipmentSlot.CHEST, net.minecraft.inventory.EntityEquipmentSlot.LEGS,
+			net.minecraft.inventory.EntityEquipmentSlot.FEET };
+	private static Replay.Hud lastHud;
+
+	/** Your hotbar and bars this tick (the same object as last tick if nothing changed, to save memory). */
+	private static Replay.Hud hudOf(EntityPlayer p) {
+		Replay.Hud h = new Replay.Hud();
+		for (int i = 0; i < 9; i++) {
+			ItemStack st = p.inventory.getStackInSlot(i);
+			if (!st.func_190926_b()) {
+				h.items[i] = (short) Item.getIdFromItem(st.getItem());
+				h.metas[i] = (short) st.getMetadata();
+				h.counts[i] = (byte) Math.min(127, st.func_190916_E());
+				if (st.hasEffect()) {
+					h.glint |= 1 << i;
+				}
+			}
+		}
+		h.slot = (byte) p.inventory.currentItem;
+		h.health = p.getHealth();
+		h.maxHealth = p.getMaxHealth();
+		h.absorption = p.getAbsorptionAmount();
+		h.food = (byte) p.getFoodStats().getFoodLevel();
+		h.armor = (byte) p.getTotalArmorValue();
+		h.level = (short) p.experienceLevel;
+		h.xp = p.experience;
+		h.creative = p.capabilities.isCreativeMode || p.isSpectator();
+		if (h.same(lastHud)) {
+			return lastHud;
+		}
+		lastHud = h;
+		return h;
 	}
 
 	/** Called by the game when a block changes in the world you see. */

@@ -35,10 +35,10 @@ public final class TouchControls {
 	/** How many more times the "how to play" tip shows (set by the module, which remembers it). */
 	public static int tipsLeft = 3;
 
-	private static final int JUMP = 0, SNEAK = 1, USE = 2, ATTACK = 3, PAUSE = 4, INVENTORY = 5, CHAT = 6, VIEW = 7, MODS = 8, COUNT = 9;
+	private static final int JUMP = 0, SNEAK = 1, USE = 2, ATTACK = 3, PAUSE = 4, INVENTORY = 5, CHAT = 6, VIEW = 7, MODS = 8, EMOTE = 9, COUNT = 10;
 	private static final String[] TIPS = { "Jump", "Sneak", "Use", "Attack", "Pause", "Inventory", "Chat", "Camera", "Aero" };
 	/** The word shown under each button. */
-	private static final String[] LABELS = { "Jump", "Sneak", "Use", "Attack", "Pause", "Items", "Chat", "View", "Mods" };
+	private static final String[] LABELS = { "Jump", "Sneak", "Use", "Attack", "Pause", "Items", "Chat", "View", "Mods", "Emote" };
 	private static final float[] bx = new float[COUNT], by = new float[COUNT], br = new float[COUNT];
 	private static final int[] holder = new int[COUNT];
 
@@ -47,6 +47,7 @@ public final class TouchControls {
 	private static final Icon SWORD = Icon.of("......##", ".....###", "....###.", "#..###..", ".####...", "..##....", ".#.#....", "#...#...");
 	private static final Icon HAND = Icon.of(".#.#.#..", ".#.#.#..", ".#.#.#.#", ".#######", "########", ".#######", "..#####.", "..#####.");
 	private static final Icon PAUSE_ICON = Icon.of("##.##", "##.##", "##.##", "##.##", "##.##", "##.##");
+	private static final Icon SMILE = Icon.of(".#####.", "#.....#", "#.#.#.#", "#.....#", "#.#.#.#", "#..#..#", ".#####.");
 	private static final Icon CHEST = Icon.of("########", "#......#", "#......#", "###..###", "#..##..#", "#......#", "#......#", "########");
 
 	// fingers
@@ -109,7 +110,7 @@ public final class TouchControls {
 		}
 		// the small buttons along the top right
 		float r = s * 0.5F;
-		int[] top = { PAUSE, INVENTORY, CHAT, VIEW, MODS };
+		int[] top = { PAUSE, INVENTORY, CHAT, VIEW, EMOTE, MODS };
 		for (int i = 0; i < top.length; i++) {
 			br[top[i]] = r;
 			bx[top[i]] = sw - m * 0.6F - r - i * (r * 2 + gap * 0.8F);
@@ -294,6 +295,12 @@ public final class TouchControls {
 			releaseAll(mc);
 			net.aeroclient.gui.clickgui.ClickGuiScreen.open(null);
 			break;
+		case EMOTE:
+			releaseAll(mc);
+			if (net.aeroclient.emote.EmotesModule.get() != null && net.aeroclient.emote.EmotesModule.get().isEnabled()) {
+				mc.displayGuiScreen(new net.aeroclient.emote.AeroEmoteWheelScreen(0));
+			}
+			break;
 		default:
 			break;
 		}
@@ -430,7 +437,7 @@ public final class TouchControls {
 			RenderUtil.circle(hx, hy, stickR, (a / 4) << 24 | 0x101318);
 			RenderUtil.circle(hx, hy, stickR * 0.45F, (a / 3) << 24 | 0xFFFFFF);
 		}
-		Icon[] icons = { JUMP_ICON, SNEAK_ICON, HAND, SWORD, PAUSE_ICON, CHEST, PixelIcons.CHAT, PixelIcons.EYE, PixelIcons.GEAR };
+		Icon[] icons = { JUMP_ICON, SNEAK_ICON, HAND, SWORD, PAUSE_ICON, CHEST, PixelIcons.CHAT, PixelIcons.EYE, PixelIcons.GEAR, SMILE };
 		for (int b = 0; b < COUNT; b++) {
 			boolean pressed = holder[b] >= 0 || (b == SNEAK && sneakOn) || (b == ATTACK && mining);
 			RenderUtil.circle(bx[b], by[b], br[b] + 1, edge);
