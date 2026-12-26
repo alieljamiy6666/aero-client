@@ -327,7 +327,8 @@ public final class Party {
 			break;
 		}
 		case "party-chat":
-			if (MiniGames.handle(e.optString("from", ""), e.optString("text", ""))
+			if (ProximityVoice.handle(e.optString("from", ""), e.optString("text", ""))
+					|| MiniGames.handle(e.optString("from", ""), e.optString("text", ""))
 					|| net.aeroclient.emote.Emotes.handle(e.optString("from", ""), e.optString("text", ""))) {
 				break; // a mini-game move or an emote, not something to show in the chat
 			}
@@ -370,6 +371,7 @@ public final class Party {
 			startVoice();
 		}
 		if (inVoice) {
+			ProximityVoice.tick(); // (party friends quieter the farther away they are)
 			String s;
 			int n = 0;
 			while ((s = AeroExtras.partyTake()) != null && n++ < 50) {
@@ -455,6 +457,7 @@ public final class Party {
 		inVoice = false;
 		sentPeers = "";
 		talking.clear();
+		ProximityVoice.reset();
 		AeroExtras.partyLeave();
 		if (inParty()) {
 			post("/api/party/voice", new JSONObject().put("voice", false), null);

@@ -2551,10 +2551,17 @@
 	function player() {
 		const c = audioCtx();
 		if (!c) return null;
+		// sound -> analyser (how loud they talk) -> volume (proximity voice) -> left/right -> speakers
 		const out = c.createGain(), an = c.createAnalyser();
+		const pan = typeof c.createStereoPanner === "function" ? c.createStereoPanner() : null;
 		an.fftSize = 512;
-		out.connect(an);
-		an.connect(c.destination);
+		an.connect(out);
+		if (pan) {
+			out.connect(pan);
+			pan.connect(c.destination);
+		} else {
+			out.connect(c.destination);
+		}
 		const pl = { t: 0, lastSeq: -1, lastAt: 0, dec: null, ts: 0, buf: new Uint8Array(512), closed: false };
 		function play(f32, sampleRate) {
 			if (pl.closed || !f32.length) return;
@@ -2562,7 +2569,7 @@
 			b.getChannelData(0).set(f32);
 			const s = c.createBufferSource();
 			s.buffer = b;
-			s.connect(out);
+			s.connect(an);
 			const now = c.currentTime;
 			if (pl.t < now + 0.03 || pl.t > now + 1.2) pl.t = now + 0.22; // after a pause (or too far behind)
 			s.start(pl.t);
@@ -2623,9 +2630,18 @@
 				return Math.sqrt(sum / pl.buf.length);
 			},
 			heardAt: () => pl.lastAt,
+			/** Proximity voice: how loud (0 to 1) and from where (-1 left to 1 right), changing smoothly. */
+			setVolume(vol, side) {
+				const t = c.currentTime;
+				const v = Math.max(0, Math.min(1, Number(vol) || 0)), p = Math.max(-1, Math.min(1, Number(side) || 0));
+				try { out.gain.setTargetAtTime(v, t, 0.08); } catch (e) { out.gain.value = v; }
+				if (pan) {
+					try { pan.pan.setTargetAtTime(p, t, 0.08); } catch (e) { pan.pan.value = p; }
+				}
+			},
 			close() {
 				pl.closed = true;
-				try { out.disconnect(); an.disconnect(); } catch (e) {}
+				try { out.disconnect(); an.disconnect(); if (pan) pan.disconnect(); } catch (e) {}
 				try { if (pl.dec) pl.dec.close(); } catch (e) {}
 			},
 		};

@@ -590,6 +590,12 @@ public class PlatformInput {
 		}else {
 			isLikelyMobileBrowser = true;
 		}
+		// Aero Client: phones and tablets the browser doesn't say "mobile" for (an iPad says it's a Mac, Android tablets say nothing)
+		String aeroDevice = AeroExtras.deviceInfo();
+		PlatformRuntime.logger.info("Aero Client device: {}", aeroDevice);
+		if(!aeroDevice.startsWith("computer")) {
+			isLikelyMobileBrowser = true;
+		}
 
 		try {
 			fullscreenSupported = getSupportedFullScreen(win.getDocument());
@@ -1476,6 +1482,7 @@ public class PlatformInput {
 			try {
 				isOnMobilePressAnyKey = true;
 				setupAnyKeyScreenMobile();
+				pressAnyKeyScreenMobile(); // Aero Client: wait for the tap (without this the button did nothing and the box never went away)
 			}finally {
 				isOnMobilePressAnyKey = false;
 			}
@@ -1492,21 +1499,65 @@ public class PlatformInput {
 		hasShownPressAnyKey = true;
 	}
 
+	// Aero Client: the phone and tablet start screen (ours: dark, fits any screen, says which device it found)
+	@JSBody(params = { "deviceInfo" }, script = "var infoParts = String(deviceInfo || \"phone||phone|0\").split(\"|\"); var kindText = infoParts[0] || \"phone\""
+			+ ", makerText = infoParts[1] || \"\", nameText = infoParts[2] || \"phone\", homeScreenFlag = infoParts[3] === \""
+			+ "1\"; var appleDevice = makerText === \"Apple\"; var startBox = document.createElement(\"div\"); startBox.class"
+			+ "Name = \"_eaglercraftX_mobile_press_any_key aero-start\"; startBox.setAttribute(\"style\", \"position:fixed;le"
+			+ "ft:0;top:0;right:0;bottom:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;\" + \"b"
+			+ "ox-sizing:border-box;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,"
+			+ "env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));\" + \"background:radial-gradient(120% 90% at"
+			+ " 30% 20%,#12233a 0%,#0b0f15 60%,#070a10 100%);color:#eaf2fc;font-family:system-ui,-apple-system,'Segoe UI',Rob"
+			+ "oto,Arial,sans-serif;\" + \"text-align:center;user-select:none;-webkit-user-select:none;overflow:auto;touch-ac"
+			+ "tion:manipulation;\"); var startStyle = document.createElement(\"style\"); startStyle.textContent = \".aero-st"
+			+ "art .aero-card{box-sizing:border-box;width:min(560px,100%);max-height:100%;overflow:auto;padding:clamp(14px,4v"
+			+ "min,28px);border-radius:18px;\" + \"background:rgba(14,21,32,0.92);border:1px solid rgba(148,180,220,0.22);box"
+			+ "-shadow:0 20px 60px rgba(0,0,0,0.5);}\" + \".aero-start .aero-brand{font:700 clamp(12px,3vmin,15px)/1.2 'Aero "
+			+ "Pixel',ui-monospace,Menlo,Consolas,monospace;letter-spacing:0.14em;color:#7dd3fc;text-transform:uppercase;}\" "
+			+ "+ \".aero-start h3{margin:clamp(6px,2vmin,12px) 0 0;font-size:clamp(19px,5.6vmin,30px);line-height:1.2;font-we"
+			+ "ight:800;color:#ffffff;}\" + \".aero-start p{margin:clamp(6px,1.8vmin,10px) 0 0;font-size:clamp(13px,3.4vmin,1"
+			+ "7px);line-height:1.4;color:#b9c7d8;}\" + \".aero-start button{display:block;width:min(360px,100%);margin:clamp"
+			+ "(12px,3.6vmin,22px) auto 0;padding:clamp(12px,3vmin,16px) 18px;border:0;border-radius:14px;\" + \"background:#"
+			+ "38bdf8;color:#04121e;font:800 clamp(17px,4.6vmin,22px)/1.1 system-ui,-apple-system,'Segoe UI',Roboto,Arial,san"
+			+ "s-serif;cursor:pointer;\" + \"box-shadow:0 8px 24px rgba(56,189,248,0.35);touch-action:manipulation;-webkit-ta"
+			+ "p-highlight-color:transparent;}\" + \".aero-start button:active{transform:scale(0.98);background:#7dd3fc;}\" +"
+			+ " \".aero-start .aero-small{font-size:clamp(12px,3vmin,14px);color:#8ea0b6;}\" + \".aero-start .aero-turn{displ"
+			+ "ay:none;color:#fbbf24;}\" + \"@media (orientation: portrait){.aero-start .aero-turn{display:block;}}\"; startB"
+			+ "ox.appendChild(startStyle); var startCard = document.createElement(\"div\"); startCard.className = \"aero-card"
+			+ "\"; var deviceWord = kindText === \"tablet\" ? \"tablet\" : kindText === \"phone\" ? \"phone\" : \"device\"; v"
+			+ "ar startLines = \"<div class=\\\"aero-brand\\\">Aero Client</div>\" + \"<h3>Ready on your \" + nameText.replac"
+			+ "e(/[<>&\"]/g, \"\") + \"</h3>\" + \"<button type=\\\"button\\\" class=\\\"_eaglercraftX_mobile_launch_client\\\""
+			+ ">Start Aero Client</button>\" + \"<p class=\\\"aero-turn\\\">Turn your \" + deviceWord + \" sideways for the b"
+			+ "est view.</p>\"; if (appleDevice && !homeScreenFlag && kindText === \"phone\") { startLines += \"<p class=\\\""
+			+ "aero-small\\\">For full screen: tap Share, then Add to Home Screen, and open Aero Client from there.</p>\"; } "
+			+ "else if (!appleDevice || kindText === \"tablet\") { startLines += \"<p class=\\\"aero-small\\\">It opens in fu"
+			+ "ll screen. Swipe from the edge or use Back to leave it.</p>\"; } startLines += \"<p class=\\\"aero-small\\\">T"
+			+ "ouch controls: a stick to move, drag to look, tap to use, hold to break.</p>\"; startCard.innerHTML = startLin"
+			+ "es; startBox.appendChild(startCard); return startBox;")
+	private static native HTMLElement aeroStartBox(String deviceInfo);
+
+	// Aero Client: full screen and sideways on Android phones and tablets (iPhones can't; it must happen inside the tap)
+	@JSBody(params = { "deviceInfo" }, script = "var infoParts = String(deviceInfo || \"\").split(\"|\"); if (infoParts[0] === \"computer\" || (infoParts[1] =="
+			+ "= \"Apple\" && infoParts[0] === \"phone\")) { return; } var pageRoot = document.documentElement; var askFull ="
+			+ " pageRoot.requestFullscreen || pageRoot.webkitRequestFullscreen; if (!askFull || document.fullscreenElement ||"
+			+ " document.webkitFullscreenElement) { return; } try { var fullPromise = askFull.call(pageRoot, { navigationUI: "
+			+ "\"hide\" }); var turnSideways = function () { try { if (window.screen && window.screen.orientation && window.s"
+			+ "creen.orientation.lock) { window.screen.orientation.lock(\"landscape\").catch(function () { }); } } catch (loc"
+			+ "kErr) { } }; if (fullPromise && fullPromise.then) { fullPromise.then(turnSideways).catch(function () { }); } e"
+			+ "lse { turnSideways(); } } catch (fullErr) { }")
+	private static native void aeroStartFullscreen(String deviceInfo);
+
 	private static void setupAnyKeyScreenMobile() {
 		if(mobilePressAnyKeyScreen != null) {
 			parent.removeChild(mobilePressAnyKeyScreen);
 		}
-		mobilePressAnyKeyScreen = win.getDocument().createElement("div");
-		mobilePressAnyKeyScreen.getClassList().add("_eaglercraftX_mobile_press_any_key");
-		mobilePressAnyKeyScreen.setAttribute("style", "position:absolute;background-color:white;font-family:sans-serif;top:10%;left:10%;right:10%;bottom:10%;border:5px double black;padding:calc(5px + 7vh) 15px;text-align:center;font-size:20px;user-select:none;z-index:10;");
-		mobilePressAnyKeyScreen.setInnerHTML("<h3 style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;\">Aero Client on a phone or tablet</h3>"
-				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;\">Tap the button to start. Turn your phone sideways for the best view.</p>"
-				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 2px;\"><button style=\"font: 24px sans-serif;font-weight:bold;\" class=\"_eaglercraftX_mobile_launch_client\">Start Aero Client</button></p>"
-				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:25px 5px;\">(Touch controls: a stick to move, drag to look, tap to use, hold to break)</p>");
+		final String deviceInfo = AeroExtras.deviceInfo();
+		mobilePressAnyKeyScreen = aeroStartBox(deviceInfo);
 		mobilePressAnyKeyScreen.querySelector("._eaglercraftX_mobile_launch_client").addEventListener("click", new EventListener<Event>() {
 			@Override
 			public void handleEvent(Event evt) {
 				if(isOnMobilePressAnyKey && mobilePressAnyKey != null) {
+					aeroStartFullscreen(deviceInfo);
 					mobilePressAnyKey.call(false);
 				}
 			}

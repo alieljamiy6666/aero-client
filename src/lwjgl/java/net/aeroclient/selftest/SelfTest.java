@@ -352,6 +352,10 @@ public final class SelfTest {
 			ReplayTest.plan();
 			return;
 		}
+		if ("v42".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=v42: 4.2.0 touch layout and proximity voice)
+			V42Test.plan();
+			return;
+		}
 		if ("touch".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=touch: 4.0.0 phones and tablets, alone)
 			TouchTest.plan();
 			return;

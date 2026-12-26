@@ -391,6 +391,47 @@ public class AeroExtras {
 		}
 	}
 
+	// ---------------- which device this is ----------------
+
+	@JSBody(script = "var userAgentText = navigator.userAgent || \"\"; var touchPointCount = navigator.maxTouchPoints || 0; var mode"
+			+ "lText = String(window.__aeroDeviceModel || \"\"); var isIPhone = /iPhone|iPod/.test(userAgentText); var isIPad"
+			+ " = /iPad/.test(userAgentText) || (/Macintosh/.test(userAgentText) && touchPointCount > 1); var isAndroid = /An"
+			+ "droid/i.test(userAgentText); var isSamsung = /SamsungBrowser|SAMSUNG|; SM-[A-Z0-9]/i.test(userAgentText) || /^"
+			+ "SM-/i.test(modelText); var isFire = /Silk\\/|; KF[A-Z]{2,5}[ ;)]/.test(userAgentText); var isChromebook = /CrO"
+			+ "S/.test(userAgentText); var coarsePointer = false; try { coarsePointer = window.matchMedia(\"(pointer: coarse)"
+			+ "\").matches; } catch (mediaErr) { } var shortSide = Math.min(window.screen ? window.screen.width : 0, window.s"
+			+ "creen ? window.screen.height : 0); var deviceKind = \"computer\"; if (isIPhone) { deviceKind = \"phone\"; } el"
+			+ "se if (isIPad || isFire) { deviceKind = \"tablet\"; } else if (isAndroid) { deviceKind = /Mobile/i.test(userAg"
+			+ "entText) ? \"phone\" : \"tablet\"; } else if (!isChromebook && coarsePointer && touchPointCount > 0) { deviceK"
+			+ "ind = shortSide >= 600 ? \"tablet\" : \"phone\"; } var deviceMaker = (isIPhone || isIPad) ? \"Apple\" : isSams"
+			+ "ung ? \"Samsung\" : isFire ? \"Amazon\" : /Pixel/.test(userAgentText + modelText) ? \"Google\" : isAndroid ? \""
+			+ "Android\" : isChromebook ? \"Chromebook\" : \"\"; var deviceName = isIPhone ? \"iPhone\" : isIPad ? \"iPad\" :"
+			+ " isFire ? \"Fire tablet\" : isSamsung ? (deviceKind === \"tablet\" ? \"Samsung Galaxy tablet\" : \"Samsung Gal"
+			+ "axy phone\") : deviceMaker === \"Google\" ? (deviceKind === \"tablet\" ? \"Pixel tablet\" : \"Pixel phone\") :"
+			+ " isAndroid ? (deviceKind === \"tablet\" ? \"Android tablet\" : \"Android phone\") : isChromebook ? \"Chromeboo"
+			+ "k\" : deviceKind === \"computer\" ? \"computer\" : deviceKind; var homeScreen = false; try { homeScreen = navi"
+			+ "gator.standalone === true || window.matchMedia(\"(display-mode: standalone)\").matches || window.matchMedia(\""
+			+ "(display-mode: fullscreen)\").matches; } catch (standaloneErr) { } return deviceKind + \"|\" + deviceMaker + \""
+			+ "|\" + deviceName + \"|\" + (homeScreen ? \"1\" : \"0\");")
+	private static native String deviceInfoImpl();
+
+	private static String deviceCached;
+
+	/**
+	 * This device: "kind|maker|name|home", kind being phone, tablet or computer (like "phone|Apple|iPhone|0" or
+	 * "tablet|Samsung|Samsung Galaxy tablet|0"); home is 1 when opened from the home screen.
+	 */
+	public static String deviceInfo() {
+		if (deviceCached == null) {
+			try {
+				deviceCached = deviceInfoImpl();
+			} catch (Throwable t) {
+				deviceCached = "computer|||0";
+			}
+		}
+		return deviceCached;
+	}
+
 	@JSBody(script = "try { if (typeof window.__aeroNeedKey === \"function\") window.__aeroNeedKey(); } catch (e) {}")
 	private static native void needKeyImpl();
 
@@ -551,6 +592,11 @@ public class AeroExtras {
 
 	@JSBody(script = "try { return !!(window.AeroParty && window.AeroParty.noMic()); } catch (e) { return false; }")
 	public static native boolean partyNoMic();
+
+	/** Proximity voice: how loud one party friend is (0 to 1) and where from (-1 left to 1 right). */
+	@JSBody(params = { "name", "vol", "pan" }, script = "try { if (window.AeroParty && window.AeroParty.volume) "
+			+ "window.AeroParty.volume(name, vol, pan); } catch (e) {}")
+	public static native void partyVolume(String name, float vol, float pan);
 
 	// ---------------- emoji and voice messages (Aero Social) ----------------
 

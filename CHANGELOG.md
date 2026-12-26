@@ -13,6 +13,44 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.2.0] - 2026-12-26
+
+Phones work, move your touch buttons, and proximity voice.
+
+### Fixed
+- **Phones and tablets couldn't start the game**: the "Start Aero Client"
+  button did nothing and its box never went away (the game never waited
+  for the tap). Now it starts, and the box is gone.
+- That start box was white with nearly invisible text and could run off
+  the screen. It's now dark like Aero, fits any screen (notches too), and
+  its button is big.
+- The phone file picker (importing worlds and skins) had the same
+  invisible text; it's dark and readable now.
+- The launcher's first-time setup ran off phone screens, hiding its Next
+  button. It fits now and Next always shows.
+
+### Added
+- **Finds your device**: the launcher and the game know if you're on an
+  iPhone, iPad, Samsung Galaxy phone or tablet, Pixel, other Android phone
+  or tablet, or a Fire tablet, and adjust:
+  - The start screen says "Ready on your iPhone" (and so on).
+  - Android phones and tablets go full screen and sideways when you tap
+    Start.
+  - iPhones get a tip for full screen (Share, then Add to Home Screen).
+  - Touch button size "Auto" (new default): tablets get smaller buttons,
+    they have more room.
+  - The launcher shows "Playing on your ..." with tips, and hides the
+    keyboard hints on touch screens.
+- **Edit Button Layout** (Touch Controls): drag any touch button where
+  you want it and make it bigger or smaller (50% to 200%). The stick can
+  move too, even to the right side. Reset one or all.
+- **Proximity voice** for your party's voice chat: in the same world,
+  friends sound quieter the farther away they are, and come from their
+  side (left or right). Friends elsewhere are heard normally (a setting).
+  Settings in Aero Social: Proximity Voice, Hearing Distance (32 blocks),
+  Hear Friends Elsewhere, Left and Right Sound. Only your player name and a
+  scrambled world code go to your party, never where you are.
+
 ## [4.1.1] - 2026-12-26
 
 Bug hunt over everything new since 3.9.0 (Replay Editor, touch, cameras,

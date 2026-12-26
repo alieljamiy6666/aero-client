@@ -43,6 +43,14 @@ public class SocialModule extends Module {
 			"Use the voice chat in your Friends Party (it asks before your mic turns on).", true));
 	private final BooleanSetting partyMuted = add(new BooleanSetting("Start Muted",
 			"Your microphone starts muted in the party's voice chat.", false));
+	private final BooleanSetting proximity = add(new BooleanSetting("Proximity Voice",
+			"In the same world, party friends sound quieter the farther away they are, and from their side.", true));
+	private final net.aeroclient.module.setting.NumberSetting hearing = add(new net.aeroclient.module.setting.NumberSetting(
+			"Hearing Distance", "How far away (in blocks) you can still hear party friends.", 32, 8, 96, 4));
+	private final BooleanSetting elsewhere = add(new BooleanSetting("Hear Friends Elsewhere",
+			"Hear party friends who aren't in your world (in a menu, or another server) at normal volume.", true));
+	private final BooleanSetting stereo = add(new BooleanSetting("Left and Right Sound",
+			"Hear which side party friends are on (best with headphones).", true));
 	private final BooleanSetting followParty = add(new BooleanSetting("Follow The Party",
 			"When the party leader picks a server from the menu, go there too.", true));
 	private final BooleanSetting partyPopups = add(new BooleanSetting("Party Invite Pop-ups",
@@ -58,6 +66,9 @@ public class SocialModule extends Module {
 		super("Aero Social", "Friends, chats, voice calls and screen sharing. Press P to open.", Category.CHAT, 0);
 		instance = this;
 		enabledByDefault();
+		this.hearing.visibleWhen(this.proximity::isOn);
+		this.elsewhere.visibleWhen(this.proximity::isOn);
+		this.stereo.visibleWhen(this.proximity::isOn);
 		listen(KeyEvent.class, this::onKey);
 		listen(Render2DEvent.class, e -> {
 			drawCallBar(e.getWidth());
@@ -134,6 +145,22 @@ public class SocialModule extends Module {
 		return instance == null || instance.calls.isOn();
 	}
 
+	static boolean proximityOn() {
+		return instance == null || instance.proximity.isOn();
+	}
+
+	static float hearingDistance() {
+		return instance == null ? 32.0F : instance.hearing.getFloat();
+	}
+
+	static boolean hearElsewhere() {
+		return instance == null || instance.elsewhere.isOn();
+	}
+
+	static boolean stereoVoice() {
+		return instance == null || instance.stereo.isOn();
+	}
+
 	static boolean partyVoiceOn() {
 		return instance == null || instance.partyVoice.isOn();
 	}
@@ -202,11 +229,13 @@ public class SocialModule extends Module {
 		FontRenderer font = this.mc.fontRendererObj;
 		float y = screenH / 2.0F - who.size() * 7;
 		for (String name : who) {
-			float w = font.getStringWidth(name) + 22;
+			boolean far = !name.equalsIgnoreCase(Party.me()) && ProximityVoice.volumeOf(name) < 0.03F; // (too far away to hear)
+			String label = far ? name + "  (far)" : name;
+			float w = font.getStringWidth(label) + 22;
 			RenderUtil.roundedRect(2, y, w, 13, 6.5F, 0xB00E1218);
-			RenderUtil.roundedRect(3.5F, y + 1.5F, 10, 10, 2.5F, 0xFF22C55E);
+			RenderUtil.roundedRect(3.5F, y + 1.5F, 10, 10, 2.5F, far ? 0xFF4B5563 : 0xFF22C55E);
 			Social.drawHead(name, 4.5F, y + 2.5F, 8);
-			font.drawString(name, 17, y + 3, 0xFFE5E7EB, false);
+			font.drawString(label, 17, y + 3, far ? 0xFF8B949E : 0xFFE5E7EB, false);
 			y += 15;
 		}
 	}

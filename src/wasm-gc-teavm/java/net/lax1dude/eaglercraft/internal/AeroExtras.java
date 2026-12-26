@@ -126,6 +126,13 @@ public class AeroExtras {
 		return false;
 	}
 
+	public static String deviceInfo() {
+		return "computer|||0";
+	}
+
+	public static void partyVolume(String name, float vol, float pan) {
+	}
+
 	// ---------------- calls (voice and screen sharing): browser only ----------------
 
 	public static void callsInstall(String code) {

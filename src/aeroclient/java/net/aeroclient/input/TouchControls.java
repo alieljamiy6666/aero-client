@@ -40,6 +40,13 @@ public final class TouchControls {
 	/** The word shown under each button. */
 	private static final String[] LABELS = { "Jump", "Sneak", "Use", "Attack", "Pause", "Items", "Chat", "View", "Mods", "Emote" };
 	private static final float[] bx = new float[COUNT], by = new float[COUNT], br = new float[COUNT];
+	/** Your own layout: for each button (and the stick, last) where its middle is (part of the screen across and down) and
+	 * its size (1 = normal); -1 across means it's where it normally is. */
+	public static final int STICK_PART = COUNT, PARTS = COUNT + 1;
+	private static final float[][] custom = new float[PARTS][];
+	/** Where the stick waits (the faint circle), and which side of the screen it works on. */
+	private static float hintX, hintY;
+	private static boolean stickLeft = true;
 	private static final int[] holder = new int[COUNT];
 
 	private static final Icon JUMP_ICON = Icon.of("...#...", "..###..", ".#####.", "#######", "..###..", "..###..", "..###..");
@@ -118,6 +125,101 @@ public final class TouchControls {
 			by[top[i]] = m * 0.6F + r;
 		}
 		stickR = s * 1.25F;
+		hintX = stickR + s * 0.6F;
+		hintY = sh - stickR - s * 0.6F;
+		// your own layout (Edit Button Layout)
+		for (int b = 0; b < PARTS; b++) {
+			float[] c = custom[b];
+			if (c == null || c[0] < 0) {
+				continue;
+			}
+			float scale = Math.max(0.5F, Math.min(2.0F, c[2]));
+			if (b == STICK_PART) {
+				stickR *= scale;
+				hintX = Math.max(stickR + 2, Math.min(sw - stickR - 2, c[0] * sw));
+				hintY = Math.max(stickR + 2, Math.min(sh - stickR - 2, c[1] * sh));
+			} else {
+				br[b] *= scale;
+				bx[b] = Math.max(br[b] + 1, Math.min(sw - br[b] - 1, c[0] * sw));
+				by[b] = Math.max(br[b] + 1, Math.min(sh - br[b] - 1, c[1] * sh));
+			}
+		}
+		stickLeft = hintX < sw / 2;
+	}
+
+	// ---------------- your own layout ----------------
+
+	/** The layout as text (for saving): "b:x,y,size;..." for the parts you moved. */
+	public static String layoutText() {
+		StringBuilder out = new StringBuilder();
+		for (int b = 0; b < PARTS; b++) {
+			float[] c = custom[b];
+			if (c != null && c[0] >= 0) {
+				if (out.length() > 0) {
+					out.append(';');
+				}
+				out.append(b).append(':').append(Math.round(c[0] * 1000) / 1000.0F).append(',').append(Math.round(c[1] * 1000) / 1000.0F)
+						.append(',').append(Math.round(c[2] * 100) / 100.0F);
+			}
+		}
+		return out.toString();
+	}
+
+	/** Reads a saved layout (anything it can't read is left where it normally is). */
+	public static void setLayoutText(String text) {
+		for (int b = 0; b < PARTS; b++) {
+			custom[b] = null;
+		}
+		if (text == null || text.isEmpty()) {
+			return;
+		}
+		for (String part : text.split(";")) {
+			try {
+				int colon = part.indexOf(':');
+				String[] v = part.substring(colon + 1).split(",");
+				int b = Integer.parseInt(part.substring(0, colon).trim());
+				if (b >= 0 && b < PARTS && v.length == 3) {
+					float x = Float.parseFloat(v[0]), y = Float.parseFloat(v[1]), size = Float.parseFloat(v[2]);
+					if (x >= 0 && x <= 1 && y >= 0 && y <= 1 && size >= 0.5F && size <= 2.0F) {
+						custom[b] = new float[] { x, y, size };
+					}
+				}
+			} catch (RuntimeException e) {
+				// (skip a part that doesn't read)
+			}
+		}
+	}
+
+	/** The layout editor: how many parts there are, and each one's place and size right now (GUI units). */
+	public static float[] part(int b) {
+		layout(Minecraft.getMinecraft());
+		return b == STICK_PART ? new float[] { hintX, hintY, stickR } : new float[] { bx[b], by[b], br[b] };
+	}
+
+	public static String partName(int b) {
+		return b == STICK_PART ? "Move Stick" : LABELS[b];
+	}
+
+	/** The size you picked for a part (1 = normal). */
+	public static float partSize(int b) {
+		return custom[b] != null && custom[b][0] >= 0 ? custom[b][2] : 1.0F;
+	}
+
+	/** Puts a part here (GUI units) at this size. */
+	public static void movePart(int b, float x, float y, float size) {
+		Minecraft mc = Minecraft.getMinecraft();
+		layout(mc);
+		custom[b] = new float[] { Math.max(0, Math.min(1, x / sw)), Math.max(0, Math.min(1, y / sh)), Math.max(0.5F, Math.min(2.0F, size)) };
+	}
+
+	public static void resetPart(int b) {
+		custom[b] = null;
+	}
+
+	public static void resetLayout() {
+		for (int b = 0; b < PARTS; b++) {
+			custom[b] = null;
+		}
 	}
 
 	// ---------------- touches ----------------
@@ -176,10 +278,10 @@ public final class TouchControls {
 				return;
 			}
 			// the stick (left side), or looking
-			if (!stickOn && x < sw * 0.45F && y > sh * 0.3F) {
+			if (!stickOn && (stickLeft ? x < sw * 0.45F : x > sw * 0.55F) && y > sh * 0.3F) {
 				role[f] = STICK;
 				stickOn = true;
-				stickCX = Math.max(stickR + 4, Math.min(sw * 0.45F, x));
+				stickCX = stickLeft ? Math.max(stickR + 4, Math.min(sw * 0.45F, x)) : Math.max(sw * 0.55F, Math.min(sw - stickR - 4, x));
 				stickCY = Math.max(sh * 0.3F, Math.min(sh - stickR - 4, y));
 				stickVX = stickVY = 0;
 				return;
@@ -426,23 +528,51 @@ public final class TouchControls {
 		layout(mc);
 		GlStateManager.disableDepth();
 		GlStateManager.enableBlend();
-		int a = (int) (255 * Math.max(0.15F, Math.min(1.0F, opacity)));
+		drawParts(mc, -1, false);
+		drawTip(mc);
+		if (mc.displayHeight > mc.displayWidth) { // held upright: a hint to turn it
+			String t = "Turn your device sideways for more room";
+			int tw = mc.fontRendererObj.getStringWidth(t);
+			RenderUtil.roundedRect(sw / 2 - tw / 2 - 6, sh * 0.28F, tw + 12, 13, 6, 0xAA101318);
+			TextUtil.drawCentered(mc.fontRendererObj, t, sw / 2, sh * 0.28F + 3, Theme.text);
+		}
+		GlStateManager.enableDepth();
+	}
+
+	/** The layout editor: draws every button and the stick where they are (the picked one stands out). */
+	public static void drawForEditor(int picked) {
+		Minecraft mc = Minecraft.getMinecraft();
+		layout(mc);
+		GlStateManager.disableDepth();
+		GlStateManager.enableBlend();
+		drawParts(mc, picked, true);
+		GlStateManager.enableDepth();
+	}
+
+	private static void drawParts(Minecraft mc, int picked, boolean editing) {
+		int a = (int) (255 * Math.max(editing ? 0.75F : 0.15F, Math.min(1.0F, opacity)));
 		int fill = (a * 2 / 3) << 24 | 0x101318, edge = (a / 2) << 24 | 0xFFFFFF, iconCol = Math.min(255, a + 60) << 24 | 0xFFFFFF;
 		int on = Theme.withAlpha(Theme.accent, Math.min(1.0F, opacity + 0.2F));
 		// the stick: where it is, or a faint hint where it can go
-		if (stickOn) {
+		if (stickOn && !editing) {
 			RenderUtil.circle(stickCX, stickCY, stickR + 1, edge);
 			RenderUtil.circle(stickCX, stickCY, stickR, fill);
 			float kx = stickCX + stickVX * stickR * 0.75F, ky = stickCY + stickVY * stickR * 0.75F;
 			RenderUtil.circle(kx, ky, stickR * 0.45F, sprinting ? on : iconCol);
 		} else {
-			float hx = stickR + s * 0.6F, hy = sh - stickR - s * 0.6F;
-			RenderUtil.circle(hx, hy, stickR, (a / 4) << 24 | 0x101318);
+			float hx = hintX, hy = hintY;
+			if (picked == STICK_PART) {
+				RenderUtil.circle(hx, hy, stickR + 2.5F, Theme.accent);
+			}
+			RenderUtil.circle(hx, hy, stickR, (editing ? a / 2 : a / 4) << 24 | 0x101318);
 			RenderUtil.circle(hx, hy, stickR * 0.45F, (a / 3) << 24 | 0xFFFFFF);
 		}
 		Icon[] icons = { JUMP_ICON, SNEAK_ICON, HAND, SWORD, PAUSE_ICON, CHEST, PixelIcons.CHAT, PixelIcons.EYE, PixelIcons.GEAR, SMILE };
 		for (int b = 0; b < COUNT; b++) {
-			boolean pressed = holder[b] >= 0 || (b == SNEAK && sneakOn) || (b == ATTACK && mining);
+			boolean pressed = !editing && (holder[b] >= 0 || (b == SNEAK && sneakOn) || (b == ATTACK && mining));
+			if (b == picked) {
+				RenderUtil.circle(bx[b], by[b], br[b] + 2.5F, Theme.accent);
+			}
 			RenderUtil.circle(bx[b], by[b], br[b] + 1, edge);
 			RenderUtil.circle(bx[b], by[b], br[b], pressed ? on : fill);
 			boolean big = b <= ATTACK;
@@ -455,18 +585,10 @@ public final class TouchControls {
 				label(mc, LABELS[b], bx[b], ly, pressed && big ? 0xFF0B1220 : 0xFFFFFFFF, big ? 0.75F : 0.7F, !big || !pressed);
 			}
 		}
-		if (labels && !stickOn) {
-			float hx = stickR + s * 0.6F, hy = sh - stickR - s * 0.6F;
+		if ((labels || editing) && (!stickOn || editing)) {
+			float hx = hintX, hy = hintY;
 			label(mc, "Move", hx, hy + stickR * 0.55F, 0xDDFFFFFF, 0.75F, true);
 		}
-		drawTip(mc);
-		if (mc.displayHeight > mc.displayWidth) { // held upright: a hint to turn it
-			String t = "Turn your device sideways for more room";
-			int tw = mc.fontRendererObj.getStringWidth(t);
-			RenderUtil.roundedRect(sw / 2 - tw / 2 - 6, sh * 0.28F, tw + 12, 13, 6, 0xAA101318);
-			TextUtil.drawCentered(mc.fontRendererObj, t, sw / 2, sh * 0.28F + 3, Theme.text);
-		}
-		GlStateManager.enableDepth();
 	}
 
 	/** A small word, centered at x (y is the top). */
@@ -500,8 +622,11 @@ public final class TouchControls {
 		if (age > 9000L) {
 			return;
 		}
-		String[] lines = { "Touch controls", "Left side: move (push all the way to run)", "Drag anywhere else: look around",
-				"Tap: use or place  -  Hold still: break", "Tap a hotbar slot to pick it, hold it to drop" };
+		String[] dev = net.lax1dude.eaglercraft.internal.AeroExtras.deviceInfo().split("\\|");
+		String title = dev.length > 2 && !"computer".equals(dev[0]) && !dev[2].isEmpty() ? "Touch controls on your " + dev[2] : "Touch controls";
+		String[] lines = { title, "Left side: move (push all the way to run)", "Drag anywhere else: look around",
+				"Tap: use or place  -  Hold still: break", "Tap a hotbar slot to pick it, hold it to drop",
+				"Move the buttons: Mods, Touch Controls, Edit Button Layout" };
 		float w = 0;
 		for (String l : lines) {
 			w = Math.max(w, mc.fontRendererObj.getStringWidth(l));

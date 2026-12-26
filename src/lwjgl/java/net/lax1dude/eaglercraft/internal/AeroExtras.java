@@ -175,6 +175,20 @@ public class AeroExtras {
 		return false;
 	}
 
+	/** Self-test: pretend to be this device ("kind|maker|name|home"). */
+	public static String testDevice = null;
+
+	public static String deviceInfo() {
+		return testDevice != null ? testDevice : "computer|||0";
+	}
+
+	/** Self-test: the last volume given to each party friend ({volume, pan}). */
+	public static final java.util.Map<String, float[]> testVolumes = new java.util.HashMap<>();
+
+	public static void partyVolume(String name, float vol, float pan) {
+		testVolumes.put(name, new float[] { vol, pan });
+	}
+
 	// ---------------- calls (voice and screen sharing): browser only ----------------
 
 	public static void callsInstall(String code) {

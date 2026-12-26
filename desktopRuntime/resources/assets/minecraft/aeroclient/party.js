@@ -424,6 +424,31 @@
 		noMic: function () {
 			return !!(voice && voice.noMic);
 		},
+		/** Proximity voice: how loud one person is (0 to 1) and from where (-1 left to 1 right). */
+		volume: function (name, vol, side) {
+			if (!voice) {
+				return;
+			}
+			var p = voice.peers[name];
+			if (!p) {
+				var low = String(name).toLowerCase();
+				for (var k in voice.peers) {
+					if (k.toLowerCase() === low) {
+						p = voice.peers[k];
+					}
+				}
+			}
+			if (!p) {
+				return;
+			}
+			if (voice.net) {
+				if (p.setVolume) {
+					p.setVolume(vol, side);
+				}
+			} else if (p.audio) {
+				try { p.audio.volume = Math.max(0, Math.min(1, Number(vol) || 0)); } catch (e) {} // (no left/right here)
+			}
+		},
 		/** Names (JSON list) of the people connected to, so the game can show who it can hear. */
 		connected: function () {
 			var out = [];

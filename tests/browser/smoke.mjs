@@ -816,7 +816,7 @@ async function phoneTest(browser, name) {
       viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
       userAgent: iphone
         ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
-        : 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+        : 'Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', // a Samsung Galaxy
     });
   } catch (e) {
     return 'phone: could not start (' + e.message.split('\n')[0].slice(0, 60) + ')';
@@ -835,14 +835,23 @@ async function phoneTest(browser, name) {
   const out = [];
   try {
     await page.goto(URL, { waitUntil: 'load', timeout: 120000 });
-    await sleep(5000);
-    const start = await page.$('._eaglercraftX_mobile_launch_client');
+    // the start screen: it must fit the screen, and tapping its button must start the game (it once did nothing)
+    const start = await page.waitForSelector('._eaglercraftX_mobile_launch_client', { timeout: 90000 }).catch(() => null);
     if (start) {
+      const box = await start.boundingBox();
+      if (!box || box.x < 0 || box.y < 0 || box.x + box.width > 844 || box.y + box.height > 390) {
+        out.push('PHONE PROBLEM: the start button is off the screen');
+      }
       await start.tap();
-      out.push('phone start screen tapped');
+      const gone = await page.waitForSelector('._eaglercraftX_mobile_press_any_key', { state: 'detached', timeout: 20000 }).then(() => true).catch(() => false);
+      out.push(gone ? 'phone start screen tapped and gone' : 'PHONE PROBLEM: the start screen stayed after tapping Start');
     } else {
+      out.push('PHONE PROBLEM: no start screen');
       await page.touchscreen.tap(422, 195);
     }
+    const want = iphone ? 'phone|Apple|iPhone' : 'phone|Samsung|Samsung Galaxy phone';
+    out.push(logs.some((l) => l.includes('Aero Client device: ' + want)) ? 'found ' + want.split('|')[2]
+      : 'PHONE PROBLEM: device not found as ' + want + ' (' + (logs.find((l) => l.includes('Aero Client device:')) || 'no device line') + ')');
     const loaded = await waitForLog(logs, /Aero Client .* loaded/, 150000);
     out.push(loaded ? 'loaded' : 'PHONE PROBLEM: did not load');
     await sleep(6000);

@@ -2,7 +2,12 @@
 <html lang="en" style="background:#0b0f15">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aero Client">
+<link rel="apple-touch-icon" href="emblem.png">
 <title>Aero Client</title>
 <meta name="description" content="Aero Client: a fast, fair-play Eaglercraft client for your browser. Pick a version and play.">
 <meta property="og:title" content="Aero Client">
@@ -706,7 +711,91 @@ button:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+/* ---------------- phones and tablets: the setup fits the screen and its Next button always shows ---------------- */
+@supports (height: 100dvh) {
+	.setup-card, .setup-main { max-height: calc(100dvh - 36px); }
+	.setup-main { min-height: min(540px, calc(100dvh - 36px)); }
+}
+@media (max-width: 860px), (max-height: 560px) {
+	#setup { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+	.setup-card { display: flex; flex-direction: column; max-height: calc(100vh - 16px); }
+	.setup-main { flex: 1 1 auto; min-height: 0; max-height: none; }
+	.setup-foot { position: sticky; bottom: -16px; margin-bottom: -16px; padding-bottom: 16px; z-index: 2;
+		background: linear-gradient(180deg, rgba(10, 15, 24, 0.88), rgba(10, 15, 24, 0.98) 35%); }
+	:root.light .setup-foot { background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.98) 35%); }
+}
+@supports (height: 100dvh) {
+	@media (max-width: 860px), (max-height: 560px) { .setup-card { max-height: calc(100dvh - 16px); } }
+}
+@media (max-height: 560px) {
+	.showcase { display: none; } /* phones held sideways: room for the setup itself */
+	.setup-main { padding: 14px 18px 16px; }
+	.setup-main h2 { font-size: 22px; margin: 6px 0 10px; }
+	.setup-main .lead { margin-bottom: 10px; }
+}
+/* the device you're on (found when the page opens): touch screens don't need the keyboard hints */
+.devline { display: none; margin-top: 12px; max-width: 520px; color: var(--faded); font-size: 14px; position: relative; }
+.devline b { color: var(--text); }
+.devline .tipline { display: block; margin-top: 4px; color: var(--dim); font-size: 13px; }
+:root.dev-touch .devline { display: block; }
+:root.dev-touch .hero .keys { display: none; }
+:root.dev-phone .page, :root.dev-tablet .page { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
 </style>
+<script>
+/* Which device this is: a phone or a tablet (iPhone, iPad, Samsung Galaxy, Pixel, other Android, Fire), or a computer.
+   The game finds the same thing on its own; this page uses it for its own hints. */
+window.aeroDeviceInfo = function () {
+var userAgentText = navigator.userAgent || "";
+var touchPointCount = navigator.maxTouchPoints || 0;
+var modelText = String(window.__aeroDeviceModel || "");
+var isIPhone = /iPhone|iPod/.test(userAgentText);
+var isIPad = /iPad/.test(userAgentText) || (/Macintosh/.test(userAgentText) && touchPointCount > 1);
+var isAndroid = /Android/i.test(userAgentText);
+var isSamsung = /SamsungBrowser|SAMSUNG|; SM-[A-Z0-9]/i.test(userAgentText) || /^SM-/i.test(modelText);
+var isFire = /Silk\/|; KF[A-Z]{2,5}[ ;)]/.test(userAgentText);
+var isChromebook = /CrOS/.test(userAgentText);
+var coarsePointer = false;
+try { coarsePointer = window.matchMedia("(pointer: coarse)").matches; } catch (mediaErr) { }
+var shortSide = Math.min(window.screen ? window.screen.width : 0, window.screen ? window.screen.height : 0);
+var deviceKind = "computer";
+if (isIPhone) { deviceKind = "phone"; }
+else if (isIPad || isFire) { deviceKind = "tablet"; }
+else if (isAndroid) { deviceKind = /Mobile/i.test(userAgentText) ? "phone" : "tablet"; }
+else if (!isChromebook && coarsePointer && touchPointCount > 0) { deviceKind = shortSide >= 600 ? "tablet" : "phone"; }
+var deviceMaker = (isIPhone || isIPad) ? "Apple" : isSamsung ? "Samsung" : isFire ? "Amazon" : /Pixel/.test(userAgentText + modelText) ? "Google" : isAndroid ? "Android" : isChromebook ? "Chromebook" : "";
+var deviceName = isIPhone ? "iPhone" : isIPad ? "iPad" : isFire ? "Fire tablet"
+	: isSamsung ? (deviceKind === "tablet" ? "Samsung Galaxy tablet" : "Samsung Galaxy phone")
+	: deviceMaker === "Google" ? (deviceKind === "tablet" ? "Pixel tablet" : "Pixel phone")
+	: isAndroid ? (deviceKind === "tablet" ? "Android tablet" : "Android phone")
+	: isChromebook ? "Chromebook" : deviceKind === "computer" ? "computer" : deviceKind;
+var homeScreen = false;
+try { homeScreen = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches; } catch (standaloneErr) { }
+return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "1" : "0");
+};
+(function () {
+	function apply() {
+		var parts = String(window.aeroDeviceInfo()).split("|");
+		window.AERO_DEVICE = { kind: parts[0], maker: parts[1], name: parts[2], home: parts[3] === "1" };
+		var root = document.documentElement, kind = parts[0];
+		["dev-phone", "dev-tablet", "dev-computer", "dev-touch", "dev-apple", "dev-samsung", "dev-android"].forEach(function (c) { root.classList.remove(c); });
+		root.classList.add("dev-" + kind);
+		if (kind !== "computer") root.classList.add("dev-touch");
+		if (parts[1] === "Apple") root.classList.add("dev-apple");
+		if (parts[1] === "Samsung") root.classList.add("dev-samsung");
+		if (/Android|Samsung|Google|Amazon/.test(parts[1])) root.classList.add("dev-android");
+		if (typeof window.aeroDeviceChanged === "function") window.aeroDeviceChanged();
+	}
+	apply();
+	// Chrome on Android hides the phone's model from the page unless asked (a Samsung phone looks like any Android phone)
+	try {
+		if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+			navigator.userAgentData.getHighEntropyValues(["model"]).then(function (v) {
+				if (v && v.model) { window.__aeroDeviceModel = v.model; apply(); }
+			}).catch(function () {});
+		}
+	} catch (e) {}
+})();
+</script>
 <!--AERO_HEAD-->
 </head>
 <body>
@@ -890,6 +979,7 @@ button:disabled { cursor: default; }
 					</div>
 					<div class="note" id="h-note"></div>
 					<div class="keys"><kbd>Enter</kbd> to launch &middot; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to pick a version</div>
+					<div class="devline" id="h-dev"></div>
 				</div>
 				<aside class="side" id="h-side">
 					<div class="panel scard" id="side-me"></div>
@@ -1057,6 +1147,21 @@ button:disabled { cursor: default; }
 	var BOOT = (DATA && DATA.boot) || "web";
 	var versions = [], modules = [], build = { version: "", news: [] }, sizes = {};
 	var selected = 0, finished = false, launching = false;
+
+	// ---------------- the device you're on (phones and tablets get their own hint) ----------------
+	function showDevice() {
+		var d = window.AERO_DEVICE, el = $("h-dev");
+		if (!el || !d || d.kind === "computer") return;
+		var html = "<b>Playing on your " + d.name.replace(/[<>&"]/g, "") + ".</b> Touch controls are ready: a stick to move, drag to look, tap to use.";
+		if (d.maker === "Apple" && d.kind === "phone" && !d.home) {
+			html += '<span class="tipline">For full screen: tap Share, then Add to Home Screen, and open Aero Client from there.</span>';
+		} else if (d.kind !== "computer") {
+			html += '<span class="tipline">It plays in full screen. Turn your ' + (d.kind === "tablet" ? "tablet" : "phone") + " sideways for the best view.</span>";
+		}
+		el.innerHTML = html;
+	}
+	window.aeroDeviceChanged = showDevice;
+	showDevice();
 
 	// ---------------- storage ----------------
 	function store(k, v) {

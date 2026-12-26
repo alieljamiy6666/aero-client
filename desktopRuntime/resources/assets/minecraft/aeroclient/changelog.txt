@@ -2,6 +2,15 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.2.0 | Phones, button layout, proximity voice
+x Phones and tablets: the Start button works now (it did nothing before)
+x The phone start screen is dark, readable and fits any screen
++ Finds your iPhone, iPad, Samsung Galaxy, Pixel or Android tablet and adjusts
++ Android goes full screen and sideways when you tap Start
++ Edit Button Layout: move and resize every touch button and the stick
++ Proximity voice: party friends sound quieter farther away, from their side
+* Touch button size Auto: smaller on tablets
+
 # 4.1.1 | Bug fixes
 x Dragging a keyframe past another one no longer deletes it
 x Hidden side panel buttons can't be clicked by accident anymore

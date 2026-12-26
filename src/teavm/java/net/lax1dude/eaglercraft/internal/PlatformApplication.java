@@ -322,20 +322,29 @@ public class PlatformApplication {
 			final HTMLElement element = fileChooserMobileElement = doc.createElement("div");
 			element.getClassList().add("_eaglercraftX_mobile_file_chooser_popup");
 			CSSStyleDeclaration decl = element.getStyle();
-			decl.setProperty("position", "absolute");
-			decl.setProperty("background-color", "white");
-			decl.setProperty("font-family", "sans-serif");
-			decl.setProperty("top", "10%");
-			decl.setProperty("left", "10%");
-			decl.setProperty("right", "10%");
-			decl.setProperty("border", "5px double black");
-			decl.setProperty("padding", "15px");
+			// Aero Client: dark like the rest of Aero, readable, and it fits any phone (was white with invisible text)
+			decl.setProperty("position", "fixed");
+			decl.setProperty("background-color", "#0e1520");
+			decl.setProperty("color", "#eaf2fc");
+			decl.setProperty("font-family", "system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif");
+			decl.setProperty("left", "50%");
+			decl.setProperty("top", "50%");
+			decl.setProperty("transform", "translate(-50%,-50%)");
+			decl.setProperty("width", "min(460px,calc(100vw - 24px))");
+			decl.setProperty("max-height", "calc(100vh - 24px)");
+			decl.setProperty("overflow", "auto");
+			decl.setProperty("box-sizing", "border-box");
+			decl.setProperty("border", "1px solid rgba(148,180,220,0.3)");
+			decl.setProperty("border-radius", "16px");
+			decl.setProperty("box-shadow", "0 20px 60px rgba(0,0,0,0.6)");
+			decl.setProperty("padding", "16px 18px");
 			decl.setProperty("text-align", "left");
-			decl.setProperty("font-size", "20px");
+			decl.setProperty("font-size", "16px");
 			decl.setProperty("user-select", "none");
-			decl.setProperty("z-index", "150");
+			decl.setProperty("z-index", "2147483000");
 			final HTMLElement fileChooserTitle = doc.createElement("h3");
-			fileChooserTitle.appendChild(doc.createTextNode("File Chooser"));
+			fileChooserTitle.getStyle().setProperty("margin", "0 0 10px");
+			fileChooserTitle.appendChild(doc.createTextNode("Pick a file"));
 			element.appendChild(fileChooserTitle);
 			final HTMLElement inputElementContainer = doc.createElement("p");
 			final HTMLInputElement inputElement = fileChooserElement = (HTMLInputElement) doc.createElement("input");
@@ -351,7 +360,7 @@ public class PlatformApplication {
 			final HTMLElement fileChooserButtons = doc.createElement("p");
 			final HTMLElement fileChooserButtonCancel = doc.createElement("button");
 			fileChooserButtonCancel.getClassList().add("_eaglercraftX_mobile_file_chooser_btn_cancel");
-			fileChooserButtonCancel.getStyle().setProperty("font-size", "1.0em");
+			fileChooserButtonCancel.setAttribute("style", "padding:10px 18px;border-radius:12px;border:1px solid rgba(148,180,220,0.3);font:700 16px system-ui,sans-serif;margin-right:8px;background:#1b2433;color:#eaf2fc;"); // Aero Client: big enough to tap
 			fileChooserButtonCancel.addEventListener("click", new EventListener<Event>() {
 				@Override
 				public void handleEvent(Event evt) {
@@ -367,8 +376,7 @@ public class PlatformApplication {
 			fileChooserButtons.appendChild(doc.createTextNode(" "));
 			final HTMLElement fileChooserButtonDone = doc.createElement("button");
 			fileChooserButtonDone.getClassList().add("_eaglercraftX_mobile_file_chooser_btn_done");
-			fileChooserButtonDone.getStyle().setProperty("font-size", "1.0em");
-			fileChooserButtonDone.getStyle().setProperty("font-weight", "bold");
+			fileChooserButtonDone.setAttribute("style", "padding:10px 18px;border-radius:12px;border:1px solid rgba(148,180,220,0.3);font:700 16px system-ui,sans-serif;margin-right:8px;background:#38bdf8;color:#04121e;"); // Aero Client: big enough to tap
 			fileChooserButtonDone.addEventListener("click", new EventListener<Event>() {
 				@Override
 				public void handleEvent(Event evt) {
