@@ -974,6 +974,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		}
 
 		net.aeroclient.input.Controller.frame(); // Aero Client: controller support
+		net.aeroclient.input.TouchInput.frame(); // Aero Client: phones and tablets
 		net.aeroclient.replay.ReplayViewer.frame(); // Aero Client: Replays move the ghosts
 
 		if (!this.mc.skipRenderWorld) {
@@ -1074,6 +1075,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			}
 			
 			this.mc.notifRenderer.renderOverlay(j1, k1);
+			net.aeroclient.input.TouchControls.draw(); // Aero Client: the touch buttons
 
 			if (this.mc.currentScreen != null) {
 				GlStateManager.clear(256);

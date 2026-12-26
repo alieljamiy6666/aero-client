@@ -471,6 +471,7 @@ public class GuiTextField extends Gui {
 
 	private void drawTextBox0() { // Aero Client: was drawTextBox
 		if (this.getVisible()) {
+			net.aeroclient.input.TouchInput.fieldDrawn(this.xPosition, this.yPosition, this.width, this.height); // Aero Client
 			if (this.getEnableBackgroundDrawing()) {
 				if (net.aeroclient.gui.AeroButtonStyle.enabled) { // Aero Client: rounded dark box, blue border when typing
 					net.aeroclient.gui.AeroButtonStyle.drawTextFieldBox(this, this.xPosition, this.yPosition, this.width,
@@ -641,6 +642,7 @@ public class GuiTextField extends Gui {
 		}
 
 		this.isFocused = isFocusedIn;
+		net.aeroclient.input.TouchInput.fieldFocused(this, isFocusedIn); // Aero Client: the phone keyboard
 
 		if (Minecraft.getMinecraft().currentScreen != null) {
 			Minecraft.getMinecraft().currentScreen.func_193975_a(isFocusedIn);

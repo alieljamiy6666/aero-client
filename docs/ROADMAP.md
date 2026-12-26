@@ -396,4 +396,4 @@ Then a full bug hunt (3.8.1, 3.8.2: 7 bugs fixed).
 | Version | What | Status |
 | --- | --- | --- |
 | 3.9.0 | Replay Editor in the style of the Flashback mod (our own code and look; Flashback is All Rights Reserved): the game in a box, menu bar, Players / Visuals / Keyframe panel, a timeline with Camera, FOV, Time of Day, Speed and Camera Shake keyframes, In and Out, zoom, the camera path drawn in 3D, undo, video and screenshot export, keyframes saved with replays. Fair play stays: the free camera only in your own worlds; on servers the camera stays within 8 blocks of you and can't see through walls | done |
-| 4.0.0 | Phones and tablets: touch controls (move stick, drag to look, tap and hold to use and break, buttons), the phone keyboard for text, touch menus, and a touch Replay Editor | next |
+| 4.0.0 | Phones and tablets: touch controls (move stick, drag to look, tap and hold to use and break, buttons), the phone keyboard for text, touch menus, and a touch Replay Editor | done |

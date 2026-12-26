@@ -2,6 +2,14 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.0.0 | Phones and tablets
++ Touch Controls: a stick to move, drag to look, tap to use, hold to break
++ Jump, sneak, use, attack, inventory, chat, camera and Aero buttons
++ Touch in every menu: tap, drag to scroll, hold to right-click
++ The phone keyboard opens for chat and text boxes
++ The Replay Editor works with touch: pinch to zoom, fly buttons
+* Touch mode turns on by itself on phones and off when you use a mouse
+
 # 3.9.0 | Replay Editor
 + The Replay Editor: the game in a box, a timeline and a side panel, like Flashback
 + Keyframes for the camera, FOV, time of day, speed and camera shake

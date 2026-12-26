@@ -818,4 +818,110 @@ public class AeroExtras {
 			+ "ad); root.appendChild(crashBox);")
 	public static native void crashBar(org.teavm.jso.dom.html.HTMLElement root, String report);
 
+
+	// ---------------- Aero Client 4.0.0: phones and tablets ----------------
+
+	/** True if this device has a touch screen. */
+	@JSBody(script = "return (\"ontouchstart\" in window) || (typeof navigator.maxTouchPoints === \"number\" && navigator.maxTouchPo"
+			+ "ints > 0);")
+	public static native boolean touchDevice();
+
+	/** True if touch is the main way in (phones and tablets, not laptops with a touch screen). */
+	@JSBody(script = "return !!(window.matchMedia && window.matchMedia(\"(pointer: coarse)\").matches);")
+	public static native boolean touchPrimary();
+
+	/** Starts listening to touches (once) and makes the hidden box the phone keyboard types into. */
+	@JSBody(script = "if (window.__aeroTouch) { return true; } var touchState = { queue: [], typed: \"\", want: 0, rects: [], input:"
+			+ " null, canvasEl: null, lastWant: 0 }; window.__aeroTouch = touchState; var findCanvas = function () { if (touc"
+			+ "hState.canvasEl && touchState.canvasEl.isConnected) { return touchState.canvasEl; } var canvasList = document."
+			+ "getElementsByTagName(\"canvas\"); var bestCanvas = null; var bestArea = 0; for (var canvasIndex = 0; canvasInd"
+			+ "ex < canvasList.length; canvasIndex++) { var oneCanvas = canvasList[canvasIndex]; var oneArea = oneCanvas.widt"
+			+ "h * oneCanvas.height; if (oneArea > bestArea) { bestArea = oneArea; bestCanvas = oneCanvas; } } touchState.can"
+			+ "vasEl = bestCanvas; return bestCanvas; }; var pushTouch = function (touchType, oneTouch) { var gameCanvas = fi"
+			+ "ndCanvas(); if (!gameCanvas) { return null; } var box = gameCanvas.getBoundingClientRect(); var touchX = Math."
+			+ "round((oneTouch.clientX - box.left) * gameCanvas.width / Math.max(1, box.width)); var touchY = Math.round((one"
+			+ "Touch.clientY - box.top) * gameCanvas.height / Math.max(1, box.height)); touchState.queue.push(touchType + \" "
+			+ "\" + oneTouch.identifier + \" \" + touchX + \" \" + touchY); if (touchState.queue.length > 400) { touchState.q"
+			+ "ueue.shift(); } return [touchX, touchY]; }; var focusTyping = function (forceAgain) { var typingInput = touchS"
+			+ "tate.input; if (!typingInput) { return; } if (document.activeElement === typingInput) { if (!forceAgain) { ret"
+			+ "urn; } typingInput.blur(); } try { typingInput.focus({ preventScroll: true }); } catch (focusErr) { } }; var i"
+			+ "nRects = function (pointX, pointY) { for (var rectIndex = 0; rectIndex < touchState.rects.length; rectIndex++)"
+			+ " { var oneRect = touchState.rects[rectIndex]; if (pointX >= oneRect[0] && pointY >= oneRect[1] && pointX < one"
+			+ "Rect[0] + oneRect[2] && pointY < oneRect[1] + oneRect[3]) { return true; } } return false; }; var makeHandler "
+			+ "= function (touchType) { return function (touchEvt) { var gameCanvas = findCanvas(); if (!gameCanvas) { return"
+			+ "; } var touchTarget = touchEvt.target; if (touchTarget === touchState.input) { return; } var onGame = touchTar"
+			+ "get === gameCanvas || touchTarget === document.body || touchTarget === document.documentElement || (touchTarge"
+			+ "t && touchTarget.contains && touchTarget.contains(gameCanvas)); if (!onGame) { return; } if (touchEvt.cancelab"
+			+ "le) { touchEvt.preventDefault(); } for (var touchIndex = 0; touchIndex < touchEvt.changedTouches.length; touch"
+			+ "Index++) { var where = pushTouch(touchType, touchEvt.changedTouches[touchIndex]); if (touchType === 2 && where"
+			+ ") { if (inRects(where[0], where[1])) { focusTyping(true); } else if (touchState.want === 1) { focusTyping(fals"
+			+ "e); } } } }; }; window.addEventListener(\"touchstart\", makeHandler(0), { passive: false }); window.addEventLi"
+			+ "stener(\"touchmove\", makeHandler(1), { passive: false }); window.addEventListener(\"touchend\", makeHandler(2"
+			+ "), { passive: false }); window.addEventListener(\"touchcancel\", makeHandler(3), { passive: false }); var page"
+			+ "Style = document.body.style; pageStyle.touchAction = \"none\"; pageStyle.overscrollBehavior = \"none\"; pageSt"
+			+ "yle.webkitUserSelect = \"none\"; pageStyle.userSelect = \"none\"; pageStyle.webkitTouchCallout = \"none\"; doc"
+			+ "ument.documentElement.style.overscrollBehavior = \"none\"; var typingBox = document.createElement(\"input\"); "
+			+ "typingBox.type = \"text\"; typingBox.setAttribute(\"autocomplete\", \"off\"); typingBox.setAttribute(\"autocor"
+			+ "rect\", \"off\"); typingBox.setAttribute(\"autocapitalize\", \"off\"); typingBox.setAttribute(\"spellcheck\", "
+			+ "\"false\"); typingBox.setAttribute(\"enterkeyhint\", \"send\"); typingBox.setAttribute(\"aria-label\", \"Type "
+			+ "here\"); typingBox.style.cssText = \"position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;font-siz"
+			+ "e:16px;border:0;padding:0;margin:0;z-index:-1;background:transparent;color:transparent;caret-color:transparent"
+			+ ";\"; typingBox.value = \"  \"; var resetBox = function () { typingBox.value = \"  \"; try { typingBox.setSelec"
+			+ "tionRange(2, 2); } catch (selErr) { } }; typingBox.addEventListener(\"input\", function () { var nowValue = ty"
+			+ "pingBox.value; if (nowValue.length < 2) { for (var backIndex = nowValue.length; backIndex < 2; backIndex++) { "
+			+ "touchState.typed += \"\\b\"; } } else if (nowValue.length > 2) { touchState.typed += nowValue.substring(2); } "
+			+ "resetBox(); }); typingBox.addEventListener(\"keydown\", function (keyEvt) { keyEvt.stopPropagation(); if (keyE"
+			+ "vt.keyCode === 13) { keyEvt.preventDefault(); touchState.typed += \"\\n\"; } }); typingBox.addEventListener(\""
+			+ "keyup\", function (keyEvt) { keyEvt.stopPropagation(); }); typingBox.addEventListener(\"keypress\", function ("
+			+ "keyEvt) { keyEvt.stopPropagation(); }); typingBox.addEventListener(\"focus\", resetBox); document.body.appendC"
+			+ "hild(typingBox); touchState.input = typingBox; try { history.pushState({ aeroBack: 1 }, \"\"); window.addEvent"
+			+ "Listener(\"popstate\", function () { touchState.typed += String.fromCharCode(27); history.pushState({ aeroBack"
+			+ ": 1 }, \"\"); }); } catch (historyErr) { } return true;")
+	public static native boolean touchStart();
+
+	/** The touches since last time: "type id x y" (0 start, 1 move, 2 end, 3 cancel; screen pixels), split by ";". */
+	@JSBody(script = "var touchState = window.__aeroTouch; if (!touchState) { return \"\"; } var joinedTouches = touchState.queue.jo"
+			+ "in(\";\"); touchState.queue = []; return joinedTouches;")
+	public static native String touchPoll();
+
+	/** What was typed on the phone keyboard since last time ("\\b" backspace, "\\n" enter). */
+	@JSBody(script = "var touchState = window.__aeroTouch; if (!touchState) { return \"\"; } var typedText = touchState.typed; touch"
+			+ "State.typed = \"\"; return typedText;")
+	public static native String phoneKeyPoll();
+
+	/** Shows (1) or hides (0) the phone keyboard; rects are the text boxes on screen ("x,y,w,h;..."), so a tap there opens it. */
+	@JSBody(params = { "wantKeyboard", "rectText" }, script = "var touchState = window.__aeroTouch; if (!touchState || !touchState.input) { return; } touchState.want = wantK"
+			+ "eyboard; var rectList = []; if (rectText) { var rectParts = rectText.split(\";\"); for (var partIndex = 0; par"
+			+ "tIndex < rectParts.length; partIndex++) { var rectNums = rectParts[partIndex].split(\",\"); if (rectNums.lengt"
+			+ "h === 4) { rectList.push([Number(rectNums[0]), Number(rectNums[1]), Number(rectNums[2]), Number(rectNums[3])])"
+			+ "; } } } touchState.rects = rectList; var typingFocused = document.activeElement === touchState.input; if (want"
+			+ "Keyboard === 0 && typingFocused) { touchState.input.blur(); } else if (wantKeyboard === 1 && !typingFocused &&"
+			+ " touchState.lastWant === 0) { try { touchState.input.focus({ preventScroll: true }); } catch (focusErr) { } } "
+			+ "touchState.lastWant = wantKeyboard;")
+	public static native void phoneKeyboard(int wantKeyboard, String rectText);
+
+	/** A pretend mouse event (x, y from the top left in screen pixels; type 0 move, 1 down, 2 up, 3 wheel). */
+	public static void touchMouse(int x, int y, int button, int type, float wheel) {
+		PlatformInput.aeroInjectMouse(x, y, button, type, wheel);
+	}
+
+	/** A key from the phone keyboard. */
+	public static void touchKey(int eagKey, char c) {
+		PlatformInput.aeroInjectKey(eagKey, c);
+	}
+
+	/** Touch mode: no pointer lock needed. */
+	public static void touchMode(boolean on) {
+		PlatformInput.aeroSetTouchMode(on);
+	}
+
+	/** False again once a real mouse is clicked. */
+	public static boolean touchModeOn() {
+		return PlatformInput.aeroTouchMode();
+	}
+
+	/** True for phones and tablets, going by the browser. */
+	public static boolean likelyMobile() {
+		return PlatformInput.aeroLikelyMobile();
+	}
 }

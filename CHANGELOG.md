@@ -13,6 +13,46 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.0.0] - 2026-12-25
+
+Phones and tablets: Aero Client can now be played with a touch screen.
+
+### Added
+- **Touch Controls** (on by default; Utility in the mods menu). While
+  playing on a phone or tablet:
+  - a **stick** on the left that appears where your thumb goes down (push it
+    all the way forward to sprint);
+  - **drag** anywhere else to look; a **quick tap** uses or places (or hits
+    the mob or player you're looking at); **hold still** to break;
+  - **Jump**, **Sneak** (tap to turn it on and off; held while flying to go
+    down), **Use** (eat, bows, shields) and **Attack** buttons;
+  - **Pause**, **Inventory**, **Chat**, **Camera view** and the **Aero menu**
+    along the top;
+  - tap a **hotbar** slot to pick it, hold it to drop the item.
+  Settings: when the buttons show, their size, look speed, opacity and Tap to
+  Use.
+- **Touch in every menu**: tap to click, drag up and down to scroll, drag
+  sideways for sliders, hold for half a second to right-click, and drag
+  items in the inventory.
+- **The phone keyboard** opens by itself for chat, signs and text boxes, and
+  types into the game (Enter sends).
+- **The Replay Editor on touch screens**: drag the playhead and keyframes,
+  pinch the timeline to zoom, drag the game to look, and buttons to fly the
+  free camera.
+- The phone's **back button** works like Esc (pause, close a menu) instead
+  of leaving the game.
+- A friendlier phone start screen ("Start Aero Client").
+- Touch mode turns on by itself on phones and tablets (or with the first
+  touch on a laptop's touch screen) and off again when you click a real
+  mouse, so nothing changes for keyboard and mouse players.
+
+### Tests
+- A new self-test plays with pretend touches: walking, looking, jumping,
+  sneaking, the hotbar, breaking and placing, chat with the phone keyboard,
+  menus and the Replay Editor.
+- The browser test now also opens the game as an Android phone (Chrome) and
+  an iPhone (WebKit), taps around and checks every touch is read.
+
 ## [3.9.0] - 2026-12-25
 
 The Replay Editor, in the style of the Flashback mod (all our own code and

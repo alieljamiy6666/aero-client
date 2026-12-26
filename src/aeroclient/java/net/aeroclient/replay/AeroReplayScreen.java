@@ -30,7 +30,7 @@ import net.minecraft.client.gui.GuiScreen;
  * Fair play: the free camera only flies in your own worlds; on servers the camera stays near you and can't see
  * through walls, keyframes or not.
  */
-public class AeroReplayScreen extends GuiScreen {
+public class AeroReplayScreen extends GuiScreen implements net.aeroclient.input.TouchDirect, net.aeroclient.input.TouchPinch {
 
 	private static final float[] SPEEDS = { 0.25F, 0.5F, 1.0F, 2.0F, 4.0F };
 	private static final Icon START = Icon.of("#.....#", "#....##", "#...###", "#..####", "#...###", "#....##", "#.....#");
@@ -50,13 +50,14 @@ public class AeroReplayScreen extends GuiScreen {
 	private double viewStart, viewLen = -1;
 
 	// what the mouse is doing
-	private static final int NONE = 0, LOOK = 1, PLAYHEAD = 2, KEY = 3, SCROLLBAR = 4, SLIDER = 5;
+	private static final int NONE = 0, LOOK = 1, PLAYHEAD = 2, KEY = 3, SCROLLBAR = 4, SLIDER = 5, HOLD = 6;
 	private int drag = NONE;
 	private int lastX, lastY;
 	private Key dragKey;
 	private int dragKind, dragFromTick;
 	private boolean dragMoved;
-	private Zone dragZone;
+	private Zone dragZone, holdZone;
+	private float frameDt;
 	private long lastKeyClick;
 	private Key lastKeyClicked;
 
@@ -81,6 +82,7 @@ public class AeroReplayScreen extends GuiScreen {
 		final Runnable click;
 		final DoubleConsumer drag; // sliders: gets the mouse x
 		final String tip;
+		Runnable hold; // touch buttons that act for as long as they're held
 
 		Zone(float x0, float y0, float x1, float y1, Runnable click, DoubleConsumer drag, String tip) {
 			this.x0 = x0;
@@ -298,7 +300,15 @@ public class AeroReplayScreen extends GuiScreen {
 			return;
 		}
 		if (mode == ReplayViewer.CAM_FREE) {
-			ReplayViewer.setFreePose(ReplayViewer.currentPose()); // start where the camera is now
+			double[] pose = ReplayViewer.currentPose(); // start where the camera is now
+			if (ReplayViewer.camera() == ReplayViewer.CAM_YOU && !ReplayViewer.pathDriving()) {
+				// (from your own eyes: step back a little, or the camera starts inside your head)
+				double yaw = Math.toRadians(pose[3]), pitch = Math.toRadians(pose[4]);
+				pose[0] += Math.sin(yaw) * Math.cos(pitch) * 2.5D;
+				pose[1] += Math.sin(pitch) * 2.5D + 0.4D;
+				pose[2] -= Math.cos(yaw) * Math.cos(pitch) * 2.5D;
+			}
+			ReplayViewer.setFreePose(pose);
 		}
 		ReplayEditor.cameraMovedByHand();
 		ReplayViewer.drivePath(null);
@@ -518,6 +528,11 @@ public class AeroReplayScreen extends GuiScreen {
 			return;
 		}
 		if (z != null) {
+			if (z.hold != null) {
+				this.drag = HOLD;
+				this.holdZone = z;
+				return;
+			}
 			if (z.drag != null) {
 				this.drag = SLIDER;
 				this.dragZone = z;
@@ -660,6 +675,22 @@ public class AeroReplayScreen extends GuiScreen {
 		this.drag = NONE;
 		this.dragKey = null;
 		this.dragZone = null;
+		this.holdZone = null;
+	}
+
+	/** Two fingers: zoom the timeline (over it), or the camera (over the game). */
+	@Override
+	public void pinch(float factor, float x, float y) {
+		if (!ReplayEditor.shown || ReplayEditor.exporting()) {
+			return;
+		}
+		if (y >= this.tlY) {
+			zoom(1.0D / Math.max(0.5F, Math.min(2.0F, factor)), x >= this.laneX ? xToTick(x) : ReplayViewer.time());
+		} else if (ReplayViewer.camera() == ReplayViewer.CAM_AROUND) {
+			PhotoMode.zoom((1.0F - factor) * 6.0F);
+		} else if (ReplayViewer.camera() == ReplayViewer.CAM_FREE) {
+			this.flySpeed = clamp(this.flySpeed * factor, 1.0F, 40.0F);
+		}
 	}
 
 	@Override
@@ -709,7 +740,11 @@ public class AeroReplayScreen extends GuiScreen {
 		long nowMs = System.currentTimeMillis();
 		float dt = this.lastFrameTime == 0 ? 0 : Math.min(0.1F, (nowMs - this.lastFrameTime) / 1000.0F);
 		this.lastFrameTime = nowMs;
+		this.frameDt = dt;
 		flyFree(dt);
+		if (this.drag == HOLD && this.holdZone != null && this.holdZone.hold != null) {
+			this.holdZone.hold.run();
+		}
 		if (ReplayEditor.shotFrames() > 0) { // only the world is on screen right now: take the picture
 			int w = Display.getWidth(), h = Display.getHeight();
 			byte[] rgb = Screenshots.grab(w, h);
@@ -902,11 +937,16 @@ public class AeroReplayScreen extends GuiScreen {
 		int tw = this.fontRendererObj.getStringWidth(cam);
 		RenderUtil.roundedRect(4, this.menuH + 4, tw + 10, 13, 5, 0x99101318);
 		this.fontRendererObj.drawString(cam, 9, (int) this.menuH + 7, ReplayViewer.pathDriving() ? Theme.accentLight : Theme.text);
-		String hint = ReplayViewer.camera() == ReplayViewer.CAM_FREE ? "Drag to look  -  W A S D, E up, Q down  -  scroll: speed"
-				: "Drag to look  -  K: add camera keyframe";
+		boolean touch = net.aeroclient.input.TouchInput.touchMode();
+		String hint = ReplayViewer.camera() == ReplayViewer.CAM_FREE
+				? (touch ? "Drag to look  -  hold the buttons to fly  -  pinch: speed" : "Drag to look  -  W A S D, E up, Q down  -  scroll: speed")
+				: touch ? "Drag to look  -  + Camera Keyframe adds one" : "Drag to look  -  K: add camera keyframe";
 		if (this.vw > this.fontRendererObj.getStringWidth(hint) + 24 && !ReplayViewer.pathDriving()) {
 			RenderUtil.roundedRect(4, this.tlY - 17, this.fontRendererObj.getStringWidth(hint) + 10, 13, 5, 0x77101318);
 			this.fontRendererObj.drawString(hint, 9, (int) this.tlY - 14, Theme.textFaded);
+		}
+		if (net.aeroclient.input.TouchInput.touchMode() && ReplayViewer.camera() == ReplayViewer.CAM_FREE) {
+			drawFlyPad();
 		}
 		if (this.flash != null && System.currentTimeMillis() < this.flashUntil) {
 			int fw = this.fontRendererObj.getStringWidth(this.flash);
@@ -914,6 +954,34 @@ public class AeroReplayScreen extends GuiScreen {
 			RenderUtil.roundedRect(fx, this.menuH + 22, fw + 14, 14, 7, 0xCC101318);
 			TextUtil.drawCentered(this.fontRendererObj, this.flash, this.vw / 2.0F, this.menuH + 25, Theme.accentLight);
 		}
+	}
+
+	/** Touch screens: buttons to fly the free camera (hold them). */
+	private void drawFlyPad() {
+		float b = 16, g = 2, right = this.vw - 6, bottom = this.tlY - 6;
+		float cx = right - b * 1.5F - g, cy = bottom - b * 1.5F - g;
+		holdButton(cx - b / 2, cy - b * 1.5F - g, b, "W", 1, 0, 0);
+		holdButton(cx - b / 2, cy + b / 2 + g, b, "S", -1, 0, 0);
+		holdButton(cx - b * 1.5F - g, cy - b / 2, b, "A", 0, 1, 0);
+		holdButton(cx + b / 2 + g, cy - b / 2, b, "D", 0, -1, 0);
+		holdButton(cx - b * 3.2F, cy - b * 1.5F - g, b, "Up", 0, 0, 1);
+		holdButton(cx - b * 3.2F, cy + b / 2 + g, b, "Dn", 0, 0, -1);
+	}
+
+	private void holdButton(float x, float y, float b, String label, float fw, float st, float up) {
+		boolean on = this.drag == HOLD && this.holdZone != null && this.holdZone.x0 == x && this.holdZone.y0 == y;
+		RenderUtil.roundedRect(x, y, b, b, 4, on ? Theme.accent : 0xAA101318);
+		TextUtil.drawCentered(this.fontRendererObj, label, x + b / 2, y + b / 2 - 4, on ? 0xFF0B1220 : Theme.text);
+		Zone z = new Zone(x, y, x + b, y + b, null, null, null);
+		z.hold = () -> {
+			if (ReplayViewer.pathDriving()) {
+				takeCamera();
+			}
+			ReplayEditor.cameraMovedByHand();
+			float s = this.flySpeed * this.frameDt;
+			ReplayViewer.moveCamera(fw * s, st * s, up * s);
+		};
+		this.zones.add(z);
 	}
 
 	// ---------------- the side panel ----------------

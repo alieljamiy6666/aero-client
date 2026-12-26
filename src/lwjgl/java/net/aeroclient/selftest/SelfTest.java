@@ -346,6 +346,10 @@ public final class SelfTest {
 			ReplayTest.plan();
 			return;
 		}
+		if ("touch".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=touch: 4.0.0 phones and tablets, alone)
+			TouchTest.plan();
+			return;
+		}
 		if ("fun".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=fun: Batch 5, alone)
 			FunTest.plan();
 			return;

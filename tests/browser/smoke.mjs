@@ -803,6 +803,73 @@ async function testOfflineFile(file) {
   return result;
 }
 
+/**
+ * 4.0.0 phones and tablets: the game in a phone-sized touch screen (Chrome as an Android phone, WebKit as an
+ * iPhone). It starts from the phone start screen, turns touch controls on, and keeps up with taps and swipes
+ * (the game reads every touch), with no errors.
+ */
+async function phoneTest(browser, name) {
+  const iphone = name.startsWith('WebKit');
+  let context;
+  try {
+    context = await browser.newContext({
+      viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+      userAgent: iphone
+        ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+        : 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+    });
+  } catch (e) {
+    return 'phone: could not start (' + e.message.split('\n')[0].slice(0, 60) + ')';
+  }
+  const page = await context.newPage();
+  const logs = [];
+  const errors = [];
+  page.on('dialog', (d) => d.accept().catch(() => {}));
+  page.on('console', (m) => {
+    logs.push(m.text());
+    if (m.type() === 'error' && !/favicon|ERR_NAME_NOT_RESOLVED|net::ERR|WebSocket connection|Null returned as 'hitResult'/i.test(m.text())) {
+      errors.push(m.text().slice(0, 200));
+    }
+  });
+  page.on('pageerror', (e) => errors.push('page error: ' + String(e.message || e).slice(0, 200)));
+  const out = [];
+  try {
+    await page.goto(URL, { waitUntil: 'load', timeout: 120000 });
+    await sleep(5000);
+    const start = await page.$('._eaglercraftX_mobile_launch_client');
+    if (start) {
+      await start.tap();
+      out.push('phone start screen tapped');
+    } else {
+      await page.touchscreen.tap(422, 195);
+    }
+    const loaded = await waitForLog(logs, /Aero Client .* loaded/, 150000);
+    out.push(loaded ? 'loaded' : 'PHONE PROBLEM: did not load');
+    await sleep(6000);
+    out.push(logs.some((l) => /Touch screen found: touch controls on/.test(l)) ? 'touch controls on' : 'PHONE PROBLEM: touch mode not on');
+    await shot(page, `${name} phone 1 start`);
+    // taps and swipes around the screen; the game should read them all
+    const spots = [[422, 195], [600, 300], [200, 120], [700, 60], [422, 340]];
+    for (const [x, y] of spots) {
+      await page.touchscreen.tap(x, y);
+      await sleep(700);
+    }
+    await sleep(1500);
+    const state = await page.evaluate(() => {
+      const t = window.__aeroTouch;
+      return { ready: !!t, typingBox: !!(t && t.input), waiting: t ? t.queue.length : -1 };
+    });
+    out.push(state.ready && state.typingBox && state.waiting === 0 ? 'every touch read' : 'PHONE PROBLEM: touches not read (' + JSON.stringify(state) + ')');
+    await shot(page, `${name} phone 2 after taps`);
+    out.push(errors.length ? 'PHONE PROBLEM: errors: ' + errors[0] : 'no errors');
+  } catch (e) {
+    out.push('PHONE PROBLEM: ' + e.message.split('\n')[0].slice(0, 80));
+  } finally {
+    await context.close().catch(() => {});
+  }
+  return 'phone: ' + out.join(', ');
+}
+
 async function testBrowser(b) {
   const result = { browser: b.name, started: false, world: false, errors: [], fpsOff: '-', fpsOn: '-', notes: [] };
   let browser;
@@ -820,6 +887,9 @@ async function testBrowser(b) {
   try {
     if (b.name === 'Chrome' && LAUNCHER_URL !== URL) {
       result.notes.push(await launcherTest(browser, b.name));
+    }
+    if (b.name === 'Chrome' || b.name.startsWith('WebKit')) {
+      result.notes.push(await phoneTest(browser, b.name));
     }
     result.started = await firstStart(page, logs, b.name, result, URL, true);
     const gl = await page.evaluate(() => {
@@ -939,7 +1009,7 @@ for (const r of results) {
 }
 // The step fails when a browser didn't start, didn't get into its world, or hit errors (it used to pass anyway:
 // a moved button once stopped every browser's world test without anyone noticing)
-const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM|HTTP 4\d\d|SHARED WAYPOINT NOT SEEN|MINI-GAME INVITE NOT SEEN|INSTANT REPLAY NOT OPENED|PHOTO MODE ERRORS/.test(n)));
+const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM|HTTP 4\d\d|SHARED WAYPOINT NOT SEEN|MINI-GAME INVITE NOT SEEN|INSTANT REPLAY NOT OPENED|PHOTO MODE ERRORS|PHONE PROBLEM/.test(n)));
 if (bad.length) {
   console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : r.fpsOn === 0 ? ' (no frames after the Low-end preset)' : ' (launcher or social: see the notes)')).join(', '));
   process.exitCode = 1;

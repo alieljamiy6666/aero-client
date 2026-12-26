@@ -461,7 +461,53 @@ public class PlatformInput {
 	}
 
 	public static boolean mouseIsButtonDown(int i) {
+		if (i >= 0 && i < aeroButtons.length && aeroButtons[i]) {
+			return true; // Aero Client: a pretend touch is holding it
+		}
 		return glfwGetMouseButton(win, i) == GLFW_PRESS;
+	}
+
+	// Aero Client: touch screens (the desktop version only uses these in the self-test)
+	private static boolean aeroTouchMode = false;
+	private static final boolean[] aeroButtons = new boolean[8];
+
+	public static void aeroSetTouchMode(boolean on) {
+		aeroTouchMode = on;
+	}
+
+	public static boolean aeroTouchMode() {
+		return aeroTouchMode;
+	}
+
+	public static boolean aeroLikelyMobile() {
+		return false;
+	}
+
+	/** A pretend mouse event at (x, y) in screen pixels from the top left. type: 0 move, 1 down, 2 up, 3 wheel. */
+	public static void aeroInjectMouse(int x, int yTop, int button, int type, float wheel) {
+		cursorX = x;
+		cursorY = windowHeight - yTop;
+		if ((type == 1 || type == 2) && button >= 0 && button < aeroButtons.length) {
+			aeroButtons[button] = type == 1;
+		}
+		if (type == 3) {
+			DWheel += wheel > 0 ? 1 : -1;
+		}
+		mouseEventList.add(new MouseEvent(type == 0 || type == 3 ? -1 : button, type == 1, cursorX, cursorY, type == 3 ? wheel : 0.0f));
+		if (mouseEventList.size() > 64) {
+			mouseEventList.remove(0);
+		}
+	}
+
+	public static void aeroInjectKey(int eagKey, char c) {
+		KeyboardEvent down = new KeyboardEvent(eagKey, true, false);
+		down.resolvedCharacter = c;
+		KeyboardEvent up = new KeyboardEvent(eagKey, false, false);
+		up.resolvedCharacter = down.resolvedCharacter;
+		keyboardEventList.add(down);
+		if (eagKey != 0) { // (a character on its own is typed once; a "let go" would type it again)
+			keyboardEventList.add(up);
+		}
 	}
 
 	public static int mouseGetDWheel() {
@@ -471,6 +517,10 @@ public class PlatformInput {
 	}
 
 	public static void mouseSetGrabbed(boolean grab) {
+		if (aeroTouchMode) { // Aero Client: touch screens have no pointer lock: just remember it
+			windowMouseGrabbed = grab;
+			return;
+		}
 		if (grab != windowMouseGrabbed) {
 			cursorX = windowWidth / 2;
 			cursorY = windowHeight / 2;

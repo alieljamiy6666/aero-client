@@ -1089,6 +1089,15 @@ public class Minecraft implements IThreadListener {
 		}
 	}
 
+	/** Aero Client: a tap on a touch screen clicks like the left (0) or right (1) mouse button. */
+	public void aeroTouchClick(int button) {
+		if (button == 0) {
+			this.clickMouse();
+		} else {
+			this.rightClickMouse();
+		}
+	}
+
 	private void clickMouse() {
 		if (this.leftClickCounter <= 0) {
 			if (this.objectMouseOver == null) {

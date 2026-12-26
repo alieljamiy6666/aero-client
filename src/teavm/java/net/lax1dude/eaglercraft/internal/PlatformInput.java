@@ -307,6 +307,7 @@ public class PlatformInput {
 			public void handleEvent(MouseEvent evt) {
 				evt.preventDefault();
 				evt.stopPropagation();
+				aeroTouchMode = false; // Aero Client: a real mouse click: back to mouse mode (touches never make these)
 				if(tryGrabCursorHook()) return;
 				int b = evt.getButton();
 				b = b == 1 ? 2 : (b == 2 ? 1 : b);
@@ -1156,6 +1157,57 @@ public class PlatformInput {
 		return (i < 0 || i >= buttonStates.length) ? false : buttonStates[i];
 	}
 
+	// Aero Client: touch screens. Phones and tablets have no pointer lock, so in touch mode "grabbing the mouse" is
+	// only remembered (or the game would think you let go of the mouse and pause). Touches become mouse clicks in
+	// menus, and the phone keyboard types into the game, through these.
+	private static boolean aeroTouchMode = false;
+
+	public static void aeroSetTouchMode(boolean on) {
+		aeroTouchMode = on;
+	}
+
+	public static boolean aeroTouchMode() {
+		return aeroTouchMode;
+	}
+
+	/** True for phones and tablets (going by the browser), before any touch. */
+	public static boolean aeroLikelyMobile() {
+		return isLikelyMobileBrowser;
+	}
+
+	/** A pretend mouse event at (x, y) in screen pixels from the top left. type: 0 move, 1 down, 2 up, 3 wheel. */
+	public static void aeroInjectMouse(int x, int yTop, int button, int type, float wheel) {
+		int y = windowHeight - yTop - 1;
+		mouseX = x;
+		mouseY = y;
+		int t = type == 1 ? EVENT_MOUSE_DOWN : type == 2 ? EVENT_MOUSE_UP : type == 3 ? EVENT_MOUSE_WHEEL : EVENT_MOUSE_MOVE;
+		if ((type == 1 || type == 2) && button >= 0 && button < buttonStates.length) {
+			buttonStates[button] = type == 1;
+		}
+		if (type == 3) {
+			mouseDWheel += wheel;
+		}
+		synchronized(mouseEvents) {
+			mouseEvents.add(new VMouseEvent(x, y, type == 0 || type == 3 ? -1 : button, type == 3 ? wheel : 0.0f, t));
+			if(mouseEvents.size() > 64) {
+				mouseEvents.remove(0);
+			}
+		}
+	}
+
+	/** A key typed on the phone keyboard: pressed and let go (eagKey: the game's key code, c: the character). */
+	public static void aeroInjectKey(int eagKey, char c) {
+		synchronized(keyEvents) {
+			keyEvents.add(new VKeyEvent(0, 0, eagKey, c, EVENT_KEY_DOWN));
+			if(eagKey != 0) { // (a character on its own is typed once; a "let go" would type it again)
+				keyEvents.add(new VKeyEvent(0, 0, eagKey, c, EVENT_KEY_UP));
+			}
+			while(keyEvents.size() > 64) {
+				keyEvents.remove(0);
+			}
+		}
+	}
+
 	public static int mouseGetDWheel() {
 		int ret = (int)mouseDWheel;
 		mouseDWheel -= ret;
@@ -1163,6 +1215,12 @@ public class PlatformInput {
 	}
 
 	public static void mouseSetGrabbed(boolean grab) {
+		if(aeroTouchMode) { // Aero Client: touch screens have no pointer lock: just remember it
+			pointerLockFlag = grab;
+			mouseDX = 0.0D;
+			mouseDY = 0.0D;
+			return;
+		}
 		if(pointerLockSupported == POINTER_LOCK_NONE) {
 			return;
 		}
@@ -1264,6 +1322,7 @@ public class PlatformInput {
 	}
 
 	public static boolean isPointerLocked() {
+		if(aeroTouchMode) return pointerLockFlag; // Aero Client: touch screens
 		if(pointerLockWaiting) return true; // workaround for chrome bug
 		return isPointerLockedImpl();
 	}
@@ -1440,10 +1499,10 @@ public class PlatformInput {
 		mobilePressAnyKeyScreen = win.getDocument().createElement("div");
 		mobilePressAnyKeyScreen.getClassList().add("_eaglercraftX_mobile_press_any_key");
 		mobilePressAnyKeyScreen.setAttribute("style", "position:absolute;background-color:white;font-family:sans-serif;top:10%;left:10%;right:10%;bottom:10%;border:5px double black;padding:calc(5px + 7vh) 15px;text-align:center;font-size:20px;user-select:none;z-index:10;");
-		mobilePressAnyKeyScreen.setInnerHTML("<h3 style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;\">Mobile Browser Detected</h3>"
-				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;\">You must manually select an option below to continue</p>"
-				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 2px;\"><button style=\"font: 24px sans-serif;font-weight:bold;\" class=\"_eaglercraftX_mobile_launch_client\">Launch EaglercraftX</button></p>"
-				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:25px 5px;\">(Tablets and phones with large screens work best)</p>");
+		mobilePressAnyKeyScreen.setInnerHTML("<h3 style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;\">Aero Client on a phone or tablet</h3>"
+				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 5px;\">Tap the button to start. Turn your phone sideways for the best view.</p>"
+				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:20px 2px;\"><button style=\"font: 24px sans-serif;font-weight:bold;\" class=\"_eaglercraftX_mobile_launch_client\">Start Aero Client</button></p>"
+				+ "<p style=\"margin-block-start:0px;margin-block-end:0px;-webkit-margin-before:0px;-webkit-margin-after:0px;margin:25px 5px;\">(Touch controls: a stick to move, drag to look, tap to use, hold to break)</p>");
 		mobilePressAnyKeyScreen.querySelector("._eaglercraftX_mobile_launch_client").addEventListener("click", new EventListener<Event>() {
 			@Override
 			public void handleEvent(Event evt) {

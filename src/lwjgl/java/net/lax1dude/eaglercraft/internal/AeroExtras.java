@@ -442,4 +442,75 @@ public class AeroExtras {
 	public static String storageEstimate(boolean again) {
 		return "";
 	}
+
+	// ---------------- Aero Client 4.0.0: phones and tablets ----------------
+	// (the desktop version has no touch screen; the self-test pretends with testTouch and testType)
+	private static final StringBuilder testTouches = new StringBuilder(), testTyped = new StringBuilder();
+	private static int keyboardWanted;
+
+	public static boolean touchDevice() {
+		return false;
+	}
+
+	public static boolean touchPrimary() {
+		return false;
+	}
+
+	public static boolean touchStart() {
+		return true;
+	}
+
+	public static String touchPoll() {
+		String s = testTouches.toString();
+		testTouches.setLength(0);
+		return s;
+	}
+
+	/** Self-test: a pretend touch (type 0 start, 1 move, 2 end; screen pixels from the top left). */
+	public static void testTouch(int type, int id, int x, int y) {
+		if (testTouches.length() > 0) {
+			testTouches.append(';');
+		}
+		testTouches.append(type).append(' ').append(id).append(' ').append(x).append(' ').append(y);
+	}
+
+	public static String phoneKeyPoll() {
+		String s = testTyped.toString();
+		testTyped.setLength(0);
+		return s;
+	}
+
+	/** Self-test: pretend typing on the phone keyboard. */
+	public static void testType(String s) {
+		testTyped.append(s);
+	}
+
+	public static void phoneKeyboard(int wantKeyboard, String rectText) {
+		keyboardWanted = wantKeyboard;
+	}
+
+	/** Self-test: whether the phone keyboard would be showing. */
+	public static int testKeyboardWanted() {
+		return keyboardWanted;
+	}
+
+	public static void touchMouse(int x, int y, int button, int type, float wheel) {
+		PlatformInput.aeroInjectMouse(x, y, button, type, wheel);
+	}
+
+	public static void touchKey(int eagKey, char c) {
+		PlatformInput.aeroInjectKey(eagKey, c);
+	}
+
+	public static void touchMode(boolean on) {
+		PlatformInput.aeroSetTouchMode(on);
+	}
+
+	public static boolean touchModeOn() {
+		return PlatformInput.aeroTouchMode();
+	}
+
+	public static boolean likelyMobile() {
+		return PlatformInput.aeroLikelyMobile();
+	}
 }

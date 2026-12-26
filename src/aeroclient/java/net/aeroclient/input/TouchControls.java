@@ -1,0 +1,461 @@
+package net.aeroclient.input;
+
+import net.aeroclient.gui.clickgui.PixelIcons;
+import net.aeroclient.gui.clickgui.PixelIcons.Icon;
+import net.aeroclient.theme.Theme;
+import net.aeroclient.util.RenderUtil;
+import net.aeroclient.util.TextUtil;
+import net.lax1dude.eaglercraft.opengl.GlStateManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.util.MovementInput;
+import net.minecraft.util.math.RayTraceResult;
+
+/**
+ * The touch buttons while playing on a phone or tablet:
+ * <ul>
+ * <li>left side: a stick that appears where your thumb goes down; push it to the edge to sprint;</li>
+ * <li>anywhere else: drag to look; tap to use or place (or hit what you're looking at); hold still to break;</li>
+ * <li>right side: jump, sneak, use (eat, bow, shield) and attack;</li>
+ * <li>top right: pause, inventory, chat, camera view and the Aero menu;</li>
+ * <li>the hotbar: tap a slot to pick it, hold it to drop the item.</li>
+ * </ul>
+ * Everything aims with the crosshair in the middle, like the mouse does.
+ */
+public final class TouchControls {
+
+	// settings (from the Touch Controls module)
+	public static boolean enabled = true;
+	/** 0 = only on touch screens, 1 = always, 2 = never. */
+	public static int show;
+	public static float size = 1.0F, lookSpeed = 1.0F, opacity = 0.6F;
+	public static boolean tapToUse = true;
+
+	private static final int JUMP = 0, SNEAK = 1, USE = 2, ATTACK = 3, PAUSE = 4, INVENTORY = 5, CHAT = 6, VIEW = 7, MODS = 8, COUNT = 9;
+	private static final String[] TIPS = { "Jump", "Sneak", "Use", "Attack", "Pause", "Inventory", "Chat", "Camera", "Aero" };
+	private static final float[] bx = new float[COUNT], by = new float[COUNT], br = new float[COUNT];
+	private static final int[] holder = new int[COUNT];
+
+	private static final Icon JUMP_ICON = Icon.of("...#...", "..###..", ".#####.", "#######", "..###..", "..###..", "..###..");
+	private static final Icon SNEAK_ICON = Icon.of("..###..", "..###..", "..###..", "#######", ".#####.", "..###..", "...#...");
+	private static final Icon SWORD = Icon.of("......##", ".....###", "....###.", "#..###..", ".####...", "..##....", ".#.#....", "#...#...");
+	private static final Icon HAND = Icon.of(".#.#.#..", ".#.#.#..", ".#.#.#.#", ".#######", "########", ".#######", "..#####.", "..#####.");
+	private static final Icon PAUSE_ICON = Icon.of("##.##", "##.##", "##.##", "##.##", "##.##", "##.##");
+	private static final Icon BAG = Icon.of("..###..", ".#...#.", "#######", "#.....#", "#.###.#", "#.....#", "#######");
+	private static final Icon CAMERA = Icon.of(".##....", "#######", "#..#..#", "#.###.#", "#..#..#", "#######");
+	private static final Icon AERO = Icon.of("..##..", ".#..#.", "#....#", "######", "#....#", "#....#");
+
+	// fingers
+	private static final int NONE = 0, STICK = 1, LOOK = 2, BUTTON = 3, HOTBAR = 4;
+	private static final int MAX_FINGERS = 10;
+	private static final int[] fid = new int[MAX_FINGERS], role = new int[MAX_FINGERS], which = new int[MAX_FINGERS];
+	private static final float[] fx0 = new float[MAX_FINGERS], fy0 = new float[MAX_FINGERS], fx = new float[MAX_FINGERS],
+			fy = new float[MAX_FINGERS];
+	private static final long[] fdown = new long[MAX_FINGERS];
+	private static final boolean[] fmoved = new boolean[MAX_FINGERS], fdone = new boolean[MAX_FINGERS];
+
+	// the stick and what's held
+	private static float stickCX, stickCY, stickR, stickVX, stickVY;
+	private static boolean stickOn, sneakOn, mining, sprinting, keysHeld;
+	private static long stickFullSince;
+	private static float sw, sh, s;
+
+	static {
+		for (int i = 0; i < MAX_FINGERS; i++) {
+			fid[i] = -1;
+		}
+		for (int i = 0; i < COUNT; i++) {
+			holder[i] = -1;
+		}
+	}
+
+	private TouchControls() {
+	}
+
+	/** True when the buttons are showing (touch mode, playing, no menu open). */
+	public static boolean showing() {
+		Minecraft mc = Minecraft.getMinecraft();
+		if (!enabled || show == 2 || mc.player == null || mc.currentScreen != null) {
+			return false;
+		}
+		return show == 1 || TouchInput.touchMode();
+	}
+
+	private static void layout(Minecraft mc) {
+		sw = mc.scaledResolution.getScaledWidth();
+		sh = mc.scaledResolution.getScaledHeight();
+		s = Math.max(14.0F, Math.min(34.0F, sh * 0.11F)) * size;
+		float m = s * 0.45F, gap = s * 0.25F;
+		// jump at the bottom right, use above it, attack to its left, sneak beside jump (or above attack if the hotbar's in the way)
+		br[JUMP] = s * 1.05F;
+		bx[JUMP] = sw - m - br[JUMP];
+		by[JUMP] = sh - m - br[JUMP] - 4;
+		br[USE] = s * 0.85F;
+		bx[USE] = bx[JUMP];
+		by[USE] = by[JUMP] - br[JUMP] - gap - br[USE];
+		br[ATTACK] = s * 0.85F;
+		bx[ATTACK] = bx[USE] - br[USE] - gap - br[ATTACK];
+		by[ATTACK] = by[USE] + br[USE] * 0.35F;
+		br[SNEAK] = s * 0.8F;
+		bx[SNEAK] = bx[JUMP] - br[JUMP] - gap - br[SNEAK];
+		by[SNEAK] = by[JUMP] + br[JUMP] - br[SNEAK];
+		if (bx[SNEAK] - br[SNEAK] < sw / 2 + 95) { // beside the hotbar there's no room
+			bx[SNEAK] = bx[ATTACK] - br[ATTACK] - gap - br[SNEAK];
+			by[SNEAK] = by[ATTACK] + br[ATTACK] * 0.6F;
+		}
+		// the small buttons along the top right
+		float r = s * 0.5F;
+		int[] top = { PAUSE, INVENTORY, CHAT, VIEW, MODS };
+		for (int i = 0; i < top.length; i++) {
+			br[top[i]] = r;
+			bx[top[i]] = sw - m * 0.6F - r - i * (r * 2 + gap * 0.8F);
+			by[top[i]] = m * 0.6F + r;
+		}
+		stickR = s * 1.25F;
+	}
+
+	// ---------------- touches ----------------
+
+	/** True if this finger belongs to the touch buttons. */
+	static boolean owns(int id) {
+		return slot(id) >= 0;
+	}
+
+	private static int slot(int id) {
+		for (int i = 0; i < MAX_FINGERS; i++) {
+			if (fid[i] == id) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** A touch while playing: type 0 down, 1 move, 2 up, 3 cancel; x and y in screen pixels. */
+	static void touch(Minecraft mc, int type, int id, int px, int py) {
+		if (!enabled || show == 2) {
+			return;
+		}
+		layout(mc);
+		float k = mc.displayWidth / Math.max(1.0F, sw);
+		float x = px / k, y = py / k;
+		if (type == 0) {
+			int f = slot(-1);
+			if (f < 0) {
+				return;
+			}
+			fid[f] = id;
+			fx0[f] = fx[f] = x;
+			fy0[f] = fy[f] = y;
+			fdown[f] = System.currentTimeMillis();
+			fmoved[f] = false;
+			fdone[f] = false;
+			role[f] = NONE;
+			// a button?
+			for (int b = 0; b < COUNT; b++) {
+				float dx = x - bx[b], dy = y - by[b], rr = br[b] * 1.15F;
+				if (dx * dx + dy * dy <= rr * rr && holder[b] < 0) {
+					role[f] = BUTTON;
+					which[f] = b;
+					holder[b] = id;
+					press(mc, b);
+					return;
+				}
+			}
+			// the hotbar?
+			int hs = hotbarSlot(x, y);
+			if (hs >= 0) {
+				role[f] = HOTBAR;
+				which[f] = hs;
+				mc.player.inventory.currentItem = hs;
+				return;
+			}
+			// the stick (left side), or looking
+			if (!stickOn && x < sw * 0.45F && y > sh * 0.3F) {
+				role[f] = STICK;
+				stickOn = true;
+				stickCX = Math.max(stickR + 4, Math.min(sw * 0.45F, x));
+				stickCY = Math.max(sh * 0.3F, Math.min(sh - stickR - 4, y));
+				stickVX = stickVY = 0;
+				return;
+			}
+			for (int o = 0; o < MAX_FINGERS; o++) {
+				if (o != f && fid[o] >= 0 && role[o] == LOOK) {
+					fid[f] = -1; // one finger looks at a time
+					return;
+				}
+			}
+			role[f] = LOOK;
+			return;
+		}
+		int f = slot(id);
+		if (f < 0) {
+			return;
+		}
+		float dx = x - fx[f], dy = y - fy[f];
+		fx[f] = x;
+		fy[f] = y;
+		if (!fmoved[f] && Math.abs(x - fx0[f]) + Math.abs(y - fy0[f]) > Math.max(5.0F, s * 0.25F)) {
+			fmoved[f] = true;
+		}
+		if (type == 1) {
+			switch (role[f]) {
+			case STICK: {
+				float vx = (x - stickCX) / stickR, vy = (y - stickCY) / stickR;
+				float len = (float) Math.sqrt(vx * vx + vy * vy);
+				if (len > 1) {
+					vx /= len;
+					vy /= len;
+				}
+				stickVX = vx;
+				stickVY = vy;
+				break;
+			}
+			case LOOK:
+				if (mc.player != null) {
+					float deg = 0.55F * lookSpeed;
+					mc.player.setAngles(dx * deg / 0.15F, -dy * deg / 0.15F);
+				}
+				break;
+			default:
+				break;
+			}
+			return;
+		}
+		// lifted or cancelled
+		switch (role[f]) {
+		case STICK:
+			stickOn = false;
+			stickVX = stickVY = 0;
+			break;
+		case LOOK:
+			if (mining) {
+				mining = false;
+			} else if (type == 2 && !fmoved[f] && !fdone[f] && tapToUse && System.currentTimeMillis() - fdown[f] < 350L) {
+				tap(mc);
+			}
+			break;
+		case BUTTON:
+			holder[which[f]] = -1;
+			release(mc, which[f]);
+			break;
+		default:
+			break;
+		}
+		fid[f] = -1;
+		role[f] = NONE;
+	}
+
+	/** A quick tap while looking: hit what's under the crosshair if it's a mob or player, otherwise use (place, open). */
+	private static void tap(Minecraft mc) {
+		RayTraceResult r = mc.objectMouseOver;
+		mc.aeroTouchClick(r != null && r.typeOfHit == RayTraceResult.Type.ENTITY ? 0 : 1);
+	}
+
+	private static int hotbarSlot(float x, float y) {
+		float left = sw / 2 - 91;
+		if (y < sh - 23 || x < left || x >= left + 182) {
+			return -1;
+		}
+		return Math.min(8, (int) ((x - left) / 20));
+	}
+
+	private static void press(Minecraft mc, int b) {
+		switch (b) {
+		case SNEAK:
+			if (mc.player != null && mc.player.capabilities.isFlying) {
+				break; // flying: held to go down
+			}
+			sneakOn = !sneakOn;
+			break;
+		case USE:
+			onTick(mc.gameSettings.keyBindUseItem);
+			break;
+		case ATTACK:
+			onTick(mc.gameSettings.keyBindAttack);
+			break;
+		case PAUSE:
+			releaseAll(mc);
+			mc.displayInGameMenu();
+			break;
+		case INVENTORY:
+			onTick(mc.gameSettings.keyBindInventory);
+			break;
+		case CHAT:
+			onTick(mc.gameSettings.keyBindChat);
+			break;
+		case VIEW:
+			mc.gameSettings.thirdPersonView = (mc.gameSettings.thirdPersonView + 1) % 3;
+			break;
+		case MODS:
+			releaseAll(mc);
+			net.aeroclient.gui.clickgui.ClickGuiScreen.open(null);
+			break;
+		default:
+			break;
+		}
+	}
+
+	private static void release(Minecraft mc, int b) {
+	}
+
+	private static void onTick(KeyBinding k) {
+		int code = k.getKeyCode();
+		if (code != 0) {
+			KeyBinding.onTick(code);
+		}
+	}
+
+	private static void state(KeyBinding k, boolean down) {
+		int code = k.getKeyCode();
+		if (code != 0) {
+			KeyBinding.setKeyBindState(code, down);
+		}
+	}
+
+	// ---------------- every frame ----------------
+
+	static void frame(Minecraft mc) {
+		if (!showing()) {
+			if (keysHeld) {
+				releaseAll(mc);
+			}
+			return;
+		}
+		layout(mc);
+		if (!mc.inGameHasFocus && mc.currentScreen == null) {
+			mc.setIngameFocus();
+		}
+		long now = System.currentTimeMillis();
+		// holding still while looking: break the block (or keep hitting)
+		for (int f = 0; f < MAX_FINGERS; f++) {
+			if (fid[f] >= 0 && role[f] == LOOK && !fmoved[f] && !mining && !fdone[f] && now - fdown[f] > 300L) {
+				mining = true;
+				fdone[f] = true;
+				onTick(mc.gameSettings.keyBindAttack);
+			}
+			if (fid[f] >= 0 && role[f] == HOTBAR && !fdone[f] && now - fdown[f] > 550L) { // hold a slot: drop the item
+				fdone[f] = true;
+				if (mc.player != null && !mc.player.isSpectator()) {
+					mc.player.dropItem(false);
+				}
+			}
+		}
+		// push the stick to the edge, forward, to sprint
+		boolean full = stickOn && stickVY < -0.88F && Math.abs(stickVX) < 0.5F;
+		if (!full) {
+			stickFullSince = 0;
+		} else if (stickFullSince == 0) {
+			stickFullSince = now;
+		}
+		sprinting = full && now - stickFullSince > 200L;
+		boolean flying = mc.player != null && mc.player.capabilities.isFlying;
+		state(mc.gameSettings.keyBindJump, holder[JUMP] >= 0);
+		state(mc.gameSettings.keyBindSneak, flying ? holder[SNEAK] >= 0 : sneakOn);
+		state(mc.gameSettings.keyBindUseItem, holder[USE] >= 0);
+		state(mc.gameSettings.keyBindAttack, holder[ATTACK] >= 0 || mining);
+		state(mc.gameSettings.keyBindSprint, sprinting);
+		keysHeld = true;
+	}
+
+	/** Lets go of everything (a menu opened, or the mouse is back). */
+	static void releaseAll(Minecraft mc) {
+		for (int i = 0; i < MAX_FINGERS; i++) {
+			fid[i] = -1;
+			role[i] = NONE;
+		}
+		for (int i = 0; i < COUNT; i++) {
+			holder[i] = -1;
+		}
+		stickOn = mining = sprinting = false;
+		stickVX = stickVY = 0;
+		if (keysHeld && mc.gameSettings != null) {
+			state(mc.gameSettings.keyBindJump, false);
+			state(mc.gameSettings.keyBindUseItem, false);
+			state(mc.gameSettings.keyBindAttack, false);
+			state(mc.gameSettings.keyBindSprint, false);
+			state(mc.gameSettings.keyBindSneak, false);
+		}
+		keysHeld = false;
+	}
+
+	/** Walking: the stick moves you like the W A S D keys, but by how far you push it. */
+	public static void move(MovementInput in) {
+		if (!stickOn || !showing() || (stickVX == 0 && stickVY == 0)) {
+			return;
+		}
+		float dead = 0.12F;
+		float vx = Math.abs(stickVX) < dead ? 0 : stickVX, vy = Math.abs(stickVY) < dead ? 0 : stickVY;
+		in.moveStrafe = Math.max(-1.0F, Math.min(1.0F, in.moveStrafe - vx));
+		in.field_192832_b = Math.max(-1.0F, Math.min(1.0F, in.field_192832_b - vy));
+		in.forwardKeyDown |= vy < -0.5F;
+		in.backKeyDown |= vy > 0.5F;
+		in.leftKeyDown |= vx < -0.5F;
+		in.rightKeyDown |= vx > 0.5F;
+	}
+
+	/** The chat button is a place where a tap should open the phone keyboard. */
+	static void addRects(Minecraft mc) {
+		if (showing()) {
+			layout(mc);
+			TouchInput.addRect(mc, bx[CHAT] - br[CHAT], by[CHAT] - br[CHAT], br[CHAT] * 2, br[CHAT] * 2);
+		}
+	}
+
+	// ---------------- drawing ----------------
+
+	/** Draws the buttons over the game (every frame, after the HUD). */
+	public static void draw() {
+		if (!showing()) {
+			return;
+		}
+		Minecraft mc = Minecraft.getMinecraft();
+		layout(mc);
+		GlStateManager.disableDepth();
+		GlStateManager.enableBlend();
+		int a = (int) (255 * Math.max(0.15F, Math.min(1.0F, opacity)));
+		int fill = (a * 2 / 3) << 24 | 0x101318, edge = (a / 2) << 24 | 0xFFFFFF, iconCol = Math.min(255, a + 60) << 24 | 0xFFFFFF;
+		int on = Theme.withAlpha(Theme.accent, Math.min(1.0F, opacity + 0.2F));
+		// the stick: where it is, or a faint hint where it can go
+		if (stickOn) {
+			RenderUtil.circle(stickCX, stickCY, stickR + 1, edge);
+			RenderUtil.circle(stickCX, stickCY, stickR, fill);
+			float kx = stickCX + stickVX * stickR * 0.75F, ky = stickCY + stickVY * stickR * 0.75F;
+			RenderUtil.circle(kx, ky, stickR * 0.45F, sprinting ? on : iconCol);
+		} else {
+			float hx = stickR + s * 0.6F, hy = sh - stickR - s * 0.6F;
+			RenderUtil.circle(hx, hy, stickR, (a / 4) << 24 | 0x101318);
+			RenderUtil.circle(hx, hy, stickR * 0.45F, (a / 3) << 24 | 0xFFFFFF);
+		}
+		Icon[] icons = { JUMP_ICON, SNEAK_ICON, HAND, SWORD, PAUSE_ICON, BAG, PixelIcons.CHAT, CAMERA, AERO };
+		for (int b = 0; b < COUNT; b++) {
+			boolean pressed = holder[b] >= 0 || (b == SNEAK && sneakOn) || (b == ATTACK && mining);
+			RenderUtil.circle(bx[b], by[b], br[b] + 1, edge);
+			RenderUtil.circle(bx[b], by[b], br[b], pressed ? on : fill);
+			float px = Math.max(1.0F, Math.round(br[b] / 6.0F));
+			icons[b].drawCentered(bx[b], by[b], px, pressed ? 0xFF0B1220 : iconCol);
+		}
+		if (mc.displayHeight > mc.displayWidth) { // held upright: a hint to turn it
+			String t = "Turn your device sideways for more room";
+			int tw = mc.fontRendererObj.getStringWidth(t);
+			RenderUtil.roundedRect(sw / 2 - tw / 2 - 6, sh * 0.28F, tw + 12, 13, 6, 0xAA101318);
+			TextUtil.drawCentered(mc.fontRendererObj, t, sw / 2, sh * 0.28F + 3, Theme.text);
+		}
+		GlStateManager.enableDepth();
+	}
+
+	/** Self-test: the middle of a button (GUI units). */
+	public static float[] buttonAt(String name) {
+		layout(Minecraft.getMinecraft());
+		for (int i = 0; i < COUNT; i++) {
+			if (TIPS[i].equalsIgnoreCase(name)) {
+				return new float[] { bx[i], by[i] };
+			}
+		}
+		return null;
+	}
+
+	/** Self-test: whether sneak is toggled on. */
+	public static boolean sneaking() {
+		return sneakOn;
+	}
+}

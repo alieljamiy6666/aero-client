@@ -363,4 +363,46 @@ public class AeroExtras {
 	public static String storageEstimate(boolean again) {
 		return "";
 	}
+
+	// ---------------- Aero Client 4.0.0: phones and tablets ----------------
+	// (not in the WebAssembly version yet: these do nothing)
+	public static boolean touchDevice() {
+		return false;
+	}
+
+	public static boolean touchPrimary() {
+		return false;
+	}
+
+	public static boolean touchStart() {
+		return false;
+	}
+
+	public static String touchPoll() {
+		return "";
+	}
+
+	public static String phoneKeyPoll() {
+		return "";
+	}
+
+	public static void phoneKeyboard(int wantKeyboard, String rectText) {
+	}
+
+	public static void touchMouse(int x, int y, int button, int type, float wheel) {
+	}
+
+	public static void touchKey(int eagKey, char c) {
+	}
+
+	public static void touchMode(boolean on) {
+	}
+
+	public static boolean touchModeOn() {
+		return false;
+	}
+
+	public static boolean likelyMobile() {
+		return false;
+	}
 }

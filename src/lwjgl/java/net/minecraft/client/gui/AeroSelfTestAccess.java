@@ -18,4 +18,9 @@ public final class AeroSelfTestAccess {
 	public static int height(GuiButton button) {
 		return button.height;
 	}
+
+	/** What's typed in the chat box. */
+	public static String chatText(GuiChat chat) {
+		return chat.inputField.getText();
+	}
 }

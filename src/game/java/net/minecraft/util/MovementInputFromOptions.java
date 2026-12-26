@@ -42,6 +42,7 @@ public class MovementInputFromOptions extends MovementInput {
 		}
 
 		net.aeroclient.input.Controller.move(this); // Aero Client: a controller's left stick walks
+		net.aeroclient.input.TouchControls.move(this); // Aero Client: and so does the touch stick
 		this.jump = this.gameSettings.keyBindJump.isKeyDown();
 		this.sneak = this.gameSettings.keyBindSneak.isKeyDown();
 
