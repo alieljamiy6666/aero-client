@@ -824,7 +824,7 @@ async function appTest(browser) {
     await page.goto(LAUNCHER_URL.replace(/index\.html$/, ''), { waitUntil: 'load' });
     let saved = [];
     let ready = false;
-    for (let i = 0; i < 120 && !ready; i++) {
+    for (let i = 0; i < 90 && !ready; i++) {
       await page.waitForTimeout(1000);
       saved = await page.evaluate(async () => {
         const out = [];

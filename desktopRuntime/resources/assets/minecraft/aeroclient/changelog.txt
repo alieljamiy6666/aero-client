@@ -2,6 +2,10 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.3.1 | Hold to keep hitting
+* Phones: holding Attack on a mob keeps hitting it (each time your attack is charged)
+* Holding Attack keeps breaking blocks; holding Use keeps eating, drawing a bow or placing
+
 # 4.3.0 | Apps, music, titles and build plans
 + Install as an app: opens full screen and plays with no internet
 + Auto Smooth: turns quality down a little when it's laggy, back up when it's smooth

@@ -31,6 +31,20 @@ final class PhoneTest {
 	private static BlockPos chest, table, furnace;
 	private static double startY;
 	private static float[] chips;
+	private static int holdFinger, hitsBefore;
+	private static float healthBefore;
+	private static long holdStart;
+	private static net.minecraft.util.math.BlockPos holdBlock;
+
+	/** The test zombie's health (0 if there isn't one). */
+	private static float zombieHealth() {
+		for (net.minecraft.entity.Entity e : mc.world.loadedEntityList) {
+			if (e instanceof net.minecraft.entity.monster.EntityZombie) {
+				return ((net.minecraft.entity.monster.EntityZombie) e).getHealth();
+			}
+		}
+		return 0.0F;
+	}
 
 	private PhoneTest() {
 	}
@@ -380,6 +394,76 @@ final class PhoneTest {
 		then(() -> tapMenu(4)); // Back to Game
 		pause(8);
 		then(() -> expect("Back to Game goes back to playing", mc.currentScreen == null));
+		// holding Use and Attack: they keep going while held, like holding a mouse button
+		then(() -> {
+			mc.player.sendChatMessage("/gamemode survival");
+			mc.player.sendChatMessage("/replaceitem entity @p slot.hotbar.4 minecraft:bow");
+			mc.player.sendChatMessage("/replaceitem entity @p slot.hotbar.5 minecraft:arrow 16");
+			mc.player.sendChatMessage("/kill @e[type=!player]");
+		});
+		pause(15);
+		then(() -> {
+			mc.player.inventory.currentItem = 4;
+			mc.player.rotationYaw = -90.0F; // facing +x
+			mc.player.rotationPitch = -30.0F; // (up at the sky: nothing to place against)
+			float[] u = TouchControls.part(2);
+			holdFinger = fingers++;
+			touch(0, holdFinger, u[0], u[1]); // a finger on Use, and it stays there
+		});
+		pause(25);
+		then(() -> {
+			expect("holding Use keeps drawing the bow", mc.player.isHandActive() && mc.player.getItemInUseMaxCount() >= 15);
+			float[] u = TouchControls.part(2);
+			touch(2, holdFinger, u[0], u[1]);
+		});
+		pause(6);
+		then(() -> {
+			expect("letting go of Use shoots (the bow isn't held any more)", !mc.player.isHandActive());
+			mc.player.inventory.currentItem = 6;
+			mc.player.sendChatMessage("/replaceitem entity @p slot.hotbar.6 minecraft:air");
+			mc.player.sendChatMessage("/setblock ~2 ~1 ~ minecraft:dirt");
+			holdBlock = new net.minecraft.util.math.BlockPos(Math.floor(mc.player.posX) + 2, Math.floor(mc.player.posY) + 1, Math.floor(mc.player.posZ));
+			mc.player.rotationPitch = 8.0F;
+		});
+		pause(15);
+		then(() -> {
+			expect("a dirt block to break", mc.world.getBlockState(holdBlock).getBlock() == net.minecraft.init.Blocks.DIRT);
+			float[] a = TouchControls.part(3);
+			holdFinger = fingers++;
+			touch(0, holdFinger, a[0], a[1]); // a finger on Attack, held
+		});
+		pause(50);
+		then(() -> {
+			expect("holding Attack keeps breaking the block until it breaks",
+					mc.world.getBlockState(holdBlock).getBlock() == net.minecraft.init.Blocks.AIR);
+			float[] a = TouchControls.part(3);
+			touch(2, holdFinger, a[0], a[1]);
+			mc.player.sendChatMessage("/summon zombie ~2 ~ ~ {NoAI:1b,Silent:1b,Health:200.0f,Attributes:[{Name:\"generic.maxHealth\",Base:200.0d}]}");
+			mc.player.rotationPitch = 12.0F;
+		});
+		pause(15);
+		then(() -> {
+			hitsBefore = TouchControls.heldHits();
+			healthBefore = zombieHealth();
+			holdStart = System.currentTimeMillis();
+			float[] a = TouchControls.part(3);
+			holdFinger = fingers++;
+			touch(0, holdFinger, a[0], a[1]);
+		});
+		pause(60);
+		then(() -> {
+			float[] a = TouchControls.part(3);
+			touch(2, holdFinger, a[0], a[1]);
+			long held = System.currentTimeMillis() - holdStart;
+			int hits = TouchControls.heldHits() - hitsBefore;
+			float lost = healthBefore - zombieHealth();
+			log("held Attack on a zombie for " + held + " ms: " + hits + " more hits, it lost " + lost + " health");
+			expect("holding Attack on a mob keeps hitting it", hits >= 3 && lost >= 4);
+			expect("...but at most twice a second (fair, not an auto-clicker)", hits <= held / 500L + 1);
+			mc.player.sendChatMessage("/kill @e[type=!player]");
+			mc.player.sendChatMessage("/gamemode creative");
+		});
+		pause(15);
 		// Host World (playing together) opens and fits, and back goes back
 		then(() -> tapButton("Pause"));
 		pause(10);

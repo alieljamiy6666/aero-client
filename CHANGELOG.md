@@ -13,6 +13,26 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.3.1] - 2026-12-26
+
+Holding Use and Attack on phones. (This release also brings everything in
+4.3.0: its own release didn't finish, because the website build left out the
+new app files.)
+
+### Changed
+- **Holding Attack on a mob or player keeps hitting it** on touch screens:
+  again each time your attack is fully charged, at most twice a second (a
+  mob can't be hurt again for half a second after a hit, so faster would be
+  wasted). It's slower than tapping, so it's fair and not an auto-clicker.
+  Turn it off in Touch Controls ("Hold Attack to Keep Hitting").
+- Holding Attack on a block keeps breaking it, and holding Use keeps using
+  (drawing a bow, eating, placing), like holding a mouse button. Now tested.
+
+### Tests
+- The phone test holds the buttons with a finger: Use draws a bow and
+  letting go shoots, Attack breaks a dirt block, and Attack on a tough
+  zombie keeps hitting (and never more than twice a second).
+
 ## [4.3.0] - 2026-12-26
 
 Install as an app, Auto Smooth, titles and music for replay videos, a real

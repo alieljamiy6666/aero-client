@@ -24,6 +24,8 @@ public class TouchControlsModule extends Module {
 			100, 5));
 	private final BooleanSetting tap = add(new BooleanSetting("Tap to Use", "A quick tap uses or places (or hits a mob).", true));
 	private final BooleanSetting labels = add(new BooleanSetting("Button Names", "A word under each button saying what it does.", true));
+	private final BooleanSetting holdHit = add(new BooleanSetting("Hold Attack to Keep Hitting",
+			"Holding Attack on a mob or player hits again each time your attack is fully charged (at most twice a second).", true));
 	private final net.aeroclient.module.setting.ButtonSetting edit = add(new net.aeroclient.module.setting.ButtonSetting(
 			"Edit Button Layout", "Drag the buttons and the stick where you want them, and make them bigger or smaller.",
 			() -> this.mc.displayGuiScreen(new AeroTouchLayoutScreen(this.mc.currentScreen))));
@@ -74,6 +76,7 @@ public class TouchControlsModule extends Module {
 		TouchControls.lookSpeed = this.look.getFloat();
 		TouchControls.opacity = this.opacity.getFloat() / 100.0F;
 		TouchControls.tapToUse = this.tap.isOn();
+		TouchControls.holdToKeepHitting = this.holdHit.isOn();
 		TouchControls.labels = this.labels.isOn();
 		if (TouchControls.tipCountChanged) { // the tip was shown: remember one fewer
 			TouchControls.tipCountChanged = false;

@@ -30,6 +30,16 @@ public final class TouchControls {
 	public static int show;
 	public static float size = 1.0F, lookSpeed = 1.0F, opacity = 0.6F;
 	public static boolean tapToUse = true;
+	/**
+	 * Holding Attack on a mob or player keeps hitting: again each time the attack is fully charged, and at most twice a
+	 * second (a mob can't be hurt again for half a second after a hit anyway, so faster would be wasted; slower than
+	 * tapping, so it's fair, not an auto-clicker). Blocks keep breaking and Use keeps
+	 * using (eating, drawing a bow, placing) as long as you hold, like holding a mouse button.
+	 */
+	public static boolean holdToKeepHitting = true;
+	private static final long MIN_HIT_GAP = 500L;
+	private static long lastHit;
+	private static int heldHits;
 	/** A word under each button, so it's clear what it does. */
 	public static boolean labels = true;
 	/** How many more times the "how to play" tip shows (set by the module, which remembers it). */
@@ -506,6 +516,7 @@ public final class TouchControls {
 			break;
 		case ATTACK:
 			onTick(mc.gameSettings.keyBindAttack);
+			lastHit = System.currentTimeMillis(); // (that's the first hit)
 			break;
 		case PAUSE:
 			releaseAll(mc);
@@ -590,6 +601,14 @@ public final class TouchControls {
 			stickFullSince = now;
 		}
 		sprinting = full && now - stickFullSince > 200L;
+		// holding Attack on a mob or player: hit again when the attack is fully charged (at most twice a second)
+		if (holdToKeepHitting && holder[ATTACK] >= 0 && mc.player != null && mc.objectMouseOver != null
+				&& mc.objectMouseOver.typeOfHit == RayTraceResult.Type.ENTITY && now - lastHit >= MIN_HIT_GAP
+				&& mc.player.getCooledAttackStrength(0.0F) >= 1.0F) {
+			lastHit = now;
+			heldHits++;
+			mc.aeroTouchClick(0);
+		}
 		boolean flying = mc.player != null && mc.player.capabilities.isFlying;
 		state(mc.gameSettings.keyBindJump, held(JUMP, now));
 		state(mc.gameSettings.keyBindSneak, flying ? held(SNEAK, now) : sneakOn);
@@ -597,6 +616,11 @@ public final class TouchControls {
 		state(mc.gameSettings.keyBindAttack, held(ATTACK, now) || mining);
 		state(mc.gameSettings.keyBindSprint, sprinting);
 		keysHeld = true;
+	}
+
+	/** Self-test: hits made by holding Attack. */
+	public static int heldHits() {
+		return heldHits;
 	}
 
 	/** A button is held: a finger is on it, or it was tapped a moment ago (a quick tap must last a game tick or two). */

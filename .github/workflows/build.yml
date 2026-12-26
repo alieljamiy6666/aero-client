@@ -115,6 +115,12 @@ jobs:
             javascript/assets.epk
             javascript/favicon.png
             javascript/lang/
+            javascript/sw.js
+            javascript/manifest.webmanifest
+            javascript/icon-192.png
+            javascript/icon-512.png
+            javascript/icon-maskable-512.png
+            javascript/apple-icon-180.png
           if-no-files-found: error
 
   # Opens the web build in real browsers and plays it a little (see tests/browser/smoke.mjs).
@@ -122,7 +128,7 @@ jobs:
   browser-tests:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 65
 
     steps:
       - name: Get the code
