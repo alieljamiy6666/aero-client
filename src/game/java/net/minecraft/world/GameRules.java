@@ -32,6 +32,12 @@ public class GameRules {
 		this.addGameRule("maxCommandChainLength", "65536", GameRules.ValueType.NUMERICAL_VALUE);
 		this.addGameRule("announceAdvancements", "true", GameRules.ValueType.BOOLEAN_VALUE);
 		this.addGameRule("gameLoopFunction", "-", GameRules.ValueType.FUNCTION);
+		// Aero Client (Minecraft 1.20)
+		this.addGameRule("doInsomnia", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("doPatrolSpawning", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("disableRaids", "false", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("doWardenSpawning", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("doTraderSpawning", "true", GameRules.ValueType.BOOLEAN_VALUE);
 	}
 
 	public void addGameRule(String key, String value, GameRules.ValueType type) {

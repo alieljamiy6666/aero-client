@@ -14,6 +14,15 @@ public class EntityAITasks {
 	private final Set<EntityAITasks.EntityAITaskEntry> taskEntries = Sets.<EntityAITasks.EntityAITaskEntry>newLinkedHashSet();
     private final Set<EntityAITasks.EntityAITaskEntry> executingTaskEntries = Sets.<EntityAITasks.EntityAITaskEntry>newLinkedHashSet();
 
+    /** Aero Client (tests): the names of the tasks running now. */
+    public String aeroRunningNames() {
+        StringBuilder b = new StringBuilder();
+        for (EntityAITasks.EntityAITaskEntry e : this.executingTaskEntries) {
+            b.append(e.action.getClass().getSimpleName()).append(' ');
+        }
+        return b.toString().trim();
+    }
+
 	/** Instance of Profiler. */
 	private int tickCount;
 	private int tickRate = 3;

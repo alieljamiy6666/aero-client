@@ -90,6 +90,7 @@ public class BlockTorch extends Block {
 			return !flag;
 		} else {
 			boolean flag1 = block instanceof BlockFence || block == Blocks.GLASS || block == Blocks.COBBLESTONE_WALL
+					|| block instanceof BlockAeroWall
 					|| block == Blocks.STAINED_GLASS;
 			return flag1 && !flag;
 		}

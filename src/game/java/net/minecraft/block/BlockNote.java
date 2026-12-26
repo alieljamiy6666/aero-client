@@ -25,6 +25,9 @@ public class BlockNote extends BlockContainer {
 			SoundEvents.BLOCK_NOTE_BASS, SoundEvents.BLOCK_NOTE_FLUTE, SoundEvents.BLOCK_NOTE_BELL,
 			SoundEvents.BLOCK_NOTE_GUITAR, SoundEvents.BLOCK_NOTE_CHIME, SoundEvents.BLOCK_NOTE_XYLOPHONE);
 
+	/** Aero Client (Minecraft 1.20): block event ids from this on are a mob head's sound (id - AERO_HEAD = skull type). */
+	public static final int AERO_HEAD = 100;
+
 	public BlockNote() {
 		super(Material.WOOD);
 		this.setCreativeTab(CreativeTabs.REDSTONE);
@@ -91,6 +94,23 @@ public class BlockNote extends BlockContainer {
 	}
 
 	private SoundEvent getInstrument(int p_185576_1_) {
+		// Aero Client (Minecraft 1.20): 1.14's iron xylophone, cow bell, didgeridoo, bit, banjo and pling
+		switch (p_185576_1_) {
+		case 10:
+			return net.minecraft.init.AeroSounds.NOTE_IRON_XYLOPHONE;
+		case 11:
+			return net.minecraft.init.AeroSounds.NOTE_COW_BELL;
+		case 12:
+			return net.minecraft.init.AeroSounds.NOTE_DIDGERIDOO;
+		case 13:
+			return net.minecraft.init.AeroSounds.NOTE_BIT;
+		case 14:
+			return net.minecraft.init.AeroSounds.NOTE_BANJO;
+		case 15:
+			return SoundEvents.BLOCK_NOTE_PLING;
+		default:
+		}
+
 		if (p_185576_1_ < 0 || p_185576_1_ >= INSTRUMENTS.size()) {
 			p_185576_1_ = 0;
 		}
@@ -106,6 +126,18 @@ public class BlockNote extends BlockContainer {
 	 * actions to reflect the server side changes.
 	 */
 	public boolean eventReceived(IBlockState state, World worldIn, BlockPos pos, int id, int param) {
+		if (id >= AERO_HEAD) {
+			// (a mob head's sound: not tuned, no note; 1.20 plays the creeper's hiss at half pitch)
+			int type = id - AERO_HEAD;
+			SoundEvent s = type < net.minecraft.init.AeroSounds.NOTE_IMITATE.length ? net.minecraft.init.AeroSounds.NOTE_IMITATE[type] : null;
+
+			if (s != null) {
+				worldIn.playSound((EntityPlayer) null, pos, s, SoundCategory.RECORDS, 3.0F, type == 4 ? 0.5F : 1.0F);
+			}
+
+			return true;
+		}
+
 		float f = (float) Math.pow(2.0D, (double) (param - 12) / 12.0D);
 		worldIn.playSound((EntityPlayer) null, pos, this.getInstrument(id), SoundCategory.RECORDS, 3.0F, f);
 		worldIn.spawnParticle(EnumParticleTypes.NOTE, (double) pos.getX() + 0.5D, (double) pos.getY() + 1.2D,

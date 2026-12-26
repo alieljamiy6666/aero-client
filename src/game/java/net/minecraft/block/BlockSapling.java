@@ -158,7 +158,16 @@ public class BlockSapling extends BlockBush implements IGrowable {
 			worldIn.setBlockState(pos, iblockstate2, 4);
 		}
 
-		if (!worldgenerator.generate(worldIn, rand, pos.add(i, 0, j))) {
+		BlockPlanks.EnumType saplingType = (BlockPlanks.EnumType) state.getValue(TYPE);
+		// Aero Client (1.20): oak and birch saplings grown near flowers may get a bee nest
+		boolean nearFlowers = !flag && (saplingType == BlockPlanks.EnumType.OAK || saplingType == BlockPlanks.EnumType.BIRCH)
+				&& net.minecraft.world.gen.feature.AeroBees.hasFlowersNear(worldIn, pos);
+
+		if (worldgenerator.generate(worldIn, rand, pos.add(i, 0, j))) {
+			if (nearFlowers) {
+				net.minecraft.world.gen.feature.AeroBees.afterSaplingTree(worldIn, pos, rand);
+			}
+		} else {
 			if (flag) {
 				worldIn.setBlockState(pos.add(i, 0, j), state, 4);
 				worldIn.setBlockState(pos.add(i + 1, 0, j), state, 4);

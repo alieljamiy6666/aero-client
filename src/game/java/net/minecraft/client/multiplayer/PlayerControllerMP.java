@@ -146,7 +146,8 @@ public class PlayerControllerMP {
 		}
 
 		if (this.currentGameType.isCreative() && !this.mc.player.getHeldItemMainhand().func_190926_b()
-				&& this.mc.player.getHeldItemMainhand().getItem() instanceof ItemSword) {
+				&& (this.mc.player.getHeldItemMainhand().getItem() instanceof ItemSword
+						|| this.mc.player.getHeldItemMainhand().getItem() instanceof net.minecraft.item.ItemTrident)) {
 			return false;
 		} else {
 			World world = this.mc.world;

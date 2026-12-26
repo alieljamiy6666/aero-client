@@ -56,6 +56,7 @@ public class BlockJukebox extends BlockContainer {
 		if (tileentity instanceof BlockJukebox.TileEntityJukebox) {
 			((BlockJukebox.TileEntityJukebox) tileentity).setRecord(recordStack.copy());
 			worldIn.setBlockState(pos, state.withProperty(HAS_RECORD, Boolean.valueOf(true)), 2);
+			net.minecraft.entity.passive.EntityAllay.hearJukebox(worldIn, pos, true); // (1.20: allays dance)
 		}
 	}
 
@@ -71,6 +72,7 @@ public class BlockJukebox extends BlockContainer {
 					worldIn.playEvent(1010, pos, 0);
 					worldIn.playRecord(pos, (SoundEvent) null);
 					blockjukebox$tileentityjukebox.setRecord(ItemStack.field_190927_a);
+					net.minecraft.entity.passive.EntityAllay.hearJukebox(worldIn, pos, false);
 					float f = 0.7F;
 					double d0 = (double) (worldIn.rand.nextFloat() * 0.7F) + 0.15000000596046448D;
 					double d1 = (double) (worldIn.rand.nextFloat() * 0.7F) + 0.06000000238418579D + 0.6D;
@@ -122,6 +124,18 @@ public class BlockJukebox extends BlockContainer {
 			ItemStack itemstack = ((BlockJukebox.TileEntityJukebox) tileentity).getRecord();
 
 			if (!itemstack.func_190926_b()) {
+				// Aero Client (1.20): the discs 1.12 doesn't have
+				Item disc = itemstack.getItem();
+
+				if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_PIGSTEP) {
+					return 13;
+				} else if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_OTHERSIDE
+						|| disc == net.minecraft.item.AeroItems.MUSIC_DISC_RELIC) {
+					return 14;
+				} else if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_5) {
+					return 15;
+				}
+
 				return Item.getIdFromItem(itemstack.getItem()) + 1 - Item.getIdFromItem(Items.RECORD_13);
 			}
 		}

@@ -64,7 +64,7 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 	/** The experience points the Entity gives. */
 	protected int experienceValue;
-	private final EntityLookHelper lookHelper;
+	protected EntityLookHelper lookHelper; // (Aero Client: not final, so the axolotl can have its own)
 	protected EntityMoveHelper moveHelper;
 
 	/** Entity jumping helper */
@@ -119,6 +119,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 		if (worldIn != null && !worldIn.isRemote) {
 			this.initEntityAI();
+
+			if (this instanceof net.minecraft.entity.monster.EntityMob) {
+				// Aero Client (1.20): raiders' goals (raids, captains, patrols)
+				net.minecraft.entity.monster.AeroRaider.addGoals((net.minecraft.entity.monster.EntityMob) this);
+			}
 		}
 	}
 
@@ -144,6 +149,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 	public void setPathPriority(PathNodeType nodeType, float priority) {
 		this.mapPathPriority.put(nodeType, Float.valueOf(priority));
+	}
+
+	/** Aero Client: the goal list, for goals added from outside (1.20 raiders). */
+	public EntityAITasks aeroTasks() {
+		return this.tasks;
 	}
 
 	protected EntityBodyHelper createBodyHelper() {
@@ -540,6 +550,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 		}
 	}
 
+	/** Aero Client (tests): what the mob's AI is doing now. */
+	public String aeroRunningTasks() {
+		return this.tasks.aeroRunningNames();
+	}
+
 	public void func_191989_p(float p_191989_1_) {
 		this.field_191988_bg = p_191989_1_;
 	}
@@ -711,7 +726,9 @@ public abstract class EntityLiving extends EntityLivingBase {
 		this.navigator.onUpdateNavigation();
 		this.updateAITasks();
 
-		if (this.isRiding() && this.getRidingEntity() instanceof EntityLiving) {
+		// (Aero Client, 1.20: a ravager keeps its own AI when a raider rides it)
+		if (this.isRiding() && this.getRidingEntity() instanceof EntityLiving
+				&& !(this.getRidingEntity() instanceof net.minecraft.entity.monster.EntityRavager)) {
 			EntityLiving entityliving = (EntityLiving) this.getRidingEntity();
 			entityliving.getNavigator().setPath(this.getNavigator().getPath(), 1.5D);
 			entityliving.getMoveHelper().read(this.getMoveHelper());
@@ -1308,6 +1325,10 @@ public abstract class EntityLiving extends EntityLivingBase {
 	}
 
 	public static enum SpawnPlacementType {
-		ON_GROUND, IN_AIR, IN_WATER;
+		ON_GROUND, IN_AIR, IN_WATER,
+		/** Aero Client (1.20): striders spawn on lava. */
+		IN_LAVA,
+		/** Aero Client (1.20): 1.20's IN_WATER (1.12's also needs water below): axolotls, tropical fish. */
+		IN_WATER_120;
 	}
 }

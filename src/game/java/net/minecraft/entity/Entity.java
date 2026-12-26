@@ -501,7 +501,22 @@ public abstract class Entity implements ICommandSender {
 	/**
 	 * Gets called every tick from main Entity class
 	 */
+	/** Aero Client (Minecraft 1.20): in powder snow this tick / the last one, and how frozen (0-140). */
+	public boolean aeroInPowderSnow, aeroWasInPowderSnow;
+	public int aeroTicksFrozen;
+
+	public float aeroPercentFrozen() {
+		return (float) Math.min(this.aeroTicksFrozen, 140) / 140.0F;
+	}
+
+	public boolean aeroFullyFrozen() {
+		return this.aeroTicksFrozen >= 140;
+	}
+
 	public void onEntityUpdate() {
+		this.aeroWasInPowderSnow = this.aeroInPowderSnow;
+		this.aeroInPowderSnow = false;
+
 		if (this.isRiding() && this.getRidingEntity().isDead) {
 			this.dismountRidingEntity();
 		}
@@ -722,9 +737,11 @@ public abstract class Entity implements ICommandSender {
 
 			if (this.isInWeb) {
 				this.isInWeb = false;
-				p_70091_2_ *= 0.25D;
-				p_70091_4_ *= 0.05000000074505806D;
-				p_70091_6_ *= 0.25D;
+				p_70091_2_ *= this.aeroStuckH;
+				p_70091_4_ *= this.aeroStuckV;
+				p_70091_6_ *= this.aeroStuckH;
+				this.aeroStuckH = 0.25D;
+				this.aeroStuckV = 0.05000000074505806D;
 				this.motionX = 0.0D;
 				this.motionY = 0.0D;
 				this.motionZ = 0.0D;
@@ -937,7 +954,7 @@ public abstract class Entity implements ICommandSender {
 				IBlockState iblockstate1 = this.world.getBlockState(blockpos1);
 				Block block1 = iblockstate1.getBlock();
 
-				if (block1 instanceof BlockFence || block1 instanceof BlockWall || block1 instanceof BlockFenceGate) {
+				if (block1 instanceof BlockFence || block1 instanceof BlockWall || block1 instanceof net.minecraft.block.BlockAeroWall || block1 instanceof BlockFenceGate) {
 					iblockstate = iblockstate1;
 					blockpos = blockpos1;
 				}
@@ -957,6 +974,12 @@ public abstract class Entity implements ICommandSender {
 
 			if (d3 != p_70091_4_) {
 				block.onLanded(this.world, this);
+			}
+
+			// Aero Client (1.20): a sculk sensor is set off by a player sneaking onto it too
+			if (this.onGround && this.isSneaking() && this instanceof EntityPlayer && !this.isRiding()
+					&& block instanceof net.minecraft.block.BlockSculkSensor) {
+				block.onEntityWalk(this.world, blockpos, this);
 			}
 
 			if (this.canTriggerWalking() && (!this.onGround || !this.isSneaking() || !(this instanceof EntityPlayer))
@@ -998,8 +1021,11 @@ public abstract class Entity implements ICommandSender {
 
 						this.playSound(this.getSwimSound(), f1,
 								1.0F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.4F);
+						net.minecraft.world.AeroVibrations.emit(this.world, this, net.minecraft.world.AeroVibrations.SWIM);
 					} else {
 						this.playStepSound(blockpos, block);
+						// Aero Client (1.20): a step is a vibration (not on wool or carpet)
+						net.minecraft.world.AeroVibrations.emit(this.world, this.posX, this.posY, this.posZ, net.minecraft.world.AeroVibrations.STEP, this, iblockstate);
 					}
 				} else if (this.distanceWalkedOnStepModified > this.field_191959_ay && this.func_191957_ae()
 						&& iblockstate.getMaterial() == Material.AIR) {
@@ -1096,8 +1122,23 @@ public abstract class Entity implements ICommandSender {
 	protected void func_191955_a(IBlockState p_191955_1_) {
 	}
 
+	/** Aero Client (1.20): walking on amethyst chimes, louder the longer you keep at it. */
+	private float crystalSoundIntensity;
+	private int lastCrystalSoundPlayTick;
+
 	protected void playStepSound(BlockPos pos, Block blockIn) {
 		SoundType soundtype = blockIn.getSoundType();
+
+		if (blockIn instanceof net.minecraft.block.BlockAmethyst
+				&& this.ticksExisted >= this.lastCrystalSoundPlayTick + 20) {
+			this.crystalSoundIntensity *= (float) Math.pow(0.997D,
+					(double) (this.ticksExisted - this.lastCrystalSoundPlayTick));
+			this.crystalSoundIntensity = Math.min(1.0F, this.crystalSoundIntensity + 0.07F);
+			float pitch = 0.5F + this.crystalSoundIntensity * this.rand.nextFloat() * 1.2F;
+			float volume = 0.1F + this.crystalSoundIntensity * 1.2F;
+			this.playSound(net.minecraft.init.AeroSounds.AMETHYST_BLOCK_CHIME, volume, pitch);
+			this.lastCrystalSoundPlayTick = this.ticksExisted;
+		}
 
 		if (this.world.getBlockState(pos.up()).getBlock() == Blocks.SNOW_LAYER) {
 			soundtype = Blocks.SNOW_LAYER.getSoundType();
@@ -1156,6 +1197,8 @@ public abstract class Entity implements ICommandSender {
 		if (onGroundIn) {
 			if (this.fallDistance > 0.0F) {
 				state.getBlock().onFallenUpon(this.world, pos, this, this.fallDistance);
+				// Aero Client (1.20): landing is a vibration (not on wool)
+				net.minecraft.world.AeroVibrations.emit(this.world, this.posX, this.posY, this.posZ, net.minecraft.world.AeroVibrations.HIT_GROUND, this, state);
 			}
 
 			this.fallDistance = 0.0F;
@@ -1267,6 +1310,7 @@ public abstract class Entity implements ICommandSender {
 		}
 
 		this.playSound(this.getSplashSound(), f1, 1.0F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.4F);
+		net.minecraft.world.AeroVibrations.emit(this.world, this, net.minecraft.world.AeroVibrations.SPLASH);
 		float f2 = (float) MathHelper.floor(this.getEntityBoundingBox().minY);
 
 		for (int i = 0; (float) i < 1.0F + this.width * 20.0F; ++i) {
@@ -1321,7 +1365,7 @@ public abstract class Entity implements ICommandSender {
 		} else {
 			double d0 = this.posY + (double) this.getEyeHeight();
 			BlockPos blockpos = new BlockPos(this.posX, d0, this.posZ);
-			IBlockState iblockstate = this.world.getBlockState(blockpos);
+			IBlockState iblockstate = net.minecraft.block.AeroWaterlogging.asFluid(this.world.getBlockState(blockpos));
 
 			if (iblockstate.getMaterial() == materialIn) {
 				float f = BlockLiquid.getLiquidHeightPercent(iblockstate.getBlock().getMetaFromState(iblockstate))
@@ -2338,6 +2382,44 @@ public abstract class Entity implements ICommandSender {
 	 * burning; 1) is sneaking; 2) is riding something; 3) is sprinting; 4) is
 	 * eating
 	 */
+	/**
+	 * Aero Client (Minecraft 1.20): whether the point {@code dy} above this
+	 * entity's feet is under the water's surface (1.20's getFluidHeight > dy).
+	 */
+	public boolean aeroInWaterAt(double dy) {
+		BlockPos p = new BlockPos(this.posX, this.posY + dy, this.posZ);
+		IBlockState s = net.minecraft.block.AeroWaterlogging.asFluid(this.world.getBlockState(p));
+
+		if (s.getMaterial() != Material.WATER) {
+			return false;
+		} else if (net.minecraft.block.AeroWaterlogging.asFluid(this.world.getBlockState(p.up())).getMaterial() == Material.WATER) {
+			return true;
+		} else {
+			float top = (float) p.getY() + 1.0F - BlockLiquid.getLiquidHeightPercent(s.getBlock().getMetaFromState(s));
+			return this.posY + dy < (double) top;
+		}
+	}
+
+	/** Aero Client (Minecraft 1.20): at the top of a bubble column (Entity.onAboveBubbleCol). */
+	public void aeroAboveBubbleColumn(boolean down) {
+		this.motionY = down ? Math.max(-0.9D, this.motionY - 0.03D) : Math.min(1.8D, this.motionY + 0.1D);
+	}
+
+	/** Aero Client (Minecraft 1.20): in a bubble column (Entity.onInsideBubbleColumn). */
+	public void aeroInsideBubbleColumn(boolean down) {
+		this.motionY = down ? Math.max(-0.3D, this.motionY - 0.03D) : Math.min(0.7D, this.motionY + 0.06D);
+		this.fallDistance = 0.0F;
+	}
+
+	/** Aero Client (Minecraft 1.20): swimming (sprinting under water), entity flag 4 like 1.13+. */
+	public boolean aeroIsSwimming() {
+		return this.getFlag(4);
+	}
+
+	public void aeroSetSwimming(boolean swimming) {
+		this.setFlag(4, swimming);
+	}
+
 	protected boolean getFlag(int flag) {
 		return (((Byte)this.dataManager.get(FLAGS)).byteValue() & 1 << flag) != 0;
 	}
@@ -2445,6 +2527,17 @@ public abstract class Entity implements ICommandSender {
 	public void setInWeb() {
 		this.isInWeb = true;
 		this.fallDistance = 0.0F;
+	}
+
+	/** Aero Client: how much a web (or a sweet berry bush, powder snow...) keeps of this tick's movement. */
+	protected double aeroStuckH = 0.25D, aeroStuckV = 0.05000000074505806D;
+
+	/** Aero Client (1.20's makeStuckInBlock): slowed by a block this tick (sideways, up and down). */
+	public void aeroMakeStuck(double horizontal, double vertical) {
+		this.isInWeb = true;
+		this.fallDistance = 0.0F;
+		this.aeroStuckH = horizontal;
+		this.aeroStuckV = vertical;
 	}
 
 	/**

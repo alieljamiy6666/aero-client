@@ -246,7 +246,7 @@ public class BlockTrapDoor extends Block {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { FACING, OPEN, HALF });
+		return AeroWaterlogging.container(this, FACING, OPEN, HALF);
 	}
 
 	public BlockFaceShape func_193383_a(IBlockAccess p_193383_1_, IBlockState p_193383_2_, BlockPos p_193383_3_,

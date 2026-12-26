@@ -56,10 +56,32 @@ public class ItemBucket extends Item {
 					IBlockState iblockstate = itemStackIn.getBlockState(blockpos);
 					Material material = iblockstate.getMaterial();
 
+					// Aero Client (Minecraft 1.20): take the water out of a waterlogged block
+					if (net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate)) {
+						itemStackIn.setBlockState(blockpos,
+								net.minecraft.block.AeroWaterlogging.withWaterlogged(iblockstate, false), 11);
+						worldIn.addStat(StatList.getObjectUseStats(this));
+						net.minecraft.world.AeroVibrations.emit(itemStackIn, blockpos, net.minecraft.world.AeroVibrations.FLUID_PICKUP, worldIn, null);
+						worldIn.playSound(SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
+						return new ActionResult<ItemStack>(EnumActionResult.SUCCESS,
+								this.fillBucket(itemstack, worldIn, Items.WATER_BUCKET));
+					}
+
+					// Aero Client (Minecraft 1.20): an empty bucket scoops up powder snow
+					if (iblockstate.getBlock() instanceof net.minecraft.block.BlockPowderSnow) {
+						itemStackIn.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 11);
+						worldIn.addStat(StatList.getObjectUseStats(this));
+						net.minecraft.world.AeroVibrations.emit(itemStackIn, blockpos, net.minecraft.world.AeroVibrations.FLUID_PICKUP, worldIn, null);
+						worldIn.playSound(net.minecraft.init.AeroSounds.BUCKET_FILL_POWDER_SNOW, 1.0F, 1.0F);
+						return new ActionResult<ItemStack>(EnumActionResult.SUCCESS,
+								this.fillBucket(itemstack, worldIn, AeroItems.POWDER_SNOW_BUCKET));
+					}
+
 					if (material == Material.WATER
 							&& ((Integer) iblockstate.getValue(BlockLiquid.LEVEL)).intValue() == 0) {
 						itemStackIn.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 11);
 						worldIn.addStat(StatList.getObjectUseStats(this));
+						net.minecraft.world.AeroVibrations.emit(itemStackIn, blockpos, net.minecraft.world.AeroVibrations.FLUID_PICKUP, worldIn, null);
 						worldIn.playSound(SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
 						return new ActionResult<ItemStack>(EnumActionResult.SUCCESS,
 								this.fillBucket(itemstack, worldIn, Items.WATER_BUCKET));
@@ -68,6 +90,7 @@ public class ItemBucket extends Item {
 						worldIn.playSound(SoundEvents.ITEM_BUCKET_FILL_LAVA, 1.0F, 1.0F);
 						itemStackIn.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 11);
 						worldIn.addStat(StatList.getObjectUseStats(this));
+						net.minecraft.world.AeroVibrations.emit(itemStackIn, blockpos, net.minecraft.world.AeroVibrations.FLUID_PICKUP, worldIn, null);
 						return new ActionResult<ItemStack>(EnumActionResult.SUCCESS,
 								this.fillBucket(itemstack, worldIn, Items.LAVA_BUCKET));
 					} else {
@@ -75,6 +98,20 @@ public class ItemBucket extends Item {
 					}
 				}
 			} else {
+				// Aero Client (Minecraft 1.20): a water bucket waterlogs the block (a plant too) it's used on
+				RayTraceResult outline = this.containedBlock == Blocks.FLOWING_WATER ? this.aeroRayTraceOutline(itemStackIn, worldIn) : null;
+				BlockPos wetPos = outline != null && outline.typeOfHit == RayTraceResult.Type.BLOCK
+						&& net.minecraft.block.AeroWaterlogging.canHoldWater(itemStackIn.getBlockState(outline.getBlockPos()))
+								? outline.getBlockPos() : blockpos;
+
+				if (this.containedBlock == Blocks.FLOWING_WATER && worldIn.canPlayerEdit(wetPos, raytraceresult.sideHit, itemstack)
+						&& tryWaterlog(worldIn, itemStackIn, wetPos)) {
+					worldIn.addStat(StatList.getObjectUseStats(this));
+					return !worldIn.capabilities.isCreativeMode
+							? new ActionResult(EnumActionResult.SUCCESS, new ItemStack(Items.BUCKET))
+							: new ActionResult(EnumActionResult.SUCCESS, itemstack);
+				}
+
 				boolean flag1 = itemStackIn.getBlockState(blockpos).getBlock().isReplaceable(itemStackIn, blockpos);
 				BlockPos blockpos1 = flag1 && raytraceresult.sideHit == EnumFacing.UP ? blockpos
 						: blockpos.offset(raytraceresult.sideHit);
@@ -115,6 +152,41 @@ public class ItemBucket extends Item {
 		}
 	}
 
+	/**
+	 * Aero Client (Minecraft 1.20): fills a block that can hold water (not in
+	 * the Nether, where the water boils away).
+	 */
+	public static boolean tryWaterlog(@Nullable EntityPlayer player, World worldIn, BlockPos posIn) {
+		IBlockState s = worldIn.getBlockState(posIn);
+
+		if (!net.minecraft.block.AeroWaterlogging.canHoldWater(s) || net.minecraft.block.AeroWaterlogging.isWaterlogged(s)
+				|| worldIn.provider.doesWaterVaporize()) {
+			return false;
+		}
+
+		worldIn.setBlockState(posIn, net.minecraft.block.AeroWaterlogging.withWaterlogged(s, true), 11);
+		net.minecraft.block.AeroWaterlogging.onFilled(worldIn, posIn, s);
+		net.minecraft.block.AeroWaterlogging.flowOut(worldIn, posIn);
+		worldIn.playSound(player, posIn, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+		net.minecraft.world.AeroVibrations.emit(worldIn, posIn, net.minecraft.world.AeroVibrations.FLUID_PLACE, player, null);
+		return true;
+	}
+
+	/** {@link #tryWaterlog} with no sound (the mob buckets play their own). */
+	public static boolean tryWaterlogQuietly(World worldIn, BlockPos posIn) {
+		IBlockState s = worldIn.getBlockState(posIn);
+
+		if (!net.minecraft.block.AeroWaterlogging.canHoldWater(s) || net.minecraft.block.AeroWaterlogging.isWaterlogged(s)
+				|| worldIn.provider.doesWaterVaporize()) {
+			return false;
+		}
+
+		worldIn.setBlockState(posIn, net.minecraft.block.AeroWaterlogging.withWaterlogged(s, true), 11);
+		net.minecraft.block.AeroWaterlogging.onFilled(worldIn, posIn, s);
+		net.minecraft.block.AeroWaterlogging.flowOut(worldIn, posIn);
+		return true;
+	}
+
 	public boolean tryPlaceContainedLiquid(@Nullable EntityPlayer player, World worldIn, BlockPos posIn) {
 		if (this.containedBlock == Blocks.AIR) {
 			return false;
@@ -148,6 +220,7 @@ public class ItemBucket extends Item {
 							: SoundEvents.ITEM_BUCKET_EMPTY;
 					worldIn.playSound(player, posIn, soundevent, SoundCategory.BLOCKS, 1.0F, 1.0F);
 					worldIn.setBlockState(posIn, this.containedBlock.getDefaultState(), 11);
+					net.minecraft.world.AeroVibrations.emit(worldIn, posIn, net.minecraft.world.AeroVibrations.FLUID_PLACE, player, null);
 				}
 
 				return true;

@@ -106,6 +106,14 @@ public class EntityPotion extends EntityThrowable {
 				for (EnumFacing enumfacing : EnumFacing.Plane.HORIZONTAL) {
 					this.extinguishFires(blockpos.offset(enumfacing), enumfacing);
 				}
+
+				// Aero Client (1.20's ThrownPotion.dowseFire): water also puts out candles and campfires
+				this.dowse(blockpos);
+				this.dowse(result.getBlockPos());
+
+				for (EnumFacing enumfacing : EnumFacing.Plane.HORIZONTAL) {
+					this.dowse(blockpos.offset(enumfacing));
+				}
 			}
 
 			if (flag) {
@@ -137,6 +145,12 @@ public class EntityPotion extends EntityThrowable {
 					entitylivingbase.attackEntityFrom(DamageSource.drown, 1.0F);
 				}
 			}
+		}
+
+		// Aero Client (Minecraft 1.20): splash water rehydrates axolotls
+		for (net.minecraft.entity.passive.EntityAxolotl axolotl : this.world.getEntitiesWithinAABB(
+				net.minecraft.entity.passive.EntityAxolotl.class, axisalignedbb)) {
+			axolotl.rehydrate();
 		}
 	}
 
@@ -207,8 +221,23 @@ public class EntityPotion extends EntityThrowable {
 		return this.getPotion().getItem() == Items.LINGERING_POTION;
 	}
 
+	private void dowse(BlockPos pos) {
+		net.minecraft.block.state.IBlockState state = this.world.getBlockState(pos);
+
+		if (net.minecraft.block.BlockCandle.putOut(this.world, pos, state)) {
+			return;
+		}
+
+		if (state.getBlock() instanceof net.minecraft.block.BlockCampfire
+				&& ((Boolean) state.getValue(net.minecraft.block.BlockCampfire.LIT)).booleanValue()) {
+			this.world.playEvent((EntityPlayer) null, 1009, pos, 0);
+			this.world.setBlockState(pos, state.withProperty(net.minecraft.block.BlockCampfire.LIT, Boolean.valueOf(false)), 11);
+		}
+	}
+
 	private void extinguishFires(BlockPos pos, EnumFacing p_184542_2_) {
-		if (this.world.getBlockState(pos).getBlock() == Blocks.FIRE) {
+		if (this.world.getBlockState(pos).getBlock() == Blocks.FIRE
+				|| this.world.getBlockState(pos).getBlock() == net.minecraft.block.AeroBlocks.SOUL_FIRE) {
 			this.world.extinguishFire((EntityPlayer) null, pos.offset(p_184542_2_), p_184542_2_.getOpposite());
 		}
 	}

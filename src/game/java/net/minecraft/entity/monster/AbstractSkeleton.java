@@ -75,6 +75,9 @@ public abstract class AbstractSkeleton extends EntityMob implements IRangedAttac
 		this.targetTasks.addTask(1, new EntityAIHurtByTarget(this, false, new Class[0]));
 		this.targetTasks.addTask(2, new EntityAINearestAttackableTarget(this, EntityPlayer.class, true));
 		this.targetTasks.addTask(3, new EntityAINearestAttackableTarget(this, EntityIronGolem.class, true));
+		// Aero Client (Minecraft 1.20): baby turtles on land
+		this.targetTasks.addTask(3, new EntityAINearestAttackableTarget<net.minecraft.entity.passive.EntityTurtle>(this,
+				net.minecraft.entity.passive.EntityTurtle.class, 10, true, false, net.minecraft.entity.passive.EntityTurtle.BABY_ON_LAND));
 	}
 
 	protected void applyEntityAttributes() {

@@ -216,6 +216,7 @@ public class TileEntityShulkerBox extends TileEntityLockableLoot implements ITic
 			this.world.addBlockEvent(this.pos, this.getBlockType(), 1, this.field_190598_h);
 
 			if (this.field_190598_h == 1) {
+				net.minecraft.world.AeroVibrations.emit(this.world, this.pos, net.minecraft.world.AeroVibrations.CONTAINER_OPEN, player, null);
 				this.world.playSound((EntityPlayer) null, this.pos, SoundEvents.BLOCK_SHULKER_BOX_OPEN,
 						SoundCategory.BLOCKS, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
 			}
@@ -228,6 +229,7 @@ public class TileEntityShulkerBox extends TileEntityLockableLoot implements ITic
 			this.world.addBlockEvent(this.pos, this.getBlockType(), 1, this.field_190598_h);
 
 			if (this.field_190598_h <= 0) {
+				net.minecraft.world.AeroVibrations.emit(this.world, this.pos, net.minecraft.world.AeroVibrations.CONTAINER_CLOSE, player, null);
 				this.world.playSound((EntityPlayer) null, this.pos, SoundEvents.BLOCK_SHULKER_BOX_CLOSE,
 						SoundCategory.BLOCKS, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
 			}
@@ -339,7 +341,21 @@ public class TileEntityShulkerBox extends TileEntityLockableLoot implements ITic
 		return this.field_190601_k + (this.field_190600_j - this.field_190601_k) * p_190585_1_;
 	}
 
+	/** Aero Client (Minecraft 1.20): a plain shulker box drawn as an item. */
+	private boolean aeroPlain;
+
+	public static TileEntityShulkerBox aeroPlain() {
+		TileEntityShulkerBox t = new TileEntityShulkerBox((EnumDyeColor) null);
+		t.aeroPlain = true;
+		return t;
+	}
+
+	/** Its color, or null for 1.13's plain shulker box. */
 	public EnumDyeColor func_190592_s() {
+		if (this.aeroPlain || this.field_190602_l == null && this.getBlockType() == net.minecraft.block.AeroBlocks16.SHULKER_BOX) {
+			return null;
+		}
+
 		if (this.field_190602_l == null) {
 			this.field_190602_l = BlockShulkerBox.func_190954_c(this.getBlockType());
 		}

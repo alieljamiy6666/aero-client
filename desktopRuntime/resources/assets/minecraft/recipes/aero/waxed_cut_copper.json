@@ -1,0 +1,18 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "##",
+        "##"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:waxed_copper_block",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:waxed_cut_copper",
+        "count": 4,
+        "data": 0
+    }
+}

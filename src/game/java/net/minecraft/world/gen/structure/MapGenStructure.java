@@ -198,6 +198,13 @@ public abstract class MapGenStructure extends MapGenBase {
 		}
 	}
 
+	/** Aero Client: saves a start that was changed after it was made. */
+	protected void aeroSetStructureStart(StructureStart start) {
+		if (this.structureData != null) {
+			this.setStructureStart(start.getChunkPosX(), start.getChunkPosZ(), start);
+		}
+	}
+
 	private void setStructureStart(int chunkX, int chunkZ, StructureStart start) {
 		this.structureData.writeInstance(start.writeStructureComponentsToNBT(chunkX, chunkZ), chunkX, chunkZ);
 		this.structureData.markDirty();

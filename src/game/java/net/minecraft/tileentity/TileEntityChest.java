@@ -308,6 +308,11 @@ public class TileEntityChest extends TileEntityLockableLoot implements ITickable
 			}
 
 			++this.numPlayersUsing;
+
+			if (this.numPlayersUsing == 1) {
+				net.minecraft.world.AeroVibrations.emit(this.world, this.pos, net.minecraft.world.AeroVibrations.CONTAINER_OPEN, player, null);
+			}
+
 			this.world.addBlockEvent(this.pos, this.getBlockType(), 1, this.numPlayersUsing);
 			this.world.notifyNeighborsOfStateChange(this.pos, this.getBlockType(), false);
 
@@ -320,6 +325,11 @@ public class TileEntityChest extends TileEntityLockableLoot implements ITickable
 	public void closeInventory(EntityPlayer player) {
 		if (!player.isSpectator() && this.getBlockType() instanceof BlockChest) {
 			--this.numPlayersUsing;
+
+			if (this.numPlayersUsing == 0) {
+				net.minecraft.world.AeroVibrations.emit(this.world, this.pos, net.minecraft.world.AeroVibrations.CONTAINER_CLOSE, player, null);
+			}
+
 			this.world.addBlockEvent(this.pos, this.getBlockType(), 1, this.numPlayersUsing);
 			this.world.notifyNeighborsOfStateChange(this.pos, this.getBlockType(), false);
 

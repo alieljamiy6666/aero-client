@@ -46,6 +46,11 @@ public class Template {
 	/** The author of this template. */
 	private String author = "?";
 
+	/** Aero Client: the template's blocks (positions in the template). */
+	public List<Template.BlockInfo> aeroBlocks() {
+		return this.blocks;
+	}
+
 	public BlockPos getSize() {
 		return this.size;
 	}
@@ -267,6 +272,47 @@ public class Template {
 			if (!p_189960_4_.getIgnoreEntities()) {
 				this.addEntitiesToWorld(p_189960_1_, p_189960_2_, p_189960_4_.getMirror(), p_189960_4_.getRotation(),
 						structureboundingbox);
+			}
+		}
+	}
+
+	/**
+	 * Aero Client: its entities, placed like {@link #addEntitiesToWorld}, each
+	 * given to {@code finish} before it is spawned (which may change it, or
+	 * return false to leave it out).
+	 */
+	public void aeroAddEntities(World worldIn, BlockPos pos, Rotation rotationIn, @Nullable StructureBoundingBox aabb,
+			java.util.function.Predicate<Entity> finish) {
+		for (Template.EntityInfo info : this.entities) {
+			BlockPos blockpos = transformedBlockPos(info.blockPos, Mirror.NONE, rotationIn).add(pos);
+
+			if (aabb == null || aabb.isVecInside(blockpos)) {
+				NBTTagCompound tag = info.entityData.copy();
+				Vec3d v = transformedVec3d(info.pos, Mirror.NONE, rotationIn).addVector((double) pos.getX(), (double) pos.getY(),
+						(double) pos.getZ());
+				NBTTagList list = new NBTTagList();
+				list.appendTag(new NBTTagDouble(v.xCoord));
+				list.appendTag(new NBTTagDouble(v.yCoord));
+				list.appendTag(new NBTTagDouble(v.zCoord));
+				tag.setTag("Pos", list);
+				tag.setUniqueId("UUID", EaglercraftUUID.randomUUID());
+				Entity entity;
+
+				try {
+					entity = EntityList.createEntityFromNBT(tag, worldIn);
+				} catch (Exception e) {
+					entity = null;
+				}
+
+				if (entity != null) {
+					float f = entity.getMirroredYaw(Mirror.NONE);
+					f = f + (entity.rotationYaw - entity.getRotatedYaw(rotationIn));
+					entity.setLocationAndAngles(v.xCoord, v.yCoord, v.zCoord, f, entity.rotationPitch);
+
+					if (finish.test(entity)) {
+						worldIn.spawnEntityInWorld(entity);
+					}
+				}
 			}
 		}
 	}

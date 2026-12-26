@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        " A ",
+        "AGA",
+        " A "
+    ],
+    "key": {
+        "A": {
+            "item": "minecraft:amethyst_shard",
+            "data": 0
+        },
+        "G": {
+            "item": "minecraft:glass",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:tinted_glass",
+        "count": 2,
+        "data": 0
+    }
+}

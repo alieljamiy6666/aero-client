@@ -51,6 +51,13 @@ public class ParticlePortal extends Particle {
 				rotationXZ);
 	}
 
+	/** Aero Client: draws it at its current scale (for {@link ParticleReversePortal}). */
+	protected void renderPlain(WorldRenderer worldRendererIn, Entity entityIn, float partialTicks, float rotationX,
+			float rotationZ, float rotationYZ, float rotationXY, float rotationXZ) {
+		super.renderParticle(worldRendererIn, entityIn, partialTicks, rotationX, rotationZ, rotationYZ, rotationXY,
+				rotationXZ);
+	}
+
 	public int getBrightnessForRender(float p_189214_1_) {
 		int i = super.getBrightnessForRender(p_189214_1_);
 		float f = (float) this.particleAge / (float) this.particleMaxAge;

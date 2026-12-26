@@ -397,6 +397,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		this.gameController.playerController = new PlayerControllerMP(this.gameController, this);
 		this.clientWorldController = new WorldClient(this, new WorldSettings(0L, packetIn.getGameType(), false,
 				packetIn.isHardcoreMode(), packetIn.getWorldType()), packetIn.getDimension(), packetIn.getDifficulty());
+		this.clientWorldController.aeroLushSeed = this.aeroLushSeed;
 		this.gameController.gameSettings.difficulty = packetIn.getDifficulty();
 		this.gameController.loadWorld(this.clientWorldController);
 		this.gameController.player.dimension = packetIn.getDimension();
@@ -444,6 +445,10 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		case 91:
 			entity = new EntitySpectralArrow(this.clientWorldController, d0, d1, d2);
 			break;
+		case 124:
+			// Aero Client (1.20): a thrown trident
+			entity = new net.minecraft.entity.projectile.EntityTrident(this.clientWorldController, d0, d1, d2);
+			break;
 		case 61:
 			entity = new EntitySnowball(this.clientWorldController, d0, d1, d2);
 			break;
@@ -458,6 +463,11 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		} else if (packetIn.getType() == 71) {
 			entity = new EntityItemFrame(this.clientWorldController, new BlockPos(d0, d1, d2),
 					EnumFacing.getHorizontal(packetIn.getData()));
+			b = true;
+		} else if (packetIn.getType() == 123) {
+			// Aero Client (1.20): glow item frame
+			entity = new net.minecraft.entity.item.EntityGlowItemFrame(this.clientWorldController,
+					new BlockPos(d0, d1, d2), EnumFacing.getHorizontal(packetIn.getData()));
 			b = true;
 		} else if (packetIn.getType() == 77) {
 			entity = new EntityLeashKnot(this.clientWorldController,
@@ -504,6 +514,13 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		} else if (packetIn.getType() == 75) {
 			entity = new EntityExpBottle(this.clientWorldController, d0, d1, d2);
 			b = true;
+		} else if (packetIn.getType() == 121 || packetIn.getType() == 122) {
+			// Aero Client (1.20): bamboo raft / bamboo chest raft
+			entity = new net.minecraft.entity.item.EntityBambooRaft(this.clientWorldController, d0, d1, d2,
+					packetIn.getType() == 122);
+		} else if (packetIn.getType() == 125) {
+			// Aero Client (1.20): chest boat
+			entity = new net.minecraft.entity.item.EntityChestBoat(this.clientWorldController, d0, d1, d2);
 		} else if (packetIn.getType() == 1) {
 			entity = new EntityBoat(this.clientWorldController, d0, d1, d2);
 		} else if (packetIn.getType() == 50) {
@@ -549,7 +566,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			this.clientWorldController.addEntityToWorld(packetIn.getEntityID(), entity);
 
 			if (packetIn.getData() > 0) {
-				if (packetIn.getType() == 60 || packetIn.getType() == 91) {
+				if (packetIn.getType() == 60 || packetIn.getType() == 91 || packetIn.getType() == 124) {
 					Entity entity3 = this.clientWorldController.getEntityByID(packetIn.getData() - 1);
 
 					if (entity3 instanceof EntityLivingBase && entity instanceof EntityArrow) {
@@ -1112,6 +1129,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 					new WorldSettings(0L, packetIn.getGameType(), false,
 							this.gameController.world.getWorldInfo().isHardcoreModeEnabled(), packetIn.getWorldType()),
 					packetIn.getDimensionID(), packetIn.getDifficulty());
+			this.clientWorldController.aeroLushSeed = this.aeroLushSeed;
 			this.clientWorldController.setWorldScoreboard(scoreboard);
 			this.gameController.loadWorld(this.clientWorldController);
 			this.gameController.player.dimension = packetIn.getDimensionID();
@@ -1275,8 +1293,15 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 					|| i == 8 && tileentity instanceof TileEntityEndGateway
 					|| i == 9 && tileentity instanceof TileEntitySign
 					|| i == 10 && tileentity instanceof TileEntityShulkerBox
-					|| i == 11 && tileentity instanceof TileEntityBed) {
+					|| i == 11 && tileentity instanceof TileEntityBed
+					|| i == net.minecraft.tileentity.TileEntityAero.UPDATE_TYPE
+							&& tileentity instanceof net.minecraft.tileentity.TileEntityAero) {
 				tileentity.readFromNBT(packetIn.getNbtCompound());
+
+				if (tileentity instanceof net.minecraft.tileentity.TileEntityAero) {
+					// Aero Client: e.g. a chiseled bookshelf's model depends on this data, redraw it
+					this.clientWorldController.markBlockRangeForRenderUpdate(packetIn.getPos(), packetIn.getPos());
+				}
 			}
 
 			if (flag && this.gameController.currentScreen instanceof GuiCommandBlock) {
@@ -1770,9 +1795,25 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	 * player instance and finally "MC|RPack" which the server uses to communicate
 	 * the identifier of the default server resourcepack for the client to load.
 	 */
+	/** Aero Client (Minecraft 1.20): see {@link net.minecraft.world.biome.AeroCaveBiomes}. */
+	public long aeroLushSeed;
+
 	public void handleCustomPayload(SPacketCustomPayload packetIn) {
 		if (net.aeroclient.cosmetics.CosmeticsSync.handle(packetIn)) {
 			return; // Aero Client: optional cape sharing channel
+		}
+		if (net.minecraft.item.ItemRecoveryCompass.CHANNEL.equals(packetIn.getChannelName())) {
+			net.minecraft.item.ItemRecoveryCompass.handle(packetIn.getBufferData());
+			return;
+		}
+		if (net.minecraft.world.biome.AeroCaveBiomes.CHANNEL.equals(packetIn.getChannelName())) {
+			this.aeroLushSeed = packetIn.getBufferData().readLong();
+
+			if (this.clientWorldController != null) {
+				this.clientWorldController.aeroLushSeed = this.aeroLushSeed;
+			}
+
+			return;
 		}
 		if ("MC|TrList".equals(packetIn.getChannelName())) {
 			PacketBuffer packetbuffer = packetIn.getBufferData();

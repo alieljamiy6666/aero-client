@@ -99,7 +99,7 @@ public class CommandSetBlock extends CommandBase {
 					((IInventory) tileentity1).clear();
 				}
 
-				if (!world.setBlockState(blockpos, iblockstate, 2)) {
+				if (!world.aeroSetRaw(blockpos, iblockstate, 2)) {
 					throw new CommandException("commands.setblock.noChange", new Object[0]);
 				} else {
 					if (flag) {

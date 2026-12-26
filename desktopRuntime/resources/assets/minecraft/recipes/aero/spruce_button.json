@@ -1,0 +1,15 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:planks",
+            "data": 1
+        }
+    ],
+    "result": {
+        "item": "minecraft:spruce_button",
+        "count": 1,
+        "data": 0
+    },
+    "group": "wooden_button"
+}

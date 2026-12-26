@@ -51,7 +51,15 @@ public class ChunkGeneratorFlat implements IChunkGenerator {
 					map1.put("size", "1");
 				}
 
-				this.structureGenerators.put("Village", new MapGenVillage(map1, scramble));
+				// Aero Client (1.20): 1.20's villages; 1.12's only keep the ones old worlds already have
+				this.structureGenerators.put("VillageLegacy", new MapGenVillage(map1, scramble));
+				int top = 0;
+
+				for (net.minecraft.world.gen.FlatLayerInfo layer : this.flatWorldGenInfo.getFlatLayers()) {
+					top = Math.max(top, layer.getMinY() + layer.getLayerCount());
+				}
+
+				this.structureGenerators.put("Village", new net.minecraft.world.gen.structure.MapGenAeroVillage(scramble, top));
 			}
 
 			if (map.containsKey("biome_1")) {
@@ -153,7 +161,7 @@ public class ChunkGeneratorFlat implements IChunkGenerator {
 		for (MapGenStructure mapgenstructure : this.structureGenerators.values()) {
 			boolean flag1 = mapgenstructure.generateStructure(this.worldObj, this.random, chunkpos);
 
-			if (mapgenstructure instanceof MapGenVillage) {
+			if (mapgenstructure instanceof MapGenVillage || mapgenstructure instanceof net.minecraft.world.gen.structure.MapGenAeroVillage) {
 				flag |= flag1;
 			}
 		}
@@ -217,5 +225,11 @@ public class ChunkGeneratorFlat implements IChunkGenerator {
 		 * chunk from the map seed and chunk seed
 		 */
 		return provideChunk(var1, var2);
+	}
+
+	/** Aero Client (1.20): the 1.12 village generator, which keeps the old villages (null if none). */
+	public net.minecraft.world.gen.structure.MapGenVillage aeroOldVillages() {
+		MapGenStructure g = this.structureGenerators.get("VillageLegacy");
+		return g instanceof net.minecraft.world.gen.structure.MapGenVillage ? (net.minecraft.world.gen.structure.MapGenVillage) g : null;
 	}
 }

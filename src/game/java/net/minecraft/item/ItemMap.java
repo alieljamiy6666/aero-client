@@ -329,8 +329,8 @@ public class ItemMap extends ItemMapBase {
 				mapdata.updateVisiblePlayers(entityplayer, stack);
 			}
 
-			if (isSelected
-					|| entityIn instanceof EntityPlayer && ((EntityPlayer) entityIn).getHeldItemOffhand() == stack) {
+			if (!mapdata.locked && (isSelected
+					|| entityIn instanceof EntityPlayer && ((EntityPlayer) entityIn).getHeldItemOffhand() == stack)) {
 				this.updateMapData(worldIn, entityIn, mapdata);
 			}
 		}
@@ -351,6 +351,9 @@ public class ItemMap extends ItemMapBase {
 			if (nbttagcompound.hasKey("map_scale_direction", 99)) {
 				scaleMap(stack, worldIn, nbttagcompound.getInteger("map_scale_direction"));
 				nbttagcompound.removeTag("map_scale_direction");
+			} else if (nbttagcompound.getBoolean("map_to_lock")) {
+				lockMap(stack, worldIn);
+				nbttagcompound.removeTag("map_to_lock");
 			} else if (nbttagcompound.getBoolean("map_tracking_position")) {
 				enableMapTracking(stack, worldIn);
 				nbttagcompound.removeTag("map_tracking_position");
@@ -371,6 +374,29 @@ public class ItemMap extends ItemMapBase {
 			mapdata1.markDirty();
 			p_185063_1_.setItemData("map_" + p_185063_0_.getMetadata(), mapdata1);
 		}
+	}
+
+	/** Aero Client (Minecraft 1.14+): a locked copy (a new map number) that no longer changes. */
+	protected static void lockMap(ItemStack stack, World world) {
+		MapData old = Items.FILLED_MAP.getMapData(stack, world);
+
+		if (old == null || world.isRemote) {
+			return;
+		}
+
+		stack.setItemDamage(world.getUniqueDataId("map"));
+		MapData copy = new MapData("map_" + stack.getMetadata());
+		copy.scale = old.scale;
+		copy.trackingPosition = old.trackingPosition;
+		copy.field_191096_f = old.field_191096_f;
+		copy.xCenter = old.xCenter;
+		copy.zCenter = old.zCenter;
+		copy.dimension = old.dimension;
+		System.arraycopy(old.colors, 0, copy.colors, 0, old.colors.length);
+		copy.mapDecorations.putAll(old.mapDecorations);
+		copy.locked = true;
+		copy.markDirty();
+		world.setItemData("map_" + stack.getMetadata(), copy);
 	}
 
 	protected static void enableMapTracking(ItemStack p_185064_0_, World p_185064_1_) {

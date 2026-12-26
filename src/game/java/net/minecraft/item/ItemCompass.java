@@ -1,5 +1,12 @@
 package net.minecraft.item;
 
+import net.minecraft.util.SoundCategory;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.EnumFacing;
+import net.minecraft.util.EnumActionResult;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTUtil;
+import net.minecraft.nbt.NBTTagCompound;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -28,8 +35,19 @@ public class ItemCompass extends Item {
 					}
 
 					double d0;
+					BlockPos lodestone = ItemCompass.lodestonePos(stack, worldIn);
 
-					if (worldIn.provider.isSurfaceWorld()) {
+					if (lodestone != null) {
+						// Aero Client (1.20): a lodestone compass points at its lodestone, in any dimension
+						double d1 = flag ? (double) entity.rotationYaw
+								: this.getFrameRotation((EntityItemFrame) entity);
+						d1 = MathHelper.func_191273_b(d1 / 360.0D, 1.0D);
+						double d2 = Math.atan2((double) lodestone.getZ() + 0.5D - entity.posZ,
+								(double) lodestone.getX() + 0.5D - entity.posX) / (Math.PI * 2D);
+						d0 = 0.5D - (d1 - 0.25D - d2);
+					} else if (ItemCompass.isLodestoneCompass(stack)) {
+						d0 = Math.random();
+					} else if (worldIn.provider.isSurfaceWorld()) {
 						double d1 = flag ? (double) entity.rotationYaw
 								: this.getFrameRotation((EntityItemFrame) entity);
 						d1 = MathHelper.func_191273_b(d1 / 360.0D, 1.0D);
@@ -70,5 +88,91 @@ public class ItemCompass extends Item {
 						(double) blockpos.getX() - p_185092_2_.posX);
 			}
 		});
+	}
+
+	// ---------------------------------------------------------------- Aero Client: Minecraft 1.20 lodestone compass
+
+	/** 1.20's dimension names in LodestoneDimension. */
+	public static String dimensionName(int dim) {
+		return dim == -1 ? "minecraft:the_nether" : dim == 1 ? "minecraft:the_end" : "minecraft:overworld";
+	}
+
+	/** A compass that was used on a lodestone (it keeps that even when the lodestone is gone). */
+	public static boolean isLodestoneCompass(ItemStack stack) {
+		NBTTagCompound tag = stack.getTagCompound();
+		return tag != null && (tag.hasKey("LodestoneDimension") || tag.hasKey("LodestonePos"));
+	}
+
+	/** Where this lodestone compass points, when its lodestone is in this world's dimension. */
+	@Nullable
+	public static BlockPos lodestonePos(ItemStack stack, World world) {
+		NBTTagCompound tag = stack.getTagCompound();
+
+		if (tag == null || !tag.hasKey("LodestonePos", 10)
+				|| !dimensionName(world.provider.getDimensionType().getId()).equals(tag.getString("LodestoneDimension"))) {
+			return null;
+		}
+
+		return NBTUtil.getPosFromTag(tag.getCompoundTag("LodestonePos"));
+	}
+
+	/** 1.20's CompassItem.useOn: use a compass on a lodestone to make it a lodestone compass. */
+	public EnumActionResult onItemUse(EntityPlayer player, World worldIn, BlockPos pos, EnumHand hand,
+			EnumFacing facing, float hitX, float hitY, float hitZ) {
+		if (worldIn.getBlockState(pos).getBlock() != net.minecraft.block.AeroBlocks.LODESTONE) {
+			return EnumActionResult.PASS;
+		}
+
+		worldIn.playSound((EntityPlayer) null, pos, net.minecraft.init.AeroSounds.LODESTONE_COMPASS_LOCK,
+				SoundCategory.PLAYERS, 1.0F, 1.0F);
+
+		if (!worldIn.isRemote) {
+			ItemStack held = player.getHeldItem(hand);
+			boolean single = !player.capabilities.isCreativeMode && held.func_190916_E() == 1;
+			ItemStack target = single ? held : new ItemStack(this, 1);
+			NBTTagCompound tag = target.hasTagCompound() ? target.getTagCompound() : new NBTTagCompound();
+			tag.setTag("LodestonePos", NBTUtil.createPosTag(pos));
+			tag.setString("LodestoneDimension", dimensionName(worldIn.provider.getDimensionType().getId()));
+			tag.setBoolean("LodestoneTracked", true);
+			target.setTagCompound(tag);
+
+			if (!single) {
+				if (!player.capabilities.isCreativeMode) {
+					held.func_190918_g(1);
+				}
+
+				if (!player.inventory.addItemStackToInventory(target)) {
+					player.dropItem(target, false);
+				}
+			}
+		}
+
+		return EnumActionResult.SUCCESS;
+	}
+
+	/** A tracked lodestone compass forgets its lodestone when the lodestone is gone. */
+	public void onUpdate(ItemStack stack, World worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
+		if (worldIn.isRemote) {
+			return;
+		}
+
+		NBTTagCompound tag = stack.getTagCompound();
+
+		if (tag != null && tag.getBoolean("LodestoneTracked")) {
+			BlockPos p = lodestonePos(stack, worldIn);
+
+			if (p != null && worldIn.isBlockLoaded(p)
+					&& worldIn.getBlockState(p).getBlock() != net.minecraft.block.AeroBlocks.LODESTONE) {
+				tag.removeTag("LodestonePos");
+			}
+		}
+	}
+
+	public boolean hasEffect(ItemStack stack) {
+		return isLodestoneCompass(stack) || super.hasEffect(stack);
+	}
+
+	public String getUnlocalizedName(ItemStack stack) {
+		return isLodestoneCompass(stack) ? "item.lodestoneCompass" : super.getUnlocalizedName(stack);
 	}
 }

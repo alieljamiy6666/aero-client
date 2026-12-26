@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "half=bottom,variant=default": {
+            "model": "granite_slab"
+        },
+        "half=top,variant=default": {
+            "model": "granite_slab_top"
+        }
+    }
+}

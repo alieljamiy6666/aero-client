@@ -15,7 +15,10 @@ public class RenderBoat extends Render<EntityBoat> {
 			new ResourceLocation("textures/entity/boat/boat_birch.png"),
 			new ResourceLocation("textures/entity/boat/boat_jungle.png"),
 			new ResourceLocation("textures/entity/boat/boat_acacia.png"),
-			new ResourceLocation("textures/entity/boat/boat_darkoak.png") };
+			new ResourceLocation("textures/entity/boat/boat_darkoak.png"),
+			// Aero Client (Minecraft 1.20): mangrove and cherry boats
+			new ResourceLocation("textures/entity/boat/mangrove.png"),
+			new ResourceLocation("textures/entity/boat/cherry.png") };
 
 	/** instance of ModelBoat for rendering */
 	protected ModelBase modelBoat = new ModelBoat();
@@ -62,6 +65,13 @@ public class RenderBoat extends Render<EntityBoat> {
 		if (f > 0.0F) {
 			GlStateManager.rotate(MathHelper.sin(f) * f * f1 / 10.0F * (float) p_188311_1_.getForwardDirection(), 1.0F,
 					0.0F, 0.0F);
+		}
+
+		// Aero Client (Minecraft 1.20): rocking over a bubble column
+		float bubble = p_188311_1_.aeroBubbleAngle(p_188311_3_);
+
+		if (bubble != 0.0F) {
+			GlStateManager.rotate(bubble, 1.0F, 0.0F, 1.0F);
 		}
 
 		GlStateManager.scale(-1.0F, -1.0F, 1.0F);

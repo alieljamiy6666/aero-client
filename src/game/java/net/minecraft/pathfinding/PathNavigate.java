@@ -310,7 +310,7 @@ public abstract class PathNavigate {
 	 */
 	protected void checkForStuck(Vec3d positionVec3) {
 		if (this.totalTicks - this.ticksAtLastPos > 100) {
-			if (positionVec3.squareDistanceTo(this.lastPosCheck) < 2.25D) {
+			if (positionVec3.squareDistanceTo(this.lastPosCheck) < this.aeroStuckDistanceSq()) {
 				this.clearPathEntity();
 			}
 
@@ -340,6 +340,14 @@ public abstract class PathNavigate {
 
 			this.lastTimeoutCheck = EagRuntime.steadyTimeMillis();
 		}
+	}
+
+	/**
+	 * Aero Client: how far (squared) the mob must get every 5 seconds on a path,
+	 * or it counts as stuck and gives up the path (1.12: 1.5 blocks).
+	 */
+	protected double aeroStuckDistanceSq() {
+		return 2.25D;
 	}
 
 	/**

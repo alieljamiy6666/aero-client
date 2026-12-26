@@ -72,6 +72,9 @@ public class Explosion {
 	 * Does the first part of the explosion (destroy blocks)
 	 */
 	public void doExplosionA() {
+		// Aero Client (1.20): an explosion is a vibration
+		net.minecraft.world.AeroVibrations.emit(this.worldObj, this.explosionX, this.explosionY, this.explosionZ, net.minecraft.world.AeroVibrations.EXPLODE,
+				this.exploder, null);
 		Set<BlockPos> set = Sets.<BlockPos>newHashSet();
 		int i = 16;
 
@@ -100,6 +103,12 @@ public class Explosion {
 										? this.exploder.getExplosionResistance(this, this.worldObj, blockpos,
 												iblockstate)
 										: iblockstate.getBlock().getExplosionResistance((Entity) null);
+
+								// (Aero Client, 1.20: the water in a waterlogged block shields it like water)
+								if (net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate)) {
+									f2 = Math.max(f2, net.minecraft.init.Blocks.WATER.getExplosionResistance((Entity) null));
+								}
+
 								f -= (f2 + 0.3F) * 0.3F;
 							}
 

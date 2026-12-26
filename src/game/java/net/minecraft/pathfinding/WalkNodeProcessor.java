@@ -360,7 +360,7 @@ public class WalkNodeProcessor extends NodeProcessor {
 		return this.getPathNodeType(entitylivingIn, pos.getX(), pos.getY(), pos.getZ());
 	}
 
-	private PathNodeType getPathNodeType(EntityLiving entitylivingIn, int x, int y, int z) {
+	protected PathNodeType getPathNodeType(EntityLiving entitylivingIn, int x, int y, int z) {
 		return this.getPathNodeType(this.blockaccess, x, y, z, entitylivingIn, this.entitySizeX, this.entitySizeY,
 				this.entitySizeZ, this.getCanBreakDoors(), this.getCanEnterDoors());
 	}
@@ -422,6 +422,10 @@ public class WalkNodeProcessor extends NodeProcessor {
 
 		if (material == Material.AIR) {
 			return PathNodeType.OPEN;
+		} else if (block instanceof net.minecraft.block.BlockPowderSnow) {
+			// Aero Client (Minecraft 1.20): mobs keep out of powder snow, and off it (like cactus:
+			// it and the space above it can't be walked)
+			return PathNodeType.DAMAGE_CACTUS;
 		} else if (block != Blocks.TRAPDOOR && block != Blocks.IRON_TRAPDOOR && block != Blocks.WATERLILY) {
 			if (block == Blocks.FIRE) {
 				return PathNodeType.DAMAGE_FIRE;
@@ -438,6 +442,7 @@ public class WalkNodeProcessor extends NodeProcessor {
 			} else if (block instanceof BlockRailBase) {
 				return PathNodeType.RAIL;
 			} else if (!(block instanceof BlockFence) && !(block instanceof BlockWall)
+					&& !(block instanceof net.minecraft.block.BlockAeroWall)
 					&& (!(block instanceof BlockFenceGate)
 							|| ((Boolean) iblockstate.getValue(BlockFenceGate.OPEN)).booleanValue())) {
 				if (material == Material.WATER) {
@@ -445,7 +450,13 @@ public class WalkNodeProcessor extends NodeProcessor {
 				} else if (material == Material.LAVA) {
 					return PathNodeType.LAVA;
 				} else {
-					return block.isPassable(p_189553_1_, blockpos) ? PathNodeType.OPEN : PathNodeType.BLOCKED;
+					if (!block.isPassable(p_189553_1_, blockpos)) {
+						return PathNodeType.BLOCKED;
+					}
+
+					// Aero Client (Minecraft 1.20): seagrass, kelp, coral... with water in them are water
+					return net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate) ? PathNodeType.WATER
+							: PathNodeType.OPEN;
 				}
 			} else {
 				return PathNodeType.FENCE;

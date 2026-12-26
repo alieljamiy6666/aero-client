@@ -24,6 +24,10 @@ public class EntityAIVillagerInteract extends EntityAIWatchClosest2 {
 	public void startExecuting() {
 		super.startExecuting();
 
+		if (this.closestEntity instanceof EntityVillager && !this.villager.world.isRemote) {
+			this.villager.aeroGossip((EntityVillager) this.closestEntity); // (1.20: villagers who talk may make a golem)
+		}
+
 		if (this.villager.canAbondonItems() && this.closestEntity instanceof EntityVillager
 				&& ((EntityVillager) this.closestEntity).wantsMoreFood()) {
 			this.interactionDelay = 10;

@@ -182,7 +182,8 @@ public class EntitySilverfish extends EntityMob {
 							.offset(this.facing);
 					IBlockState iblockstate = this.entity.world.getBlockState(blockpos);
 
-					if (BlockSilverfish.canContainSilverfish(iblockstate)) {
+					if (BlockSilverfish.canContainSilverfish(iblockstate)
+							|| net.minecraft.block.BlockInfestedDeepslate.canHost(iblockstate)) {
 						this.doMerge = true;
 						return true;
 					}
@@ -209,6 +210,11 @@ public class EntitySilverfish extends EntityMob {
 				if (BlockSilverfish.canContainSilverfish(iblockstate)) {
 					world.setBlockState(blockpos, Blocks.MONSTER_EGG.getDefaultState().withProperty(
 							BlockSilverfish.VARIANT, BlockSilverfish.EnumType.forModelBlock(iblockstate)), 3);
+					this.entity.spawnExplosionParticle();
+					this.entity.setDead();
+				} else if (net.minecraft.block.BlockInfestedDeepslate.canHost(iblockstate)) {
+					// Aero Client (Minecraft 1.20): hiding in deepslate
+					world.setBlockState(blockpos, net.minecraft.block.BlockInfestedDeepslate.infested(iblockstate), 3);
 					this.entity.spawnExplosionParticle();
 					this.entity.setDead();
 				}
@@ -248,12 +254,15 @@ public class EntitySilverfish extends EntityMob {
 							BlockPos blockpos1 = blockpos.add(j, i, k);
 							IBlockState iblockstate = world.getBlockState(blockpos1);
 
-							if (iblockstate.getBlock() == Blocks.MONSTER_EGG) {
+							boolean deep = iblockstate.getBlock() == net.minecraft.block.AeroBlocks120c.INFESTED_DEEPSLATE;
+
+							if (iblockstate.getBlock() == Blocks.MONSTER_EGG || deep) {
 								if (world.getGameRules().getBoolean("mobGriefing")) {
 									world.destroyBlock(blockpos1, true);
 								} else {
-									world.setBlockState(blockpos1,
-											((BlockSilverfish.EnumType) iblockstate.getValue(BlockSilverfish.VARIANT))
+									world.setBlockState(blockpos1, deep
+											? net.minecraft.block.BlockInfestedDeepslate.host(iblockstate)
+											: ((BlockSilverfish.EnumType) iblockstate.getValue(BlockSilverfish.VARIANT))
 													.getModelBlock(),
 											3);
 								}

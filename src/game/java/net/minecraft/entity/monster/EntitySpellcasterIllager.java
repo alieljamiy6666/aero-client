@@ -44,7 +44,7 @@ public abstract class EntitySpellcasterIllager extends AbstractIllager {
 
 	public AbstractIllager.IllagerArmPose func_193077_p() {
 		return this.func_193082_dl() ? AbstractIllager.IllagerArmPose.SPELLCASTING
-				: AbstractIllager.IllagerArmPose.CROSSED;
+				: this.aeroIsCelebrating() ? AbstractIllager.IllagerArmPose.CELEBRATING : AbstractIllager.IllagerArmPose.CROSSED;
 	}
 
 	public boolean func_193082_dl() {

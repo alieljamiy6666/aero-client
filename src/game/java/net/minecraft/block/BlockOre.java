@@ -36,6 +36,10 @@ public class BlockOre extends Block {
 			return Items.DYE;
 		} else if (this == Blocks.EMERALD_ORE) {
 			return Items.EMERALD;
+		} else if (this == Blocks.IRON_ORE) {
+			return net.minecraft.item.AeroItems.RAW_IRON; // (1.17+: raw iron)
+		} else if (this == Blocks.GOLD_ORE) {
+			return net.minecraft.item.AeroItems.RAW_GOLD;
 		} else {
 			return this == Blocks.QUARTZ_ORE ? Items.QUARTZ : Item.getItemFromBlock(this);
 		}

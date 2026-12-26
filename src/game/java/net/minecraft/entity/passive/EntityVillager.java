@@ -7,6 +7,8 @@ import javax.annotation.Nullable;
 
 import net.lax1dude.eaglercraft.EaglercraftRandom;
 import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentData;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -142,7 +144,8 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 								new EntityVillager.PriceInfo(15, 19)),
 						new EntityVillager.ListItemForEmeralds(Items.BREAD, new EntityVillager.PriceInfo(-4, -2))),
 						Arrays.asList(
-								new EntityVillager.EmeraldForItems(Item.getItemFromBlock(Blocks.PUMPKIN),
+								// (Aero Client, 1.20: plain pumpkins)
+								new EntityVillager.EmeraldForItems(Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.PUMPKIN),
 										new EntityVillager.PriceInfo(8, 13)),
 								new EntityVillager.ListItemForEmeralds(Items.PUMPKIN_PIE,
 										new EntityVillager.PriceInfo(-3, -2))),
@@ -349,7 +352,947 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 										new EntityVillager.PriceInfo(7, 12))),
 								Arrays.asList(new EntityVillager.ListItemForEmeralds(Items.SADDLE,
 										new EntityVillager.PriceInfo(8, 10))))),
-				Arrays.asList(new EntityVillager.ITradeList[0][]));
+				Arrays.asList(new EntityVillager.ITradeList[0][]), Arrays.asList(), aeroMasonCareers());
+		aeroAddTrades();
+	}
+
+	/** Aero (1.20): the mason's trades (2 of each level's, picked at random like 1.20). */
+	private static List<?> aeroMasonCareers() {
+		Item stone = Item.getItemFromBlock(Blocks.STONE);
+		java.util.List<EntityVillager.ITradeList> l4 = new java.util.ArrayList<EntityVillager.ITradeList>();
+		l4.add(new AeroTrade(new ItemStack(Items.QUARTZ, 12), new ItemStack(Items.EMERALD)));
+		Block[] glazed = { Blocks.WHITE_GLAZED_TERRACOTTA, Blocks.ORANGE_GLAZED_TERRACOTTA, Blocks.MAGENTA_GLAZED_TERRACOTTA,
+				Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA, Blocks.YELLOW_GLAZED_TERRACOTTA, Blocks.LIME_GLAZED_TERRACOTTA,
+				Blocks.PINK_GLAZED_TERRACOTTA, Blocks.GRAY_GLAZED_TERRACOTTA, Blocks.SILVER_GLAZED_TERRACOTTA,
+				Blocks.CYAN_GLAZED_TERRACOTTA, Blocks.PURPLE_GLAZED_TERRACOTTA, Blocks.BLUE_GLAZED_TERRACOTTA,
+				Blocks.BROWN_GLAZED_TERRACOTTA, Blocks.GREEN_GLAZED_TERRACOTTA, Blocks.RED_GLAZED_TERRACOTTA,
+				Blocks.BLACK_GLAZED_TERRACOTTA };
+
+		for (int c = 0; c < 16; ++c) {
+			l4.add(new AeroTrade(new ItemStack(Items.EMERALD), new ItemStack(Blocks.STAINED_HARDENED_CLAY, 1, c)));
+			l4.add(new AeroTrade(new ItemStack(Items.EMERALD), new ItemStack(glazed[c])));
+		}
+
+		java.util.List<EntityVillager.ITradeList> l3 = new java.util.ArrayList<EntityVillager.ITradeList>();
+		l3.add(new AeroTrade(new ItemStack(stone, 16, 1), new ItemStack(Items.EMERALD)));
+		l3.add(new AeroTrade(new ItemStack(stone, 16, 5), new ItemStack(Items.EMERALD)));
+		l3.add(new AeroTrade(new ItemStack(stone, 16, 3), new ItemStack(Items.EMERALD)));
+		l3.add(new AeroTrade(new ItemStack(Items.EMERALD), new ItemStack(stone, 4, 6)));
+		l3.add(new AeroTrade(new ItemStack(Items.EMERALD), new ItemStack(stone, 4, 4)));
+		l3.add(new AeroTrade(new ItemStack(Items.EMERALD), new ItemStack(stone, 4, 2)));
+
+		if (net.minecraft.block.AeroBlocks11b.DRIPSTONE_BLOCK != null) {
+			l3.add(new AeroTrade(new ItemStack(Items.EMERALD), new ItemStack(net.minecraft.block.AeroBlocks11b.DRIPSTONE_BLOCK, 4)));
+		}
+
+		return Arrays.asList(Arrays.asList(
+				Arrays.asList(new AeroTrade(new ItemStack(Items.CLAY_BALL, 10), new ItemStack(Items.EMERALD)),
+						new AeroTrade(new ItemStack(Items.EMERALD), new ItemStack(Items.BRICK, 10))),
+				Arrays.asList(new AeroTrade(new ItemStack(stone, 20, 0), new ItemStack(Items.EMERALD)),
+						new AeroTrade(new ItemStack(Items.EMERALD), new ItemStack(Blocks.STONEBRICK, 4, 3))),
+				Arrays.asList(new AeroPick(2, l3)),
+				Arrays.asList(new AeroPick(2, l4)),
+				Arrays.asList(new AeroTrade(new ItemStack(Items.EMERALD), new ItemStack(Blocks.QUARTZ_BLOCK, 1, 2)),
+						new AeroTrade(new ItemStack(Items.EMERALD), new ItemStack(Blocks.QUARTZ_BLOCK, 1, 0)))));
+	}
+
+	/** Aero (1.20): a fixed trade. */
+	static class AeroTrade implements EntityVillager.ITradeList {
+		private final ItemStack buy, sell;
+
+		AeroTrade(ItemStack buy, ItemStack sell) {
+			this.buy = buy;
+			this.sell = sell;
+		}
+
+		public void func_190888_a(IMerchant merchant, MerchantRecipeList list, EaglercraftRandom rand) {
+			list.add(new MerchantRecipe(this.buy.copy(), this.sell.copy()));
+		}
+	}
+
+	/** Aero (1.20): n of these trades, picked at random (1.20's addOffersFromItemListings). */
+	static class AeroPick implements EntityVillager.ITradeList {
+		private final int n;
+		private final List<EntityVillager.ITradeList> options;
+
+		AeroPick(int n, List<EntityVillager.ITradeList> options) {
+			this.n = n;
+			this.options = options;
+		}
+
+		public void func_190888_a(IMerchant merchant, MerchantRecipeList list, EaglercraftRandom rand) {
+			java.util.List<EntityVillager.ITradeList> left = new java.util.ArrayList<EntityVillager.ITradeList>(this.options);
+
+			for (int i = 0; i < this.n && !left.isEmpty(); ++i) {
+				left.remove(rand.nextInt(left.size())).func_190888_a(merchant, list, rand);
+			}
+		}
+	}
+
+	/** Aero (1.20): smiths sell the bell (apprentice), cartographers the globe banner pattern (master). */
+	private static void aeroAddTrades() {
+		if (net.minecraft.block.AeroBlocks11.BELL != null) {
+			Item bell = Item.getItemFromBlock(net.minecraft.block.AeroBlocks11.BELL);
+
+			for (int career = 0; career < 3; ++career) {
+				aeroAddTrade(3, career, 1, new EntityVillager.ListItemForEmeralds(bell, new EntityVillager.PriceInfo(36, 36)));
+			}
+		}
+
+		// 1.14: the leatherworker sells leather horse armor (6 emeralds)
+		if (net.minecraft.item.AeroItems.LEATHER_HORSE_ARMOR != null) {
+			aeroAddTrade(4, 1, 2, new EntityVillager.ListItemForEmeralds(net.minecraft.item.AeroItems.LEATHER_HORSE_ARMOR,
+					new EntityVillager.PriceInfo(6, 6)));
+		}
+
+		if (net.minecraft.item.AeroItems.GLOBE_BANNER_PATTERN != null) {
+			aeroAddTrade(1, 1, -1, new EntityVillager.ListItemForEmeralds(net.minecraft.item.AeroItems.GLOBE_BANNER_PATTERN,
+					new EntityVillager.PriceInfo(8, 8)));
+		}
+	}
+
+	/** Tests: a profession's careers (each a list of levels, each a list of trades). */
+	public static Object aeroTradeList(int profession) {
+		return DEFAULT_TRADE_LIST_MAP.get(profession);
+	}
+
+	private static void aeroAddTrade(int profession, int career, int level, EntityVillager.ITradeList trade) {
+		List careers = (List) DEFAULT_TRADE_LIST_MAP.get(profession);
+		List levels = (List) careers.get(career);
+		int l = level < 0 ? levels.size() - 1 : level;
+		List trades = new java.util.ArrayList((List) levels.get(l));
+		trades.add(trade);
+		levels.set(l, trades);
+	}
+
+	/** Aero (1.20): this villager's job site (a job block), or null. */
+	public BlockPos aeroJobSite;
+	private boolean aeroKeepCareer;
+
+	public int aeroCareer() {
+		return this.careerId;
+	}
+
+	// ---- Aero Client (1.20): villager types (their clothes, by biome), and what the client draws
+
+	public static final String[] AERO_TYPES = { "plains", "desert", "jungle", "savanna", "snow", "swamp", "taiga" };
+	public static final String[] AERO_JOBS = { "none", "armorer", "butcher", "cartographer", "cleric", "farmer", "fisherman",
+			"fletcher", "leatherworker", "librarian", "mason", "nitwit", "shepherd", "toolsmith", "weaponsmith" };
+	private static final DataParameter<Integer> AERO_TYPE = EntityDataManager.<Integer>createKey(15, DataSerializers.VARINT);
+	private static final DataParameter<Integer> AERO_JOB = EntityDataManager.<Integer>createKey(16, DataSerializers.VARINT);
+	private static final DataParameter<Integer> AERO_LEVEL = EntityDataManager.<Integer>createKey(17, DataSerializers.VARINT);
+
+	/** 1.20's VillagerType.byBiome, in 1.12 biomes. */
+	public static int aeroTypeForBiome(@Nullable net.minecraft.world.biome.Biome b) {
+		if (b == null) {
+			return 0;
+		}
+
+		switch (net.minecraft.world.biome.Biome.getIdForBiome(b)) {
+		case 2: case 17: case 37: case 38: case 39: case 130: case 165: case 166: case 167:
+			return 1; // desert (and badlands)
+		case 21: case 22: case 23: case 149: case 151:
+			return 2; // jungle
+		case 35: case 36: case 163: case 164:
+			return 3; // savanna
+		case 10: case 11: case 12: case 13: case 26: case 30: case 31: case 140: case 158:
+			return 4; // snow
+		case 6: case 134:
+			return 5; // swamp
+		case 3: case 5: case 19: case 20: case 32: case 33: case 34: case 131: case 133: case 160: case 161: case 162:
+			return 6; // taiga (and windswept hills)
+		default:
+			return 0; // plains
+		}
+	}
+
+	public int aeroType() {
+		return MathHelper.clamp(this.dataManager.get(AERO_TYPE).intValue(), 0, AERO_TYPES.length - 1);
+	}
+
+	public void setAeroType(int t) {
+		this.dataManager.set(AERO_TYPE, Integer.valueOf(MathHelper.clamp(t, 0, AERO_TYPES.length - 1)));
+	}
+
+	/** The job the client draws (AERO_JOBS), and its level badge (1-5). */
+	public int aeroJob() {
+		return MathHelper.clamp(this.dataManager.get(AERO_JOB).intValue(), 0, AERO_JOBS.length - 1);
+	}
+
+	public int aeroLevel() {
+		return MathHelper.clamp(this.dataManager.get(AERO_LEVEL).intValue(), 1, 5);
+	}
+
+	/** A 1.12 profession and career as a 1.20 job (AERO_JOBS); a career not yet picked counts as its first. */
+	public static int aeroJobIndex(int profession, int career) {
+		String n = aeroCareerName(profession, career == 0 ? 1 : career);
+		int i = n == null ? -1 : java.util.Arrays.asList(AERO_JOBS).indexOf(n);
+		return Math.max(i, 0);
+	}
+
+	private void aeroSyncLooks() {
+		int job = aeroJobIndex(this.getProfession(), this.careerId);
+
+		if (this.dataManager.get(AERO_JOB).intValue() != job) {
+			this.dataManager.set(AERO_JOB, Integer.valueOf(job));
+		}
+
+		int level = MathHelper.clamp(this.careerLevel, 1, 5);
+
+		if (this.dataManager.get(AERO_LEVEL).intValue() != level) {
+			this.dataManager.set(AERO_LEVEL, Integer.valueOf(level));
+		}
+	}
+
+	/** What a zombie villager keeps of the villager it was (1.20 keeps its job, trades and type). */
+	public NBTTagCompound aeroVillagerData() {
+		NBTTagCompound t = new NBTTagCompound();
+		t.setInteger("Career", this.careerId);
+		t.setInteger("CareerLevel", this.careerLevel);
+		t.setInteger("AeroType", this.aeroType());
+
+		if (this.buyingList != null) {
+			t.setTag("Offers", this.buyingList.getRecipiesAsTags());
+		}
+
+		return t;
+	}
+
+	public void aeroApplyVillagerData(NBTTagCompound t) {
+		if (t == null) {
+			return;
+		}
+
+		if (t.hasKey("Career")) {
+			this.careerId = t.getInteger("Career");
+			this.careerLevel = t.getInteger("CareerLevel");
+		}
+
+		this.setAeroType(t.getInteger("AeroType"));
+
+		if (t.hasKey("Offers", 10)) {
+			this.buyingList = new MerchantRecipeList(t.getCompoundTag("Offers"));
+		}
+	}
+
+	/** This villager's job by its 1.20 name (armorer, butcher, ...), "nitwit", or null. */
+	@Nullable
+	public String aeroCareerName() {
+		return aeroCareerName(this.getProfession(), this.careerId);
+	}
+
+	@Nullable
+	public static String aeroCareerName(int profession, int careerId) {
+		switch (profession) {
+		case 0:
+			return careerId == 1 ? "farmer" : careerId == 2 ? "fisherman" : careerId == 3 ? "shepherd"
+					: careerId == 4 ? "fletcher" : null;
+		case 1:
+			return careerId == 1 ? "librarian" : careerId == 2 ? "cartographer" : null;
+		case 2:
+			return "cleric";
+		case 3:
+			return careerId == 1 ? "armorer" : careerId == 2 ? "weaponsmith" : careerId == 3 ? "toolsmith" : null;
+		case 4:
+			return careerId == 1 ? "butcher" : careerId == 2 ? "leatherworker" : null;
+		case 5:
+			return "nitwit";
+		case MASON:
+			return "mason";
+		default:
+			return null;
+		}
+	}
+
+	/** 1.20's Hero of the Village discount while its hero trades: first prices lowered (original counts kept here). */
+	private java.util.Map<MerchantRecipe, Integer> aeroHeroPrices;
+
+	private void aeroApplyHeroPrices(EntityPlayer player) {
+		this.aeroResetHeroPrices();
+
+		if (player == null || this.buyingList == null || net.minecraft.init.AeroPotions.HERO_OF_THE_VILLAGE == null) {
+			return;
+		}
+
+		net.minecraft.potion.PotionEffect hero = player.getActivePotionEffect(net.minecraft.init.AeroPotions.HERO_OF_THE_VILLAGE);
+
+		if (hero == null) {
+			return;
+		}
+
+		this.aeroHeroPrices = new java.util.IdentityHashMap<MerchantRecipe, Integer>();
+		double share = 0.3D + 0.0625D * hero.getAmplifier();
+
+		for (MerchantRecipe r : this.buyingList) {
+			ItemStack buy = r.getItemToBuy();
+			int n = buy.func_190916_E();
+			int off = Math.max((int) Math.floor(share * n), 1);
+			this.aeroHeroPrices.put(r, Integer.valueOf(n));
+			buy.func_190920_e(Math.max(1, n - off));
+		}
+	}
+
+	private void aeroResetHeroPrices() {
+		if (this.aeroHeroPrices != null) {
+			for (java.util.Map.Entry<MerchantRecipe, Integer> e : this.aeroHeroPrices.entrySet()) {
+				e.getKey().getItemToBuy().func_190920_e(e.getValue().intValue());
+			}
+
+			this.aeroHeroPrices = null;
+		}
+	}
+
+	/** The first price of a trade without any discount (for the harness). */
+	public int aeroBasePrice(MerchantRecipe r) {
+		Integer n = this.aeroHeroPrices == null ? null : this.aeroHeroPrices.get(r);
+		return n != null ? n.intValue() : r.getItemToBuy().func_190916_E();
+	}
+
+	/** 1.20: a villager can change jobs until someone trades with it. */
+	public boolean aeroNeverTraded() {
+		if (this.careerLevel > 1) {
+			return false;
+		}
+
+		if (this.buyingList != null) {
+			for (MerchantRecipe r : this.buyingList) {
+				if (r.getToolUses() > 0) {
+					return false;
+				}
+			}
+		}
+
+		return true;
+	}
+
+	/** Takes a job (from a job block): new profession, career and first trades. */
+	public void aeroTakeJob(int profession, int career) {
+		boolean wasFarmer = this.getProfession() == 0;
+		this.setProfession(profession);
+		this.careerId = career;
+		this.careerLevel = 0;
+		this.buyingList = null;
+		this.aeroKeepCareer = true;
+		this.populateBuyingList();
+		this.aeroKeepCareer = false;
+
+		if (profession == 0 && !wasFarmer && !this.isChild()) {
+			this.tasks.addTask(6, new EntityAIHarvestFarmland(this, 0.6D));
+		}
+	}
+
+
+	// ---------------------------------------------------------------- Aero Client (1.20): village life
+
+	/** 1.20's jobless villager (takes any job block) and the mason (the stonecutter's job). */
+	public static final int UNEMPLOYED = 6, MASON = 7;
+
+	/** The bed this villager sleeps in, while it sleeps (seen by the client for its pose). */
+	private static final DataParameter<com.google.common.base.Optional<BlockPos>> AERO_SLEEPING = EntityDataManager
+			.<com.google.common.base.Optional<BlockPos>>createKey(14, DataSerializers.OPTIONAL_BLOCK_POS);
+
+	/** 1.20's brain memories: home (bed), meeting point (bell), a job block it's walking to. */
+	public BlockPos aeroHome, aeroMeeting, aeroPotentialJob;
+	public long aeroLastSlept = -1L, aeroLastWoken = -1L, aeroGolemSeen = -100000L, aeroLastGossip = -100000L;
+	/** 1.20's food level (breeding eats 12 points: bread 4, carrot, potato and beetroot 1). */
+	public int aeroFoodLevel;
+	private long aeroNextAcquire, aeroPanicUntil, aeroLastWorkCheck, aeroCelebrateUntil, aeroPotentialSince;
+	private final java.util.Map<BlockPos, Long> aeroFailedPoi = new java.util.HashMap<BlockPos, Long>();
+	/** What it's doing now (for the harness and the schedule task): idle, work, meet, rest, play, hide, pre_raid. */
+	public String aeroActivity = "idle";
+
+	private net.minecraft.world.AeroPoi aeroPoi() {
+		return net.minecraft.world.AeroPoi.get(this.world);
+	}
+
+	@Nullable
+	public BlockPos aeroSleepingPos() {
+		return this.dataManager.get(AERO_SLEEPING).orNull();
+	}
+
+	public boolean aeroIsSleeping() {
+		return this.dataManager.get(AERO_SLEEPING).isPresent();
+	}
+
+	/** 1.20's Schedule.VILLAGER_DEFAULT / VILLAGER_BABY at this time of day. */
+	public String aeroScheduledActivity() {
+		int t = (int) (this.world.getWorldTime() % 24000L);
+
+		if (this.isChild()) {
+			return t < 10 || t >= 12000 ? "rest" : t < 3000 ? "idle" : t < 6000 ? "play" : t < 10000 ? "idle" : "play";
+		}
+
+		return t < 10 || t >= 12000 ? "rest" : t < 2000 ? "idle" : t < 9000 ? "work" : t < 11000 ? "meet" : "idle";
+	}
+
+	/** The raid this villager is in, if any (1.20's SetRaidStatus). */
+	@Nullable
+	public net.minecraft.world.AeroRaids.Raid aeroRaid() {
+		net.minecraft.world.AeroRaids.Raid raid = net.minecraft.world.AeroRaids.get(this.world).getRaidAt(new BlockPos(this));
+		return raid != null && !raid.isStopped() ? raid : null;
+	}
+
+	/** 1.20's activity: the raid ones first, then the schedule's. */
+	private String aeroComputeActivity() {
+		net.minecraft.world.AeroRaids.Raid raid = this.aeroRaid();
+
+		if (raid != null) {
+			if (raid.isVictory()) {
+				return "celebrate";
+			}
+
+			if (!raid.isLoss()) {
+				return raid.getGroupsSpawned() > 0 && !raid.isBetweenWaves() ? "hide" : "pre_raid";
+			}
+		}
+
+		return this.aeroScheduledActivity();
+	}
+
+	/** Every tick on the server: 1.20's sensors and core behaviours (claims, jobs, golems). */
+	private void aeroBrainTick() {
+		long now = this.world.getTotalWorldTime();
+		net.minecraft.world.AeroPoi poi = this.aeroPoi();
+		this.aeroActivity = this.aeroComputeActivity();
+
+		if (this.aeroIsSleeping()) {
+			BlockPos bed = this.aeroSleepingPos();
+
+			if (!"rest".equals(this.aeroActivity) || !(this.world.getBlockState(bed).getBlock() instanceof net.minecraft.block.BlockBed)
+					|| !poi.exists(bed, net.minecraft.world.AeroPoi.Type.HOME)) {
+				this.aeroStopSleeping();
+			}
+
+			return;
+		}
+
+		// ValidateNearbyPoi: a claimed block that's gone is forgotten
+		if ((now + this.getEntityId()) % 20L == 0L) {
+			if (this.aeroHome != null && !poi.exists(this.aeroHome, net.minecraft.world.AeroPoi.Type.HOME)) {
+				this.aeroHome = null;
+			}
+
+			if (this.aeroMeeting != null && !poi.exists(this.aeroMeeting, net.minecraft.world.AeroPoi.Type.MEETING)) {
+				this.aeroMeeting = null;
+			}
+
+			if (this.aeroJobSite != null && !this.aeroIsJobSiteFor(this.aeroJobSite)) {
+				if (poi.exists(this.aeroJobSite, null) && poi.get(this.aeroJobSite).type.isJobSite()) {
+					poi.release(this.aeroJobSite);
+				}
+
+				this.aeroJobSite = null;
+			}
+
+			if (this.aeroPotentialJob != null) {
+				net.minecraft.world.AeroPoi.Record r = poi.get(this.aeroPotentialJob);
+
+				if (r == null || !r.type.isJobSite() || now - this.aeroPotentialSince > 1200L) {
+					// (GoToPotentialJobSite gives up after a minute)
+					if (r != null) {
+						poi.release(this.aeroPotentialJob);
+					}
+
+					this.aeroPotentialJob = null;
+				}
+			}
+
+			// ResetProfession: a villager nobody traded with, without its job block, loses the job
+			int p = this.getProfession();
+
+			if (this.aeroJobSite == null && p != UNEMPLOYED && p != 5 && this.aeroNeverTraded() && !this.isChild()) {
+				this.aeroBecomeUnemployed();
+			}
+		}
+
+		// AcquirePoi (home for all, meeting point and job block for grown-ups)
+		if (now >= this.aeroNextAcquire) {
+			this.aeroNextAcquire = now + 20L + this.rand.nextInt(20);
+			this.aeroAcquire(poi, now);
+		}
+
+		// AssignProfessionFromJobSite: close enough to the job block it's walking to
+		if (this.aeroPotentialJob != null && this.getDistanceSqToCenter(this.aeroPotentialJob) <= 4.0D) {
+			net.minecraft.world.AeroPoi.Record r = poi.get(this.aeroPotentialJob);
+
+			if (r != null && r.type.isJobSite()) {
+				this.aeroJobSite = this.aeroPotentialJob;
+				this.aeroPotentialJob = null;
+
+				if (this.getProfession() == UNEMPLOYED) {
+					this.aeroTakeJob(r.type.profession, r.type.career);
+				}
+
+				this.world.setEntityState(this, (byte) 14);
+			}
+		}
+
+		// GolemSensor (every 10 seconds): a golem within 16 blocks
+		if ((now + this.getEntityId()) % 200L == 0L
+				&& !this.world.getEntitiesWithinAABB(net.minecraft.entity.monster.EntityIronGolem.class,
+						this.getEntityBoundingBox().expandXyz(16.0D)).isEmpty()) {
+			this.aeroGolemSeen = now;
+		}
+
+		// VillagerHostilesSensor / VillagerPanicTrigger: scared villagers call a golem
+		if ((now + this.getEntityId()) % 20L == 0L && this.aeroSeesHostile()) {
+			this.aeroPanicUntil = now + 100L;
+		}
+
+		if (this.getAITarget() != null && this.ticksExisted - this.getRevengeTimer() < 100) {
+			this.aeroPanicUntil = Math.max(this.aeroPanicUntil, now + 20L);
+		}
+
+		if (now < this.aeroPanicUntil && now % 100L == 0L) {
+			this.aeroSpawnGolemIfNeeded(3);
+		}
+
+		// WorkAtPoi: at its job block in work time, now and then it works (with the job's sound)
+		if ("work".equals(this.aeroActivity) && this.aeroJobSite != null && now - this.aeroLastWorkCheck >= 300L
+				&& this.rand.nextInt(2) == 0) {
+			this.aeroLastWorkCheck = now;
+
+			if (this.getDistanceSqToCenter(this.aeroJobSite) <= 3.0D) {
+				SoundEvent s = net.minecraft.entity.ai.EntityAIAeroJobSite.workSound(this.getProfession(), this.careerId);
+
+				if (s != null) {
+					this.world.playSound(null, this.aeroJobSite, s, net.minecraft.util.SoundCategory.NEUTRAL, 1.0F, 1.0F);
+				}
+			}
+		}
+
+		// RingBell (before the raid's first wave): a villager at the bell rings it
+		if ("pre_raid".equals(this.aeroActivity) && this.aeroMeeting != null && this.rand.nextFloat() <= 0.95F
+				&& this.getDistanceSqToCenter(this.aeroMeeting) <= 9.0D && (now + this.getEntityId()) % 40L == 0L) {
+			IBlockState bell = this.world.getBlockState(this.aeroMeeting);
+
+			if (bell.getBlock() instanceof net.minecraft.block.BlockBell) {
+				((net.minecraft.block.BlockBell) bell.getBlock()).ring(this.world, this.aeroMeeting, null);
+			}
+		}
+
+		// CelebrateVillagersSurvivedRaid: fireworks
+		if ("celebrate".equals(this.aeroActivity)) {
+			if (this.aeroCelebrateUntil < now - 600L) {
+				this.aeroCelebrateUntil = now + 600L;
+			}
+
+			if (now < this.aeroCelebrateUntil) {
+				if (this.rand.nextInt(100) == 0) {
+					this.playSound(net.minecraft.init.AeroSounds.VILLAGER_CELEBRATE, this.getSoundVolume(), this.getSoundPitch());
+				}
+
+				if (this.rand.nextInt(200) == 0 && this.world.canSeeSky(new BlockPos(this).up())) {
+					this.aeroLaunchFirework();
+				}
+			}
+		}
+	}
+
+	/** A block that holds a claim only exists as the POI of its own job here. */
+	private boolean aeroIsJobSiteFor(BlockPos pos) {
+		net.minecraft.world.AeroPoi.Record r = this.aeroPoi().get(pos);
+		return r != null && r.type.isJobSite()
+				&& (r.type.profession == this.getProfession() && r.type.career == this.careerId || this.getProfession() == UNEMPLOYED);
+	}
+
+	/** 1.20's ResetProfession. */
+	private void aeroBecomeUnemployed() {
+		this.setProfession(UNEMPLOYED);
+		this.careerId = 0;
+		this.careerLevel = 0;
+		this.buyingList = new MerchantRecipeList();
+	}
+
+	/** 1.20's AcquirePoi: up to 5 of the closest free ones within 48 blocks, the first it can walk to. */
+	private void aeroAcquire(net.minecraft.world.AeroPoi poi, long now) {
+		boolean adult = !this.isChild();
+
+		if (this.aeroHome == null) {
+			BlockPos p = this.aeroClaim(poi, now, t -> t == net.minecraft.world.AeroPoi.Type.HOME);
+
+			if (p != null) {
+				this.aeroHome = p;
+				this.world.setEntityState(this, (byte) 14);
+			}
+		}
+
+		if (adult && this.aeroMeeting == null) {
+			BlockPos p = this.aeroClaim(poi, now, t -> t == net.minecraft.world.AeroPoi.Type.MEETING);
+
+			if (p != null) {
+				this.aeroMeeting = p;
+				this.world.setEntityState(this, (byte) 14);
+			}
+		}
+
+		int prof = this.getProfession();
+
+		if (adult && this.aeroJobSite == null && this.aeroPotentialJob == null && prof != 5) {
+			final net.minecraft.world.AeroPoi.Type own = net.minecraft.world.AeroPoi.Type.jobSiteFor(prof, this.careerId);
+			BlockPos p = this.aeroClaim(poi, now, t -> t.isJobSite() && (prof == UNEMPLOYED || t == own));
+
+			if (p != null) {
+				this.aeroPotentialJob = p;
+				this.aeroPotentialSince = now;
+			}
+		}
+	}
+
+	@Nullable
+	private BlockPos aeroClaim(net.minecraft.world.AeroPoi poi, long now, com.google.common.base.Predicate<net.minecraft.world.AeroPoi.Type> types) {
+		java.util.Iterator<java.util.Map.Entry<BlockPos, Long>> it = this.aeroFailedPoi.entrySet().iterator();
+
+		while (it.hasNext()) {
+			if (it.next().getValue().longValue() <= now) {
+				it.remove();
+			}
+		}
+
+		int tried = 0;
+
+		for (net.minecraft.world.AeroPoi.Record r : poi.closestFirst(types, new BlockPos(this), 48,
+				net.minecraft.world.AeroPoi.Occupancy.HAS_SPACE)) {
+			if (this.aeroFailedPoi.containsKey(r.pos)) {
+				continue;
+			}
+
+			if (++tried > 5) {
+				break;
+			}
+
+			if (this.aeroCanReach(r.pos, r.type.validRange) && poi.take(r.pos)) {
+				return r.pos;
+			}
+
+			this.aeroFailedPoi.put(r.pos, Long.valueOf(now + 200L + this.rand.nextInt(200)));
+		}
+
+		return null;
+	}
+
+	/** Can it walk to within range blocks of pos (1.20's path.canReach)? */
+	public boolean aeroCanReach(BlockPos pos, int range) {
+		if (this.getDistanceSqToCenter(pos) <= (range + 1.0D) * (range + 1.0D)) {
+			return true;
+		}
+
+		net.minecraft.pathfinding.Path path = this.getNavigator().getPathToPos(pos);
+
+		if (path == null) {
+			return false;
+		}
+
+		net.minecraft.pathfinding.PathPoint end = path.getFinalPathPoint();
+		return end != null && Math.abs(end.xCoord - pos.getX()) <= range + 1 && Math.abs(end.yCoord - pos.getY()) <= range + 1
+				&& Math.abs(end.zCoord - pos.getZ()) <= range + 1;
+	}
+
+	/** Gives back everything it claimed (1.20: when it dies). */
+	public void aeroReleaseAll() {
+		if (this.world.isRemote) {
+			return;
+		}
+
+		net.minecraft.world.AeroPoi poi = this.aeroPoi();
+
+		for (BlockPos p : new BlockPos[] { this.aeroHome, this.aeroMeeting, this.aeroJobSite, this.aeroPotentialJob }) {
+			if (p != null) {
+				poi.release(p);
+			}
+		}
+
+		this.aeroHome = this.aeroMeeting = this.aeroJobSite = this.aeroPotentialJob = null;
+	}
+
+	/** 1.20's VillagerHostilesSensor: a hostile mob it can see within that mob's range. */
+	private boolean aeroSeesHostile() {
+		for (EntityLiving e : this.world.getEntitiesWithinAABB(EntityLiving.class, this.getEntityBoundingBox().expandXyz(15.0D))) {
+			float range = aeroHostileRange(e);
+
+			if (range > 0.0F && e.isEntityAlive() && this.getDistanceSqToEntity(e) <= range * range && this.canEntityBeSeen(e)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/** 1.20's VillagerHostilesSensor.ACCEPTABLE_DISTANCE_FROM_HOSTILES (0 for anything else). */
+	public static float aeroHostileRange(Entity e) {
+		if (e instanceof net.minecraft.entity.monster.EntityPillager) {
+			return 15.0F;
+		} else if (e instanceof EntityEvoker || e instanceof net.minecraft.entity.monster.EntityIllusionIllager
+				|| e instanceof net.minecraft.entity.monster.EntityRavager) {
+			return 12.0F;
+		} else if (e instanceof EntityVindicator) {
+			return 10.0F;
+		} else if (e instanceof EntityZombie && !(e instanceof net.minecraft.entity.monster.EntityPigZombie) || e instanceof EntityVex) {
+			return 8.0F; // (zombies, husks, drowned and zombie villagers)
+		}
+
+		return 0.0F;
+	}
+
+	/** 1.20's Villager.wantsToSpawnGolem: slept in the last day and saw no golem lately. */
+	public boolean aeroWantsToSpawnGolem(long now) {
+		return this.aeroLastSlept >= 0L && now - this.aeroLastSlept < 24000L && now - this.aeroGolemSeen >= 600L;
+	}
+
+	/** 1.20's Villager.spawnGolemIfNeeded: enough villagers nearby that want a golem make one. */
+	public void aeroSpawnGolemIfNeeded(int minVillagers) {
+		long now = this.world.getTotalWorldTime();
+
+		if (!this.aeroWantsToSpawnGolem(now)) {
+			return;
+		}
+
+		List<EntityVillager> list = this.world.getEntitiesWithinAABB(EntityVillager.class,
+				this.getEntityBoundingBox().expand(10.0D, 10.0D, 10.0D));
+		int want = 0;
+
+		for (EntityVillager v : list) {
+			if (v.aeroWantsToSpawnGolem(now) && ++want >= 5) {
+				break;
+			}
+		}
+
+		this.aeroGolemTry = "wanted by " + want + " at " + now;
+
+		if (want >= minVillagers) {
+			net.minecraft.entity.monster.EntityIronGolem g = aeroTrySpawnGolem(this.world, new BlockPos(this), this.rand);
+			this.aeroGolemTry += g != null ? ", made" : ", no room";
+
+			if (g != null) {
+				for (EntityVillager v : list) {
+					v.aeroGolemSeen = now;
+				}
+			}
+		}
+	}
+
+	/** 1.20's SpawnUtil.trySpawnMob for golems (LEGACY_IRON_GOLEM): 10 tries within 8 across and 6 up or down. */
+	@Nullable
+	public static net.minecraft.entity.monster.EntityIronGolem aeroTrySpawnGolem(World world, BlockPos at, EaglercraftRandom rand) {
+		for (int i = 0; i < 10; ++i) {
+			int x = at.getX() + rand.nextInt(17) - 8;
+			int z = at.getZ() + rand.nextInt(17) - 8;
+
+			for (int y = at.getY() + 6; y >= at.getY() - 6; --y) {
+				BlockPos p = new BlockPos(x, y, z);
+				IBlockState below = world.getBlockState(p.down());
+				IBlockState here = world.getBlockState(p);
+				Block b = below.getBlock();
+
+				if (b == Blocks.WEB || b == Blocks.CACTUS || b == Blocks.GLASS_PANE || b == Blocks.STAINED_GLASS_PANE
+						|| b == Blocks.STAINED_GLASS || b instanceof net.minecraft.block.BlockLeaves || b == Blocks.ICE
+						|| b == Blocks.TNT || b == Blocks.GLOWSTONE || b == Blocks.BEACON || b == Blocks.SEA_LANTERN
+						|| b == Blocks.FROSTED_ICE || b == Blocks.GLASS || !below.getMaterial().isSolid()
+						|| !(here.getMaterial() == net.minecraft.block.material.Material.AIR || here.getMaterial().isLiquid())) {
+					continue;
+				}
+
+				net.minecraft.entity.monster.EntityIronGolem golem = new net.minecraft.entity.monster.EntityIronGolem(world);
+				golem.setLocationAndAngles(x + 0.5D, y, z + 0.5D, rand.nextFloat() * 360.0F, 0.0F);
+
+				if (world.getCollisionBoxes(golem, golem.getEntityBoundingBox()).isEmpty()
+						&& !world.containsAnyLiquid(golem.getEntityBoundingBox())) {
+					golem.onInitialSpawn(world.getDifficultyForLocation(p), null);
+					world.spawnEntityInWorld(golem);
+					return golem;
+				}
+
+				break;
+			}
+		}
+
+		return null;
+	}
+
+	/** 1.20's Villager.gossip (from a chat with another villager): may make a golem (5 villagers). */
+	public void aeroGossip(EntityVillager other) {
+		long now = this.world.getTotalWorldTime();
+
+		if ((now < this.aeroLastGossip || now >= this.aeroLastGossip + 1200L)
+				&& (now < other.aeroLastGossip || now >= other.aeroLastGossip + 1200L)) {
+			this.aeroLastGossip = now;
+			other.aeroLastGossip = now;
+			this.aeroSpawnGolemIfNeeded(5);
+		}
+	}
+
+	private void aeroLaunchFirework() {
+		NBTTagCompound explosion = new NBTTagCompound();
+		explosion.setByte("Type", (byte) this.rand.nextInt(3));
+		explosion.setIntArray("Colors", new int[] { EnumDyeColor.byMetadata(this.rand.nextInt(16)).func_193350_e() });
+		NBTTagList explosions = new NBTTagList();
+		explosions.appendTag(explosion);
+		NBTTagCompound fireworks = new NBTTagCompound();
+		fireworks.setTag("Explosions", explosions);
+		fireworks.setByte("Flight", (byte) (this.rand.nextInt(3) + 1));
+		ItemStack stack = new ItemStack(Items.FIREWORKS);
+		NBTTagCompound tag = new NBTTagCompound();
+		tag.setTag("Fireworks", fireworks);
+		stack.setTagCompound(tag);
+		this.world.spawnEntityInWorld(new net.minecraft.entity.item.EntityFireworkRocket(this.world, this.posX,
+				this.posY + this.getEyeHeight(), this.posZ, stack));
+	}
+
+	// ---- sleeping (1.20's SleepInBed / WakeUp)
+
+	/** Lies down in its bed (1.20's LivingEntity.startSleeping). */
+	public void aeroStartSleeping(BlockPos bed) {
+		IBlockState st = this.world.getBlockState(bed);
+
+		if (st.getBlock() instanceof net.minecraft.block.BlockBed) {
+			this.world.setBlockState(bed, st.withProperty(net.minecraft.block.BlockBed.OCCUPIED, Boolean.valueOf(true)), 3);
+		}
+
+		this.dataManager.set(AERO_SLEEPING, com.google.common.base.Optional.of(bed));
+		this.getNavigator().clearPathEntity();
+		this.setPosition(bed.getX() + 0.5D, bed.getY() + 0.6875D, bed.getZ() + 0.5D);
+		this.motionX = this.motionY = this.motionZ = 0.0D;
+		this.aeroLastSlept = this.world.getTotalWorldTime();
+	}
+
+	/** Gets up next to its bed (1.20's stopSleeping). */
+	public void aeroStopSleeping() {
+		BlockPos bed = this.aeroSleepingPos();
+		this.dataManager.set(AERO_SLEEPING, com.google.common.base.Optional.<BlockPos>absent());
+
+		if (bed == null) {
+			return;
+		}
+
+		IBlockState st = this.world.getBlockState(bed);
+
+		if (st.getBlock() instanceof net.minecraft.block.BlockBed) {
+			this.world.setBlockState(bed, st.withProperty(net.minecraft.block.BlockBed.OCCUPIED, Boolean.valueOf(false)), 3);
+			BlockPos out = net.minecraft.block.BlockBed.getSafeExitLocation(this.world, bed, 0);
+
+			if (out != null) {
+				this.setPosition(out.getX() + 0.5D, out.getY() + 0.1D, out.getZ() + 0.5D);
+			}
+		} else {
+			this.setPosition(bed.getX() + 0.5D, bed.getY() + 0.6D, bed.getZ() + 0.5D);
+		}
+
+		this.aeroLastWoken = this.world.getTotalWorldTime();
+	}
+
+	/** 1.20's SleepInBed conditions: its own bed, within 2 blocks, nobody in it. */
+	public boolean aeroTrySleep() {
+		BlockPos bed = this.aeroHome;
+
+		if (bed == null || this.isRiding() || this.getDistanceSqToCenter(bed) > 4.0D) {
+			return false;
+		}
+
+		IBlockState st = this.world.getBlockState(bed);
+
+		if (!(st.getBlock() instanceof net.minecraft.block.BlockBed) || st.getValue(net.minecraft.block.BlockBed.OCCUPIED).booleanValue()) {
+			return false;
+		}
+
+		this.aeroStartSleeping(bed);
+		return true;
+	}
+
+	public boolean attackEntityFrom(DamageSource source, float amount) {
+		if (!this.world.isRemote && this.aeroIsSleeping() && !this.isEntityInvulnerable(source)) {
+			this.aeroStopSleeping(); // (1.20: being hurt wakes it up)
+		}
+
+		return super.attackEntityFrom(source, amount);
+	}
+
+	public void onLivingUpdate() {
+		if (!this.world.isRemote) {
+			this.aeroSyncLooks();
+		}
+
+		BlockPos bed = this.aeroIsSleeping() ? this.aeroSleepingPos() : null;
+
+		if (bed != null) {
+			this.motionX = this.motionY = this.motionZ = 0.0D;
+			this.moveForward = this.moveStrafing = 0.0F;
+			this.isJumping = false;
+		}
+
+		super.onLivingUpdate();
+
+		if (bed != null && !this.world.isRemote && this.aeroIsSleeping()) {
+			this.setPosition(bed.getX() + 0.5D, bed.getY() + 0.6875D, bed.getZ() + 0.5D);
+		}
+	}
+
+	// ---- breeding (1.20's VillagerMakeLove)
+
+	public static int aeroFoodPoints(Item item) {
+		return item == Items.BREAD ? 4 : item == Items.POTATO || item == Items.CARROT || item == Items.BEETROOT ? 1 : 0;
+	}
+
+	public int aeroFoodPointsInInventory() {
+		int n = 0;
+
+		for (int i = 0; i < this.villagerInventory.getSizeInventory(); ++i) {
+			ItemStack s = this.villagerInventory.getStackInSlot(i);
+			n += aeroFoodPoints(s.getItem()) * s.func_190916_E();
+		}
+
+		return n;
+	}
+
+	/** 1.20's Villager.canBreed. */
+	public boolean aeroCanBreed() {
+		return this.aeroFoodLevel + this.aeroFoodPointsInInventory() >= 12 && !this.aeroIsSleeping() && this.getGrowingAge() == 0;
+	}
+
+	/** 1.20's eatAndDigestFood: eats until it has 12 food points, then uses 12. */
+	public void aeroEatAndDigestFood() {
+		for (int i = 0; i < this.villagerInventory.getSizeInventory() && this.aeroFoodLevel < 12; ++i) {
+			ItemStack s = this.villagerInventory.getStackInSlot(i);
+			int pts = aeroFoodPoints(s.getItem());
+
+			while (pts > 0 && !s.func_190926_b() && this.aeroFoodLevel < 12) {
+				this.aeroFoodLevel += pts;
+				this.villagerInventory.decrStackSize(i, 1);
+				s = this.villagerInventory.getStackInSlot(i);
+			}
+		}
+
+		this.aeroFoodLevel -= 12;
+	}
+
+	/** Takes a free bed (one it can walk to) for a baby (1.20's takeVacantBed). */
+	@Nullable
+	public BlockPos aeroTakeVacantBed() {
+		net.minecraft.world.AeroPoi poi = this.aeroPoi();
+
+		for (net.minecraft.world.AeroPoi.Record r : poi.closestFirst(t -> t == net.minecraft.world.AeroPoi.Type.HOME,
+				new BlockPos(this), 48, net.minecraft.world.AeroPoi.Occupancy.HAS_SPACE)) {
+			if (this.aeroCanReach(r.pos, 1) && poi.take(r.pos)) {
+				return r.pos;
+			}
+		}
+
+		return null;
+	}
+
+	private String aeroGolemTry = "";
+
+	/** For the harness: why it does or doesn't call a golem. */
+	public String aeroGolemDebug() {
+		long now = this.world.getTotalWorldTime();
+		return "panic " + (now < this.aeroPanicUntil) + ", wants " + this.aeroWantsToSpawnGolem(now) + ", sees " + this.aeroSeesHostile()
+				+ ", slept " + (this.aeroLastSlept < 0 ? -1 : now - this.aeroLastSlept) + ", last try " + this.aeroGolemTry;
+	}
+
+	/** 1.20's names of the claims, for the harness. */
+	public String aeroClaims() {
+		return "home " + (this.aeroHome == null ? "-" : this.aeroHome.getX() + "," + this.aeroHome.getY() + "," + this.aeroHome.getZ())
+				+ ", meeting " + (this.aeroMeeting == null ? "-" : this.aeroMeeting.getX() + "," + this.aeroMeeting.getY() + "," + this.aeroMeeting.getZ())
+				+ ", job " + (this.aeroJobSite == null ? "-" : this.aeroJobSite.getX() + "," + this.aeroJobSite.getY() + "," + this.aeroJobSite.getZ());
 	}
 
 	public EntityVillager(World worldIn) {
@@ -371,18 +1314,23 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		this.tasks.addTask(1, new EntityAIAvoidEntity(this, EntityEvoker.class, 12.0F, 0.8D, 0.8D));
 		this.tasks.addTask(1, new EntityAIAvoidEntity(this, EntityVindicator.class, 8.0F, 0.8D, 0.8D));
 		this.tasks.addTask(1, new EntityAIAvoidEntity(this, EntityVex.class, 8.0F, 0.6D, 0.6D));
+		// Aero Client (1.20): villagers also run from pillagers, illusioners and ravagers
+		this.tasks.addTask(1, new EntityAIAvoidEntity(this, net.minecraft.entity.monster.EntityPillager.class, 15.0F, 0.8D, 0.8D));
+		this.tasks.addTask(1, new EntityAIAvoidEntity(this, net.minecraft.entity.monster.EntityIllusionIllager.class, 12.0F, 0.8D, 0.8D));
+		this.tasks.addTask(1, new EntityAIAvoidEntity(this, net.minecraft.entity.monster.EntityRavager.class, 12.0F, 0.8D, 0.8D));
 		this.tasks.addTask(1, new EntityAITradePlayer(this));
 		this.tasks.addTask(1, new EntityAILookAtTradePlayer(this));
-		this.tasks.addTask(2, new EntityAIMoveIndoors(this));
-		this.tasks.addTask(3, new EntityAIRestrictOpenDoor(this));
+		// Aero Client (1.20): no more 1.12 door villages (staying indoors, the village's edge, mating season):
+		// beds, the bell and job blocks instead (its schedule), and breeding needs a free bed
+		this.tasks.addTask(2, new net.minecraft.entity.ai.EntityAIAeroVillagerSchedule(this));
 		this.tasks.addTask(4, new EntityAIOpenDoor(this, true));
-		this.tasks.addTask(5, new EntityAIMoveTowardsRestriction(this, 0.6D));
-		this.tasks.addTask(6, new EntityAIVillagerMate(this));
+		this.tasks.addTask(6, new net.minecraft.entity.ai.EntityAIAeroVillagerMakeLove(this));
 		this.tasks.addTask(7, new EntityAIFollowGolem(this));
 		this.tasks.addTask(9, new EntityAIWatchClosest2(this, EntityPlayer.class, 3.0F, 1.0F));
 		this.tasks.addTask(9, new EntityAIVillagerInteract(this));
-		this.tasks.addTask(9, new EntityAIWanderAvoidWater(this, 0.6D));
+		this.tasks.addTask(9, new net.minecraft.entity.ai.EntityAIAeroVillageStroll(this, 0.6D)); // (1.20: stays by its village)
 		this.tasks.addTask(10, new EntityAIWatchClosest(this, EntityLiving.class, 8.0F));
+		this.tasks.addTask(7, new net.minecraft.entity.ai.EntityAIAeroHeroGift(this)); // (1.20: gifts for a hero)
 	}
 
 	private void setAdditionalAItasks() {
@@ -412,21 +1360,24 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 	protected void applyEntityAttributes() {
 		super.applyEntityAttributes();
 		this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).setBaseValue(0.5D);
+		this.getEntityAttribute(SharedMonsterAttributes.FOLLOW_RANGE).setBaseValue(48.0D); // (1.20: finds beds 48 blocks away)
 	}
 
 	protected void updateAITasks() {
+		this.aeroBrainTick();
+
+		if (this.aeroIsSleeping()) {
+			return; // (asleep: nothing else)
+		}
+
 		if (--this.randomTickDivider <= 0) {
 			BlockPos blockpos = new BlockPos(this);
 			this.world.getVillageCollection().addToVillagerPositionList(blockpos);
 			this.randomTickDivider = 70 + this.rand.nextInt(50);
 			this.villageObj = this.world.getVillageCollection().getNearestVillage(blockpos, 32);
+			this.detachHome(); // (1.20: not kept inside a 1.12 door village)
 
-			if (this.villageObj == null) {
-				this.detachHome();
-			} else {
-				BlockPos blockpos1 = this.villageObj.getCenter();
-				this.setHomePosAndDistance(blockpos1, this.villageObj.getVillageRadius());
-
+			if (this.villageObj != null) {
 				if (this.isLookingForHome) {
 					this.isLookingForHome = false;
 					this.villageObj.setDefaultPlayerReputation(5);
@@ -494,6 +1445,10 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 	protected void entityInit() {
 		super.entityInit();
 		this.dataManager.register(PROFESSION, Integer.valueOf(0));
+		this.dataManager.register(AERO_SLEEPING, com.google.common.base.Optional.<BlockPos>absent());
+		this.dataManager.register(AERO_TYPE, Integer.valueOf(0));
+		this.dataManager.register(AERO_JOB, Integer.valueOf(0));
+		this.dataManager.register(AERO_LEVEL, Integer.valueOf(1));
 	}
 
 	public static void registerFixesVillager(DataFixer fixer) {
@@ -535,8 +1490,31 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		compound.setInteger("CareerLevel", this.careerLevel);
 		compound.setBoolean("Willing", this.isWillingToMate);
 
+		if (this.aeroJobSite != null) {
+			compound.setIntArray("AeroJobSite",
+					new int[] { this.aeroJobSite.getX(), this.aeroJobSite.getY(), this.aeroJobSite.getZ() });
+		}
+
+		// (1.20's brain memories)
+		aeroSavePos(compound, "AeroHome", this.aeroHome);
+		aeroSavePos(compound, "AeroMeeting", this.aeroMeeting);
+		aeroSavePos(compound, "AeroPotentialJob", this.aeroPotentialJob);
+		aeroSavePos(compound, "AeroSleeping", this.aeroSleepingPos());
+		compound.setLong("AeroLastSlept", this.aeroLastSlept);
+		compound.setLong("AeroLastWoken", this.aeroLastWoken);
+		compound.setInteger("FoodLevel", this.aeroFoodLevel);
+		compound.setInteger("AeroType", this.aeroType());
+
 		if (this.buyingList != null) {
+			// (saved at full price even while a hero is trading)
+			java.util.Map<MerchantRecipe, Integer> discounted = this.aeroHeroPrices;
+			EntityPlayer customer = this.buyingPlayer;
+			this.aeroResetHeroPrices();
 			compound.setTag("Offers", this.buyingList.getRecipiesAsTags());
+
+			if (discounted != null && customer != null) {
+				this.aeroApplyHeroPrices(customer);
+			}
 		}
 
 		NBTTagList nbttaglist = new NBTTagList();
@@ -562,6 +1540,17 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		this.careerId = compound.getInteger("Career");
 		this.careerLevel = compound.getInteger("CareerLevel");
 		this.isWillingToMate = compound.getBoolean("Willing");
+		int[] site = compound.getIntArray("AeroJobSite");
+		this.aeroJobSite = site.length == 3 ? new BlockPos(site[0], site[1], site[2]) : null;
+		this.aeroHome = aeroLoadPos(compound, "AeroHome");
+		this.aeroMeeting = aeroLoadPos(compound, "AeroMeeting");
+		this.aeroPotentialJob = aeroLoadPos(compound, "AeroPotentialJob");
+		BlockPos sleeping = aeroLoadPos(compound, "AeroSleeping");
+		this.dataManager.set(AERO_SLEEPING, com.google.common.base.Optional.fromNullable(sleeping));
+		this.aeroLastSlept = compound.hasKey("AeroLastSlept") ? compound.getLong("AeroLastSlept") : -1L;
+		this.aeroLastWoken = compound.hasKey("AeroLastWoken") ? compound.getLong("AeroLastWoken") : -1L;
+		this.aeroFoodLevel = compound.getInteger("FoodLevel");
+		this.setAeroType(compound.getInteger("AeroType"));
 
 		if (compound.hasKey("Offers", 10)) {
 			NBTTagCompound nbttagcompound = compound.getCompoundTag("Offers");
@@ -580,6 +1569,18 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 
 		this.setCanPickUpLoot(true);
 		this.setAdditionalAItasks();
+	}
+
+	private static void aeroSavePos(NBTTagCompound compound, String key, @Nullable BlockPos p) {
+		if (p != null) {
+			compound.setIntArray(key, new int[] { p.getX(), p.getY(), p.getZ() });
+		}
+	}
+
+	@Nullable
+	private static BlockPos aeroLoadPos(NBTTagCompound compound, String key) {
+		int[] a = compound.getIntArray(key);
+		return a.length == 3 ? new BlockPos(a[0], a[1], a[2]) : null;
 	}
 
 	/**
@@ -611,7 +1612,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 	}
 
 	public int getProfession() {
-		return Math.max(((Integer) this.dataManager.get(PROFESSION)).intValue() % 6, 0);
+		return Math.max(((Integer) this.dataManager.get(PROFESSION)).intValue() % 8, 0); // (6 jobless, 7 mason: 1.20)
 	}
 
 	public boolean isMating() {
@@ -656,6 +1657,14 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 	 * Called when the mob's health reaches 0.
 	 */
 	public void onDeath(DamageSource cause) {
+		if (!this.world.isRemote) {
+			if (this.aeroIsSleeping()) {
+				this.aeroStopSleeping();
+			}
+
+			this.aeroReleaseAll(); // (1.20: its bed, bell and job block are free again)
+		}
+
 		if (this.villageObj != null) {
 			Entity entity = cause.getEntity();
 
@@ -679,6 +1688,10 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 
 	public void setCustomer(@Nullable EntityPlayer player) {
 		this.buyingPlayer = player;
+
+		if (!this.world.isRemote) {
+			this.aeroApplyHeroPrices(player); // (Aero Client, 1.20: Hero of the Village)
+		}
 	}
 
 	@Nullable
@@ -785,8 +1798,20 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 	private void populateBuyingList() {
 		List<List<List>> aentityvillager$itradelist = (List<List<List>>) DEFAULT_TRADE_LIST_MAP.get(this.getProfession());
 		int size = aentityvillager$itradelist.size();
-		if (this.careerId != 0 && this.careerLevel != 0) {
+		if (size == 0) {
+			// (jobless villagers and nitwits: no trades)
+			this.careerId = 0;
+			this.careerLevel = 0;
+
+			if (this.buyingList == null) {
+				this.buyingList = new MerchantRecipeList();
+			}
+
+			return;
+		} else if (this.careerId != 0 && this.careerLevel != 0) {
 			++this.careerLevel;
+		} else if (this.aeroKeepCareer) {
+			this.careerLevel = 1;
 		} else {
 			this.careerId = this.rand.nextInt(size) + 1;
 			this.careerLevel = 1;
@@ -893,6 +1918,10 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 
 			case 5:
 				s1 = "nitwit";
+				break;
+
+			case MASON:
+				s1 = "mason";
 			}
 
 			if (s1 != null) {
@@ -955,7 +1984,8 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		p_190672_2_ = super.onInitialSpawn(p_190672_1_, p_190672_2_);
 
 		if (p_190672_3_) {
-			this.setProfession(this.world.rand.nextInt(6));
+			this.setProfession(UNEMPLOYED); // (1.20: new villagers have no job until they find a job block)
+			this.setAeroType(aeroTypeForBiome(this.world.getBiome(new BlockPos(this)))); // (and wear their biome's clothes)
 		}
 
 		this.setAdditionalAItasks();
@@ -971,6 +2001,17 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		EntityVillager entityvillager = new EntityVillager(this.world);
 		entityvillager.onInitialSpawn(this.world.getDifficultyForLocation(new BlockPos(entityvillager)),
 				(IEntityLivingData) null);
+		// (1.20: the biome's type half the time, else one of the parents')
+		double d = this.rand.nextDouble();
+
+		if (d < 0.5D) {
+			entityvillager.setAeroType(aeroTypeForBiome(this.world.getBiome(new BlockPos(this))));
+		} else if (d < 0.75D || !(ageable instanceof EntityVillager)) {
+			entityvillager.setAeroType(this.aeroType());
+		} else {
+			entityvillager.setAeroType(((EntityVillager) ageable).aeroType());
+		}
+
 		return entityvillager;
 	}
 
@@ -995,6 +2036,7 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 			}
 
 			this.world.spawnEntityInWorld(entitywitch);
+			this.aeroReleaseAll();
 			this.setDead();
 		}
 	}
@@ -1162,6 +2204,12 @@ public class EntityVillager extends EntityAgeable implements INpc, IMerchant {
 		public void func_190888_a(IMerchant p_190888_1_, MerchantRecipeList p_190888_2_,
 				EaglercraftRandom p_190888_3_) {
 			Enchantment enchantment = (Enchantment) Enchantment.REGISTRY.getRandomObject(p_190888_3_);
+
+			// Aero Client (1.20): villagers don't sell Soul Speed
+			while (!enchantment.isDiscoverable()) {
+				enchantment = (Enchantment) Enchantment.REGISTRY.getRandomObject(p_190888_3_);
+			}
+
 			int i = MathHelper.getInt(p_190888_3_, enchantment.getMinLevel(), enchantment.getMaxLevel());
 			ItemStack itemstack = ItemEnchantedBook.getEnchantedItemStack(new EnchantmentData(enchantment, i));
 			int j = 2 + p_190888_3_.nextInt(5 + i * 10) + 3 * i;

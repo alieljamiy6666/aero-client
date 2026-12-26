@@ -60,7 +60,9 @@ public abstract class TileEntityLockableLoot extends TileEntityLockable implemen
 				lootcontext$builder.withLuck(player.getLuck());
 			}
 
-			loottable.fillInventory(this, random, lootcontext$builder.build());
+			LootContext ctx = lootcontext$builder.build();
+			ctx.aeroOrigin = this.pos; // (Aero Client: 1.20's ORIGIN, for treasure maps)
+			loottable.fillInventory(this, random, ctx);
 		}
 	}
 

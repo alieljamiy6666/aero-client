@@ -39,7 +39,25 @@ public class TileEntityNote extends TileEntity {
 	}
 
 	public void triggerNote(World worldIn, BlockPos posIn) {
+		// Aero Client (Minecraft 1.20): a mob head on top plays its mob's sound (not tuned)
+		net.minecraft.tileentity.TileEntity above = worldIn.getTileEntity(posIn.up());
+
+		if (worldIn.getBlockState(posIn.up()).getBlock() == Blocks.SKULL && above instanceof TileEntitySkull) {
+			int type = ((TileEntitySkull) above).getSkullType();
+			net.minecraft.world.AeroVibrations.emit(worldIn, posIn, net.minecraft.world.AeroVibrations.NOTE_BLOCK_PLAY, null, null);
+			net.minecraft.entity.passive.EntityAllay.hearNoteblock(worldIn, posIn);
+
+			if (type >= 0 && type < net.minecraft.init.AeroSounds.NOTE_IMITATE.length
+					&& net.minecraft.init.AeroSounds.NOTE_IMITATE[type] != null) {
+				worldIn.addBlockEvent(posIn, Blocks.NOTEBLOCK, net.minecraft.block.BlockNote.AERO_HEAD + type, 0);
+			}
+
+			return;
+		}
+
 		if (worldIn.getBlockState(posIn.up()).getMaterial() == Material.AIR) {
+			net.minecraft.world.AeroVibrations.emit(worldIn, posIn, net.minecraft.world.AeroVibrations.NOTE_BLOCK_PLAY, null, null);
+			net.minecraft.entity.passive.EntityAllay.hearNoteblock(worldIn, posIn); // (1.20: allays like note blocks)
 			IBlockState iblockstate = worldIn.getBlockState(posIn.down());
 			Material material = iblockstate.getMaterial();
 			int i = 0;
@@ -80,6 +98,21 @@ public class TileEntityNote extends TileEntity {
 
 			if (block == Blocks.BONE_BLOCK) {
 				i = 9;
+			}
+
+			// Aero Client (Minecraft 1.20): 1.14's instruments
+			if (block == Blocks.IRON_BLOCK) {
+				i = 10;
+			} else if (block == Blocks.SOUL_SAND) {
+				i = 11;
+			} else if (block == net.minecraft.block.AeroBlocks16.PUMPKIN) {
+				i = 12;
+			} else if (block == Blocks.EMERALD_BLOCK) {
+				i = 13;
+			} else if (block == Blocks.HAY_BLOCK) {
+				i = 14;
+			} else if (block == Blocks.GLOWSTONE) {
+				i = 15;
 			}
 
 			worldIn.addBlockEvent(posIn, Blocks.NOTEBLOCK, i, this.note);

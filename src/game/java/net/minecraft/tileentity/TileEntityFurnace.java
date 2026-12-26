@@ -234,13 +234,23 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 
 			if (flag != this.isBurning()) {
 				flag1 = true;
-				BlockFurnace.setState(this.isBurning(), this.world, this.pos);
+				this.aeroSetLit(this.isBurning());
 			}
 		}
 
 		if (flag1) {
 			this.markDirty();
 		}
+	}
+
+	/** Aero Client: what this furnace makes from an item (smokers and blast furnaces take only some). */
+	public ItemStack aeroResult(ItemStack stack) {
+		return FurnaceRecipes.instance().getSmeltingResult(stack);
+	}
+
+	/** Aero Client: shows the block lit or not (smokers and blast furnaces have a "lit" property). */
+	protected void aeroSetLit(boolean lit) {
+		BlockFurnace.setState(lit, this.world, this.pos);
 	}
 
 	public int getCookTime(ItemStack stack) {
@@ -255,7 +265,7 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 		if (((ItemStack) this.furnaceItemStacks.get(0)).func_190926_b()) {
 			return false;
 		} else {
-			ItemStack itemstack = FurnaceRecipes.instance().getSmeltingResult(this.furnaceItemStacks.get(0));
+			ItemStack itemstack = this.aeroResult(this.furnaceItemStacks.get(0));
 
 			if (itemstack.func_190926_b()) {
 				return false;
@@ -283,7 +293,7 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 	public void smeltItem() {
 		if (this.canSmelt()) {
 			ItemStack itemstack = this.furnaceItemStacks.get(0);
-			ItemStack itemstack1 = FurnaceRecipes.instance().getSmeltingResult(itemstack);
+			ItemStack itemstack1 = this.aeroResult(itemstack);
 			ItemStack itemstack2 = this.furnaceItemStacks.get(2);
 
 			if (itemstack2.func_190926_b()) {
@@ -312,7 +322,15 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 		} else {
 			Item item = stack.getItem();
 
-			if (item == Item.getItemFromBlock(Blocks.WOODEN_SLAB)) {
+			// Aero Client (Minecraft 1.20): crimson and warped wood doesn't burn
+			if (net.minecraft.block.AeroBlocks.isNetherWood(Block.getBlockFromItem(item))) {
+				return 0;
+			}
+
+			if (item instanceof net.minecraft.item.ItemSign) {
+				// every wood's sign, like 1.20 (crimson and warped ones don't burn)
+				return net.minecraft.block.AeroWoodSigns.isNether(((net.minecraft.item.ItemSign) item).standingBlock()) ? 0 : 200;
+			} else if (item == Item.getItemFromBlock(Blocks.WOODEN_SLAB)) {
 				return 150;
 			} else if (item == Item.getItemFromBlock(Blocks.WOOL)) {
 				return 100;
@@ -332,6 +350,10 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 				return 200;
 			} else if (item instanceof ItemHoe && "WOOD".equals(((ItemHoe) item).getMaterialName())) {
 				return 200;
+			} else if (item == Item.getItemFromBlock(net.minecraft.block.AeroOceanBlocks.DRIED_KELP_BLOCK)) {
+				return 4001; // Aero Client (Minecraft 1.20): smelts 20 items
+			} else if (item == Item.getItemFromBlock(net.minecraft.block.AeroBlocks.BAMBOO_STALK)) {
+				return 50; // Aero Client: bamboo burns like in 1.20
 			} else if (item == Items.STICK) {
 				return 100;
 			} else if (item != Items.BOW && item != Items.FISHING_ROD) {
@@ -347,7 +369,7 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 					} else if (item instanceof ItemDoor && item != Items.IRON_DOOR) {
 						return 200;
 					} else {
-						return item instanceof ItemBoat ? 400 : 0;
+						return item instanceof ItemBoat ? 1200 : 0; // (Aero Client: 1.20 boats and chest boats burn for 60 s)
 					}
 				} else {
 					return 100;

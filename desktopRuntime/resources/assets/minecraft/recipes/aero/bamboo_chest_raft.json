@@ -1,0 +1,18 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:chest",
+            "data": 0
+        },
+        {
+            "item": "minecraft:bamboo_raft",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:bamboo_chest_raft",
+        "count": 1,
+        "data": 0
+    }
+}

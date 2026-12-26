@@ -1,0 +1,16 @@
+{
+    "variants": {
+        "axis=x": {
+            "model": "jungle_wood"
+        },
+        "axis=y": {
+            "model": "jungle_wood"
+        },
+        "axis=z": {
+            "model": "jungle_wood"
+        },
+        "axis=none": {
+            "model": "jungle_wood"
+        }
+    }
+}

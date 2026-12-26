@@ -338,18 +338,117 @@ public class EntityList {
 		// Aero Client: invisible seat for 26.3 cushions (singleplayer only)
 		func_191303_a(210, "cushion_seat", net.minecraft.entity.item.EntityCushionSeat.class,
 				net.minecraft.entity.item.EntityCushionSeat::new, "CushionSeat");
+		// Aero Client (Minecraft 1.20): the bee (singleplayer only)
+		func_191303_a(211, "bee", net.minecraft.entity.passive.EntityBee.class,
+				net.minecraft.entity.passive.EntityBee::new, "Bee");
+		// Aero Client (Minecraft 1.20) batch 5 (singleplayer only)
+		func_191303_a(212, "glow_squid", net.minecraft.entity.passive.EntityGlowSquid.class,
+				net.minecraft.entity.passive.EntityGlowSquid::new, "GlowSquid");
+		func_191303_a(213, "glow_item_frame", net.minecraft.entity.item.EntityGlowItemFrame.class,
+				net.minecraft.entity.item.EntityGlowItemFrame::new, "GlowItemFrame");
+		func_191303_a(214, "camel", net.minecraft.entity.passive.EntityCamel.class,
+				net.minecraft.entity.passive.EntityCamel::new, "Camel");
+		func_191303_a(215, "sniffer", net.minecraft.entity.passive.EntitySniffer.class,
+				net.minecraft.entity.passive.EntitySniffer::new, "Sniffer");
+		func_191303_a(216, "bamboo_raft", net.minecraft.entity.item.EntityBambooRaft.class,
+				net.minecraft.entity.item.EntityBambooRaft::new, "BambooRaft");
+		func_191303_a(217, "piglin", net.minecraft.entity.monster.EntityPiglin.class,
+				net.minecraft.entity.monster.EntityPiglin::new, "Piglin");
+		func_191303_a(218, "piglin_brute", net.minecraft.entity.monster.EntityPiglinBrute.class,
+				net.minecraft.entity.monster.EntityPiglinBrute::new, "PiglinBrute");
+		func_191303_a(219, "hoglin", net.minecraft.entity.monster.EntityHoglin.class,
+				net.minecraft.entity.monster.EntityHoglin::new, "Hoglin");
+		func_191303_a(220, "strider", net.minecraft.entity.passive.EntityStrider.class,
+				net.minecraft.entity.passive.EntityStrider::new, "Strider");
+		func_191303_a(221, "zoglin", net.minecraft.entity.monster.EntityZoglin.class,
+				net.minecraft.entity.monster.EntityZoglin::new, "Zoglin");
+		// (batch 8)
+		func_191303_a(222, "axolotl", net.minecraft.entity.passive.EntityAxolotl.class,
+				net.minecraft.entity.passive.EntityAxolotl::new, "Axolotl");
+		func_191303_a(223, "tropical_fish", net.minecraft.entity.passive.EntityTropicalFish.class,
+				net.minecraft.entity.passive.EntityTropicalFish::new, "TropicalFish");
+		// (batch 9)
+		func_191303_a(224, "cod", net.minecraft.entity.passive.EntityCod.class,
+				net.minecraft.entity.passive.EntityCod::new, "Cod");
+		func_191303_a(225, "salmon", net.minecraft.entity.passive.EntitySalmon.class,
+				net.minecraft.entity.passive.EntitySalmon::new, "Salmon");
+		func_191303_a(226, "pufferfish", net.minecraft.entity.passive.EntityPufferfish.class,
+				net.minecraft.entity.passive.EntityPufferfish::new, "Pufferfish");
+		func_191303_a(227, "drowned", net.minecraft.entity.monster.EntityDrowned.class,
+				net.minecraft.entity.monster.EntityDrowned::new, "Drowned");
+		// batch 9: frogs and tadpoles
+		func_191303_a(229, "frog", net.minecraft.entity.passive.EntityFrog.class,
+				net.minecraft.entity.passive.EntityFrog::new, "Frog");
+		func_191303_a(230, "tadpole", net.minecraft.entity.passive.EntityTadpole.class,
+				net.minecraft.entity.passive.EntityTadpole::new, "Tadpole");
+		func_191303_a(231, "chest_boat", net.minecraft.entity.item.EntityChestBoat.class,
+				net.minecraft.entity.item.EntityChestBoat::new, "ChestBoat");
+		// batch 10 (part 2): sea turtles and dolphins
+		func_191303_a(232, "turtle", net.minecraft.entity.passive.EntityTurtle.class,
+				net.minecraft.entity.passive.EntityTurtle::new, "Turtle");
+		func_191303_a(233, "dolphin", net.minecraft.entity.passive.EntityDolphin.class,
+				net.minecraft.entity.passive.EntityDolphin::new, "Dolphin");
+		// batch 11 (part 2): goats
+		func_191303_a(234, "goat", net.minecraft.entity.passive.EntityGoat.class,
+				net.minecraft.entity.passive.EntityGoat::new, "Goat");
+		// batch 11 (part 3): the warden
+		func_191303_a(235, "warden", net.minecraft.entity.monster.EntityWarden.class,
+				net.minecraft.entity.monster.EntityWarden::new, "Warden");
+		// batch 11 (part 4): phantoms, foxes, pandas, pillagers and ravagers
+		func_191303_a(236, "phantom", net.minecraft.entity.monster.EntityPhantom.class,
+				net.minecraft.entity.monster.EntityPhantom::new, "Phantom");
+		func_191303_a(237, "fox", net.minecraft.entity.passive.EntityFox.class,
+				net.minecraft.entity.passive.EntityFox::new, "Fox");
+		func_191303_a(238, "panda", net.minecraft.entity.passive.EntityPanda.class,
+				net.minecraft.entity.passive.EntityPanda::new, "Panda");
+		func_191303_a(239, "pillager", net.minecraft.entity.monster.EntityPillager.class,
+				net.minecraft.entity.monster.EntityPillager::new, "Pillager");
+		func_191303_a(240, "ravager", net.minecraft.entity.monster.EntityRavager.class,
+				net.minecraft.entity.monster.EntityRavager::new, "Ravager");
+		// batch 12: 1.20's cat (its own animal again) and the allay
+		func_191303_a(241, "cat", net.minecraft.entity.passive.EntityCat.class,
+				net.minecraft.entity.passive.EntityCat::new, "Cat");
+		func_191303_a(242, "allay", net.minecraft.entity.passive.EntityAllay.class,
+				net.minecraft.entity.passive.EntityAllay::new, "Allay");
+		// Aero Client (Minecraft 1.20 batch 14): the wandering trader and its llamas
+		func_191303_a(243, "wandering_trader", net.minecraft.entity.passive.EntityWanderingTrader.class,
+				net.minecraft.entity.passive.EntityWanderingTrader::new, "WanderingTrader");
+		func_191303_a(244, "trader_llama", net.minecraft.entity.passive.EntityTraderLlama.class,
+				net.minecraft.entity.passive.EntityTraderLlama::new, "TraderLlama");
+		func_191303_a(228, "trident", net.minecraft.entity.projectile.EntityTrident.class,
+				net.minecraft.entity.projectile.EntityTrident::new, "ThrownTrident");
+		func_191305_a("axolotl", 16499171, 10890612);
+		func_191305_a("turtle", 15198183, 44975);
+		func_191305_a("dolphin", 2243405, 16382457);
 		func_191305_a("bat", 4996656, 986895);
+		func_191305_a("bee", 15582019, 4400155);
 		func_191305_a("blaze", 16167425, 16775294);
+		func_191305_a("camel", 16565097, 13341495);
 		func_191305_a("cave_spider", 803406, 11013646);
 		func_191305_a("chicken", 10592673, 16711680);
+		func_191305_a("cod", 12691306, 15058059);
 		func_191305_a("cow", 4470310, 10592673);
 		func_191305_a("creeper", 894731, 0);
 		func_191305_a("donkey", 5457209, 8811878);
+		func_191305_a("drowned", 9433559, 7969893);
 		func_191305_a("elder_guardian", 13552826, 7632531);
 		func_191305_a("enderman", 1447446, 0);
 		func_191305_a("endermite", 1447446, 7237230);
 		func_191305_a("evocation_illager", 9804699, 1973274);
+		func_191305_a("frog", 13661252, 16762748);
 		func_191305_a("ghast", 16382457, 12369084);
+		func_191305_a("goat", 10851452, 5589310);
+		func_191305_a("warden", 1001033, 3790560);
+		func_191305_a("phantom", 4411786, 8978176);
+		func_191305_a("fox", 14005919, 13396256);
+		func_191305_a("panda", 15198183, 1776418);
+		func_191305_a("pillager", 5451574, 9804699);
+		func_191305_a("ravager", 7697520, 5984329);
+		func_191305_a("cat", 15714446, 9794134);
+		func_191305_a("allay", 56063, 44543);
+		func_191305_a("wandering_trader", 4547222, 15377456);
+		func_191305_a("trader_llama", 15377456, 4547222);
+		func_191305_a("glow_squid", 611926, 8778172);
 		func_191305_a("guardian", 5931634, 15826224);
 		func_191305_a("horse", 12623485, 15656192);
 		func_191305_a("husk", 7958625, 15125652);
@@ -361,7 +460,9 @@ public class EntityList {
 		func_191305_a("parrot", 894731, 16711680);
 		func_191305_a("pig", 15771042, 14377823);
 		func_191305_a("polar_bear", 15921906, 9803152);
+		func_191305_a("pufferfish", 16167425, 3654642);
 		func_191305_a("rabbit", 10051392, 7555121);
+		func_191305_a("salmon", 10489616, 951412);
 		func_191305_a("sheep", 15198183, 16758197);
 		func_191305_a("shulker", 9725844, 5060690);
 		func_191305_a("silverfish", 7237230, 3158064);
@@ -371,6 +472,8 @@ public class EntityList {
 		func_191305_a("spider", 3419431, 11013646);
 		func_191305_a("squid", 2243405, 7375001);
 		func_191305_a("stray", 6387319, 14543594);
+		func_191305_a("tadpole", 7164733, 1444352);
+		func_191305_a("tropical_fish", 15690005, 16775663);
 		func_191305_a("vex", 8032420, 15265265);
 		func_191305_a("villager", 5651507, 12422002);
 		func_191305_a("vindication_illager", 9804699, 2580065);
@@ -379,8 +482,20 @@ public class EntityList {
 		func_191305_a("wolf", 14144467, 13545366);
 		func_191305_a("zombie", 44975, 7969893);
 		func_191305_a("zombie_horse", 3232308, 9945732);
+		func_191305_a("sniffer", 8855049, 2468720);
+		func_191305_a("piglin", 10051392, 16380836);
+		func_191305_a("piglin_brute", 5843472, 16380836);
+		func_191305_a("hoglin", 13004373, 6251620);
+		func_191305_a("strider", 10236982, 5065037);
+		func_191305_a("zoglin", 13004373, 15132390);
 		func_191305_a("zombie_pigman", 15373203, 5009705);
 		func_191305_a("zombie_villager", 5651507, 7969893);
+		// Aero Client (Minecraft 1.20): 1.19.3's golem eggs, and the wither's and the ender dragon's (commands only)
+		func_191305_a("villager_golem", 14405058, 7643954);
+		func_191305_a("snowman", 14283506, 8496292);
+		func_191305_a("wither", 1315860, 5075616);
+		func_191305_a("ender_dragon", 1842204, 14711290);
+		aeroSortEggs();
 		field_191309_d.add(field_191307_a);
 	}
 
@@ -403,6 +518,72 @@ public class EntityList {
 
 			classToConstructorMapping.put(entityClass, entityConstructor);
 		}
+	}
+
+	/** Aero Client (Minecraft 1.20): the spawn eggs in 1.20's creative order (by their names). */
+	private static void aeroSortEggs() {
+		java.util.List<ResourceLocation> keys = new java.util.ArrayList<ResourceLocation>(ENTITY_EGGS.keySet());
+		java.util.Collections.sort(keys, (a, b) -> eggSortName(a).compareTo(eggSortName(b)));
+		Map<ResourceLocation, EntityList.EntityEggInfo> sorted = Maps.<ResourceLocation, EntityList.EntityEggInfo>newLinkedHashMap();
+
+		for (ResourceLocation k : keys) {
+			sorted.put(k, ENTITY_EGGS.get(k));
+		}
+
+		ENTITY_EGGS.clear();
+		ENTITY_EGGS.putAll(sorted);
+	}
+
+	/** An egg's 1.20 name, where it differs from its 1.12 id. */
+	private static String eggSortName(ResourceLocation id) {
+		String p = id.getResourcePath();
+
+		switch (p) {
+		case "villager_golem":
+			return "iron_golem";
+		case "snowman":
+			return "snow_golem";
+		case "zombie_pigman":
+			return "zombified_piglin";
+		case "evocation_illager":
+			return "evoker";
+		case "vindication_illager":
+			return "vindicator";
+		case "illusion_illager":
+			return "illusioner";
+		default:
+			return p;
+		}
+	}
+
+	/** 1.12's id for a 1.20 mob name ("zombified_piglin" is "zombie_pigman"); other names as they are. */
+	public static String aeroModernName(String name) {
+		String n = name.startsWith("minecraft:") ? name.substring(10) : name;
+
+		switch (n) {
+		case "zombified_piglin":
+			return "zombie_pigman";
+		case "iron_golem":
+			return "villager_golem";
+		case "snow_golem":
+			return "snowman";
+		case "evoker":
+			return "evocation_illager";
+		case "vindicator":
+			return "vindication_illager";
+		case "illusioner":
+			return "illusion_illager";
+		case "tnt":
+			return "tnt";
+		default:
+			return name;
+		}
+	}
+
+	/** Spawn eggs 1.20 keeps out of the creative inventory (/give only). */
+	public static boolean aeroCommandOnlyEgg(ResourceLocation id) {
+		String p = id.getResourcePath();
+		return p.equals("wither") || p.equals("ender_dragon");
 	}
 
 	protected static EntityList.EntityEggInfo func_191305_a(String p_191305_0_, int p_191305_1_, int p_191305_2_) {

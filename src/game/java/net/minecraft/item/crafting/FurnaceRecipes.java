@@ -122,6 +122,57 @@ public class FurnaceRecipes {
 		this.addSmeltingRecipeForBlock(Blocks.ANCIENT_DEBRIS, new ItemStack(Items.NETHERITE_SCRAP), 2.0F);
 		this.addSmeltingRecipeForBlock(Blocks.POPLAR_LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
 		this.addSmeltingRecipeForBlock(Blocks.STRIPPED_POPLAR_LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
+
+		// Aero Client (Minecraft 1.20): copper, and more logs to charcoal
+		this.addSmeltingRecipe(new ItemStack(Blocks.STONE, 1, 0), new ItemStack(net.minecraft.block.AeroBlocks11.SMOOTH_STONE), 0.1F);
+		this.addSmeltingRecipe(new ItemStack(Blocks.SANDSTONE, 1, 0), new ItemStack(net.minecraft.block.AeroBlocks12.SMOOTH_SANDSTONE), 0.1F); // (1.20)
+		// (1.20, batch 14) smooth quartz, smooth red sandstone, cracked nether bricks
+		this.addSmeltingRecipe(new ItemStack(Blocks.QUARTZ_BLOCK, 1, 0), new ItemStack(net.minecraft.block.AeroBlocks14.SMOOTH_QUARTZ), 0.1F);
+		this.addSmeltingRecipe(new ItemStack(Blocks.RED_SANDSTONE, 1, 0), new ItemStack(net.minecraft.block.AeroBlocks14.SMOOTH_RED_SANDSTONE), 0.1F);
+		this.addSmeltingRecipe(new ItemStack(Blocks.NETHER_BRICK), new ItemStack(net.minecraft.block.AeroBlocks14.CRACKED_NETHER_BRICKS), 0.1F);
+		this.addSmelting(net.minecraft.item.AeroItems.RAW_IRON, new ItemStack(Items.IRON_INGOT), 0.7F);
+		this.addSmelting(net.minecraft.item.AeroItems.RAW_GOLD, new ItemStack(Items.GOLD_INGOT), 1.0F);
+		this.addSmelting(net.minecraft.item.AeroItems.RAW_COPPER,
+				new ItemStack(net.minecraft.item.AeroItems.COPPER_INGOT), 0.7F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.COPPER_ORE,
+				new ItemStack(net.minecraft.item.AeroItems.COPPER_INGOT), 0.7F);
+
+		for (Block log : net.minecraft.block.AeroBlocks.STRIPPED_LOGS) {
+			this.addSmeltingRecipeForBlock(log, new ItemStack(Items.COAL, 1, 1), 0.15F);
+		}
+
+		for (net.minecraft.block.AeroBlocks.WoodSet set : new net.minecraft.block.AeroBlocks.WoodSet[] {
+				net.minecraft.block.AeroBlocks.CHERRY, net.minecraft.block.AeroBlocks.MANGROVE }) {
+			for (Block log : new Block[] { set.log, set.strippedLog, set.wood, set.strippedWood }) {
+				this.addSmeltingRecipeForBlock(log, new ItemStack(Items.COAL, 1, 1), 0.15F);
+			}
+		}
+
+		// Aero Client (Minecraft 1.20): deepslate and the deepslate ores
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.COBBLED_DEEPSLATE,
+				new ItemStack(net.minecraft.block.AeroBlocks.DEEPSLATE), 0.1F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.DEEPSLATE_BRICKS,
+				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_DEEPSLATE_BRICKS), 0.1F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.DEEPSLATE_TILES,
+				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_DEEPSLATE_TILES), 0.1F);
+		// Aero Client (Minecraft 1.20) batch 5
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroBlocks.POLISHED_BLACKSTONE_BRICKS,
+				new ItemStack(net.minecraft.block.AeroBlocks.CRACKED_POLISHED_BLACKSTONE_BRICKS), 0.1F);
+
+		// Aero Client (Minecraft 1.20) batch 9: kelp dries, sea pickles make lime dye
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroOceanBlocks.KELP,
+				new ItemStack(net.minecraft.item.AeroItems.DRIED_KELP), 0.1F);
+		this.addSmeltingRecipeForBlock(net.minecraft.block.AeroOceanBlocks.SEA_PICKLE,
+				new ItemStack(Items.DYE, 1, EnumDyeColor.LIME.getDyeDamage()), 0.1F);
+
+		for (java.util.Map.Entry<Block, Block> e : net.minecraft.block.AeroBlocks.DEEPSLATE_ORES.entrySet()) {
+			ItemStack fromStone = this.getSmeltingResult(new ItemStack(e.getKey()));
+
+			if (!fromStone.func_190926_b()) {
+				this.addSmeltingRecipeForBlock(e.getValue(), fromStone.copy(),
+						this.getSmeltingExperience(fromStone));
+			}
+		}
 	}
 
 	/**

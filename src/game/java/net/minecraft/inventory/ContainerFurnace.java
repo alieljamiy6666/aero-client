@@ -96,7 +96,9 @@ public class ContainerFurnace extends Container {
 
 				slot.onSlotChange(itemstack1, itemstack);
 			} else if (index != 1 && index != 0) {
-				if (!FurnaceRecipes.instance().getSmeltingResult(itemstack1).func_190926_b()) {
+				if (!(this.tileFurnace instanceof net.minecraft.tileentity.TileEntityFurnace
+						? ((net.minecraft.tileentity.TileEntityFurnace) this.tileFurnace).aeroResult(itemstack1)
+						: FurnaceRecipes.instance().getSmeltingResult(itemstack1)).func_190926_b()) {
 					if (!this.mergeItemStack(itemstack1, 0, 1, false)) {
 						return ItemStack.field_190927_a;
 					}

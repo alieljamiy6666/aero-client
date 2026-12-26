@@ -360,12 +360,21 @@ public class BlockPistonBase extends BlockDirectional {
 			for (int l = list.size() - 1; l >= 0; --l) {
 				BlockPos blockpos3 = list.get(l);
 				IBlockState iblockstate2 = worldIn.getBlockState(blockpos3);
-				worldIn.setBlockState(blockpos3, Blocks.AIR.getDefaultState(), 2);
+				// (Aero Client, Minecraft 1.20: a moved block leaves no water behind and loses its own)
+				boolean raw = worldIn.aeroRawSet;
+				worldIn.aeroRawSet = true;
+
+				try {
+					worldIn.setBlockState(blockpos3, Blocks.AIR.getDefaultState(), 2);
+				} finally {
+					worldIn.aeroRawSet = raw;
+				}
+
 				blockpos3 = blockpos3.offset(enumfacing);
 				worldIn.setBlockState(blockpos3,
 						Blocks.PISTON_EXTENSION.getDefaultState().withProperty(FACING, direction), 4);
-				worldIn.setTileEntity(blockpos3,
-						BlockPistonMoving.createTilePiston(list1.get(l), direction, extending, false));
+				worldIn.setTileEntity(blockpos3, BlockPistonMoving.createTilePiston(AeroWaterlogging.dry(list1.get(l)),
+						direction, extending, false));
 				--k;
 				aiblockstate[k] = iblockstate2;
 			}

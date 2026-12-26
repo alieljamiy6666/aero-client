@@ -1,0 +1,69 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "SSS",
+        " B ",
+        " S "
+    ],
+    "key": {
+        "S": [
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 1
+            },
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 2
+            },
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 3
+            },
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 4
+            },
+            {
+                "item": "minecraft:wooden_slab",
+                "data": 5
+            },
+            {
+                "item": "minecraft:poplar_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:cherry_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:bamboo_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:crimson_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:warped_slab",
+                "data": 0
+            },
+            {
+                "item": "minecraft:mangrove_slab",
+                "data": 0
+            }
+        ],
+        "B": {
+            "item": "minecraft:bookshelf",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:lectern",
+        "count": 1,
+        "data": 0
+    }
+}

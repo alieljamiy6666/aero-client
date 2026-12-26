@@ -1,0 +1,31 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "#&#",
+        "~$~",
+        " # "
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:stick",
+            "data": 0
+        },
+        "&": {
+            "item": "minecraft:iron_ingot",
+            "data": 0
+        },
+        "~": {
+            "item": "minecraft:string",
+            "data": 0
+        },
+        "$": {
+            "item": "minecraft:tripwire_hook",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:crossbow",
+        "count": 1,
+        "data": 0
+    }
+}

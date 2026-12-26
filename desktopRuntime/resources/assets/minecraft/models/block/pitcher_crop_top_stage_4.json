@@ -1,0 +1,95 @@
+{
+    "ambientocclusion": false,
+    "textures": {
+        "particle": "blocks/pitcher_crop_top",
+        "stage_4_top": "blocks/pitcher_crop_top_stage_4",
+        "pitcher_top": "blocks/pitcher_crop_top",
+        "pitcher_side": "blocks/pitcher_crop_side"
+    },
+    "elements": [
+        {
+            "from": [
+                8,
+                0,
+                0
+            ],
+            "to": [
+                8,
+                16,
+                16
+            ],
+            "faces": {
+                "east": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "texture": "#stage_4_top"
+                },
+                "west": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "texture": "#stage_4_top"
+                }
+            },
+            "rotation": {
+                "origin": [
+                    8,
+                    0,
+                    8
+                ],
+                "axis": "y",
+                "angle": 45
+            },
+            "shade": false
+        },
+        {
+            "from": [
+                0,
+                0,
+                8
+            ],
+            "to": [
+                16,
+                16,
+                8
+            ],
+            "faces": {
+                "north": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "texture": "#stage_4_top"
+                },
+                "south": {
+                    "uv": [
+                        0,
+                        0,
+                        16,
+                        16
+                    ],
+                    "texture": "#stage_4_top"
+                }
+            },
+            "rotation": {
+                "origin": [
+                    8,
+                    0,
+                    8
+                ],
+                "axis": "y",
+                "angle": 45
+            },
+            "shade": false
+        }
+    ]
+}

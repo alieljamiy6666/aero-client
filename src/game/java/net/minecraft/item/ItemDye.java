@@ -58,6 +58,17 @@ public class ItemDye extends Item {
 
 					return EnumActionResult.SUCCESS;
 				}
+
+				// Aero Client (Minecraft 1.20): on a floor under water it grows seagrass (and coral in warm oceans)
+				if (playerIn.getBlockState(worldIn).func_193401_d(playerIn, worldIn,
+						hand) == net.minecraft.block.state.BlockFaceShape.SOLID
+						&& ItemAeroOcean.growWaterPlant(itemstack, playerIn, worldIn.offset(hand), hand)) {
+					if (!playerIn.isRemote) {
+						playerIn.playEvent(2005, worldIn.offset(hand), 0);
+					}
+
+					return EnumActionResult.SUCCESS;
+				}
 			} else if (enumdyecolor == EnumDyeColor.BROWN) {
 				IBlockState iblockstate = playerIn.getBlockState(worldIn);
 				Block block = iblockstate.getBlock();
@@ -91,6 +102,33 @@ public class ItemDye extends Item {
 
 	public static boolean applyBonemeal(ItemStack stack, World worldIn, BlockPos target) {
 		IBlockState iblockstate = worldIn.getBlockState(target);
+
+		// Aero Client (Minecraft 1.20): netherrack next to nylium grows nylium
+		if (iblockstate.getBlock() == Blocks.NETHERRACK) {
+			if (!worldIn.isAirBlock(target.up())) {
+				return false;
+			}
+
+			boolean near = false;
+
+			for (BlockPos p : BlockPos.getAllInBox(target.add(-1, -1, -1), target.add(1, 1, 1))) {
+				if (worldIn.getBlockState(p).getBlock() instanceof net.minecraft.block.BlockNylium) {
+					near = true;
+					break;
+				}
+			}
+
+			if (!near) {
+				return false;
+			}
+
+			if (!worldIn.isRemote) {
+				net.minecraft.block.BlockNylium.growNetherrack(worldIn, target);
+				stack.func_190918_g(1);
+			}
+
+			return true;
+		}
 
 		if (iblockstate.getBlock() instanceof IGrowable) {
 			IGrowable igrowable = (IGrowable) iblockstate.getBlock();

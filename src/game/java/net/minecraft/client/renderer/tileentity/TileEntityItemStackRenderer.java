@@ -27,7 +27,9 @@ import org.apache.commons.lang3.StringUtils;
 
 public class TileEntityItemStackRenderer {
 	private static final TileEntityShulkerBox[] field_191274_b = new TileEntityShulkerBox[16];
+	private static final TileEntityShulkerBox AERO_PLAIN_SHULKER_BOX = TileEntityShulkerBox.aeroPlain();
 	public static TileEntityItemStackRenderer instance;
+	private final net.minecraft.client.model.ModelTrident aeroTrident = new net.minecraft.client.model.ModelTrident();
 	private final TileEntityChest chestBasic = new TileEntityChest(BlockChest.Type.BASIC);
 	private final TileEntityChest chestTrap = new TileEntityChest(BlockChest.Type.TRAP);
 	private final TileEntityEnderChest enderChest = new TileEntityEnderChest();
@@ -35,6 +37,8 @@ public class TileEntityItemStackRenderer {
 	private final TileEntityBed field_193843_g = new TileEntityBed();
 	private final TileEntitySkull skull = new TileEntitySkull();
 	private final ModelShield modelShield = new ModelShield();
+	private final net.minecraft.tileentity.TileEntityDecoratedPot decoratedPot = new net.minecraft.tileentity.TileEntityDecoratedPot();
+	private final net.minecraft.tileentity.TileEntityConduit aeroConduit = new net.minecraft.tileentity.TileEntityConduit();
 
 	public void renderByItem(ItemStack itemStackIn) {
 		this.func_192838_a(itemStackIn, 1.0F);
@@ -43,7 +47,13 @@ public class TileEntityItemStackRenderer {
 	public void func_192838_a(ItemStack p_192838_1_, float p_192838_2_) {
 		Item item = p_192838_1_.getItem();
 
-		if (item == Items.BANNER) {
+		if (item instanceof net.minecraft.item.ItemTrident) {
+			// Aero Client (1.20): the trident in hand
+			GlStateManager.pushMatrix();
+			GlStateManager.scale(1.0F, -1.0F, -1.0F);
+			this.aeroTrident.renderWithGlint(p_192838_1_.hasEffect());
+			GlStateManager.popMatrix();
+		} else if (item == Items.BANNER) {
 			this.banner.setItemValues(p_192838_1_, false);
 			TileEntityRendererDispatcher.instance.func_192855_a(this.banner, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
 		} else if (item == Items.BED) {
@@ -90,10 +100,21 @@ public class TileEntityItemStackRenderer {
 				GlStateManager.enableCull();
 				GlStateManager.popMatrix();
 			}
+		} else if (item == Item.getItemFromBlock(net.minecraft.block.AeroBlocks.DECORATED_POT)) {
+			// Aero Client (Minecraft 1.20): decorated pot with its sherds
+			this.decoratedPot.readFromItem(p_192838_1_);
+			TileEntityRendererDispatcher.instance.func_192855_a(this.decoratedPot, 0.0D, 0.0D, 0.0D, 0.0F,
+					p_192838_2_);
+		} else if (item == Item.getItemFromBlock(net.minecraft.block.AeroOceanBlocks.CONDUIT)) {
+			// Aero Client (Minecraft 1.20): the conduit item is its shell
+			TileEntityRendererDispatcher.instance.func_192855_a(this.aeroConduit, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
 		} else if (item == Item.getItemFromBlock(Blocks.ENDER_CHEST)) {
 			TileEntityRendererDispatcher.instance.func_192855_a(this.enderChest, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
 		} else if (item == Item.getItemFromBlock(Blocks.TRAPPED_CHEST)) {
 			TileEntityRendererDispatcher.instance.func_192855_a(this.chestTrap, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
+		} else if (Block.getBlockFromItem(item) == net.minecraft.block.AeroBlocks16.SHULKER_BOX) {
+			// Aero Client (Minecraft 1.20): the plain shulker box
+			TileEntityRendererDispatcher.instance.func_192855_a(AERO_PLAIN_SHULKER_BOX, 0.0D, 0.0D, 0.0D, 0.0F, p_192838_2_);
 		} else if (Block.getBlockFromItem(item) instanceof BlockShulkerBox) {
 			TileEntityRendererDispatcher.instance.func_192855_a(
 					field_191274_b[BlockShulkerBox.func_190955_b(item).getMetadata()], 0.0D, 0.0D, 0.0D, 0.0F,

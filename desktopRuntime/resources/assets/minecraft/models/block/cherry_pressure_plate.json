@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/pressure_plate_up",
+    "textures": {
+        "texture": "blocks/cherry_planks"
+    }
+}

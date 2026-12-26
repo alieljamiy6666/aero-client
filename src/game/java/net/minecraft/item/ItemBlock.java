@@ -42,6 +42,12 @@ public class ItemBlock extends Item {
 			worldIn = worldIn.offset(hand);
 		}
 
+		return this.aeroPlaceAt(stack, playerIn, worldIn, pos, hand, facing, hitX, hitY);
+	}
+
+	/** Aero Client: {@link #onItemUse}'s placing, right at {@code worldIn} (scaffolding chooses its own spot). */
+	protected EnumActionResult aeroPlaceAt(EntityPlayer stack, World playerIn, BlockPos worldIn, EnumHand pos,
+			EnumFacing hand, float facing, float hitX, float hitY) {
 		ItemStack itemstack = stack.getHeldItem(pos);
 
 		if (!itemstack.func_190926_b() && stack.canPlayerEdit(worldIn, hand, itemstack)

@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/template_three_turtle_eggs",
+    "textures": {
+        "all": "blocks/turtle_egg_slightly_cracked"
+    }
+}

@@ -39,7 +39,7 @@ import net.minecraft.world.World;
  * code can treat it like a bed.
  */
 public class BlockStrawBed extends BlockHorizontal {
-	protected static final AxisAlignedBB STRAW_BED_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.1875D, 1.0D);
+	protected static final AxisAlignedBB STRAW_BED_AABB = new AxisAlignedBB(0.0D, 0.0D, 0.0D, 1.0D, 0.25D, 1.0D);
 
 	public BlockStrawBed() {
 		super(Material.CLOTH, MapColor.YELLOW);

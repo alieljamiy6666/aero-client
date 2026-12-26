@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/cross",
+    "textures": {
+        "cross": "blocks/cave_vines_lit"
+    }
+}

@@ -266,6 +266,32 @@ public class RenderItem implements IResourceManagerReloadListener {
 		if (!stack.func_190926_b() && entitylivingbaseIn != null) {
 			IBakedModel ibakedmodel = this.getItemModelWithOverrides(stack, entitylivingbaseIn.world,
 					entitylivingbaseIn);
+
+			if (stack.getItem() instanceof net.minecraft.item.ItemSpyglass) {
+				// Aero Client (1.20): the 3D spyglass in hands, the flat icon everywhere else
+				IBakedModel inHand = this.itemModelMesher.getModelManager().getModel(
+						new net.minecraft.client.renderer.block.model.ModelResourceLocation("spyglass_in_hand",
+								"inventory"));
+
+				if (inHand != null && inHand != this.itemModelMesher.getModelManager().getMissingModel()) {
+					ibakedmodel = inHand;
+				}
+			}
+
+			if (stack.getItem() instanceof net.minecraft.item.ItemTrident) {
+				// Aero Client (1.20): the 3D trident in hands (turned round while charging), the flat icon elsewhere
+				IBakedModel inHand = this.itemModelMesher.getModelManager().getModel(
+						new net.minecraft.client.renderer.block.model.ModelResourceLocation("trident_in_hand",
+								"inventory"));
+
+				if (inHand != null && inHand != this.itemModelMesher.getModelManager().getMissingModel()) {
+					ResourceLocation thrown = inHand.getOverrides().applyOverride(stack, entitylivingbaseIn.world,
+							entitylivingbaseIn);
+					ibakedmodel = thrown == null ? inHand
+							: this.itemModelMesher.getModelManager().getModel(new ModelResourceLocation(thrown, "inventory"));
+				}
+			}
+
 			this.renderItemModel(stack, ibakedmodel, transform, leftHanded);
 		}
 	}
@@ -1028,6 +1054,7 @@ public class RenderItem implements IResourceManagerReloadListener {
 		this.registerItem(Items.SKULL, 3, "skull_char");
 		this.registerItem(Items.SKULL, 4, "skull_creeper");
 		this.registerItem(Items.SKULL, 5, "skull_dragon");
+		this.registerItem(Items.SKULL, 6, "skull_piglin"); // (Aero Client: 1.20's piglin head)
 		this.registerItem(Items.CARROT_ON_A_STICK, "carrot_on_a_stick");
 		this.registerItem(Items.NETHER_STAR, "nether_star");
 		this.registerItem(Items.END_CRYSTAL, "end_crystal");

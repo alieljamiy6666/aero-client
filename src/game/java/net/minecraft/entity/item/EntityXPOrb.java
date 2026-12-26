@@ -93,7 +93,12 @@ public class EntityXPOrb extends Entity {
 		this.prevPosY = this.posY;
 		this.prevPosZ = this.posZ;
 
-		if (!this.hasNoGravity()) {
+		if (this.isInsideOfMaterial(Material.WATER)) {
+			// Aero Client (Minecraft 1.13+): experience floats up in water (setUnderwaterMovement)
+			this.motionX *= 0.9900000095367432D;
+			this.motionZ *= 0.9900000095367432D;
+			this.motionY = Math.min(this.motionY + 5.000000237487257E-4D, 0.05999999865889549D);
+		} else if (!this.hasNoGravity()) {
 			this.motionY -= 0.029999999329447746D;
 		}
 

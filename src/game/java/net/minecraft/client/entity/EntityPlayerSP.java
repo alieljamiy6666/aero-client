@@ -222,9 +222,45 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 	/**
 	 * Called to update the entity's position/logic.
 	 */
+	private boolean aeroWasInBubbles, aeroBubblesFirstTick = true;
+
+	/** Aero Client (Minecraft 1.20): BubbleColumnAmbientSoundHandler - a sound on going into a bubble column. */
+	private void aeroBubbleColumnSound() {
+		net.minecraft.util.math.AxisAlignedBB bb = this.getEntityBoundingBox().expand(0.0D, -0.4000000059604645D, 0.0D)
+				.contract(1.0E-6D);
+		net.minecraft.block.state.IBlockState found = null;
+
+		if (bb.maxY > bb.minY) {
+			for (BlockPos p : BlockPos.getAllInBox(new BlockPos(bb.minX, bb.minY, bb.minZ), new BlockPos(bb.maxX, bb.maxY, bb.maxZ))) {
+				net.minecraft.block.state.IBlockState s = this.world.getBlockState(p);
+
+				if (s.getBlock() == net.minecraft.block.AeroOceanBlocks.BUBBLE_COLUMN) {
+					found = s;
+					break;
+				}
+			}
+		}
+
+		if (found != null) {
+			if (!this.aeroWasInBubbles && !this.aeroBubblesFirstTick && !this.isSpectator()) {
+				this.playSound(net.minecraft.block.BlockBubbleColumn.isDown(found)
+						? net.minecraft.init.AeroSounds.BUBBLE_COLUMN_WHIRLPOOL_INSIDE
+						: net.minecraft.init.AeroSounds.BUBBLE_COLUMN_UPWARDS_INSIDE, 1.0F, 1.0F);
+			}
+
+			this.aeroWasInBubbles = true;
+		} else {
+			this.aeroWasInBubbles = false;
+		}
+
+		this.aeroBubblesFirstTick = false;
+	}
+
 	public void onUpdate() {
 		if (this.world.isBlockLoaded(new BlockPos(this.posX, 0.0D, this.posZ))) {
 			super.onUpdate();
+			this.mc.aeroAmbience.tick(this); // Aero Client (Minecraft 1.20): Nether biome sounds
+			this.aeroBubbleColumnSound();
 
 			if (this.isRiding()) {
 				this.connection
@@ -549,7 +585,9 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 	 * NOT full cubes.
 	 */
 	private boolean isOpenBlockSpace(BlockPos pos) {
-		return !this.world.getBlockState(pos).isNormalCube() && !this.world.getBlockState(pos.up()).isNormalCube();
+		// Aero Client (Minecraft 1.20): a player crawling or swimming (0.6 high) fits in one block
+		return !this.world.getBlockState(pos).isNormalCube()
+				&& (this.height < 1.0F || !this.world.getBlockState(pos.up()).isNormalCube());
 	}
 
 	/**
@@ -728,6 +766,19 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 			this.mc.displayGuiScreen(new GuiEnchantment(this.inventory, this.world, guiOwner));
 		} else if ("minecraft:anvil".equals(s)) {
 			this.mc.displayGuiScreen(new GuiRepair(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockSmithingTable.GUI_ID.equals(s)) {
+			// Aero Client (1.20): the smithing table
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiSmithing(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockStonecutter.GUI_ID.equals(s)) {
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiStonecutter(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockGrindstone.GUI_ID.equals(s)) {
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiGrindstone(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockAeroWorkstation.Loom.GUI_ID.equals(s)) {
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiLoom(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockAeroWorkstation.CartographyTable.GUI_ID.equals(s)) {
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiCartographyTable(this.inventory, this.world));
+		} else if (net.minecraft.block.BlockLectern.GUI_ID.equals(s)) {
+			this.mc.displayGuiScreen(new net.minecraft.client.gui.inventory.GuiLectern(this.inventory, this.world));
 		}
 	}
 
@@ -779,7 +830,36 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 	 * For example, zombies and skeletons use this to react to sunlight and start to
 	 * burn.
 	 */
+	/** Aero Client (Minecraft 1.20): how long the eyes have been under water (0-600 ticks), for 1.20's water vision. */
+	public int aeroWaterVisionTime;
+
+	/**
+	 * Aero Client (Minecraft 1.20): LocalPlayer.getWaterVision: how well the
+	 * player sees under water: 0 at first, 0.6 after 5 seconds, 1 after 30.
+	 */
+	public float aeroGetWaterVision() {
+		if (!this.isInsideOfMaterial(net.minecraft.block.material.Material.WATER)) {
+			return 0.0F;
+		}
+
+		if (this.aeroWaterVisionTime >= 600) {
+			return 1.0F;
+		}
+
+		float f2 = MathHelper.clamp((float) this.aeroWaterVisionTime / 100.0F, 0.0F, 1.0F);
+		float f3 = this.aeroWaterVisionTime < 100 ? 0.0F
+				: MathHelper.clamp(((float) this.aeroWaterVisionTime - 100.0F) / 500.0F, 0.0F, 1.0F);
+		return f2 * 0.6F + f3 * 0.39999998F;
+	}
+
 	public void onLivingUpdate() {
+		// Aero Client (Minecraft 1.20): eyes get used to the water
+		if (this.isInsideOfMaterial(net.minecraft.block.material.Material.WATER)) {
+			this.aeroWaterVisionTime = MathHelper.clamp(this.aeroWaterVisionTime + (this.isSpectator() ? 10 : 1), 0, 600);
+		} else if (this.aeroWaterVisionTime > 0) {
+			this.aeroWaterVisionTime = MathHelper.clamp(this.aeroWaterVisionTime - 10, 0, 600);
+		}
+
 		++this.sprintingTicksLeft;
 
 		if (this.sprintToggleTimer > 0) {
@@ -845,6 +925,22 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 			this.sprintToggleTimer = 0;
 		}
 
+		// Aero Client (Minecraft 1.20): crawling is as slow as sneaking
+		if (this.aeroIsCrawling() && !this.movementInput.sneak && !this.isRiding()) {
+			this.movementInput.moveStrafe *= 0.3F;
+			this.movementInput.field_192832_b *= 0.3F;
+		}
+
+		// Aero Client (Minecraft 1.20): Swift Sneak: sneaking (or crawling) at 0.3 + 0.15 per level
+		int swift = net.minecraft.enchantment.EnchantmentHelper.getMaxEnchantmentLevel(
+				net.minecraft.enchantment.Enchantment.getEnchantmentByLocation("swift_sneak"), this);
+
+		if (swift > 0 && (this.movementInput.sneak || this.aeroIsCrawling()) && !this.isRiding()) {
+			float m = Math.min(1.0F, 0.3F + 0.15F * swift) / 0.3F;
+			this.movementInput.moveStrafe *= m;
+			this.movementInput.field_192832_b *= m;
+		}
+
 		boolean flag3 = false;
 
 		if (this.autoJumpTime > 0) {
@@ -863,8 +959,13 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 		this.pushOutOfBlocks(this.posX + (double) this.width * 0.35D, axisalignedbb.minY + 0.5D,
 				this.posZ + (double) this.width * 0.35D);
 		boolean flag4 = (float) this.getFoodStats().getFoodLevel() > 6.0F || this.capabilities.allowFlying;
+		// Aero Client (Minecraft 1.20): sprinting starts on the ground or under water (any forward
+		// movement under water), not swimming at the surface, and swimming keeps it going in water
+		boolean underWater = this.isInsideOfMaterial(net.minecraft.block.material.Material.WATER);
+		boolean forward = underWater ? this.movementInput.field_192832_b > 1.0E-5F
+				: this.movementInput.field_192832_b >= 0.8F;
 
-		if (this.onGround && !flag1 && !flag2 && this.movementInput.field_192832_b >= 0.8F && !this.isSprinting()
+		if ((this.onGround || underWater) && !flag1 && !flag2 && forward && !this.isSprinting()
 				&& flag4 && !this.isHandActive() && !this.isPotionActive(MobEffects.BLINDNESS)) {
 			if (this.sprintToggleTimer <= 0 && !this.mc.gameSettings.keyBindSprint.isKeyDown()) {
 				this.sprintToggleTimer = 7;
@@ -873,13 +974,27 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 			}
 		}
 
-		if (!this.isSprinting() && this.movementInput.field_192832_b >= 0.8F && flag4 && !this.isHandActive()
+		if (!this.isSprinting() && (!this.isInWater() || underWater) && forward && flag4 && !this.isHandActive()
 				&& !this.isPotionActive(MobEffects.BLINDNESS) && this.mc.gameSettings.keyBindSprint.isKeyDown()) {
 			this.setSprinting(true);
 		}
 
-		if (this.isSprinting() && (this.movementInput.field_192832_b < 0.8F || this.isCollidedHorizontally || !flag4)) {
-			this.setSprinting(false);
+		if (this.isSprinting()) {
+			boolean noForward = this.movementInput.field_192832_b <= 1.0E-5F || !flag4;
+
+			if (this.aeroIsSwimming()) {
+				if (!this.onGround && !this.movementInput.sneak && noForward || !this.isInWater()) {
+					this.setSprinting(false);
+				}
+			} else if (this.movementInput.field_192832_b < 0.8F || !flag4 || this.isCollidedHorizontally
+					|| this.isInWater() && !underWater) {
+				this.setSprinting(false);
+			}
+		}
+
+		// sneaking in water sinks faster (LocalPlayer.goDownInWater)
+		if (this.isInWater() && this.movementInput.sneak && !this.capabilities.isFlying) {
+			this.motionY -= 0.03999999910593033D;
 		}
 
 		if (this.capabilities.allowFlying) {

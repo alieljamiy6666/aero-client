@@ -181,6 +181,12 @@ public class PotionHelper {
 		func_193357_a(PotionTypes.STRENGTH, Items.GLOWSTONE_DUST, PotionTypes.STRONG_STRENGTH);
 		func_193357_a(PotionTypes.WATER, Items.FERMENTED_SPIDER_EYE, PotionTypes.WEAKNESS);
 		func_193357_a(PotionTypes.WEAKNESS, Items.REDSTONE, PotionTypes.LONG_WEAKNESS);
+		// Aero Client (Minecraft 1.20): the Potion of the Turtle Master
+		func_193357_a(PotionTypes.AWKWARD, net.minecraft.item.AeroItems.TURTLE_HELMET, net.minecraft.init.AeroPotions.TURTLE_MASTER);
+		func_193357_a(net.minecraft.init.AeroPotions.TURTLE_MASTER, Items.REDSTONE, net.minecraft.init.AeroPotions.LONG_TURTLE_MASTER);
+		func_193357_a(net.minecraft.init.AeroPotions.TURTLE_MASTER, Items.GLOWSTONE_DUST, net.minecraft.init.AeroPotions.STRONG_TURTLE_MASTER);
+		func_193357_a(PotionTypes.AWKWARD, net.minecraft.item.AeroItems.PHANTOM_MEMBRANE, net.minecraft.init.AeroPotions.SLOW_FALLING_TYPE);
+		func_193357_a(net.minecraft.init.AeroPotions.SLOW_FALLING_TYPE, Items.REDSTONE, net.minecraft.init.AeroPotions.LONG_SLOW_FALLING);
 	}
 
 	private static void func_193355_a(ItemPotion p_193355_0_, Item p_193355_1_, ItemPotion p_193355_2_) {

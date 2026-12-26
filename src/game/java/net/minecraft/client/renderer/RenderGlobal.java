@@ -1503,7 +1503,8 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 				Block block = this.theWorld.getBlockState(blockpos).getBlock();
 
 				if (!(block instanceof BlockChest) && !(block instanceof BlockEnderChest)
-						&& !(block instanceof BlockSign) && !(block instanceof BlockSkull)) {
+						&& (!(block instanceof BlockSign) || net.minecraft.block.AeroWoodSigns.isModelSign(block))
+						&& !(block instanceof BlockSkull)) {
 					if (d6 * d6 + d7 * d7 + d8 * d8 > 1024.0D) {
 						iterator.remove();
 					} else {
@@ -2238,6 +2239,11 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 		case 3001:
 			this.theWorld.playSound(blockPosIn, SoundEvents.ENTITY_ENDERDRAGON_GROWL, SoundCategory.HOSTILE, 64.0F,
 					0.8F + this.theWorld.rand.nextFloat() * 0.3F, false);
+			break;
+		case 3006:
+		case 3007:
+			// Aero Client (1.20): sculk charges and shrieks
+			net.minecraft.client.particle.ParticleAeroSculk.levelEvent(this.theWorld, type, blockPosIn, data);
 		}
 	}
 

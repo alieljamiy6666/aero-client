@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/template_candle",
+    "textures": {
+        "all": "blocks/brown_candle",
+        "particle": "blocks/brown_candle"
+    }
+}

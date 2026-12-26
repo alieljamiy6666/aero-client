@@ -62,6 +62,7 @@ public class EntitySpawnPlacementRegistry {
 		ENTITY_PLACEMENTS.put(EntityMule.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityMooshroom.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityOcelot.class, EntityLiving.SpawnPlacementType.ON_GROUND);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityCat.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityPig.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityRabbit.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityParrot.class, EntityLiving.SpawnPlacementType.ON_GROUND);
@@ -81,6 +82,18 @@ public class EntitySpawnPlacementRegistry {
 		ENTITY_PLACEMENTS.put(EntityGhast.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityGiantZombie.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityGuardian.class, EntityLiving.SpawnPlacementType.IN_WATER);
+		// Aero Client (Minecraft 1.20)
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityGlowSquid.class, EntityLiving.SpawnPlacementType.IN_WATER);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityStrider.class, EntityLiving.SpawnPlacementType.IN_LAVA);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityAxolotl.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityTropicalFish.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.monster.EntityDrowned.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityCod.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityDolphin.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityFrog.class, EntityLiving.SpawnPlacementType.ON_GROUND);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityTadpole.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntitySalmon.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
+		ENTITY_PLACEMENTS.put(net.minecraft.entity.passive.EntityPufferfish.class, EntityLiving.SpawnPlacementType.IN_WATER_120);
 		ENTITY_PLACEMENTS.put(EntityMagmaCube.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntityPigZombie.class, EntityLiving.SpawnPlacementType.ON_GROUND);
 		ENTITY_PLACEMENTS.put(EntitySilverfish.class, EntityLiving.SpawnPlacementType.ON_GROUND);

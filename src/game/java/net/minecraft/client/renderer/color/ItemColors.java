@@ -31,6 +31,12 @@ public class ItemColors {
 				return tintIndex > 0 ? -1 : ((ItemArmor) stack.getItem()).getColor(stack);
 			}
 		}, Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
+		// Aero Client (Minecraft 1.20): leather horse armor
+		itemcolors.registerItemColorHandler(new IItemColor() {
+			public int getColorFromItemstack(ItemStack stack, int tintIndex) {
+				return tintIndex > 0 ? -1 : net.minecraft.item.ItemLeatherHorseArmor.getColor(stack);
+			}
+		}, net.minecraft.item.AeroItems.LEATHER_HORSE_ARMOR);
 		itemcolors.registerItemColorHandler(new IItemColor() {
 			public int getColorFromItemstack(ItemStack stack, int tintIndex) {
 				BlockDoublePlant.EnumPlantType blockdoubleplant$enumplanttype = BlockDoublePlant.EnumPlantType
@@ -98,7 +104,8 @@ public class ItemColors {
 						.getStateFromMeta(stack.getMetadata());
 				return p_186729_0_.colorMultiplier(iblockstate, (IBlockAccess) null, (BlockPos) null, tintIndex);
 			}
-		}, Blocks.GRASS, Blocks.TALLGRASS, Blocks.VINE, Blocks.LEAVES, Blocks.LEAVES2, Blocks.WATERLILY);
+		}, Blocks.GRASS, Blocks.TALLGRASS, Blocks.VINE, Blocks.LEAVES, Blocks.LEAVES2, Blocks.WATERLILY,
+				net.minecraft.block.AeroBlocks.MANGROVE.leaves);
 		itemcolors.registerItemColorHandler(new IItemColor() {
 			public int getColorFromItemstack(ItemStack stack, int tintIndex) {
 				return tintIndex == 0 ? PotionUtils.func_190932_c(stack) : -1;

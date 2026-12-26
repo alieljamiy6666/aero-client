@@ -11,9 +11,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class EntityAIOcelotSit extends EntityAIMoveToBlock {
-	private final EntityOcelot ocelot;
+	private final net.minecraft.entity.passive.EntityTameable ocelot;
 
-	public EntityAIOcelotSit(EntityOcelot ocelotIn, double p_i45315_2_) {
+	/** (Aero Client, 1.20: cats sit on chests, lit furnaces and beds) */
+	public EntityAIOcelotSit(net.minecraft.entity.passive.EntityTameable ocelotIn, double p_i45315_2_) {
 		super(ocelotIn, p_i45315_2_, 8);
 		this.ocelot = ocelotIn;
 	}

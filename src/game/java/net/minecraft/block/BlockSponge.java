@@ -87,8 +87,12 @@ public class BlockSponge extends Block {
 				EnumFacing enumfacing = values[k];
 				BlockPos blockpos1 = blockpos.offset(enumfacing);
 
-				if (worldIn.getBlockState(blockpos1).getMaterial() == Material.WATER) {
-					worldIn.setBlockState(blockpos1, Blocks.AIR.getDefaultState(), 2);
+				IBlockState near = worldIn.getBlockState(blockpos1);
+
+				if (near.getMaterial() == Material.WATER || AeroWaterlogging.isWaterlogged(near)) {
+					// (Aero Client, 1.20: a sponge also dries waterlogged blocks)
+					worldIn.setBlockState(blockpos1, AeroWaterlogging.isWaterlogged(near)
+							? AeroWaterlogging.withWaterlogged(near, false) : Blocks.AIR.getDefaultState(), 2);
 					list.add(blockpos1);
 					++i;
 

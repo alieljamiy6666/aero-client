@@ -30,8 +30,8 @@ public class ParticleBubble extends Particle {
 		this.motionY *= 0.8500000238418579D;
 		this.motionZ *= 0.8500000238418579D;
 
-		if (this.worldObj.getBlockState(new BlockPos(this.posX, this.posY, this.posZ))
-				.getMaterial() != Material.WATER) {
+		if (net.minecraft.block.AeroWaterlogging.asFluid(this.worldObj.getBlockState(new BlockPos(this.posX, this.posY, this.posZ)))
+				.getMaterial() != Material.WATER) { // (Aero Client: waterlogged blocks and bubble columns are water)
 			this.setExpired();
 		}
 

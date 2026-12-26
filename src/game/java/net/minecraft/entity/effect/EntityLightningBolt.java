@@ -41,6 +41,7 @@ public class EntityLightningBolt extends EntityWeatherEffect {
 		this.boltLivingTime = this.rand.nextInt(3) + 1;
 		this.effectOnly = effectOnlyIn;
 		BlockPos blockpos = new BlockPos(this);
+		net.minecraft.world.AeroVibrations.emit(worldIn, x, y, z, net.minecraft.world.AeroVibrations.LIGHTNING_STRIKE, this, null);
 
 		if (!effectOnlyIn && !worldIn.isRemote && worldIn.getGameRules().getBoolean("doFireTick")
 				&& (worldIn.getDifficulty() == EnumDifficulty.NORMAL || worldIn.getDifficulty() == EnumDifficulty.HARD)
@@ -73,6 +74,18 @@ public class EntityLightningBolt extends EntityWeatherEffect {
 		super.onUpdate();
 
 		if (this.lightningState == 2) {
+			if (!this.world.isRemote && !this.effectOnly) {
+				// Aero Client (1.20): power the lightning rod it hit, clean the copper it hit
+				BlockPos struck = new BlockPos(this.posX, this.posY - 1.0E-6D, this.posZ);
+				net.minecraft.block.state.IBlockState s = this.world.getBlockState(struck);
+
+				if (s.getBlock() instanceof net.minecraft.block.BlockLightningRod) {
+					((net.minecraft.block.BlockLightningRod) s.getBlock()).onLightningStrike(this.world, struck, s);
+				} else if (s.getBlock() instanceof net.minecraft.block.AeroCopper.Weathering) {
+					net.minecraft.block.AeroCopper.clearOnLightning(this.world, struck);
+				}
+			}
+
 			this.world.playSound((EntityPlayer) null, this.posX, this.posY, this.posZ,
 					SoundEvents.ENTITY_LIGHTNING_THUNDER, SoundCategory.WEATHER, 10000.0F,
 					0.8F + this.rand.nextFloat() * 0.2F);

@@ -299,15 +299,32 @@ public abstract class EntityLivingBase extends Entity {
 		super.updateFallState(y, onGroundIn, state, pos);
 	}
 
+	/** Aero Client (Minecraft 1.13+): undead mobs (zombies, drowned, skeletons...) don't drown. */
 	public boolean canBreatheUnderwater() {
-		return false;
+		return this.getCreatureAttribute() == EnumCreatureAttribute.UNDEAD;
 	}
 
 	/**
 	 * Gets called every tick from main Entity class
 	 */
+	/** Aero Client (1.20): how far Darkness has set in (fades in and out over 22 ticks, like 1.20's FactorData). */
+	public float aeroDarkness, aeroDarknessO;
+
+	public float aeroDarknessFactor(float partialTicks) {
+		return this.aeroDarknessO + (this.aeroDarkness - this.aeroDarknessO) * partialTicks;
+	}
+
 	public void onEntityUpdate() {
 		this.prevSwingProgress = this.swingProgress;
+		this.aeroDarknessO = this.aeroDarkness;
+
+		if (net.minecraft.init.AeroPotions.DARKNESS != null) {
+			PotionEffect dark = this.getActivePotionEffect(net.minecraft.init.AeroPotions.DARKNESS);
+			float target = dark != null && dark.getDuration() > 22 ? 1.0F : 0.0F;
+			this.aeroDarkness = this.aeroDarkness < target ? Math.min(target, this.aeroDarkness + 1.0F / 22.0F)
+					: Math.max(target, this.aeroDarkness - 1.0F / 22.0F);
+		}
+
 		super.onEntityUpdate();
 		boolean flag = this instanceof EntityPlayer;
 
@@ -335,10 +352,15 @@ public abstract class EntityLivingBase extends Entity {
 		boolean flag1 = flag && ((EntityPlayer) this).capabilities.disableDamage;
 
 		if (this.isEntityAlive()) {
-			if (!this.isInsideOfMaterial(Material.WATER)) {
-				this.setAir(300);
+			// Aero Client (Minecraft 1.20): air comes back 4 a tick (not all at once), and a bubble
+			// column at the eyes gives air under water
+			if (!this.isInsideOfMaterial(Material.WATER) || this.world.getBlockState(new BlockPos(this.posX,
+					this.posY + (double) this.getEyeHeight(), this.posZ)).getBlock() == net.minecraft.block.AeroOceanBlocks.BUBBLE_COLUMN) {
+				if (this.getAir() < this.aeroMaxAir()) {
+					this.setAir(this.aeroIncreaseAir(this.getAir()));
+				}
 			} else {
-				if (!this.canBreatheUnderwater() && !this.isPotionActive(MobEffects.WATER_BREATHING) && !flag1) {
+				if (!this.canBreatheUnderwater() && !net.minecraft.init.AeroPotions.hasWaterBreathing(this) && !flag1) {
 					this.setAir(this.decreaseAirSupply(this.getAir()));
 
 					if (this.getAir() == -20) {
@@ -371,6 +393,8 @@ public abstract class EntityLivingBase extends Entity {
 				}
 			}
 		}
+
+		this.soulSpeedTick();
 
 		if (this.isEntityAlive() && this.isWet()) {
 			this.extinguish();
@@ -416,6 +440,86 @@ public abstract class EntityLivingBase extends Entity {
 		this.prevRotationPitch = this.rotationPitch;
 	}
 
+	/** Aero Client (Minecraft 1.20): LivingEntity.SPEED_MODIFIER_SOUL_SPEED_UUID. */
+	private static final net.lax1dude.eaglercraft.EaglercraftUUID SOUL_SPEED_UUID = net.lax1dude.eaglercraft.EaglercraftUUID
+			.fromString("87f46a96-686f-4796-b035-22e16ee9e038");
+
+	/** 1.20's LivingEntity.onSoulSpeedBlock: on soul sand or soul soil (BlockTags.SOUL_SPEED_BLOCKS). */
+	public boolean onSoulSpeedBlock() {
+		Block b = this.world.getBlockState(new BlockPos(this.posX, this.posY - 0.5000001D, this.posZ)).getBlock();
+		return b == Blocks.SOUL_SAND || b == net.minecraft.block.AeroBlocks.SOUL_SOIL;
+	}
+
+	public int soulSpeedLevel() {
+		net.minecraft.enchantment.Enchantment e = net.minecraft.enchantment.Enchantment.getEnchantmentByLocation("soul_speed");
+		return e == null ? 0 : EnchantmentHelper.getMaxEnchantmentLevel(e, this);
+	}
+
+	/**
+	 * 1.20's tryAddSoulSpeed / removeSoulSpeed / spawnSoulSpeedParticle: Soul Speed
+	 * boots add 0.03 × (1 + 0.35 × level) to the movement speed on soul sand and
+	 * soul soil (and soul sand stops slowing down), wear by 1 with a 4% chance
+	 * each tick, and leave souls behind.
+	 */
+	private BlockPos soulSpeedPos;
+
+	protected void soulSpeedTick() {
+		net.minecraft.entity.ai.attributes.IAttributeInstance speed = this
+				.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
+
+		if (speed == null) {
+			return;
+		}
+
+		int level = this.soulSpeedLevel();
+		double amount = (double) (0.03F * (1.0F + (float) level * 0.35F));
+		net.minecraft.entity.ai.attributes.AttributeModifier current = speed.getModifier(SOUL_SPEED_UUID);
+		boolean airBelow = this.world.isAirBlock(new BlockPos(this.posX, this.posY - 0.5000001D, this.posZ));
+		// like 1.20, a jump keeps the boost (it's only re-checked on a block)
+		boolean on = level > 0 && (airBelow && !this.isElytraFlying() ? current != null : this.onSoulSpeedBlock());
+
+		// (changed only when needed, so the attribute isn't sent to clients every tick)
+		if (current != null && (!on || current.getAmount() != amount)) {
+			speed.removeModifier(SOUL_SPEED_UUID);
+			current = null;
+		}
+
+		if (!on) {
+			return;
+		}
+
+		if (current == null) {
+			speed.applyModifier(new net.minecraft.entity.ai.attributes.AttributeModifier(SOUL_SPEED_UUID,
+					"Soul speed boost", amount, 0).setSaved(false));
+		}
+
+		if (airBelow) {
+			return;
+		}
+
+		BlockPos here = new BlockPos(this);
+		boolean moved = !here.equals(this.soulSpeedPos);
+		this.soulSpeedPos = here;
+
+		// (1.20 wears the boots when the entity moves to another block)
+		if (moved && !this.world.isRemote && this.rand.nextFloat() < 0.04F
+				&& !(this instanceof EntityPlayer && ((EntityPlayer) this).capabilities.isCreativeMode)) {
+			this.getItemStackFromSlot(EntityEquipmentSlot.FEET).damageItem(1, this);
+		}
+
+		if (this.world.isRemote && this.ticksExisted % 5 == 0 && this.motionX != 0.0D && this.motionZ != 0.0D) {
+			this.world.spawnParticle(EnumParticleTypes.SOUL, this.posX + (this.rand.nextDouble() - 0.5D) * (double) this.width,
+					this.posY + 0.1D, this.posZ + (this.rand.nextDouble() - 0.5D) * (double) this.width,
+					this.motionX * -0.2D, 0.1D, this.motionZ * -0.2D, new int[0]);
+			float volume = this.rand.nextFloat() * 0.4F + this.rand.nextFloat() > 0.9F ? 0.6F : 0.0F;
+
+			if (volume > 0.0F) {
+				this.world.playSound(this.posX, this.posY, this.posZ, net.minecraft.init.AeroSounds.SOUL_ESCAPE,
+						this.getSoundCategory(), volume, 0.6F + this.rand.nextFloat() * 0.4F, false);
+			}
+		}
+	}
+
 	protected void frostWalk(BlockPos pos) {
 		int i = EnchantmentHelper.getMaxEnchantmentLevel(Enchantments.FROST_WALKER, this);
 
@@ -438,7 +542,7 @@ public abstract class EntityLivingBase extends Entity {
 		++this.deathTime;
 
 		if (this.deathTime == 20) {
-			if (!this.world.isRemote && (this.isPlayer() || this.recentlyHit > 0 && this.canDropLoot()
+			if (!this.world.isRemote && !this.aeroXpConsumed && (this.isPlayer() || this.recentlyHit > 0 && this.canDropLoot()
 					&& this.world.getGameRules().getBoolean("doMobLoot"))) {
 				int i = this.getExperiencePoints(this.attackingPlayer);
 
@@ -972,6 +1076,10 @@ public abstract class EntityLivingBase extends Entity {
 						this.world.setEntityState(this, b0);
 					}
 
+					// Aero Client (1.20): being hurt is a vibration (made by whoever hurt it)
+					net.minecraft.world.AeroVibrations.emit(this.world, this.posX, this.posY, this.posZ, net.minecraft.world.AeroVibrations.ENTITY_DAMAGE,
+							source.getEntity(), null);
+
 					if (source != DamageSource.drown && (!flag || amount > 0.0F)) {
 						this.setBeenAttacked();
 					}
@@ -1029,6 +1137,12 @@ public abstract class EntityLivingBase extends Entity {
 	}
 
 	protected void func_190629_c(EntityLivingBase p_190629_1_) {
+		if (p_190629_1_ instanceof net.minecraft.entity.monster.EntityRavager) {
+			// Aero Client (1.20): a ravager blocked by a shield may be stunned
+			((net.minecraft.entity.monster.EntityRavager) p_190629_1_).blockedByShield(this);
+			return;
+		}
+
 		p_190629_1_.knockBack(this, 0.5F, this.posX - p_190629_1_.posX, this.posZ - p_190629_1_.posZ);
 	}
 
@@ -1131,6 +1245,9 @@ public abstract class EntityLivingBase extends Entity {
 	/**
 	 * Called when the mob's health reaches 0.
 	 */
+	/** Aero Client (1.20): a sculk catalyst took the experience this mob would drop. */
+	public boolean aeroXpConsumed;
+
 	public void onDeath(DamageSource cause) {
 		if (!this.dead) {
 			Entity entity = cause.getEntity();
@@ -1146,8 +1263,17 @@ public abstract class EntityLivingBase extends Entity {
 
 			this.dead = true;
 			this.getCombatTracker().reset();
+			net.minecraft.block.BlockWitherRose.onKilledBy(this, entitylivingbase != null ? entitylivingbase : entity);
 
 			if (!this.world.isRemote) {
+				// Aero Client (1.20): a death is a vibration, and a sculk catalyst near takes the experience
+				net.minecraft.world.AeroVibrations.emit(this.world, this, net.minecraft.world.AeroVibrations.ENTITY_DIE);
+
+				if (!this.aeroXpConsumed && net.minecraft.tileentity.TileEntitySculkCatalyst.onDeath(this,
+						this.getExperiencePoints(this.attackingPlayer), !this.isChild())) {
+					this.aeroXpConsumed = true;
+				}
+
 				int i = 0;
 
 				if (entity instanceof EntityPlayer) {
@@ -1249,12 +1375,24 @@ public abstract class EntityLivingBase extends Entity {
 			IBlockState iblockstate = this.world.getBlockState(blockpos);
 			Block block = iblockstate.getBlock();
 
+			if (block instanceof net.minecraft.block.BlockScaffolding || block instanceof net.minecraft.block.BlockNetherVines
+					|| block instanceof net.minecraft.block.BlockCaveVines) {
+				return true; // Aero Client (1.20): scaffolding and 1.20's vines are climbable
+			}
+
 			if (block != Blocks.LADDER && block != Blocks.VINE) {
 				return block instanceof BlockTrapDoor && this.canGoThroughtTrapDoorOnLadder(blockpos, iblockstate);
 			} else {
 				return true;
 			}
 		}
+	}
+
+	/** Aero Client (1.20): the feet are in scaffolding (jump climbs it, sneaking doesn't hold you). */
+	public boolean inScaffolding() {
+		return this.world.getBlockState(new BlockPos(MathHelper.floor(this.posX),
+				MathHelper.floor(this.getEntityBoundingBox().minY), MathHelper.floor(this.posZ)))
+				.getBlock() instanceof net.minecraft.block.BlockScaffolding;
 	}
 
 	private boolean canGoThroughtTrapDoorOnLadder(BlockPos pos, IBlockState state) {
@@ -1432,13 +1570,23 @@ public abstract class EntityLivingBase extends Entity {
 	 * enchantments into account.
 	 */
 	private int getArmSwingAnimationEnd() {
-		if (this.isPotionActive(MobEffects.HASTE)) {
-			return 6 - (1 + this.getActivePotionEffect(MobEffects.HASTE).getAmplifier());
+		if (net.minecraft.init.AeroPotions.hasDigSpeed(this)) {
+			return 6 - (1 + net.minecraft.init.AeroPotions.digSpeedAmplifier(this));
 		} else {
 			return this.isPotionActive(MobEffects.MINING_FATIGUE)
 					? 6 + (1 + this.getActivePotionEffect(MobEffects.MINING_FATIGUE).getAmplifier()) * 2
 					: 6;
 		}
+	}
+
+	/** Aero Client (Minecraft 1.20's getMaxAirSupply): the most air it can hold (dolphins: 4800). */
+	public int aeroMaxAir() {
+		return 300;
+	}
+
+	/** Aero Client (Minecraft 1.20's increaseAirSupply): air back each tick out of the water. */
+	protected int aeroIncreaseAir(int air) {
+		return Math.min(air + 4, this.aeroMaxAir());
 	}
 
 	public void swingArm(EnumHand hand) {
@@ -1732,7 +1880,8 @@ public abstract class EntityLivingBase extends Entity {
 	 * Causes this entity to do an upwards motion (jumping).
 	 */
 	protected void jump() {
-		this.motionY = (double) this.getJumpUpwardsMotion();
+		// Aero Client (1.20): honey blocks halve the jump
+		this.motionY = (double) this.getJumpUpwardsMotion() * net.minecraft.block.BlockHoney.jumpFactor(this);
 
 		if (this.isPotionActive(MobEffects.JUMP_BOOST)) {
 			this.motionY += (double) ((float) (this.getActivePotionEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1)
@@ -1779,7 +1928,7 @@ public abstract class EntityLivingBase extends Entity {
 						double d1 = vec3d.lengthVector();
 						float f4 = MathHelper.cos(f);
 						f4 = (float) ((double) f4 * (double) f4 * Math.min(1.0D, d1 / 0.4D));
-						this.motionY += -0.08D + (double) f4 * 0.06D;
+						this.motionY += -net.minecraft.init.AeroPotions.gravity(this) + (double) f4 * 0.06D;
 
 						if (this.motionY < 0.0D && d6 > 0.0D) {
 							double d2 = this.motionY * -0.1D * (double) f4;
@@ -1857,7 +2006,8 @@ public abstract class EntityLivingBase extends Entity {
 								this.motionY = -0.15D;
 							}
 
-							boolean flag = this.isSneaking() && this instanceof EntityPlayer;
+							// Aero Client (1.20): sneaking holds you on a ladder, but not in scaffolding
+							boolean flag = this.isSneaking() && this instanceof EntityPlayer && !this.inScaffolding();
 
 							if (flag && this.motionY < 0.0D) {
 								this.motionY = 0.0D;
@@ -1866,7 +2016,14 @@ public abstract class EntityLivingBase extends Entity {
 
 						this.moveEntity(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
 
-						if (this.isCollidedHorizontally && this.isOnLadder()) {
+						if ((this.isCollidedHorizontally || this.isJumping && this.inScaffolding()) && this.isOnLadder()) {
+							this.motionY = 0.2D;
+						}
+
+						// Aero Client (Minecraft 1.20): leather boots climb out of powder snow
+						if ((this.isCollidedHorizontally || this.isJumping)
+								&& this.world.getBlockState(new BlockPos(this)).getBlock() instanceof net.minecraft.block.BlockPowderSnow
+								&& net.minecraft.block.BlockPowderSnow.canWalkOn(this)) {
 							this.motionY = 0.2D;
 						}
 
@@ -1880,7 +2037,7 @@ public abstract class EntityLivingBase extends Entity {
 							if (!this.world.isRemote || this.world.isBlockLoaded(blockpos$pooledmutableblockpos)
 									&& this.world.getChunkFromBlockCoords(blockpos$pooledmutableblockpos).isLoaded()) {
 								if (!this.hasNoGravity()) {
-									this.motionY -= 0.08D;
+									this.motionY -= net.minecraft.init.AeroPotions.gravity(this); // (Aero: Slow Falling)
 								}
 							} else if (this.posY > 0.0D) {
 								this.motionY = -0.1D;
@@ -1912,7 +2069,8 @@ public abstract class EntityLivingBase extends Entity {
 				}
 			} else {
 				double d0 = this.posY;
-				float f1 = this.getWaterSlowDown();
+				// Aero Client (Minecraft 1.20): sprinting (swimming) slows less in water
+				float f1 = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
 				float f2 = 0.02F;
 				float f3 = (float) EnchantmentHelper.getDepthStriderModifier(this);
 
@@ -1929,14 +2087,17 @@ public abstract class EntityLivingBase extends Entity {
 					f2 += (this.getAIMoveSpeed() - f2) * f3 / 3.0F;
 				}
 
+				f1 = net.minecraft.init.AeroPotions.waterSlowDown(this, f1);
 				this.func_191958_b(p_191986_1_, p_191986_2_, p_191986_3_, f2);
 				this.moveEntity(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
 				this.motionX *= (double) f1;
 				this.motionY *= 0.800000011920929D;
 				this.motionZ *= (double) f1;
 
-				if (!this.hasNoGravity()) {
-					this.motionY -= 0.02D;
+				// Aero Client (Minecraft 1.13+): things sink slowly in water (gravity / 16), and not
+				// at all while swimming
+				if (!this.hasNoGravity() && !this.isSprinting()) {
+					this.motionY -= 0.005D;
 				}
 
 				if (this.isCollidedHorizontally && this.isOffsetPositionInLiquid(this.motionX,
@@ -2234,8 +2395,85 @@ public abstract class EntityLivingBase extends Entity {
 		this.field_191988_bg *= 0.98F;
 		this.randomYawVelocity *= 0.9F;
 		this.updateElytra();
+		net.minecraft.util.math.AxisAlignedBB aeroBefore = this.getEntityBoundingBox();
 		this.func_191986_a(this.moveStrafing, this.moveForward, this.field_191988_bg);
 		this.collideWithNearbyEntities();
+
+		if (this.aeroSpinAttackTicks > 0) {
+			--this.aeroSpinAttackTicks;
+			this.aeroCheckSpinAttack(aeroBefore, this.getEntityBoundingBox());
+		} else if (!this.world.isRemote && this.aeroIsSpinAttacking()) {
+			this.aeroSetHandFlag(4, false);
+		}
+
+		this.aeroFreezeTick();
+	}
+
+	private static final net.lax1dude.eaglercraft.EaglercraftUUID AERO_POWDER_SNOW_SLOW = net.lax1dude.eaglercraft.EaglercraftUUID
+			.fromString("1eaf83ff-7207-4596-b37a-d7a07b3ec4ce");
+	public static final DamageSource AERO_FREEZE = new DamageSource("freeze") {
+	};
+
+	/**
+	 * Aero Client (Minecraft 1.20): freezing in powder snow. Each tick in it adds
+	 * one (up to 140, fully frozen), each tick out of it takes two away. A frozen
+	 * mob is slower, and fully frozen it takes 1 damage every 2 seconds (5 for
+	 * blazes, magma cubes and striders). Leather armor keeps you from freezing.
+	 */
+	private void aeroFreezeTick() {
+		boolean snow = this.aeroInPowderSnow || this.world.isRemote
+				&& this.world.getBlockState(new BlockPos(this)).getBlock() instanceof net.minecraft.block.BlockPowderSnow;
+
+		if (this.getHealth() > 0.0F) {
+			int t = this.aeroTicksFrozen;
+			this.aeroTicksFrozen = snow && this.aeroCanFreeze() ? Math.min(140, t + 1) : Math.max(0, t - 2);
+		}
+
+		if (this.world.isRemote) {
+			return;
+		}
+
+		IAttributeInstance speed = this.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
+
+		if (speed != null) {
+			if (speed.getModifier(AERO_POWDER_SNOW_SLOW) != null) {
+				speed.removeModifier(AERO_POWDER_SNOW_SLOW);
+			}
+
+			if (this.aeroTicksFrozen > 0) {
+				speed.applyModifier(new AttributeModifier(AERO_POWDER_SNOW_SLOW, "Powder snow slow",
+						(double) (-0.05F * this.aeroPercentFrozen()), 0).setSaved(false));
+			}
+		}
+
+		if (this.ticksExisted % 40 == 0 && this.aeroFullyFrozen() && this.aeroCanFreeze()) {
+			boolean extra = this instanceof net.minecraft.entity.monster.EntityBlaze
+					|| this instanceof net.minecraft.entity.monster.EntityMagmaCube
+					|| "strider".equals(net.minecraft.entity.EntityList.func_191301_a(this) == null ? ""
+							: net.minecraft.entity.EntityList.func_191301_a(this).getResourcePath());
+			this.attackEntityFrom(AERO_FREEZE, extra ? 5.0F : 1.0F);
+		}
+	}
+
+	/** 1.20's canFreeze: not strays, polar bears, snow golems or the Wither, nor anyone in leather armor. */
+	public boolean aeroCanFreeze() {
+		if (this instanceof net.minecraft.entity.monster.EntityStray
+				|| this instanceof net.minecraft.entity.monster.EntityPolarBear
+				|| this instanceof net.minecraft.entity.monster.EntitySnowman
+				|| this instanceof net.minecraft.entity.boss.EntityWither) {
+			return false;
+		}
+
+		for (EntityEquipmentSlot slot : new EntityEquipmentSlot[] { EntityEquipmentSlot.HEAD, EntityEquipmentSlot.CHEST,
+				EntityEquipmentSlot.LEGS, EntityEquipmentSlot.FEET }) {
+			if (this.getItemStackFromSlot(slot).getItem() instanceof net.minecraft.item.ItemArmor
+					&& ((net.minecraft.item.ItemArmor) this.getItemStackFromSlot(slot).getItem())
+							.getArmorMaterial() == net.minecraft.item.ItemArmor.ArmorMaterial.LEATHER) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -2481,8 +2719,24 @@ public abstract class EntityLivingBase extends Entity {
 			ItemStack itemstack = this.getHeldItem(this.getActiveHand());
 
 			if (itemstack == this.activeItemStack) {
+				if (itemstack.getItem() instanceof net.minecraft.item.ItemBrush) { // Aero Client (1.20)
+					((net.minecraft.item.ItemBrush) itemstack.getItem()).onUseTick(this.world, this, itemstack,
+							this.activeItemStackUseCount);
+					if (!this.isHandActive()) {
+						return;
+					}
+				}
+
 				if (this.getItemInUseCount() <= 25 && this.getItemInUseCount() % 4 == 0) {
 					this.updateItemUse(this.activeItemStack, 5);
+				}
+
+				if (itemstack.getItem() instanceof net.minecraft.item.ItemCrossbow) { // Aero Client (1.20)
+					((net.minecraft.item.ItemCrossbow) itemstack.getItem()).onUseTick(this.world, this, itemstack,
+							this.activeItemStackUseCount);
+					// 1.20's useOnRelease: a crossbow keeps loading until it is let go
+					--this.activeItemStackUseCount;
+					return;
 				}
 
 				if (--this.activeItemStackUseCount == 0 && !this.world.isRemote) {
@@ -2508,8 +2762,65 @@ public abstract class EntityLivingBase extends Entity {
 					i |= 2;
 				}
 
-				this.dataManager.set(HAND_STATES, Byte.valueOf((byte) i));
+				this.dataManager.set(HAND_STATES, Byte.valueOf((byte) (i | this.aeroHandFlags() & 4)));
 			}
+		}
+	}
+
+	// ------------------------------------------------------------------ Aero Client (Minecraft 1.20): Riptide
+
+	/** Ticks left of a Riptide spin attack (1.20's autoSpinAttackTicks). */
+	public int aeroSpinAttackTicks;
+
+	private int aeroHandFlags() {
+		return ((Byte) this.dataManager.get(HAND_STATES)).byteValue();
+	}
+
+	private void aeroSetHandFlag(int bit, boolean on) {
+		int f = this.aeroHandFlags();
+		this.dataManager.set(HAND_STATES, Byte.valueOf((byte) (on ? f | bit : f & ~bit)));
+	}
+
+	/** 1.20's startAutoSpinAttack: spinning (and hitting what it touches) for {@code ticks}. */
+	public void aeroStartSpinAttack(int ticks) {
+		this.aeroSpinAttackTicks = ticks;
+
+		if (!this.world.isRemote) {
+			this.aeroSetHandFlag(4, true);
+		}
+	}
+
+	/** Whether it is spinning from Riptide (synced: 1.20's living entity flag 4). */
+	public boolean aeroIsSpinAttacking() {
+		return (this.aeroHandFlags() & 4) != 0;
+	}
+
+	/** 1.20's checkAutoSpinAttack: the first living thing it sweeps through is hit, and it bounces back. */
+	private void aeroCheckSpinAttack(net.minecraft.util.math.AxisAlignedBB before, net.minecraft.util.math.AxisAlignedBB after) {
+		net.minecraft.util.math.AxisAlignedBB box = before.union(after);
+		boolean hit = false;
+
+		for (Entity e : this.world.getEntitiesWithinAABBExcludingEntity(this, box)) {
+			if (e instanceof EntityLivingBase) {
+				if (!this.world.isRemote && this instanceof net.minecraft.entity.player.EntityPlayer) {
+					((net.minecraft.entity.player.EntityPlayer) this).attackTargetEntityWithCurrentItem(e);
+				}
+
+				this.aeroSpinAttackTicks = 0;
+				this.motionX *= -0.2D;
+				this.motionY *= -0.2D;
+				this.motionZ *= -0.2D;
+				hit = true;
+				break;
+			}
+		}
+
+		if (!hit && this.isCollidedHorizontally) {
+			this.aeroSpinAttackTicks = 0;
+		}
+
+		if (!this.world.isRemote && this.aeroSpinAttackTicks <= 0) {
+			this.aeroSetHandFlag(4, false);
 		}
 	}
 
@@ -2536,7 +2847,9 @@ public abstract class EntityLivingBase extends Entity {
 	protected void updateItemUse(ItemStack stack, int eatingParticleCount) {
 		if (!stack.func_190926_b() && this.isHandActive()) {
 			if (stack.getItemUseAction() == EnumAction.DRINK) {
-				this.playSound(SoundEvents.ENTITY_GENERIC_DRINK, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
+				this.playSound(stack.getItem() instanceof net.minecraft.item.ItemHoneyBottle
+						? net.minecraft.init.AeroSounds.HONEY_BOTTLE_DRINK // Aero Client (1.20)
+						: SoundEvents.ENTITY_GENERIC_DRINK, 0.5F, this.world.rand.nextFloat() * 0.1F + 0.9F);
 			}
 
 			if (stack.getItemUseAction() == EnumAction.EAT) {
@@ -2573,6 +2886,10 @@ public abstract class EntityLivingBase extends Entity {
 	 */
 	protected void onItemUseFinish() {
 		if (!this.activeItemStack.func_190926_b() && this.isHandActive()) {
+			// Aero Client (1.20): eating and drinking are vibrations
+			net.minecraft.item.EnumAction use = this.activeItemStack.getItemUseAction();
+			net.minecraft.world.AeroVibrations.emit(this.world, this, use == net.minecraft.item.EnumAction.EAT
+					|| use == net.minecraft.item.EnumAction.DRINK ? net.minecraft.world.AeroVibrations.EAT : net.minecraft.world.AeroVibrations.ITEM_INTERACT_FINISH);
 			this.updateItemUse(this.activeItemStack, 16);
 			this.setHeldItem(this.getActiveHand(), this.activeItemStack.onItemUseFinish(this.world, this));
 			this.resetActiveHand();
@@ -2601,7 +2918,7 @@ public abstract class EntityLivingBase extends Entity {
 
 	public void resetActiveHand() {
 		if (!this.world.isRemote) {
-			this.dataManager.set(HAND_STATES, Byte.valueOf((byte) 0));
+			this.dataManager.set(HAND_STATES, Byte.valueOf((byte) (this.aeroHandFlags() & 4)));
 		}
 
 		this.activeItemStack = ItemStack.field_190927_a;
@@ -2675,6 +2992,7 @@ public abstract class EntityLivingBase extends Entity {
 			this.setPositionAndUpdate(d0, d1, d2);
 			return false;
 		} else {
+			net.minecraft.world.AeroVibrations.emit(world, this, net.minecraft.world.AeroVibrations.TELEPORT);
 			int i = 128;
 
 			for (int j = 0; j < 128; ++j) {

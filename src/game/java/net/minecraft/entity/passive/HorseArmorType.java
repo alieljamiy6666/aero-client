@@ -6,7 +6,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public enum HorseArmorType {
-	NONE(0), IRON(5, "iron", "meo"), GOLD(7, "gold", "goo"), DIAMOND(11, "diamond", "dio");
+	NONE(0), IRON(5, "iron", "meo"), GOLD(7, "gold", "goo"), DIAMOND(11, "diamond", "dio"),
+	/** Aero Client (Minecraft 1.20): 1.14's leather horse armor (dyed: its texture is tinted). */
+	LEATHER(3, "leather", "lea");
 
 	private final String textureName;
 	private final String hash;
@@ -54,6 +56,8 @@ public enum HorseArmorType {
 			return IRON;
 		} else if (itemIn == Items.GOLDEN_HORSE_ARMOR) {
 			return GOLD;
+		} else if (itemIn != null && itemIn == net.minecraft.item.AeroItems.LEATHER_HORSE_ARMOR) {
+			return LEATHER;
 		} else {
 			return itemIn == Items.DIAMOND_HORSE_ARMOR ? DIAMOND : NONE;
 		}

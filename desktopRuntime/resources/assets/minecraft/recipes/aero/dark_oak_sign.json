@@ -1,0 +1,24 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "###",
+        "###",
+        " X "
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:planks",
+            "data": 5
+        },
+        "X": {
+            "item": "minecraft:stick",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:dark_oak_sign",
+        "count": 3,
+        "data": 0
+    },
+    "group": "wooden_sign"
+}

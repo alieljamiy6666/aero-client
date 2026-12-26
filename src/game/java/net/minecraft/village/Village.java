@@ -100,7 +100,8 @@ public class Village {
 
 		int i = this.numVillagers / 10;
 
-		if (this.numIronGolems < i && this.villageDoorInfoList.size() > 20 && this.worldObj.rand.nextInt(7000) == 0) {
+		// Aero Client (1.20): golems come from villagers (EntityVillager.aeroSpawnGolemIfNeeded), not doors
+		if (false && this.numIronGolems < i && this.villageDoorInfoList.size() > 20 && this.worldObj.rand.nextInt(7000) == 0) {
 			Vec3d vec3d = this.findRandomSpawnPos(this.center, 2, 4, 2);
 
 			if (vec3d != null) {

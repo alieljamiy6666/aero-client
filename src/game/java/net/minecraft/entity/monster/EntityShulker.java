@@ -139,7 +139,8 @@ public class EntityShulker extends EntityGolem implements IMob {
 		this.dataManager.register(ATTACHED_FACE, EnumFacing.DOWN);
 		this.dataManager.register(ATTACHED_BLOCK_POS, Optional.absent());
 		this.dataManager.register(PEEK_TICK, Byte.valueOf((byte) 0));
-		this.dataManager.register(field_190770_bw, Byte.valueOf((byte) field_190771_bx.getMetadata()));
+		// Aero Client (Minecraft 1.20): no color (16), the plain shulker of 1.13 and later
+		this.dataManager.register(field_190770_bw, Byte.valueOf((byte) 16));
 	}
 
 	protected void applyEntityAttributes() {
@@ -162,7 +163,14 @@ public class EntityShulker extends EntityGolem implements IMob {
 		super.readEntityFromNBT(compound);
 		this.dataManager.set(ATTACHED_FACE, EnumFacing.getFront(compound.getByte("AttachFace")));
 		this.dataManager.set(PEEK_TICK, Byte.valueOf(compound.getByte("Peek")));
-		this.dataManager.set(field_190770_bw, Byte.valueOf(compound.getByte("Color")));
+		byte color = compound.getByte("Color");
+
+		// (1.13 made the purple of older shulkers the plain default, like this)
+		if (color == 10 && !compound.getBoolean("AeroColors")) {
+			color = 16;
+		}
+
+		this.dataManager.set(field_190770_bw, Byte.valueOf(color));
 
 		if (compound.hasKey("APX")) {
 			int i = compound.getInteger("APX");
@@ -182,6 +190,7 @@ public class EntityShulker extends EntityGolem implements IMob {
 		compound.setByte("AttachFace", (byte) ((EnumFacing) this.dataManager.get(ATTACHED_FACE)).getIndex());
 		compound.setByte("Peek", ((Byte) this.dataManager.get(PEEK_TICK)).byteValue());
 		compound.setByte("Color", ((Byte) this.dataManager.get(field_190770_bw)).byteValue());
+		compound.setBoolean("AeroColors", true);
 		BlockPos blockpos = this.getAttachmentPos();
 
 		if (blockpos != null) {
@@ -587,8 +596,10 @@ public class EntityShulker extends EntityGolem implements IMob {
 		return LootTableList.ENTITIES_SHULKER;
 	}
 
+	/** Its color, or null for the plain (default) shulker. */
 	public EnumDyeColor func_190769_dn() {
-		return EnumDyeColor.byMetadata(((Byte) this.dataManager.get(field_190770_bw)).byteValue());
+		int c = ((Byte) this.dataManager.get(field_190770_bw)).byteValue();
+		return c < 0 || c > 15 ? null : EnumDyeColor.byMetadata(c);
 	}
 
 	class AIAttack extends EntityAIBase {

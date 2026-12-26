@@ -90,12 +90,19 @@ public class BlockColors {
 						: ColorizerFoliage.getFoliageColorBasic();
 			}
 		}, Blocks.LEAVES2);
+		// Aero Client (Minecraft 1.20): mangrove leaves take the foliage color (9619016 without a world)
+		blockcolors.registerBlockColorHandler(new IBlockColor() {
+			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
+					int tintIndex) {
+				return worldIn != null && pos != null ? BiomeColorHelper.getFoliageColorAtPos(worldIn, pos) : 9619016;
+			}
+		}, net.minecraft.block.AeroBlocks.MANGROVE.leaves);
 		blockcolors.registerBlockColorHandler(new IBlockColor() {
 			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
 					int tintIndex) {
 				return worldIn != null && pos != null ? BiomeColorHelper.getWaterColorAtPos(worldIn, pos) : -1;
 			}
-		}, Blocks.WATER, Blocks.FLOWING_WATER);
+		}, Blocks.WATER, Blocks.FLOWING_WATER, Blocks.CAULDRON); // (Aero Client, 1.20: cauldron water too)
 		blockcolors.registerBlockColorHandler(new IBlockColor() {
 			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
 					int tintIndex) {
@@ -130,6 +137,14 @@ public class BlockColors {
 				}
 			}
 		}, Blocks.TALLGRASS);
+		// Aero Client (1.20): pink petals' stems are grass-colored (tintindex 0 in the model)
+		blockcolors.registerBlockColorHandler(new IBlockColor() {
+			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
+					int tintIndex) {
+				return worldIn != null && pos != null ? BiomeColorHelper.getGrassColorAtPos(worldIn, pos)
+						: ColorizerGrass.getGrassColor(0.5D, 1.0D);
+			}
+		}, net.minecraft.block.AeroBlocks.PINK_PETALS);
 		blockcolors.registerBlockColorHandler(new IBlockColor() {
 			public int colorMultiplier(IBlockState state, @Nullable IBlockAccess worldIn, @Nullable BlockPos pos,
 					int tintIndex) {

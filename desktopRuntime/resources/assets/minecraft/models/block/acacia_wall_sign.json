@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/template_wall_sign",
+    "textures": {
+        "all": "blocks/acacia_sign",
+        "particle": "blocks/planks_acacia"
+    }
+}

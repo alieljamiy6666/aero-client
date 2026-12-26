@@ -170,6 +170,25 @@ public class GuiIngame extends Gui {
 			this.renderPumpkinOverlay(scaledresolution);
 		}
 
+		// Aero Client (1.20): frost creeping in while freezing in powder snow
+		if (this.mc.player.aeroTicksFrozen > 0) {
+			this.aeroRenderTextureOverlay(scaledresolution, AERO_POWDER_SNOW_OUTLINE,
+					this.mc.player.aeroPercentFrozen());
+		}
+
+		// Aero Client (1.20): the spyglass scope
+		long now = System.nanoTime();
+		float frameTicks = this.lastOverlayNanos == 0L ? 0.0F
+				: Math.min(1.0F, (float) (now - this.lastOverlayNanos) / 50000000.0F);
+		this.lastOverlayNanos = now;
+		this.scopeScale += (1.125F - this.scopeScale) * Math.min(1.0F, 0.5F * frameTicks);
+
+		if (this.mc.gameSettings.thirdPersonView == 0 && net.minecraft.item.ItemSpyglass.isScoping(this.mc.player)) {
+			this.renderSpyglassOverlay(scaledresolution, this.scopeScale);
+		} else {
+			this.scopeScale = 0.5F;
+		}
+
 		if (!this.mc.player.isPotionActive(MobEffects.NAUSEA)) {
 			float f = this.mc.player.prevTimeInPortal
 					+ (this.mc.player.timeInPortal - this.mc.player.prevTimeInPortal) * partialTicks;
@@ -486,7 +505,15 @@ public class GuiIngame extends Gui {
 					}
 
 					GlStateManager.color(1.0F, 1.0F, 1.0F, f);
-					this.drawTexturedModalRect(k + 3, l + 3, i1 % 8 * 18, 198 + i1 / 8 * 18, 18, 18);
+
+					if (Potion.aeroIconOf(potion) != null) {
+						// Aero Client (Minecraft 1.20): an effect 1.12 doesn't have, with its 1.20 icon
+						this.mc.getTextureManager().bindTexture(Potion.aeroIconOf(potion));
+						Gui.drawModalRectWithCustomSizedTexture(k + 3, l + 3, 0.0F, 0.0F, 18, 18, 18.0F, 18.0F);
+						this.mc.getTextureManager().bindTexture(GuiContainer.INVENTORY_BACKGROUND);
+					} else {
+						this.drawTexturedModalRect(k + 3, l + 3, i1 % 8 * 18, 198 + i1 / 8 * 18, 18, 18);
+					}
 				}
 			}
 		}
@@ -862,8 +889,9 @@ public class GuiIngame extends Gui {
 				}
 			}
 
-			if (entityplayer.isInsideOfMaterial(Material.WATER)) {
-				int i6 = this.mc.player.getAir();
+			// Aero Client (Minecraft 1.20): the bubbles also show while the air comes back
+			if (entityplayer.isInsideOfMaterial(Material.WATER) || this.mc.player.getAir() < 300) {
+				int i6 = Math.max(0, this.mc.player.getAir());
 				int k6 = MathHelper.ceil((double) (i6 - 2) * 10.0D / 300.0D);
 				int i7 = MathHelper.ceil((double) i6 * 10.0D / 300.0D) - k6;
 
@@ -921,6 +949,85 @@ public class GuiIngame extends Gui {
 				}
 			}
 		}
+	}
+
+	private static final ResourceLocation SPYGLASS_SCOPE = new ResourceLocation("textures/misc/spyglass_scope.png");
+	private float scopeScale = 0.5F;
+	private long lastOverlayNanos;
+
+	/** 1.20's Gui.renderSpyglassOverlay: the round scope, black all around it. */
+	private void renderSpyglassOverlay(ScaledResolution scaledRes, float scale) {
+		int width = scaledRes.getScaledWidth();
+		int height = scaledRes.getScaledHeight();
+		float f = (float) Math.min(width, height);
+		float f1 = Math.min((float) width / f, (float) height / f) * scale;
+		int i = MathHelper.floor(f * f1);
+		int j = MathHelper.floor(f * f1);
+		int k = (width - i) / 2;
+		int l = (height - j) / 2;
+		int i1 = k + i;
+		int j1 = l + j;
+		GlStateManager.disableDepth();
+		GlStateManager.depthMask(false);
+		GlStateManager.enableBlend();
+		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
+				RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		GlStateManager.disableAlpha();
+		this.mc.getTextureManager().bindTexture(SPYGLASS_SCOPE);
+		Tessellator tessellator = Tessellator.getInstance();
+		WorldRenderer bufferbuilder = tessellator.getBuffer();
+		bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX);
+		bufferbuilder.pos((double) k, (double) j1, -90.0D).tex(0.0D, 1.0D).endVertex();
+		bufferbuilder.pos((double) i1, (double) j1, -90.0D).tex(1.0D, 1.0D).endVertex();
+		bufferbuilder.pos((double) i1, (double) l, -90.0D).tex(1.0D, 0.0D).endVertex();
+		bufferbuilder.pos((double) k, (double) l, -90.0D).tex(0.0D, 0.0D).endVertex();
+		tessellator.draw();
+		GlStateManager.disableTexture2D();
+		bufferbuilder.begin(7, DefaultVertexFormats.POSITION_COLOR);
+		int[][] rects = { { 0, j1, width, height }, { 0, 0, width, l }, { 0, l, k, j1 }, { i1, l, width, j1 } };
+
+		for (int[] r : rects) {
+			bufferbuilder.pos((double) r[0], (double) r[3], -90.0D).color(0, 0, 0, 255).endVertex();
+			bufferbuilder.pos((double) r[2], (double) r[3], -90.0D).color(0, 0, 0, 255).endVertex();
+			bufferbuilder.pos((double) r[2], (double) r[1], -90.0D).color(0, 0, 0, 255).endVertex();
+			bufferbuilder.pos((double) r[0], (double) r[1], -90.0D).color(0, 0, 0, 255).endVertex();
+		}
+
+		tessellator.draw();
+		GlStateManager.enableTexture2D();
+		GlStateManager.depthMask(true);
+		GlStateManager.enableDepth();
+		GlStateManager.enableAlpha();
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+	}
+
+	private static final ResourceLocation AERO_POWDER_SNOW_OUTLINE = new ResourceLocation(
+			"textures/misc/powder_snow_outline.png");
+
+	/** 1.20's renderTextureOverlay: a full-screen texture at this alpha. */
+	private void aeroRenderTextureOverlay(ScaledResolution scaledRes, ResourceLocation tex, float alpha) {
+		GlStateManager.disableDepth();
+		GlStateManager.depthMask(false);
+		GlStateManager.enableBlend();
+		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
+				RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);
+		GlStateManager.color(1.0F, 1.0F, 1.0F, alpha);
+		GlStateManager.disableAlpha();
+		this.mc.getTextureManager().bindTexture(tex);
+		Tessellator tessellator = Tessellator.getInstance();
+		WorldRenderer bufferbuilder = tessellator.getBuffer();
+		bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX);
+		bufferbuilder.pos(0.0D, (double) scaledRes.getScaledHeight(), -90.0D).tex(0.0D, 1.0D).endVertex();
+		bufferbuilder.pos((double) scaledRes.getScaledWidth(), (double) scaledRes.getScaledHeight(), -90.0D)
+				.tex(1.0D, 1.0D).endVertex();
+		bufferbuilder.pos((double) scaledRes.getScaledWidth(), 0.0D, -90.0D).tex(1.0D, 0.0D).endVertex();
+		bufferbuilder.pos(0.0D, 0.0D, -90.0D).tex(0.0D, 0.0D).endVertex();
+		tessellator.draw();
+		GlStateManager.depthMask(true);
+		GlStateManager.enableDepth();
+		GlStateManager.enableAlpha();
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 	}
 
 	private void renderPumpkinOverlay(ScaledResolution scaledRes) {

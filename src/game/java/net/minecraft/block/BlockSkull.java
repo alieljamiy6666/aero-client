@@ -86,7 +86,35 @@ public class BlockSkull extends BlockContainer {
 		return true;
 	}
 
+	/** Aero Client (Minecraft 1.20): the piglin head is wider (10 pixels). */
+	protected static final AxisAlignedBB PIGLIN_AABB = new AxisAlignedBB(0.1875D, 0.0D, 0.1875D, 0.8125D, 0.5D, 0.8125D);
+	protected static final AxisAlignedBB PIGLIN_NORTH_AABB = new AxisAlignedBB(0.1875D, 0.25D, 0.5D, 0.8125D, 0.75D, 1.0D);
+	protected static final AxisAlignedBB PIGLIN_SOUTH_AABB = new AxisAlignedBB(0.1875D, 0.25D, 0.0D, 0.8125D, 0.75D, 0.5D);
+	protected static final AxisAlignedBB PIGLIN_WEST_AABB = new AxisAlignedBB(0.5D, 0.25D, 0.1875D, 1.0D, 0.75D, 0.8125D);
+	protected static final AxisAlignedBB PIGLIN_EAST_AABB = new AxisAlignedBB(0.0D, 0.25D, 0.1875D, 0.5D, 0.75D, 0.8125D);
+
 	public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess source, BlockPos pos) {
+		net.minecraft.tileentity.TileEntity te = source.getTileEntity(pos);
+
+		if (te instanceof TileEntitySkull && ((TileEntitySkull) te).getSkullType() == 6) {
+			switch ((EnumFacing) state.getValue(FACING)) {
+			case NORTH:
+				return PIGLIN_NORTH_AABB;
+
+			case SOUTH:
+				return PIGLIN_SOUTH_AABB;
+
+			case WEST:
+				return PIGLIN_WEST_AABB;
+
+			case EAST:
+				return PIGLIN_EAST_AABB;
+
+			default:
+				return PIGLIN_AABB;
+			}
+		}
+
 		switch ((EnumFacing) state.getValue(FACING)) {
 		case UP:
 		default:

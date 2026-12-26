@@ -35,6 +35,7 @@ public class CraftingManager {
 			func_193379_a("mapcloning", new RecipesMapCloning());
 			func_193379_a("mapextending", new RecipesMapExtending());
 			func_193379_a("fireworks", new RecipeFireworks());
+			func_193379_a("suspicious_stew", new RecipeSuspiciousStew()); // Aero Client (Minecraft 1.20)
 			func_193379_a("repairitem", new RecipeRepairItem());
 			func_193379_a("tippedarrow", new RecipeTippedArrow());
 			func_193379_a("bannerduplicate", new RecipesBanners.RecipeDuplicatePattern());
@@ -49,7 +50,8 @@ public class CraftingManager {
 			if (!loadRecipeFiles(RecipeLoader.loadAeroRecipes())) {
 				return false;
 			}
-			func_193379_a("aero_netherite_upgrade", new RecipeNetheriteUpgrade());
+			// (armor trims and the Netherite upgrade are made in the Smithing Table, like 1.20)
+			func_193379_a("aero_decorated_pot", new RecipeDecoratedPot());
 			return true;
 		} catch (Throwable var1) {
 			return false;

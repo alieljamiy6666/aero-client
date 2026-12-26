@@ -1,3 +1,6 @@
 {
-    "parent": "block/light_blue_cushion"
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "items/light_blue_cushion"
+    }
 }

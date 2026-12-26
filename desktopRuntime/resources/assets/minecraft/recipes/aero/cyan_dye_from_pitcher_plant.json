@@ -1,0 +1,15 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:pitcher_plant",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:dye",
+        "count": 2,
+        "data": 6
+    },
+    "group": "cyan_dye"
+}

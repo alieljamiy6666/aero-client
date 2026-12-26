@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "N",
+        "I",
+        "N"
+    ],
+    "key": {
+        "N": {
+            "item": "minecraft:iron_nugget",
+            "data": 0
+        },
+        "I": {
+            "item": "minecraft:iron_ingot",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:chain",
+        "count": 1,
+        "data": 0
+    }
+}

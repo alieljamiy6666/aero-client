@@ -251,7 +251,9 @@ public class BlockFire extends Block {
 	}
 
 	private void catchOnFire(World worldIn, BlockPos pos, int chance, EaglercraftRandom random, int age) {
-		int i = this.getFlammability(worldIn.getBlockState(pos).getBlock());
+		IBlockState burning = worldIn.getBlockState(pos);
+		// (Aero Client, 1.20: a block holding water doesn't burn)
+		int i = AeroWaterlogging.isWaterlogged(burning) ? 0 : this.getFlammability(burning.getBlock());
 
 		if (random.nextInt(chance) < i) {
 			IBlockState iblockstate = worldIn.getBlockState(pos);
@@ -297,7 +299,7 @@ public class BlockFire extends Block {
 			BlockPos tmp = new BlockPos(0, 0, 0);
 			for (int j = 0; j < values.length; j++) {
 				IBlockState type = worldIn.getBlockStateIfLoaded(pos.offsetEvenFaster(values[j], tmp));
-				if (type != null) {
+				if (type != null && !AeroWaterlogging.isWaterlogged(type)) {
 					i = Math.max(this.getEncouragement(type.getBlock()), i);
 				}
 			}
@@ -319,7 +321,8 @@ public class BlockFire extends Block {
 	 * Checks if the block can be caught on fire
 	 */
 	public boolean canCatchFire(IBlockAccess worldIn, BlockPos pos) {
-		return this.getEncouragement(worldIn.getBlockState(pos).getBlock()) > 0;
+		IBlockState s = worldIn.getBlockState(pos);
+		return !AeroWaterlogging.isWaterlogged(s) && this.getEncouragement(s.getBlock()) > 0;
 	}
 
 	public boolean canPlaceBlockAt(World worldIn, BlockPos pos) {
@@ -344,7 +347,10 @@ public class BlockFire extends Block {
 	 */
 	public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
 		if (worldIn.provider.getDimensionType().getId() > 0 || !Blocks.PORTAL.trySpawnPortal(worldIn, pos)) {
-			if (!worldIn.getBlockState(pos.down()).isFullyOpaque() && !this.canNeighborCatchFire(worldIn, pos)) {
+			if (BlockSoulFire.isSoulBase(worldIn.getBlockState(pos.down()).getBlock())) {
+				// Aero Client (Minecraft 1.20): fire on soul sand or soul soil is soul fire
+				worldIn.setBlockState(pos, AeroBlocks.SOUL_FIRE.getDefaultState(), 3);
+			} else if (!worldIn.getBlockState(pos.down()).isFullyOpaque() && !this.canNeighborCatchFire(worldIn, pos)) {
 				worldIn.setBlockToAir(pos);
 			} else {
 				worldIn.scheduleUpdate(pos, this, this.tickRate(worldIn) + worldIn.rand.nextInt(10));

@@ -308,5 +308,21 @@ public abstract class TileEntity {
 		func_190560_a("command_block", TileEntityCommandBlock.class, TileEntityCommandBlock::new);
 		func_190560_a("shulker_box", TileEntityShulkerBox.class, TileEntityShulkerBox::new);
 		func_190560_a("bed", TileEntityBed.class, TileEntityBed::new);
+		// Aero Client (Minecraft 1.20)
+		func_190560_a("brushable_block", TileEntityBrushable.class, TileEntityBrushable::new);
+		func_190560_a("decorated_pot", TileEntityDecoratedPot.class, TileEntityDecoratedPot::new);
+		func_190560_a("chiseled_bookshelf", TileEntityChiseledBookshelf.class, TileEntityChiseledBookshelf::new);
+		func_190560_a("hanging_sign", TileEntityHangingSign.class, TileEntityHangingSign::new);
+		func_190560_a("lightning_rod", TileEntityLightningRod.class, TileEntityLightningRod::new);
+		func_190560_a("beehive", TileEntityBeehive.class, TileEntityBeehive::new);
+		func_190560_a("campfire", TileEntityCampfire.class, TileEntityCampfire::new);
+		func_190560_a("conduit", TileEntityConduit.class, TileEntityConduit::new);
+		func_190560_a("barrel", TileEntityBarrel.class, TileEntityBarrel::new);
+		func_190560_a("aero_furnace", TileEntityAeroFurnace.class, TileEntityAeroFurnace::new);
+		func_190560_a("lectern", TileEntityLectern.class, TileEntityLectern::new);
+		func_190560_a("bell", TileEntityBell.class, TileEntityBell::new);
+		func_190560_a("sculk_sensor", TileEntitySculkSensor.class, TileEntitySculkSensor::new);
+		func_190560_a("sculk_shrieker", TileEntitySculkShrieker.class, TileEntitySculkShrieker::new);
+		func_190560_a("sculk_catalyst", TileEntitySculkCatalyst.class, TileEntitySculkCatalyst::new);
 	}
 }

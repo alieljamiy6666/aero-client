@@ -57,14 +57,23 @@ public class BlockRedstoneOre extends Block {
 	private void activate(World worldIn, BlockPos pos) {
 		this.spawnParticles(worldIn, pos);
 
-		if (this == Blocks.REDSTONE_ORE) {
-			worldIn.setBlockState(pos, Blocks.LIT_REDSTONE_ORE.getDefaultState());
+		if (this == this.unlitBlock()) {
+			worldIn.setBlockState(pos, this.litBlock().getDefaultState());
 		}
 	}
 
+	/** Aero Client: the unlit / lit pair (vanilla's, or the deepslate redstone ore's). */
+	protected Block unlitBlock() {
+		return Blocks.REDSTONE_ORE;
+	}
+
+	protected Block litBlock() {
+		return Blocks.LIT_REDSTONE_ORE;
+	}
+
 	public void updateTick(World worldIn, BlockPos pos, IBlockState state, EaglercraftRandom rand) {
-		if (this == Blocks.LIT_REDSTONE_ORE) {
-			worldIn.setBlockState(pos, Blocks.REDSTONE_ORE.getDefaultState());
+		if (this == this.litBlock()) {
+			worldIn.setBlockState(pos, this.unlitBlock().getDefaultState());
 		}
 	}
 
@@ -148,10 +157,10 @@ public class BlockRedstoneOre extends Block {
 	}
 
 	protected ItemStack getSilkTouchDrop(IBlockState state) {
-		return new ItemStack(Blocks.REDSTONE_ORE);
+		return new ItemStack(this.unlitBlock());
 	}
 
 	public ItemStack getItem(World worldIn, BlockPos pos, IBlockState state) {
-		return new ItemStack(Item.getItemFromBlock(Blocks.REDSTONE_ORE), 1, this.damageDropped(state));
+		return new ItemStack(Item.getItemFromBlock(this.unlitBlock()), 1, this.damageDropped(state));
 	}
 }

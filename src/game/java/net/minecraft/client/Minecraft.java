@@ -330,6 +330,8 @@ public class Minecraft implements IThreadListener {
 	private TextureMap textureMapBlocks;
 	private SoundHandler mcSoundHandler;
 	private MusicTicker mcMusicTicker;
+	/** Aero Client (Minecraft 1.20): the Nether biomes' sounds. */
+	public final net.minecraft.client.audio.AeroBiomeAmbience aeroAmbience = new net.minecraft.client.audio.AeroBiomeAmbience(this);
 	private ResourceLocation mojangLogo;
 	private final List<FutureTask<?>> scheduledTasks = new LinkedList();
 	private ModelManager modelManager;
@@ -1783,6 +1785,8 @@ public class Minecraft implements IThreadListener {
 	 * world first
 	 */
 	public void loadWorld(WorldClient worldClientIn, String loadingMessage) {
+		this.aeroAmbience.reset();
+
 		if (worldClientIn == null) {
 			NetHandlerPlayClient nethandlerplayclient = this.getConnection();
 
@@ -1953,7 +1957,8 @@ public class Minecraft implements IThreadListener {
 					ItemStack itemstack1 = entityitemframe.getDisplayedItem();
 
 					if (itemstack1.func_190926_b()) {
-						itemstack = new ItemStack(Items.ITEM_FRAME);
+						itemstack = new ItemStack(entityitemframe instanceof net.minecraft.entity.item.EntityGlowItemFrame
+								? net.minecraft.item.AeroItems.GLOW_ITEM_FRAME : Items.ITEM_FRAME);
 					} else {
 						itemstack = itemstack1.copy();
 					}
@@ -2235,7 +2240,9 @@ public class Minecraft implements IThreadListener {
 			return MusicTicker.MusicType.CREDITS;
 		} else if (this.player != null) {
 			if (this.player.world.provider instanceof WorldProviderHell) {
-				return MusicTicker.MusicType.NETHER;
+				// Aero Client (Minecraft 1.20): each Nether biome has its own music
+				return MusicTicker.MusicType.nether(net.minecraft.world.biome.BiomeNether120
+						.kindOf(this.player.world.getBiome(new net.minecraft.util.math.BlockPos(this.player))));
 			} else if (this.player.world.provider instanceof WorldProviderEnd) {
 				return this.ingameGUI.getBossOverlay().shouldPlayEndBossMusic() ? MusicTicker.MusicType.END_BOSS
 						: MusicTicker.MusicType.END;

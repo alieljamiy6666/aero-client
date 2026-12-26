@@ -268,6 +268,13 @@ public class Block {
 		return state;
 	}
 
+	/**
+	 * Aero Client (Minecraft 1.20): how this block holds water, one of
+	 * {@link AeroWaterlogging#NONE}, {@link AeroWaterlogging#INTERFACE} or
+	 * {@link AeroWaterlogging#PROPERTY}.
+	 */
+	public int aeroWetMode;
+
 	public Block(Material blockMaterialIn, MapColor blockMapColorIn) {
 		this.enableStats = true;
 		this.blockSoundType = SoundType.STONE;
@@ -276,6 +283,7 @@ public class Block {
 		this.blockMaterial = blockMaterialIn;
 		this.blockMapColor = blockMapColorIn;
 		this.blockState = this.createBlockState();
+		this.aeroWetMode = AeroWaterlogging.wetMode(this, this.blockState);
 		this.setDefaultState(this.blockState.getBaseState());
 		this.fullBlock = this.getDefaultState().isOpaqueCube();
 		this.lightOpacity = this.fullBlock ? 255 : 0;
@@ -1073,9 +1081,10 @@ public class Block {
 				(new BlockEmptyDrops(Material.ROCK)).setBlockUnbreakable().setResistance(6000000.0F)
 						.setSoundType(SoundType.STONE).setUnlocalizedName("bedrock").disableStats()
 						.setCreativeTab(CreativeTabs.BUILDING_BLOCKS));
+		// Aero Client (Minecraft 1.20): water dims light by 1 a block (1.13+), not 3, so oceans are lit deeper down
 		registerBlock(8, "flowing_water", (new BlockDynamicLiquid(Material.WATER)).setHardness(100.0F)
-				.setLightOpacity(3).setUnlocalizedName("water").disableStats());
-		registerBlock(9, "water", (new BlockStaticLiquid(Material.WATER)).setHardness(100.0F).setLightOpacity(3)
+				.setLightOpacity(1).setUnlocalizedName("water").disableStats());
+		registerBlock(9, "water", (new BlockStaticLiquid(Material.WATER)).setHardness(100.0F).setLightOpacity(1)
 				.setUnlocalizedName("water").disableStats());
 		registerBlock(10, "flowing_lava", (new BlockDynamicLiquid(Material.LAVA)).setHardness(100.0F)
 				.setLightLevel(1.0F).setUnlocalizedName("lava").disableStats());
@@ -1132,10 +1141,10 @@ public class Block {
 		registerBlock(38, "red_flower",
 				(new BlockRedFlower()).setHardness(0.0F).setSoundType(SoundType.PLANT).setUnlocalizedName("flower2"));
 		Block block3 = (new BlockMushroom()).setHardness(0.0F).setSoundType(SoundType.PLANT).setLightLevel(0.125F)
-				.setUnlocalizedName("mushroom");
+				.setUnlocalizedName("mushroomBrown"); // (Aero Client, 1.20: separate names)
 		registerBlock(39, "brown_mushroom", block3);
 		Block block4 = (new BlockMushroom()).setHardness(0.0F).setSoundType(SoundType.PLANT)
-				.setUnlocalizedName("mushroom");
+				.setUnlocalizedName("mushroomRed");
 		registerBlock(40, "red_mushroom", block4);
 		registerBlock(41, "gold_block",
 				(new Block(Material.IRON, MapColor.GOLD)).setHardness(3.0F).setResistance(10.0F)
@@ -1221,13 +1230,13 @@ public class Block {
 		registerBlock(76, "redstone_torch", (new BlockRedstoneTorch(true)).setHardness(0.0F).setLightLevel(0.5F)
 				.setSoundType(SoundType.WOOD).setUnlocalizedName("notGate").setCreativeTab(CreativeTabs.REDSTONE));
 		registerBlock(77, "stone_button",
-				(new BlockButtonStone()).setHardness(0.5F).setSoundType(SoundType.STONE).setUnlocalizedName("button"));
+				(new BlockButtonStone()).setHardness(0.5F).setSoundType(SoundType.STONE).setUnlocalizedName("buttonStone"));
 		registerBlock(78, "snow_layer", (new BlockSnow()).setHardness(0.1F).setSoundType(SoundType.SNOW)
 				.setUnlocalizedName("snow").setLightOpacity(0));
-		registerBlock(79, "ice", (new BlockIce()).setHardness(0.5F).setLightOpacity(3).setSoundType(SoundType.GLASS)
+		registerBlock(79, "ice", (new BlockIce()).setHardness(0.5F).setLightOpacity(1) /* (1.20: 1) */.setSoundType(SoundType.GLASS)
 				.setUnlocalizedName("ice"));
 		registerBlock(80, "snow",
-				(new BlockSnowBlock()).setHardness(0.2F).setSoundType(SoundType.SNOW).setUnlocalizedName("snow"));
+				(new BlockSnowBlock()).setHardness(0.2F).setSoundType(SoundType.SNOW).setUnlocalizedName("snowBlock"));
 		registerBlock(81, "cactus",
 				(new BlockCactus()).setHardness(0.4F).setSoundType(SoundType.CLOTH).setUnlocalizedName("cactus"));
 		registerBlock(82, "clay",
@@ -1267,9 +1276,9 @@ public class Block {
 				.setUnlocalizedName("stonebricksmooth");
 		registerBlock(98, "stonebrick", block8);
 		registerBlock(99, "brown_mushroom_block", (new BlockHugeMushroom(Material.WOOD, MapColor.DIRT, block3))
-				.setHardness(0.2F).setSoundType(SoundType.WOOD).setUnlocalizedName("mushroom"));
+				.setHardness(0.2F).setSoundType(SoundType.WOOD).setUnlocalizedName("mushroomBlockBrown"));
 		registerBlock(100, "red_mushroom_block", (new BlockHugeMushroom(Material.WOOD, MapColor.RED, block4))
-				.setHardness(0.2F).setSoundType(SoundType.WOOD).setUnlocalizedName("mushroom"));
+				.setHardness(0.2F).setSoundType(SoundType.WOOD).setUnlocalizedName("mushroomBlockRed"));
 		registerBlock(101, "iron_bars", (new BlockPane(Material.IRON, true)).setHardness(5.0F).setResistance(10.0F)
 				.setSoundType(SoundType.METAL).setUnlocalizedName("fenceIron"));
 		registerBlock(102, "glass_pane", (new BlockPane(Material.GLASS, false)).setHardness(0.3F)
@@ -1364,7 +1373,7 @@ public class Block {
 		registerBlock(141, "carrots", (new BlockCarrot()).setUnlocalizedName("carrots"));
 		registerBlock(142, "potatoes", (new BlockPotato()).setUnlocalizedName("potatoes"));
 		registerBlock(143, "wooden_button",
-				(new BlockButtonWood()).setHardness(0.5F).setSoundType(SoundType.WOOD).setUnlocalizedName("button"));
+				(new BlockButtonWood()).setHardness(0.5F).setSoundType(SoundType.WOOD).setUnlocalizedName("buttonOak"));
 		registerBlock(144, "skull",
 				(new BlockSkull()).setHardness(1.0F).setSoundType(SoundType.STONE).setUnlocalizedName("skull"));
 		registerBlock(145, "anvil", (new BlockAnvil()).setHardness(5.0F).setSoundType(SoundType.ANVIL)
@@ -1513,7 +1522,7 @@ public class Block {
 				.setResistance(6000000.0F).setUnlocalizedName("repeatingCommandBlock"));
 		registerBlock(211, "chain_command_block", (new BlockCommandBlock(MapColor.GREEN)).setBlockUnbreakable()
 				.setResistance(6000000.0F).setUnlocalizedName("chainCommandBlock"));
-		registerBlock(212, "frosted_ice", (new BlockFrostedIce()).setHardness(0.5F).setLightOpacity(3)
+		registerBlock(212, "frosted_ice", (new BlockFrostedIce()).setHardness(0.5F).setLightOpacity(1) /* (1.20: 1) */
 				.setSoundType(SoundType.GLASS).setUnlocalizedName("frostedIce"));
 		registerBlock(213, "magma",
 				(new BlockMagma()).setHardness(0.5F).setSoundType(SoundType.STONE).setUnlocalizedName("magma"));
@@ -1613,11 +1622,54 @@ public class Block {
 				}
 			} else {
 				UnmodifiableIterator unmodifiableiterator = block16.getBlockState().getValidStates().iterator();
+				boolean virtualWet = AeroWaterlogging.isVirtual(block16);
 
 				while (unmodifiableiterator.hasNext()) {
 					IBlockState iblockstate = (IBlockState) unmodifiableiterator.next();
+
+					if (virtualWet && ((Boolean) iblockstate.getValue(AeroWaterlogging.WATERLOGGED)).booleanValue()) {
+						continue; // (registered below, with WET_ID)
+					}
+
 					int k = REGISTRY.getIDForObject(block16) << 4 | block16.getMetaFromState(iblockstate);
 					BLOCK_STATE_IDS.put(iblockstate, k);
+				}
+
+				// Aero Client (Minecraft 1.20): a waterlogged state whose metadata can't say so gets
+				// AeroWaterlogging.WET_ID, and decodes to the dry state its id without that bit gives
+				int wetBlockId = REGISTRY.getIDForObject(block16);
+				if (virtualWet) {
+					UnmodifiableIterator wetIt = block16.getBlockState().getValidStates().iterator();
+					while (wetIt.hasNext()) {
+						IBlockState ws = (IBlockState) wetIt.next();
+						if (((Boolean) ws.getValue(AeroWaterlogging.WATERLOGGED)).booleanValue()) {
+							BLOCK_STATE_IDS.put(ws, (wetBlockId << 4 | block16.getMetaFromState(ws)) | AeroWaterlogging.WET_ID);
+						}
+					}
+				}
+
+				// Aero Client: several states of a block can share one meta value (e.g. a hanging
+				// sign's odd rotations, a chiseled bookshelf's book slots, which come from its block
+				// entity). Make each id decode (network, saves) to the state getStateFromMeta gives,
+				// not to whichever state happened to be registered last.
+				int aeroId = REGISTRY.getIDForObject(block16);
+				if (aeroId >= AeroBlocks.FIRST_ID) {
+					for (int m = 0; m < 16; ++m) {
+						IBlockState canonical = block16.getStateFromMeta(m);
+						if (canonical.getBlock() == block16 && block16.getMetaFromState(canonical) == m) {
+							BLOCK_STATE_IDS.put(canonical, aeroId << 4 | m);
+						}
+					}
+				}
+
+				if (virtualWet) {
+					for (int m = 0; m < 16; ++m) {
+						IBlockState dry = BLOCK_STATE_IDS.getByValue(wetBlockId << 4 | m);
+						if (dry != null && dry.getBlock() == block16) {
+							BLOCK_STATE_IDS.put(dry.withProperty(AeroWaterlogging.WATERLOGGED, Boolean.TRUE),
+									(wetBlockId << 4 | m) | AeroWaterlogging.WET_ID);
+						}
+					}
 				}
 			}
 		}

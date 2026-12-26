@@ -12,6 +12,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public class RenderShulker extends RenderLiving<EntityShulker> {
+	/** Aero Client (Minecraft 1.20): the plain (undyed) shulker, the default since 1.13. */
+	public static final ResourceLocation PLAIN_TEXTURE = new ResourceLocation("textures/entity/shulker/shulker.png");
+
+	public static ResourceLocation aeroTexture(net.minecraft.item.EnumDyeColor color) {
+		return color == null ? PLAIN_TEXTURE : SHULKER_ENDERGOLEM_TEXTURE[color.getMetadata()];
+	}
+
 	public static final ResourceLocation[] SHULKER_ENDERGOLEM_TEXTURE = new ResourceLocation[] {
 			new ResourceLocation("textures/entity/shulker/shulker_white.png"),
 			new ResourceLocation("textures/entity/shulker/shulker_orange.png"),
@@ -85,7 +92,7 @@ public class RenderShulker extends RenderLiving<EntityShulker> {
 	 * you call Render.bindEntityTexture.
 	 */
 	protected ResourceLocation getEntityTexture(EntityShulker entity) {
-		return SHULKER_ENDERGOLEM_TEXTURE[entity.func_190769_dn().getMetadata()];
+		return aeroTexture(entity.func_190769_dn());
 	}
 
 	protected void rotateCorpse(EntityShulker entityLiving, float p_77043_2_, float p_77043_3_, float partialTicks) {
@@ -180,8 +187,7 @@ public class RenderShulker extends RenderLiving<EntityShulker> {
 			ModelRenderer modelrenderer = RenderShulker.this.getMainModel().head;
 			modelrenderer.rotateAngleY = netHeadYaw * 0.017453292F;
 			modelrenderer.rotateAngleX = headPitch * 0.017453292F;
-			RenderShulker.this.bindTexture(
-					RenderShulker.SHULKER_ENDERGOLEM_TEXTURE[entitylivingbaseIn.func_190769_dn().getMetadata()]);
+			RenderShulker.this.bindTexture(RenderShulker.aeroTexture(entitylivingbaseIn.func_190769_dn()));
 			modelrenderer.render(scale);
 			GlStateManager.popMatrix();
 		}

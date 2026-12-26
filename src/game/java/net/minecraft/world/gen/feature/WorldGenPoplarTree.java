@@ -125,7 +125,8 @@ public class WorldGenPoplarTree extends WorldGenAbstractTree {
 
 					if (worldIn.isAirBlock(p) && BlockShelfMushroom.canHangAt(worldIn, p, facing)) {
 						this.setBlockAndNotifyAdequately(worldIn, p,
-								Blocks.SHELF_MUSHROOM.getDefaultState().withProperty(BlockShelfMushroom.FACING, facing));
+								Blocks.SHELF_MUSHROOM.getDefaultState().withProperty(BlockShelfMushroom.FACING, facing)
+										.withProperty(BlockShelfMushroom.AGE, Integer.valueOf(rand.nextInt(2))));
 					}
 				}
 			}

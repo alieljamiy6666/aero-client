@@ -455,6 +455,23 @@ public class Item {
 	}
 
 	/**
+	 * Aero Client (Minecraft 1.20): what the player looks at, plants included
+	 * and liquids not (1.20's ClipContext.Block.OUTLINE with no fluids): a
+	 * water bucket fills a plant that can hold water.
+	 */
+	protected RayTraceResult aeroRayTraceOutline(World worldIn, EntityPlayer playerIn) {
+		float f = playerIn.rotationPitch;
+		float f1 = playerIn.rotationYaw;
+		Vec3d vec3d = new Vec3d(playerIn.posX, playerIn.posY + (double) playerIn.getEyeHeight(), playerIn.posZ);
+		float f2 = MathHelper.cos(-f1 * 0.017453292F - (float) Math.PI);
+		float f3 = MathHelper.sin(-f1 * 0.017453292F - (float) Math.PI);
+		float f4 = -MathHelper.cos(-f * 0.017453292F);
+		float f5 = MathHelper.sin(-f * 0.017453292F);
+		Vec3d vec3d1 = vec3d.addVector((double) (f3 * f4) * 5.0D, (double) f5 * 5.0D, (double) (f2 * f4) * 5.0D);
+		return worldIn.rayTraceBlocks(vec3d, vec3d1, false, false, false);
+	}
+
+	/**
 	 * Return the enchantability factor of the item, most of the time is based on
 	 * material.
 	 */

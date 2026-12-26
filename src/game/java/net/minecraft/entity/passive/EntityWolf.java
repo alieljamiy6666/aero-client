@@ -103,6 +103,8 @@ public class EntityWolf extends EntityTameable {
 					}
 				}));
 		this.targetTasks.addTask(5, new EntityAINearestAttackableTarget(this, AbstractSkeleton.class, false));
+		// Aero Client (Minecraft 1.20): wild wolves hunt baby turtles on land
+		this.targetTasks.addTask(6, new EntityAITargetNonTamed(this, EntityTurtle.class, false, net.minecraft.entity.passive.EntityTurtle.BABY_ON_LAND));
 	}
 
 	protected void applyEntityAttributes() {
@@ -378,8 +380,8 @@ public class EntityWolf extends EntityTameable {
 						this.heal((float) itemfood.getHealAmount(itemstack));
 						return true;
 					}
-				} else if (itemstack.getItem() == Items.DYE) {
-					EnumDyeColor enumdyecolor = EnumDyeColor.byDyeDamage(itemstack.getMetadata());
+				} else if (net.minecraft.item.AeroDyes.isDye(itemstack)) {
+					EnumDyeColor enumdyecolor = net.minecraft.item.AeroDyes.colorOf(itemstack);
 
 					if (enumdyecolor != this.getCollarColor()) {
 						this.setCollarColor(enumdyecolor);

@@ -161,7 +161,7 @@ public class BlockPane extends Block {
 		Block block = p_193393_2_.getBlock();
 		BlockFaceShape blockfaceshape = p_193393_2_.func_193401_d(p_193393_1_, p_193393_3_, p_193393_4_);
 		return !func_193394_e(block) && blockfaceshape == BlockFaceShape.SOLID
-				|| blockfaceshape == BlockFaceShape.MIDDLE_POLE_THIN;
+				|| blockfaceshape == BlockFaceShape.MIDDLE_POLE_THIN || block instanceof BlockAeroWall;
 	}
 
 	protected static boolean func_193394_e(Block p_193394_0_) {
@@ -170,7 +170,7 @@ public class BlockPane extends Block {
 				|| p_193394_0_ == Blocks.ICE || p_193394_0_ == Blocks.SEA_LANTERN || p_193394_0_ == Blocks.PISTON
 				|| p_193394_0_ == Blocks.STICKY_PISTON || p_193394_0_ == Blocks.PISTON_HEAD
 				|| p_193394_0_ == Blocks.MELON_BLOCK || p_193394_0_ == Blocks.PUMPKIN
-				|| p_193394_0_ == Blocks.LIT_PUMPKIN || p_193394_0_ == Blocks.BARRIER;
+				|| p_193394_0_ == Blocks.LIT_PUMPKIN || p_193394_0_ == Blocks.BARRIER || p_193394_0_ == AeroBlocks16.PUMPKIN;
 	}
 
 	protected boolean canSilkHarvest() {
@@ -229,7 +229,7 @@ public class BlockPane extends Block {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { NORTH, EAST, WEST, SOUTH });
+		return AeroWaterlogging.container(this, NORTH, EAST, WEST, SOUTH);
 	}
 
 	public BlockFaceShape func_193383_a(IBlockAccess p_193383_1_, IBlockState p_193383_2_, BlockPos p_193383_3_,

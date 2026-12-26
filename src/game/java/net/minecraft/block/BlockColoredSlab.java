@@ -118,7 +118,7 @@ public abstract class BlockColoredSlab extends BlockSlab {
 
 	protected BlockStateContainer createBlockState() {
 		return this.isDouble() ? new BlockStateContainer(this, new IProperty[] { this.colorProperty() })
-				: new BlockStateContainer(this, new IProperty[] { HALF, this.colorProperty() });
+				: AeroWaterlogging.container(this, HALF, this.colorProperty());
 	}
 
 	public String getUnlocalizedName(int meta) {

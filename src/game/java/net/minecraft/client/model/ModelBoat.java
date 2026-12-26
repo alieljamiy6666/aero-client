@@ -16,12 +16,20 @@ public class ModelBoat extends ModelBase implements IMultipassModel {
 	public ModelRenderer noWater;
 	// private final int patchList = GLAllocation.generateDisplayLists(1);
 
+	/** Aero Client: the texture's height (a chest boat's texture is 128 x 128, with the chest below). */
+	protected final int texHeight;
+
 	public ModelBoat() {
-		this.boatSides[0] = (new ModelRenderer(this, 0, 0)).setTextureSize(128, 64);
-		this.boatSides[1] = (new ModelRenderer(this, 0, 19)).setTextureSize(128, 64);
-		this.boatSides[2] = (new ModelRenderer(this, 0, 27)).setTextureSize(128, 64);
-		this.boatSides[3] = (new ModelRenderer(this, 0, 35)).setTextureSize(128, 64);
-		this.boatSides[4] = (new ModelRenderer(this, 0, 43)).setTextureSize(128, 64);
+		this(64);
+	}
+
+	public ModelBoat(int texHeight) {
+		this.texHeight = texHeight;
+		this.boatSides[0] = (new ModelRenderer(this, 0, 0)).setTextureSize(128, texHeight);
+		this.boatSides[1] = (new ModelRenderer(this, 0, 19)).setTextureSize(128, texHeight);
+		this.boatSides[2] = (new ModelRenderer(this, 0, 27)).setTextureSize(128, texHeight);
+		this.boatSides[3] = (new ModelRenderer(this, 0, 35)).setTextureSize(128, texHeight);
+		this.boatSides[4] = (new ModelRenderer(this, 0, 43)).setTextureSize(128, texHeight);
 		int i = 32;
 		int j = 6;
 		int k = 20;
@@ -48,7 +56,7 @@ public class ModelBoat extends ModelBase implements IMultipassModel {
 		this.paddles[1].rotateAngleY = (float) Math.PI;
 		this.paddles[0].rotateAngleZ = 0.19634955F;
 		this.paddles[1].rotateAngleZ = 0.19634955F;
-		this.noWater = (new ModelRenderer(this, 0, 0)).setTextureSize(128, 64);
+		this.noWater = (new ModelRenderer(this, 0, 0)).setTextureSize(128, texHeight);
 		this.noWater.addBox(-14.0F, -9.0F, -3.0F, 28, 16, 3, 0.0F);
 		this.noWater.setRotationPoint(0.0F, -3.0F, 1.0F);
 		this.noWater.rotateAngleX = ((float) Math.PI / 2F);
@@ -80,7 +88,7 @@ public class ModelBoat extends ModelBase implements IMultipassModel {
 	}
 
 	protected ModelRenderer makePaddle(boolean p_187056_1_) {
-		ModelRenderer modelrenderer = (new ModelRenderer(this, 62, p_187056_1_ ? 0 : 20)).setTextureSize(128, 64);
+		ModelRenderer modelrenderer = (new ModelRenderer(this, 62, p_187056_1_ ? 0 : 20)).setTextureSize(128, this.texHeight);
 		int i = 20;
 		int j = 7;
 		int k = 6;

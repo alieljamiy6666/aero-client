@@ -81,6 +81,9 @@ public abstract class GenLayer {
 
 		GenLayer genlayersmooth1 = new GenLayerSmooth(1000L, genlayerhills);
 		GenLayer genlayerrivermix = new GenLayerRiverMix(100L, genlayersmooth1, genlayersmooth);
+		// Aero Client (Minecraft 1.20): 1.13's ocean temperatures, mixed into the oceans
+		GenLayer oceanTemperature = GenLayerZoom.magnify(2001L, new GenLayerAeroOceanTemp(2L), 6);
+		genlayerrivermix = new GenLayerAeroMixOceans(100L, genlayerrivermix, oceanTemperature);
 		GenLayer genlayer3 = new GenLayerVoronoiZoom(10L, genlayerrivermix);
 		genlayerrivermix.initWorldGenSeed(seed);
 		genlayer3.initWorldGenSeed(seed);
@@ -178,7 +181,8 @@ public abstract class GenLayer {
 	 */
 	protected static boolean isBiomeOceanic(int p_151618_0_) {
 		Biome biome = Biome.getBiome(p_151618_0_);
-		return biome == Biomes.OCEAN || biome == Biomes.DEEP_OCEAN || biome == Biomes.FROZEN_OCEAN;
+		return biome == Biomes.OCEAN || biome == Biomes.DEEP_OCEAN || biome == Biomes.FROZEN_OCEAN
+				|| GenLayerAeroMixOceans.isOcean(p_151618_0_); // (Aero Client: and 1.13's oceans)
 	}
 
 	/**

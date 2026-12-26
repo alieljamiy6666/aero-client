@@ -90,5 +90,8 @@ public class BiomeJungle extends Biome {
 			int i1 = rand.nextInt(16) + 8;
 			worldgenvines.generate(worldIn, rand, pos.add(k, 128, i1));
 		}
+
+		// Aero Client: bamboo groves (own random numbers, after vanilla)
+		net.minecraft.world.gen.feature.AeroBamboo.decorateJungle(worldIn, pos);
 	}
 }

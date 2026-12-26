@@ -1,0 +1,15 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:honey_bottle",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:sugar",
+        "count": 3,
+        "data": 0
+    },
+    "group": "sugar"
+}

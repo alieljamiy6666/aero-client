@@ -23,6 +23,7 @@ public class LayerLlamaDecor implements LayerRenderer<EntityLlama> {
 			new ResourceLocation("textures/entity/llama/decor/decor_green.png"),
 			new ResourceLocation("textures/entity/llama/decor/decor_red.png"),
 			new ResourceLocation("textures/entity/llama/decor/decor_black.png") };
+	private static final ResourceLocation TRADER = new ResourceLocation("textures/entity/llama/decor/trader_llama.png");
 	private final RenderLlama field_191365_b;
 	private final ModelLlama field_191366_c = new ModelLlama(0.5F);
 
@@ -32,8 +33,11 @@ public class LayerLlamaDecor implements LayerRenderer<EntityLlama> {
 
 	public void doRenderLayer(EntityLlama entitylivingbaseIn, float limbSwing, float limbSwingAmount,
 			float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
-		if (entitylivingbaseIn.func_190717_dN()) {
-			this.field_191365_b.bindTexture(field_191364_a[entitylivingbaseIn.func_190704_dO().getMetadata()]);
+		boolean carpet = entitylivingbaseIn.func_190717_dN();
+
+		if (carpet || entitylivingbaseIn.isTraderLlama()) {
+			// (Aero Client, 1.20: a trader llama without a carpet wears the trader's decor)
+			this.field_191365_b.bindTexture(carpet ? field_191364_a[entitylivingbaseIn.func_190704_dO().getMetadata()] : TRADER);
 			this.field_191366_c.setModelAttributes(this.field_191365_b.getMainModel());
 			this.field_191366_c.render(entitylivingbaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw,
 					headPitch, scale);

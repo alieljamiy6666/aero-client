@@ -491,6 +491,13 @@ public class EntityTrackerEntry {
 		} else if (this.trackedEntity instanceof EntityMinecart) {
 			EntityMinecart entityminecart = (EntityMinecart) this.trackedEntity;
 			return new SPacketSpawnObject(this.trackedEntity, 10, entityminecart.getType().getId());
+		} else if (this.trackedEntity instanceof net.minecraft.entity.item.EntityBambooRaft) {
+			// Aero Client (1.20): the bamboo raft is object 121, the chest raft 122
+			return new SPacketSpawnObject(this.trackedEntity,
+					((net.minecraft.entity.item.EntityBambooRaft) this.trackedEntity).hasChest() ? 122 : 121);
+		} else if (this.trackedEntity instanceof net.minecraft.entity.item.EntityChestBoat) {
+			// Aero Client (1.20): a chest boat is object 125 (its wood comes with its data)
+			return new SPacketSpawnObject(this.trackedEntity, 125);
 		} else if (this.trackedEntity instanceof EntityBoat) {
 			return new SPacketSpawnObject(this.trackedEntity, 1);
 		} else if (this.trackedEntity instanceof EntityXPOrb) {
@@ -499,6 +506,11 @@ public class EntityTrackerEntry {
 			Entity entity2 = ((EntityFishHook) this.trackedEntity).func_190619_l();
 			return new SPacketSpawnObject(this.trackedEntity, 90,
 					entity2 == null ? this.trackedEntity.getEntityId() : entity2.getEntityId());
+		} else if (this.trackedEntity instanceof net.minecraft.entity.projectile.EntityTrident) {
+			// Aero Client (1.20): a thrown trident is object 124
+			Entity owner = ((EntityArrow) this.trackedEntity).shootingEntity;
+			return new SPacketSpawnObject(this.trackedEntity, 124,
+					1 + (owner == null ? this.trackedEntity.getEntityId() : owner.getEntityId()));
 		} else if (this.trackedEntity instanceof EntitySpectralArrow) {
 			Entity entity1 = ((EntitySpectralArrow) this.trackedEntity).shootingEntity;
 			return new SPacketSpawnObject(this.trackedEntity, 91,
@@ -566,7 +578,9 @@ public class EntityTrackerEntry {
 			return new SPacketSpawnObject(this.trackedEntity, 78);
 		} else if (this.trackedEntity instanceof EntityItemFrame) {
 			EntityItemFrame entityitemframe = (EntityItemFrame) this.trackedEntity;
-			return new SPacketSpawnObject(this.trackedEntity, 71, entityitemframe.facingDirection.getHorizontalIndex(),
+			// Aero Client (1.20): the glow item frame is object 123
+			return new SPacketSpawnObject(this.trackedEntity,
+					this.trackedEntity instanceof net.minecraft.entity.item.EntityGlowItemFrame ? 123 : 71, entityitemframe.facingDirection.getHorizontalIndex(),
 					entityitemframe.getHangingPosition());
 		} else if (this.trackedEntity instanceof EntityLeashKnot) {
 			EntityLeashKnot entityleashknot = (EntityLeashKnot) this.trackedEntity;

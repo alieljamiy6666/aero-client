@@ -116,6 +116,9 @@ public abstract class Biome {
 	protected List<Biome.SpawnListEntry> spawnableCreatureList = Lists.<Biome.SpawnListEntry>newArrayList();
 	protected List<Biome.SpawnListEntry> spawnableWaterCreatureList = Lists.<Biome.SpawnListEntry>newArrayList();
 	protected List<Biome.SpawnListEntry> spawnableCaveCreatureList = Lists.<Biome.SpawnListEntry>newArrayList();
+	/** Aero Client (Minecraft 1.20): axolotls and tropical fish (lush caves only: 1.12 has no warm oceans). */
+	protected List<Biome.SpawnListEntry> aeroAxolotlList = Lists.<Biome.SpawnListEntry>newArrayList();
+	protected List<Biome.SpawnListEntry> aeroWaterAmbientList = Lists.<Biome.SpawnListEntry>newArrayList();
 
 	public static int getIdForBiome(Biome biome) {
 		return REGISTRY.getIDForObject(biome);
@@ -155,6 +158,9 @@ public abstract class Biome {
 		this.spawnableMonsterList.add(new Biome.SpawnListEntry(EntityEnderman.class, 10, 1, 4));
 		this.spawnableMonsterList.add(new Biome.SpawnListEntry(EntityWitch.class, 5, 1, 1));
 		this.spawnableWaterCreatureList.add(new Biome.SpawnListEntry(EntitySquid.class, 10, 4, 4));
+		// Aero Client (Minecraft 1.20): glow squids in pitch-dark water at y 30 and below
+		this.spawnableWaterCreatureList
+				.add(new Biome.SpawnListEntry(net.minecraft.entity.passive.EntityGlowSquid.class, 10, 2, 4));
 		this.spawnableCaveCreatureList.add(new Biome.SpawnListEntry(EntityBat.class, 10, 8, 8));
 	}
 
@@ -207,6 +213,12 @@ public abstract class Biome {
 		case AMBIENT:
 			return this.spawnableCaveCreatureList;
 
+		case AXOLOTLS:
+			return this.aeroAxolotlList;
+
+		case WATER_AMBIENT:
+			return this.aeroWaterAmbientList;
+
 		default:
 			return Collections.<Biome.SpawnListEntry>emptyList();
 		}
@@ -244,14 +256,27 @@ public abstract class Biome {
 	 * Gets a floating point representation of this biome's temperature
 	 */
 	public final float getFloatTemperature(BlockPos pos) {
+		float t = this.aeroTemperatureAt(pos);
+
 		if (pos.getY() > 64) {
 			float f = (float) (TEMPERATURE_NOISE.getValue((double) ((float) pos.getX() / 8.0F),
 					(double) ((float) pos.getZ() / 8.0F)) * 4.0D);
-			return this.getTemperature() - (f + (float) pos.getY() - 64.0F) * 0.05F / 30.0F;
+			return t - (f + (float) pos.getY() - 64.0F) * 0.05F / 30.0F;
 		} else {
-			return this.getTemperature();
+			return t;
 		}
 	}
+
+	/** Aero Client (Minecraft 1.20): the temperature before height (1.20's temperature modifiers). */
+	protected float aeroTemperatureAt(BlockPos pos) {
+		return this.getTemperature();
+	}
+
+	/** Aero Client (Minecraft 1.20): 1.20's water colors (tints the grey water texture) and under-water fog. */
+	public int aeroWaterColor = 4159204;
+	public int aeroWaterFogColor = 329011;
+	/** (swamps: 1.20's has_closer_water_fog) */
+	public boolean aeroCloserWaterFog;
 
 	public void decorate(World worldIn, EaglercraftRandom rand, BlockPos pos) {
 		this.theBiomeDecorator.decorate(worldIn, rand, this, pos);
@@ -405,7 +430,7 @@ public abstract class Biome {
 	}
 
 	public final int getWaterColor() {
-		return this.waterColor;
+		return this.aeroWaterColor; // Aero Client (Minecraft 1.20)
 	}
 
 	public final boolean isSnowyBiome() {
@@ -433,8 +458,9 @@ public abstract class Biome {
 				.setHeightVariation(0.1F).setTemperature(0.8F).setRainfall(0.9F).setWaterColor(14745518)));
 		registerBiome(7, "river",
 				new BiomeRiver((new Biome.BiomeProperties("River")).setBaseHeight(-0.5F).setHeightVariation(0.0F)));
+		// Aero Client (1.20): "Hell" is shown by its 1.20 name, Nether Wastes
 		registerBiome(8, "hell", new BiomeHell(
-				(new Biome.BiomeProperties("Hell")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+				(new Biome.BiomeProperties("Nether Wastes")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
 		registerBiome(9, "sky", new BiomeEnd((new Biome.BiomeProperties("The End")).setRainDisabled()));
 		registerBiome(10, "frozen_ocean", new BiomeOcean((new Biome.BiomeProperties("FrozenOcean")).setBaseHeight(-1.0F)
 				.setHeightVariation(0.1F).setTemperature(0.0F).setRainfall(0.5F).setSnowEnabled()));
@@ -585,17 +611,42 @@ public abstract class Biome {
 				new BiomeMesa(false, true,
 						(new Biome.BiomeProperties("Mesa Plateau F M")).setBaseBiome("mesa_rock").setBaseHeight(0.45F)
 								.setHeightVariation(0.3F).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+		// Aero Client (Minecraft 1.20): the new Nether biomes
+		registerBiome(170, "soul_sand_valley", new BiomeNether120(BiomeNether120.Kind.SOUL_SAND_VALLEY,
+				(new Biome.BiomeProperties("Soul Sand Valley")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+		registerBiome(171, "crimson_forest", new BiomeNether120(BiomeNether120.Kind.CRIMSON_FOREST,
+				(new Biome.BiomeProperties("Crimson Forest")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+		registerBiome(172, "warped_forest", new BiomeNether120(BiomeNether120.Kind.WARPED_FOREST,
+				(new Biome.BiomeProperties("Warped Forest")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+		registerBiome(173, "basalt_deltas", new BiomeNether120(BiomeNether120.Kind.BASALT_DELTAS,
+				(new Biome.BiomeProperties("Basalt Deltas")).setTemperature(2.0F).setRainfall(0.0F).setRainDisabled()));
+		// Aero Client (Minecraft 1.20): the underground Lush Caves biome
+		registerBiome(174, "lush_caves", new BiomeLushCaves(
+				new Biome.BiomeProperties("Lush Caves").setTemperature(0.5F).setRainfall(0.5F)));
+		Biomes120.LUSH_CAVES = Biome.getBiome(174);
+		// Aero Client (Minecraft 1.20 batch 11): the underground Dripstone Caves biome
+		registerBiome(175, "dripstone_caves", new BiomeDripstoneCaves(
+				new Biome.BiomeProperties("Dripstone Caves").setTemperature(0.8F).setRainfall(0.4F)));
+		Biomes120.DRIPSTONE_CAVES = Biome.getBiome(175);
+		// Aero Client (Minecraft 1.20 batch 11): the Deep Dark
+		registerBiome(176, "deep_dark", new BiomeDeepDark(
+				new Biome.BiomeProperties("Deep Dark").setTemperature(0.8F).setRainfall(0.4F)));
+		Biomes120.DEEP_DARK = Biome.getBiome(176);
 		registerBiome(167, "mutated_mesa_clear_rock",
 				new BiomeMesa(false, false,
 						(new Biome.BiomeProperties("Mesa Plateau M")).setBaseBiome("mesa_clear_rock")
 								.setBaseHeight(0.45F).setHeightVariation(0.3F).setTemperature(2.0F).setRainfall(0.0F)
 								.setRainDisabled()));
+		// Aero Client (Minecraft 1.20): the oceans of 1.13+ (warm, lukewarm and cold, and their deep forms)
+		AeroOceans.register();
+		AeroWaterSpawns.apply(); // (Aero Client, Minecraft 1.20: cod, salmon and drowned)
+		AeroOceans.waterColors();
 	}
 
 	/**
 	 * Registers a new biome into the registry.
 	 */
-	private static void registerBiome(int id, String name, Biome biome) {
+	static void registerBiome(int id, String name, Biome biome) {
 		REGISTRY.register(id, new ResourceLocation(name), biome);
 
 		if (biome.isMutation()) {

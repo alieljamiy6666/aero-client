@@ -37,6 +37,8 @@ public class MapStorage {
 		storageProviders.put(MapGenStructureData.class, MapGenStructureData::new);
 		storageProviders.put(VillageCollection.class, VillageCollection::new);
 		storageProviders.put(ScoreboardSaveData.class, ScoreboardSaveData::new);
+		storageProviders.put(net.minecraft.world.AeroRaids.class, net.minecraft.world.AeroRaids::new);
+		storageProviders.put(net.minecraft.world.AeroPoi.class, net.minecraft.world.AeroPoi::new);
 	}
 
 	public MapStorage(ISaveHandler saveHandlerIn) {

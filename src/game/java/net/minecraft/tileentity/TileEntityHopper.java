@@ -487,6 +487,10 @@ public class TileEntityHopper extends TileEntityLockableLoot implements IHopper,
 		BlockPos blockpos = new BlockPos(i, j, k);
 		Block block = worldIn.getBlockState(blockpos).getBlock();
 
+		if (block instanceof net.minecraft.block.BlockComposter) {
+			return ((net.minecraft.block.BlockComposter) block).hopperInventory(worldIn, blockpos);
+		}
+
 		if (block.hasTileEntity()) {
 			TileEntity tileentity = worldIn.getTileEntity(blockpos);
 
