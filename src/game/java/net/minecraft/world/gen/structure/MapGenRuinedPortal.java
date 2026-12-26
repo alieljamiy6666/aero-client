@@ -147,7 +147,7 @@ public class MapGenRuinedPortal extends MapGenStructure {
 		switch (id) {
 		case 2: case 17: case 130:
 			return DESERT;
-		case 21: case 22: case 23: case 149: case 151:
+		case 21: case 22: case 23: case 149: case 151: case 168: case 169:
 			return JUNGLE;
 		case 6: case 134: case 51:
 			return SWAMP;

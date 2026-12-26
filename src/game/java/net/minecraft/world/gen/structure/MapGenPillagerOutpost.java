@@ -129,6 +129,13 @@ public class MapGenPillagerOutpost extends MapGenStructure {
 		}
 
 		Biome b = this.worldObj.getBiomeProvider().getBiome(new BlockPos((chunkX << 4) + 8, 64, (chunkZ << 4) + 8));
+
+		if (b != null && net.minecraft.world.biome.AeroMountains.isHills(b) && Biome.getIdForBiome(b) != 13) {
+			// (batch 16: 1.20 has outposts in its mountain biomes and groves, not on the windswept hills under them)
+			return net.minecraft.world.biome.AeroMountains.beforeChunk(seed, this.generator, (chunkX << 4) + 8, (chunkZ << 4) + 8,
+					b) instanceof net.minecraft.world.biome.AeroBiomes16.BiomeMountain120;
+		}
+
 		return b != null && outpostBiome(b);
 	}
 

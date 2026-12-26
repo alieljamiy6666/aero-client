@@ -61,9 +61,8 @@ public class BiomeHills extends Biome {
 
 		// Aero Client (Minecraft 1.20): cherry groves, added after vanilla decoration
 		// so the same seed still gives the same vanilla mountains.
-		if (rand.nextInt(5) == 0) {
-			net.minecraft.world.gen.feature.WorldGenCherryTree.decorateGrove(worldIn, rand, pos);
-		}
+		// (batch 16: cherry groves are their own biome now, on the hills' plateaus; the number is still drawn)
+		rand.nextInt(5);
 	}
 
 	public void genTerrainBlocks(World worldIn, EaglercraftRandom rand, ChunkPrimer chunkPrimerIn, int x, int z,

@@ -109,7 +109,7 @@ public class MapGenAeroVillage extends MapGenStructure {
 	public static int typeForBiome(Biome b, boolean flat) {
 		int id = Biome.getIdForBiome(b);
 
-		if (id == 1) {
+		if (id == 1 || b == net.minecraft.world.biome.AeroBiomes16.MEADOW) {
 			return 0;
 		}
 
@@ -476,6 +476,11 @@ public class MapGenAeroVillage extends MapGenStructure {
 			int cx = (b0.minX + b0.maxX) / 2, cz = (b0.minZ + b0.maxZ) / 2;
 			int y = h.get(cx, cz);
 			Biome biome = world.getBiomeProvider().getBiome(new BlockPos(cx, y, cz));
+
+			if (!flat && biome != null && net.minecraft.world.biome.AeroMountains.isHills(biome)) {
+				// (batch 16: the mountain biome the hills get there, by the bare land's height: meadows have plains villages)
+				biome = net.minecraft.world.biome.AeroMountains.pick(world.getSeed(), biome, cx, cz, y - 1);
+			}
 
 			if (biome != null && typeForBiome(biome, flat) == t) {
 				Chosen c = new Chosen();

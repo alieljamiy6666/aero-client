@@ -329,6 +329,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 
 		this.biomesForGeneration = this.worldObj.getBiomeProvider().getBiomes(this.biomesForGeneration, x * 16, z * 16,
 				16, 16);
+		// Aero Client (Minecraft 1.20): 1.18's mountain biomes and cherry groves on the hills, by their height
+		net.minecraft.world.biome.AeroMountains.zone(this.worldObj.getSeed(), x, z, chunkprimer, this.biomesForGeneration);
 		this.replaceBiomeBlocks(x, z, chunkprimer, this.biomesForGeneration);
 		// Aero Client (1.20): the deepslate layer at the bottom of the world
 		net.minecraft.world.gen.feature.AeroDeepslate.convertChunk(this.worldObj.getSeed(), x, z, chunkprimer);
@@ -596,6 +598,8 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		}
 
 		biome.decorate(this.worldObj, this.rand, new BlockPos(i, 0, j));
+		// Aero Client (Minecraft 1.20): the mountain biomes' trees, flowers and grass, by each spot's biome
+		net.minecraft.world.biome.AeroBiomes16.decorateArea(this.worldObj, new BlockPos(i, 0, j));
 
 		// Aero Client (Minecraft 1.20): lush caves (moss, azaleas, cave vines and
 		// spore blossoms) under some areas. Its own random, so the rest of the

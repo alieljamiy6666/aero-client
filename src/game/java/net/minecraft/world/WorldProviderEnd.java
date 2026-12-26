@@ -18,7 +18,8 @@ public class WorldProviderEnd extends WorldProvider {
 	 * creates a new world chunk manager for WorldProvider
 	 */
 	public void createBiomeProvider() {
-		this.biomeProvider = new BiomeProviderSingle(Biomes.SKY);
+		// Aero Client (Minecraft 1.20): 1.13's End biomes (The End in the middle, four kinds on the outer islands)
+		this.biomeProvider = new net.minecraft.world.biome.BiomeProviderEnd120(this.worldObj);
 		NBTTagCompound nbttagcompound = this.worldObj.getWorldInfo().getDimensionData(DimensionType.THE_END);
 		this.dragonFightManager = this.worldObj instanceof WorldServer
 				? new DragonFightManager((WorldServer) this.worldObj, nbttagcompound.getCompoundTag("DragonFight"))

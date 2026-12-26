@@ -50,7 +50,9 @@ public final class AeroBees {
 
 		float chance;
 
-		if (biome == Biomes.PLAINS || biome == Biomes.MUTATED_PLAINS) {
+		if (biome == net.minecraft.world.biome.AeroBiomes16.MEADOW) {
+			chance = 1.0F; // (1.20's meadow trees: fancy oak and birch with bees)
+		} else if (biome == Biomes.PLAINS || biome == Biomes.MUTATED_PLAINS) {
 			chance = 0.05F;
 		} else if (biome == Biomes.MUTATED_FOREST) {
 			chance = 0.02F;

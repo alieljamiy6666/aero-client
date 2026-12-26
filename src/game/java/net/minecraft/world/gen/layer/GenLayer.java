@@ -84,6 +84,9 @@ public abstract class GenLayer {
 		// Aero Client (Minecraft 1.20): 1.13's ocean temperatures, mixed into the oceans
 		GenLayer oceanTemperature = GenLayerZoom.magnify(2001L, new GenLayerAeroOceanTemp(2L), 6);
 		genlayerrivermix = new GenLayerAeroMixOceans(100L, genlayerrivermix, oceanTemperature);
+		// Aero Client (Minecraft 1.20 batch 16): bamboo jungles, in 3 of 10 of the jungles' areas
+		GenLayer bambooRegions = GenLayerZoom.magnify(2002L, new GenLayerAeroBamboo.Regions(3L), 6);
+		genlayerrivermix = new GenLayerAeroBamboo(101L, genlayerrivermix, bambooRegions);
 		GenLayer genlayer3 = new GenLayerVoronoiZoom(10L, genlayerrivermix);
 		genlayerrivermix.initWorldGenSeed(seed);
 		genlayer3.initWorldGenSeed(seed);
