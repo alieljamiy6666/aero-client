@@ -231,6 +231,12 @@ public class RenderManager {
 		this.entityRenderMap.put(EntityFishHook.class, new RenderFish(this));
 		this.entityRenderMap.put(EntityAreaEffectCloud.class, new RenderAreaEffectCloud(this));
 		this.entityRenderMap.put(net.minecraft.entity.item.EntityCushionSeat.class, new RenderCushionSeat(this));
+		// Aero Client (Minecraft 1.20 batch 16): display entities, interaction
+		RenderDisplay display = new RenderDisplay(this);
+		this.entityRenderMap.put(net.minecraft.entity.display.EntityBlockDisplay.class, display);
+		this.entityRenderMap.put(net.minecraft.entity.display.EntityItemDisplay.class, display);
+		this.entityRenderMap.put(net.minecraft.entity.display.EntityTextDisplay.class, display);
+		this.entityRenderMap.put(net.minecraft.entity.display.EntityInteraction.class, new RenderInteraction(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityBee.class, new RenderBee(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityGlowSquid.class, new RenderGlowSquid(this));
 		this.entityRenderMap.put(net.minecraft.entity.passive.EntityCamel.class, new RenderCamel(this));

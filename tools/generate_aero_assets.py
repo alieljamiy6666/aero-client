@@ -3249,7 +3249,10 @@ def make_lang():
           "item.bambooChestRaft.name=Bamboo Raft with Chest", "entity.GlowSquid.name=Glow Squid",
           "entity.GlowItemFrame.name=Glow Item Frame", "entity.Camel.name=Camel", "entity.Sniffer.name=Sniffer",
           "entity.BambooRaft.name=Bamboo Raft", "entity.Piglin.name=Piglin", "entity.PiglinBrute.name=Piglin Brute",
-          "entity.Hoglin.name=Hoglin"]
+          "entity.Hoglin.name=Hoglin",
+          # Minecraft 1.20 batch 16 part 4: display entities, interaction, marker
+          "entity.BlockDisplay.name=Block Display", "entity.ItemDisplay.name=Item Display",
+          "entity.TextDisplay.name=Text Display", "entity.Interaction.name=Interaction", "entity.Marker.name=Marker"]
     # Minecraft 1.20 batch 6
     for w, W in (("crimson", "Crimson"), ("warped", "Warped")):
         L += ["tile.%sStem.name=%s Stem" % (w, W), "tile.stripped%sStem.name=Stripped %s Stem" % (W, W),
@@ -3428,6 +3431,9 @@ def main():
         import convert_advancements
         adv, rep = convert_advancements.convert(args.data120, path(""))
         print("1.20 advancements: %d (%d criteria by event)" % (len(adv), len(rep["events"])))
+    if args.real120:
+        import make_flattening  # 1.20 block names for block displays (batch 16 part 4)
+        make_flattening.main(args.real120)
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

@@ -417,6 +417,17 @@ public class EntityList {
 				net.minecraft.entity.passive.EntityTraderLlama::new, "TraderLlama");
 		func_191303_a(228, "trident", net.minecraft.entity.projectile.EntityTrident.class,
 				net.minecraft.entity.projectile.EntityTrident::new, "ThrownTrident");
+		// Aero Client (Minecraft 1.20 batch 16): display entities, the interaction entity and the marker
+		func_191303_a(245, "block_display", net.minecraft.entity.display.EntityBlockDisplay.class,
+				net.minecraft.entity.display.EntityBlockDisplay::new, "BlockDisplay");
+		func_191303_a(246, "item_display", net.minecraft.entity.display.EntityItemDisplay.class,
+				net.minecraft.entity.display.EntityItemDisplay::new, "ItemDisplay");
+		func_191303_a(247, "text_display", net.minecraft.entity.display.EntityTextDisplay.class,
+				net.minecraft.entity.display.EntityTextDisplay::new, "TextDisplay");
+		func_191303_a(248, "interaction", net.minecraft.entity.display.EntityInteraction.class,
+				net.minecraft.entity.display.EntityInteraction::new, "Interaction");
+		func_191303_a(249, "marker", net.minecraft.entity.display.EntityMarker.class,
+				net.minecraft.entity.display.EntityMarker::new, "Marker");
 		func_191305_a("axolotl", 16499171, 10890612);
 		func_191305_a("turtle", 15198183, 44975);
 		func_191305_a("dolphin", 2243405, 16382457);

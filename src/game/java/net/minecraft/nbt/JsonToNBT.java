@@ -47,7 +47,7 @@ public class JsonToNBT {
 		if (!this.func_193612_g()) {
 			throw this.func_193602_b("Expected key");
 		} else {
-			return this.func_193598_n() == '"' ? this.func_193595_h() : this.func_193614_i();
+			return this.func_193598_n() == '"' || this.func_193598_n() == '\'' ? this.func_193595_h() : this.func_193614_i();
 		}
 	}
 
@@ -58,7 +58,7 @@ public class JsonToNBT {
 	protected NBTBase func_193611_c() throws NBTException {
 		this.func_193607_l();
 
-		if (this.func_193598_n() == '"') {
+		if (this.func_193598_n() == '"' || this.func_193598_n() == '\'') {
 			return new NBTTagString(this.func_193595_h());
 		} else {
 			String s = this.func_193614_i();
@@ -116,6 +116,8 @@ public class JsonToNBT {
 	}
 
 	private String func_193595_h() throws NBTException {
+		// Aero Client (Minecraft 1.20): the quote it started with ends it (" or ')
+		char quote = this.field_193622_h.charAt(this.field_193623_i);
 		int i = ++this.field_193623_i;
 		StringBuilder stringbuilder = null;
 		boolean flag = false;
@@ -124,7 +126,7 @@ public class JsonToNBT {
 			char c0 = this.func_193594_o();
 
 			if (flag) {
-				if (c0 != '\\' && c0 != '"') {
+				if (c0 != '\\' && c0 != quote) {
 					throw this.func_193602_b("Invalid escape of '" + c0 + "'");
 				}
 
@@ -140,7 +142,7 @@ public class JsonToNBT {
 					continue;
 				}
 
-				if (c0 == '"') {
+				if (c0 == quote) {
 					return stringbuilder == null ? this.field_193622_h.substring(i, this.field_193623_i - 1)
 							: stringbuilder.toString();
 				}

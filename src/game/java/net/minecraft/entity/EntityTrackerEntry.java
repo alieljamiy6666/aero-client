@@ -589,6 +589,14 @@ public class EntityTrackerEntry {
 			return new SPacketSpawnObject(this.trackedEntity, 3);
 		} else if (this.trackedEntity instanceof net.minecraft.entity.item.EntityCushionSeat) {
 			return new SPacketSpawnObject(this.trackedEntity, 120); // Aero Client: cushion seat
+		} else if (this.trackedEntity instanceof net.minecraft.entity.display.EntityBlockDisplay) {
+			return new SPacketSpawnObject(this.trackedEntity, 110); // Aero Client (1.20): displays, interaction
+		} else if (this.trackedEntity instanceof net.minecraft.entity.display.EntityItemDisplay) {
+			return new SPacketSpawnObject(this.trackedEntity, 111);
+		} else if (this.trackedEntity instanceof net.minecraft.entity.display.EntityTextDisplay) {
+			return new SPacketSpawnObject(this.trackedEntity, 112);
+		} else if (this.trackedEntity instanceof net.minecraft.entity.display.EntityInteraction) {
+			return new SPacketSpawnObject(this.trackedEntity, 113);
 		} else {
 			throw new IllegalArgumentException("Don't know how to add " + this.trackedEntity.getClass() + "!");
 		}

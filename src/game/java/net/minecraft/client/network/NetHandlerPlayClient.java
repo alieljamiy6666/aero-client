@@ -541,6 +541,14 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 		} else if (packetIn.getType() == 120) {
 			// Aero Client: cushion seat (only sent by an Aero Client singleplayer/LAN world)
 			entity = new net.minecraft.entity.item.EntityCushionSeat(this.clientWorldController, d0, d1, d2);
+		} else if (packetIn.getType() >= 110 && packetIn.getType() <= 113) {
+			// Aero Client (1.20): block, item and text displays, interaction
+			int t = packetIn.getType();
+			entity = t == 110 ? new net.minecraft.entity.display.EntityBlockDisplay(this.clientWorldController)
+					: t == 111 ? new net.minecraft.entity.display.EntityItemDisplay(this.clientWorldController)
+							: t == 112 ? new net.minecraft.entity.display.EntityTextDisplay(this.clientWorldController)
+									: new net.minecraft.entity.display.EntityInteraction(this.clientWorldController);
+			entity.setPosition(d0, d1, d2);
 		}
 		
 		if(b) {
