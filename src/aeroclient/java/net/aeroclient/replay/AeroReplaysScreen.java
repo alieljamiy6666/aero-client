@@ -46,7 +46,7 @@ public class AeroReplaysScreen extends GuiScreen {
 		this.panelX = this.width / 2.0F - this.panelW / 2.0F;
 		this.panelY = Math.max(4, (this.height - this.panelH - 26) / 2.0F);
 		int x = (int) this.panelX + 10, y = (int) this.panelY, w = (int) this.panelW - 20, half = (w - 4) / 2;
-		GuiButton instant = new GuiButton(ID_INSTANT, x, y + 24, half, 20, "Watch the Last 30 s");
+		GuiButton instant = new GuiButton(ID_INSTANT, x, y + 24, half, 20, "Edit the Last 30 s");
 		instant.enabled = this.mc.player != null && ReplayRecorder.instantSeconds() >= 2;
 		this.buttonList.add(instant);
 		GuiButton rec = new GuiButton(ID_RECORD, x + half + 4, y + 24, half, 20,
@@ -58,7 +58,7 @@ public class AeroReplaysScreen extends GuiScreen {
 		for (int i = 0; i < this.rows && i + this.scroll < this.list.size(); i++) {
 			Replays.Info info = this.list.get(i + this.scroll);
 			int ry = y + 66 + i * ROW_H;
-			GuiButton watch = new GuiButton(ID_WATCH + i, x + w - 112, ry + 3, 56, 18, "Watch");
+			GuiButton watch = new GuiButton(ID_WATCH + i, x + w - 112, ry + 3, 56, 18, "Open");
 			watch.enabled = info.here();
 			this.buttonList.add(watch);
 			this.buttonList.add(new GuiButton(ID_DELETE + i, x + w - 52, ry + 3, 52, 18,
@@ -139,7 +139,7 @@ public class AeroReplaysScreen extends GuiScreen {
 		AeroPanel.draw(x, y, w, this.panelH, a);
 		this.fontRendererObj.drawStringWithShadow("Replays", x + 10, y + 8, Theme.accentLight);
 		String status = ReplayRecorder.recording() ? "Recording: " + ReplayRecorder.recordingSeconds() + " s (up to 5 min)"
-				: "F7 watches the last 30 s, F8 records";
+				: "F7 opens the last 30 s in the editor, F8 records";
 		TextUtil.drawTrimmed(this.fontRendererObj, status, x + 70, y + 8, (int) w - 80,
 				ReplayRecorder.recording() ? 0xFFFF6B6B : Theme.textFaded);
 		this.fontRendererObj.drawString("Saved replays", (int) x + 10, (int) y + 52, Theme.textFaded);

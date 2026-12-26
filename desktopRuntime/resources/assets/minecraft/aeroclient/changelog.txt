@@ -2,6 +2,14 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 3.9.0 | Replay Editor
++ The Replay Editor: the game in a box, a timeline and a side panel, like Flashback
++ Keyframes for the camera, FOV, time of day, speed and camera shake
++ Camera paths: press K, move, press K again, then play (the path shows in the world)
++ Player List, Visuals, In and Out, zoom, undo and redo
++ Export Video and Save Screenshot from the editor
+* Fair play: the free camera still only in your own worlds
+
 # 3.8.2 | More fixes
 x Turning off Bigger Text puts your own GUI scale back
 x Save as Video works in Safari (saves an MP4)

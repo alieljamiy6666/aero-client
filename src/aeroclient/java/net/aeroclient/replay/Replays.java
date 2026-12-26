@@ -72,6 +72,8 @@ public final class Replays {
 			j.put("seconds", r.length() / 20);
 			j.put("at", r.recordedAt);
 			new VFile2(FOLDER, name + ".json").setAllBytes(j.toString().getBytes(StandardCharsets.UTF_8));
+			r.savedName = name;
+			saveEdits(r);
 			AeroClient.LOGGER.info("Replay saved: " + name + " (" + r.length() / 20 + " s, " + data.length / 1024 + " KB)");
 			return name;
 		} catch (Throwable t) {
@@ -116,9 +118,32 @@ public final class Replays {
 		return out;
 	}
 
+	/** Replay Editor: keeps a saved replay's keyframes next to it (does nothing for replays that aren't saved). */
+	public static void saveEdits(Replay r) {
+		if (r == null || r.savedName == null) {
+			return;
+		}
+		try {
+			VFile2 f = new VFile2(FOLDER, r.savedName + ".aedit");
+			if (r.edits == null) {
+				f.delete();
+			} else {
+				f.setAllBytes(r.edits.getBytes(StandardCharsets.UTF_8));
+			}
+		} catch (Throwable t) {
+			AeroClient.LOGGER.error("Couldn't save the replay's edits: " + t);
+		}
+	}
+
 	public static Replay load(String name) {
 		try {
-			return Replay.read(new VFile2(FOLDER, name + ".areplay").getAllBytes());
+			Replay r = Replay.read(new VFile2(FOLDER, name + ".areplay").getAllBytes());
+			r.savedName = name;
+			VFile2 edits = new VFile2(FOLDER, name + ".aedit");
+			if (edits.exists()) {
+				r.edits = new String(edits.getAllBytes(), StandardCharsets.UTF_8);
+			}
+			return r;
 		} catch (Throwable t) {
 			AeroClient.LOGGER.error("Couldn't open the replay " + name + ": " + t);
 			return null;
@@ -128,5 +153,6 @@ public final class Replays {
 	public static void delete(String name) {
 		new VFile2(FOLDER, name + ".areplay").delete();
 		new VFile2(FOLDER, name + ".json").delete();
+		new VFile2(FOLDER, name + ".aedit").delete();
 	}
 }

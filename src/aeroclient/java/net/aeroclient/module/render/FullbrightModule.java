@@ -32,6 +32,9 @@ public class FullbrightModule extends Module {
 
 	/** The brightness the game should use, given your normal brightness setting. */
 	public static float gamma(float normal) {
+		if (net.aeroclient.replay.editor.ReplayEditor.nightVision()) {
+			return 12.0F; // Replay Editor, Visuals: Night Vision
+		}
 		if (instance == null) {
 			return normal;
 		}

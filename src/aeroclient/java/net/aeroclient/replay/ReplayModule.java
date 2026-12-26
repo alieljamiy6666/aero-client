@@ -19,13 +19,17 @@ import net.minecraft.client.gui.ScaledResolution;
 public class ReplayModule extends Module {
 
 	private final BooleanSetting instant = add(new BooleanSetting("Instant Replay",
-			"Always keep the last 30 seconds, ready to watch (F7).", true));
+			"Always keep the last 30 seconds, ready to watch and edit (F7).", true));
 	private final KeybindSetting watchKey = add(new KeybindSetting("Watch Last 30 s Key", "Watches the last 30 seconds.", 65)); // F7
 	private final KeybindSetting recordKey = add(new KeybindSetting("Record Key", "Starts or stops a recording.", 66)); // F8
 
 	public ReplayModule() {
-		super("Replays", "F7 watches the last 30 seconds, F8 records. Watch them again from the pause menu.", Category.MISC, 0);
+		super("Replays", "F7 opens the last 30 seconds in the Replay Editor, F8 records. Your replays are in the pause menu.",
+				Category.MISC, 0);
 		enabledByDefault();
+		// Replay Editor: the camera path in the world (whether or not this module is on)
+		net.aeroclient.AeroClient.EVENTS.subscribe(net.aeroclient.event.Render3DEvent.class,
+				e -> net.aeroclient.replay.editor.CameraPathDrawer.draw());
 		listen(TickEvent.class, e -> {
 			ReplayRecorder.setInstant(this.instant.isOn());
 			ReplayRecorder.tick();

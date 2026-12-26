@@ -348,6 +348,9 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
 	}
 
 	public void renderName(T entity, double x, double y, double z) {
+		if (net.aeroclient.replay.editor.ReplayEditor.hideNames()) {
+			return; // Aero Client: Replay Editor, name tags off
+		}
 		if (this.canRenderName(entity)) {
 			double d0 = entity.getDistanceSqToEntity(this.renderManager.renderViewEntity);
 			float f = entity.isSneaking() ? 32.0F : 64.0F;

@@ -701,6 +701,28 @@ public class AeroExtras {
 			+ ";")
 	public static native void setKeepAwake(boolean on);
 
+	/** Replay Editor export: like videoStart, with the quality (bits per second) too. */
+	@JSBody(params = { "fps", "bitsPerSecond" }, script = "if (window.__aeroVideoRec) { return true; } if (!window.MediaRecorder) { return false; } var canvasList = docu"
+			+ "ment.getElementsByTagName(\"canvas\"); var gameCanvas = null; var biggestArea = 0; for (var canvasIndex = 0; c"
+			+ "anvasIndex < canvasList.length; canvasIndex++) { var oneCanvas = canvasList[canvasIndex]; var canvasArea = one"
+			+ "Canvas.width * oneCanvas.height; if (canvasArea > biggestArea && oneCanvas.captureStream) { biggestArea = canv"
+			+ "asArea; gameCanvas = oneCanvas; } } if (!gameCanvas) { return false; } var videoTypes = [\"video/webm;codecs=v"
+			+ "p9\", \"video/webm;codecs=vp8\", \"video/webm\", \"video/mp4;codecs=avc1\", \"video/mp4\"]; var videoMime = \""
+			+ "\"; for (var typeIndex = 0; typeIndex < videoTypes.length; typeIndex++) { if (MediaRecorder.isTypeSupported &&"
+			+ " MediaRecorder.isTypeSupported(videoTypes[typeIndex])) { videoMime = videoTypes[typeIndex]; break; } } try { v"
+			+ "ar videoStream = gameCanvas.captureStream(fps); var videoRec = new MediaRecorder(videoStream, videoMime ? { mi"
+			+ "meType: videoMime, videoBitsPerSecond: bitsPerSecond } : {}); var videoChunks = []; videoRec.ondataavailable ="
+			+ " function (videoEvt) { if (videoEvt.data && videoEvt.data.size > 0) { videoChunks.push(videoEvt.data); } }; vi"
+			+ "deoRec.onstop = function () { var videoType = videoRec.mimeType || videoMime || \"video/webm\"; var videoBlob "
+			+ "= new Blob(videoChunks, { type: videoType.split(\";\")[0] }); var videoName = window.__aeroVideoName || \"aero"
+			+ "-replay.webm\"; if (videoType.indexOf(\"mp4\") >= 0) { videoName = videoName.replace(/\\.webm$/, \".mp4\"); } "
+			+ "var videoUrl = URL.createObjectURL(videoBlob); var videoLink = document.createElement(\"a\"); videoLink.href ="
+			+ " videoUrl; videoLink.download = videoName; document.body.appendChild(videoLink); videoLink.click(); document.b"
+			+ "ody.removeChild(videoLink); setTimeout(function () { URL.revokeObjectURL(videoUrl); }, 60000); videoStream.get"
+			+ "Tracks().forEach(function (videoTrack) { videoTrack.stop(); }); }; videoRec.start(1000); window.__aeroVideoRec"
+			+ " = videoRec; return true; } catch (videoErr) { window.__aeroVideoRec = null; return false; }")
+	public static native boolean videoStartWith(int fps, int bitsPerSecond);
+
 	/**
 	 * Replays, Save as Video: starts recording the game's picture (true if it started; the browser makes a WebM
 	 * video, nothing leaves the computer).

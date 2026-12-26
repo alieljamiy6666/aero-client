@@ -380,6 +380,12 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		if (net.aeroclient.gui.MenuPanorama.fixedFov()) {
 			return 90.0F; // Aero Client: the 360 picture's six sides need exactly 90 degrees
 		}
+		if (useFOVSetting) { // Aero Client: Replay Editor FOV (keyframes or Visuals)
+			float aeroFov = net.aeroclient.replay.editor.ReplayEditor.fov();
+			if (aeroFov > 0.0F) {
+				return aeroFov;
+			}
+		}
 		if (this.debugView) {
 			return 90.0F;
 		} else {
@@ -479,6 +485,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	 * sets up player's eye (or camera in third person mode)
 	 */
 	private void orientCamera(float partialTicks) {
+		net.aeroclient.replay.editor.ReplayEditor.orient(partialTicks); // Aero Client: Replay Editor roll and camera shake
 		Entity entity = this.mc.getRenderViewEntity();
 		float f = entity.getEyeHeight();
 		double d0 = entity.prevPosX + (entity.posX - entity.prevPosX) * (double) partialTicks;
@@ -1105,7 +1112,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					throw new ReportedException(crashreport);
 				}
 			}
-			if (!net.aeroclient.replay.AeroReplayScreen.recordingVideo()) { // (not in a replay video)
+			if (!net.aeroclient.replay.AeroReplayScreen.recordingVideo()
+					&& !net.aeroclient.replay.editor.ReplayEditor.exporting()) { // (not in a replay video)
 				net.aeroclient.toast.Toasts.render(l, i1); // Aero Client: pop-up notifications, over the game and menus
 			}
 		}

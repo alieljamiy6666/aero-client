@@ -185,6 +185,12 @@ async function replayAndPhotoTest(page, logs, name) {
   const watching = await waitForLog(logs, /Replay: watching/, 6000, before);
   await sleep(2500);
   await shot(page, `${name} 9 instant replay`);
+  // 3.9.0 Replay Editor: a camera keyframe (K), then play (Space)
+  await page.keyboard.press('k');
+  await sleep(800);
+  await page.keyboard.press('Space');
+  await sleep(2000);
+  await shot(page, `${name} 9a replay editor`);
   await page.keyboard.press('Escape');
   await sleep(1500);
   out.push(watching ? 'instant replay watched' : 'INSTANT REPLAY NOT OPENED');

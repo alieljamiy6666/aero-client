@@ -57,6 +57,10 @@ public final class ReplayViewer {
 	private static int oldView;
 	private static boolean oldHideGui;
 	private static int lastTickSeen = -1;
+	/** Replay Editor: true while the camera follows its keyframes. */
+	private static boolean pathDriving;
+	/** Who the camera follows (You and Around You): an actor's id, or -1 for you. Others only in your own worlds. */
+	private static int follow = -1;
 
 	private ReplayViewer() {
 	}
@@ -102,6 +106,8 @@ public final class ReplayViewer {
 		replay = r;
 		time = 0;
 		playing = true;
+		pathDriving = false;
+		follow = -1;
 		speed = 1.0F;
 		applied = 0;
 		lastTickSeen = -1;
@@ -147,6 +153,7 @@ public final class ReplayViewer {
 		camYaw = mc.player.rotationYaw;
 		camPitch = mc.player.rotationPitch;
 		setCamera(CAM_YOU);
+		net.aeroclient.replay.editor.ReplayEditor.begin(r);
 		net.aeroclient.AeroClient.LOGGER.info("Replay: watching " + r.length() / 20 + " s, " + r.actors.size() + " in it, "
 				+ r.blocks.size() + " block changes");
 	}
@@ -218,7 +225,8 @@ public final class ReplayViewer {
 			PhotoMode.stop();
 		}
 		camMode = mode;
-		Entity self = replay == null || replay.self() == null ? null : ghosts.get(replay.self().id);
+		pathDriving = false;
+		Entity self = followed();
 		mc.gameSettings.hideGUI = true;
 		switch (mode) {
 		case CAM_AROUND:
@@ -240,14 +248,147 @@ public final class ReplayViewer {
 		return camMode;
 	}
 
+	/** The ghost the camera follows (you, unless another was picked in your own world), or your player. */
+	private static Entity followed() {
+		Minecraft mc = Minecraft.getMinecraft();
+		Entity e = null;
+		if (replay != null) {
+			if (follow >= 0 && freeAllowed()) {
+				e = ghosts.get(follow);
+			}
+			if (e == null && replay.self() != null) {
+				e = ghosts.get(replay.self().id);
+			}
+		}
+		return e != null ? e : mc.player;
+	}
+
+	/** Replay Editor, Player List: follow this actor (your own worlds only; -1 = you). */
+	public static void setFollow(int actor) {
+		follow = actor >= 0 && freeAllowed() ? actor : -1;
+		if (replay != null && camMode != CAM_FREE) {
+			setCamera(camMode);
+		}
+	}
+
+	public static int follow() {
+		return follow;
+	}
+
+	public static boolean pathDriving() {
+		return pathDriving;
+	}
+
+	/**
+	 * Replay Editor: puts the camera where its keyframes say (x, y, z, yaw, pitch), or gives it back to the normal
+	 * camera (null). On servers the camera can't go more than 8 blocks from you or through walls, like Photo Mode.
+	 */
+	public static void drivePath(double[] pose) {
+		Minecraft mc = Minecraft.getMinecraft();
+		if (replay == null) {
+			return;
+		}
+		if (pose == null) {
+			if (pathDriving) {
+				setCamera(camMode); // back to the camera you picked
+			}
+			return;
+		}
+		if (!pathDriving) {
+			if (camMode == CAM_AROUND) {
+				PhotoMode.stop();
+			}
+			pathDriving = true;
+			mc.gameSettings.hideGUI = true;
+			mc.gameSettings.thirdPersonView = 0;
+			mc.setRenderViewEntity(camera);
+		}
+		double x = pose[0], y = pose[1], z = pose[2];
+		if (!freeAllowed()) {
+			Entity self = followed();
+			net.minecraft.util.math.Vec3d eye = new net.minecraft.util.math.Vec3d(self.posX, self.posY + self.getEyeHeight(), self.posZ);
+			net.minecraft.util.math.Vec3d p = new net.minecraft.util.math.Vec3d(x, y, z);
+			net.minecraft.util.math.Vec3d d = p.subtract(eye);
+			double len = d.lengthVector();
+			if (len > PhotoMode.MAX_DISTANCE) {
+				p = eye.add(d.scale(PhotoMode.MAX_DISTANCE / len));
+			}
+			net.minecraft.util.math.RayTraceResult hit = mc.world.rayTraceBlocks(eye, p);
+			if (hit != null && hit.hitVec != null) {
+				net.minecraft.util.math.Vec3d back = hit.hitVec.subtract(eye);
+				double l2 = back.lengthVector();
+				p = l2 > 0.3D ? eye.add(back.scale((l2 - 0.3D) / l2)) : eye;
+			}
+			x = p.xCoord;
+			y = p.yCoord;
+			z = p.zCoord;
+		}
+		camX = x;
+		camY = y;
+		camZ = z;
+		camYaw = (float) pose[3];
+		camPitch = MathHelper.clamp((float) pose[4], -90.0F, 90.0F);
+	}
+
+	/** What the camera shows right now, as x, y, z (the eye), yaw, pitch, roll: for a new camera keyframe. */
+	public static double[] currentPose() {
+		Minecraft mc = Minecraft.getMinecraft();
+		if (camMode == CAM_FREE || pathDriving) {
+			return new double[] { camX, camY, camZ, camYaw, camPitch, 0 };
+		}
+		Entity e = followed();
+		double ex = e.posX, ey = e.posY + e.getEyeHeight(), ez = e.posZ;
+		if (camMode == CAM_AROUND) {
+			float yaw = PhotoMode.yaw(), pitch = PhotoMode.pitch();
+			double lx = -MathHelper.sin(yaw * 0.017453292F) * MathHelper.cos(pitch * 0.017453292F);
+			double ly = -MathHelper.sin(pitch * 0.017453292F);
+			double lz = MathHelper.cos(yaw * 0.017453292F) * MathHelper.cos(pitch * 0.017453292F);
+			double d = PhotoMode.distance();
+			net.minecraft.util.math.RayTraceResult hit = mc.world.rayTraceBlocks(new net.minecraft.util.math.Vec3d(ex, ey, ez),
+					new net.minecraft.util.math.Vec3d(ex - lx * d, ey - ly * d, ez - lz * d));
+			if (hit != null && hit.hitVec != null) {
+				d = Math.max(0.3D, hit.hitVec.distanceTo(new net.minecraft.util.math.Vec3d(ex, ey, ez)) - 0.2D);
+			}
+			return new double[] { ex - lx * d, ey - ly * d, ez - lz * d, yaw, pitch, 0 };
+		}
+		return new double[] { ex, ey, ez, e.rotationYaw, e.rotationPitch, 0 };
+	}
+
+	/** The free camera jumps to this pose (your own worlds only). */
+	public static void setFreePose(double[] pose) {
+		if (!freeAllowed()) {
+			return;
+		}
+		camX = pose[0];
+		camY = pose[1];
+		camZ = pose[2];
+		camYaw = (float) pose[3];
+		camPitch = (float) pose[4];
+	}
+
+	/** Every actor in the replay that has a ghost: id, name, and whether it's a player. */
+	public static java.util.List<Replay.Actor> actors() {
+		java.util.List<Replay.Actor> out = new java.util.ArrayList<>();
+		if (replay != null) {
+			for (Replay.Actor a : replay.actors) {
+				if (ghosts.containsKey(a.id)) {
+					out.add(a);
+				}
+			}
+		}
+		return out;
+	}
+
 	public static void stop() {
 		Minecraft mc = Minecraft.getMinecraft();
 		if (replay == null) {
 			return;
 		}
-		if (camMode == CAM_AROUND) {
+		net.aeroclient.replay.editor.ReplayEditor.end(); // (puts the time and weather back)
+		if (camMode == CAM_AROUND && !pathDriving) {
 			PhotoMode.stop();
 		}
+		pathDriving = false;
 		for (Map.Entry<Integer, Entity> g : ghosts.entrySet()) {
 			mc.world.removeEntityFromWorld(GHOST_IDS - g.getKey());
 		}
@@ -337,6 +478,8 @@ public final class ReplayViewer {
 		}
 		Minecraft mc = Minecraft.getMinecraft();
 		if (mc.world == null || mc.player == null) { // left the world while watching: just put the view back
+			net.aeroclient.replay.editor.ReplayEditor.forget();
+			pathDriving = false;
 			replay = null;
 			ghosts.clear();
 			shown.clear();
@@ -360,14 +503,15 @@ public final class ReplayViewer {
 			}
 			applyBlocks();
 		}
+		net.aeroclient.replay.editor.ReplayEditor.frame(); // keyframes: speed, time of day, the camera path
 		int t0 = (int) time, t1 = Math.min(replay.length() - 1, t0 + 1);
 		float f = (float) (time - t0);
 		shown.clear();
 		for (Map.Entry<Integer, Entity> g : ghosts.entrySet()) {
 			State a = replay.stateOf(t0, g.getKey()), b = replay.stateOf(t1, g.getKey());
 			Entity e = g.getValue();
-			if (a == null) {
-				continue; // not around at this moment
+			if (a == null || net.aeroclient.replay.editor.ReplayEditor.actorHidden(g.getKey())) {
+				continue; // not around at this moment, or hidden in the Player List
 			}
 			if (b == null) {
 				b = a;
@@ -377,7 +521,7 @@ public final class ReplayViewer {
 			shown.add(e);
 		}
 		lastTickSeen = t0;
-		if (camMode == CAM_FREE && camera != null) {
+		if ((camMode == CAM_FREE || pathDriving) && camera != null) {
 			camera.prevPosX = camera.posX = camX;
 			camera.prevPosY = camera.posY = camY - camera.getEyeHeight();
 			camera.prevPosZ = camera.posZ = camZ;

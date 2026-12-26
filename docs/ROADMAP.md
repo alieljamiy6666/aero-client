@@ -389,4 +389,11 @@ Six batches, each tested in every browser, glitch-checked and released:
 | 5. Fun and look | 3.7.0 | #8 Photo mode (no freecam), #9 Daily challenges, #18 Seasonal events, #19 Accessibility pack, #3 Controller support | done |
 | 6. Replay | 3.8.0 | #7 Replay recorder and editor (the free camera only while watching a replay, and only in your own worlds) | done |
 
-Then a full bug hunt.
+Then a full bug hunt (3.8.1, 3.8.2: 7 bugs fixed).
+
+## Replay Editor and phones (your message: "Make the Flashback like this", "Make phones and tablets 4.00")
+
+| Version | What | Status |
+| --- | --- | --- |
+| 3.9.0 | Replay Editor in the style of the Flashback mod (our own code and look; Flashback is All Rights Reserved): the game in a box, menu bar, Players / Visuals / Keyframe panel, a timeline with Camera, FOV, Time of Day, Speed and Camera Shake keyframes, In and Out, zoom, the camera path drawn in 3D, undo, video and screenshot export, keyframes saved with replays. Fair play stays: the free camera only in your own worlds; on servers the camera stays within 8 blocks of you and can't see through walls | done |
+| 4.0.0 | Phones and tablets: touch controls (move stick, drag to look, tap and hold to use and break, buttons), the phone keyboard for text, touch menus, and a touch Replay Editor | next |

@@ -66,6 +66,8 @@ public final class Replay {
 	public String place = "", placeKey = "";
 	public int dimension;
 	public long recordedAt;
+	/** Replay Editor: the keyframes and marks (JSON), or null; and the saved replay's name, or null if not saved. */
+	public String edits, savedName;
 	public final List<Actor> actors = new ArrayList<>();
 	/** One list of states per tick. */
 	public final List<State[]> ticks = new ArrayList<>();

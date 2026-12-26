@@ -414,6 +414,11 @@ public class AeroExtras {
 		return false;
 	}
 
+	/** Replay Editor export: false (only the browser version makes videos). */
+	public static boolean videoStartWith(int fps, int bitsPerSecond) {
+		return false;
+	}
+
 	/** Replays, Save as Video: false. */
 	public static boolean videoStop(String fileName) {
 		return false;

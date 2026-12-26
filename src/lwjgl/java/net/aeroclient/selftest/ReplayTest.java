@@ -10,6 +10,8 @@ import net.aeroclient.AeroClient;
 import net.aeroclient.input.Controller;
 import net.aeroclient.module.Module;
 import net.aeroclient.replay.AeroReplayScreen;
+import net.aeroclient.replay.editor.EditProject;
+import net.aeroclient.replay.editor.ReplayEditor;
 import net.aeroclient.replay.AeroReplaysScreen;
 import net.aeroclient.replay.Replay;
 import net.aeroclient.replay.ReplayRecorder;
@@ -145,10 +147,73 @@ final class ReplayTest {
 		then(() -> expect("at the end the pillar is back", mc.world.getBlockState(pillar).getBlock() == Blocks.GOLD_BLOCK));
 		then(() -> log("SHOW Replay: free camera (your own world)"));
 		pause(16);
-		then(() -> press(6)); // Save Clip
+		// the Replay Editor: the game in a box, camera keyframes, the other tracks, undo
+		then(() -> {
+			expect("the game is drawn in the editor's box", ReplayEditor.viewport() != null);
+			ReplayEditor.seek(0);
+			ReplayViewer.setCamera(ReplayViewer.CAM_FREE);
+			ReplayViewer.setFreePose(new double[] { pillar.getX() + 6, pillar.getY() + 4, pillar.getZ() - 6, 45, 25, 0 });
+			ReplayEditor.cameraMovedByHand();
+			editor().addCameraKey();
+			ReplayEditor.seek(ReplayViewer.replay().length() * 0.7);
+			ReplayViewer.setFreePose(new double[] { pillar.getX() - 5, pillar.getY() + 6, pillar.getZ() + 5, 225, 32, 0 });
+			ReplayEditor.cameraMovedByHand();
+			editor().addCameraKey();
+			EditProject p = ReplayEditor.project();
+			p.add(EditProject.FOV, (int) (ReplayViewer.replay().length() * 0.35), new double[] { 50 });
+			p.add(EditProject.TIME, 0, new double[] { 1000 });
+			p.add(EditProject.TIME, (int) (ReplayViewer.replay().length() * 0.7), new double[] { 13000 });
+			expect("two camera keyframes", p.keys(EditProject.CAMERA).size() == 2);
+			ReplayEditor.seek(ReplayViewer.replay().length() * 0.35); // halfway along the path
+			ReplayEditor.selected = p.keys(EditProject.CAMERA).get(1);
+			editor().show(2, 0);
+		});
+		pause(10);
+		then(() -> {
+			expect("the camera follows the keyframes", ReplayViewer.pathDriving());
+			double[] pose = ReplayViewer.currentPose();
+			log("path camera at " + (int) pose[0] + ", " + (int) pose[1] + ", " + (int) pose[2] + " yaw " + (int) pose[3]);
+			expect("the camera is between its keyframes", pose[1] > pillar.getY() + 4.2 && pose[1] < pillar.getY() + 5.8);
+			expect("the FOV keyframe is used", Math.abs(ReplayEditor.fov() - 50) < 1);
+		});
+		then(() -> ReplayEditor.seek(ReplayViewer.replay().length() * 0.66)); // near the second keyframe, looking at the pillar
+		pause(6);
+		then(() -> log("SHOW Replay Editor: camera keyframes"));
+		pause(16);
+		then(() -> editor().show(0, 0));
+		pause(4);
+		then(() -> log("SHOW Replay Editor: player list"));
+		pause(16);
+		then(() -> editor().show(1, 0));
+		pause(4);
+		then(() -> log("SHOW Replay Editor: visuals"));
+		pause(16);
+		then(() -> editor().show(1, 1));
+		pause(4);
+		then(() -> log("SHOW Replay Editor: export"));
+		pause(16);
+		then(() -> {
+			editor().show(2, 0);
+			int before = ReplayEditor.project().keys(EditProject.CAMERA).size();
+			ReplayEditor.remember();
+			ReplayEditor.project().add(EditProject.CAMERA, 5, ReplayViewer.currentPose());
+			ReplayEditor.undo();
+			expect("undo takes the keyframe away", ReplayEditor.project().keys(EditProject.CAMERA).size() == before);
+			ReplayEditor.redo();
+			expect("redo puts it back", ReplayEditor.project().keys(EditProject.CAMERA).size() == before + 1);
+			ReplayEditor.undo();
+			ReplayEditor.shown = false;
+		});
+		pause(6);
+		then(() -> expect("hidden editor: the game fills the screen", ReplayEditor.viewport() == null));
+		then(() -> log("SHOW Replay Editor hidden"));
+		pause(16);
+		then(() -> ReplayEditor.shown = true);
+		pause(4);
+		then(() -> editor().saveClip()); // File, Save Clip
 		pause(10);
 		then(() -> expect("the clip was saved", Replays.list().size() == savedBefore + 1));
-		then(() -> press(8)); // Done
+		then(() -> editor().exit());
 		pause(10);
 		then(() -> {
 			expect("stopped watching", !ReplayViewer.active() && mc.getRenderViewEntity() == mc.player && !mc.gameSettings.hideGUI);
@@ -159,10 +224,15 @@ final class ReplayTest {
 			Replays.Info newest = Replays.list().get(0);
 			Replay r = Replays.load(newest.name);
 			expect("the saved clip opens", r != null && r.length() > 20 && newest.here());
+			expect("the clip's keyframes were saved with it", r != null && r.edits != null && r.edits.contains("tracks"));
 			mc.displayGuiScreen(new AeroReplayScreen(null, r, false));
 		});
 		pause(10);
-		then(() -> expect("watching the saved clip", ReplayViewer.active()));
+		then(() -> {
+			expect("watching the saved clip", ReplayViewer.active());
+			expect("its keyframes came back", ReplayEditor.project() != null
+					&& ReplayEditor.project().keys(EditProject.CAMERA).size() == 2);
+		});
 		then(() -> mc.displayGuiScreen(null));
 		pause(6);
 		then(() -> {
@@ -177,5 +247,9 @@ final class ReplayTest {
 		then(() -> log("DONE: " + SelfTest.problems + " problems"));
 		pause(20);
 		then(() -> mc.shutdown());
+	}
+
+	private static AeroReplayScreen editor() {
+		return (AeroReplayScreen) net.minecraft.client.Minecraft.getMinecraft().currentScreen;
 	}
 }

@@ -13,6 +13,43 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [3.9.0] - 2026-12-25
+
+The Replay Editor, in the style of the Flashback mod (all our own code and
+look).
+
+### Added
+- **The Replay Editor** opens with every replay (F7, or Replays in the pause
+  menu). The game shows in a box at the top left, with:
+  - a **menu bar**: File (Save Clip, Save Screenshot, Export Video, Exit),
+    Edit (Undo, Redo, Delete Keyframe, In and Out), Camera (You, Around You,
+    Free, Add Camera Keyframe, Follow the Keyframes, Camera Path), Help;
+  - a **side panel**: the **Player List** (hide or show anyone, follow
+    someone with the camera), **Visuals** (name tags, the camera path, night
+    vision, time of day, weather, FOV) and the picked **Keyframe** (go there,
+    delete, smooth / linear / hold, its value, camera roll);
+  - the **timeline**: play controls, a time ruler, the playhead to drag,
+    **In and Out** marks for what to export, zoom (scroll, = and -) and a
+    scrollbar, and five **keyframe tracks**: Camera, FOV, Time of Day,
+    Speed (timelapse and slow motion) and Camera Shake. Click a keyframe to
+    pick it, drag it to move it, double-click it to go there, right-click a
+    track (or its +) to add one. Each track can be turned off.
+- **Camera keyframes**: press K where the camera is, move the playhead and
+  the camera, press K again, then play: the camera flies along a smooth path.
+  The path is drawn in the world (not in videos).
+- **Export Video**: In to Out (or the keyframes, or the whole replay), 30 or
+  60 FPS, low, medium or high quality. The editor hides while it records.
+  WebM, or MP4 in Safari.
+- **Save Screenshot** from the editor, with only the world in it.
+- **Undo and redo** (Ctrl+Z, Ctrl+Y) for keyframe changes.
+- Keyframes are saved with your replays and come back when you open them.
+- H hides the editor; the eye button in the corner brings it back.
+
+### Fair play
+- The free camera still only flies in your own worlds. On servers the
+  camera (keyframes too) stays within 8 blocks of you and stops at walls,
+  and following other players works in your own worlds only.
+
 ## [3.8.2] - 2026-12-25
 
 More fixes from the bug hunt.
