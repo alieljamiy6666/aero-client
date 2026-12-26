@@ -130,6 +130,10 @@ public class AeroExtras {
 		return "computer|||0";
 	}
 
+	public static String safeArea() {
+		return "0,0,0,0,0";
+	}
+
 	public static void partyVolume(String name, float vol, float pan) {
 	}
 

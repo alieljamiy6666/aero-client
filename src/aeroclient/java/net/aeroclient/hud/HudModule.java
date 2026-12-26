@@ -179,6 +179,11 @@ public abstract class HudModule extends Module {
 	}
 
 	/** True while the HUD editor is open. */
+	/** True when it has something to draw right now. */
+	public final boolean showsAnything() {
+		return hasContent();
+	}
+
 	protected final boolean isEditing() {
 		return this.mc.currentScreen instanceof HudEditorScreen;
 	}

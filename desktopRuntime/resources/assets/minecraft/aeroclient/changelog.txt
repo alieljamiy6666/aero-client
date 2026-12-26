@@ -2,6 +2,16 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.2.1 | Phone fixes
+x Jump works with a quick tap (so do Use, Attack and Sneak)
+x A Close button (X) for the inventory, chests, crafting tables and furnaces on phones
+x No stray item tooltip when the inventory opens on a phone
+x Inventory search brings up the phone keyboard (and says "Tap to search")
+x The Aero menu's category tabs can be dragged sideways on phones
+x Info panels move out from under the touch buttons
+x "TPS: 20/20" moved away from the Pause button on phones
+x Touch buttons stay clear of the notch; phone wording fixes
+
 # 4.2.0 | Phones, button layout, proximity voice
 x Phones and tablets: the Start button works now (it did nothing before)
 x The phone start screen is dark, readable and fits any screen

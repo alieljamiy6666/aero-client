@@ -13,6 +13,47 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.2.1] - 2026-12-26
+
+Phone fixes: Jump, closing the inventory, and everything found by testing
+every screen on a phone.
+
+### Fixed
+- **Jump didn't work with a quick tap**: a fast tap pressed and let go
+  before the game looked, so nothing happened. Jump, Use, Attack and Sneak
+  (while flying) now hold for at least a moment, so every tap counts.
+- **No way to close the inventory on a phone**: the inventory, chests,
+  crafting tables, furnaces and the creative inventory now have a big
+  Close button (X) in the top right corner.
+- Opening the inventory on a phone showed a stray item tooltip in the
+  middle (the pretend mouse was left there). It's gone.
+- Typing in the inventory's search box on a phone never brought up the
+  keyboard. It does now, and the box says "Tap to search" instead of
+  "Search (Ctrl+F)".
+- Writing in a book and quill brings up the phone keyboard.
+- The Aero menu's category tabs ran off the right side of a phone, and
+  the ones past the edge couldn't be reached. Drag the row sideways to
+  see them all (a tap still picks one).
+- Info panels (like Held Item Info's "Bread x8" and the Item Counter) no
+  longer hide under the touch buttons: Auto Arrange moves them out of
+  the way, button labels included. On phones and tablets, panels with
+  nothing to show (no potion effects, not on a server) don't hold space.
+- Eaglercraft's "TPS: 20/20" text was under the Pause button on phones.
+  There it now sits under the FPS and coordinates on the left (just the
+  TPS line; the tiny detail lines couldn't be read on a phone).
+- Touch buttons stay clear of the notch and rounded corners.
+- Phone wording: "Tap here to open Social" (phones have no P key),
+  "Hold a world" in the world list (there's no right-click), "tap one" on
+  the emote wheel.
+
+### Tests
+- A new phone test plays the whole game as an iPhone and as a Samsung
+  phone, with quick taps like a real finger: Jump, the hotbar, Sneak,
+  View, the inventory and its X, chests, crafting tables, furnaces, the
+  creative inventory, inventory search, chat, emotes, the Aero menu,
+  pause, Options, Video Settings, Host World, leaving the world, and the
+  Singleplayer, Create World and Multiplayer menus.
+
 ## [4.2.0] - 2026-12-26
 
 Phones work, move your touch buttons, and proximity voice.

@@ -83,8 +83,10 @@ public final class HudLayout {
 			if (AeroClient.MODULES == null) {
 				return;
 			}
+			// on phones and tablets room is tight: panels showing nothing right now (no potion effects, not on a server) take none
+			boolean tight = net.aeroclient.input.TouchInput.touchMode();
 			for (Module m : AeroClient.MODULES.getModules()) {
-				if (m instanceof HudModule && m.isEnabled()) {
+				if (m instanceof HudModule && m.isEnabled() && (!tight || ((HudModule) m).hasContent())) {
 					enabled.add((HudModule) m);
 				}
 			}
@@ -93,6 +95,8 @@ public final class HudLayout {
 			if (board != null) {
 				taken.add(board);
 			}
+			// the touch buttons on phones and tablets: info panels slide out from under them
+			net.aeroclient.input.TouchControls.coveredAreas(screenW, screenH, taken);
 			// elements the player placed (or that place themselves) go first and never move
 			for (HudModule m : enabled) {
 				if (!m.isAutoArranged()) {

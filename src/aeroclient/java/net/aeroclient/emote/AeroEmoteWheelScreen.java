@@ -102,7 +102,7 @@ public class AeroEmoteWheelScreen extends GuiScreen {
 					hov ? Theme.accent : 0xFF0B1220);
 		}
 		// a line above the wheel saying how it works
-		String hint = net.aeroclient.social.Party.inParty() ? "Emotes  -  your party sees them too" : "Emotes  -  point at one and let go, or click one";
+		String hint = net.aeroclient.social.Party.inParty() ? "Emotes  -  your party sees them too" : (net.aeroclient.input.TouchInput.touchMode() ? "Emotes  -  tap one" : "Emotes  -  point at one and let go, or click one");
 		float hy = Math.max(4, this.by[0] - 18);
 		int hw = this.fontRendererObj.getStringWidth(hint);
 		RenderUtil.roundedRect(this.cx - hw / 2.0F - 8, hy - 3, hw + 16, 14, 7, Theme.withAlpha(Theme.panel, 0.9F));

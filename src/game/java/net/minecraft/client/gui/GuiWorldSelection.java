@@ -132,7 +132,7 @@ public class GuiWorldSelection extends GuiScreen {
 				this.aeroArrange();
 			} else if (button.id == 92) { // Aero Client: which folder
 				if (net.aeroclient.world.WorldListPrefs.folders().isEmpty()) {
-					net.aeroclient.toast.Toasts.info("No folders yet", "Right-click a world to put it in a folder.");
+					net.aeroclient.toast.Toasts.info("No folders yet", net.aeroclient.input.TouchInput.touchMode() ? "Hold a world to put it in a folder." : "Right-click a world to put it in a folder."); // Aero Client: phones hold
 				}
 				net.aeroclient.world.WorldListPrefs.nextFolderShown();
 				this.aeroArrange();
@@ -154,7 +154,8 @@ public class GuiWorldSelection extends GuiScreen {
 		if (this.selectionList.getSize() == 0 && this.selectionList.aeroAllCount() > 0) {
 			this.drawCenteredString(this.fontRendererObj, "No worlds match", this.width / 2, this.height / 2 - 30, 0xFFAAAAAA);
 		} else if (this.selectionList.getSize() > 0 && this.height >= 250) {
-			this.drawCenteredString(this.fontRendererObj, "Right-click a world: favorite, folder, backup", this.width / 2,
+			this.drawCenteredString(this.fontRendererObj, net.aeroclient.input.TouchInput.touchMode() ? "Hold a world: favorite, folder, backup" // Aero Client: phones
+					: "Right-click a world: favorite, folder, backup", this.width / 2,
 					this.height - 62, 0xFF707A88);
 		}
 		super.drawScreen(mouseX, mouseY, partialTicks);

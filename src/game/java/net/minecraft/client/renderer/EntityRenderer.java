@@ -1089,6 +1089,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					this.mc.currentScreen.drawScreen(j1, k1, this.mc.func_193989_ak());
 					net.aeroclient.theme.Theme.endScreen();
 					net.aeroclient.input.Controller.drawCursor(); // Aero Client: the controller's menu cursor
+					net.aeroclient.input.TouchControls.drawClose(); // Aero Client: touch screens, an X to close the inventory
 				} catch (Throwable throwable) {
 					net.aeroclient.theme.Theme.endScreen(); // Aero Client
 					CrashReport crashreport = CrashReport.makeCrashReport(throwable, "Rendering screen");

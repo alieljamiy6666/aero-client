@@ -391,6 +391,26 @@ public class AeroExtras {
 		}
 	}
 
+	// ---------------- the notch and rounded corners (iPhones and others) ----------------
+
+	@JSBody(script = "var safeProbe = window.__aeroSafeProbe; if (!safeProbe && document.body) { safeProbe = document.createElement("
+			+ "\"div\"); safeProbe.style.cssText = \"position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-e"
+			+ "vents:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-ar"
+			+ "ea-inset-left);\"; document.body.appendChild(safeProbe); window.__aeroSafeProbe = safeProbe; } if (!safeProbe)"
+			+ " { return \"0,0,0,0,0\"; } var probeStyle = window.getComputedStyle(safeProbe); return [parseFloat(probeStyle."
+			+ "paddingTop) || 0, parseFloat(probeStyle.paddingRight) || 0, parseFloat(probeStyle.paddingBottom) || 0, parseFl"
+			+ "oat(probeStyle.paddingLeft) || 0, window.innerWidth || 0].join(\",\");")
+	private static native String safeAreaImpl();
+
+	/** The screen's notch and rounded corners: "top,right,bottom,left,pageWidth" in page pixels (all 0 when none). */
+	public static String safeArea() {
+		try {
+			return safeAreaImpl();
+		} catch (Throwable t) {
+			return "0,0,0,0,0";
+		}
+	}
+
 	// ---------------- which device this is ----------------
 
 	@JSBody(script = "var userAgentText = navigator.userAgent || \"\"; var touchPointCount = navigator.maxTouchPoints || 0; var mode"

@@ -58,14 +58,19 @@ public class GuiOverlayDebug extends Gui {
 					drawFPS(2, i);
 					i += 9;
 				}
-				if (!net.aeroclient.module.hud.ServerInfoModule.replacesTpsText()) { // Aero Client: Server Info shows TPS instead
-					drawSingleplayerStats(scaledResolutionIn);
+				if (!net.aeroclient.module.hud.ServerInfoModule.replacesTpsText() && !phoneStats()) { // Aero Client: Server Info shows TPS instead
+					drawSingleplayerStats(scaledResolutionIn, -1);
 				}
 			}
 
 			if (this.mc.gameSettings.hudCoords && !net.aeroclient.module.hud.CoordinatesModule.hidesVanilla()
 					&& !net.aeroclient.module.hud.FpsModule.hidesVanilla()) { // Aero Client: Aero's FPS/Coordinates replace these lines (it would sit under the FPS box)
 				drawXYZ(2, i);
+				i += 9;
+			}
+			// Aero Client: on phones the top right corner has the touch buttons, so the TPS line goes under these
+			if (this.mc.gameSettings.hudFps && !net.aeroclient.module.hud.ServerInfoModule.replacesTpsText() && phoneStats()) {
+				drawSingleplayerStats(scaledResolutionIn, i);
 			}
 		}
 	}
@@ -81,11 +86,31 @@ public class GuiOverlayDebug extends Gui {
 				"x: " + blockpos.getX() + ", y: " + blockpos.getY() + ", z: " + blockpos.getZ(), x, y, 0xFFFFFF);
 	}
 	
-	private int drawSingleplayerStats(ScaledResolution parScaledResolution) {
+	// Aero Client: where the stats were last drawn (so info panels can keep clear of them on phones)
+	private static final float[] statsArea = new float[4];
+	private static long statsAt;
+
+	public static boolean statsShownRecently() {
+		return System.currentTimeMillis() - statsAt < 600L;
+	}
+
+	public static float[] statsArea() {
+		return statsArea.clone();
+	}
+
+	/** Aero Client: the touch buttons are in the top right corner (phones and tablets). */
+	private static boolean phoneStats() {
+		return net.aeroclient.input.TouchControls.cornerTaken();
+	}
+
+	private int drawSingleplayerStats(ScaledResolution parScaledResolution, int leftY) { // Aero Client: leftY >= 0 puts it on the left
 		if (mc.isDemo()) {
 			return 13;
 		}
-		int i = 0;
+		boolean left = leftY >= 0;
+		int top = left ? leftY - 2 : 0; // Aero Client
+		int i = top;
+		int widest = 0;
 		if (SingleplayerServerController.isWorldRunning()) {
 			long tpsAge = SingleplayerServerController.getTPSAge();
 			if (tpsAge < 20000l) {
@@ -98,12 +123,15 @@ public class GuiOverlayDebug extends Gui {
 				}
 				int l;
 				boolean first = true;
-				for (int j = 0, m = strs.size(); j < m; ++j) {
+				// Aero Client: on phones (touch buttons in the corner) just the TPS line: the tiny detail lines can't be read there
+				int shown = left ? Math.min(1, strs.size()) : strs.size();
+				for (int j = 0, m = shown; j < m; ++j) {
 					String str = strs.get(j);
 					if (!StringUtils.isAllEmpty(str)) {
 						l = (int) (this.fontRenderer.getStringWidth(str) * (!first ? 0.5f : 1.0f));
+						widest = Math.max(widest, l); // Aero Client
 						GlStateManager.pushMatrix();
-						GlStateManager.translate(parScaledResolution.getScaledWidth() - 2 - l, i + 2, 0.0f);
+						GlStateManager.translate(left ? 2 : parScaledResolution.getScaledWidth() - 2 - l, i + 2, 0.0f); // Aero Client: or on the left
 						if (!first) {
 							GlStateManager.scale(0.5f, 0.5f, 0.5f);
 						}
@@ -117,6 +145,14 @@ public class GuiOverlayDebug extends Gui {
 					first = false;
 				}
 			}
+		}
+		if (i > top) { // Aero Client
+			int w = parScaledResolution.getScaledWidth();
+			statsArea[0] = left ? 0 : w - 4 - widest;
+			statsArea[1] = top;
+			statsArea[2] = widest + 4;
+			statsArea[3] = i - top + 4;
+			statsAt = System.currentTimeMillis();
 		}
 		return i > 0 ? i + 2 : i;
 	}

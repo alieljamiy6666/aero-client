@@ -176,6 +176,10 @@ public class ClickGuiScreen extends GuiScreen implements PanelHost {
 	// the chips: where each one is (before scrolling sideways), and how far they're scrolled
 	private final float[] chipX = new float[CHIPS.length], chipW = new float[CHIPS.length];
 	private float chipScroll, chipScrollTarget, chipMax;
+	/** A chip pressed but not let go yet: dragging sideways scrolls the row (phones), letting go picks it. */
+	private int pendingChip = -1;
+	private float chipDragX, chipDragScroll;
+	private boolean chipDragged;
 
 	// scrolling and animation
 	private float scroll, scrollTarget, maxScroll;
@@ -903,6 +907,12 @@ public class ClickGuiScreen extends GuiScreen implements PanelHost {
 		return this.contentY + 4;
 	}
 
+	/** Self-test: the category chips row on screen ({y of its middle, how far it's scrolled, the selected category}). */
+	public float[] testChips() {
+		float local = chipsY() + CHIP_H / 2.0F;
+		return new float[] { this.centerY + (local - this.centerY) * this.scale, this.chipScroll, this.category.ordinal() };
+	}
+
 	private int chipAt(float mx, float my) {
 		if (my < chipsY() || my >= chipsY() + CHIP_H || mx < this.contentX + PAD - 2
 				|| mx >= this.winX + this.winW - PAD + 2) {
@@ -1453,8 +1463,10 @@ public class ClickGuiScreen extends GuiScreen implements PanelHost {
 		if (!showingPacks() && !showingThemes() && mouseButton == 0) {
 			int c = chipAt(mx, my);
 			if (c >= 0) {
-				Widgets.click(1.0F);
-				selectCategory(CHIPS[c]);
+				this.pendingChip = c; // (picked when let go, unless the row was dragged)
+				this.chipDragX = mx;
+				this.chipDragScroll = this.chipScrollTarget;
+				this.chipDragged = false;
 				return;
 			}
 		}
@@ -1558,6 +1570,17 @@ public class ClickGuiScreen extends GuiScreen implements PanelHost {
 	@Override
 	protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
 		float mx = toLocalX(mouseX), my = toLocalY(mouseY);
+		if (this.pendingChip >= 0) { // drag the chips sideways to see the rest (on phones they don't all fit)
+			float dx = mx - this.chipDragX;
+			if (Math.abs(dx) > 5.0F) {
+				this.chipDragged = true;
+			}
+			if (this.chipDragged) {
+				this.chipScrollTarget = Math.max(0.0F, Math.min(this.chipMax, this.chipDragScroll - dx));
+				this.chipScroll = this.chipScrollTarget;
+			}
+			return;
+		}
 		if (this.draggingBar) {
 			dragBar(my);
 		} else {
@@ -1567,6 +1590,14 @@ public class ClickGuiScreen extends GuiScreen implements PanelHost {
 
 	@Override
 	protected void mouseReleased(int mouseX, int mouseY, int state) {
+		if (this.pendingChip >= 0) {
+			int c = this.pendingChip;
+			this.pendingChip = -1;
+			if (!this.chipDragged && c < CHIPS.length) {
+				Widgets.click(1.0F);
+				selectCategory(CHIPS[c]);
+			}
+		}
 		this.draggingBar = false;
 		this.panel.mouseReleased();
 	}

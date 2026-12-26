@@ -33,6 +33,9 @@ public final class TouchInput {
 	private static float scrollLeft;
 	private static float pinchDist;
 
+	/** The screen last frame: when a new one opens, the pretend mouse moves away (no stray highlight or item tooltip). */
+	private static GuiScreen lastScreen;
+
 	// text boxes
 	private static GuiTextField focusedField;
 	private static GuiScreen focusedScreen;
@@ -92,6 +95,12 @@ public final class TouchInput {
 			}
 		}
 		if (touchMode) {
+			if (mc.currentScreen != lastScreen) {
+				lastScreen = mc.currentScreen;
+				if (lastScreen != null && primary < 0 && !(lastScreen instanceof TouchDirect)) {
+					mouse(-100, -100, 0, 0);
+				}
+			}
 			if (mc.currentScreen != null || mc.player == null) {
 				menuUpdate(mc);
 			}
@@ -194,6 +203,12 @@ public final class TouchInput {
 		float slop = Math.max(8.0F, mc.displayHeight / 70.0F);
 		switch (type) {
 		case 0: // a finger down
+			if (primary < 0 && TouchControls.closeHit(x / guiScale(mc), y / guiScale(mc))) {
+				primary = id; // the X in the corner: close the screen (this finger does nothing else)
+				mode = DONE;
+				TouchControls.closeScreen(mc);
+				break;
+			}
 			if (primary < 0) {
 				primary = id;
 				x0 = lastX = x;
@@ -352,7 +367,19 @@ public final class TouchInput {
 		if (s instanceof GuiChat || s instanceof GuiEditSign) {
 			return true;
 		}
+		if (net.aeroclient.module.utility.InventorySearchModule.typing(s)) { // the inventory's search box
+			return true;
+		}
+		if (s instanceof net.minecraft.client.gui.GuiScreenBook && mc.player != null) { // writing in a book and quill
+			net.minecraft.item.ItemStack held = mc.player.getHeldItemMainhand();
+			return !held.func_190926_b() && held.getItem() == net.minecraft.init.Items.WRITABLE_BOOK;
+		}
 		return focusedField != null && focusedScreen == s && focusedField.isFocused() && focusedField.getVisible();
+	}
+
+	/** Self-test: whether this frame would want the keyboard (worked out now). */
+	public static boolean wantsKeyboardNow() {
+		return touchMode && wantsKeyboard(Minecraft.getMinecraft());
 	}
 
 	/** Self-test: whether the phone keyboard would be up. */

@@ -213,6 +213,12 @@ public final class SelfTest {
 	// ---------------- the plan ----------------
 
 	private static void plan() {
+		String phone = System.getProperty("aero.phone");
+		if (phone != null && !phone.isEmpty()) { // (-Daero.phone=...: play as a phone, with touch, from the start)
+			net.lax1dude.eaglercraft.internal.AeroExtras.testDevice = phone;
+			net.aeroclient.input.TouchInput.testStart();
+			log("as a phone: " + phone);
+		}
 		Map<String, Supplier<GuiScreen>> menu = menuScreens();
 		// 1. do the buttons fit, at every size?
 		then(() -> {
@@ -350,6 +356,10 @@ public final class SelfTest {
 		}
 		if ("replay".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=replay: Batch 6, alone)
 			ReplayTest.plan();
+			return;
+		}
+		if ("phone".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=phone: playing with touch, everywhere)
+			PhoneTest.plan();
 			return;
 		}
 		if ("v42".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=v42: 4.2.0 touch layout and proximity voice)

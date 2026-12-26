@@ -239,7 +239,8 @@ public final class PartyBar {
 		}
 
 		// the "Press P to open Social" box, like the photo
-		String hint = "Press " + SocialModule.keyName() + " to open Social";
+		String hint = net.aeroclient.input.TouchInput.touchMode() ? "Tap here to open Social" // (phones have no keys)
+				: "Press " + SocialModule.keyName() + " to open Social";
 		this.w = Math.min(maxW, Math.max(bw, f.getStringWidth(hint) + 24));
 		this.hintY = parts.isEmpty() ? bottom - HINT_H : this.y - GAP - HINT_H;
 		boolean hoverHint = Widgets.inside(mouseX, mouseY, this.x, this.hintY, this.w, HINT_H);

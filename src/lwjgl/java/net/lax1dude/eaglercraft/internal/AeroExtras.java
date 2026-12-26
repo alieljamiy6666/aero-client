@@ -185,6 +185,10 @@ public class AeroExtras {
 	/** Self-test: the last volume given to each party friend ({volume, pan}). */
 	public static final java.util.Map<String, float[]> testVolumes = new java.util.HashMap<>();
 
+	public static String safeArea() {
+		return "0,0,0,0,0";
+	}
+
 	public static void partyVolume(String name, float vol, float pan) {
 		testVolumes.put(name, new float[] { vol, pan });
 	}

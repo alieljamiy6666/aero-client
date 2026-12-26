@@ -8,6 +8,7 @@ import net.aeroclient.module.Category;
 import net.aeroclient.module.Module;
 import net.aeroclient.theme.Theme;
 import net.aeroclient.util.RenderUtil;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
@@ -122,6 +123,12 @@ public class InventorySearchModule extends Module {
 		}
 		int x = boxX(guiLeft, xSize), y = boxY(guiTop);
 		boolean hover = mouseX >= x && mouseX < x + BOX_W && mouseY >= y && mouseY < y + BOX_H;
+		lastBox[0] = x;
+		lastBox[1] = y;
+		boolean touch = net.aeroclient.input.TouchInput.touchMode();
+		if (touch) { // tapping here brings up the phone keyboard
+			net.aeroclient.input.TouchInput.addRect(Minecraft.getMinecraft(), x, y, BOX_W, BOX_H);
+		}
 		int edge = focused ? Theme.accent : hover ? 0xFF4B5563 : 0xFF2E3A4B;
 		RenderUtil.roundedRect(x, y, BOX_W, BOX_H, 4.0F, edge);
 		RenderUtil.roundedRect(x + 1, y + 1, BOX_W - 2, BOX_H - 2, 3.0F, 0xF00E1218);
@@ -131,7 +138,7 @@ public class InventorySearchModule extends Module {
 			text = text.substring(1); // show the end of long searches
 		}
 		if (text.isEmpty() && !focused) {
-			font.drawString("Search (Ctrl+F)", x + 4, y + 2, 0xFF6B7280, false);
+			font.drawString(touch ? "Tap to search" : "Search (Ctrl+F)", x + 4, y + 2, 0xFF6B7280, false);
 		} else {
 			font.drawString(text, x + 4, y + 2, 0xFFE5E7EB, false);
 			if (focused && (cursorBlink++ / 20) % 2 == 0) {
@@ -185,6 +192,18 @@ public class InventorySearchModule extends Module {
 		}
 		focused = false;
 		return false;
+	}
+
+	private static final int[] lastBox = new int[2];
+
+	/** Self-test: the middle of the search box as last drawn (GUI units). */
+	public static int[] testBox() {
+		return new int[] { lastBox[0] + BOX_W / 2, lastBox[1] + BOX_H / 2 };
+	}
+
+	/** True while typing in the search box on this screen (so phones show their keyboard). */
+	public static boolean typing(GuiScreen gui) {
+		return focused && screen == gui && gui != null;
 	}
 
 	/** The screen closed. */

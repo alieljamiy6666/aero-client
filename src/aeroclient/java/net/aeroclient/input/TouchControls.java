@@ -36,7 +36,7 @@ public final class TouchControls {
 	public static int tipsLeft = 3;
 
 	private static final int JUMP = 0, SNEAK = 1, USE = 2, ATTACK = 3, PAUSE = 4, INVENTORY = 5, CHAT = 6, VIEW = 7, MODS = 8, EMOTE = 9, COUNT = 10;
-	private static final String[] TIPS = { "Jump", "Sneak", "Use", "Attack", "Pause", "Inventory", "Chat", "Camera", "Aero" };
+	private static final String[] TIPS = { "Jump", "Sneak", "Use", "Attack", "Pause", "Inventory", "Chat", "Camera", "Aero", "Emote" };
 	/** The word shown under each button. */
 	private static final String[] LABELS = { "Jump", "Sneak", "Use", "Attack", "Pause", "Items", "Chat", "View", "Mods", "Emote" };
 	private static final float[] bx = new float[COUNT], by = new float[COUNT], br = new float[COUNT];
@@ -48,6 +48,12 @@ public final class TouchControls {
 	private static float hintX, hintY;
 	private static boolean stickLeft = true;
 	private static final int[] holder = new int[COUNT];
+	/** A quick tap still holds a button this long (ms), so the game sees it (Jump didn't jump on quick taps). */
+	private static final long MIN_HOLD = 160L;
+	private static final long[] heldUntil = new long[COUNT];
+	/** The notch and rounded corners, in GUI units (top, right, bottom, left), and when they were last checked. */
+	private static float insetT, insetR, insetB, insetL;
+	private static long insetsAt;
 
 	private static final Icon JUMP_ICON = Icon.of("...#...", "..###..", ".#####.", "#######", "..###..", "..###..", "..###..");
 	private static final Icon SNEAK_ICON = Icon.of("..###..", "..###..", "..###..", "#######", ".#####.", "..###..", "...#...");
@@ -84,6 +90,52 @@ public final class TouchControls {
 	private TouchControls() {
 	}
 
+	/**
+	 * Adds the squares the buttons cover ({x, y, w, h} in GUI units) when they're
+	 * in use, so Auto Arrange slides info panels out from under them. (Also while a
+	 * menu is open, so panels don't jump about when one opens.)
+	 */
+	public static void coveredAreas(float screenW, float screenH, java.util.List<float[]> into) {
+		Minecraft mc = Minecraft.getMinecraft();
+		if (!inUse(mc)) {
+			return;
+		}
+		layout(mc);
+		if (Math.abs(screenW - sw) > 1.0F || Math.abs(screenH - sh) > 1.0F) {
+			return; // (a differently sized preview, like a thumbnail)
+		}
+		float label = labels ? 8.0F : 0.0F; // (the name under the button)
+		for (int b = 0; b < COUNT; b++) {
+			if (br[b] > 0.0F) {
+				into.add(new float[] { bx[b] - br[b] - 1.0F, by[b] - br[b] - 1.0F, br[b] * 2.0F + 2.0F, br[b] * 2.0F + 2.0F + label });
+			}
+		}
+		// Eaglercraft's singleplayer stats ("TPS: 20/20"), moved to the top left
+		if (net.minecraft.client.gui.GuiOverlayDebug.statsShownRecently()) {
+			into.add(net.minecraft.client.gui.GuiOverlayDebug.statsArea());
+		}
+	}
+
+	/** The buttons are in use (touch mode, or always on), menu open or not. */
+	private static boolean inUse(Minecraft mc) {
+		return enabled && show != 2 && mc.player != null && (show == 1 || TouchInput.touchMode());
+	}
+
+	/** True when buttons sit in the top right corner, where Eaglercraft puts its "TPS: 20/20" text (it moves left). */
+	public static boolean cornerTaken() {
+		Minecraft mc = Minecraft.getMinecraft();
+		if (!inUse(mc)) {
+			return false;
+		}
+		layout(mc);
+		for (int b = 0; b < COUNT; b++) {
+			if (br[b] > 0.0F && by[b] - br[b] < 20.0F && bx[b] + br[b] > sw - 60.0F) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** True when the buttons are showing (touch mode, playing, no menu open). */
 	public static boolean showing() {
 		Minecraft mc = Minecraft.getMinecraft();
@@ -96,12 +148,14 @@ public final class TouchControls {
 	private static void layout(Minecraft mc) {
 		sw = mc.scaledResolution.getScaledWidth();
 		sh = mc.scaledResolution.getScaledHeight();
+		readInsets();
+		float it = insetT, ir = insetR, ib = insetB, il = insetL;
 		s = Math.max(14.0F, Math.min(34.0F, sh * 0.11F)) * size;
 		float m = s * 0.45F, gap = s * 0.25F;
 		// jump at the bottom right, use above it, attack to its left, sneak beside jump (or above attack if the hotbar's in the way)
 		br[JUMP] = s * 1.05F;
-		bx[JUMP] = sw - m - br[JUMP];
-		by[JUMP] = sh - m - br[JUMP] - 4;
+		bx[JUMP] = sw - m - br[JUMP] - ir; // (clear of the notch and rounded corners)
+		by[JUMP] = sh - m - br[JUMP] - 4 - ib;
 		br[USE] = s * 0.85F;
 		bx[USE] = bx[JUMP];
 		by[USE] = by[JUMP] - br[JUMP] - gap - br[USE];
@@ -111,22 +165,22 @@ public final class TouchControls {
 		br[SNEAK] = s * 0.8F;
 		bx[SNEAK] = bx[JUMP] - br[JUMP] - gap - br[SNEAK];
 		by[SNEAK] = by[JUMP] + br[JUMP] - br[SNEAK];
-		if (bx[SNEAK] - br[SNEAK] < sw / 2 + 95) { // beside the hotbar there's no room
+		if (bx[SNEAK] - br[SNEAK] < sw / 2 + 95 || by[SNEAK] + br[SNEAK] > sh - 23 && bx[SNEAK] - br[SNEAK] < sw / 2 + 95) { // beside the hotbar there's no room
 			bx[SNEAK] = bx[ATTACK] - br[ATTACK] - gap - br[SNEAK];
 			by[SNEAK] = by[ATTACK] + br[ATTACK] * 0.6F;
 		}
 		// the small buttons along the top right
 		int[] top = { PAUSE, INVENTORY, CHAT, VIEW, EMOTE, MODS };
 		// (smaller if the row wouldn't fit across a narrow screen)
-		float r = Math.min(s * 0.5F, (sw - 4 - m * 0.6F - (top.length - 1) * gap * 0.8F) / (top.length * 2.0F));
+		float r = Math.min(s * 0.5F, (sw - 4 - il - ir - m * 0.6F - (top.length - 1) * gap * 0.8F) / (top.length * 2.0F));
 		for (int i = 0; i < top.length; i++) {
 			br[top[i]] = r;
-			bx[top[i]] = sw - m * 0.6F - r - i * (r * 2 + gap * 0.8F);
-			by[top[i]] = m * 0.6F + r;
+			bx[top[i]] = sw - m * 0.6F - r - ir - i * (r * 2 + gap * 0.8F);
+			by[top[i]] = m * 0.6F + r + it;
 		}
 		stickR = s * 1.25F;
-		hintX = stickR + s * 0.6F;
-		hintY = sh - stickR - s * 0.6F;
+		hintX = stickR + s * 0.6F + il;
+		hintY = sh - stickR - s * 0.6F - ib;
 		// your own layout (Edit Button Layout)
 		for (int b = 0; b < PARTS; b++) {
 			float[] c = custom[b];
@@ -145,6 +199,77 @@ public final class TouchControls {
 			}
 		}
 		stickLeft = hintX < sw / 2;
+	}
+
+	/** The notch and rounded corners (iPhones held sideways), checked every second (they move when you turn it). */
+	private static void readInsets() {
+		long now = System.currentTimeMillis();
+		if (now - insetsAt < 1000L) {
+			return;
+		}
+		insetsAt = now;
+		try {
+			String[] v = net.lax1dude.eaglercraft.internal.AeroExtras.safeArea().split(",");
+			float pageW = Float.parseFloat(v[4]);
+			float k = pageW > 0 ? sw / pageW : 0; // GUI units for each page pixel
+			insetT = Math.min(sh * 0.2F, Float.parseFloat(v[0]) * k);
+			insetR = Math.min(sw * 0.2F, Float.parseFloat(v[1]) * k);
+			insetB = Math.min(sh * 0.2F, Float.parseFloat(v[2]) * k);
+			insetL = Math.min(sw * 0.2F, Float.parseFloat(v[3]) * k);
+		} catch (RuntimeException e) {
+			insetT = insetR = insetB = insetL = 0;
+		}
+	}
+
+	// ---------------- the close button (touch screens have no E or Esc key) ----------------
+
+	private static float closeX, closeY, closeR;
+
+	/** Screens you can't leave without a key: the inventory, chests and the like (chat has its own Exit Chat button). */
+	private static boolean closeable(net.minecraft.client.gui.GuiScreen s) {
+		return s instanceof net.minecraft.client.gui.inventory.GuiContainer;
+	}
+
+	private static boolean closeShown(Minecraft mc) {
+		return enabled && show != 2 && TouchInput.touchMode() && mc.player != null && closeable(mc.currentScreen);
+	}
+
+	/** Draws a big X in the top right corner of those screens (after the screen). */
+	public static void drawClose() {
+		Minecraft mc = Minecraft.getMinecraft();
+		if (!closeShown(mc)) {
+			return;
+		}
+		layout(mc);
+		closeR = Math.max(11.0F, s * 0.55F);
+		closeX = sw - closeR - 6 - insetR;
+		closeY = closeR + 6 + insetT;
+		GlStateManager.disableDepth();
+		GlStateManager.enableBlend();
+		RenderUtil.circle(closeX, closeY, closeR + 1, 0x99FFFFFF);
+		RenderUtil.circle(closeX, closeY, closeR, 0xE6101318);
+		PixelIcons.CLOSE.drawCentered(closeX, closeY, Math.max(1.0F, (float) Math.floor(closeR / 6.0F)), 0xFFFFFFFF);
+		label(mc, "Close", closeX, closeY + closeR + 2, 0xFFFFFFFF, 0.7F, true);
+		GlStateManager.enableDepth();
+	}
+
+	/** True if a tap here (GUI units) is on the close button. */
+	public static boolean closeHit(float x, float y) {
+		Minecraft mc = Minecraft.getMinecraft();
+		if (!closeShown(mc) || closeR <= 0) {
+			return false;
+		}
+		float dx = x - closeX, dy = y - closeY, r = closeR * 1.3F;
+		return dx * dx + dy * dy <= r * r;
+	}
+
+	/** Closes the screen like E or Esc would. */
+	public static void closeScreen(Minecraft mc) {
+		if (mc.currentScreen instanceof net.minecraft.client.gui.inventory.GuiContainer && mc.player != null) {
+			mc.player.closeScreen(); // (anything held on the finger goes back, like pressing E)
+		} else {
+			mc.displayGuiScreen(null);
+		}
 	}
 
 	// ---------------- your own layout ----------------
@@ -265,6 +390,7 @@ public final class TouchControls {
 					role[f] = BUTTON;
 					which[f] = b;
 					holder[b] = id;
+					heldUntil[b] = System.currentTimeMillis() + MIN_HOLD;
 					press(mc, b);
 					return;
 				}
@@ -465,12 +591,17 @@ public final class TouchControls {
 		}
 		sprinting = full && now - stickFullSince > 200L;
 		boolean flying = mc.player != null && mc.player.capabilities.isFlying;
-		state(mc.gameSettings.keyBindJump, holder[JUMP] >= 0);
-		state(mc.gameSettings.keyBindSneak, flying ? holder[SNEAK] >= 0 : sneakOn);
-		state(mc.gameSettings.keyBindUseItem, holder[USE] >= 0);
-		state(mc.gameSettings.keyBindAttack, holder[ATTACK] >= 0 || mining);
+		state(mc.gameSettings.keyBindJump, held(JUMP, now));
+		state(mc.gameSettings.keyBindSneak, flying ? held(SNEAK, now) : sneakOn);
+		state(mc.gameSettings.keyBindUseItem, held(USE, now));
+		state(mc.gameSettings.keyBindAttack, held(ATTACK, now) || mining);
 		state(mc.gameSettings.keyBindSprint, sprinting);
 		keysHeld = true;
+	}
+
+	/** A button is held: a finger is on it, or it was tapped a moment ago (a quick tap must last a game tick or two). */
+	private static boolean held(int b, long now) {
+		return holder[b] >= 0 || now < heldUntil[b];
 	}
 
 	/** Lets go of everything (a menu opened, or the mouse is back). */
@@ -481,6 +612,7 @@ public final class TouchControls {
 		}
 		for (int i = 0; i < COUNT; i++) {
 			holder[i] = -1;
+			heldUntil[i] = 0;
 		}
 		stickOn = mining = sprinting = false;
 		stickVX = stickVY = 0;
@@ -653,6 +785,11 @@ public final class TouchControls {
 			}
 		}
 		return null;
+	}
+
+	/** Self-test: where the close X is ({x, y, radius} in GUI units; radius 0 when it isn't showing). */
+	public static float[] closeSpot() {
+		return new float[] { closeX, closeY, closeShown(Minecraft.getMinecraft()) ? closeR : 0 };
 	}
 
 	/** Self-test: whether sneak is toggled on. */
