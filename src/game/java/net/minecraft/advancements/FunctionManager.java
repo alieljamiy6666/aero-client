@@ -146,6 +146,46 @@ public class FunctionManager implements ITickable {
 	 * custom functions when the resource pack is added to the client
 	 */
 	private void func_193061_h() {
+		// Aero Client (Minecraft 1.20 batch 17): the world's own functions (data/functions/<namespace>/<path>.mcfunction),
+		// for /function and /schedule
+		if (this.field_193068_b != null) {
+			try {
+				String base = this.field_193068_b.getPath();
+
+				for (VFile2 file1 : this.field_193068_b.listFiles(true)) {
+					String path = file1.getPath();
+
+					if (!path.endsWith(".mcfunction") || !path.startsWith(base)) {
+						continue;
+					}
+
+					String rel = path.substring(base.length());
+
+					while (rel.startsWith("/")) {
+						rel = rel.substring(1);
+					}
+
+					String[] astring = rel.substring(0, rel.length() - ".mcfunction".length()).split("/", 2);
+
+					if (astring.length == 2) {
+						ResourceLocation resourcelocation = new ResourceLocation(astring[0], astring[1]);
+
+						try {
+							this.field_193070_d.put(resourcelocation,
+									FunctionObject.func_193527_a(this, java.util.Arrays.asList(file1.getAllLines())));
+						} catch (Throwable throwable) {
+							field_193067_a.error("Couldn't read custom function " + resourcelocation + " from " + file1, throwable);
+						}
+					}
+				}
+			} catch (Throwable t) {
+				field_193067_a.error("Couldn't list the world's functions", t);
+			}
+
+			if (!this.field_193070_d.isEmpty()) {
+				field_193067_a.info("Loaded " + this.field_193070_d.size() + " custom command functions");
+			}
+		}
 //        if (this.field_193068_b != null)
 //        {
 //            for (VFile2 file1 : field_193068_b.listFilesToArrayEndsWith(true, "mcfunction"))

@@ -57,6 +57,11 @@ public final class AeroFlattening {
 		return table;
 	}
 
+	/** A 1.20 block name's entry: {1.12 name, its JSONObject of properties}, or null if it's the same here. */
+	public static Object[] lookup(String name120) {
+		return table().get(name120.startsWith("minecraft:") ? name120.substring(10) : name120);
+	}
+
 	/** A 1.20 block state compound {Name, Properties} as a block state here (air if unknown). */
 	public static IBlockState state(NBTTagCompound tag) {
 		String name = tag.getString("Name");

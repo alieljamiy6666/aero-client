@@ -181,9 +181,12 @@ public class MapGenRuinedPortal extends MapGenStructure {
 		return kindAt(this.worldObj, chunkX, chunkZ, this.scramble, this.nether) >= 0;
 	}
 
+	/** Aero Client (batch 17): the kind /place structure asks for (1.20 places it whatever the biome), -1 for none. */
+	public static int aeroForcedKind = -1;
+
 	protected StructureStart getStructureStart(int chunkX, int chunkZ) {
 		return new Start(this.worldObj, this, startRandom(this.worldObj.getSeed(), chunkX, chunkZ, this.scramble), chunkX,
-				chunkZ, kindAt(this.worldObj, chunkX, chunkZ, this.scramble, this.nether));
+				chunkZ, aeroForcedKind >= 0 ? aeroForcedKind : kindAt(this.worldObj, chunkX, chunkZ, this.scramble, this.nether));
 	}
 
 	public BlockPos getClosestStrongholdPos(World worldIn, BlockPos pos, boolean findUnexplored) {

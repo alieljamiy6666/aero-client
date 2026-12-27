@@ -453,11 +453,16 @@ public class MapGenAeroVillage extends MapGenStructure {
 	 * in a weighted random order, the first whose start (a random town
 	 * centre, turned at random) has its biome at the town centre.
 	 */
+	/** Aero Client (batch 17): the type /place structure asks for (1.20 places it whatever the biome), -1 for none. */
+	public static int aeroForcedType = -1;
+
 	static Chosen chooseStart(World world, int chunkX, int chunkZ, EaglercraftRandom rand, Heights h, boolean flat) {
 		List<Integer> types = new ArrayList<Integer>();
 
 		for (int i = 0; i < TYPES.length; ++i) {
-			types.add(Integer.valueOf(i));
+			if (aeroForcedType < 0 || aeroForcedType == i) {
+				types.add(Integer.valueOf(i));
+			}
 		}
 
 		while (!types.isEmpty()) {
@@ -482,7 +487,7 @@ public class MapGenAeroVillage extends MapGenStructure {
 				biome = net.minecraft.world.biome.AeroMountains.pick(world.getSeed(), biome, cx, cz, y - 1);
 			}
 
-			if (biome != null && typeForBiome(biome, flat) == t) {
+			if (aeroForcedType == t || biome != null && typeForBiome(biome, flat) == t) {
 				Chosen c = new Chosen();
 				c.type = t;
 				c.element = first;

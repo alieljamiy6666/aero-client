@@ -37,6 +37,12 @@ public class CommandExecuteAt extends CommandBase {
 	 * Callback for when the command is executed
 	 */
 	public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+		if (args.length > 0 && aeroIs113(args[0])) {
+			// Aero Client (Minecraft 1.20 batch 17): 1.13's /execute
+			AeroExecute.run(server, sender, args);
+			return;
+		}
+
 		if (args.length < 5) {
 			throw new WrongUsageException("commands.execute.usage", new Object[0]);
 		} else {
@@ -93,7 +99,15 @@ public class CommandExecuteAt extends CommandBase {
 	public List<String> getTabCompletionOptions(MinecraftServer server, ICommandSender sender, String[] args,
 			@Nullable BlockPos pos) {
 		if (args.length == 1) {
-			return getListOfStringsMatchingLastWord(args, server.getAllUsernames());
+			// Aero Client (Minecraft 1.20 batch 17): 1.13's words too
+			List<String> l = new java.util.ArrayList<String>(java.util.Arrays.asList("align", "anchored", "as", "at", "facing", "if", "in",
+					"positioned", "rotated", "run", "store", "summon", "unless"));
+			java.util.Collections.addAll(l, server.getAllUsernames());
+			return getListOfStringsMatchingLastWord(args, l);
+		} else if (aeroIs113(args[0])) {
+			return getListOfStringsMatchingLastWord(args, new String[] { "align", "anchored", "as", "at", "facing", "if", "in", "positioned",
+					"rotated", "run", "store", "summon", "unless", "block", "blocks", "entity", "score", "data", "dimension", "loaded", "biome",
+					"result", "success", "storage", "bossbar", "eyes", "feet", "minecraft:overworld", "minecraft:the_nether", "minecraft:the_end" });
 		} else if (args.length > 1 && args.length <= 4) {
 			return getTabCompletionCoordinate(args, 1, pos);
 		} else if (args.length > 5 && args.length <= 8 && "detect".equals(args[4])) {
@@ -109,6 +123,11 @@ public class CommandExecuteAt extends CommandBase {
 	 * Return whether the specified command parameter index is a username parameter.
 	 */
 	public boolean isUsernameIndex(String[] args, int index) {
-		return index == 0;
+		return index == 0 && !(args.length > 0 && aeroIs113(args[0]));
+	}
+
+	/** Whether these are 1.13's /execute words (as, at, if, run...) rather than 1.12's (execute @e ~ ~ ~ ...). */
+	public static boolean aeroIs113(String first) {
+		return AeroExecute.is113(first);
 	}
 }

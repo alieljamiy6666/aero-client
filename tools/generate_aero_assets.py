@@ -582,6 +582,32 @@ BATCH16_ITEM_TEXTURES = ["light_%02d" % _i for _i in range(16)] + ["leather_hors
 BATCH16_OTHER_TEXTURES = ["entity/shulker/shulker", "entity/piglin/zombified_piglin"]
 # batch 17: 1.20's trade screen
 BATCH17_OTHER_TEXTURES = ["gui/container/villager2"]
+
+# batch 17 (part 2): usage lines of 1.13+'s commands, and what this version can't do
+COMMAND_LANG_117 = [
+    "commands.execute.usage=/execute <as|at|positioned|rotated|facing|align|anchored|in|summon|if|unless|store|run> ... OR /execute <entity> <x> <y> <z> <command>",
+    "commands.data.usage=/data <get|merge|modify|remove> <block <pos>|entity <target>|storage <id>> [path] ...",
+    "commands.tag.usage=/tag <targets> <add|remove|list> [name]",
+    "commands.team.usage=/team <add|remove|empty|join|leave|list|modify> ...",
+    "commands.bossbar.usage=/bossbar <add|get|list|remove|set> ...",
+    "commands.schedule.usage=/schedule <function <function> <time> [append|replace]|clear <function>>",
+    "commands.forceload.usage=/forceload <add|remove|query> [<from>] [<to>] OR /forceload remove all",
+    "commands.item.usage=/item replace <block <pos>|entity <targets>> <slot> <with <item> [count]|from <block <pos>|entity <source>> <slot>>",
+    "commands.loot.usage=/loot <give <players>|insert <pos>|spawn <pos>|replace ...> <loot <table>|fish <table> <pos>|kill <target>|mine <pos>> [tool]",
+    "commands.attribute.usage=/attribute <target> <attribute> <get [scale]|base get [scale]|base set <value>|modifier ...>",
+    "commands.damage.usage=/damage <target> <amount> [<damageType> [by <entity> [from <cause>]]]",
+    "commands.ride.usage=/ride <target> <mount <vehicle>|dismount>",
+    "commands.place.usage=/place <feature|structure|template> <id> [pos]",
+    "commands.fillbiome.usage=/fillbiome <from> <to> <biome> [replace <filter>]",
+    "commands.spectate.usage=/spectate [<target>] [<player>]",
+    "commands.teammsg.usage=/teammsg <message>",
+    "commands.experience.usage=/experience <add|set|query> <targets> [amount] [points|levels]",
+    "aero.commands.predicate.unsupported=Predicates come from data packs, which this version doesn't have",
+    "aero.commands.biometag.unsupported=Biome tags like %s aren't in this version",
+    "aero.commands.item.modify.unsupported=Item modifiers come from data packs, which this version doesn't have",
+    "aero.commands.loot.unknown=Unknown loot table %s",
+    "aero.commands.place.unsupported=%s can't be placed with /place in this version",
+]
 BATCH11_OTHER_TEXTURES = ["entity/bell/bell_body", "gui/container/stonecutter", "gui/container/grindstone",
                           "gui/container/loom", "gui/container/cartography_table"]
 BATCH9_OTHER_TEXTURES += ["entity/frog/temperate_frog", "entity/frog/warm_frog", "entity/frog/cold_frog",
@@ -3377,6 +3403,17 @@ def make_lang():
         L += ["%s=%s" % (k, v.replace("\n", " ")) for k, v in sorted(lang120.items()) if k.startswith("advancements.")]
         # batch 17: the trade screen (level names, "Trades", restocking)
         L += ["%s=%s" % (k, v) for k, v in sorted(lang120.items()) if k.startswith("merchant.")]
+        # batch 17 (part 2): 1.13+'s command messages, the ones 1.12 doesn't have (its own keep their meaning)
+        with open(path("lang/en_us.lang"), encoding="utf-8") as f:
+            old112 = f.read()
+        if BEGIN in old112:
+            old112 = old112[:old112.index(BEGIN)]
+        have = set(line.split("=", 1)[0] for line in old112.splitlines() if "=" in line)
+        have |= set(line.split("=", 1)[0] for line in L if "=" in line)
+        prefixes = ("commands.", "argument.", "arguments.", "chat.type.team.", "team.", "slot.")
+        L += ["%s=%s" % (k, v.replace("\n", " ")) for k, v in sorted(lang120.items())
+              if k.startswith(prefixes) and k not in have]
+    L += COMMAND_LANG_117
     p = path("lang/en_us.lang")
     with open(p, encoding="utf-8") as f:
         text = f.read()
@@ -3440,6 +3477,9 @@ def main():
     if args.real120:
         import make_flattening  # 1.20 block names for block displays (batch 16 part 4)
         make_flattening.main(args.real120)
+        if os.path.isdir(os.path.join(args.data120, "tags")):
+            import make_command_names  # 1.20 names, tags and properties for commands (batch 17 part 2)
+            make_command_names.main(args.real120, args.data120)
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

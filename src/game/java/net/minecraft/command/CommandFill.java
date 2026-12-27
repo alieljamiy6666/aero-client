@@ -42,6 +42,12 @@ public class CommandFill extends CommandBase {
 	 * Callback for when the command is executed
 	 */
 	public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+		// Aero Client (Minecraft 1.20 batch 17): 1.13's "replace <block predicate>" and block{nbt}
+		String aeroFilter = AeroCommandSyntax.marked(args, "filter");
+		String aeroNbt = AeroCommandSyntax.marked(args, "nbt");
+		args = AeroCommandSyntax.unmarked(args);
+		AeroCommandSyntax.BlockTest aeroTest = aeroFilter == null ? null : AeroCommandSyntax.blockPredicate(aeroFilter);
+
 		if (args.length < 7) {
 			throw new WrongUsageException("commands.fill.usage", new Object[0]);
 		} else {
@@ -82,7 +88,10 @@ public class CommandFill extends CommandBase {
 				NBTTagCompound nbttagcompound = new NBTTagCompound();
 				boolean flag = false;
 
-				if (args.length >= 10 && block.hasTileEntity()) {
+				if (aeroNbt != null && block.hasTileEntity()) {
+					nbttagcompound = AeroCommandSyntax.parseNbt(aeroNbt);
+					flag = true;
+				} else if (args.length >= 10 && block.hasTileEntity() && aeroTest == null) {
 					String s = buildString(args, 9);
 
 					try {
@@ -108,6 +117,10 @@ public class CommandFill extends CommandBase {
 										world.destroyBlock(blockpos4, true);
 									} else if ("keep".equals(args[8])) {
 										if (!world.isAirBlock(blockpos4)) {
+											continue;
+										}
+									} else if ("replace".equals(args[8]) && aeroTest != null) {
+										if (!aeroTest.test(world.getBlockState(blockpos4), world.getTileEntity(blockpos4))) {
 											continue;
 										}
 									} else if ("replace".equals(args[8]) && !block.hasTileEntity() && args.length > 9) {

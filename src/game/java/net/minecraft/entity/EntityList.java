@@ -586,6 +586,21 @@ public class EntityList {
 			return "illusion_illager";
 		case "tnt":
 			return "tnt";
+		// (1.13's renames)
+		case "end_crystal":
+			return "ender_crystal";
+		case "evoker_fangs":
+			return "evocation_fangs";
+		case "experience_orb":
+			return "xp_orb";
+		case "experience_bottle":
+			return "xp_bottle";
+		case "eye_of_ender":
+			return "eye_of_ender_signal";
+		case "firework_rocket":
+			return "fireworks_rocket";
+		case "command_block_minecart":
+			return "commandblock_minecart";
 		default:
 			return name;
 		}

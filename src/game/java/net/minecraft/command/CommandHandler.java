@@ -36,10 +36,24 @@ public abstract class CommandHandler implements ICommandManager {
 		}
 
 		String[] astring = rawCommand.split(" ");
+		int i = 0;
+
+		try {
+			astring = AeroCommandSyntax.preprocess(sender, astring);
+		} catch (CommandException commandexception) {
+			TextComponentTranslation textcomponenttranslation = new TextComponentTranslation(
+					commandexception.getMessage(), commandexception.getErrorObjects());
+			textcomponenttranslation.getStyle().setColor(TextFormatting.RED);
+			sender.addChatMessage(textcomponenttranslation);
+			sender.setCommandStat(CommandResultStats.Type.SUCCESS_COUNT, 0);
+			return 0;
+		} catch (RuntimeException e) {
+			LOGGER.warn("Couldn't read command: " + rawCommand, e);
+		}
+
 		String s = astring[0];
 		astring = dropFirstString(astring);
 		ICommand icommand = this.commandMap.get(s);
-		int i = 0;
 
 		try {
 			int j = this.getUsernameIndex(icommand, astring);
@@ -97,6 +111,8 @@ public abstract class CommandHandler implements ICommandManager {
 		try {
 			command.execute(this.getServer(), sender, args);
 			return true;
+		} catch (AeroSilentFailure aeroSilent) {
+			return false;
 		} catch (WrongUsageException wrongusageexception) {
 			TextComponentTranslation textcomponenttranslation2 = new TextComponentTranslation("commands.generic.usage",
 					new Object[] { new TextComponentTranslation(wrongusageexception.getMessage(),

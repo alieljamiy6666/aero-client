@@ -15,6 +15,11 @@ public class GuiBossOverlay extends Gui {
 	private final Map<EaglercraftUUID, BossInfoClient> mapBossInfos = Maps
 			.<EaglercraftUUID, BossInfoClient>newLinkedHashMap();
 
+	/** Aero Client (Minecraft 1.20 batch 17): how many boss bars are shown (for the tests). */
+	public int aeroCount() {
+		return this.mapBossInfos.size();
+	}
+
 	public GuiBossOverlay(Minecraft clientIn) {
 		this.client = clientIn;
 	}

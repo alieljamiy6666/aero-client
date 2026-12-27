@@ -44,6 +44,11 @@ public class ChunkGeneratorEnd implements IChunkGenerator {
 	private final boolean mapFeaturesEnabled;
 	private final BlockPos field_191061_n;
 	private final MapGenEndCity endCityGen = new MapGenEndCity(this);
+
+	/** Aero Client (Minecraft 1.20 batch 17): the end cities, for /place structure. */
+	public MapGenEndCity aeroEndCities() {
+		return this.endCityGen;
+	}
 	private final NoiseGeneratorSimplex islandNoise;
 	private double[] buffer;
 

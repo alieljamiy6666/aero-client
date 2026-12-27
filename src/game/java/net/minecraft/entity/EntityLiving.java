@@ -517,6 +517,12 @@ public abstract class EntityLiving extends EntityLivingBase {
 		return null;
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 17): the loot table this mob drops from, for /loot kill. */
+	@Nullable
+	public ResourceLocation aeroLootTable() {
+		return this.deathLootTable != null ? this.deathLootTable : this.getLootTable();
+	}
+
 	/**
 	 * drops the loot of this entity upon death
 	 */

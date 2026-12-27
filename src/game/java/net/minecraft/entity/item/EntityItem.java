@@ -20,7 +20,6 @@ import net.minecraft.util.datafix.FixTypes;
 import net.minecraft.util.datafix.walkers.ItemStackData;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -387,8 +386,9 @@ public class EntityItem extends Entity {
 	 * Get the name of this object. For players this returns their username
 	 */
 	public String getName() {
-		return this.hasCustomName() ? this.getCustomNameTag()
-				: I18n.translateToLocal("item." + this.getEntityItem().getUnlocalizedName());
+		// Aero Client (1.13): an item on the ground is called by its item's name ("Killed Rotten Flesh"), not
+		// 1.12's untranslated "item.item.rottenFlesh"
+		return this.hasCustomName() ? this.getCustomNameTag() : this.getEntityItem().getDisplayName();
 	}
 
 	/**

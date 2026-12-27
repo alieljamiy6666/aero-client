@@ -39,6 +39,7 @@ public class MapStorage {
 		storageProviders.put(ScoreboardSaveData.class, ScoreboardSaveData::new);
 		storageProviders.put(net.minecraft.world.AeroRaids.class, net.minecraft.world.AeroRaids::new);
 		storageProviders.put(net.minecraft.world.AeroPoi.class, net.minecraft.world.AeroPoi::new);
+		storageProviders.put(net.minecraft.command.AeroCommandData.class, net.minecraft.command.AeroCommandData::new);
 	}
 
 	public MapStorage(ISaveHandler saveHandlerIn) {

@@ -1822,6 +1822,20 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			net.minecraft.item.ItemRecoveryCompass.handle(packetIn.getBufferData());
 			return;
 		}
+		if (net.minecraft.command.CommandAeroFillbiome.CHANNEL.equals(packetIn.getChannelName())) {
+			// Aero Client (Minecraft 1.20 batch 17): /fillbiome changed a chunk's biomes
+			PacketBuffer b = packetIn.getBufferData();
+			int cx = b.readInt(), cz = b.readInt();
+			byte[] biomes = new byte[256];
+			b.readBytes(biomes);
+
+			if (this.clientWorldController != null && this.clientWorldController.getChunkProvider().getLoadedChunk(cx, cz) != null) {
+				this.clientWorldController.getChunkFromChunkCoords(cx, cz).setBiomeArray(biomes);
+				this.clientWorldController.markBlockRangeForRenderUpdate(cx * 16, 0, cz * 16, cx * 16 + 15, 255, cz * 16 + 15);
+			}
+
+			return;
+		}
 		if (net.minecraft.world.biome.AeroCaveBiomes.CHANNEL.equals(packetIn.getChannelName())) {
 			this.aeroLushSeed = packetIn.getBufferData().readLong();
 

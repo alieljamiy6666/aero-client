@@ -44,6 +44,11 @@ public class CommandClone extends CommandBase {
 	 * Callback for when the command is executed
 	 */
 	public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+		// Aero Client (Minecraft 1.20 batch 17): 1.13's "filtered <block predicate>"
+		String aeroFilter = AeroCommandSyntax.marked(args, "filter");
+		args = AeroCommandSyntax.unmarked(args);
+		AeroCommandSyntax.BlockTest aeroTest = aeroFilter == null ? null : AeroCommandSyntax.blockPredicate(aeroFilter);
+
 		if (args.length < 9) {
 			throw new WrongUsageException("commands.clone.usage", new Object[0]);
 		} else {
@@ -83,7 +88,7 @@ public class CommandClone extends CommandBase {
 							if (args.length >= 10) {
 								if ("masked".equals(args[9])) {
 									flag1 = true;
-								} else if ("filtered".equals(args[9])) {
+								} else if ("filtered".equals(args[9]) && aeroTest == null) {
 									if (args.length < 12) {
 										throw new WrongUsageException("commands.clone.usage", new Object[0]);
 									}
@@ -113,7 +118,8 @@ public class CommandClone extends CommandBase {
 
 										if ((!flag1 || iblockstate.getBlock() != Blocks.AIR)
 												&& (block == null || iblockstate.getBlock() == block
-														&& (predicate == null || predicate.apply(iblockstate)))) {
+														&& (predicate == null || predicate.apply(iblockstate)))
+												&& (aeroTest == null || aeroTest.test(iblockstate, world.getTileEntity(blockpos4)))) {
 											TileEntity tileentity = world.getTileEntity(blockpos4);
 
 											if (tileentity != null) {

@@ -177,6 +177,22 @@ public class CommandReplaceItem extends CommandBase {
 	/**
 	 * Return whether the specified command parameter index is a username parameter.
 	 */
+	/** Aero Client (Minecraft 1.20 batch 17): 1.13's slot names (without "slot."), for /item and /loot. */
+	@Nullable
+	public static Integer aeroSlot(String name) {
+		return SHORTCUTS.get(name.startsWith("slot.") ? name : "slot." + name);
+	}
+
+	public static java.util.Set<String> aeroSlotNames() {
+		java.util.Set<String> s = new java.util.TreeSet<String>();
+
+		for (String k : SHORTCUTS.keySet()) {
+			s.add(k.substring(5));
+		}
+
+		return s;
+	}
+
 	public boolean isUsernameIndex(String[] args, int index) {
 		return args.length > 0 && "entity".equals(args[0]) && index == 1;
 	}

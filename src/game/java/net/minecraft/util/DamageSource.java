@@ -64,6 +64,32 @@ public class DamageSource {
 	private boolean explosion;
 	public String damageType;
 
+	/** Aero Client (Minecraft 1.20 batch 17): a new damage source with these flags (for /damage's damage types). */
+	public static DamageSource aeroMake(String id, boolean bypassArmor, boolean creative, boolean absolute, boolean fire) {
+		return aeroMake(new DamageSource(id), bypassArmor, creative, absolute, fire);
+	}
+
+	/** Aero Client (Minecraft 1.20 batch 17): a damage source with these flags (for /damage's damage types). */
+	public static DamageSource aeroMake(DamageSource s, boolean bypassArmor, boolean creative, boolean absolute, boolean fire) {
+		if (bypassArmor) {
+			s.setDamageBypassesArmor();
+		}
+
+		if (creative) {
+			s.setDamageAllowedInCreativeMode();
+		}
+
+		if (absolute) {
+			s.setDamageIsAbsolute();
+		}
+
+		if (fire) {
+			s.setFireDamage();
+		}
+
+		return s;
+	}
+
 	/** Aero Client (Minecraft 1.20): a warden's sonic boom (through armor and enchantments). */
 	public static DamageSource aeroSonicBoom(net.minecraft.entity.Entity warden) {
 		return new EntityDamageSource("sonic_boom", warden).setDamageBypassesArmor().setDamageIsAbsolute();

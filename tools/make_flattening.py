@@ -18,7 +18,8 @@ REG = set(json.load(open(os.path.join(HERE, "data", "aero_blocks.json"))))
 COLORS = ["white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue",
           "brown", "green", "red", "black"]
 COLOR112 = {"light_gray": "silver"}
-HEADS = {"skeleton_skull": 0, "wither_skeleton_skull": 1, "zombie_head": 2, "player_head": 3, "creeper_head": 4, "dragon_head": 5}
+HEADS = {"skeleton_skull": 0, "wither_skeleton_skull": 1, "zombie_head": 2, "player_head": 3, "creeper_head": 4, "dragon_head": 5,
+         "piglin_head": 6}
 
 EXTRA = {"chiseled_quartz_block": ["quartz_block", {"variant": "chiseled"}], "quartz_pillar": ["quartz_block", {"variant": "lines_y"}],
          "chiseled_red_sandstone": ["red_sandstone", {"type": "chiseled_red_sandstone"}],
@@ -26,14 +27,19 @@ EXTRA = {"chiseled_quartz_block": ["quartz_block", {"variant": "chiseled"}], "qu
          "dark_prismarine": ["prismarine", {"variant": "dark_prismarine"}], "prismarine_bricks": ["prismarine", {"variant": "prismarine_bricks"}],
          "end_stone_bricks": ["end_bricks", {}], "nether_bricks": ["nether_brick", {}], "red_nether_bricks": ["red_nether_brick", {}],
          "nether_quartz_ore": ["quartz_ore", {}], "lily_pad": ["waterlily", {}], "lilac": ["double_plant", {"variant": "syringa", "half": "lower"}],
-         "peony": ["double_plant", {"variant": "paeonia", "half": "lower"}], "rose_bush": ["double_plant", {"variant": "rose", "half": "lower"}],
+         "peony": ["double_plant", {"variant": "paeonia", "half": "lower"}], "rose_bush": ["double_plant", {"variant": "double_rose", "half": "lower"}],
          "sunflower": ["double_plant", {"variant": "sunflower", "half": "lower"}],
          "mushroom_stem": ["brown_mushroom_block", {"variant": "all_stem"}], "podzol": ["dirt", {"variant": "podzol"}],
          "red_sand": ["sand", {"variant": "red_sand"}], "powered_rail": ["golden_rail", {}], "nether_portal": ["portal", {}],
          "oak_sign": ["standing_sign", {}], "oak_wall_sign": ["wall_sign", {}], "slime_block": ["slime", {}],
          "sugar_cane": ["reeds", {}], "wet_sponge": ["sponge", {"wet": "true"}], "soul_wall_torch": ["soul_torch", {}],
          "attached_melon_stem": ["melon_stem", {"age": "7"}], "attached_pumpkin_stem": ["pumpkin_stem", {"age": "7"}],
-         "light_gray_shulker_box": ["silver_shulker_box", {}]}
+         "light_gray_shulker_box": ["silver_shulker_box", {}],
+         # (1.12's stone slabs)
+         "red_sandstone_slab": ["stone_slab2", {"variant": "red_sandstone", "half": "bottom"}],
+         "nether_brick_slab": ["stone_slab", {"variant": "nether_brick", "half": "bottom"}],
+         "quartz_slab": ["stone_slab", {"variant": "quartz", "half": "bottom"}],
+         "petrified_oak_slab": ["stone_slab", {"variant": "wood_old", "half": "bottom"}]}
 for v, t in [("stone", "stone"), ("cobblestone", "cobblestone"), ("stone_bricks", "stone_brick"), ("mossy_stone_bricks", "mossy_brick"),
              ("cracked_stone_bricks", "cracked_brick"), ("chiseled_stone_bricks", "chiseled_brick")]:
     EXTRA["infested_" + v] = ["monster_egg", {"variant": t}]

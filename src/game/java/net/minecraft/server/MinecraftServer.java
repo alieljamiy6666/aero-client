@@ -409,6 +409,8 @@ public abstract class MinecraftServer implements ICommandSender {
 		EaglerIntegratedServerWorker.tick();
 		this.playerList.onTick();
 		this.func_193030_aL().update();
+		// Aero Client (Minecraft 1.20 batch 17): /schedule, /bossbar and /forceload
+		net.minecraft.command.AeroCommandData.get(this).tick(this);
 
 		for (int k = 0; k < this.tickables.size(); ++k) {
 			((ITickable) this.tickables.get(k)).update();

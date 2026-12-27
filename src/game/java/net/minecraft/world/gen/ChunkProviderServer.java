@@ -58,7 +58,8 @@ public class ChunkProviderServer implements IChunkProvider {
 	 * Unloads a chunk
 	 */
 	public void unload(Chunk chunkIn) {
-		if (this.worldObj.provider.canDropChunk(chunkIn.xPosition, chunkIn.zPosition)) {
+		if (this.worldObj.provider.canDropChunk(chunkIn.xPosition, chunkIn.zPosition)
+				&& !net.minecraft.command.AeroCommandData.keepsLoaded(this.worldObj, chunkIn.xPosition, chunkIn.zPosition)) {
 			this.droppedChunksSet.add(Long.valueOf(ChunkPos.asLong(chunkIn.xPosition, chunkIn.zPosition)));
 			chunkIn.unloaded = true;
 		}

@@ -687,6 +687,49 @@ public class ChunkGeneratorOverworld implements IChunkGenerator {
 		return this.aeroAncientCities;
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 17): the generator of a 1.20 structure, for /place structure (null: none here). */
+	@javax.annotation.Nullable
+	public net.minecraft.world.gen.structure.MapGenStructure aeroStructure(String id) {
+		if (id.startsWith("village_")) {
+			return this.aeroVillages;
+		}
+
+		switch (id) {
+		case "pillager_outpost":
+			return this.aeroPillagerOutposts;
+		case "mineshaft":
+		case "mineshaft_mesa":
+			return this.mineshaftGenerator;
+		case "stronghold":
+			return this.strongholdGenerator;
+		case "monument":
+			return this.oceanMonumentGenerator;
+		case "mansion":
+			return this.field_191060_C;
+		case "shipwreck":
+		case "shipwreck_beached":
+			return this.aeroShipwrecks;
+		case "ocean_ruin_cold":
+		case "ocean_ruin_warm":
+			return this.aeroOceanRuins;
+		case "buried_treasure":
+			return this.aeroBuriedTreasure;
+		case "ruined_portal":
+		case "ruined_portal_desert":
+		case "ruined_portal_jungle":
+		case "ruined_portal_mountain":
+		case "ruined_portal_ocean":
+		case "ruined_portal_swamp":
+			return this.aeroRuinedPortals;
+		case "trail_ruins":
+			return this.aeroTrailRuins;
+		case "ancient_city":
+			return this.aeroAncientCities;
+		default:
+			return null;
+		}
+	}
+
 	public List<Biome.SpawnListEntry> getPossibleCreatures(EnumCreatureType creatureType, BlockPos pos) {
 		Biome biome = this.worldObj.getBiome(pos);
 

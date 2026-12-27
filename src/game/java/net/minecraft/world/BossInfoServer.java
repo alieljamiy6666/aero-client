@@ -123,6 +123,11 @@ public class BossInfoServer extends BossInfo {
 		}
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 17): for /bossbar. */
+	public boolean aeroIsVisible() {
+		return this.visible;
+	}
+
 	public Collection<EntityPlayerMP> getPlayers() {
 		return this.readOnlyPlayers;
 	}

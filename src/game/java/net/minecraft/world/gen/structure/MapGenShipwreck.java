@@ -53,8 +53,12 @@ public class MapGenShipwreck extends MapGenStructure {
 		return kindAt(this.worldObj, chunkX, chunkZ, this.scramble) != 0;
 	}
 
+	/** Aero Client (batch 17): the kind /place structure asks for (1: in the ocean, 2: beached), 0 for none. */
+	public static int aeroForcedKind = 0;
+
 	protected StructureStart getStructureStart(int chunkX, int chunkZ) {
-		return new Start(this.worldObj, this.rand, chunkX, chunkZ, kindAt(this.worldObj, chunkX, chunkZ, this.scramble) == 2);
+		return new Start(this.worldObj, this.rand, chunkX, chunkZ,
+				(aeroForcedKind != 0 ? aeroForcedKind : kindAt(this.worldObj, chunkX, chunkZ, this.scramble)) == 2);
 	}
 
 	public BlockPos getClosestStrongholdPos(World worldIn, BlockPos pos, boolean findUnexplored) {

@@ -77,6 +77,21 @@ public class ChunkGeneratorHell implements IChunkGenerator {
 	private final WorldGenBush redMushroomFeature = new WorldGenBush(Blocks.RED_MUSHROOM);
 	private final MapGenNetherBridge genNetherBridge;
 	/** Aero Client: the Nether's ruined portals (for tests). */
+	/** Aero Client (Minecraft 1.20 batch 17): the generator of a 1.20 structure, for /place structure (null: none here). */
+	@javax.annotation.Nullable
+	public net.minecraft.world.gen.structure.MapGenStructure aeroStructure(String id) {
+		switch (id) {
+		case "fortress":
+			return this.genNetherBridge;
+		case "bastion_remnant":
+			return this.genBastion;
+		case "ruined_portal_nether":
+			return this.genRuinedPortals;
+		default:
+			return null;
+		}
+	}
+
 	public net.minecraft.world.gen.structure.MapGenRuinedPortal aeroRuinedPortals() {
 		return this.genRuinedPortals;
 	}
