@@ -2,6 +2,9 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.3.2 | More versions
++ The launcher shows 10 more versions, coming soon: 26.4, 26.2, 26.1.2, 1.9.4, 1.8.8, 1.7.10, 1.6.4, 1.5.2, Alpha and Touch
+
 # 4.3.1 | Hold to keep hitting
 * Phones: holding Attack on a mob keeps hitting it (each time your attack is charged)
 * Holding Attack keeps breaking blocks; holding Use keeps eating, drawing a bow or placing

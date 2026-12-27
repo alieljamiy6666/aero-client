@@ -13,6 +13,18 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.3.2] - 2026-12-26
+
+More versions in the launcher.
+
+### Added
+- Ten more Eaglercraft versions in the launcher, each with its own pixel-art
+  card, marked Coming soon like 1.20 and 26.3: 26.4 (a snowy spruce forest),
+  26.2 (a beach), 26.1.2 (a pale garden), 1.9.4 (the End), 1.8.8 (a PvP
+  sunset), 1.7.10 (a jungle), 1.6.4 (a desert), 1.5.2 (mountains), Alpha (the
+  classic bright look) and Touch (for phones first, at night). Playable 1.12.2
+  comes first, then newest to oldest.
+
 ## [4.3.1] - 2026-12-26
 
 Holding Use and Attack on phones. (This release also brings everything in

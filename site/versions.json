@@ -5,19 +5,27 @@
     "name": "Eaglercraft 1.12.2",
     "status": "ready",
     "art": "forest",
-    "tags": ["PvP", "Survival", "Building", "Servers"],
+    "tags": [
+      "PvP",
+      "Survival",
+      "Building",
+      "Servers"
+    ],
     "tagline": "160 fair-play mods, fast in any browser.",
     "about": "The full Aero Client on Eaglercraft 1.12.2: 160 fair-play mods, a HUD you arrange yourself, performance boosts for slow computers, singleplayer worlds saved in this browser, and multiplayer servers."
   },
   {
-    "id": "1.20",
-    "label": "1.20",
-    "name": "Eaglercraft 1.20",
+    "id": "26.4",
+    "label": "26.4",
+    "name": "Eaglercraft 26.4",
     "status": "soon",
-    "art": "cherry",
-    "tags": ["Coming soon", "Survival"],
-    "tagline": "Cherry groves, newer blocks and mobs, on Aero Client.",
-    "about": "Newer blocks, mobs and biomes like cherry groves, with Aero Client's mods. It's still being built, and shows up here to play when it's ready."
+    "art": "snow",
+    "tags": [
+      "Coming soon",
+      "Newest"
+    ],
+    "tagline": "One of the newest year-numbered versions, on Aero Client.",
+    "about": "A newer Minecraft version (versions are numbered by year now), with Aero Client's mods. It isn't built yet, and shows up here to play when it's ready."
   },
   {
     "id": "26.3",
@@ -25,8 +33,141 @@
     "name": "Eaglercraft 26.3",
     "status": "soon",
     "art": "nether",
-    "tags": ["Coming soon", "PvP"],
+    "tags": [
+      "Coming soon",
+      "PvP"
+    ],
     "tagline": "Netherite and the newest items, on Aero Client.",
     "about": "Netherite gear and the newest blocks and items, with Aero Client's mods. It's still being built, and shows up here to play when it's ready."
+  },
+  {
+    "id": "26.2",
+    "label": "26.2",
+    "name": "Eaglercraft 26.2",
+    "status": "soon",
+    "art": "beach",
+    "tags": [
+      "Coming soon",
+      "Newer"
+    ],
+    "tagline": "A recent year-numbered version, on Aero Client.",
+    "about": "A recent Minecraft version, with Aero Client's mods. It isn't built yet, and shows up here to play when it's ready."
+  },
+  {
+    "id": "26.1.2",
+    "label": "26.1.2",
+    "name": "Eaglercraft 26.1.2",
+    "status": "soon",
+    "art": "pale",
+    "tags": [
+      "Coming soon",
+      "Newer"
+    ],
+    "tagline": "The first year-numbered versions, on Aero Client.",
+    "about": "One of the first year-numbered Minecraft versions, with Aero Client's mods. It isn't built yet, and shows up here to play when it's ready."
+  },
+  {
+    "id": "1.20",
+    "label": "1.20",
+    "name": "Eaglercraft 1.20",
+    "status": "soon",
+    "art": "cherry",
+    "tags": [
+      "Coming soon",
+      "Survival"
+    ],
+    "tagline": "Cherry groves, newer blocks and mobs, on Aero Client.",
+    "about": "Newer blocks, mobs and biomes like cherry groves, with Aero Client's mods. It's still being built, and shows up here to play when it's ready."
+  },
+  {
+    "id": "1.9.4",
+    "label": "1.9.4",
+    "name": "Eaglercraft 1.9.4",
+    "status": "soon",
+    "art": "end",
+    "tags": [
+      "Coming soon",
+      "PvP"
+    ],
+    "tagline": "Shields, the off-hand and End cities, on Aero Client.",
+    "about": "The Combat Update: shields, holding things in your off-hand, the attack cooldown, End cities and elytra, with Aero Client's mods. It isn't built yet, and shows up here to play when it's ready."
+  },
+  {
+    "id": "1.8.8",
+    "label": "1.8.8",
+    "name": "Eaglercraft 1.8.8",
+    "status": "soon",
+    "art": "dusk",
+    "tags": [
+      "Coming soon",
+      "PvP"
+    ],
+    "tagline": "The classic PvP version, on Aero Client.",
+    "about": "The version most PvP servers use: no attack cooldown, so clicking fast counts. With Aero Client's fair-play mods. It isn't built yet, and shows up here to play when it's ready."
+  },
+  {
+    "id": "1.7.10",
+    "label": "1.7.10",
+    "name": "Eaglercraft 1.7.10",
+    "status": "soon",
+    "art": "jungle",
+    "tags": [
+      "Coming soon",
+      "Survival"
+    ],
+    "tagline": "New biomes, flowers and better fishing, on Aero Client.",
+    "about": "The Update that Changed the World: lots of new biomes, new flowers and better fishing, with Aero Client's mods. It isn't built yet, and shows up here to play when it's ready."
+  },
+  {
+    "id": "1.6.4",
+    "label": "1.6.4",
+    "name": "Eaglercraft 1.6.4",
+    "status": "soon",
+    "art": "desert",
+    "tags": [
+      "Coming soon",
+      "Survival"
+    ],
+    "tagline": "Horses, carpets and hay bales, on Aero Client.",
+    "about": "The Horse Update: horses, leads, carpets and hay bales, with Aero Client's mods. It isn't built yet, and shows up here to play when it's ready."
+  },
+  {
+    "id": "1.5.2",
+    "label": "1.5.2",
+    "name": "Eaglercraft 1.5.2",
+    "status": "soon",
+    "art": "mountain",
+    "tags": [
+      "Coming soon",
+      "Building"
+    ],
+    "tagline": "Hoppers, comparators and Nether quartz, on Aero Client.",
+    "about": "The Redstone Update: hoppers, comparators, daylight sensors and Nether quartz, with Aero Client's mods. It isn't built yet, and shows up here to play when it's ready."
+  },
+  {
+    "id": "alpha",
+    "label": "Alpha",
+    "name": "Eaglercraft Alpha",
+    "status": "soon",
+    "art": "alpha",
+    "tags": [
+      "Coming soon",
+      "Classic"
+    ],
+    "tagline": "Minecraft's early Alpha days, on Aero Client.",
+    "about": "The classic look and feel of Minecraft's early Alpha days, with Aero Client's mods. It isn't built yet, and shows up here to play when it's ready."
+  },
+  {
+    "id": "touch",
+    "label": "Touch",
+    "name": "Eaglercraft Touch",
+    "status": "soon",
+    "art": "night",
+    "tags": [
+      "Coming soon",
+      "Phones"
+    ],
+    "tagline": "Made for touch screens first, like the phone version.",
+    "about": "A touch-first version for phones and tablets, in the style of Minecraft's phone version (Bedrock), with Aero Client's mods. It isn't built yet, and shows up here to play when it's ready."
   }
 ]

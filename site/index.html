@@ -1232,7 +1232,32 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 			flower: ["#ffd84a", "#ff8fa3", "#fff1c1"] },
 		night: { sky: ["#070b14", "#0b1222", "#101a30", "#16233e"], sun: "#dfe8f5", cloud: "#1d2a44", far: "#15223a", mid: "#101b2f",
 			near: "#0c1526", grass: "#0f1c30", dirt: "#0a1220", dirt2: "#08101b", trunk: "#0a1424", leaf: ["#0c1a2e", "#0e1f36", "#0a1628"],
-			flower: ["#1b2c48", "#1b2c48", "#1b2c48"] }
+			flower: ["#1b2c48", "#1b2c48", "#1b2c48"] },
+		// more versions' cards (each its own place, drawn by the code below)
+		snow: { sky: ["#8fb4d9", "#a9c6e3", "#c4d8ec", "#dde9f5"], sun: "#f4f8ff", cloud: "#ffffff", far: "#b9cfe2", mid: "#9db8cf",
+			near: "#7f9db6", grass: "#f4f8fc", dirt: "#7a5a43", dirt2: "#5e4532", trunk: "#4b3423", leaf: ["#2f5a3c", "#386a46", "#264a31"],
+			flower: ["#ffffff", "#e6f0fa", "#ffffff"], spruce: true, snowfall: true },
+		beach: { sky: ["#3fa7e8", "#62bcef", "#8fd0f5", "#bfe5fa"], sun: "#fff6c2", cloud: "#ffffff", far: "#4cb7c9", mid: "#2f9bbd",
+			near: "#2f8fb0", grass: "#f0dc9a", dirt: "#e3c77c", dirt2: "#cfb064", trunk: "#8a6a3e", leaf: ["#3fa043", "#52b44d", "#2f8a35"],
+			flower: ["#ffffff", "#fff2b0", "#ffd2a0"], water: ["#2a86c9", "#3a9ad6", "#7cc4ec"], palm: true },
+		pale: { sky: ["#b9bec4", "#c6cacf", "#d3d6d9", "#e0e2e4"], sun: "#f2f2ee", cloud: "#eef0f1", far: "#a7aeac", mid: "#8f9895",
+			near: "#7d8783", grass: "#9aa59c", dirt: "#6a5f55", dirt2: "#544b43", trunk: "#d9d4cc", leaf: ["#b8bfb7", "#c8cec6", "#a6ada5"],
+			flower: ["#ff9a52", "#e7e9e4", "#d0d4ce"] },
+		end: { sky: ["#0d0714", "#160c22", "#21122f", "#2c193d"], sun: "#e8e0ff", cloud: "#2c193d", far: "#2a1d36", mid: "#3a2a44",
+			near: "#d9d79a", grass: "#e6e3a8", dirt: "#d4d08e", dirt2: "#bdb877", trunk: "#9b6fb3", leaf: ["#c39be0", "#d7b6ee", "#a97cc9"],
+			flower: ["#ffffff", "#c9b7ff", "#8f7ad6"], chorus: true, stars: true },
+		jungle: { sky: ["#5aa8e6", "#7fbbec", "#a6cff2", "#cbe3f8"], sun: "#fff3b0", cloud: "#ffffff", far: "#4f9a55", mid: "#3d8a43",
+			near: "#2f7a34", grass: "#46b03a", dirt: "#6d4a2c", dirt2: "#543820", trunk: "#5a4426", leaf: ["#2e8a2a", "#3ca634", "#227020"],
+			flower: ["#ff7a3a", "#ffd84a", "#c3f06a"], tall: true },
+		desert: { sky: ["#f0b45f", "#f5c77e", "#f9d9a0", "#fde8c4"], sun: "#fff3c4", cloud: "#fff7e6", far: "#e3b26e", mid: "#d9a35c",
+			near: "#cf9750", grass: "#ecd28d", dirt: "#e0c37a", dirt2: "#c9aa62", trunk: "#4d8a3a", leaf: ["#5aa045", "#4d8a3a", "#3e7530"],
+			flower: ["#8a6a3e", "#a07a46", "#6f5530"], cactus: true },
+		mountain: { sky: ["#6b9fd6", "#8bb4df", "#adc9e8", "#cfdff2"], sun: "#fff3c4", cloud: "#ffffff", far: "#8a8f99", mid: "#6f757f",
+			near: "#5b8a4a", grass: "#6aa84a", dirt: "#7a7f88", dirt2: "#61666e", trunk: "#5e4329", leaf: ["#3f7a3a", "#4b8c44", "#335f2f"],
+			flower: ["#ffffff", "#ffd84a", "#c8ccd4"], peaks: true },
+		alpha: { sky: ["#6a9bff", "#87afff", "#a6c3ff", "#c6d8ff"], sun: "#ffffa0", cloud: "#ffffff", far: "#6fbf5a", mid: "#58b043",
+			near: "#46a032", grass: "#5ecf2f", dirt: "#8a5a32", dirt2: "#6b4424", trunk: "#6a4e2e", leaf: ["#3fbf1f", "#4fd02a", "#2fa818"],
+			flower: ["#ffe600", "#ff2a2a", "#ffffff"] }
 	};
 
 	function drawScene(canvas, kind, w, h, seed) {
@@ -1244,18 +1269,18 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 			c.fillRect(0, Math.floor(h * 0.62 * i / 4), w, Math.ceil(h * 0.62 / 4) + 1);
 		}
 		c.fillStyle = p.sky[3]; c.fillRect(0, Math.floor(h * 0.62), w, h);
-		if (kind === "night" || kind === "nether") {
+		if (kind === "night" || kind === "nether" || p.stars) {
 			for (var s = 0; s < w * h / 90; s++) {
-				c.fillStyle = kind === "night" ? (r() < 0.2 ? "#ffffff" : "#8fa3c4") : (r() < 0.5 ? "#ff8a3d" : "#7a2a1a");
+				c.fillStyle = kind === "nether" ? (r() < 0.5 ? "#ff8a3d" : "#7a2a1a") : (r() < 0.2 ? "#ffffff" : p.stars ? "#9b84c9" : "#8fa3c4");
 				c.fillRect(Math.floor(r() * w), Math.floor(r() * h * 0.55), 1, 1);
 			}
 		}
 		var sx = Math.floor(w * (kind === "nether" ? 0.18 : 0.76)), sy = Math.floor(h * 0.16), sr = Math.max(3, Math.floor(h * 0.07));
 		c.fillStyle = p.sun;
-		c.globalAlpha = kind === "nether" ? 0.35 : 1;
+		c.globalAlpha = kind === "nether" ? 0.35 : p.stars ? 0.55 : 1;
 		c.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
 		c.globalAlpha = 0.25; c.fillRect(sx - sr - 2, sy - sr - 2, sr * 2 + 4, sr * 2 + 4); c.globalAlpha = 1;
-		if (kind !== "nether") {
+		if (kind !== "nether" && !p.stars) {
 			c.fillStyle = p.cloud;
 			for (var k = 0; k < 4; k++) {
 				var cx = Math.floor(r() * w), cy = Math.floor(h * (0.08 + r() * 0.25)), cw = Math.floor(w * (0.08 + r() * 0.1));
@@ -1274,8 +1299,24 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 				x += seg;
 			}
 		}
+		if (p.peaks) { // mountains with snowy tops
+			for (var m = 0; m < 4; m++) {
+				var mx = Math.floor((m + r() * 0.4) * w / 3.4), mh = Math.floor(h * (0.32 + r() * 0.16)), mw = Math.floor(w * (0.2 + r() * 0.08));
+				for (var row = 0; row < mh; row += 2) {
+					var half = Math.floor(mw / 2 * row / mh), yy = Math.floor(h * 0.62) - mh + row;
+					c.fillStyle = row < mh * 0.22 ? "#f4f8fc" : m % 2 ? p.far : p.mid;
+					c.fillRect(mx - half, yy, half * 2 + 1, 2);
+				}
+			}
+		}
 		hills(p.far, 0.5, 0.08, Math.max(4, Math.floor(w / 24)));
 		hills(p.mid, 0.6, 0.06, Math.max(3, Math.floor(w / 30)));
+		if (p.water) { // the sea, with little waves
+			c.fillStyle = p.water[0]; c.fillRect(0, Math.floor(h * 0.6), w, Math.floor(h * 0.13));
+			c.fillStyle = p.water[1]; c.fillRect(0, Math.floor(h * 0.6), w, 2);
+			c.fillStyle = p.water[2];
+			for (var wv = 0; wv < w / 8; wv++) c.fillRect(Math.floor(r() * w), Math.floor(h * (0.63 + r() * 0.08)), 3, 1);
+		}
 		if (kind === "nether") {
 			for (var f = 0; f < 3; f++) {
 				var lx = Math.floor(w * (0.35 + f * 0.22 + r() * 0.05));
@@ -1309,6 +1350,44 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 				c.fillStyle = p.flower[1]; c.fillRect(tx + 1, gy - th - 2, tw, 2);
 				continue;
 			}
+			if (p.spruce) { // a pointy spruce with snow on it
+				var sh2 = Math.floor(th * 1.5);
+				c.fillStyle = p.trunk; c.fillRect(tx, gy - Math.floor(sh2 * 0.3), tw, Math.floor(sh2 * 0.3));
+				for (var sl = 0; sl < sh2; sl += 2) {
+					var sw2 = Math.max(1, Math.floor((sl / sh2) * tw * 3.2));
+					c.fillStyle = (sl % 6 === 0) ? "#eef4fa" : p.leaf[sl % 3];
+					c.fillRect(tx + Math.floor(tw / 2) - sw2, gy - sh2 + sl - Math.floor(sh2 * 0.2), sw2 * 2, 2);
+				}
+				continue;
+			}
+			if (p.palm) { // a palm: a thin trunk and a fan of leaves
+				var ph = Math.floor(th * 1.3);
+				c.fillStyle = p.trunk; c.fillRect(tx, gy - ph, Math.max(2, tw - 1), ph);
+				c.fillStyle = p.leaf[0]; c.fillRect(tx - tw * 2, gy - ph - 1, tw * 5, 2);
+				c.fillStyle = p.leaf[1]; c.fillRect(tx - tw * 3, gy - ph + 1, tw * 2, 2); c.fillRect(tx + tw * 2, gy - ph + 1, tw * 2, 2);
+				c.fillStyle = p.leaf[2]; c.fillRect(tx - tw * 3, gy - ph + 3, 2, 2); c.fillRect(tx + tw * 4, gy - ph + 3, 2, 2);
+				continue;
+			}
+			if (p.chorus) { // a chorus plant: purple stalks with flowers
+				var chh = Math.floor(th * 1.2);
+				c.fillStyle = p.trunk; c.fillRect(tx, gy - chh, tw, chh);
+				c.fillRect(tx - tw * 2, gy - Math.floor(chh * 0.6), tw * 2, tw); c.fillRect(tx - tw * 2, gy - Math.floor(chh * 0.85), tw, Math.floor(chh * 0.25));
+				c.fillRect(tx + tw, gy - Math.floor(chh * 0.45), tw * 2, tw); c.fillRect(tx + tw * 2, gy - Math.floor(chh * 0.7), tw, Math.floor(chh * 0.25));
+				c.fillStyle = p.leaf[1]; c.fillRect(tx - 1, gy - chh - 2, tw + 2, 3);
+				c.fillRect(tx - tw * 2 - 1, gy - Math.floor(chh * 0.85) - 2, tw + 2, 3); c.fillRect(tx + tw * 2 - 1, gy - Math.floor(chh * 0.7) - 2, tw + 2, 3);
+				continue;
+			}
+			if (p.cactus) { // a cactus with arms
+				var ch = Math.floor(th * 0.8);
+				c.fillStyle = p.trunk; c.fillRect(tx, gy - ch, tw + 1, ch);
+				c.fillRect(tx - tw, gy - Math.floor(ch * 0.6), tw, 2); c.fillRect(tx - tw, gy - Math.floor(ch * 0.85), 2, Math.floor(ch * 0.27));
+				c.fillRect(tx + tw + 1, gy - Math.floor(ch * 0.45), tw, 2); c.fillRect(tx + tw * 2 - 1, gy - Math.floor(ch * 0.7), 2, Math.floor(ch * 0.27));
+				c.fillStyle = p.leaf[2]; c.fillRect(tx + 1, gy - ch, 1, ch);
+				continue;
+			}
+			if (p.tall) {
+				th = Math.floor(th * 1.6); // jungle trees are tall
+			}
 			c.fillStyle = p.trunk; c.fillRect(tx, gy - th, tw, th);
 			var lw = tw * 4 + Math.floor(r() * 4), lh = Math.floor(th * 0.7);
 			for (var l = 0; l < 3; l++) {
@@ -1317,6 +1396,14 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 			}
 			c.fillStyle = p.leaf[0];
 			c.fillRect(tx - Math.floor(lw / 3), gy - th - lh - 2, Math.floor(lw * 0.66), 3);
+			if (p.tall) { // vines hanging from the leaves
+				c.fillStyle = p.leaf[2];
+				for (var vn = 0; vn < 3; vn++) c.fillRect(tx - Math.floor(lw / 2) + 1 + vn * Math.floor(lw / 3), gy - th - Math.floor(lh * 0.2), 1, Math.floor(lh * 0.5 + r() * 4));
+			}
+		}
+		if (p.snowfall) { // falling snow
+			c.fillStyle = "#ffffff";
+			for (var sf = 0; sf < w * h / 70; sf++) c.fillRect(Math.floor(r() * w), Math.floor(r() * h * 0.8), 1, 1);
 		}
 		for (var q = 0; q < w / 6; q++) {
 			c.fillStyle = p.flower[q % 3];
