@@ -1397,6 +1397,35 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 			} catch (Exception exception5) {
 				LOGGER.error("Couldn't select trade", (Throwable) exception5);
 			}
+		} else if ("AERO|Jigsaw".equals(s)) {
+			// Aero Client (Minecraft 1.20 batch 17): the jigsaw block's editor (operators only)
+			try {
+				PacketBuffer b = packetIn.getBufferData();
+				BlockPos pos = b.readBlockPos();
+				String pool = b.readStringFromBuffer(128), name = b.readStringFromBuffer(128), target = b.readStringFromBuffer(128),
+						finalState = b.readStringFromBuffer(256), joint = b.readStringFromBuffer(16);
+				boolean generate = b.readBoolean();
+				int levels = b.readVarIntFromBuffer();
+				boolean keep = b.readBoolean();
+				TileEntity te = this.playerEntity.world.getTileEntity(pos);
+
+				if (this.playerEntity.canUseCommandBlock() && te instanceof net.minecraft.tileentity.TileEntityJigsaw) {
+					net.minecraft.tileentity.TileEntityJigsaw j = (net.minecraft.tileentity.TileEntityJigsaw) te;
+
+					if (generate) {
+						j.generate(levels, keep);
+					} else {
+						j.pool = pool;
+						j.name = name;
+						j.target = target;
+						j.finalState = finalState;
+						j.joint = "aligned".equals(joint) ? "aligned" : "rollable";
+						j.sync();
+					}
+				}
+			} catch (Exception e) {
+				LOGGER.error("Couldn't set the jigsaw block", (Throwable) e);
+			}
 		} else if (net.minecraft.inventory.ContainerFurnace.AERO_SMELT_CHANNEL.equals(s)) {
 			// Aero Client (Minecraft 1.20 batch 17): the furnace recipe book puts an ingredient in the input slot
 			try {

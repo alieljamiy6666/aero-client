@@ -68,6 +68,8 @@ import net.minecraft.world.gen.structure.template.TemplateManager;
  */
 public class MapGenAeroVillage extends MapGenStructure {
 	public static final int SPACING = 34, SEPARATION = 8, SALT = 10387312, MAX_DISTANCE = 80, MAX_DEPTH = 6;
+	/** How many levels of pieces join on (MAX_DEPTH, or a jigsaw block's Levels while it generates). */
+	static int depthLimit = MAX_DEPTH;
 	public static final String[] TYPES = { "plains", "desert", "savanna", "snowy", "taiga" };
 	/** (for the harness: how many entities the pieces have made) */
 	public static int testEntities;
@@ -567,7 +569,7 @@ public class MapGenAeroVillage extends MapGenStructure {
 
 			List<Element> candidates = new ArrayList<Element>();
 
-			if (parent.depth != MAX_DEPTH) {
+			if (parent.depth != depthLimit) {
 				candidates.addAll(shuffledElements(pool, rand));
 			}
 
@@ -644,7 +646,7 @@ public class MapGenAeroVillage extends MapGenStructure {
 						Piece child = new Piece(cand, childPos, r2, cb);
 						out.add(child);
 
-						if (parent.depth + 1 <= MAX_DEPTH) {
+						if (parent.depth + 1 <= depthLimit) {
 							queue.addLast(new Placed(child, space, parent.depth + 1));
 						}
 
@@ -1320,6 +1322,104 @@ public class MapGenAeroVillage extends MapGenStructure {
 		}
 
 		return names;
+	}
+
+	/** Why the last {@link #aeroJigsawGenerate} made nothing (for the tests). */
+	public static String aeroJigsawFailure = "";
+
+	/**
+	 * Aero Client (Minecraft 1.20 batch 17): 1.20's JigsawPlacement.generateJigsaw for a jigsaw block's Generate:
+	 * a random piece from the pool, turned at random, with its jigsaw named like the target at pos, then up to
+	 * "levels" levels of pieces joined on. Only the village pools are in this version. Whether it worked (as in 1.20, an
+	 * empty piece places nothing and counts).
+	 */
+	public static boolean aeroJigsawGenerate(World world, String poolName, String target, int levels, BlockPos pos, long seed) {
+		aeroJigsawFailure = "";
+
+		if (!load()) {
+			aeroJigsawFailure = "no pools";
+			return false;
+		}
+
+		Pool pool = POOLS.get(poolName);
+
+		if (pool == null || pool.expanded.isEmpty()) {
+			aeroJigsawFailure = "no pool " + poolName;
+			return false;
+		}
+
+		EaglercraftRandom rand = new EaglercraftRandom(seed);
+		Element element = pool.expanded.get(rand.nextInt(pool.expanded.size()));
+
+		if ("empty".equals(element.kind)) {
+			// (1.20: an empty element places nothing, and that counts as done)
+			aeroJigsawFailure = "empty element";
+			return true;
+		}
+
+		if (!"single".equals(element.kind) && !element.feature()) {
+			aeroJigsawFailure = "element " + element.kind;
+			return false;
+		}
+
+		Rotation rot = Rotation.values()[rand.nextInt(4)];
+		List<Jigsaw> named = new ArrayList<Jigsaw>();
+
+		for (Jigsaw j : type(element).jigsaws) {
+			if (j.name != null && j.name.equals(target)) {
+				named.add(j);
+			}
+		}
+
+		if (named.isEmpty()) {
+			aeroJigsawFailure = "no jigsaw named " + target + " in " + element.template;
+			return false;
+		}
+
+		Jigsaw j = named.get(rand.nextInt(named.size()));
+		BlockPos origin = pos.subtract(Template.transformedBlockPos(new PlacementSettings().setRotation(rot), j.pos));
+		Heights h = new Heights(null, 0) {
+			int get(int bx, int bz) {
+				return Piece.groundHeight(world, bx, bz);
+			}
+		};
+		Chosen c = new Chosen();
+		c.element = element;
+		c.rotation = rot;
+		c.at = origin;
+		Start start = new Start();
+
+		for (int t = 0; t < TYPES.length; ++t) {
+			if (poolName.contains("/" + TYPES[t] + "/")) {
+				start.villageType = t;
+				c.type = t;
+			}
+		}
+
+		int old = depthLimit;
+		depthLimit = Math.max(0, Math.min(levels, 20));
+
+		try {
+			assemble(start.components, rand, c, h);
+		} finally {
+			depthLimit = old;
+		}
+
+		start.updateBoundingBox();
+		StructureBoundingBox all = start.getBoundingBox();
+
+		for (int cx = all.minX >> 4; cx <= all.maxX >> 4; ++cx) {
+			for (int cz = all.minZ >> 4; cz <= all.maxZ >> 4; ++cz) {
+				world.getChunkFromChunkCoords(cx, cz);
+				start.generateStructure(world, rand, new StructureBoundingBox(cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15));
+			}
+		}
+
+		if (start.components.isEmpty()) {
+			aeroJigsawFailure = "no pieces from " + element.template;
+		}
+
+		return !start.components.isEmpty();
 	}
 
 	public static void registerPieces() {

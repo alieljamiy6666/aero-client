@@ -52,6 +52,11 @@ public abstract class GuiScreen extends Gui implements GuiYesNoCallback {
 	/** The height of the screen object. */
 	public int height;
 	protected List<GuiButton> buttonList = Lists.<GuiButton>newArrayList();
+
+	/** Aero Client: the screen's buttons (for the tests). */
+	public List<GuiButton> aeroButtons() {
+		return this.buttonList;
+	}
 	protected List<GuiLabel> labelList = Lists.<GuiLabel>newArrayList();
 	public boolean allowUserInput;
 

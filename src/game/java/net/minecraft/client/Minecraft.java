@@ -1495,11 +1495,11 @@ public class Minecraft implements IThreadListener {
 				if (flag1) {
 					KeyBinding.setKeyBindState(i, false);
 				} else {
-					KeyBinding.setKeyBindState(i, true);
+					KeyBinding.aeroInput(i, true, this.currentScreen == null); // Aero Client: 1.20's toggle sneak/sprint
 					KeyBinding.onTick(i);
 				}
 			} else {
-				KeyBinding.setKeyBindState(i, false);
+				KeyBinding.aeroInput(i, false, this.currentScreen == null);
 
 				if (i == 61) {
 					if (this.actionKeyF3) {
@@ -1704,7 +1704,7 @@ public class Minecraft implements IThreadListener {
 				net.aeroclient.AeroClient.EVENTS
 						.post(net.aeroclient.event.MouseEvent.INSTANCE.set(i, Mouse.getEventButtonState()));
 			}
-			KeyBinding.setKeyBindState(i - 100, Mouse.getEventButtonState());
+			KeyBinding.aeroInput(i - 100, Mouse.getEventButtonState(), this.currentScreen == null); // Aero Client: 1.20's toggle keys
 
 			if (Mouse.getEventButtonState()) {
 				if (this.player.isSpectator() && i == 2) {

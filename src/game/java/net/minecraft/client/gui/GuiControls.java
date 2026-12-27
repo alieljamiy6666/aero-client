@@ -9,7 +9,8 @@ import net.minecraft.client.settings.KeyBinding;
 public class GuiControls extends GuiScreen {
 	private static final GameSettings.Options[] OPTIONS_ARR = new GameSettings.Options[] {
 			GameSettings.Options.INVERT_MOUSE, GameSettings.Options.SENSITIVITY, GameSettings.Options.TOUCHSCREEN,
-			GameSettings.Options.AUTO_JUMP, GameSettings.Options.AERO_OPERATOR_ITEMS_TAB };
+			GameSettings.Options.AUTO_JUMP, GameSettings.Options.AERO_TOGGLE_SNEAK, GameSettings.Options.AERO_TOGGLE_SPRINT,
+			GameSettings.Options.AERO_OPERATOR_ITEMS_TAB };
 
 	/** Aero Client (Minecraft 1.20 batch 17): where the key list starts, under the option rows. */
 	public static int aeroListTop() {

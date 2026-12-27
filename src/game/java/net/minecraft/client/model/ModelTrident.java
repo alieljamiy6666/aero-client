@@ -48,7 +48,7 @@ public class ModelTrident extends ModelBase {
 		}
 
 		// (like LayerArmorBase.renderEnchantedGlint)
-		float t = (float) (net.minecraft.client.Minecraft.getSystemTime() % 3000L) / 3000.0F * 8.0F;
+		float t = (float) (net.minecraft.client.renderer.RenderItem.aeroGlintTime() % 3000L) / 3000.0F * 8.0F;
 		mc.getTextureManager().bindTexture(GLINT);
 		net.lax1dude.eaglercraft.opengl.GlStateManager.enableBlend();
 		net.lax1dude.eaglercraft.opengl.GlStateManager.depthFunc(514);
@@ -59,7 +59,8 @@ public class ModelTrident extends ModelBase {
 			net.lax1dude.eaglercraft.opengl.GlStateManager.blendFunc(
 					net.lax1dude.eaglercraft.opengl.RealOpenGLEnums.GL_SRC_COLOR,
 					net.lax1dude.eaglercraft.opengl.RealOpenGLEnums.GL_ONE);
-			net.lax1dude.eaglercraft.opengl.GlStateManager.color(0.38F, 0.19F, 0.608F, 1.0F);
+			float aeroK = net.minecraft.client.renderer.RenderItem.aeroGlintStrengthFactor();
+			net.lax1dude.eaglercraft.opengl.GlStateManager.color(Math.min(1.0F, 0.38F * aeroK), Math.min(1.0F, 0.19F * aeroK), Math.min(1.0F, 0.608F * aeroK), 1.0F);
 			net.lax1dude.eaglercraft.opengl.GlStateManager.matrixMode(5890);
 			net.lax1dude.eaglercraft.opengl.GlStateManager.loadIdentity();
 			net.lax1dude.eaglercraft.opengl.GlStateManager.scale(0.33333334F, 0.33333334F, 0.33333334F);

@@ -713,6 +713,10 @@ public class EntityPlayerSP extends AbstractClientPlayer {
 		this.mc.displayGuiScreen(new GuiCommandBlock(commandBlock));
 	}
 
+	public void aeroOpenJigsaw(net.minecraft.tileentity.TileEntityJigsaw jigsaw) {
+		this.mc.displayGuiScreen(new net.minecraft.client.gui.GuiAeroJigsaw(jigsaw));
+	}
+
 	public void openEditStructure(TileEntityStructure structure) {
 		this.mc.displayGuiScreen(new GuiEditStructure(structure));
 	}

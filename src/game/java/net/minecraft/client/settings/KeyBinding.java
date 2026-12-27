@@ -23,6 +23,32 @@ public class KeyBinding implements Comparable<KeyBinding> {
 	/** Is the key held down? */
 	private boolean pressed;
 	private int pressTime;
+	/** Aero Client (Minecraft 1.20 batch 17): when this says so, a press flips the key down or up (1.20's toggle keys). */
+	public java.util.function.BooleanSupplier aeroToggle;
+
+	private boolean aeroToggling() {
+		return this.aeroToggle != null && this.aeroToggle.getAsBoolean();
+	}
+
+	/**
+	 * Aero Client (Minecraft 1.20 batch 17): a key or mouse button from the player: a toggle key flips on a press
+	 * while playing (not in menus) and ignores the release; every other key follows it.
+	 */
+	public static void aeroInput(int keyCode, boolean pressed, boolean playing) {
+		if (keyCode != 0) {
+			KeyBinding keybinding = HASH.lookup(keyCode);
+
+			if (keybinding != null && keybinding.aeroToggling()) {
+				if (pressed && playing) {
+					keybinding.pressed = !keybinding.pressed;
+				}
+
+				return;
+			}
+		}
+
+		setKeyBindState(keyCode, pressed);
+	}
 
 	public static void onTick(int keyCode) {
 		if (keyCode != 0) {
@@ -48,6 +74,9 @@ public class KeyBinding implements Comparable<KeyBinding> {
 		for (KeyBinding keybinding : KEYBIND_ARRAY.values()) {
 			if (keybinding.keyCode <= 0) {
 				continue; // Aero Client: no key, or a mouse button: not a keyboard key (asking anyway logs an error on desktop)
+			}
+			if (keybinding.aeroToggling()) {
+				continue; // Aero Client: a toggled key stays as it was toggled
 			}
 			try {
 				setKeyBindState(keybinding.keyCode, keybinding.keyCode < 256 && Keyboard.isKeyDown(keybinding.keyCode));
@@ -112,6 +141,14 @@ public class KeyBinding implements Comparable<KeyBinding> {
 
 	private void unpressKey() {
 		this.pressTime = 0;
+
+		if (!this.aeroToggling()) {
+			this.pressed = false;
+		}
+	}
+
+	/** Aero Client: lets go of a toggled key (when its option changes, or a new world loads). */
+	public void aeroRelease() {
 		this.pressed = false;
 	}
 

@@ -1230,6 +1230,10 @@ public abstract class EntityPlayer extends EntityLivingBase {
 	public void displayGuiCommandBlock(TileEntityCommandBlock commandBlock) {
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 17): the jigsaw block's editor (the client player opens it). */
+	public void aeroOpenJigsaw(net.minecraft.tileentity.TileEntityJigsaw jigsaw) {
+	}
+
 	public void openEditStructure(TileEntityStructure structure) {
 	}
 

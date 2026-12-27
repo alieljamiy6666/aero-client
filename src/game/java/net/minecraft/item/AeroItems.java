@@ -54,6 +54,7 @@ public final class AeroItems {
 	/** Batch 11 (part 2): the powder snow bucket (2051) and goat horn (2052). */
 	public static Item POWDER_SNOW_BUCKET, GOAT_HORN;
 	public static Item ECHO_SHARD, RECOVERY_COMPASS, DISC_FRAGMENT_5, MUSIC_DISC_5, MUSIC_DISC_OTHERSIDE;
+	public static Item DEBUG_STICK;
 	public static Item PHANTOM_MEMBRANE;
 	public static Item FLOWER_BANNER_PATTERN, CREEPER_BANNER_PATTERN, SKULL_BANNER_PATTERN, MOJANG_BANNER_PATTERN,
 			GLOBE_BANNER_PATTERN;
@@ -447,6 +448,9 @@ public final class AeroItems {
 		// batch 16: 1.14's leather horse armor
 		LEATHER_HORSE_ARMOR = new ItemLeatherHorseArmor();
 		Item.registerItem(2059, "leather_horse_armor", LEATHER_HORSE_ARMOR);
+		// batch 17 (part 4): 1.13's debug stick (Operator Utilities)
+		DEBUG_STICK = new ItemDebugStick();
+		Item.registerItem(2060, "debug_stick", DEBUG_STICK);
 	}
 
 	/** A banner pattern item (1.20: "Banner Pattern", its pattern's name below, stacks of 1). */

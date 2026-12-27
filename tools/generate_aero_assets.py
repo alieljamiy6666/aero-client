@@ -585,7 +585,10 @@ BATCH17_OTHER_TEXTURES = ["gui/container/villager2",
                           # part 3: 1.20's creative tabs (26 wide, 7 to a row)
                           "gui/container/creative_inventory/tabs",
                           # and the furnace recipe book (1.20's recipe book texture has its furnace filter button)
-                          "gui/recipe_book", "gui/recipe_button"]
+                          "gui/recipe_book", "gui/recipe_button",
+                          # part 4: nausea's haze when Distortion Effects is turned down
+                          "misc/nausea"]
+BATCH17_BLOCK_TEXTURES = ["jigsaw_top", "jigsaw_bottom", "jigsaw_side", "jigsaw_lock"]
 
 # batch 17 (part 2): usage lines of 1.13+'s commands, and what this version can't do
 COMMAND_LANG_117 = [
@@ -771,6 +774,8 @@ def real_texture_map():
         m[t] = t
     for t in BATCH17_OTHER_TEXTURES:
         m[t] = t
+    for b in BATCH17_BLOCK_TEXTURES:
+        m["blocks/" + b] = "block/" + b
     # (1.12 names the shulker boxes' tops "shulker_top_<color>")
     m["blocks/shulker_top_plain"] = "block/shulker_box"
     return m
@@ -1162,6 +1167,13 @@ def make_batch14():
     import_modern_item_model("calibrated_sculk_sensor")
     # the piglin head (skull type 6), drawn like the other heads
     item_model("skull_piglin", {"parent": "item/skull"})
+
+
+def make_batch17():
+    """Minecraft 1.20 batch 17 (part 4): the debug stick and the jigsaw block."""
+    import_modern_item_model("debug_stick")
+    import_modern_blockstate("jigsaw")
+    import_modern_item_model("jigsaw")
 
 
 def make_batch16():
@@ -3420,6 +3432,14 @@ def make_lang():
         # batch 17 (part 3): 1.20's creative tab names and the Operator Items Tab option
         L += ["%s=%s" % (k, v) for k, v in sorted(lang120.items()) if k.startswith("itemGroup.") or k == "options.operatorItemsTab"
               or k.startswith("gui.recipebook.")]
+        # batch 17 (part 4): 1.20's Controls and Accessibility options, the debug stick and the jigsaw block
+        L += ["%s=%s" % (k, v) for k, v in sorted(lang120.items())
+              if k.startswith("jigsaw_block.") or k.startswith("item.minecraft.debug_stick.")
+              or k in ("options.accessibility.title", "options.key.hold", "options.key.toggle", "options.screenEffectScale",
+                       "options.fovEffectScale", "options.damageTiltStrength", "options.glintSpeed", "options.glintStrength",
+                       "options.hideLightningFlashes")]
+        L += ["tile.jigsaw.name=" + lang120.get("block.minecraft.jigsaw", "Jigsaw Block"),
+              "item.debugStick.name=" + lang120.get("item.minecraft.debug_stick", "Debug Stick")]
     L += COMMAND_LANG_117
     p = path("lang/en_us.lang")
     with open(p, encoding="utf-8") as f:
@@ -3477,6 +3497,7 @@ def main():
     make_batch12()
     make_batch14()
     make_batch16()
+    make_batch17()
     if os.path.isdir(os.path.join(args.data120, "advancements")):
         import convert_advancements
         adv, rep = convert_advancements.convert(args.data120, path(""))

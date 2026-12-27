@@ -15,6 +15,7 @@ public final class AeroBlocks16 {
 	public static BlockAeroPumpkin PUMPKIN;
 	public static BlockShulkerBox SHULKER_BOX;
 	public static BlockLight LIGHT;
+	public static BlockJigsaw JIGSAW;
 
 	private AeroBlocks16() {
 	}
@@ -31,6 +32,9 @@ public final class AeroBlocks16 {
 		SHULKER_BOX = reg(1135, "shulker_box", (BlockShulkerBox) new BlockShulkerBox(null).setHardness(2.0F)
 				.setSoundType(SoundType.STONE).setUnlocalizedName("shulkerBox"));
 		LIGHT = reg(1136, "light", (BlockLight) new BlockLight().setUnlocalizedName("light"));
+		// batch 17 (part 4): 1.14's jigsaw block (Operator Utilities)
+		JIGSAW = reg(1137, "jigsaw", (BlockJigsaw) new BlockJigsaw().setUnlocalizedName("jigsaw"));
+		AeroBlocks.ITEM_BLOCKS_120B.add(JIGSAW);
 		// pumpkin stems grow plain pumpkins
 		((BlockStem) Block.REGISTRY.getObject(new ResourceLocation("pumpkin_stem"))).aeroSetCrop(PUMPKIN);
 	}

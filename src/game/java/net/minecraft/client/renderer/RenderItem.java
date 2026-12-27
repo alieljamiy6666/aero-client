@@ -156,6 +156,30 @@ public class RenderItem implements IResourceManagerReloadListener {
 		}
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 17): Glint Speed (50% is 1.12's speed): the time the glint moves by. */
+	public static long aeroGlintTime() {
+		return (long) ((double) Minecraft.getSystemTime() * (double) Minecraft.getMinecraft().gameSettings.aeroGlintSpeed * 2.0D);
+	}
+
+	/** Glint Speed as a factor (1 at 50%). */
+	public static float aeroGlintSpeedFactor() {
+		return Minecraft.getMinecraft().gameSettings.aeroGlintSpeed * 2.0F;
+	}
+
+	/** Glint Strength (75% is 1.12's): how bright the glint is, as a factor. */
+	public static float aeroGlintStrengthFactor() {
+		return Minecraft.getMinecraft().gameSettings.aeroGlintStrength / 0.75F;
+	}
+
+	/** A glint colour at Glint Strength. */
+	public static int aeroGlintColor(int argb) {
+		float k = aeroGlintStrengthFactor();
+		int r = Math.min(255, (int) ((float) (argb >> 16 & 255) * k));
+		int g = Math.min(255, (int) ((float) (argb >> 8 & 255) * k));
+		int b = Math.min(255, (int) ((float) (argb & 255) * k));
+		return argb & 0xFF000000 | r << 16 | g << 8 | b;
+	}
+
 	private void func_191966_a(IBakedModel p_191966_1_) {
 		if (!Config.isCustomItems() || CustomItems.isUseGlint()) {
 			GlStateManager.depthMask(false);
@@ -166,17 +190,17 @@ public class RenderItem implements IResourceManagerReloadListener {
 			GlStateManager.matrixMode(5890);
 			GlStateManager.pushMatrix();
 			GlStateManager.scale(8.0F, 8.0F, 8.0F);
-			float f = (float) (Minecraft.getSystemTime() % 3000L) / 3000.0F / 8.0F;
+			float f = (float) (aeroGlintTime() % 3000L) / 3000.0F / 8.0F;
 			GlStateManager.translate(f, 0.0F, 0.0F);
 			GlStateManager.rotate(-50.0F, 0.0F, 0.0F, 1.0F);
-			this.func_191965_a(p_191966_1_, -8372020);
+			this.func_191965_a(p_191966_1_, aeroGlintColor(-8372020));
 			GlStateManager.popMatrix();
 			GlStateManager.pushMatrix();
 			GlStateManager.scale(8.0F, 8.0F, 8.0F);
-			float f1 = (float) (Minecraft.getSystemTime() % 4873L) / 4873.0F / 8.0F;
+			float f1 = (float) (aeroGlintTime() % 4873L) / 4873.0F / 8.0F;
 			GlStateManager.translate(-f1, 0.0F, 0.0F);
 			GlStateManager.rotate(10.0F, 0.0F, 0.0F, 1.0F);
-			this.func_191965_a(p_191966_1_, -8372020);
+			this.func_191965_a(p_191966_1_, aeroGlintColor(-8372020));
 			GlStateManager.popMatrix();
 			GlStateManager.matrixMode(5888);
 			GlStateManager.blendFunc(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA);

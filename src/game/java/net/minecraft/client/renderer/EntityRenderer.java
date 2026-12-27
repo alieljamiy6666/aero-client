@@ -374,6 +374,11 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		}
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 17): the FOV change from speed, as now (for the tests). */
+	public float aeroFovModifierHand() {
+		return this.fovModifierHand;
+	}
+
 	/**
 	 * Update FOV modifier hand
 	 */
@@ -383,6 +388,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		if (this.mc.getRenderViewEntity() instanceof AbstractClientPlayer) {
 			AbstractClientPlayer abstractclientplayer = (AbstractClientPlayer) this.mc.getRenderViewEntity();
 			f = abstractclientplayer.getFovModifier();
+			f = 1.0F + (f - 1.0F) * this.mc.gameSettings.aeroFovEffects; // Aero Client (1.20): FOV Effects
 		}
 
 		this.fovModifierHandPrev = this.fovModifierHand;
@@ -422,7 +428,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					partialTicks);
 
 			if (iblockstate.getMaterial() == Material.WATER) {
-				f = f * 60.0F / 70.0F;
+				f = f * (1.0F + (60.0F / 70.0F - 1.0F) * this.mc.gameSettings.aeroFovEffects); // (1.20: FOV Effects)
 			}
 
 			if (useFOVSetting) {
@@ -451,7 +457,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			f = MathHelper.sin(f * f * f * f * (float) Math.PI);
 			float f2 = entitylivingbase.attackedAtYaw;
 			GlStateManager.rotate(-f2, 0.0F, 1.0F, 0.0F);
-			GlStateManager.rotate(-f * 14.0F, 0.0F, 0.0F, 1.0F);
+			GlStateManager.rotate(-f * 14.0F * this.mc.gameSettings.aeroDamageTilt, 0.0F, 0.0F, 1.0F); // (1.20: Damage Tilt)
 			GlStateManager.rotate(f2, 0.0F, 1.0F, 0.0F);
 		}
 	}
@@ -618,6 +624,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
 		float f1 = this.mc.player.prevTimeInPortal
 				+ (this.mc.player.timeInPortal - this.mc.player.prevTimeInPortal) * partialTicks;
+		// Aero Client (1.20): Distortion Effects
+		f1 = f1 * this.mc.gameSettings.aeroDistortion * this.mc.gameSettings.aeroDistortion;
 
 		if (f1 > 0.0F) {
 			int i = 20;
@@ -747,7 +755,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					float f2 = world.provider.getLightBrightnessTable()[i / 16] * f1;
 					float f3 = world.provider.getLightBrightnessTable()[i % 16] * (this.torchFlickerX * 0.1F + 1.5F);
 
-					if (world.getLastLightningBolt() > 0) {
+					if (world.getLastLightningBolt() > 0 && !this.mc.gameSettings.aeroHideLightningFlashes) {
 						f2 = world.provider.getLightBrightnessTable()[i / 16];
 					}
 

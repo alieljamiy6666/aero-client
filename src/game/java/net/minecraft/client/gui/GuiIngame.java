@@ -196,6 +196,14 @@ public class GuiIngame extends Gui {
 			if (f > 0.0F) {
 				this.renderPortal(f, scaledresolution);
 			}
+		} else if (this.mc.gameSettings.aeroDistortion < 1.0F) {
+			// Aero Client (Minecraft 1.20 batch 17): with Distortion Effects turned down, nausea shows as a green haze
+			float f = this.mc.player.prevTimeInPortal
+					+ (this.mc.player.timeInPortal - this.mc.player.prevTimeInPortal) * partialTicks;
+
+			if (f > 0.0F) {
+				this.aeroRenderNausea(f * (1.0F - this.mc.gameSettings.aeroDistortion), scaledresolution);
+			}
 		}
 
 		if (this.mc.playerController.isSpectator()) {
@@ -1100,6 +1108,31 @@ public class GuiIngame extends Gui {
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
 				RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);
+	}
+
+	private static final ResourceLocation AERO_NAUSEA = new ResourceLocation("textures/misc/nausea.png");
+
+	/** 1.20's Gui.renderConfusionOverlay. */
+	private void aeroRenderNausea(float alpha, ScaledResolution scaledRes) {
+		int w = scaledRes.getScaledWidth(), h = scaledRes.getScaledHeight();
+		GlStateManager.pushMatrix();
+		float scale = 2.0F + (1.0F - 2.0F) * Math.min(1.0F, alpha);
+		GlStateManager.translate((float) w / 2.0F, (float) h / 2.0F, 0.0F);
+		GlStateManager.scale(scale, scale, scale);
+		GlStateManager.translate((float) (-w) / 2.0F, (float) (-h) / 2.0F, 0.0F);
+		GlStateManager.disableDepth();
+		GlStateManager.depthMask(false);
+		GlStateManager.enableBlend();
+		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ONE);
+		GlStateManager.color(0.2F * alpha, 0.4F * alpha, 0.2F * alpha, 1.0F);
+		this.mc.getTextureManager().bindTexture(AERO_NAUSEA);
+		Gui.drawModalRectWithCustomSizedTexture(0, 0, 0.0F, 0.0F, w, h, (float) w, (float) h);
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA, RealOpenGLEnums.GL_ONE,
+				RealOpenGLEnums.GL_ZERO);
+		GlStateManager.depthMask(true);
+		GlStateManager.enableDepth();
+		GlStateManager.popMatrix();
 	}
 
 	private void renderPortal(float timeInPortal, ScaledResolution scaledRes) {

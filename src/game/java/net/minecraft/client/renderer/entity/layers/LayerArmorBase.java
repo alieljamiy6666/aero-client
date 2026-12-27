@@ -122,7 +122,8 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 	public static void renderEnchantedGlint(RenderLivingBase<?> p_188364_0_, EntityLivingBase p_188364_1_,
 			ModelBase model, float p_188364_3_, float p_188364_4_, float p_188364_5_, float p_188364_6_,
 			float p_188364_7_, float p_188364_8_, float p_188364_9_) {
-		float f = (float) p_188364_1_.ticksExisted + p_188364_5_;
+		float f = ((float) p_188364_1_.ticksExisted + p_188364_5_) * net.minecraft.client.renderer.RenderItem.aeroGlintSpeedFactor(); // (1.20: Glint Speed)
+		float aeroK = net.minecraft.client.renderer.RenderItem.aeroGlintStrengthFactor(); // (1.20: Glint Strength)
 		p_188364_0_.bindTexture(ENCHANTED_ITEM_GLINT_RES);
 		Minecraft.getMinecraft().entityRenderer.func_191514_d(true);
 		GlStateManager.enableBlend();
@@ -135,7 +136,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 			GlStateManager.disableLighting();
 			GlStateManager.blendFunc(RealOpenGLEnums.GL_SRC_COLOR, RealOpenGLEnums.GL_ONE);
 			float f2 = 0.76F;
-			GlStateManager.color(0.38F, 0.19F, 0.608F, 1.0F);
+			GlStateManager.color(Math.min(1.0F, 0.38F * aeroK), Math.min(1.0F, 0.19F * aeroK), Math.min(1.0F, 0.608F * aeroK), 1.0F);
 			GlStateManager.matrixMode(5890);
 			GlStateManager.loadIdentity();
 			float f3 = 0.33333334F;

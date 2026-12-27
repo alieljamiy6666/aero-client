@@ -318,6 +318,8 @@ public final class AeroModels {
 		moreItems.add(Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.SHULKER_BOX));
 		moreItems.add(Item.getByNameOrId("crimson_door"));
 		moreItems.add(Item.getByNameOrId("warped_door"));
+		// batch 17 (part 4): the debug stick
+		moreItems.add(net.minecraft.item.AeroItems.DEBUG_STICK);
 		for (Item item : moreItems) {
 			r.registerItem(item, 0, Item.REGISTRY.getNameForObject(item).getResourcePath());
 		}

@@ -1328,7 +1328,7 @@ public abstract class World implements IBlockAccess {
 			f5 = f5 * f9 + f11 * (1.0F - f9);
 		}
 
-		if (this.lastLightningBolt > 0) {
+		if (this.lastLightningBolt > 0 && !aeroHideLightningFlashes) {
 			float f12 = (float) this.lastLightningBolt - partialTicks;
 
 			if (f12 > 1.0F) {
@@ -3202,6 +3202,9 @@ public abstract class World implements IBlockAccess {
 	public void setSkylightSubtracted(int newSkylightSubtracted) {
 		this.skylightSubtracted = newSkylightSubtracted;
 	}
+
+	/** Aero Client (Minecraft 1.20 batch 17): Accessibility > Hide Lightning Flashes (the client sets it). */
+	public static boolean aeroHideLightningFlashes;
 
 	public int getLastLightningBolt() {
 		return this.lastLightningBolt;

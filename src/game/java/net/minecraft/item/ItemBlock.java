@@ -38,6 +38,11 @@ public class ItemBlock extends Item {
 		IBlockState iblockstate = playerIn.getBlockState(worldIn);
 		Block block = iblockstate.getBlock();
 
+		if (this.block instanceof net.minecraft.block.BlockJigsaw && !stack.canUseCommandBlock()) {
+			// Aero Client (1.20's GameMasterBlockItem): only an operator in Creative places a jigsaw block
+			return EnumActionResult.FAIL;
+		}
+
 		if (!block.isReplaceable(playerIn, worldIn)) {
 			worldIn = worldIn.offset(hand);
 		}

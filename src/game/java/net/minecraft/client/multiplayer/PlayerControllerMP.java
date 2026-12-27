@@ -145,7 +145,9 @@ public class PlayerControllerMP {
 			}
 		}
 
-		if (this.currentGameType.isCreative() && !this.mc.player.getHeldItemMainhand().func_190926_b()
+		if (net.minecraft.item.ItemDebugStick.is(this.mc.player.getHeldItemMainhand())) {
+			return false; // Aero Client (1.20): the debug stick breaks nothing
+		} else if (this.currentGameType.isCreative() && !this.mc.player.getHeldItemMainhand().func_190926_b()
 				&& (this.mc.player.getHeldItemMainhand().getItem() instanceof ItemSword
 						|| this.mc.player.getHeldItemMainhand().getItem() instanceof net.minecraft.item.ItemTrident)) {
 			return false;

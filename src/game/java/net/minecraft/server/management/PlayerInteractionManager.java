@@ -138,6 +138,14 @@ public class PlayerInteractionManager {
 	 * first. tryHarvestBlock can also be the result of this call.
 	 */
 	public void onBlockClicked(BlockPos pos, EnumFacing side) {
+		// Aero Client (Minecraft 1.20 batch 17): attacking with the debug stick picks a property, and breaks nothing
+		if (net.minecraft.item.ItemDebugStick.is(this.thisPlayerMP.getHeldItemMainhand())) {
+			net.minecraft.item.ItemDebugStick.handle(this.thisPlayerMP, this.theWorld.getBlockState(pos), this.theWorld, pos, false,
+					this.thisPlayerMP.getHeldItemMainhand());
+			this.thisPlayerMP.connection.sendPacket(new net.minecraft.network.play.server.SPacketBlockChange(this.theWorld, pos));
+			return;
+		}
+
 		if (this.isCreative()) {
 			if (!this.theWorld.extinguishFire((EntityPlayer) null, pos, side)) {
 				this.tryHarvestBlock(pos);
@@ -235,7 +243,9 @@ public class PlayerInteractionManager {
 	 * Attempts to harvest a block
 	 */
 	public boolean tryHarvestBlock(BlockPos pos) {
-		if (this.gameType.isCreative() && !this.thisPlayerMP.getHeldItemMainhand().func_190926_b()
+		if (net.minecraft.item.ItemDebugStick.is(this.thisPlayerMP.getHeldItemMainhand())) {
+			return false;
+		} else if (this.gameType.isCreative() && !this.thisPlayerMP.getHeldItemMainhand().func_190926_b()
 				&& (this.thisPlayerMP.getHeldItemMainhand().getItem() instanceof ItemSword
 						|| this.thisPlayerMP.getHeldItemMainhand().getItem() instanceof net.minecraft.item.ItemTrident)) {
 			return false;

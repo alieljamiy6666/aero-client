@@ -97,6 +97,9 @@ public class GuiOptions extends GuiScreen {
 				I18n.format("options.resourcepack")));
 	/*	this.buttonList.add(new GuiButton(300, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20,
 				I18n.format("options.misc"))); */
+		// Aero Client (Minecraft 1.20 batch 17): 1.20's Accessibility Settings
+		this.buttonList.add(new GuiButton(301, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20,
+				I18n.format("options.accessibility.title")));
 		this.buttonList.add(new GuiButton(200, this.width / 2 - 100, this.height / 6 + 168, I18n.format("gui.done")));
 	}
 
@@ -193,6 +196,11 @@ public class GuiOptions extends GuiScreen {
 			if (button.id == 200) {
 				this.mc.gameSettings.saveOptions();
 				this.mc.displayGuiScreen(this.lastScreen);
+			}
+
+			if (button.id == 301) {
+				this.mc.gameSettings.saveOptions();
+				this.mc.displayGuiScreen(new GuiAeroAccessibility(this, this.settings));
 			}
 
 			if (button.id == 105) {
