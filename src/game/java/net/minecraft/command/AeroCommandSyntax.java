@@ -45,8 +45,11 @@ import net.minecraft.util.text.ITextComponent;
  * tags (#minecraft:logs) come from 1.20's data (aero/command_names.json).
  */
 public final class AeroCommandSyntax {
-	/** Marks a word added for a command that takes more than 1.12's form can say (CommandFill, CommandClone). */
-	public static final String MARK = "\u0001aero:";
+	/**
+	 * Marks a word added for a command that takes more than 1.12's form can say (CommandFill, CommandClone). A private-use
+	 * character, not U+0001: TeaVM's string joining can't take that one in a constant.
+	 */
+	public static final String MARK = "\uE000aero:";
 
 	private static JSONObject names;
 

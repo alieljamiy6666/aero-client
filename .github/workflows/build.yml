@@ -45,7 +45,7 @@ jobs:
         # to compile the whole game.
         run: |
           chmod +x gradlew
-          ./gradlew generateJavaScript --no-daemon "-Dorg.gradle.jvmargs=-Xmx5G -Xms2G"
+          ./gradlew generateJavaScript --no-daemon --stacktrace "-Dorg.gradle.jvmargs=-Xmx5G -Xms2G"
 
       - name: Make the offline HTML file (MakeOfflineDownload)
         run: sh MakeOfflineDownload.sh
