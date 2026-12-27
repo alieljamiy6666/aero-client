@@ -1397,6 +1397,22 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 			} catch (Exception exception5) {
 				LOGGER.error("Couldn't select trade", (Throwable) exception5);
 			}
+		} else if (net.minecraft.inventory.ContainerFurnace.AERO_SMELT_CHANNEL.equals(s)) {
+			// Aero Client (Minecraft 1.20 batch 17): the furnace recipe book puts an ingredient in the input slot
+			try {
+				PacketBuffer b = packetIn.getBufferData();
+				int windowId = b.readInt();
+				net.minecraft.item.Item item = net.minecraft.item.Item.getItemById(b.readVarIntFromBuffer());
+				int meta = b.readInt();
+				boolean full = b.readBoolean();
+				Container container = this.playerEntity.openContainer;
+
+				if (container instanceof net.minecraft.inventory.ContainerFurnace && container.windowId == windowId && item != null) {
+					((net.minecraft.inventory.ContainerFurnace) container).aeroPlaceIngredient(this.playerEntity, item, meta, full);
+				}
+			} catch (Exception e) {
+				LOGGER.error("Couldn't place a cooking recipe", (Throwable) e);
+			}
 		} else if ("MC|AdvCmd".equals(s)) {
 			if (!this.serverController.isCommandBlockEnabled()) {
 				this.playerEntity.addChatMessage(new TextComponentTranslation("advMode.notEnabled", new Object[0]));

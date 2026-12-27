@@ -30,6 +30,65 @@ public class ContainerFurnace extends Container {
 		}
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 17): the furnace recipe book's channel. */
+	public static final String AERO_SMELT_CHANNEL = "AERO|Smelt";
+
+	/**
+	 * Aero Client (Minecraft 1.20 batch 17): 1.13's furnace recipe book placing a recipe: something else in the
+	 * input slot goes back to the inventory, then one more of the ingredient goes in (a full stack with shift).
+	 */
+	public void aeroPlaceIngredient(net.minecraft.entity.player.EntityPlayerMP player, net.minecraft.item.Item item, int meta, boolean full) {
+		Slot input = this.inventorySlots.get(0);
+		net.minecraft.item.ItemStack cur = input.getStack();
+		boolean same = !cur.func_190926_b() && cur.getItem() == item && (meta == 32767 || cur.getMetadata() == meta);
+
+		if (!cur.func_190926_b() && !same) {
+			net.minecraft.item.ItemStack back = cur.copy();
+
+			if (!player.inventory.addItemStackToInventory(back) || !back.func_190926_b()) {
+				return; // (no room for it: as in 1.20, nothing moves)
+			}
+
+			input.putStack(net.minecraft.item.ItemStack.field_190927_a);
+			cur = net.minecraft.item.ItemStack.field_190927_a;
+		}
+
+		int max = new net.minecraft.item.ItemStack(item, 1, meta == 32767 ? 0 : meta).getMaxStackSize();
+		int want = full ? max : Math.min(max, (cur.func_190926_b() ? 0 : cur.func_190916_E()) + 1);
+
+		for (int i = 0; i < player.inventory.mainInventory.size(); ++i) {
+			int have = input.getStack().func_190926_b() ? 0 : input.getStack().func_190916_E();
+
+			if (have >= want) {
+				break;
+			}
+
+			net.minecraft.item.ItemStack s = player.inventory.mainInventory.get(i);
+
+			if (s.func_190926_b() || s.getItem() != item || meta != 32767 && s.getMetadata() != meta) {
+				continue;
+			}
+
+			if (!input.getStack().func_190926_b() && (input.getStack().getMetadata() != s.getMetadata()
+					|| !net.minecraft.item.ItemStack.areItemStackTagsEqual(input.getStack(), s))) {
+				continue;
+			}
+
+			int n = Math.min(want - have, s.func_190916_E());
+			net.minecraft.item.ItemStack moved = s.splitStack(n);
+
+			if (input.getStack().func_190926_b()) {
+				input.putStack(moved);
+			} else {
+				input.getStack().func_190917_f(n);
+				input.onSlotChanged();
+			}
+		}
+
+		this.detectAndSendChanges();
+		player.inventoryContainer.detectAndSendChanges();
+	}
+
 	public void addListener(IContainerListener listener) {
 		super.addListener(listener);
 		listener.sendAllWindowProperties(this, this.tileFurnace);

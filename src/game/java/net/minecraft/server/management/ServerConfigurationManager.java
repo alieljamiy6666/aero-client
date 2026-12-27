@@ -136,6 +136,10 @@ public abstract class ServerConfigurationManager {
 				.sendPacket(new SPacketServerDifficulty(worldinfo.getDifficulty(), worldinfo.isDifficultyLocked()));
 		nethandlerplayserver.sendPacket(new SPacketPlayerAbilities(playerIn.capabilities));
 		nethandlerplayserver.sendPacket(new SPacketHeldItemChange(playerIn.inventory.currentItem));
+		// Aero Client (batch 17): vanilla 1.12 tells the player its permission level when it joins (the base
+		// build had lost this, so command blocks, the jigsaw block and the Operator Utilities tab didn't
+		// know a player with cheats on could use them until it respawned)
+		this.updatePermissionLevel(playerIn);
 		playerIn.getStatFile().markAllDirty();
 		playerIn.func_192037_E().func_192826_c(playerIn);
 		this.sendScoreboard((ServerScoreboard) worldserver.getScoreboard(), playerIn);

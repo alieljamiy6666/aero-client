@@ -39,6 +39,23 @@ public class ParticleManager {
 	/** Reference to the World object. */
 	protected World worldObj;
 	private final List<Particle>[][] fxLayers = new List[4][];
+
+	/** Aero Client (Minecraft 1.20 batch 17): how many particles of a kind are shown (for the tests). */
+	public int aeroCount(Class<?> kind) {
+		int n = 0;
+
+		for (List<Particle>[] layer : this.fxLayers) {
+			for (List<Particle> l : layer) {
+				for (Particle p : l) {
+					if (kind.isInstance(p)) {
+						++n;
+					}
+				}
+			}
+		}
+
+		return n;
+	}
 	private final List<ParticleEmitter> particleEmitters = Lists.<ParticleEmitter>newArrayList();
 	private final TextureManager renderer;
 

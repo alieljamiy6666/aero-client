@@ -106,6 +106,13 @@ public abstract class CreativeTabs {
 		CREATIVE_TAB_ARRAY[index] = this;
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 17): one of 1.20's tabs (AeroCreativeTabs), not in 1.12's list. */
+	protected CreativeTabs(int index, String label, boolean aero) {
+		this.tabIndex = index;
+		this.tabLabel = label;
+		this.iconItemStack = ItemStack.field_190927_a;
+	}
+
 	public int getTabIndex() {
 		return this.tabIndex;
 	}

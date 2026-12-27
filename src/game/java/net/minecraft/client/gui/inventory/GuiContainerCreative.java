@@ -69,6 +69,88 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	private boolean clearSearch;
 	private CreativeCrafting listener;
 
+	// ---- Aero Client (Minecraft 1.20 batch 17): 1.20's tabs (AeroCreativeTabs), 1.12's if they didn't load
+
+	private static boolean aero() {
+		return net.minecraft.creativetab.AeroCreativeTabs.available();
+	}
+
+	/** Whether the Operator Utilities tab shows: the option is on and the player may use commands (as in 1.20). */
+	public static boolean aeroOpTabShown() {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
+		// (1.20's canUseGameMasterBlocks: in Creative with permission level 2)
+		return mc.gameSettings.aeroOperatorItemsTab && mc.player != null && mc.player.capabilities.isCreativeMode
+				&& mc.player.canCommandSenderUseCommand(2, "");
+	}
+
+	private static CreativeTabs[] aeroTabs() {
+		if (!aero()) {
+			return CreativeTabs.CREATIVE_TAB_ARRAY;
+		}
+
+		List<CreativeTabs> l = Lists.<CreativeTabs>newArrayList();
+
+		for (net.minecraft.creativetab.AeroCreativeTabs.Tab t : net.minecraft.creativetab.AeroCreativeTabs.TABS) {
+			if (t != net.minecraft.creativetab.AeroCreativeTabs.OP_BLOCKS || aeroOpTabShown()) {
+				l.add(t);
+			}
+		}
+
+		return l.toArray(new CreativeTabs[l.size()]);
+	}
+
+	private static CreativeTabs aeroTab(int i) {
+		if (!aero()) {
+			return CreativeTabs.CREATIVE_TAB_ARRAY[i >= 0 && i < CreativeTabs.CREATIVE_TAB_ARRAY.length ? i : 0];
+		}
+
+		List<net.minecraft.creativetab.AeroCreativeTabs.Tab> tabs = net.minecraft.creativetab.AeroCreativeTabs.TABS;
+		CreativeTabs t = i >= 0 && i < tabs.size() ? tabs.get(i) : null;
+		return t == null || t == net.minecraft.creativetab.AeroCreativeTabs.OP_BLOCKS && !aeroOpTabShown()
+				? net.minecraft.creativetab.AeroCreativeTabs.BUILDING_BLOCKS : t;
+	}
+
+	private static CreativeTabs aeroInventory() {
+		return aero() ? net.minecraft.creativetab.AeroCreativeTabs.INVENTORY : CreativeTabs.INVENTORY;
+	}
+
+	private static CreativeTabs aeroSearch() {
+		return aero() ? net.minecraft.creativetab.AeroCreativeTabs.SEARCH : CreativeTabs.SEARCH;
+	}
+
+	private static CreativeTabs aeroHotbar() {
+		return aero() ? net.minecraft.creativetab.AeroCreativeTabs.HOTBAR : CreativeTabs.field_192395_m;
+	}
+
+	/** Opens a tab (for the tests). */
+	public void aeroSelect(CreativeTabs tab) {
+		this.setCurrentCreativeTab(tab);
+	}
+
+	/** Whether the open creative screen is on Survival Inventory. */
+	public static boolean aeroOnInventoryTab(int selected) {
+		return selected == aeroInventory().getTabIndex();
+	}
+
+	/** A tab's x on the screen (1.20: 27 apart, the right-hand ones from the right edge). */
+	private int aeroTabX(CreativeTabs tab) {
+		int i = tab.getTabColumn();
+
+		if (aero()) {
+			return tab.func_192394_m() ? this.xSize - 27 * (7 - i) + 1 : 27 * i;
+		}
+
+		int j = 28 * i;
+
+		if (tab.func_192394_m()) {
+			j = this.xSize - 28 * (6 - i) + 2;
+		} else if (i > 0) {
+			j += i;
+		}
+
+		return j;
+	}
+
 	public GuiContainerCreative(EntityPlayer player) {
 		super(new GuiContainerCreative.ContainerCreative(player));
 		player.openContainer = this.inventorySlots;
@@ -94,7 +176,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 		boolean flag = type == ClickType.QUICK_MOVE;
 		type = slotId == -999 && type == ClickType.PICKUP ? ClickType.THROW : type;
 
-		if (slotIn == null && selectedTabIndex != CreativeTabs.INVENTORY.getTabIndex()
+		if (slotIn == null && selectedTabIndex != aeroInventory().getTabIndex()
 				&& type != ClickType.QUICK_CRAFT) {
 			InventoryPlayer inventoryplayer1 = this.mc.player.inventory;
 
@@ -120,7 +202,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 				for (int j = 0; j < this.mc.player.inventoryContainer.getInventory().size(); ++j) {
 					this.mc.playerController.sendSlotPacket(ItemStack.field_190927_a, j);
 				}
-			} else if (selectedTabIndex == CreativeTabs.INVENTORY.getTabIndex()) {
+			} else if (selectedTabIndex == aeroInventory().getTabIndex()) {
 				if (slotIn == this.destroyItemSlot) {
 					this.mc.player.inventory.setItemStack(ItemStack.field_190927_a);
 				} else if (type == ClickType.THROW && slotIn != null && slotIn.getHasStack()) {
@@ -260,7 +342,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 			this.searchField.setTextColor(16777215);
 			int i = selectedTabIndex;
 			selectedTabIndex = -1;
-			this.setCurrentCreativeTab(CreativeTabs.CREATIVE_TAB_ARRAY[i]);
+			this.setCurrentCreativeTab(aeroTab(i));
 			this.listener = new CreativeCrafting(this.mc);
 			this.mc.player.inventoryContainer.addListener(this.listener);
 		} else {
@@ -287,9 +369,9 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	 * on the key), keyCode (lwjgl Keyboard key code)
 	 */
 	protected void keyTyped(char typedChar, int keyCode) throws IOException {
-		if (selectedTabIndex != CreativeTabs.SEARCH.getTabIndex()) {
+		if (selectedTabIndex != aeroSearch().getTabIndex()) {
 			if (GameSettings.isKeyDown(this.mc.gameSettings.keyBindChat)) {
-				this.setCurrentCreativeTab(CreativeTabs.SEARCH);
+				this.setCurrentCreativeTab(aeroSearch());
 			} else {
 				super.keyTyped(typedChar, keyCode);
 			}
@@ -313,7 +395,10 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 		GuiContainerCreative.ContainerCreative guicontainercreative$containercreative = (GuiContainerCreative.ContainerCreative) this.inventorySlots;
 		guicontainercreative$containercreative.itemList.clear();
 
-		if (this.searchField.getText().isEmpty()) {
+		if (this.searchField.getText().isEmpty() && net.minecraft.creativetab.AeroCreativeTabs.available()) {
+			// Aero Client (Minecraft 1.20 batch 17): every tab's items in order, as in 1.20
+			guicontainercreative$containercreative.itemList.addAll(net.minecraft.creativetab.AeroCreativeTabs.all());
+		} else if (this.searchField.getText().isEmpty()) {
 			for (Item item : Item.REGISTRY) {
 				item.getSubItems(CreativeTabs.SEARCH, guicontainercreative$containercreative.itemList);
 			}
@@ -349,7 +434,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	 * items)
 	 */
 	protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
-		CreativeTabs creativetabs = CreativeTabs.CREATIVE_TAB_ARRAY[selectedTabIndex];
+		CreativeTabs creativetabs = aeroTab(selectedTabIndex);
 
 		if (creativetabs.drawInForegroundOfTab()) {
 			GlStateManager.disableBlend();
@@ -365,7 +450,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 			int i = mouseX - this.guiLeft;
 			int j = mouseY - this.guiTop;
 
-			CreativeTabs[] creativeTabsList = CreativeTabs.CREATIVE_TAB_ARRAY;
+			CreativeTabs[] creativeTabsList = aeroTabs();
 			for (int i1 = 0; i1 < creativeTabsList.length; i1++) {
 				CreativeTabs creativetabs = creativeTabsList[i1];
 				if (this.isMouseOverTab(creativetabs, i, j)) {
@@ -385,7 +470,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 			int i = mouseX - this.guiLeft;
 			int j = mouseY - this.guiTop;
 
-			CreativeTabs[] creativeTabsList = CreativeTabs.CREATIVE_TAB_ARRAY;
+			CreativeTabs[] creativeTabsList = aeroTabs();
 			for (int i1 = 0; i1 < creativeTabsList.length; i1++) {
 				CreativeTabs creativetabs = creativeTabsList[i1];
 				if (this.isMouseOverTab(creativetabs, i, j)) {
@@ -403,8 +488,8 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	 * (you have more than 1 page of items)
 	 */
 	private boolean needsScrollBars() {
-		return selectedTabIndex != CreativeTabs.INVENTORY.getTabIndex()
-				&& CreativeTabs.CREATIVE_TAB_ARRAY[selectedTabIndex].shouldHidePlayerInventory()
+		return selectedTabIndex != aeroInventory().getTabIndex()
+				&& aeroTab(selectedTabIndex).shouldHidePlayerInventory()
 				&& ((GuiContainerCreative.ContainerCreative) this.inventorySlots).canScroll();
 	}
 
@@ -418,7 +503,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 		this.dragSplittingSlots.clear();
 		guicontainercreative$containercreative.itemList.clear();
 
-		if (tab == CreativeTabs.field_192395_m) {
+		if (tab == aeroHotbar()) {
 			for (int j = 0; j < 9; ++j) {
 				HotbarSnapshot hotbarsnapshot = this.mc.field_191950_u.func_192563_a(j);
 
@@ -443,12 +528,12 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 					guicontainercreative$containercreative.itemList.addAll(hotbarsnapshot);
 				}
 			}
-		} else if (tab != CreativeTabs.SEARCH) {
+		} else if (tab != aeroSearch()) {
 			tab.displayAllRelevantItems(guicontainercreative$containercreative.itemList);
 			hideSingleplayerOnly(guicontainercreative$containercreative.itemList); // Aero Client
 		}
 
-		if (tab == CreativeTabs.INVENTORY) {
+		if (tab == aeroInventory()) {
 			Container container = this.mc.player.inventoryContainer;
 
 			if (this.originalSlots == null) {
@@ -489,13 +574,13 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 
 			this.destroyItemSlot = new Slot(basicInventory, 0, 173, 112);
 			guicontainercreative$containercreative.inventorySlots.add(this.destroyItemSlot);
-		} else if (i == CreativeTabs.INVENTORY.getTabIndex()) {
+		} else if (i == aeroInventory().getTabIndex()) {
 			guicontainercreative$containercreative.inventorySlots = this.originalSlots;
 			this.originalSlots = null;
 		}
 
 		if (this.searchField != null) {
-			if (tab == CreativeTabs.SEARCH) {
+			if (tab == aeroSearch()) {
 				this.searchField.setVisible(true);
 				this.searchField.setCanLoseFocus(false);
 				this.searchField.setFocused(true);
@@ -567,7 +652,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 
 		super.drawScreen(mouseX, mouseY, partialTicks);
 
-		CreativeTabs[] creativeTabsList = CreativeTabs.CREATIVE_TAB_ARRAY;
+		CreativeTabs[] creativeTabsList = aeroTabs();
 		for (int i11 = 0; i11 < creativeTabsList.length; i11++) {
 			CreativeTabs creativetabs = creativeTabsList[i11];
 			if (this.renderCreativeInventoryHoveringText(creativetabs, mouseX, mouseY)) {
@@ -575,7 +660,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 			}
 		}
 
-		if (this.destroyItemSlot != null && selectedTabIndex == CreativeTabs.INVENTORY.getTabIndex()
+		if (this.destroyItemSlot != null && selectedTabIndex == aeroInventory().getTabIndex()
 				&& this.isPointInRegion(this.destroyItemSlot.xDisplayPosition, this.destroyItemSlot.yDisplayPosition,
 						16, 16, mouseX, mouseY)) {
 			this.drawCreativeTabHoveringText(I18n.format("inventory.binSlot"), mouseX, mouseY);
@@ -587,7 +672,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	}
 
 	protected void renderToolTip(ItemStack stack, int x, int y) {
-		if (selectedTabIndex == CreativeTabs.SEARCH.getTabIndex()) {
+		if (selectedTabIndex == aeroSearch().getTabIndex()) {
 			List<String> list = stack.getTooltip(this.mc.player,
 					this.mc.gameSettings.advancedItemTooltips ? ITooltipFlag.TooltipFlags.ADVANCED
 							: ITooltipFlag.TooltipFlags.NORMAL);
@@ -599,7 +684,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 				if (map.size() == 1) {
 					Enchantment enchantment = map.keySet().iterator().next();
 
-					CreativeTabs[] creativeTabsList = CreativeTabs.CREATIVE_TAB_ARRAY;
+					CreativeTabs[] creativeTabsList = aeroTabs();
 					for (int i1 = 0; i1 < creativeTabsList.length; i1++) {
 						CreativeTabs creativetabs1 = creativeTabsList[i1];
 						if (creativetabs1.hasRelevantEnchantmentType(enchantment.type)) {
@@ -635,9 +720,9 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		RenderHelper.enableGUIStandardItemLighting();
-		CreativeTabs creativetabs = CreativeTabs.CREATIVE_TAB_ARRAY[selectedTabIndex];
+		CreativeTabs creativetabs = aeroTab(selectedTabIndex);
 
-		CreativeTabs[] creativeTabsList = CreativeTabs.CREATIVE_TAB_ARRAY;
+		CreativeTabs[] creativeTabsList = aeroTabs();
 		for (int i1 = 0; i1 < creativeTabsList.length; i1++) {
 			CreativeTabs creativetabs1 = creativeTabsList[i1];
 			this.mc.getTextureManager().bindTexture(CREATIVE_INVENTORY_TABS);
@@ -664,7 +749,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 
 		this.drawTab(creativetabs);
 
-		if (creativetabs == CreativeTabs.INVENTORY) {
+		if (creativetabs == aeroInventory()) {
 			GuiInventory.drawEntityOnScreen(this.guiLeft + 88, this.guiTop + 45, 20,
 					(float) (this.guiLeft + 88 - mouseX), (float) (this.guiTop + 45 - 30 - mouseY), this.mc.player);
 		}
@@ -674,15 +759,8 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	 * Checks if the mouse is over the given tab. Returns true if so.
 	 */
 	protected boolean isMouseOverTab(CreativeTabs tab, int mouseX, int mouseY) {
-		int i = tab.getTabColumn();
-		int j = 28 * i;
+		int j = this.aeroTabX(tab);
 		int k = 0;
-
-		if (tab.func_192394_m()) {
-			j = this.xSize - 28 * (6 - i) + 2;
-		} else if (i > 0) {
-			j += i;
-		}
 
 		if (tab.isTabInFirstRow()) {
 			k = k - 32;
@@ -690,7 +768,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 			k = k + this.ySize;
 		}
 
-		return mouseX >= j && mouseX <= j + 28 && mouseY >= k && mouseY <= k + 32;
+		return mouseX >= j && mouseX <= j + (aero() ? 26 : 28) && mouseY >= k && mouseY <= k + 32;
 	}
 
 	/**
@@ -699,15 +777,8 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 	 * checked, current mouse x position, current mouse y position.
 	 */
 	protected boolean renderCreativeInventoryHoveringText(CreativeTabs tab, int mouseX, int mouseY) {
-		int i = tab.getTabColumn();
-		int j = 28 * i;
+		int j = this.aeroTabX(tab);
 		int k = 0;
-
-		if (tab.func_192394_m()) {
-			j = this.xSize - 28 * (6 - i) + 2;
-		} else if (i > 0) {
-			j += i;
-		}
 
 		if (tab.isTabInFirstRow()) {
 			k = k - 32;
@@ -715,7 +786,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 			k = k + this.ySize;
 		}
 
-		if (this.isPointInRegion(j + 3, k + 3, 23, 27, mouseX, mouseY)) {
+		if (this.isPointInRegion(j + 3, k + 3, aero() ? 21 : 23, 27, mouseX, mouseY)) {
 			this.drawCreativeTabHoveringText(I18n.format(tab.getTranslatedTabLabel()), mouseX, mouseY);
 			return true;
 		} else {
@@ -731,7 +802,7 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 		boolean flag = tab.getTabIndex() == selectedTabIndex;
 		boolean flag1 = tab.isTabInFirstRow();
 		int i = tab.getTabColumn();
-		int j = i * 28;
+		int j = i * (aero() ? 26 : 28);
 		int k = 0;
 		int l = this.guiLeft + 28 * i;
 		int i1 = this.guiTop;
@@ -741,7 +812,9 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 			k += 32;
 		}
 
-		if (tab.func_192394_m()) {
+		if (aero()) {
+			l = this.guiLeft + this.aeroTabX(tab);
+		} else if (tab.func_192394_m()) {
 			l = this.guiLeft + this.xSize - 28 * (6 - i);
 		} else if (i > 0) {
 			l += i;
@@ -755,10 +828,10 @@ public class GuiContainerCreative extends InventoryEffectRenderer {
 		}
 
 		GlStateManager.disableLighting();
-		this.drawTexturedModalRect(l, i1, j, k, 28, 32);
+		this.drawTexturedModalRect(l, i1, j, k, aero() ? 26 : 28, 32);
 		this.zLevel = 100.0F;
 		this.itemRender.zLevel = 100.0F;
-		l = l + 6;
+		l = l + (aero() ? 5 : 6);
 		i1 = i1 + 8 + (flag1 ? 1 : -1);
 		GlStateManager.enableLighting();
 		GlStateManager.enableRescaleNormal();

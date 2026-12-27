@@ -184,6 +184,10 @@ public class GameSettings {
 	public boolean hideDefaultUsernameWarning = false;
 	public int ofChunkUpdates = 1;
 	public boolean chunkFix = true;
+	/** Aero Client (Minecraft 1.20 batch 17): Controls > Operator Items Tab (1.19.3). */
+	public boolean aeroOperatorItemsTab;
+	/** Aero Client (Minecraft 1.20 batch 17): the furnace, blast furnace and smoker recipe books: open and filter bits. */
+	public int aeroFurnaceBook;
 	
 	public boolean hudFps = true;
 	public boolean hudCoords = true;
@@ -466,6 +470,10 @@ public class GameSettings {
             }
         }
 		
+		if (settingsOption == GameSettings.Options.AERO_OPERATOR_ITEMS_TAB) {
+			this.aeroOperatorItemsTab = !this.aeroOperatorItemsTab;
+		}
+
 		if (settingsOption == GameSettings.Options.CHUNK_FIX) {
 			this.chunkFix = !this.chunkFix;
 		}
@@ -556,6 +564,8 @@ public class GameSettings {
 			return this.enableFNAWSkins;
 		case CHUNK_FIX:
 			return this.chunkFix;
+		case AERO_OPERATOR_ITEMS_TAB:
+			return this.aeroOperatorItemsTab;
 		case HUD_COORDS:
 			return this.hudCoords;
 		case HUD_FPS:
@@ -958,6 +968,18 @@ public class GameSettings {
                         this.ofChunkUpdates = Config.limit(this.ofChunkUpdates, 1, 5);
                     }
 					
+					if ("furnaceRecipeBook".equals(s1)) {
+						try {
+							this.aeroFurnaceBook = Integer.parseInt(s2);
+						} catch (NumberFormatException e) {
+							this.aeroFurnaceBook = 0;
+						}
+					}
+
+					if ("operatorItemsTab".equals(s1)) {
+						this.aeroOperatorItemsTab = "true".equals(s2);
+					}
+
 					if ("chunkFix".equals(s1)) {
 						this.chunkFix = "true".equals(s2);
 					}
@@ -1121,6 +1143,8 @@ public class GameSettings {
 			printwriter.println("hideDefaultUsernameWarning:" + this.hideDefaultUsernameWarning);
 			printwriter.println("ofChunkUpdates:" + this.ofChunkUpdates);
 			printwriter.println("chunkFix:" + this.chunkFix);
+			printwriter.println("operatorItemsTab:" + this.aeroOperatorItemsTab);
+			printwriter.println("furnaceRecipeBook:" + this.aeroFurnaceBook);
 			printwriter.println("hudFps:" + this.hudFps);
 			printwriter.println("hudCoords:" + this.hudCoords);
 			printwriter.println("fog:" + this.fog);
@@ -1247,6 +1271,7 @@ public class GameSettings {
 		FNAW_SKINS("options.skinCustomisation.enableFNAWSkins", false, true),
 		CHUNK_UPDATES("Chunk Updates", false, false),
 		CHUNK_FIX("options.chunkFix", false, true),
+		AERO_OPERATOR_ITEMS_TAB("options.operatorItemsTab", false, true),
 		HUD_FPS("options.hud.fps", false, true),
 		HUD_COORDS("options.hud.coords", false, true),
 		FOG("options.fog", false, true),

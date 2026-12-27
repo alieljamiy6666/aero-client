@@ -581,7 +581,11 @@ BATCH14_OTHER_TEXTURES = ["entity/wandering_trader", "entity/llama/decor/trader_
 BATCH16_ITEM_TEXTURES = ["light_%02d" % _i for _i in range(16)] + ["leather_horse_armor"]
 BATCH16_OTHER_TEXTURES = ["entity/shulker/shulker", "entity/piglin/zombified_piglin"]
 # batch 17: 1.20's trade screen
-BATCH17_OTHER_TEXTURES = ["gui/container/villager2"]
+BATCH17_OTHER_TEXTURES = ["gui/container/villager2",
+                          # part 3: 1.20's creative tabs (26 wide, 7 to a row)
+                          "gui/container/creative_inventory/tabs",
+                          # and the furnace recipe book (1.20's recipe book texture has its furnace filter button)
+                          "gui/recipe_book", "gui/recipe_button"]
 
 # batch 17 (part 2): usage lines of 1.13+'s commands, and what this version can't do
 COMMAND_LANG_117 = [
@@ -3413,6 +3417,9 @@ def make_lang():
         prefixes = ("commands.", "argument.", "arguments.", "chat.type.team.", "team.", "slot.")
         L += ["%s=%s" % (k, v.replace("\n", " ")) for k, v in sorted(lang120.items())
               if k.startswith(prefixes) and k not in have]
+        # batch 17 (part 3): 1.20's creative tab names and the Operator Items Tab option
+        L += ["%s=%s" % (k, v) for k, v in sorted(lang120.items()) if k.startswith("itemGroup.") or k == "options.operatorItemsTab"
+              or k.startswith("gui.recipebook.")]
     L += COMMAND_LANG_117
     p = path("lang/en_us.lang")
     with open(p, encoding="utf-8") as f:
@@ -3480,6 +3487,9 @@ def main():
         if os.path.isdir(os.path.join(args.data120, "tags")):
             import make_command_names  # 1.20 names, tags and properties for commands (batch 17 part 2)
             make_command_names.main(args.real120, args.data120)
+        import make_creative_tabs  # 1.20's creative inventory tabs and their items (batch 17 part 3)
+        make_creative_tabs.main(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "desktopRuntime",
+                                                             "resources", "assets", "minecraft")))
     global SOUND_SUBTITLES
     n_sounds, SOUND_SUBTITLES = make_sounds()
     print("1.20 sound events: %d" % n_sounds)

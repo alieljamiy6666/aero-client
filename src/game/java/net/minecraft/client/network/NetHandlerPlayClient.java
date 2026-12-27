@@ -1214,7 +1214,7 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 
 			if (this.gameController.currentScreen instanceof GuiContainerCreative) {
 				GuiContainerCreative guicontainercreative = (GuiContainerCreative) this.gameController.currentScreen;
-				flag = guicontainercreative.getSelectedTabIndex() != CreativeTabs.INVENTORY.getTabIndex();
+				flag = !GuiContainerCreative.aeroOnInventoryTab(guicontainercreative.getSelectedTabIndex());
 			}
 
 			if (packetIn.getWindowId() == 0 && packetIn.getSlot() >= 36 && i < 45) {
