@@ -40,7 +40,7 @@
 		b.type = "button";
 		b.textContent = "Enter VR";
 		b.setAttribute("aria-label", "Enter VR");
-		b.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:2147483600;padding:12px 20px;border:0;border-radius:14px;"
+		b.style.cssText = "position:fixed;right:18px;bottom:44px;z-index:2147483600;padding:12px 20px;border:0;border-radius:14px;"
 			+ "background:#38bdf8;color:#0b1220;font:700 16px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer;display:none";
 		b.addEventListener("click", function (e) {
 			e.preventDefault();

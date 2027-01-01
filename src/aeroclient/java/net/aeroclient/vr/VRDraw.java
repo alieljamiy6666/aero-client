@@ -199,10 +199,10 @@ final class VRDraw {
 		WorldRenderer w = t.getWorldRenderer();
 		w.begin(7, DefaultVertexFormats.POSITION_COLOR);
 		int n = 8;
-		float cx = (float) Math.floor(head[0]), cz = (float) Math.floor(head[2]), th = 0.01F;
+		float cx = (float) Math.floor(head[0]), cz = (float) Math.floor(head[2]), th = 0.005F;
 		for (int i = -n; i <= n; i++) {
 			float fade = 1.0F - Math.abs(i) / (float) (n + 1);
-			float a = 0.35F * fade;
+			float a = 0.22F * fade;
 			w.pos(cx + i - th, y, cz - n).color(0.22F, 0.74F, 0.97F, 0.0F).endVertex();
 			w.pos(cx + i + th, y, cz - n).color(0.22F, 0.74F, 0.97F, 0.0F).endVertex();
 			w.pos(cx + i + th, y, cz).color(0.22F, 0.74F, 0.97F, a).endVertex();

@@ -13,6 +13,40 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.4.0] - 2027-01-01
+
+VR: play Aero Client in a Meta Quest 2, 3 or 3S. Also a Quest app, sound
+physics, an item list and ambience.
+
+### Added
+- **VR** (WebXR, in the headset's browser or the Quest app): the world in real
+  3D at real size. Look around, lean, crouch and walk around your room for
+  real (you can't walk through walls, and your view goes dark inside a block,
+  so no seeing through walls).
+- VR controls: left stick walks, right stick turns (snap or smooth) and
+  scrolls the hotbar, A jumps, B sneaks, X opens the inventory, Y the pause
+  menu. Right trigger attacks or mines; the grip (or left trigger) uses and
+  places. Reach is normal, measured from your eyes, so it's fair on servers.
+- Your items (or your arm) in your hands, and swinging at a mob hits it
+  (normal reach and cooldown).
+- Your hotbar, hearts, food and XP on your wrist, like a watch: touch a slot
+  with your other hand to pick it (or put them in front: VR > Hotbar).
+- Menus float in front of you; point at them with a laser and pull the
+  trigger to click. The controllers buzz a little for clicks and hits.
+- VR settings: Sharpness, Snap or Smooth turning, Snap Angle, Height (Real
+  Size, Steve's Height, Seated), Reset Height, Walk Direction, Left-Handed,
+  Swing to Hit, Comfort Vignette and Vibration. An Enter VR button shows on
+  headsets, and VR / Exit VR is in the pause menu.
+- **Quest app**: AeroClient-Quest.apk, made with Meta's Bubblewrap and
+  signed with the same key every time, so new versions install over the old
+  one (see quest/README.md and docs/SIDEQUEST.md).
+- **Sound Physics**: caves and rooms echo, sounds behind blocks are muffled
+  (wool more, glass less), and sounds are muffled underwater.
+- **Item List**: every item beside your inventory, chests and crafting table.
+  Click one to see its recipe and uses. It follows the Inventory Search box.
+- **Ambience**: birds in the trees by day, crickets on warm nights, wind up
+  high, in snowy places and in storms, and waves by the sea.
+
 ## [4.3.2] - 2026-12-26
 
 More versions in the launcher.

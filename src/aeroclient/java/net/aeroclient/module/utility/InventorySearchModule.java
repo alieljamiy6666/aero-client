@@ -201,6 +201,11 @@ public class InventorySearchModule extends Module {
 		return new int[] { lastBox[0] + BOX_W / 2, lastBox[1] + BOX_H / 2 };
 	}
 
+	/** The search text (the Item List follows it). */
+	public static String query() {
+		return query;
+	}
+
 	/** True while typing in the search box on this screen (so phones show their keyboard). */
 	public static boolean typing(GuiScreen gui) {
 		return focused && screen == gui && gui != null;

@@ -146,6 +146,7 @@ public abstract class GuiContainer extends GuiScreen {
 		GlStateManager.disableLighting();
 		net.aeroclient.module.utility.InventorySearchModule.draw(this, this.fontRendererObj, this.guiLeft, this.guiTop,
 				this.xSize, mouseX, mouseY);
+		net.aeroclient.module.utility.ItemListModule.draw(this, this.guiLeft, this.guiTop, this.xSize, mouseX, mouseY); // Aero Client: Item List
 		GlStateManager.popMatrix();
 		RenderHelper.enableGUIStandardItemLighting();
 		InventoryPlayer inventoryplayer = this.mc.player.inventory;
@@ -342,6 +343,9 @@ public abstract class GuiContainer extends GuiScreen {
 	 * Called when the mouse is clicked. Args : mouseX, mouseY, clickedButton
 	 */
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+		if (net.aeroclient.module.utility.ItemListModule.mouseClicked(this, mouseX, mouseY, mouseButton)) {
+			return; // Aero Client: Item List
+		}
 		if (net.aeroclient.module.utility.InventorySearchModule.mouseClicked(this, this.guiLeft, this.guiTop, this.xSize,
 				mouseX, mouseY, mouseButton)) {
 			return; // Aero Client: Inventory Search
@@ -610,6 +614,11 @@ public abstract class GuiContainer extends GuiScreen {
 	/**
 	 * Called when the mouse is clicked over a slot or outside the gui.
 	 */
+	/** Aero Client: an item's tooltip (for the Item List beside the inventory). */
+	public void aeroToolTip(ItemStack stack, int x, int y) {
+		this.renderToolTip(stack, x, y);
+	}
+
 	/** Aero Client: the controller's Y button moves the stack under the cursor across (like shift-click). */
 	public boolean aeroQuickMove() {
 		if (this.theSlot != null && this.theSlot.getHasStack()) {

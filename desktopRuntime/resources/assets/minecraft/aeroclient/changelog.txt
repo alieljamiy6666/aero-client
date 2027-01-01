@@ -2,6 +2,16 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.4.0 | VR on Meta Quest
++ VR: play in a Meta Quest 2, 3 or 3S at real size (press Enter VR in the headset's browser or the Quest app)
++ VR: walk around your room, your items in your hands, swing to hit, menus with a laser pointer
++ VR: your hotbar, hearts and food on your wrist (touch a slot to pick it)
++ VR settings: snap or smooth turning, seated, left-handed, comfort vignette, height reset
++ A Quest app (AeroClient-Quest.apk) for SideQuest
++ Sound Physics: caves echo, sounds behind walls are muffled, muffled underwater
++ Item List: every item beside your inventory; click one for its recipe
++ Ambience: birds by day, crickets at night, wind up high, waves by the sea
+
 # 4.3.2 | More versions
 + The launcher shows 10 more versions, coming soon: 26.4, 26.2, 26.1.2, 1.9.4, 1.8.8, 1.7.10, 1.6.4, 1.5.2, Alpha and Touch
 

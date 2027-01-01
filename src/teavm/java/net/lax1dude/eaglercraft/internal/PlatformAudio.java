@@ -91,6 +91,8 @@ public class PlatformAudio {
 		protected boolean isPaused = false;
 		protected boolean isEnded = false;
 		protected boolean isDisposed = false;
+		/** Aero Client: Sound Physics, this sound's muffling filter and its send to the room echo (or null). */
+		protected JSObject aeroFx = null;
 		
 		public BrowserAudioHandle(BrowserAudioResource resource, AudioBufferSourceNode source, PannerNode panner,
 				GainNode gain, float pitch, boolean repeat) {
@@ -204,6 +206,9 @@ public class PlatformAudio {
 			if(!isDisposed) {
 				isDisposed = true;
 				gain.disconnect();
+				if(aeroFx != null) {
+					aeroFxRelease(aeroFx);
+				}
 			}
 		}
 	}
@@ -517,10 +522,19 @@ public class PlatformAudio {
 		if(gameRecGain != null) {
 			gain.connect(gameRecGain);
 		}
+		JSObject aeroFx = null;
+		if(aeroPhysics) { // Aero Client: Sound Physics (muffled behind walls, echo in caves)
+			try {
+				aeroFx = aeroFxInsert(audioctx, panner, gain, aeroEchoBus());
+			}catch(Throwable t) {
+				aeroFx = null;
+			}
+		}
 
 		src.start();
 		
 		BrowserAudioHandle ret = new BrowserAudioHandle(internalTrack, src, panner, gain, pitch, repeat);
+		ret.aeroFx = aeroFx;
 		activeSounds.add(ret);
 		return ret;
 	}
@@ -551,6 +565,93 @@ public class PlatformAudio {
 		activeSounds.add(ret);
 		return ret;
 	}
+
+	// ---------------- Aero Client: Sound Physics (our own code) ----------------
+
+	private static boolean aeroPhysics = false;
+	private static JSObject aeroEcho = null;
+
+	/** Turns Sound Physics on or off (for sounds that start from now on). */
+	public static void aeroSetSoundPhysics(boolean on) {
+		aeroPhysics = on && audioctx != null;
+		if(!on) {
+			aeroSetRoom(0.0f);
+		}
+	}
+
+	/** How much this sound is muffled (0 clear .. 1 behind lots of blocks). */
+	public static void aeroSetOcclusion(IAudioHandle handle, float amount) {
+		if(audioctx != null && handle instanceof BrowserAudioHandle) {
+			JSObject fx = ((BrowserAudioHandle) handle).aeroFx;
+			if(fx != null) {
+				double clear = 1.0 - Math.max(0.0, Math.min(1.0, amount));
+				aeroFxMuffle(audioctx, fx, (float) (300.0 + 21700.0 * clear * clear * clear));
+			}
+		}
+	}
+
+	/** How much room echo there is (0 outside .. about 0.6 in a big cave). */
+	public static void aeroSetRoom(float wet) {
+		if(audioctx != null && aeroEcho != null) {
+			aeroEchoLevel(audioctx, aeroEcho, Math.max(0.0f, Math.min(1.0f, wet)));
+		}
+	}
+
+	private static JSObject aeroEchoBus() {
+		if(aeroEcho == null) {
+			aeroEcho = aeroEchoMake(audioctx, gameRecGain);
+		}
+		return aeroEcho;
+	}
+
+	@JSBody(params = { "fxContext", "fxRecord" }, script = "var fxRate = fxContext.sampleRate; var fxLen = Math.floor(fxRate * 2.4); "
+			+ "var fxBuf = fxContext.createBuffer(2, fxLen, fxRate); "
+			+ "for (var fxCh = 0; fxCh < 2; fxCh++) { var fxData = fxBuf.getChannelData(fxCh); "
+			+ "for (var fxI = 0; fxI < fxLen; fxI++) { fxData[fxI] = (Math.random() * 2 - 1) * Math.pow(1 - fxI / fxLen, 3.5); } } "
+			+ "var fxConv = fxContext.createConvolver(); fxConv.buffer = fxBuf; "
+			+ "var fxWet = fxContext.createGain(); fxWet.gain.value = 0; fxConv.connect(fxWet); fxWet.connect(fxContext.destination); "
+			+ "if (fxRecord) { fxWet.connect(fxRecord); } "
+			+ "return { input: fxConv, wet: fxWet };")
+	private static native JSObject aeroEchoMake(AudioContext fxContext, JSObject fxRecord);
+
+	@JSBody(params = { "fxContext", "fxEcho", "fxLevel" }, script = "fxEcho.wet.gain.setTargetAtTime(fxLevel, fxContext.currentTime, 0.35);")
+	private static native void aeroEchoLevel(AudioContext fxContext, JSObject fxEcho, float fxLevel);
+
+	@JSBody(params = { "fxContext", "fxPanner", "fxGain", "fxEcho" }, script = "var fxFilter = fxContext.createBiquadFilter(); "
+			+ "fxFilter.type = 'lowpass'; fxFilter.frequency.value = 22000; fxFilter.Q.value = 0.7; "
+			+ "fxPanner.disconnect(); fxPanner.connect(fxFilter); fxFilter.connect(fxGain); "
+			+ "var fxSend = fxContext.createGain(); fxSend.gain.value = 1.0; fxGain.connect(fxSend); "
+			+ "if (fxEcho) { fxSend.connect(fxEcho.input); } "
+			+ "return { filter: fxFilter, send: fxSend };")
+	private static native JSObject aeroFxInsert(AudioContext fxContext, PannerNode fxPanner, GainNode fxGain, JSObject fxEcho);
+
+	@JSBody(params = { "fxContext", "fxAll", "fxHz" }, script = "fxAll.filter.frequency.setTargetAtTime(fxHz, fxContext.currentTime, 0.04);")
+	private static native void aeroFxMuffle(AudioContext fxContext, JSObject fxAll, float fxHz);
+
+	@JSBody(params = { "fxAll" }, script = "try { fxAll.send.disconnect(); } catch (fxError) { }")
+	private static native void aeroFxRelease(JSObject fxAll);
+
+	/** Aero Client: Ambience, a cricket chirp made on the spot (there's no cricket sound in the game). */
+	public static void aeroCricket(float volume, float pan) {
+		if(audioctx != null && volume > 0.0f) {
+			aeroCricketImpl(audioctx, volume, pan, aeroEcho);
+		}
+	}
+
+	@JSBody(params = { "ckContext", "ckVolume", "ckPan", "ckEcho" }, script = "var ckNow = ckContext.currentTime + 0.02; "
+			+ "var ckOut = ckContext.createGain(); ckOut.gain.value = 1; "
+			+ "var ckPanner = ckContext.createStereoPanner ? ckContext.createStereoPanner() : null; "
+			+ "if (ckPanner) { ckPanner.pan.value = ckPan; ckOut.connect(ckPanner); ckPanner.connect(ckContext.destination); } "
+			+ "else { ckOut.connect(ckContext.destination); } "
+			+ "if (ckEcho) { var ckSend = ckContext.createGain(); ckSend.gain.value = 0.4; ckOut.connect(ckSend); ckSend.connect(ckEcho.input); } "
+			+ "var ckPitch = 4100 + Math.random() * 600; var ckCount = 2 + Math.floor(Math.random() * 3); "
+			+ "for (var ckI = 0; ckI < ckCount; ckI++) { var ckStart = ckNow + ckI * 0.085; "
+			+ "var ckOsc = ckContext.createOscillator(); ckOsc.type = 'sine'; ckOsc.frequency.value = ckPitch; "
+			+ "var ckEnv = ckContext.createGain(); ckEnv.gain.setValueAtTime(0, ckStart); "
+			+ "ckEnv.gain.linearRampToValueAtTime(ckVolume * 0.08, ckStart + 0.006); "
+			+ "ckEnv.gain.exponentialRampToValueAtTime(0.0001, ckStart + 0.05); "
+			+ "ckOsc.connect(ckEnv); ckEnv.connect(ckOut); ckOsc.start(ckStart); ckOsc.stop(ckStart + 0.06); }")
+	private static native void aeroCricketImpl(AudioContext ckContext, float ckVolume, float ckPan, JSObject ckEcho);
 
 	public static void setListener(float x, float y, float z, float pitchDegrees, float yawDegrees) {
 		float var2 = MathHelper.cos(-yawDegrees * 0.017453292F);

@@ -364,6 +364,10 @@ public final class SelfTest {
 			PhoneTest.plan();
 			return;
 		}
+		if ("v44".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=v44: Sound Physics, Item List, Ambience)
+			V44Test.plan();
+			return;
+		}
 		if ("vr".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=vr: VR with a pretend headset)
 			VRTest.plan();
 			return;

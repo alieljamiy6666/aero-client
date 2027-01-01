@@ -506,4 +506,17 @@ public class PlatformAudio {
 		recDestMediaStream = null;
 	}
 
+
+	// Aero Client: Sound Physics is in the web version (these do nothing here)
+	public static void aeroSetSoundPhysics(boolean on) {
+	}
+
+	public static void aeroSetOcclusion(IAudioHandle handle, float amount) {
+	}
+
+	public static void aeroSetRoom(float wet) {
+	}
+
+	public static void aeroCricket(float volume, float pan) {
+	}
 }

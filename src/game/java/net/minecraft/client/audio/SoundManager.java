@@ -45,6 +45,7 @@ public class SoundManager {
 
 		protected int repeatCounter = 0;
 		protected boolean paused = false;
+		protected int aeroTicks = 0; // Aero Client: Sound Physics looks again now and then
 
 		protected ActiveSoundEvent(SoundManager manager, ISound soundInstance, SoundCategory soundCategory,
 				IAudioHandle soundHandle) {
@@ -70,6 +71,9 @@ public class SoundManager {
 				activeX = x;
 				activeY = y;
 				activeZ = z;
+			}
+			if (++aeroTicks % 10 == 0 && soundInstance.getAttenuationType() == AttenuationType.LINEAR) {
+				net.aeroclient.sound.SoundPhysicsModule.played(soundHandle, x, y, z); // Aero Client: (moving and long sounds)
 			}
 			if (pitch != activePitch) {
 				soundHandle.pitch(SoundManager.this.getClampedPitch(soundInstance));
@@ -308,6 +312,8 @@ public class SoundManager {
 						if (tp == AttenuationType.LINEAR) {
 							newSound.soundHandle = PlatformAudio.beginPlayback(trk, newSound.activeX, newSound.activeY,
 									newSound.activeZ, attenuatedGain, pitch, repeat);
+							net.aeroclient.sound.SoundPhysicsModule.played(newSound.soundHandle, newSound.activeX,
+									newSound.activeY, newSound.activeZ); // Aero Client: Sound Physics
 						} else {
 							newSound.soundHandle = PlatformAudio.beginPlaybackStatic(trk, attenuatedGain, pitch,
 									repeat);

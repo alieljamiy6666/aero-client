@@ -286,6 +286,9 @@ public final class ModuleManager {
 		register(new RenderScaleModule());
 		register(new net.aeroclient.module.performance.AutoSmoothModule());
 		register(new net.aeroclient.vr.VRModule());
+		register(new net.aeroclient.sound.SoundPhysicsModule());
+		register(new net.aeroclient.sound.AmbienceModule());
+		register(new net.aeroclient.module.utility.ItemListModule());
 		register(new EntityCullingModule());
 		register(new EntityDistanceModule());
 		register(new BlockEntityDistanceModule());
