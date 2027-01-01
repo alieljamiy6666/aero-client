@@ -237,6 +237,11 @@ public final class NBTUtil {
 			IProperty<T> p_193590_1_, String p_193590_2_, NBTTagCompound p_193590_3_, NBTTagCompound p_193590_4_) {
 		Optional<T> optional = p_193590_1_.parseValue(p_193590_3_.getString(p_193590_2_));
 
+		if (!optional.isPresent() && ("true".equals(p_193590_3_.getString(p_193590_2_)) || "false".equals(p_193590_3_.getString(p_193590_2_)))) {
+			// Aero Client (the bug sweep): 1.12's wall sides (true/false) in 1.12's structures are 1.20's low/none here
+			optional = p_193590_1_.parseValue("true".equals(p_193590_3_.getString(p_193590_2_)) ? "low" : "none");
+		}
+
 		if (optional.isPresent()) {
 			return p_193590_0_.withProperty(p_193590_1_, optional.get());
 		} else {

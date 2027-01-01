@@ -1683,6 +1683,9 @@ def make_1_20_wood():
     for b in ("bamboo_planks", "bamboo_mosaic", "bamboo_stairs", "bamboo_mosaic_stairs", "bamboo_fence_gate",
               "bamboo_pressure_plate"):
         item_from_block(b)
+    # (1.20's bamboo fence item model has no particle texture: the missing texture's. Its own one, like the post's)
+    model("bamboo_fence_inventory", {"parent": "block/aero_modern/custom_fence_inventory",
+                                     "textures": {"texture": "blocks/bamboo_fence", "particle": "blocks/bamboo_fence_particle"}})
     item_from_block("bamboo_fence", "bamboo_fence_inventory")
     item_from_block("bamboo_trapdoor", "bamboo_trapdoor_bottom")
     item_generated("bamboo_door", "items/bamboo_door")
@@ -2269,7 +2272,9 @@ KEEP_SOUNDS = ("music/game/nether/", "records/relic", "records/5", "records/othe
 # 1.12's own music and disc events, filled from 1.20.1's (1.12 name, 1.20 name)
 DISCS112 = ["13", "cat", "blocks", "chirp", "far", "mall", "mellohi", "stal", "strad", "ward", "11", "wait"]
 LEGACY_MUSIC = [(n, n) for n in ("music.game", "music.menu", "music.creative", "music.end", "music.credits", "music.dragon")] + [
-    ("record." + d, "music_disc." + d) for d in DISCS112]
+    ("record." + d, "music_disc." + d) for d in DISCS112] + [
+    # (the bug sweep: 1.12's small slimes jumped and landed without a sound; 1.20's do)
+    ("entity.small_slime.jump", "entity.slime.jump_small"), ("entity.small_slime.squish", "entity.slime.squish_small")]
 
 
 def low_ogg(src, dst):
@@ -3444,6 +3449,9 @@ def make_lang():
               "tile.concreteStairs.%s.name=%s Concrete Stairs" % (unloc, english),
               "tile.woolSlab.%s.name=%s Wool Slab" % (unloc, english),
               "tile.concreteSlab.%s.name=%s Concrete Slab" % (unloc, english)]
+    # (the bug sweep: names for blocks whose name is by color, as "Can be placed on" lists and /testforblock show them)
+    L += ["tile.concrete.name=Concrete", "tile.concretePowder.name=Concrete Powder", "tile.cushion.name=Cushion",
+          "tile.woolSlab.name=Wool Slab", "tile.concreteSlab.name=Concrete Slab"]
     # batch 16 (part 3): 1.20's advancement titles and descriptions, and its sleep messages
     L += ["sleep.players_sleeping=%s/%s players sleeping", "sleep.skipping_night=Sleeping through this night"]
     if REAL120_DIR and os.path.exists(os.path.join(REAL120_DIR, "lang", "en_us.json")):

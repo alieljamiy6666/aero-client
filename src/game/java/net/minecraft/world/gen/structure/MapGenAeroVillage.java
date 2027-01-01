@@ -1154,8 +1154,11 @@ public class MapGenAeroVillage extends MapGenStructure {
 		}
 
 		case "pile_pumpkin":
-			blockPile(w, r, pos, () -> (r.nextInt(20) == 0 ? Blocks.LIT_PUMPKIN : net.minecraft.block.AeroBlocks16.PUMPKIN).getDefaultState()
-					.withProperty(net.minecraft.block.BlockHorizontal.FACING, EnumFacing.Plane.HORIZONTAL.random(r)));
+			// (the bug sweep: 1.20's carved-less pumpkin has no facing, so only a jack o'lantern gets one: setting it
+			// on the pumpkin crashed the world while making the village)
+			blockPile(w, r, pos, () -> r.nextInt(20) == 0
+					? Blocks.LIT_PUMPKIN.getDefaultState().withProperty(net.minecraft.block.BlockHorizontal.FACING, EnumFacing.Plane.HORIZONTAL.random(r))
+					: net.minecraft.block.AeroBlocks16.PUMPKIN.getDefaultState());
 			return;
 
 		case "patch_cactus":
