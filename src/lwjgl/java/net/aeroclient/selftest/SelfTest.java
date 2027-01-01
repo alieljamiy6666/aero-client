@@ -67,6 +67,8 @@ public final class SelfTest {
 			}
 			if (ticks >= 300 && ticks % 100 == 50 && !(mc.currentScreen instanceof GuiMainMenu) && mc.world == null) {
 				net.aeroclient.onboarding.Onboarding.changelogSeen(); // as if "Done" was pressed on "what's new"
+				mc.gameSettings.hasSeenFirstLoad = true; // (and past the first-load notice and setup, on a new computer)
+				net.aeroclient.onboarding.Onboarding.setupDone();
 				mc.displayGuiScreen(new GuiMainMenu()); // past a "what's new" or welcome screen
 			}
 			if (ticks > 100 && mc.currentScreen instanceof GuiMainMenu) {
@@ -360,6 +362,10 @@ public final class SelfTest {
 		}
 		if ("phone".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=phone: playing with touch, everywhere)
 			PhoneTest.plan();
+			return;
+		}
+		if ("vr".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=vr: VR with a pretend headset)
+			VRTest.plan();
 			return;
 		}
 		if ("v43".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=v43: 4.3.0)

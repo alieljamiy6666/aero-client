@@ -895,7 +895,11 @@ public class Minecraft implements IThreadListener {
 		long i1 = EagRuntime.nanoTime() - l;
 		this.checkGLError("Pre render");
 		this.mcSoundHandler.setListener(this.player, this.timer.field_194147_b);
-		if (!Display.contextLost()) {
+		// Aero Client: VR, the headset draws both eyes and shows them (instead of the screen)
+		boolean aeroVr = !Display.contextLost() && net.aeroclient.vr.VR.begin(this);
+		if (aeroVr) {
+			net.aeroclient.vr.VR.frame(this, this.isGamePaused ? this.field_193996_ah : this.timer.field_194147_b, l);
+		} else if (!Display.contextLost()) {
 			EaglercraftGPU.optimize();
 			_wglBindFramebuffer(0x8D40, null);
 			GlStateManager.viewport(0, 0, this.displayWidth, this.displayHeight);
@@ -909,7 +913,9 @@ public class Minecraft implements IThreadListener {
 			}
 		}
 
-		this.updateDisplay();
+		if (!aeroVr) { // Aero Client: (in VR the headset shows the pictures)
+			this.updateDisplay();
+		}
 		this.checkGLError("Post render");
 		++this.fpsCounter;
 
@@ -1074,6 +1080,9 @@ public class Minecraft implements IThreadListener {
 		}
 
 		if (this.leftClickCounter <= 0 && !this.player.isHandActive()) {
+			if (leftClick) {
+				net.aeroclient.vr.VRInput.faceAim(this); // Aero Client: VR, face the block you're mining
+			}
 			if (leftClick && this.objectMouseOver != null
 					&& this.objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK) {
 				BlockPos blockpos = this.objectMouseOver.getBlockPos();
@@ -1099,6 +1108,7 @@ public class Minecraft implements IThreadListener {
 	}
 
 	private void clickMouse() {
+		net.aeroclient.vr.VRInput.faceAim(this); // Aero Client: VR, face where your hand points first
 		if (this.leftClickCounter <= 0) {
 			if (this.objectMouseOver == null) {
 				LOGGER.error("Null returned as 'hitResult', this shouldn't happen!");
@@ -1139,6 +1149,7 @@ public class Minecraft implements IThreadListener {
 	 * Called when user clicked he's mouse right button (place)
 	 */
 	private void rightClickMouse() {
+		net.aeroclient.vr.VRInput.faceAim(this); // Aero Client: VR, face where your hand points first
 		if (!this.playerController.getIsHittingBlock()) {
 			this.rightClickDelayTimer = 4;
 
@@ -1210,6 +1221,11 @@ public class Minecraft implements IThreadListener {
 	/**
 	 * Called to resize the current screen.
 	 */
+	/** Aero Client: VR gives the menus a fixed size (and puts the window's size back afterwards). */
+	public void aeroResize(int width, int height) {
+		this.resize(width, height);
+	}
+
 	private void resize(int width, int height) {
 		this.displayWidth = Math.max(1, width);
 		this.displayHeight = Math.max(1, height);
@@ -1255,6 +1271,7 @@ public class Minecraft implements IThreadListener {
 			this.ingameGUI.updateTick();
 		}
 
+		net.aeroclient.vr.VR.tick(this); // Aero Client: VR, walking in your room walks you in the game
 		this.entityRenderer.getMouseOver(1.0F);
 		this.field_193035_aW.func_193297_a(this.world, this.objectMouseOver);
 
@@ -1668,6 +1685,7 @@ public class Minecraft implements IThreadListener {
 
 		if (this.player.isHandActive()) {
 			if (!this.gameSettings.keyBindUseItem.isKeyDown()) {
+				net.aeroclient.vr.VRInput.faceAim(this); // Aero Client: VR, a bow shoots where your hand points
 				this.playerController.onStoppedUsingItem(this.player);
 			}
 

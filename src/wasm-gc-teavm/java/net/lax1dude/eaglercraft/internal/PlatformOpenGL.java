@@ -705,7 +705,17 @@ public class PlatformOpenGL {
 	@Import(module = "platformOpenGL", name = "glUniformMatrix4x3fv")
 	static native void _wglUniformMatrix4x3fvN(WebGLUniformLocation uniformIndex, boolean transpose, Float32Array typedArray);
 
+	/** Aero Client VR (not in this version): "the screen" override, kept so the game's code builds here too. */
+	private static IFramebufferGL aeroDefaultFramebuffer = null;
+
+	public static void _wglSetDefaultFramebuffer(IFramebufferGL framebuffer) {
+		aeroDefaultFramebuffer = framebuffer;
+	}
+
 	public static void _wglBindFramebuffer(int target, IFramebufferGL framebuffer) {
+		if(framebuffer == null && aeroDefaultFramebuffer != null) {
+			framebuffer = aeroDefaultFramebuffer;
+		}
 		if(framebuffer == null) {
 			framebuffer = WebGLBackBuffer.getBackBuffer();
 		}

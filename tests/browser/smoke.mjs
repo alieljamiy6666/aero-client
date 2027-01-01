@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { vrTest } from './vrtest.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..', '..');
@@ -95,6 +96,15 @@ async function shot(page, label) {
     }
   } catch (e) {
     console.log(`(no screenshot for ${label}: ${e.message})`);
+  }
+}
+
+/** A picture that isn't a page screenshot (like the headset's view), printed like shot() does. */
+function pictureLog(label, buf) {
+  const b64 = buf.toString('base64');
+  const parts = Math.ceil(b64.length / 3000);
+  for (let i = 0; i < parts; i++) {
+    console.log(`SHOT ${label.replace(/\s+/g, '_')} ${i + 1}/${parts} ${b64.slice(i * 3000, (i + 1) * 3000)}`);
   }
 }
 
@@ -947,6 +957,9 @@ async function testBrowser(b) {
     if (b.name === 'Chrome' || b.name.startsWith('WebKit')) {
       result.notes.push(await phoneTest(browser, b.name));
     }
+    if (b.name === 'Chrome') {
+      result.notes.push(await vrTest(browser, { url: URL, picture: async (label, buf) => pictureLog(label, buf) }));
+    }
     result.started = await firstStart(page, logs, b.name, result, URL, true);
     const gl = await page.evaluate(() => {
       const c = document.createElement('canvas');
@@ -1065,7 +1078,7 @@ for (const r of results) {
 }
 // The step fails when a browser didn't start, didn't get into its world, or hit errors (it used to pass anyway:
 // a moved button once stopped every browser's world test without anyone noticing)
-const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM|HTTP 4\d\d|SHARED WAYPOINT NOT SEEN|MINI-GAME INVITE NOT SEEN|INSTANT REPLAY NOT OPENED|PHOTO MODE ERRORS|PHONE PROBLEM/.test(n)));
+const bad = results.filter((r) => !r.started || !r.world || r.errors.length || r.fpsOn === 0 || r.notes.some((n) => /GAME DID NOT START|LAUNCHER PROBLEM|HTTP 4\d\d|SHARED WAYPOINT NOT SEEN|MINI-GAME INVITE NOT SEEN|INSTANT REPLAY NOT OPENED|PHOTO MODE ERRORS|PHONE PROBLEM|VR PROBLEM/.test(n)));
 if (bad.length) {
   console.log('\nFAILED: ' + bad.map((r) => r.browser + (!r.started ? ' (did not start)' : !r.world ? ' (no world)' : r.errors.length ? ' (errors)' : r.fpsOn === 0 ? ' (no frames after the Low-end preset)' : ' (launcher or social: see the notes)')).join(', '));
   process.exitCode = 1;

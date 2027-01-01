@@ -91,6 +91,9 @@ public class GuiIngameMenu extends GuiScreen {
 		this.buttonList.add(new GuiButton(312, 6, this.height - 26, 86, 20, "Challenges")); // Aero Client: Daily Challenges
 		this.buttonList.add(new GuiButton(313, 96, this.height - 26, 70, 20, "Replays")); // Aero Client: Replays
 		this.buttonList.add(new GuiButton(314, 170, this.height - 26, 60, 20, "Photo")); // Aero Client: Photo Mode
+		if (net.aeroclient.vr.VR.on() || net.aeroclient.vr.VR.supported()) { // Aero Client: VR
+			this.buttonList.add(new GuiButton(315, 234, this.height - 26, 60, 20, net.aeroclient.vr.VR.on() ? "Exit VR" : "VR"));
+		}
 	}
 
 	/**
@@ -107,6 +110,14 @@ public class GuiIngameMenu extends GuiScreen {
 		}
 		if (button.id == 313) { // Aero Client: Replays
 			this.mc.displayGuiScreen(new net.aeroclient.replay.AeroReplaysScreen(this));
+			return;
+		}
+		if (button.id == 315) { // Aero Client: VR
+			if (net.aeroclient.vr.VR.on()) {
+				net.aeroclient.vr.VR.exit();
+			} else {
+				net.aeroclient.vr.VR.askToEnter();
+			}
 			return;
 		}
 		if (button.id == 314) { // Aero Client: Photo Mode (for keyboards without an easy F6, like Chromebooks)

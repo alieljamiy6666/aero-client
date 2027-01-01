@@ -1,0 +1,124 @@
+package net.aeroclient.vr;
+
+import net.aeroclient.module.Category;
+import net.aeroclient.module.Module;
+import net.aeroclient.module.setting.BooleanSetting;
+import net.aeroclient.module.setting.ButtonSetting;
+import net.aeroclient.module.setting.ModeSetting;
+import net.aeroclient.module.setting.NumberSetting;
+import net.lax1dude.eaglercraft.internal.AeroExtras;
+
+/**
+ * VR settings (Meta Quest 2, 3, 3S and other headsets, in the headset's browser). Turning this off stops VR from
+ * starting.
+ */
+public class VRModule extends Module {
+
+	private static VRModule instance;
+
+	private final ButtonSetting enter = add(new ButtonSetting("Enter VR",
+			"Play in your VR headset. Open Aero Client in the headset's browser (like the Quest Browser) first.",
+			VR::askToEnter));
+	private final BooleanSetting button = add(new BooleanSetting("Show Enter VR Button",
+			"On a VR headset, show a blue Enter VR button in the corner of the screen.", true));
+	private final NumberSetting sharpness = add(new NumberSetting("Sharpness (%)",
+			"How many pixels the headset gets. Lower is smoother on a Quest 2. (Used the next time you enter VR.)",
+			70, 40, 120, 5));
+	private final ModeSetting turning = add(new ModeSetting("Turning",
+			"How the right stick turns you. Snap turns in steps (easiest on your stomach).", "Snap", "Snap", "Smooth"));
+	private final NumberSetting snapAngle = add(new NumberSetting("Snap Angle", "Degrees for each snap turn.", 30, 15, 90, 15));
+	private final NumberSetting smoothSpeed = add(new NumberSetting("Smooth Turn Speed", "Degrees per second.", 120, 30, 360, 10));
+	private final ModeSetting height = add(new ModeSetting("Height",
+			"Real Size: you're your real height. Steve's Height: the world is scaled so your eyes are where Steve's are. "
+					+ "Seated: for playing sitting down.",
+			"Real Size", "Real Size", "Steve's Height", "Seated"));
+	private final ButtonSetting resetHeight = add(new ButtonSetting("Reset Height",
+			"Stand (or sit) the way you'll play, then press this while in VR.", VR::resetHeight));
+	private final ModeSetting hotbar = add(new ModeSetting("Hotbar",
+			"On Your Wrist: the hotbar, hearts, food and XP are on your other arm (look at your wrist; touch a slot with "
+					+ "your pointing hand to pick it). In Front: they float in front of you with the rest of the HUD.",
+			"On Your Wrist", "On Your Wrist", "In Front"));
+	private final ModeSetting walk = add(new ModeSetting("Walk Direction",
+			"The left stick walks where you look, or where your left controller points.", "Head", "Head", "Controller"));
+	private final BooleanSetting leftHanded = add(new BooleanSetting("Left-Handed",
+			"Swap the hands: the left controller attacks and points.", false));
+	private final BooleanSetting swing = add(new BooleanSetting("Swing to Hit",
+			"Swing your hand at a mob to hit it (same reach and cooldown as clicking).", true));
+	private final BooleanSetting vignette = add(new BooleanSetting("Comfort Vignette",
+			"Darken the edges of your view while the stick moves or turns you. Helps with motion sickness.", true));
+	private final BooleanSetting haptics = add(new BooleanSetting("Vibration",
+			"The controllers buzz a little when you hit, mine or click.", true));
+
+	public VRModule() {
+		super("VR", "Play in a VR headset (Meta Quest 2, 3, 3S and more) at real size, with your hands.",
+				Category.RENDER, 0);
+		instance = this;
+		enabledByDefault();
+		this.button.onChange(v -> AeroExtras.vrShowButton(v && isEnabled()));
+	}
+
+	@Override
+	protected void onEnable() {
+		AeroExtras.vrShowButton(showButton());
+	}
+
+	@Override
+	protected void onDisable() {
+		AeroExtras.vrShowButton(false);
+		if (VR.on()) {
+			VR.exit();
+		}
+	}
+
+	static boolean allowed() {
+		return instance == null || instance.isEnabled();
+	}
+
+	static boolean showButton() {
+		return instance == null || (instance.isEnabled() && instance.button.get());
+	}
+
+	static float sharpness() {
+		return instance == null ? 0.7F : instance.sharpness.getFloat() / 100.0F;
+	}
+
+	static boolean snapTurn() {
+		return instance == null || instance.turning.is("Snap");
+	}
+
+	static float snapAngle() {
+		return instance == null ? 30.0F : instance.snapAngle.getFloat();
+	}
+
+	static float smoothSpeed() {
+		return instance == null ? 120.0F : instance.smoothSpeed.getFloat();
+	}
+
+	static String heightMode() {
+		return instance == null ? "Real Size" : instance.height.get();
+	}
+
+	static boolean wristHotbar() {
+		return instance == null || instance.hotbar.is("On Your Wrist");
+	}
+
+	static boolean walkWithController() {
+		return instance != null && instance.walk.is("Controller");
+	}
+
+	static boolean leftHanded() {
+		return instance != null && instance.leftHanded.get();
+	}
+
+	static boolean swingToHit() {
+		return instance == null || instance.swing.get();
+	}
+
+	static boolean vignette() {
+		return instance == null || instance.vignette.get();
+	}
+
+	static boolean haptics() {
+		return instance == null || instance.haptics.get();
+	}
+}

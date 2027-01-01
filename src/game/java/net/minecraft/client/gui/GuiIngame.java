@@ -154,7 +154,14 @@ public class GuiIngame extends Gui {
 		this.titleFadeOut = 20;
 	}
 
+	/**
+	 * Aero Client: VR draws the HUD in two parts: 1 = everything but the hotbar and health (the floating screen),
+	 * 2 = only the hotbar, health, food, XP and the held item's name (on your wrist). 0 = all of it.
+	 */
+	public static int aeroVrPart = 0;
+
 	public void renderGameOverlay(float partialTicks) {
+		final boolean aeroArm = aeroVrPart != 1, aeroFront = aeroVrPart != 2; // Aero Client: (VR parts)
 		ScaledResolution scaledresolution = mc.scaledResolution;
 		int i = scaledresolution.getScaledWidth();
 		int j = scaledresolution.getScaledHeight();
@@ -166,14 +173,16 @@ public class GuiIngame extends Gui {
 
 		ItemStack itemstack = this.mc.player.inventory.armorItemInSlot(3);
 
-		if (this.mc.gameSettings.thirdPersonView == 0 && itemstack.getItem() == Item.getItemFromBlock(Blocks.PUMPKIN)
+		if (aeroFront && this.mc.gameSettings.thirdPersonView == 0 && itemstack.getItem() == Item.getItemFromBlock(Blocks.PUMPKIN)
 				&& !net.aeroclient.module.render.NoPumpkinOverlayModule.hide()) { // Aero Client: No Pumpkin Overlay
 			this.renderPumpkinOverlay(scaledresolution);
 		}
 
-		net.aeroclient.module.render.LowHealthWarningModule.drawOverlay(i, j); // Aero Client: under the hotbar and HUD
+		if (aeroFront) {
+			net.aeroclient.module.render.LowHealthWarningModule.drawOverlay(i, j); // Aero Client: under the hotbar and HUD
+		}
 
-		if (!this.mc.player.isPotionActive(MobEffects.NAUSEA)) {
+		if (aeroFront && !this.mc.player.isPotionActive(MobEffects.NAUSEA)) {
 			float f = this.mc.player.prevTimeInPortal
 					+ (this.mc.player.timeInPortal - this.mc.player.prevTimeInPortal) * partialTicks;
 
@@ -182,7 +191,9 @@ public class GuiIngame extends Gui {
 			}
 		}
 
-		if (this.mc.playerController.isSpectator()) {
+		if (!aeroArm) {
+			// (VR: on your wrist)
+		} else if (this.mc.playerController.isSpectator()) {
 			this.spectatorGui.renderTooltip(scaledresolution, partialTicks);
 		} else {
 			this.renderHotbar(scaledresolution, partialTicks);
@@ -192,20 +203,22 @@ public class GuiIngame extends Gui {
 		this.mc.getTextureManager().bindTexture(ICONS);
 		GlStateManager.enableBlend();
 		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
-		if (!net.aeroclient.module.hud.BossBarModule.replacesVanilla()) { // Aero Client: Boss Bar Editor draws them itself
+		if (aeroFront && !net.aeroclient.module.hud.BossBarModule.replacesVanilla()) { // Aero Client: Boss Bar Editor draws them itself
 			this.overlayBoss.renderBossHealth();
 		}
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		this.mc.getTextureManager().bindTexture(ICONS);
 
-		if (this.mc.playerController.shouldDrawHUD()) {
+		if (aeroArm && this.mc.playerController.shouldDrawHUD()) {
 			this.renderPlayerStats(scaledresolution);
 		}
 
-		this.renderMountHealth(scaledresolution);
+		if (aeroArm) {
+			this.renderMountHealth(scaledresolution);
+		}
 		GlStateManager.disableBlend();
 
-		if (this.mc.player.getSleepTimer() > 0) {
+		if (aeroFront && this.mc.player.getSleepTimer() > 0) {
 			GlStateManager.disableDepth();
 			GlStateManager.disableAlpha();
 			int j1 = this.mc.player.getSleepTimer();
@@ -224,16 +237,27 @@ public class GuiIngame extends Gui {
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		int k1 = i / 2 - 91;
 
-		if (this.mc.player.isRidingHorse()) {
+		if (!aeroArm) {
+			// (VR: on your wrist)
+		} else if (this.mc.player.isRidingHorse()) {
 			this.renderHorseJumpBar(scaledresolution, k1);
 		} else if (this.mc.playerController.gameIsSurvivalOrAdventure()) {
 			this.renderExpBar(scaledresolution, k1);
 		}
 
-		if (this.mc.gameSettings.heldItemTooltips && !this.mc.playerController.isSpectator()) {
+		if (!aeroArm) {
+			// (VR: on your wrist)
+		} else if (this.mc.gameSettings.heldItemTooltips && !this.mc.playerController.isSpectator()) {
 			this.renderSelectedItem(scaledresolution);
 		} else if (this.mc.player.isSpectator()) {
 			this.spectatorGui.renderSelectedItem(scaledresolution);
+		}
+
+		if (!aeroFront) { // Aero Client: VR, the wrist part ends here
+			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+			GlStateManager.disableLighting();
+			GlStateManager.enableAlpha();
+			return;
 		}
 
 		if (this.mc.isDemo()) {

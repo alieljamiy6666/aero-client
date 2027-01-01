@@ -25,6 +25,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.MapItemRenderer;
+import net.minecraft.client.gui.GuiIngame;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
@@ -264,6 +265,13 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	 * Gets the block or object that is being moused over.
 	 */
 	public void getMouseOver(float partialTicks) {
+		if (net.aeroclient.vr.VR.on()) { // Aero Client: VR, you aim with your hand
+			if (net.aeroclient.vr.VR.eyePass() && !net.aeroclient.vr.VR.firstEye()) {
+				return; // (once per frame is enough)
+			}
+			this.aeroVrMouseOver(partialTicks);
+			return;
+		}
 		Entity entity = this.mc.getRenderViewEntity();
 
 		if (entity != null) {
@@ -621,6 +629,18 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	 */
 	private void setupCameraTransform(float partialTicks, int pass) {
 		this.farPlaneDistance = (float) (this.mc.gameSettings.renderDistanceChunks * 16);
+		if (net.aeroclient.vr.VR.eyePass()) { // Aero Client: VR, this eye's view and lens shape (no shaking or bobbing)
+			GlStateManager.matrixMode(5889);
+			GlStateManager.loadIdentity();
+			net.aeroclient.vr.VR.projection(0.05F, this.farPlaneDistance * MathHelper.SQRT_2);
+			GlStateManager.matrixMode(5888);
+			GlStateManager.loadIdentity();
+			net.aeroclient.vr.VR.view();
+			double[] aeroEye = new double[3];
+			net.aeroclient.vr.VR.eyeWorld(this.mc, partialTicks, aeroEye);
+			this.cloudFog = this.mc.renderGlobal.hasCloudFog(aeroEye[0], aeroEye[1], aeroEye[2], partialTicks);
+			return;
+		}
 		GlStateManager.matrixMode(5889);
 		GlStateManager.loadIdentity();
 		float f = 0.07F;
@@ -698,6 +718,13 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 	 * Render player hand
 	 */
 	private void renderHand(float partialTicks, int pass) {
+		if (net.aeroclient.vr.VR.eyePass()) { // Aero Client: VR, what you hold is where your controllers are
+			net.aeroclient.vr.VR.loadCamera(this.farPlaneDistance * 2.0F);
+			this.enableLightmap();
+			net.aeroclient.vr.VR.hands(this.mc, this.itemRenderer, partialTicks);
+			this.disableLightmap();
+			return;
+		}
 		if (!this.debugView) {
 			GlStateManager.matrixMode(5889);
 			GlStateManager.loadIdentity();
@@ -750,6 +777,144 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			if (this.mc.gameSettings.viewBobbing) {
 				this.setupViewBobbing(partialTicks);
 			}
+		}
+	}
+
+	/** Aero Client: the projection (in VR, the headset eye's lens shape instead). */
+	private void aeroPerspective(float fov, float aspect, float near, float far) {
+		if (net.aeroclient.vr.VR.eyePass()) {
+			net.aeroclient.vr.VR.projection(near, far);
+		} else {
+			GlStateManager.gluPerspective(fov, aspect, near, far);
+		}
+	}
+
+	/**
+	 * Aero Client: VR, what your hand points at. The ray starts at the controller, but what you can reach is measured
+	 * from your eyes in the game (the same reach as with a mouse), and mobs need a clear line.
+	 */
+	private void aeroVrMouseOver(float partialTicks) {
+		Entity entity = this.mc.getRenderViewEntity();
+		if (entity == null || this.mc.world == null) {
+			return;
+		}
+		double[] o = new double[3], dir = new double[3];
+		if (!net.aeroclient.vr.VR.aim(this.mc, partialTicks, o, dir)) {
+			return;
+		}
+		this.mc.pointedEntity = null;
+		this.pointedEntity = null;
+		Vec3d eye = entity.getPositionEyes(partialTicks);
+		Vec3d from = new Vec3d(o[0], o[1], o[2]);
+		double reach = (double) this.mc.playerController.getBlockReachDistance();
+		boolean creativeReach = this.mc.playerController.extendedReach();
+		double entityReach = creativeReach ? 6.0D : 3.0D;
+		if (creativeReach) {
+			reach = 6.0D;
+		}
+		double far = reach + from.distanceTo(eye);
+		Vec3d to = from.addVector(dir[0] * far, dir[1] * far, dir[2] * far);
+		RayTraceResult block = this.mc.world.rayTraceBlocks(from, to, false, false, true);
+		if (block != null && block.typeOfHit == RayTraceResult.Type.BLOCK && block.hitVec.distanceTo(eye) > reach) {
+			block = null; // (farther than you could reach from your eyes)
+		}
+		double blockDist = block != null && block.typeOfHit != RayTraceResult.Type.MISS ? block.hitVec.distanceTo(from) : far;
+		Entity best = null;
+		Vec3d bestHit = null;
+		double bestDist = blockDist;
+		List<Entity> list = this.mc.world.getEntitiesInAABBexcluding(entity,
+				new AxisAlignedBB(from.xCoord, from.yCoord, from.zCoord, to.xCoord, to.yCoord, to.zCoord).expand(1.0D, 1.0D, 1.0D),
+				Predicates.and(EntitySelectors.NOT_SPECTATING, new Predicate<Entity>() {
+					public boolean apply(@Nullable Entity e) {
+						return e != null && e.canBeCollidedWith();
+					}
+				}));
+		for (int j = 0; j < list.size(); ++j) {
+			Entity e = list.get(j);
+			if (e.getLowestRidingEntity() == entity.getLowestRidingEntity()) {
+				continue;
+			}
+			AxisAlignedBB box = e.getEntityBoundingBox().expandXyz((double) e.getCollisionBorderSize());
+			RayTraceResult r = box.calculateIntercept(from, to);
+			Vec3d hit = box.isVecInside(from) ? from : (r == null ? null : r.hitVec);
+			if (hit == null) {
+				continue;
+			}
+			double dist = from.distanceTo(hit);
+			if (dist <= bestDist && hit.distanceTo(eye) <= entityReach) {
+				best = e;
+				bestHit = hit;
+				bestDist = dist;
+			}
+		}
+		if (best != null) {
+			this.pointedEntity = best;
+			this.mc.objectMouseOver = new RayTraceResult(best, bestHit);
+			if (best instanceof EntityLivingBase || best instanceof EntityItemFrame) {
+				this.mc.pointedEntity = best;
+			}
+		} else if (block != null) {
+			this.mc.objectMouseOver = block;
+		} else {
+			this.mc.objectMouseOver = new RayTraceResult(RayTraceResult.Type.MISS, to, EnumFacing.UP, new BlockPos(to));
+		}
+	}
+
+	/** Aero Client: VR, the hotbar, health, food, XP and the held item's name (shown on your wrist). */
+	public void aeroVrDrawWrist(float partialTicks) {
+		GlStateManager.viewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
+		GlStateManager.colorMask(true, true, true, true);
+		GlStateManager.clearColor(0.0f, 0.0f, 0.0f, 0.0f);
+		GlStateManager.clear(RealOpenGLEnums.GL_COLOR_BUFFER_BIT | RealOpenGLEnums.GL_DEPTH_BUFFER_BIT);
+		GlStateManager.enableTexture2D();
+		this.setupOverlayRendering();
+		GlStateManager.alphaFunc(RealOpenGLEnums.GL_GREATER, 0.1F);
+		GlStateManager.enableOverlayFramebufferBlending();
+		GuiIngame.aeroVrPart = 2;
+		try {
+			GlStateManager.enableBlend();
+			this.mc.ingameGUI.renderGameOverlay(partialTicks);
+		} finally {
+			GuiIngame.aeroVrPart = 0;
+			GlStateManager.disableOverlayFramebufferBlending();
+		}
+	}
+
+	/** Aero Client: VR, the HUD and menus drawn into the floating screen's picture. */
+	public void aeroVrDrawGui(float partialTicks, int mouseX, int mouseY) {
+		ScaledResolution sr = this.mc.scaledResolution;
+		GlStateManager.viewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
+		GlStateManager.colorMask(true, true, true, true);
+		GlStateManager.clearColor(0.0f, 0.0f, 0.0f, 0.0f);
+		GlStateManager.clear(RealOpenGLEnums.GL_COLOR_BUFFER_BIT | RealOpenGLEnums.GL_DEPTH_BUFFER_BIT);
+		GlStateManager.enableTexture2D();
+		this.setupOverlayRendering();
+		GlStateManager.alphaFunc(RealOpenGLEnums.GL_GREATER, 0.1F);
+		GlStateManager.enableOverlayFramebufferBlending();
+		try {
+			if (this.mc.world != null && this.mc.player != null && !this.mc.gameSettings.hideGUI
+					&& !net.aeroclient.photo.PhotoMode.active() && !net.aeroclient.replay.ReplayViewer.active()) {
+				GlStateManager.enableBlend();
+				GuiIngame.aeroVrPart = net.aeroclient.vr.VR.wristHud() ? 1 : 0; // (the hotbar and health on your wrist, or here)
+				try {
+					this.mc.ingameGUI.renderGameOverlay(partialTicks);
+				} finally {
+					GuiIngame.aeroVrPart = 0;
+				}
+			}
+			this.mc.notifRenderer.renderOverlay(mouseX, mouseY);
+			if (this.mc.currentScreen != null) {
+				GlStateManager.clear(256);
+				net.aeroclient.theme.Theme.beginScreen(this.mc.currentScreen);
+				try {
+					this.mc.currentScreen.drawScreen(mouseX, mouseY, this.mc.func_193989_ak());
+				} finally {
+					net.aeroclient.theme.Theme.endScreen();
+				}
+			}
+			net.aeroclient.toast.Toasts.render(sr.getScaledWidth(), sr.getScaledHeight());
+		} finally {
+			GlStateManager.disableOverlayFramebufferBlending();
 		}
 	}
 
@@ -1237,12 +1402,12 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			GlStateManager.matrixMode(5889);
 			GlStateManager.loadIdentity();
 			float vigg = this.getFOVModifier(partialTicks, true);
-			GlStateManager.gluPerspective(vigg, (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, this.farPlaneDistance * 2.0F);
+			this.aeroPerspective(vigg, (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, this.farPlaneDistance * 2.0F); // Aero Client: (VR)
 			GlStateManager.matrixMode(5888);
 			renderglobal.renderSky(partialTicks, pass);
 			GlStateManager.matrixMode(5889);
 			GlStateManager.loadIdentity();
-			GlStateManager.gluPerspective(vigg, (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, this.farPlaneDistance * MathHelper.SQRT_2);
+			this.aeroPerspective(vigg, (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, this.farPlaneDistance * MathHelper.SQRT_2); // Aero Client: (VR)
 			GlStateManager.matrixMode(5888);
 		}
 
@@ -1348,7 +1513,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		net.aeroclient.AeroClient.EVENTS.post(net.aeroclient.event.Render3DEvent.INSTANCE.set(partialTicks)); // Aero Client: world drawing event
 
 		if (this.renderHand) {
-			GlStateManager.clear(256);
+			if (!net.aeroclient.vr.VR.eyePass()) { // Aero Client: VR, your hands can go behind blocks
+				GlStateManager.clear(256);
+			}
 			this.renderHand(partialTicks, pass);
 		}
 	}
@@ -1359,7 +1526,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				&& !net.aeroclient.module.performance.SkyCloudsModule.hideClouds()) { // Aero Client: Sky & Clouds
 			GlStateManager.matrixMode(5889);
 			GlStateManager.loadIdentity();
-			GlStateManager.gluPerspective(this.getFOVModifier(partialTicks, true), (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, this.farPlaneDistance * 4.0F);
+			this.aeroPerspective(this.getFOVModifier(partialTicks, true), (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, this.farPlaneDistance * 4.0F); // Aero Client: (VR)
 			GlStateManager.matrixMode(5888);
 			GlStateManager.pushMatrix();
 			this.setupFog(0, partialTicks);
@@ -1368,7 +1535,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			GlStateManager.popMatrix();
 			GlStateManager.matrixMode(5889);
 			GlStateManager.loadIdentity();
-			GlStateManager.gluPerspective(this.getFOVModifier(partialTicks, true), (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, this.farPlaneDistance * MathHelper.SQRT_2);
+			this.aeroPerspective(this.getFOVModifier(partialTicks, true), (float) this.mc.displayWidth / (float) this.mc.displayHeight, 0.05F, this.farPlaneDistance * MathHelper.SQRT_2); // Aero Client: (VR)
 			GlStateManager.matrixMode(5888);
 		}
 	}

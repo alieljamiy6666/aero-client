@@ -698,7 +698,17 @@ public class PlatformOpenGL {
 				mat == null ? null : EaglerArrayBufferAllocator.getDataView32F(mat));
 	}
 	
+	/** Aero Client VR: while set, "the screen" (null) means this framebuffer: one eye's picture, or the menus'. */
+	private static IFramebufferGL aeroDefaultFramebuffer = null;
+
+	public static final void _wglSetDefaultFramebuffer(IFramebufferGL framebuffer) {
+		aeroDefaultFramebuffer = framebuffer;
+	}
+
 	public static final void _wglBindFramebuffer(int target, IFramebufferGL framebuffer) {
+		if(framebuffer == null && aeroDefaultFramebuffer != null) {
+			framebuffer = aeroDefaultFramebuffer;
+		}
 		if(framebuffer == null) {
 			ctx.bindFramebuffer(target, PlatformRuntime.mainFramebuffer);
 			if(glesVers != 200) {

@@ -578,4 +578,164 @@ public class AeroExtras {
 	public static boolean likelyMobile() {
 		return PlatformInput.aeroLikelyMobile();
 	}
+
+	// ---------------- VR: on the desktop, a side-by-side preview with a pretend headset (for the self-test) ----------------
+
+	/** Self-test: pretend a VR headset is there (the preview draws each eye on half the window). */
+	public static boolean testVR;
+	private static boolean testVrOn;
+	/** Self-test: the pretend head (turn in degrees, height in meters, and where it stands) and controllers. */
+	public static float testHeadYaw, testHeadPitch, testHeadX, testHeadY = 1.6F, testHeadZ;
+	public static final float[] testTrigger = new float[2], testGrip = new float[2], testStickX = new float[2], testStickY = new float[2];
+	public static final boolean[] testA = new boolean[2], testB = new boolean[2], testStickClick = new boolean[2];
+	/** Self-test: moves a controller (room meters, added to where it normally is). */
+	public static final float[] testHandX = new float[2], testHandY = new float[2], testHandZ = new float[2];
+	/** Self-test: where the right controller points (degrees, relative to the head). */
+	public static float testAimYaw, testAimPitch = -10.0F;
+	/** Self-test: where the left controller points (degrees, relative to the head). */
+	public static float testLeftYaw, testLeftPitch = -10.0F;
+	public static int testVrFrames, testVrEyes;
+	private static long testVrLast;
+
+	public static void vrInstall(String code) {
+	}
+
+	public static boolean vrSupported() {
+		return testVR;
+	}
+
+	public static boolean vrActive() {
+		return testVR && testVrOn;
+	}
+
+	public static void vrShowButton(boolean show) {
+	}
+
+	/** (On the desktop the pretend headset starts at once: there's no real tap to wait for.) */
+	public static void vrShowPrompt(boolean show) {
+		if (show && testVR) {
+			testVrOn = true;
+		}
+	}
+
+	public static void vrSetScale(float scale) {
+	}
+
+	public static void vrExit() {
+		testVrOn = false;
+	}
+
+	public static int testHaptics;
+
+	public static void vrHaptic(int hand, float strength, int millis) {
+		testHaptics++;
+	}
+
+	public static String vrInfo() {
+		return "{\"supported\":" + testVR + ",\"active\":" + vrActive() + ",\"frames\":" + testVrFrames + "}";
+	}
+
+	private static void putPose(float[] d, int at, float x, float y, float z, float yawDeg, float pitchDeg) {
+		d[at] = x;
+		d[at + 1] = y;
+		d[at + 2] = z;
+		// yaw around up (turning left is positive, like WebXR), then pitch around the side
+		double hy = Math.toRadians(yawDeg) / 2.0D, hp = Math.toRadians(pitchDeg) / 2.0D;
+		double cy = Math.cos(hy), sy = Math.sin(hy), cp = Math.cos(hp), sp = Math.sin(hp);
+		d[at + 3] = (float) (cy * sp);
+		d[at + 4] = (float) (sy * cp);
+		d[at + 5] = (float) (-sy * sp);
+		d[at + 6] = (float) (cy * cp);
+	}
+
+	private static float[] rotate(float yawDeg, float x, float y, float z) {
+		double a = Math.toRadians(yawDeg);
+		return new float[] { (float) (x * Math.cos(a) + z * Math.sin(a)), y, (float) (-x * Math.sin(a) + z * Math.cos(a)) };
+	}
+
+	public static boolean vrFrame(float[] d) {
+		if (!vrActive()) {
+			d[0] = 0;
+			return false;
+		}
+		java.util.Arrays.fill(d, 0.0F);
+		int ew = Math.max(1, PlatformInput.getWindowWidth() / 2), eh = Math.max(1, PlatformInput.getWindowHeight());
+		d[0] = 1;
+		d[1] = 2;
+		putPose(d, 2, testHeadX, testHeadY, testHeadZ, testHeadYaw, testHeadPitch);
+		float f = (float) (1.0D / Math.tan(Math.toRadians(45.0D))), n = 0.05F, far = 1000.0F, aspect = (float) ew / (float) eh;
+		for (int i = 0; i < 2; i++) {
+			int b = 10 + i * 30;
+			d[b] = i * ew;
+			d[b + 1] = 0;
+			d[b + 2] = ew;
+			d[b + 3] = eh;
+			d[b + 4] = f / aspect;
+			d[b + 9] = f;
+			d[b + 14] = (far + n) / (n - far);
+			d[b + 15] = -1.0F;
+			d[b + 18] = 2.0F * far * n / (n - far);
+			float[] off = rotate(testHeadYaw, i == 0 ? -0.032F : 0.032F, 0.0F, 0.0F);
+			putPose(d, b + 20, testHeadX + off[0], testHeadY + off[1], testHeadZ + off[2], testHeadYaw, testHeadPitch);
+		}
+		for (int h = 0; h < 2; h++) {
+			int c = 80 + h * 40;
+			d[c] = 1;
+			float[] off = rotate(testHeadYaw, h == 0 ? -0.22F : 0.22F, -0.4F, -0.35F);
+			float yaw = testHeadYaw + (h == 1 ? testAimYaw : testLeftYaw), pitch = h == 1 ? testAimPitch : testLeftPitch;
+			float hx = testHeadX + off[0] + testHandX[h], hy = testHeadY + off[1] + testHandY[h], hz = testHeadZ + off[2] + testHandZ[h];
+			putPose(d, c + 1, hx, hy, hz, yaw, pitch);
+			putPose(d, c + 8, hx, hy, hz, yaw, pitch);
+			d[c + 15] = testTrigger[h];
+			d[c + 16] = testGrip[h];
+			d[c + 17] = testStickClick[h] ? 1 : 0;
+			d[c + 18] = testA[h] ? 1 : 0;
+			d[c + 19] = testB[h] ? 1 : 0;
+			d[c + 20] = testStickX[h];
+			d[c + 21] = testStickY[h];
+		}
+		d[200] = ew * 2;
+		d[201] = eh;
+		d[202] = testVrFrames;
+		return true;
+	}
+
+	public static void vrWaitFrame() {
+		long now = System.currentTimeMillis();
+		long wait = 14L - (now - testVrLast);
+		if (wait > 0) {
+			try {
+				Thread.sleep(wait);
+			} catch (InterruptedException e) {
+			}
+		}
+		testVrLast = System.currentTimeMillis();
+		testVrFrames++;
+	}
+
+	/** The preview: each eye's picture on its half of the window. */
+	public static void vrEyeDone(int eye, IFramebufferGL fb, int w, int h) {
+		int ew = Math.max(1, PlatformInput.getWindowWidth() / 2), eh = Math.max(1, PlatformInput.getWindowHeight());
+		org.lwjgl.opengles.GLES30.glBindFramebuffer(0x8CA8, ((OpenGLObjects.FramebufferGL) fb).ptr);
+		org.lwjgl.opengles.GLES30.glBindFramebuffer(0x8CA9, 0);
+		boolean scissor = org.lwjgl.opengles.GLES30.glIsEnabled(0x0C11);
+		if (scissor) {
+			org.lwjgl.opengles.GLES30.glDisable(0x0C11);
+		}
+		org.lwjgl.opengles.GLES30.glBlitFramebuffer(0, 0, w, h, eye * ew, 0, eye * ew + ew, eh, 0x4000, 0x2601);
+		if (scissor) {
+			org.lwjgl.opengles.GLES30.glEnable(0x0C11);
+		}
+		org.lwjgl.opengles.GLES30.glBindFramebuffer(0x8D40, ((OpenGLObjects.FramebufferGL) fb).ptr);
+		testVrEyes++;
+	}
+
+	/** The preview window shows what was drawn (and reads the keyboard and mouse). */
+	public static void vrPresent() {
+		PlatformInput.update();
+	}
+
+	public static int vrWindowHeight() {
+		return PlatformInput.getWindowHeight();
+	}
 }

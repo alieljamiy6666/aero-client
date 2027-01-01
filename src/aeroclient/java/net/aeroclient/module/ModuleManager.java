@@ -285,6 +285,7 @@ public final class ModuleManager {
 		// preset in Aero Settings turns on the rest)
 		register(new RenderScaleModule());
 		register(new net.aeroclient.module.performance.AutoSmoothModule());
+		register(new net.aeroclient.vr.VRModule());
 		register(new EntityCullingModule());
 		register(new EntityDistanceModule());
 		register(new BlockEntityDistanceModule());

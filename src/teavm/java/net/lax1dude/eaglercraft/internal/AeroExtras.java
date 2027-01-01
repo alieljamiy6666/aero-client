@@ -1,7 +1,14 @@
 package net.lax1dude.eaglercraft.internal;
 
+import org.teavm.interop.Async;
+import org.teavm.interop.AsyncCallback;
 import org.teavm.jso.JSBody;
+import org.teavm.jso.JSFunctor;
+import org.teavm.jso.JSObject;
+import org.teavm.jso.typedarrays.Float32Array;
+import org.teavm.jso.webgl.WebGLFramebuffer;
 import org.teavm.jso.typedarrays.ArrayBuffer;
+import net.lax1dude.eaglercraft.internal.IFramebufferGL;
 import org.teavm.jso.typedarrays.Int8Array;
 
 import net.lax1dude.eaglercraft.internal.teavm.TeaVMBlobURLHandle;
@@ -1062,5 +1069,99 @@ public class AeroExtras {
 	/** True for phones and tablets, going by the browser. */
 	public static boolean likelyMobile() {
 		return PlatformInput.aeroLikelyMobile();
+	}
+
+	// ---------------- VR (aerovr.js: WebXR on Meta Quest and other headsets) ----------------
+
+	@JSBody(params = { "vrCode" }, script = "try { if (!window.aeroVR) { (new Function(vrCode))(); } } catch (vrError) { }")
+	private static native void vrInstallImpl(String vrCode);
+
+	@JSBody(params = { "vrContext" }, script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.setGL(vrContext); }")
+	private static native void vrSetGL(JSObject vrContext);
+
+	/** Puts aerovr.js in the page (once) and gives it the game's WebGL. */
+	public static void vrInstall(String code) {
+		try {
+			vrInstallImpl(code);
+			vrSetGL(PlatformRuntime.webgl);
+		} catch (Throwable t) {
+		}
+	}
+
+	@JSBody(script = "var aeroVrApi = window.aeroVR; return !!(aeroVrApi && aeroVrApi.supported());")
+	public static native boolean vrSupported();
+
+	@JSBody(script = "var aeroVrApi = window.aeroVR; return !!(aeroVrApi && aeroVrApi.active());")
+	public static native boolean vrActive();
+
+	@JSBody(params = { "vrShow" }, script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.showButton(vrShow); }")
+	public static native void vrShowButton(boolean vrShow);
+
+	@JSBody(params = { "vrShow" }, script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.showPrompt(vrShow); }")
+	public static native void vrShowPrompt(boolean vrShow);
+
+	@JSBody(params = { "vrScale" }, script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.setScale(vrScale); }")
+	public static native void vrSetScale(float vrScale);
+
+	@JSBody(script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.end(); }")
+	public static native void vrExit();
+
+	@JSBody(params = { "vrHand", "vrStrength", "vrMillis" }, script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.haptic(vrHand, vrStrength, vrMillis); }")
+	public static native void vrHaptic(int vrHand, float vrStrength, int vrMillis);
+
+	@JSBody(script = "var aeroVrApi = window.aeroVR; return aeroVrApi ? aeroVrApi.info() : '{}';")
+	public static native String vrInfo();
+
+	@JSBody(script = "var aeroVrApi = window.aeroVR; return aeroVrApi ? aeroVrApi.data : null;")
+	private static native Float32Array vrDataImpl();
+
+	/** Copies this frame's head, eyes and controllers into out (see VR.java); false if there's nothing. */
+	public static boolean vrFrame(float[] out) {
+		Float32Array d = vrDataImpl();
+		if (d == null) {
+			return false;
+		}
+		int n = Math.min(out.length, d.getLength());
+		for (int i = 0; i < n; i++) {
+			out[i] = d.get(i);
+		}
+		return true;
+	}
+
+	@JSFunctor
+	private interface VrDone extends JSObject {
+		void done();
+	}
+
+	@JSBody(params = { "vrDoneCallback" }, script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.waitFrame(vrDoneCallback); } else { vrDoneCallback(); }")
+	private static native void vrWaitJs(VrDone vrDoneCallback);
+
+	@Async
+	private static native void vrWaitImpl();
+
+	private static void vrWaitImpl(final AsyncCallback<Void> cb) {
+		vrWaitJs(() -> cb.complete(null));
+	}
+
+	/** Waits until the headset wants the next picture (at once if VR isn't on). */
+	public static void vrWaitFrame() {
+		vrWaitImpl();
+	}
+
+	@JSBody(params = { "vrEye", "vrFramebuffer", "vrWidth", "vrHeight" }, script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.eyeDone(vrEye, vrFramebuffer, vrWidth, vrHeight); }")
+	private static native void vrEyeDoneImpl(int vrEye, WebGLFramebuffer vrFramebuffer, int vrWidth, int vrHeight);
+
+	/** One eye's picture is drawn (in this framebuffer): it goes on the headset. */
+	public static void vrEyeDone(int eye, IFramebufferGL fb, int w, int h) {
+		vrEyeDoneImpl(eye, ((OpenGLObjects.FramebufferGL) fb).ptr, w, h);
+	}
+
+	/** The desktop preview swaps its window here; the headset shows its pictures by itself. */
+	public static void vrPresent() {
+	}
+
+	/** GUI pixel height of the page (for pointing at menus in VR). */
+	public static int vrWindowHeight() {
+		return PlatformInput.getWindowHeight();
 	}
 }

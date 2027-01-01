@@ -423,4 +423,52 @@ public class AeroExtras {
 	public static boolean likelyMobile() {
 		return false;
 	}
+
+	// VR isn't in this version (the JavaScript version has it)
+	public static void vrInstall(String code) {
+	}
+
+	public static boolean vrSupported() {
+		return false;
+	}
+
+	public static boolean vrActive() {
+		return false;
+	}
+
+	public static void vrShowButton(boolean show) {
+	}
+
+	public static void vrShowPrompt(boolean show) {
+	}
+
+	public static void vrSetScale(float scale) {
+	}
+
+	public static void vrExit() {
+	}
+
+	public static void vrHaptic(int hand, float strength, int millis) {
+	}
+
+	public static String vrInfo() {
+		return "{}";
+	}
+
+	public static boolean vrFrame(float[] out) {
+		return false;
+	}
+
+	public static void vrWaitFrame() {
+	}
+
+	public static void vrEyeDone(int eye, IFramebufferGL fb, int w, int h) {
+	}
+
+	public static void vrPresent() {
+	}
+
+	public static int vrWindowHeight() {
+		return PlatformInput.getWindowHeight();
+	}
 }
