@@ -305,11 +305,14 @@ public class ItemRenderer {
 		if (abstractclientplayer.isHandActive()) {
 			ItemStack itemstack = abstractclientplayer.getActiveItemStack();
 
-			if (itemstack.getItem() == Items.BOW) {
+			if (itemstack.getItem() == Items.BOW || itemstack.getItem() instanceof net.minecraft.item.ItemCrossbow) {
 				EnumHand enumhand1 = abstractclientplayer.getActiveHand();
 				flag = enumhand1 == EnumHand.MAIN_HAND;
 				flag1 = !flag;
 			}
+		} else if (abstractclientplayer.getHeldItemMainhand().getItem() instanceof net.minecraft.item.ItemCrossbow
+				&& net.minecraft.item.ItemCrossbow.isCharged(abstractclientplayer.getHeldItemMainhand())) {
+			flag1 = false; // 1.20: a loaded crossbow in the main hand takes both hands
 		}
 
 		this.rotateArroundXAndY(f1, f2);
@@ -339,6 +342,10 @@ public class ItemRenderer {
 
 	public void renderItemInFirstPerson(AbstractClientPlayer p_187457_1_, float p_187457_2_, float p_187457_3_,
 			EnumHand p_187457_4_, float p_187457_5_, ItemStack p_187457_6_, float p_187457_7_) {
+		if (net.minecraft.item.ItemSpyglass.isScoping(p_187457_1_)) {
+			return; // Aero Client (1.20): looking through the spyglass, hands are out of view
+		}
+
 		boolean flag = p_187457_4_ == EnumHand.MAIN_HAND;
 		EnumHandSide enumhandside = flag ? p_187457_1_.getPrimaryHand() : p_187457_1_.getPrimaryHand().opposite();
 		GlStateManager.pushMatrix();
@@ -356,7 +363,44 @@ public class ItemRenderer {
 		} else {
 			boolean flag1 = enumhandside == EnumHandSide.RIGHT;
 
-			if (p_187457_1_.isHandActive() && p_187457_1_.getItemInUseCount() > 0
+			if (p_187457_6_.getItem() instanceof net.minecraft.item.ItemCrossbow) {
+				// Aero Client (Minecraft 1.20): ItemInHandRenderer's crossbow transforms
+				int j = flag1 ? 1 : -1;
+
+				if (p_187457_1_.isHandActive() && p_187457_1_.getItemInUseCount() > 0
+						&& p_187457_1_.getActiveHand() == p_187457_4_) {
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					GlStateManager.translate((float) j * -0.4785682F, -0.094387F, 0.05731531F);
+					GlStateManager.rotate(-11.935F, 1.0F, 0.0F, 0.0F);
+					GlStateManager.rotate((float) j * 65.3F, 0.0F, 1.0F, 0.0F);
+					GlStateManager.rotate((float) j * -9.785F, 0.0F, 0.0F, 1.0F);
+					float used = (float) p_187457_6_.getMaxItemUseDuration()
+							- ((float) this.mc.player.getItemInUseCount() - p_187457_2_ + 1.0F);
+					float pull = Math.min(1.0F,
+							used / (float) net.minecraft.item.ItemCrossbow.chargeDuration(p_187457_6_));
+
+					if (pull > 0.1F) {
+						float shake = MathHelper.sin((used - 0.1F) * 1.3F) * (pull - 0.1F);
+						GlStateManager.translate(0.0F, shake * 0.004F, 0.0F);
+					}
+
+					GlStateManager.translate(0.0F, 0.0F, pull * 0.04F);
+					GlStateManager.scale(1.0F, 1.0F, 1.0F + pull * 0.2F);
+					GlStateManager.rotate((float) j * 45.0F, 0.0F, -1.0F, 0.0F);
+				} else {
+					float f = -0.4F * MathHelper.sin(MathHelper.sqrt(p_187457_5_) * (float) Math.PI);
+					float f1 = 0.2F * MathHelper.sin(MathHelper.sqrt(p_187457_5_) * ((float) Math.PI * 2F));
+					float f2 = -0.2F * MathHelper.sin(p_187457_5_ * (float) Math.PI);
+					GlStateManager.translate((float) j * f, f1, f2);
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					this.transformFirstPerson(enumhandside, p_187457_5_);
+
+					if (net.minecraft.item.ItemCrossbow.isCharged(p_187457_6_) && p_187457_5_ < 0.001F && flag) {
+						GlStateManager.translate((float) j * -0.641864F, 0.0F, 0.0F);
+						GlStateManager.rotate((float) j * 10.0F, 0.0F, 1.0F, 0.0F);
+					}
+				}
+			} else if (p_187457_1_.isHandActive() && p_187457_1_.getItemInUseCount() > 0
 					&& p_187457_1_.getActiveHand() == p_187457_4_) {
 				int j = flag1 ? 1 : -1;
 
@@ -373,6 +417,26 @@ public class ItemRenderer {
 
 				case BLOCK:
 					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					break;
+
+				case BRUSH:
+					// Aero Client (Minecraft 1.20): the brushing sweep (ItemInHandRenderer.applyBrushTransform)
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					float bt = (float) (this.mc.player.getItemInUseCount() % 10);
+					float bp = 1.0F - (bt - p_187457_2_ + 1.0F) / 10.0F;
+					float sweep = -15.0F + 75.0F * MathHelper.cos(bp * 2.0F * (float) Math.PI);
+					if (!flag1) {
+						GlStateManager.translate(0.1F, 0.83F, 0.35F);
+						GlStateManager.rotate(-80.0F, 1.0F, 0.0F, 0.0F);
+						GlStateManager.rotate(-90.0F, 0.0F, 1.0F, 0.0F);
+						GlStateManager.rotate(sweep, 1.0F, 0.0F, 0.0F);
+						GlStateManager.translate(-0.3F, 0.22F, 0.35F);
+					} else {
+						GlStateManager.translate(-0.25F, 0.22F, 0.35F);
+						GlStateManager.rotate(-80.0F, 1.0F, 0.0F, 0.0F);
+						GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
+						GlStateManager.rotate(sweep, 1.0F, 0.0F, 0.0F);
+					}
 					break;
 
 				case BOW:
@@ -400,7 +464,43 @@ public class ItemRenderer {
 					GlStateManager.translate(f6 * 0.0F, f6 * 0.0F, f6 * 0.04F);
 					GlStateManager.scale(1.0F, 1.0F, 1.0F + f6 * 0.2F);
 					GlStateManager.rotate((float) j * 45.0F, 0.0F, -1.0F, 0.0F);
+					break;
+
+				case SPEAR:
+					// Aero Client (Minecraft 1.20): a trident drawn back to throw
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
+					GlStateManager.translate((float) j * -0.5F, 0.7F, 0.1F);
+					GlStateManager.rotate(-55.0F, 1.0F, 0.0F, 0.0F);
+					GlStateManager.rotate((float) j * 35.3F, 0.0F, 1.0F, 0.0F);
+					GlStateManager.rotate((float) j * -9.785F, 0.0F, 0.0F, 1.0F);
+					float s5 = (float) p_187457_6_.getMaxItemUseDuration()
+							- ((float) this.mc.player.getItemInUseCount() - p_187457_2_ + 1.0F);
+					float s6 = s5 / 10.0F;
+
+					if (s6 > 1.0F) {
+						s6 = 1.0F;
+					}
+
+					if (s6 > 0.1F) {
+						float s7 = MathHelper.sin((s5 - 0.1F) * 1.3F) * (s6 - 0.1F);
+						GlStateManager.translate(0.0F, s7 * 0.004F, 0.0F);
+					}
+
+					GlStateManager.translate(0.0F, 0.0F, s6 * 0.2F);
+					GlStateManager.scale(1.0F, 1.0F, 1.0F + s6 * 0.2F);
+					GlStateManager.rotate((float) j * 45.0F, 0.0F, -1.0F, 0.0F);
+					break;
+
+				default:
+					this.transformSideFirstPerson(enumhandside, p_187457_7_);
 				}
+			} else if (p_187457_1_.aeroIsSpinAttacking()) {
+				// Aero Client (Minecraft 1.20): the trident held out while spinning from Riptide
+				this.transformSideFirstPerson(enumhandside, p_187457_7_);
+				int j = flag1 ? 1 : -1;
+				GlStateManager.translate((float) j * -0.4F, 0.8F, 0.3F);
+				GlStateManager.rotate((float) j * 65.0F, 0.0F, 1.0F, 0.0F);
+				GlStateManager.rotate((float) j * -85.0F, 0.0F, 0.0F, 1.0F);
 			} else if (net.aeroclient.module.pvp.OldAnimationsModule.isSwordBlocking(p_187457_1_, p_187457_4_,
 					p_187457_6_)) { // Aero Client: 1.7-style sword block pose (looks only)
 				this.transformSideFirstPerson(enumhandside, p_187457_7_);
@@ -506,7 +606,7 @@ public class ItemRenderer {
 		Tessellator tessellator = Tessellator.getInstance();
 		WorldRenderer bufferbuilder = tessellator.getBuffer();
 		float f = this.mc.player.getBrightness();
-		GlStateManager.color(f, f, f, 0.5F);
+		GlStateManager.color(f, f, f, 0.1F); // Aero Client (Minecraft 1.20): a faint overlay
 		GlStateManager.enableBlend();
 		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
 				RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);

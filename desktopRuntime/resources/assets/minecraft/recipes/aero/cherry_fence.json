@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "W#W",
+        "W#W"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:stick",
+            "data": 0
+        },
+        "W": {
+            "item": "minecraft:cherry_planks",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:cherry_fence",
+        "count": 3,
+        "data": 0
+    },
+    "group": "wooden_fence"
+}

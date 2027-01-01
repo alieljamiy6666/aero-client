@@ -1,0 +1,19 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "X X",
+        "XXX",
+        "X X"
+    ],
+    "key": {
+        "X": {
+            "item": "minecraft:leather",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:leather_horse_armor",
+        "count": 1,
+        "data": 0
+    }
+}

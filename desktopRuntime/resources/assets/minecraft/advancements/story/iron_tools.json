@@ -1,26 +1,36 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:iron_pickaxe"
-        },
-        "title": {
-            "translate": "advancements.story.iron_tools.title"
-        },
-        "description": {
-            "translate": "advancements.story.iron_tools.description"
-        }
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.story.iron_tools.description"
     },
-    "parent": "minecraft:story/smelt_iron",
-    "criteria": {
-        "iron_pickaxe": {
-            "trigger": "minecraft:inventory_changed",
-            "conditions": {
-                "items": [
-                    {
-                        "item": "minecraft:iron_pickaxe"
-                    }
-                ]
-            }
-        }
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:iron_pickaxe",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.story.iron_tools.title"
     }
+  },
+  "parent": "minecraft:story/smelt_iron",
+  "criteria": {
+    "iron_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:iron_pickaxe"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "iron_pickaxe"
+    ]
+  ]
 }

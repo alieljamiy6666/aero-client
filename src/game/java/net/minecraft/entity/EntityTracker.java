@@ -142,6 +142,10 @@ public class EntityTracker {
 			this.addEntityToTracker(entityIn, 160, 2, false);
 		} else if (entityIn instanceof net.minecraft.entity.item.EntityCushionSeat) {
 			this.addEntityToTracker(entityIn, 160, 20, false); // Aero Client: cushion seat
+		} else if (entityIn instanceof net.minecraft.entity.display.EntityDisplay) {
+			this.addEntityToTracker(entityIn, 160, 1, false); // Aero Client (1.20): display entities
+		} else if (entityIn instanceof net.minecraft.entity.display.EntityInteraction) {
+			this.addEntityToTracker(entityIn, 160, Integer.MAX_VALUE, false); // Aero Client (1.20): interaction
 		}
 	}
 

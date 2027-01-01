@@ -78,6 +78,7 @@ public class EntityEnderman extends EntityMob {
 		this.tasks.addTask(11, new EntityEnderman.AITakeBlock(this));
 		this.targetTasks.addTask(1, new EntityEnderman.AIFindPlayer(this));
 		this.targetTasks.addTask(2, new EntityAIHurtByTarget(this, false, new Class[0]));
+		this.targetTasks.addTask(8, new net.minecraft.entity.AeroNeutralMobs.UniversalAnger(this)); // Aero Client (1.20's universalAnger)
 		this.targetTasks.addTask(3, new EntityAINearestAttackableTarget(this, EntityEndermite.class, 10, true, false,
 				new Predicate<EntityEndermite>() {
 					public boolean apply(@Nullable EntityEndermite p_apply_1_) {
@@ -371,6 +372,7 @@ public class EntityEnderman extends EntityMob {
 		CARRIABLE_BLOCKS.add(Blocks.CACTUS);
 		CARRIABLE_BLOCKS.add(Blocks.CLAY);
 		CARRIABLE_BLOCKS.add(Blocks.PUMPKIN);
+		CARRIABLE_BLOCKS.add(net.minecraft.block.AeroBlocks16.PUMPKIN); // Aero Client (1.20)
 		CARRIABLE_BLOCKS.add(Blocks.MELON_BLOCK);
 		CARRIABLE_BLOCKS.add(Blocks.MYCELIUM);
 		CARRIABLE_BLOCKS.add(Blocks.NETHERRACK);

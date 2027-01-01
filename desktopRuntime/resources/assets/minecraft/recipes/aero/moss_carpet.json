@@ -1,0 +1,17 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "##"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:moss_block",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:moss_carpet",
+        "count": 3,
+        "data": 0
+    }
+}

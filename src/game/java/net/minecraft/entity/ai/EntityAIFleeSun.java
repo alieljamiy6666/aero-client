@@ -64,6 +64,20 @@ public class EntityAIFleeSun extends EntityAIBase {
 		this.theCreature.getNavigator().tryMoveToXYZ(this.shelterX, this.shelterY, this.shelterZ, this.movementSpeed);
 	}
 
+	/** Aero Client (1.20's FleeSunGoal.setWantedPos, for the fox): picks a shaded spot, if there is one. */
+	protected boolean aeroFindShelter() {
+		Vec3d v = this.findPossibleShelter();
+
+		if (v == null) {
+			return false;
+		}
+
+		this.shelterX = v.xCoord;
+		this.shelterY = v.yCoord;
+		this.shelterZ = v.zCoord;
+		return true;
+	}
+
 	@Nullable
 	private Vec3d findPossibleShelter() {
 		EaglercraftRandom random = this.theCreature.getRNG();

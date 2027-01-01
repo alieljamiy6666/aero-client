@@ -1,0 +1,15 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:torchflower",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:dye",
+        "count": 1,
+        "data": 14
+    },
+    "group": "orange_dye"
+}

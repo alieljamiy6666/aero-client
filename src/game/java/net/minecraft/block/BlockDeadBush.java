@@ -41,7 +41,8 @@ public class BlockDeadBush extends BlockBush {
 	 */
 	protected boolean canSustainBush(IBlockState state) {
 		return state.getBlock() == Blocks.SAND || state.getBlock() == Blocks.HARDENED_CLAY
-				|| state.getBlock() == Blocks.STAINED_HARDENED_CLAY || state.getBlock() == Blocks.DIRT;
+				|| state.getBlock() == Blocks.STAINED_HARDENED_CLAY || state.getBlock() == Blocks.DIRT
+				|| BlockMangrove.isDirtLike(state.getBlock()); // (Aero Client, 1.20: the dirt tag)
 	}
 
 	/**

@@ -12,6 +12,8 @@ public class SPacketMaps implements Packet<INetHandlerPlayClient> {
 	private int mapId;
 	private byte mapScale;
 	private boolean trackingPosition;
+	/** Aero Client (Minecraft 1.14+): a map locked at the cartography table (sent with the tracking flag). */
+	private boolean aeroLocked;
 	private MapDecoration[] icons;
 	private int minX;
 	private int minZ;
@@ -20,6 +22,11 @@ public class SPacketMaps implements Packet<INetHandlerPlayClient> {
 	private byte[] mapDataBytes;
 
 	public SPacketMaps() {
+	}
+
+	public SPacketMaps aeroLocked(boolean locked) {
+		this.aeroLocked = locked;
+		return this;
 	}
 
 	public SPacketMaps(int mapIdIn, byte mapScaleIn, boolean trackingPositionIn, Collection<MapDecoration> iconsIn,
@@ -47,12 +54,19 @@ public class SPacketMaps implements Packet<INetHandlerPlayClient> {
 	public void readPacketData(PacketBuffer buf) throws IOException {
 		this.mapId = buf.readVarIntFromBuffer();
 		this.mapScale = buf.readByte();
-		this.trackingPosition = buf.readBoolean();
+		byte flags = buf.readByte();
+		this.trackingPosition = (flags & 1) != 0;
+		this.aeroLocked = (flags & 2) != 0;
 		this.icons = new MapDecoration[buf.readVarIntFromBuffer()];
 
 		for (int i = 0; i < this.icons.length; ++i) {
 			short short1 = (short) buf.readByte();
-			this.icons[i] = new MapDecoration(MapDecoration.Type.func_191159_a((byte) (short1 >> 4 & 15)),
+			// (Aero Client: type 15 means the real type follows in a byte of its own; 1.12 never sends it)
+			byte type = (byte) (short1 >> 4 & 15);
+			if (type == 15) {
+				type = buf.readByte();
+			}
+			this.icons[i] = new MapDecoration(MapDecoration.Type.func_191159_a(type),
 					buf.readByte(), buf.readByte(), (byte) (short1 & 15));
 		}
 
@@ -72,11 +86,16 @@ public class SPacketMaps implements Packet<INetHandlerPlayClient> {
 	public void writePacketData(PacketBuffer buf) throws IOException {
 		buf.writeVarIntToBuffer(this.mapId);
 		buf.writeByte(this.mapScale);
-		buf.writeBoolean(this.trackingPosition);
+		buf.writeByte((this.trackingPosition ? 1 : 0) | (this.aeroLocked ? 2 : 0));
 		buf.writeVarIntToBuffer(this.icons.length);
 
 		for (MapDecoration mapdecoration : this.icons) {
-			buf.writeByte((mapdecoration.getType() & 15) << 4 | mapdecoration.getRotation() & 15);
+			if (mapdecoration.getType() >= 15) {
+				buf.writeByte(15 << 4 | mapdecoration.getRotation() & 15);
+				buf.writeByte(mapdecoration.getType());
+			} else {
+				buf.writeByte((mapdecoration.getType() & 15) << 4 | mapdecoration.getRotation() & 15);
+			}
 			buf.writeByte(mapdecoration.getX());
 			buf.writeByte(mapdecoration.getY());
 		}
@@ -108,6 +127,7 @@ public class SPacketMaps implements Packet<INetHandlerPlayClient> {
 	public void setMapdataTo(MapData mapdataIn) {
 		mapdataIn.scale = this.mapScale;
 		mapdataIn.trackingPosition = this.trackingPosition;
+		mapdataIn.locked = this.aeroLocked;
 		mapdataIn.mapDecorations.clear();
 
 		for (int i = 0; i < this.icons.length; ++i) {

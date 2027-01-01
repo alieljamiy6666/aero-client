@@ -26,7 +26,7 @@ import org.apache.commons.lang3.StringUtils;
 
 public class ItemSkull extends Item {
 	private static final String[] SKULL_TYPES = new String[] { "skeleton", "wither", "zombie", "char", "creeper",
-			"dragon" };
+			"dragon", "piglin" }; // (Aero Client: 6 = 1.20's piglin head)
 
 	public ItemSkull() {
 		this.setCreativeTab(CreativeTabs.DECORATIONS);

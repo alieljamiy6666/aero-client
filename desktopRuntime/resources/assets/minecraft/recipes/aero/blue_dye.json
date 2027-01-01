@@ -1,0 +1,15 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:dye",
+            "data": 4
+        }
+    ],
+    "result": {
+        "item": "minecraft:blue_dye",
+        "count": 1,
+        "data": 0
+    },
+    "group": "blue_dye"
+}

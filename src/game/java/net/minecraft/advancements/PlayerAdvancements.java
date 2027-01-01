@@ -18,6 +18,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextComponentTranslation;
 
+import org.json.JSONObject;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -98,70 +100,68 @@ public class PlayerAdvancements {
 	}
 
 	private void func_192740_f() {
-		// TODO: Add this back in later (PlayerAdvancements.java)
-//    	if(this.field_192757_e.exists()) {
-//    	
-//    		try
-//    		{
-//    			String s = IOUtils.inputStreamToString(this.field_192757_e.getInputStream(), StandardCharsets.UTF_8);
-//    			Map<ResourceLocation, AdvancementProgress> map = (Map)JSONUtils.func_193840_a(field_192754_b, s, field_192755_c.getType());
-//
-//    			if (map == null)
-//    			{
-//    				throw new JSONException("Found null for advancements");
-//    			}
-//
-//    			Stream<Entry<ResourceLocation, AdvancementProgress>> stream = map.entrySet().stream().sorted(Comparator.comparing(Entry::getValue));
-//
-//    			for (Entry<ResourceLocation, AdvancementProgress> entry : stream.collect(Collectors.toList()))
-//    			{
-//    				Advancement advancement = this.field_192756_d.func_191949_aK().func_192778_a(entry.getKey());
-//
-//    				if (advancement == null)
-//    				{
-//    					field_192753_a.warn("Ignored advancement '" + entry.getKey() + "' in progress file " + this.field_192757_e + " - it doesn't exist anymore?");
-//    				}
-//    				else
-//    				{
-//    					this.func_192743_a(advancement, entry.getValue());
-//    				}
-//    			}
-//    		}
-//    		catch (JSONException jsonparseexception)
-//    		{
-//    			field_192753_a.error("Couldn't parse player advancements in " + this.field_192757_e, (Throwable)jsonparseexception);
-//    		}
-//    		catch (Exception ioexception)
-//    		{
-//    			field_192753_a.error("Couldn't access player advancements in " + this.field_192757_e, (Throwable)ioexception);
-//    		}
-//
-//    		this.func_192748_e();
-//    		this.func_192752_d();
-//    		this.func_192751_c();
-//    	}
+		// Aero: Eaglercraft had loading, saving and the trigger listeners switched off, so no
+		// advancement could ever be earned. They're back, saving to the world's advancements folder.
+		if (this.field_192757_e != null && this.field_192757_e.exists()) {
+			try {
+				JSONObject map = new JSONObject(this.field_192757_e.getAllChars());
+				AdvancementProgress.Serializer ser = new AdvancementProgress.Serializer();
+				List<Advancement> advs = Lists.newArrayList();
+				final Map<Advancement, AdvancementProgress> loaded = Maps.newHashMap();
+				for (String key : map.keySet()) {
+					Object v = map.opt(key);
+					if (!(v instanceof JSONObject)) {
+						continue;
+					}
+					Advancement advancement = this.field_192756_d.func_191949_aK().func_192778_a(new ResourceLocation(key));
+					if (advancement == null) {
+						field_192753_a.warn("Ignored advancement '" + key + "' in progress file " + this.field_192757_e
+								+ " - it doesn't exist anymore?");
+					} else {
+						advs.add(advancement);
+						loaded.put(advancement, ser.deserialize((JSONObject) v));
+					}
+				}
+				java.util.Collections.sort(advs, new java.util.Comparator<Advancement>() {
+					public int compare(Advancement x, Advancement y) {
+						return loaded.get(x).compareTo(loaded.get(y));
+					}
+				});
+				for (Advancement advancement : advs) {
+					this.func_192743_a(advancement, loaded.get(advancement));
+				}
+			} catch (Exception exception) {
+				field_192753_a.error("Couldn't load player advancements in " + this.field_192757_e);
+				field_192753_a.error(exception);
+			}
+		}
+
+		this.func_192748_e();
+		this.func_192752_d();
+		this.func_192751_c();
 	}
 
 	public void func_192749_b() {
-		Map<ResourceLocation, AdvancementProgress> map = Maps.<ResourceLocation, AdvancementProgress>newHashMap();
+		if (this.field_192757_e == null) {
+			return;
+		}
+		JSONObject map = new JSONObject();
+		AdvancementProgress.Serializer ser = new AdvancementProgress.Serializer();
 
 		for (Entry<Advancement, AdvancementProgress> entry : this.field_192758_f.entrySet()) {
 			AdvancementProgress advancementprogress = entry.getValue();
 
 			if (advancementprogress.func_192108_b()) {
-				map.put(((Advancement) entry.getKey()).func_192067_g(), advancementprogress);
+				map.put(((Advancement) entry.getKey()).func_192067_g().toString(), ser.serialize(advancementprogress));
 			}
 		}
 
-		// TODO: Add this back in later (PlayerAdvancements.java)
-//        try
-//        {
-//        	this.field_192757_e.setAllChars(field_192754_b.toJson(map));
-//        }
-//        catch (Exception ioexception)
-//        {
-//            field_192753_a.error("Couldn't save player advancements to " + this.field_192757_e, (Throwable)ioexception);
-//        }
+		try {
+			this.field_192757_e.setAllChars(map.toString(2));
+		} catch (Exception exception) {
+			field_192753_a.error("Couldn't save player advancements to " + this.field_192757_e);
+			field_192753_a.error(exception);
+		}
 	}
 
 	public boolean func_192750_a(Advancement p_192750_1_, String p_192750_2_) {

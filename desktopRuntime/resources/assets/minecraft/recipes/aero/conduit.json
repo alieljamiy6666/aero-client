@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "###",
+        "#X#",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:nautilus_shell",
+            "data": 0
+        },
+        "X": {
+            "item": "minecraft:heart_of_the_sea",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:conduit",
+        "count": 1,
+        "data": 0
+    }
+}

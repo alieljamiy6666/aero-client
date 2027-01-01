@@ -46,8 +46,92 @@ public class PathFinder {
 		return path;
 	}
 
+	/**
+	 * Aero Client (Minecraft 1.20): search the way 1.20's PathFinder does
+	 * (straight-line distances, a guess of 1.5 times the distance left, up to 16
+	 * nodes per block of range). 1.12's search adds each node's extra cost twice
+	 * and stops after 200 nodes, so a mob that keeps to water (cheap) never finds
+	 * its way out onto land (dear); 1.20's axolotls and frogs use this.
+	 */
+	public boolean aeroModernSearch;
+
+	@Nullable
+	private Path aeroFindPathModern(PathPoint start, PathPoint end, float maxDistance) {
+		start.totalPathDistance = 0.0F;
+		start.distanceFromOrigin = 0.0F;
+		start.distanceToNext = start.distanceTo(end) * 1.5F;
+		start.distanceToTarget = start.distanceToNext;
+		this.path.clearPath();
+		this.closedSet.clear();
+		this.path.addPoint(start);
+		PathPoint best = start;
+		float bestDistance = start.distanceTo(end);
+		int maxNodes = (int) (maxDistance * 16.0F);
+		int i = 0;
+
+		while (!this.path.isPathEmpty()) {
+			if (++i >= maxNodes) {
+				break;
+			}
+
+			PathPoint p = this.path.dequeue();
+			p.visited = true;
+
+			if (p.equals(end)) {
+				best = end;
+				break;
+			}
+
+			// (1.20 moveTo: a node next to the target counts as getting there, e.g.
+			// the air above water a mob is told to go to)
+			if (p.distanceManhattan(end) <= 1.0F && p != start) {
+				best = p;
+				break;
+			}
+
+			float d = p.distanceTo(end);
+
+			if (d < bestDistance) {
+				bestDistance = d;
+				best = p;
+			}
+
+			if (p.distanceTo(start) >= maxDistance) {
+				continue;
+			}
+
+			int j = this.nodeProcessor.findPathOptions(this.pathOptions, p, end, maxDistance);
+
+			for (int k = 0; k < j; ++k) {
+				PathPoint q = this.pathOptions[k];
+				float step = p.distanceTo(q);
+				q.distanceFromOrigin = p.distanceFromOrigin + step;
+				float g = p.totalPathDistance + step + q.costMalus;
+
+				if (q.distanceFromOrigin < maxDistance && (!q.isAssigned() || g < q.totalPathDistance)) {
+					q.previous = p;
+					q.totalPathDistance = g;
+					q.distanceToNext = q.distanceTo(end) * 1.5F;
+
+					if (q.isAssigned()) {
+						this.path.changeDistance(q, q.totalPathDistance + q.distanceToNext);
+					} else {
+						q.distanceToTarget = q.totalPathDistance + q.distanceToNext;
+						this.path.addPoint(q);
+					}
+				}
+			}
+		}
+
+		return best == start ? null : this.createEntityPath(start, best);
+	}
+
 	@Nullable
 	private Path findPath(PathPoint p_186335_1_, PathPoint p_186335_2_, float p_186335_3_) {
+		if (this.aeroModernSearch) {
+			return this.aeroFindPathModern(p_186335_1_, p_186335_2_, p_186335_3_);
+		}
+
 		p_186335_1_.totalPathDistance = 0.0F;
 		p_186335_1_.distanceToNext = p_186335_1_.distanceManhattan(p_186335_2_);
 		p_186335_1_.distanceToTarget = p_186335_1_.distanceToNext;

@@ -255,7 +255,7 @@ public class EntityWither extends EntityMob implements IRangedAttackMob {
 			if (j1 <= 0) {
 				this.world.newExplosion(this, this.posX, this.posY + (double) this.getEyeHeight(), this.posZ, 7.0F,
 						false, this.world.getGameRules().getBoolean("mobGriefing"));
-				this.world.playBroadcastSound(1023, new BlockPos(this), 0);
+				this.world.aeroGlobalEvent(1023, new BlockPos(this), 0);
 			}
 
 			this.setInvulTime(j1);
@@ -378,7 +378,8 @@ public class EntityWither extends EntityMob implements IRangedAttackMob {
 	}
 
 	public static boolean canDestroyBlock(Block blockIn) {
-		return blockIn != Blocks.BEDROCK && blockIn != Blocks.END_PORTAL && blockIn != Blocks.END_PORTAL_FRAME
+		// (Aero Client, 1.20: reinforced deepslate is wither_immune)
+		return blockIn != net.minecraft.block.AeroBlocks120c.REINFORCED_DEEPSLATE && blockIn != Blocks.BEDROCK && blockIn != Blocks.END_PORTAL && blockIn != Blocks.END_PORTAL_FRAME
 				&& blockIn != Blocks.COMMAND_BLOCK && blockIn != Blocks.REPEATING_COMMAND_BLOCK
 				&& blockIn != Blocks.CHAIN_COMMAND_BLOCK && blockIn != Blocks.BARRIER
 				&& blockIn != Blocks.STRUCTURE_BLOCK && blockIn != Blocks.STRUCTURE_VOID

@@ -43,6 +43,13 @@ public class TemplateManager {
 
 	@Nullable
 	public Template get(@Nullable MinecraftServer p_189942_1_, ResourceLocation p_189942_2_) {
+		// Aero Client (Minecraft 1.20 batch 18): a data pack's structure (data/<ns>/structures/<path>.nbt) first
+		Template pack = this.aeroPackTemplate(p_189942_2_);
+
+		if (pack != null) {
+			return pack;
+		}
+
 		String s = p_189942_2_.getResourcePath();
 
 		if (this.templates.containsKey(s)) {
@@ -153,6 +160,71 @@ public class TemplateManager {
 		} else {
 			return false;
 		}
+	}
+
+	private final Map<String, Template> aeroFromPacks = Maps.<String, Template>newHashMap();
+	private int aeroPacksGeneration = -1;
+
+	@Nullable
+	public Template aeroPackTemplate(ResourceLocation id) {
+		net.minecraft.world.storage.AeroDataPacks packs = net.minecraft.world.storage.AeroDataPacks.current();
+
+		if (packs == null) {
+			return null;
+		}
+
+		if (this.aeroPacksGeneration != net.minecraft.world.storage.AeroDataPacks.generation()) {
+			this.aeroFromPacks.clear();
+			this.aeroPacksGeneration = net.minecraft.world.storage.AeroDataPacks.generation();
+		}
+
+		String key = id.toString();
+
+		if (this.aeroFromPacks.containsKey(key)) {
+			return this.aeroFromPacks.get(key);
+		}
+
+		byte[] b = packs.get("structures", id, ".nbt");
+		Template t = null;
+
+		if (b != null) {
+			try {
+				NBTTagCompound n = CompressedStreamTools.readCompressed(new net.lax1dude.eaglercraft.EaglerInputStream(b));
+				aeroUpgradePalette(n);
+				t = new Template();
+				t.read(n);
+			} catch (Throwable e) {
+				org.apache.logging.log4j.LogManager.getLogger().error("Couldn't read structure {} from a data pack: {}", id, e.toString());
+				t = null;
+			}
+		}
+
+		this.aeroFromPacks.put(key, t);
+		return t;
+	}
+
+	/** A 1.20 structure's palette (1.20 block names and states, or its first "palettes") as this game's blocks. */
+	static void aeroUpgradePalette(NBTTagCompound n) {
+		net.minecraft.nbt.NBTTagList palette = n.getTagList("palette", 10);
+
+		if (palette.hasNoTags() && n.hasKey("palettes", 9)) {
+			net.minecraft.nbt.NBTTagList all = n.getTagList("palettes", 9);
+
+			if (all.tagCount() > 0) {
+				palette = (net.minecraft.nbt.NBTTagList) all.get(0);
+			}
+		}
+
+		net.minecraft.nbt.NBTTagList out = new net.minecraft.nbt.NBTTagList();
+
+		for (int i = 0; i < palette.tagCount(); ++i) {
+			net.minecraft.block.state.IBlockState st = net.minecraft.entity.display.AeroFlattening.state(palette.getCompoundTagAt(i));
+			out.appendTag(net.minecraft.nbt.NBTUtil.writeBlockState(new NBTTagCompound(), st));
+		}
+
+		n.setTag("palette", out);
+		n.removeTag("palettes");
+		n.setInteger("DataVersion", 1343);
 	}
 
 	public void remove(ResourceLocation p_189941_1_) {

@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/custom_fence_inventory",
+    "textures": {
+        "texture": "blocks/bamboo_fence",
+        "particle": "blocks/bamboo_fence_particle"
+    }
+}

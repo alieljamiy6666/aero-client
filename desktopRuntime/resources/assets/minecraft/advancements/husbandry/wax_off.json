@@ -1,0 +1,32 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.husbandry.wax_off.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:stone_axe",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.husbandry.wax_off.title"
+    }
+  },
+  "parent": "minecraft:husbandry/wax_on",
+  "criteria": {
+    "wax_off": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "husbandry/wax_off"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wax_off"
+    ]
+  ]
+}

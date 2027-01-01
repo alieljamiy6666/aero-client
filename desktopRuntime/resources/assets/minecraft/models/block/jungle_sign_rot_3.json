@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/template_sign_rot_3",
+    "textures": {
+        "all": "blocks/jungle_sign",
+        "particle": "blocks/planks_jungle"
+    }
+}

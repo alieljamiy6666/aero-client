@@ -42,8 +42,10 @@ public class ItemMonsterPlacer extends Item {
 		String s = ("" + I18n.translateToLocal(this.getUnlocalizedName() + ".name")).trim();
 		String s1 = EntityList.func_191302_a(func_190908_h(stack));
 
+		// Aero Client (Minecraft 1.20): "Pig Spawn Egg", not "Spawn Pig"
 		if (s1 != null) {
-			s = s + " " + I18n.translateToLocal("entity." + s1 + ".name");
+			s = I18n.translateToLocalFormatted(this.getUnlocalizedName() + ".named",
+					new Object[] { I18n.translateToLocal("entity." + s1 + ".name") });
 		}
 
 		return s;
@@ -229,6 +231,10 @@ public class ItemMonsterPlacer extends Item {
 	public void getSubItems(CreativeTabs itemIn, NonNullList<ItemStack> tab) {
 		if (this.func_194125_a(itemIn)) {
 			for (EntityList.EntityEggInfo entitylist$entityegginfo : EntityList.ENTITY_EGGS.values()) {
+				if (EntityList.aeroCommandOnlyEgg(entitylist$entityegginfo.spawnedID)) {
+					continue;
+				}
+
 				ItemStack itemstack = new ItemStack(this, 1);
 				applyEntityIdToItemStack(itemstack, entitylist$entityegginfo.spawnedID);
 				tab.add(itemstack);

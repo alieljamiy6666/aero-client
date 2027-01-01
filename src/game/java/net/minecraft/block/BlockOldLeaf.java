@@ -88,7 +88,7 @@ public class BlockOldLeaf extends BlockLeaves {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { VARIANT, CHECK_DECAY, DECAYABLE });
+		return AeroWaterlogging.container(this, VARIANT, CHECK_DECAY, DECAYABLE);
 	}
 
 	/**

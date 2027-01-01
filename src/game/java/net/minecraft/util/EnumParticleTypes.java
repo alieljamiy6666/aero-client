@@ -22,7 +22,29 @@ public enum EnumParticleTypes {
 	BLOCK_CRACK("blockcrack", 37, false, 1), BLOCK_DUST("blockdust", 38, false, 1), WATER_DROP("droplet", 39, false),
 	ITEM_TAKE("take", 40, false), MOB_APPEARANCE("mobappearance", 41, true), DRAGON_BREATH("dragonbreath", 42, false),
 	END_ROD("endRod", 43, false), DAMAGE_INDICATOR("damageIndicator", 44, true), SWEEP_ATTACK("sweepAttack", 45, true),
-	FALLING_DUST("fallingdust", 46, false, 1), TOTEM("totem", 47, false), SPIT("spit", 48, true);
+	FALLING_DUST("fallingdust", 46, false, 1), TOTEM("totem", 47, false), SPIT("spit", 48, true),
+	// Aero Client (Minecraft 1.20); vanilla servers never send these
+	CAMPFIRE_COSY_SMOKE("campfire_cosy_smoke", 49, true), CAMPFIRE_SIGNAL_SMOKE("campfire_signal_smoke", 50, true),
+	DRIPPING_HONEY("dripping_honey", 51, false), FALLING_NECTAR("falling_nectar", 52, false),
+	SMALL_FLAME("small_flame", 53, false), GLOW("glow", 54, false), GLOW_SQUID_INK("glow_squid_ink", 55, false),
+	SQUID_INK("squid_ink", 56, false),
+	// Aero Client (Minecraft 1.20 batch 6)
+	SOUL_FIRE_FLAME("soul_fire_flame", 57, false), SOUL("soul", 58, false),
+	DRIPPING_OBSIDIAN_TEAR("dripping_obsidian_tear", 59, false),
+	FALLING_OBSIDIAN_TEAR("falling_obsidian_tear", 60, false),
+	LANDING_OBSIDIAN_TEAR("landing_obsidian_tear", 61, false), CRIMSON_SPORE("crimson_spore", 62, false),
+	WARPED_SPORE("warped_spore", 63, false), ASH("ash", 64, false), WHITE_ASH("white_ash", 65, false),
+	SPORE_BLOSSOM_AIR("spore_blossom_air", 66, false), FALLING_SPORE_BLOSSOM("falling_spore_blossom", 67, false),
+	// Aero Client (Minecraft 1.20 batch 7)
+	REVERSE_PORTAL("reverse_portal", 68, false),
+	// Aero Client (Minecraft 1.20 batch 11): dripstone and powder snow
+	DRIPPING_DRIPSTONE_WATER("dripping_dripstone_water", 69, false),
+	FALLING_DRIPSTONE_WATER("falling_dripstone_water", 70, false),
+	DRIPPING_DRIPSTONE_LAVA("dripping_dripstone_lava", 71, false),
+	FALLING_DRIPSTONE_LAVA("falling_dripstone_lava", 72, false), SNOWFLAKE("snowflake", 73, false),
+	SCULK_SOUL("sculk_soul", 74, false), SCULK_CHARGE("sculk_charge", 75, false),
+	SCULK_CHARGE_POP("sculk_charge_pop", 76, false), SHRIEK("shriek", 77, true, 1),
+	SONIC_BOOM("sonic_boom", 78, true), VIBRATION("vibration", 79, true, 4);
 
 	private final String particleName;
 	private final int particleID;

@@ -57,6 +57,119 @@ public class EntitySquid extends EntityWaterMob {
 
 	protected void initEntityAI() {
 		this.tasks.addTask(0, new EntitySquid.AIMoveRandom(this));
+		this.tasks.addTask(1, new EntitySquid.AIFlee(this));
+	}
+
+	// ---------------------------------------------------------------- Aero Client (Minecraft 1.20)
+
+	/** 1.20: a squid hit by a mob or player squirts a cloud of ink and swims away. */
+	public boolean attackEntityFrom(DamageSource source, float amount) {
+		if (super.attackEntityFrom(source, amount)) {
+			if (!this.world.isRemote && this.getAITarget() != null) {
+				this.spawnInk();
+			}
+
+			return true;
+		}
+
+		return false;
+	}
+
+	protected net.minecraft.util.EnumParticleTypes getInkParticle() {
+		return net.minecraft.util.EnumParticleTypes.SQUID_INK;
+	}
+
+	protected SoundEvent getSquirtSound() {
+		return net.minecraft.init.AeroSounds.SQUID_SQUIRT;
+	}
+
+	private net.minecraft.util.math.Vec3d rotateVector(net.minecraft.util.math.Vec3d v) {
+		return v.rotatePitch(this.prevSquidPitch * 0.017453292F).rotateYaw(-this.prevRenderYawOffset * 0.017453292F);
+	}
+
+	/** 1.20's Squid.spawnInk. */
+	private void spawnInk() {
+		this.playSound(this.getSquirtSound(), this.getSoundVolume(), this.getSoundPitch());
+
+		if (!(this.world instanceof net.minecraft.world.WorldServer)) {
+			return;
+		}
+
+		net.minecraft.util.math.Vec3d at = this.rotateVector(new net.minecraft.util.math.Vec3d(0.0D, -1.0D, 0.0D))
+				.addVector(this.posX, this.posY, this.posZ);
+
+		for (int i = 0; i < 30; ++i) {
+			net.minecraft.util.math.Vec3d dir = this.rotateVector(new net.minecraft.util.math.Vec3d(
+					(double) this.rand.nextFloat() * 0.6D - 0.3D, -1.0D, (double) this.rand.nextFloat() * 0.6D - 0.3D));
+			double speed = 0.3D + (double) (this.rand.nextFloat() * 2.0F);
+			((net.minecraft.world.WorldServer) this.world).spawnParticle(this.getInkParticle(), at.xCoord,
+					at.yCoord + 0.5D, at.zCoord, 0, dir.xCoord * speed, dir.yCoord * speed, dir.zCoord * speed,
+					0.10000000149011612D);
+		}
+	}
+
+	/** 1.20's SquidFleeGoal: swim away from whoever hurt it. */
+	static class AIFlee extends EntityAIBase {
+		private final EntitySquid squid;
+		private int fleeTicks;
+
+		AIFlee(EntitySquid squid) {
+			this.squid = squid;
+		}
+
+		public boolean shouldExecute() {
+			net.minecraft.entity.EntityLivingBase by = this.squid.getAITarget();
+			return this.squid.isInWater() && by != null && this.squid.getDistanceSqToEntity(by) < 100.0D;
+		}
+
+		public void startExecuting() {
+			this.fleeTicks = 0;
+		}
+
+		public void updateTask() {
+			++this.fleeTicks;
+			net.minecraft.entity.EntityLivingBase by = this.squid.getAITarget();
+
+			if (by == null) {
+				return;
+			}
+
+			double vx = this.squid.posX - by.posX, vy = this.squid.posY - by.posY, vz = this.squid.posZ - by.posZ;
+			net.minecraft.util.math.BlockPos ahead = new net.minecraft.util.math.BlockPos(this.squid.posX + vx,
+					this.squid.posY + vy, this.squid.posZ + vz);
+			net.minecraft.block.state.IBlockState st = this.squid.world.getBlockState(ahead);
+			boolean air = st.getMaterial() == net.minecraft.block.material.Material.AIR;
+
+			if (st.getMaterial() == net.minecraft.block.material.Material.WATER || air) {
+				double d = Math.sqrt(vx * vx + vy * vy + vz * vz);
+
+				if (d > 0.0D) {
+					double e = 3.0D;
+
+					if (d > 5.0D) {
+						e -= (d - 5.0D) / 5.0D;
+					}
+
+					if (e > 0.0D) {
+						vx = vx / d * e;
+						vy = vy / d * e;
+						vz = vz / d * e;
+					}
+				}
+
+				if (air) {
+					vy = 0.0D;
+				}
+
+				this.squid.setMovementVector((float) vx / 20.0F, (float) vy / 20.0F, (float) vz / 20.0F);
+			}
+
+			if (this.fleeTicks % 10 == 5 && this.squid.world instanceof net.minecraft.world.WorldServer) {
+				((net.minecraft.world.WorldServer) this.squid.world).spawnParticle(
+						net.minecraft.util.EnumParticleTypes.WATER_BUBBLE, this.squid.posX, this.squid.posY,
+						this.squid.posZ, 1, 0.0D, 0.0D, 0.0D, 0.0D);
+			}
+		}
 	}
 
 	protected void applyEntityAttributes() {

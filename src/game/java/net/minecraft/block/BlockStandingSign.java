@@ -64,6 +64,6 @@ public class BlockStandingSign extends BlockSign {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { ROTATION });
+		return AeroWaterlogging.container(this, ROTATION);
 	}
 }

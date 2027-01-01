@@ -444,6 +444,27 @@ public class ComponentScatteredFeaturePieces {
 				}
 			}
 
+			// Aero Client (Minecraft 1.20): a few blocks of suspicious sand in the floor
+			// of the main hall. Own random numbers, so vanilla loot is unchanged.
+			EaglercraftRandom sus = new EaglercraftRandom(
+					this.boundingBox.minX * 341873128712L ^ this.boundingBox.minZ * 132897987541L ^ 0x5A2DL);
+
+			for (int n = 0; n < 8; ++n) {
+				int sx = 5 + sus.nextInt(11);
+				int sz = 5 + sus.nextInt(11);
+
+				if (sx >= 8 && sx <= 12 && sz >= 8 && sz <= 12) {
+					continue; // keep the middle pattern and the trap shaft
+				}
+
+				if (this.getBlockStateFromPos(worldIn, sx, 0, sz, structureBoundingBoxIn).getBlock() == Blocks.SANDSTONE
+						&& this.getBlockStateFromPos(worldIn, sx, 1, sz, structureBoundingBoxIn)
+								.getMaterial() == net.minecraft.block.material.Material.AIR) {
+					this.setBlockState(worldIn, net.minecraft.block.AeroBlocks.SUSPICIOUS_SAND.getDefaultState(), sx, 0,
+							sz, structureBoundingBoxIn);
+				}
+			}
+
 			return true;
 		}
 	}
@@ -915,6 +936,7 @@ public class ComponentScatteredFeaturePieces {
 
 	public static class SwampHut extends ComponentScatteredFeaturePieces.Feature {
 		private boolean hasWitch;
+		private boolean aeroHasCat;
 
 		public SwampHut() {
 		}
@@ -926,11 +948,13 @@ public class ComponentScatteredFeaturePieces {
 		protected void writeStructureToNBT(NBTTagCompound tagCompound) {
 			super.writeStructureToNBT(tagCompound);
 			tagCompound.setBoolean("Witch", this.hasWitch);
+			tagCompound.setBoolean("Cat", this.aeroHasCat);
 		}
 
 		protected void readStructureFromNBT(NBTTagCompound tagCompound, TemplateManager p_143011_2_) {
 			super.readStructureFromNBT(tagCompound, p_143011_2_);
 			this.hasWitch = tagCompound.getBoolean("Witch");
+			this.aeroHasCat = tagCompound.getBoolean("Cat");
 		}
 
 		public boolean addComponentParts(World worldIn, EaglercraftRandom randomIn,
@@ -1014,6 +1038,23 @@ public class ComponentScatteredFeaturePieces {
 						entitywitch.onInitialSpawn(worldIn.getDifficultyForLocation(new BlockPos(l, i1, k)),
 								(IEntityLivingData) null);
 						worldIn.spawnEntityInWorld(entitywitch);
+					}
+				}
+
+				// Aero Client (1.20): and a black cat
+				if (!this.aeroHasCat) {
+					int l = this.getXWithOffset(2, 5);
+					int i1 = this.getYWithOffset(2);
+					int k = this.getZWithOffset(2, 5);
+
+					if (structureBoundingBoxIn.isVecInside(new BlockPos(l, i1, k))) {
+						this.aeroHasCat = true;
+						net.minecraft.entity.passive.EntityCat cat = new net.minecraft.entity.passive.EntityCat(worldIn);
+						cat.enablePersistence();
+						cat.setLocationAndAngles((double) l + 0.5D, (double) i1, (double) k + 0.5D, 0.0F, 0.0F);
+						cat.onInitialSpawn(worldIn.getDifficultyForLocation(new BlockPos(l, i1, k)), (IEntityLivingData) null);
+						cat.setVariant(net.minecraft.entity.passive.EntityCat.ALL_BLACK);
+						worldIn.spawnEntityInWorld(cat);
 					}
 				}
 

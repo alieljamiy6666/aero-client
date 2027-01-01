@@ -51,6 +51,10 @@ public class ItemHangingEntity extends Item {
 		if (this.hangingEntityClass == EntityPainting.class) {
 			return new EntityPainting(worldIn, pos, clickedSide);
 		} else {
+			if (this.hangingEntityClass == net.minecraft.entity.item.EntityGlowItemFrame.class) {
+				return new net.minecraft.entity.item.EntityGlowItemFrame(worldIn, pos, clickedSide); // Aero Client (1.20)
+			}
+
 			return this.hangingEntityClass == EntityItemFrame.class ? new EntityItemFrame(worldIn, pos, clickedSide)
 					: null;
 		}

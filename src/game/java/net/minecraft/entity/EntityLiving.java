@@ -64,7 +64,7 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 	/** The experience points the Entity gives. */
 	protected int experienceValue;
-	private final EntityLookHelper lookHelper;
+	protected EntityLookHelper lookHelper; // (Aero Client: not final, so the axolotl can have its own)
 	protected EntityMoveHelper moveHelper;
 
 	/** Entity jumping helper */
@@ -119,6 +119,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 		if (worldIn != null && !worldIn.isRemote) {
 			this.initEntityAI();
+
+			if (this instanceof net.minecraft.entity.monster.EntityMob) {
+				// Aero Client (1.20): raiders' goals (raids, captains, patrols)
+				net.minecraft.entity.monster.AeroRaider.addGoals((net.minecraft.entity.monster.EntityMob) this);
+			}
 		}
 	}
 
@@ -144,6 +149,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 	public void setPathPriority(PathNodeType nodeType, float priority) {
 		this.mapPathPriority.put(nodeType, Float.valueOf(priority));
+	}
+
+	/** Aero Client: the goal list, for goals added from outside (1.20 raiders). */
+	public EntityAITasks aeroTasks() {
+		return this.tasks;
 	}
 
 	protected EntityBodyHelper createBodyHelper() {
@@ -507,6 +517,12 @@ public abstract class EntityLiving extends EntityLivingBase {
 		return null;
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 17): the loot table this mob drops from, for /loot kill. */
+	@Nullable
+	public ResourceLocation aeroLootTable() {
+		return this.deathLootTable != null ? this.deathLootTable : this.getLootTable();
+	}
+
 	/**
 	 * drops the loot of this entity upon death
 	 */
@@ -538,6 +554,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 		} else {
 			super.dropLoot(wasRecentlyHit, lootingModifier, source);
 		}
+	}
+
+	/** Aero Client (tests): what the mob's AI is doing now. */
+	public String aeroRunningTasks() {
+		return this.tasks.aeroRunningNames();
 	}
 
 	public void func_191989_p(float p_191989_1_) {
@@ -711,7 +732,9 @@ public abstract class EntityLiving extends EntityLivingBase {
 		this.navigator.onUpdateNavigation();
 		this.updateAITasks();
 
-		if (this.isRiding() && this.getRidingEntity() instanceof EntityLiving) {
+		// (Aero Client, 1.20: a ravager keeps its own AI when a raider rides it)
+		if (this.isRiding() && this.getRidingEntity() instanceof EntityLiving
+				&& !(this.getRidingEntity() instanceof net.minecraft.entity.monster.EntityRavager)) {
 			EntityLiving entityliving = (EntityLiving) this.getRidingEntity();
 			entityliving.getNavigator().setPath(this.getNavigator().getPath(), 1.5D);
 			entityliving.getMoveHelper().read(this.getMoveHelper());
@@ -1110,6 +1133,11 @@ public abstract class EntityLiving extends EntityLivingBase {
 
 			if (itemstack.getItem() == Items.LEAD && this.canBeLeashedTo(player)) {
 				this.setLeashedToEntity(player, true);
+
+				// Aero Client (Minecraft 1.20): When the Squad Hops into Town (each kind of frog on a lead)
+				if (this instanceof net.minecraft.entity.passive.EntityFrog) {
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire(player, "leash_frog:" + net.minecraft.entity.passive.EntityFrog.VARIANTS[((net.minecraft.entity.passive.EntityFrog) this).getVariant()]);
+				}
 				itemstack.func_190918_g(1);
 				return true;
 			} else {
@@ -1308,6 +1336,10 @@ public abstract class EntityLiving extends EntityLivingBase {
 	}
 
 	public static enum SpawnPlacementType {
-		ON_GROUND, IN_AIR, IN_WATER;
+		ON_GROUND, IN_AIR, IN_WATER,
+		/** Aero Client (1.20): striders spawn on lava. */
+		IN_LAVA,
+		/** Aero Client (1.20): 1.20's IN_WATER (1.12's also needs water below): axolotls, tropical fish. */
+		IN_WATER_120;
 	}
 }

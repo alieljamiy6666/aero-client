@@ -184,6 +184,13 @@ public class GameSettings {
 	public boolean hideDefaultUsernameWarning = false;
 	public int ofChunkUpdates = 1;
 	public boolean chunkFix = true;
+	/** Aero Client (Minecraft 1.20 batch 17): Controls > Operator Items Tab (1.19.3). */
+	public boolean aeroOperatorItemsTab;
+	/** Aero Client (Minecraft 1.20 batch 17): the furnace, blast furnace and smoker recipe books: open and filter bits. */
+	public int aeroFurnaceBook;
+	/** Aero Client (Minecraft 1.20 batch 17): 1.20's Controls and Accessibility options. */
+	public boolean aeroToggleSneak, aeroToggleSprint, aeroHideLightningFlashes;
+	public float aeroDistortion = 1.0F, aeroFovEffects = 1.0F, aeroDamageTilt = 1.0F, aeroGlintSpeed = 0.5F, aeroGlintStrength = 0.75F;
 	
 	public boolean hudFps = true;
 	public boolean hudCoords = true;
@@ -205,6 +212,8 @@ public class GameSettings {
 		this.fovSetting = 70.0F;
 		this.language = "en_us";
 		this.mc = mcIn;
+		this.keyBindSneak.aeroToggle = () -> this.aeroToggleSneak; // Aero Client (1.20's Sneak: Toggle)
+		this.keyBindSprint.aeroToggle = () -> this.aeroToggleSprint;
 		GameSettings.Options.RENDER_DISTANCE.setValueMax(16.0F);
 		this.renderDistanceChunks = 4;
 		this.loadOptions();
@@ -276,6 +285,26 @@ public class GameSettings {
 	 * set the float value.
 	 */
 	public void setOptionFloatValue(GameSettings.Options settingsOption, float value) {
+		if (settingsOption == GameSettings.Options.AERO_DISTORTION) {
+			this.aeroDistortion = value;
+		}
+
+		if (settingsOption == GameSettings.Options.AERO_FOV_EFFECTS) {
+			this.aeroFovEffects = value;
+		}
+
+		if (settingsOption == GameSettings.Options.AERO_DAMAGE_TILT) {
+			this.aeroDamageTilt = value;
+		}
+
+		if (settingsOption == GameSettings.Options.AERO_GLINT_SPEED) {
+			this.aeroGlintSpeed = value;
+		}
+
+		if (settingsOption == GameSettings.Options.AERO_GLINT_STRENGTH) {
+			this.aeroGlintStrength = value;
+		}
+
 		if (settingsOption == GameSettings.Options.SENSITIVITY) {
 			this.mouseSensitivity = value;
 		}
@@ -466,6 +495,25 @@ public class GameSettings {
             }
         }
 		
+		if (settingsOption == GameSettings.Options.AERO_OPERATOR_ITEMS_TAB) {
+			this.aeroOperatorItemsTab = !this.aeroOperatorItemsTab;
+		}
+
+		if (settingsOption == GameSettings.Options.AERO_TOGGLE_SNEAK) {
+			this.aeroToggleSneak = !this.aeroToggleSneak;
+			KeyBinding.updateKeyBindState();
+		}
+
+		if (settingsOption == GameSettings.Options.AERO_TOGGLE_SPRINT) {
+			this.aeroToggleSprint = !this.aeroToggleSprint;
+			KeyBinding.updateKeyBindState();
+		}
+
+		if (settingsOption == GameSettings.Options.AERO_HIDE_LIGHTNING) {
+			this.aeroHideLightningFlashes = !this.aeroHideLightningFlashes;
+			net.minecraft.world.World.aeroHideLightningFlashes = this.aeroHideLightningFlashes;
+		}
+
 		if (settingsOption == GameSettings.Options.CHUNK_FIX) {
 			this.chunkFix = !this.chunkFix;
 		}
@@ -513,6 +561,16 @@ public class GameSettings {
 			return (float) this.limitFramerate;
 		} else if (settingOption == GameSettings.Options.MIPMAP_LEVELS) {
 			return (float) this.mipmapLevels;
+		} else if (settingOption == GameSettings.Options.AERO_DISTORTION) {
+			return this.aeroDistortion;
+		} else if (settingOption == GameSettings.Options.AERO_FOV_EFFECTS) {
+			return this.aeroFovEffects;
+		} else if (settingOption == GameSettings.Options.AERO_DAMAGE_TILT) {
+			return this.aeroDamageTilt;
+		} else if (settingOption == GameSettings.Options.AERO_GLINT_SPEED) {
+			return this.aeroGlintSpeed;
+		} else if (settingOption == GameSettings.Options.AERO_GLINT_STRENGTH) {
+			return this.aeroGlintStrength;
 		} else {
 			return settingOption == GameSettings.Options.RENDER_DISTANCE ? (float) this.renderDistanceChunks : 0.0F;
 		}
@@ -556,6 +614,10 @@ public class GameSettings {
 			return this.enableFNAWSkins;
 		case CHUNK_FIX:
 			return this.chunkFix;
+		case AERO_OPERATOR_ITEMS_TAB:
+			return this.aeroOperatorItemsTab;
+		case AERO_HIDE_LIGHTNING:
+			return this.aeroHideLightningFlashes;
 		case HUD_COORDS:
 			return this.hudCoords;
 		case HUD_FPS:
@@ -635,6 +697,10 @@ public class GameSettings {
 		} else if (settingOption.getEnumBoolean()) {
 			boolean flag = this.getOptionOrdinalValue(settingOption);
 			return flag ? s + I18n.format("options.on") : s + I18n.format("options.off");
+		} else if (settingOption == GameSettings.Options.AERO_TOGGLE_SNEAK) {
+			return s + I18n.format(this.aeroToggleSneak ? "options.key.toggle" : "options.key.hold");
+		} else if (settingOption == GameSettings.Options.AERO_TOGGLE_SPRINT) {
+			return s + I18n.format(this.aeroToggleSprint ? "options.key.toggle" : "options.key.hold");
 		} else if (settingOption == GameSettings.Options.MAIN_HAND) {
 			return s + this.mainHand;
 		} else if (settingOption == GameSettings.Options.GUI_SCALE) {
@@ -958,6 +1024,51 @@ public class GameSettings {
                         this.ofChunkUpdates = Config.limit(this.ofChunkUpdates, 1, 5);
                     }
 					
+					if ("furnaceRecipeBook".equals(s1)) {
+						try {
+							this.aeroFurnaceBook = Integer.parseInt(s2);
+						} catch (NumberFormatException e) {
+							this.aeroFurnaceBook = 0;
+						}
+					}
+
+					if ("toggleCrouch".equals(s1)) {
+						this.aeroToggleSneak = "true".equals(s2);
+					}
+
+					if ("toggleSprint".equals(s1)) {
+						this.aeroToggleSprint = "true".equals(s2);
+					}
+
+					if ("hideLightningFlashes".equals(s1)) {
+						this.aeroHideLightningFlashes = "true".equals(s2);
+						net.minecraft.world.World.aeroHideLightningFlashes = this.aeroHideLightningFlashes;
+					}
+
+					if ("screenEffectScale".equals(s1)) {
+						this.aeroDistortion = this.parseFloat(s2);
+					}
+
+					if ("fovEffectScale".equals(s1)) {
+						this.aeroFovEffects = this.parseFloat(s2);
+					}
+
+					if ("damageTiltStrength".equals(s1)) {
+						this.aeroDamageTilt = this.parseFloat(s2);
+					}
+
+					if ("glintSpeed".equals(s1)) {
+						this.aeroGlintSpeed = this.parseFloat(s2);
+					}
+
+					if ("glintStrength".equals(s1)) {
+						this.aeroGlintStrength = this.parseFloat(s2);
+					}
+
+					if ("operatorItemsTab".equals(s1)) {
+						this.aeroOperatorItemsTab = "true".equals(s2);
+					}
+
 					if ("chunkFix".equals(s1)) {
 						this.chunkFix = "true".equals(s2);
 					}
@@ -1121,6 +1232,16 @@ public class GameSettings {
 			printwriter.println("hideDefaultUsernameWarning:" + this.hideDefaultUsernameWarning);
 			printwriter.println("ofChunkUpdates:" + this.ofChunkUpdates);
 			printwriter.println("chunkFix:" + this.chunkFix);
+			printwriter.println("operatorItemsTab:" + this.aeroOperatorItemsTab);
+			printwriter.println("furnaceRecipeBook:" + this.aeroFurnaceBook);
+			printwriter.println("toggleCrouch:" + this.aeroToggleSneak);
+			printwriter.println("toggleSprint:" + this.aeroToggleSprint);
+			printwriter.println("hideLightningFlashes:" + this.aeroHideLightningFlashes);
+			printwriter.println("screenEffectScale:" + this.aeroDistortion);
+			printwriter.println("fovEffectScale:" + this.aeroFovEffects);
+			printwriter.println("damageTiltStrength:" + this.aeroDamageTilt);
+			printwriter.println("glintSpeed:" + this.aeroGlintSpeed);
+			printwriter.println("glintStrength:" + this.aeroGlintStrength);
 			printwriter.println("hudFps:" + this.hudFps);
 			printwriter.println("hudCoords:" + this.hudCoords);
 			printwriter.println("fog:" + this.fog);
@@ -1247,6 +1368,11 @@ public class GameSettings {
 		FNAW_SKINS("options.skinCustomisation.enableFNAWSkins", false, true),
 		CHUNK_UPDATES("Chunk Updates", false, false),
 		CHUNK_FIX("options.chunkFix", false, true),
+		AERO_OPERATOR_ITEMS_TAB("options.operatorItemsTab", false, true),
+		AERO_TOGGLE_SNEAK("key.sneak", false, false), AERO_TOGGLE_SPRINT("key.sprint", false, false),
+		AERO_DISTORTION("options.screenEffectScale", true, false), AERO_FOV_EFFECTS("options.fovEffectScale", true, false),
+		AERO_DAMAGE_TILT("options.damageTiltStrength", true, false), AERO_GLINT_SPEED("options.glintSpeed", true, false),
+		AERO_GLINT_STRENGTH("options.glintStrength", true, false), AERO_HIDE_LIGHTNING("options.hideLightningFlashes", false, true),
 		HUD_FPS("options.hud.fps", false, true),
 		HUD_COORDS("options.hud.coords", false, true),
 		FOG("options.fog", false, true),

@@ -9,10 +9,16 @@
     "S": {
       "item": "minecraft:prismarine_shard"
     },
-    "I": {
-      "item": "minecraft:dye",
-      "data": 0
-    }
+    "I": [
+      {
+        "item": "minecraft:dye",
+        "data": 0
+      },
+      {
+        "item": "minecraft:black_dye",
+        "data": 0
+      }
+    ]
   },
   "result": {
     "item": "minecraft:prismarine",

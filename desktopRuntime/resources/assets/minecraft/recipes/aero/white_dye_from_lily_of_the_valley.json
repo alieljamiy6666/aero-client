@@ -1,0 +1,15 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:lily_of_the_valley",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:white_dye",
+        "count": 1,
+        "data": 0
+    },
+    "group": "white_dye"
+}

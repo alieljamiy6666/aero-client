@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/cube_all",
+    "textures": {
+        "all": "blocks/budding_amethyst"
+    }
+}

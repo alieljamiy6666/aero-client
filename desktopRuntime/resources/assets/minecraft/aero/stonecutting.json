@@ -1,0 +1,1409 @@
+[
+    {
+        "in": "stone",
+        "inData": 5,
+        "out": "andesite_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 5,
+        "out": "andesite_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 5,
+        "out": "andesite_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "blackstone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "blackstone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "blackstone_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "brick_block",
+        "inData": 0,
+        "out": "stone_slab",
+        "outData": 4,
+        "count": 2
+    },
+    {
+        "in": "brick_block",
+        "inData": 0,
+        "out": "brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "brick_block",
+        "inData": 0,
+        "out": "brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "chiseled_deepslate",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "nether_brick",
+        "inData": 0,
+        "out": "chiseled_nether_bricks",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "chiseled_polished_blackstone",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_blackstone",
+        "inData": 0,
+        "out": "chiseled_polished_blackstone",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "quartz_block",
+        "inData": 0,
+        "out": "quartz_block",
+        "outData": 1,
+        "count": 1
+    },
+    {
+        "in": "red_sandstone",
+        "inData": 0,
+        "out": "red_sandstone",
+        "outData": 1,
+        "count": 1
+    },
+    {
+        "in": "sandstone",
+        "inData": 0,
+        "out": "sandstone",
+        "outData": 1,
+        "count": 1
+    },
+    {
+        "in": "stonebrick",
+        "inData": 0,
+        "out": "stonebrick",
+        "outData": 3,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 0,
+        "out": "stonebrick",
+        "outData": 3,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "cobbled_deepslate_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "cobbled_deepslate_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "cobbled_deepslate_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobblestone",
+        "inData": 0,
+        "out": "stone_slab",
+        "outData": 3,
+        "count": 2
+    },
+    {
+        "in": "cobblestone",
+        "inData": 0,
+        "out": "stone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobblestone",
+        "inData": 0,
+        "out": "cobblestone_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "copper_block",
+        "inData": 0,
+        "out": "cut_copper",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "copper_block",
+        "inData": 0,
+        "out": "cut_copper_slab",
+        "outData": 0,
+        "count": 8
+    },
+    {
+        "in": "cut_copper",
+        "inData": 0,
+        "out": "cut_copper_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "copper_block",
+        "inData": 0,
+        "out": "cut_copper_stairs",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "cut_copper",
+        "inData": 0,
+        "out": "cut_copper_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "red_sandstone",
+        "inData": 0,
+        "out": "red_sandstone",
+        "outData": 2,
+        "count": 1
+    },
+    {
+        "in": "red_sandstone",
+        "inData": 2,
+        "out": "cut_red_sandstone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "red_sandstone",
+        "inData": 0,
+        "out": "cut_red_sandstone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "sandstone",
+        "inData": 0,
+        "out": "sandstone",
+        "outData": 2,
+        "count": 1
+    },
+    {
+        "in": "sandstone",
+        "inData": 2,
+        "out": "cut_sandstone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "sandstone",
+        "inData": 0,
+        "out": "cut_sandstone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "prismarine",
+        "inData": 2,
+        "out": "dark_prismarine_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "prismarine",
+        "inData": 2,
+        "out": "dark_prismarine_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "deepslate_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "deepslate_bricks",
+        "inData": 0,
+        "out": "deepslate_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "deepslate_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "deepslate_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "deepslate_bricks",
+        "inData": 0,
+        "out": "deepslate_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "deepslate_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "deepslate_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "deepslate_bricks",
+        "inData": 0,
+        "out": "deepslate_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "deepslate_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "deepslate_bricks",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "deepslate_bricks",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "deepslate_tile_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "deepslate_bricks",
+        "inData": 0,
+        "out": "deepslate_tile_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "deepslate_tiles",
+        "inData": 0,
+        "out": "deepslate_tile_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "deepslate_tile_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "deepslate_tile_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "deepslate_bricks",
+        "inData": 0,
+        "out": "deepslate_tile_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "deepslate_tiles",
+        "inData": 0,
+        "out": "deepslate_tile_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "deepslate_tile_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "deepslate_tile_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "deepslate_bricks",
+        "inData": 0,
+        "out": "deepslate_tile_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "deepslate_tiles",
+        "inData": 0,
+        "out": "deepslate_tile_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "deepslate_tile_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "deepslate_tiles",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "deepslate_bricks",
+        "inData": 0,
+        "out": "deepslate_tiles",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "deepslate_tiles",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 3,
+        "out": "diorite_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 3,
+        "out": "diorite_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 3,
+        "out": "diorite_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "end_bricks",
+        "inData": 0,
+        "out": "end_stone_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "end_stone",
+        "inData": 0,
+        "out": "end_stone_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "end_bricks",
+        "inData": 0,
+        "out": "end_stone_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "end_stone",
+        "inData": 0,
+        "out": "end_stone_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "end_bricks",
+        "inData": 0,
+        "out": "end_stone_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "end_stone",
+        "inData": 0,
+        "out": "end_stone_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "end_stone",
+        "inData": 0,
+        "out": "end_bricks",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "exposed_copper",
+        "inData": 0,
+        "out": "exposed_cut_copper",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "exposed_copper",
+        "inData": 0,
+        "out": "exposed_cut_copper_slab",
+        "outData": 0,
+        "count": 8
+    },
+    {
+        "in": "exposed_cut_copper",
+        "inData": 0,
+        "out": "exposed_cut_copper_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "exposed_copper",
+        "inData": 0,
+        "out": "exposed_cut_copper_stairs",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "exposed_cut_copper",
+        "inData": 0,
+        "out": "exposed_cut_copper_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 1,
+        "out": "granite_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 1,
+        "out": "granite_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 1,
+        "out": "granite_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "mossy_cobblestone",
+        "inData": 0,
+        "out": "mossy_cobblestone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "mossy_cobblestone",
+        "inData": 0,
+        "out": "mossy_cobblestone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "mossy_cobblestone",
+        "inData": 0,
+        "out": "cobblestone_wall",
+        "outData": 1,
+        "count": 1
+    },
+    {
+        "in": "stonebrick",
+        "inData": 1,
+        "out": "mossy_stone_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stonebrick",
+        "inData": 1,
+        "out": "mossy_stone_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stonebrick",
+        "inData": 1,
+        "out": "mossy_stone_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "mud_bricks",
+        "inData": 0,
+        "out": "mud_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "mud_bricks",
+        "inData": 0,
+        "out": "mud_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "mud_bricks",
+        "inData": 0,
+        "out": "mud_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "nether_brick",
+        "inData": 0,
+        "out": "stone_slab",
+        "outData": 6,
+        "count": 2
+    },
+    {
+        "in": "nether_brick",
+        "inData": 0,
+        "out": "nether_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "nether_brick",
+        "inData": 0,
+        "out": "nether_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "oxidized_copper",
+        "inData": 0,
+        "out": "oxidized_cut_copper",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "oxidized_copper",
+        "inData": 0,
+        "out": "oxidized_cut_copper_slab",
+        "outData": 0,
+        "count": 8
+    },
+    {
+        "in": "oxidized_cut_copper",
+        "inData": 0,
+        "out": "oxidized_cut_copper_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "oxidized_copper",
+        "inData": 0,
+        "out": "oxidized_cut_copper_stairs",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "oxidized_cut_copper",
+        "inData": 0,
+        "out": "oxidized_cut_copper_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 5,
+        "out": "stone",
+        "outData": 6,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 5,
+        "out": "polished_andesite_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 6,
+        "out": "polished_andesite_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 5,
+        "out": "polished_andesite_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 6,
+        "out": "polished_andesite_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "basalt",
+        "inData": 0,
+        "out": "polished_basalt",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "polished_blackstone_bricks",
+        "inData": 0,
+        "out": "polished_blackstone_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "polished_blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_blackstone_bricks",
+        "inData": 0,
+        "out": "polished_blackstone_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_blackstone_bricks",
+        "inData": 0,
+        "out": "polished_blackstone_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_bricks",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_bricks",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "polished_blackstone",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "polished_blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_blackstone",
+        "inData": 0,
+        "out": "polished_blackstone_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "polished_deepslate",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "polished_deepslate_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "polished_deepslate_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "polished_deepslate_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "polished_deepslate_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "cobbled_deepslate",
+        "inData": 0,
+        "out": "polished_deepslate_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "polished_deepslate",
+        "inData": 0,
+        "out": "polished_deepslate_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 3,
+        "out": "stone",
+        "outData": 4,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 3,
+        "out": "polished_diorite_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 4,
+        "out": "polished_diorite_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 3,
+        "out": "polished_diorite_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 4,
+        "out": "polished_diorite_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 1,
+        "out": "stone",
+        "outData": 2,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 1,
+        "out": "polished_granite_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 2,
+        "out": "polished_granite_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 1,
+        "out": "polished_granite_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 2,
+        "out": "polished_granite_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "prismarine",
+        "inData": 1,
+        "out": "prismarine_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "prismarine",
+        "inData": 1,
+        "out": "prismarine_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "prismarine",
+        "inData": 0,
+        "out": "prismarine_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "prismarine",
+        "inData": 0,
+        "out": "prismarine_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "prismarine",
+        "inData": 0,
+        "out": "prismarine_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "purpur_block",
+        "inData": 0,
+        "out": "purpur_pillar",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "purpur_block",
+        "inData": 0,
+        "out": "purpur_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "purpur_block",
+        "inData": 0,
+        "out": "purpur_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "quartz_block",
+        "inData": 0,
+        "out": "quartz_bricks",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "quartz_block",
+        "inData": 0,
+        "out": "quartz_block",
+        "outData": 2,
+        "count": 1
+    },
+    {
+        "in": "quartz_block",
+        "inData": 0,
+        "out": "stone_slab",
+        "outData": 7,
+        "count": 2
+    },
+    {
+        "in": "quartz_block",
+        "inData": 0,
+        "out": "quartz_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "red_nether_brick",
+        "inData": 0,
+        "out": "red_nether_brick_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "red_nether_brick",
+        "inData": 0,
+        "out": "red_nether_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "red_nether_brick",
+        "inData": 0,
+        "out": "red_nether_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "red_sandstone",
+        "inData": 0,
+        "out": "stone_slab2",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "red_sandstone",
+        "inData": 0,
+        "out": "red_sandstone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "red_sandstone",
+        "inData": 0,
+        "out": "red_sandstone_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "sandstone",
+        "inData": 0,
+        "out": "stone_slab",
+        "outData": 1,
+        "count": 2
+    },
+    {
+        "in": "sandstone",
+        "inData": 0,
+        "out": "sandstone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "sandstone",
+        "inData": 0,
+        "out": "sandstone_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "smooth_quartz",
+        "inData": 0,
+        "out": "smooth_quartz_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "smooth_quartz",
+        "inData": 0,
+        "out": "smooth_quartz_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "smooth_red_sandstone",
+        "inData": 0,
+        "out": "smooth_red_sandstone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "smooth_red_sandstone",
+        "inData": 0,
+        "out": "smooth_red_sandstone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "smooth_sandstone",
+        "inData": 0,
+        "out": "smooth_sandstone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "smooth_sandstone",
+        "inData": 0,
+        "out": "smooth_sandstone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "smooth_stone",
+        "inData": 0,
+        "out": "stone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stonebrick",
+        "inData": 0,
+        "out": "stone_slab",
+        "outData": 5,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 0,
+        "out": "stone_slab",
+        "outData": 5,
+        "count": 2
+    },
+    {
+        "in": "stonebrick",
+        "inData": 0,
+        "out": "stone_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 0,
+        "out": "stone_brick_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stonebrick",
+        "inData": 0,
+        "out": "stone_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 0,
+        "out": "stone_brick_wall",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 0,
+        "out": "stonebrick",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "stone",
+        "inData": 0,
+        "out": "aero_stone_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "stone",
+        "inData": 0,
+        "out": "aero_stone_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "waxed_copper_block",
+        "inData": 0,
+        "out": "waxed_cut_copper",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "waxed_copper_block",
+        "inData": 0,
+        "out": "waxed_cut_copper_slab",
+        "outData": 0,
+        "count": 8
+    },
+    {
+        "in": "waxed_cut_copper",
+        "inData": 0,
+        "out": "waxed_cut_copper_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "waxed_copper_block",
+        "inData": 0,
+        "out": "waxed_cut_copper_stairs",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "waxed_cut_copper",
+        "inData": 0,
+        "out": "waxed_cut_copper_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "waxed_exposed_copper",
+        "inData": 0,
+        "out": "waxed_exposed_cut_copper",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "waxed_exposed_copper",
+        "inData": 0,
+        "out": "waxed_exposed_cut_copper_slab",
+        "outData": 0,
+        "count": 8
+    },
+    {
+        "in": "waxed_exposed_cut_copper",
+        "inData": 0,
+        "out": "waxed_exposed_cut_copper_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "waxed_exposed_copper",
+        "inData": 0,
+        "out": "waxed_exposed_cut_copper_stairs",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "waxed_exposed_cut_copper",
+        "inData": 0,
+        "out": "waxed_exposed_cut_copper_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "waxed_oxidized_copper",
+        "inData": 0,
+        "out": "waxed_oxidized_cut_copper",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "waxed_oxidized_copper",
+        "inData": 0,
+        "out": "waxed_oxidized_cut_copper_slab",
+        "outData": 0,
+        "count": 8
+    },
+    {
+        "in": "waxed_oxidized_cut_copper",
+        "inData": 0,
+        "out": "waxed_oxidized_cut_copper_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "waxed_oxidized_copper",
+        "inData": 0,
+        "out": "waxed_oxidized_cut_copper_stairs",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "waxed_oxidized_cut_copper",
+        "inData": 0,
+        "out": "waxed_oxidized_cut_copper_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "waxed_weathered_copper",
+        "inData": 0,
+        "out": "waxed_weathered_cut_copper",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "waxed_weathered_copper",
+        "inData": 0,
+        "out": "waxed_weathered_cut_copper_slab",
+        "outData": 0,
+        "count": 8
+    },
+    {
+        "in": "waxed_weathered_cut_copper",
+        "inData": 0,
+        "out": "waxed_weathered_cut_copper_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "waxed_weathered_copper",
+        "inData": 0,
+        "out": "waxed_weathered_cut_copper_stairs",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "waxed_weathered_cut_copper",
+        "inData": 0,
+        "out": "waxed_weathered_cut_copper_stairs",
+        "outData": 0,
+        "count": 1
+    },
+    {
+        "in": "weathered_copper",
+        "inData": 0,
+        "out": "weathered_cut_copper",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "weathered_copper",
+        "inData": 0,
+        "out": "weathered_cut_copper_slab",
+        "outData": 0,
+        "count": 8
+    },
+    {
+        "in": "weathered_cut_copper",
+        "inData": 0,
+        "out": "weathered_cut_copper_slab",
+        "outData": 0,
+        "count": 2
+    },
+    {
+        "in": "weathered_copper",
+        "inData": 0,
+        "out": "weathered_cut_copper_stairs",
+        "outData": 0,
+        "count": 4
+    },
+    {
+        "in": "weathered_cut_copper",
+        "inData": 0,
+        "out": "weathered_cut_copper_stairs",
+        "outData": 0,
+        "count": 1
+    }
+]

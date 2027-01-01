@@ -18,6 +18,11 @@ public class InventoryMerchant implements IInventory {
 	private MerchantRecipe currentRecipe;
 	private int currentRecipeIndex;
 
+	/** Aero Client: the trading player. */
+	public EntityPlayer aeroPlayer() {
+		return this.thePlayer;
+	}
+
 	public InventoryMerchant(EntityPlayer thePlayerIn, IMerchant theMerchantIn) {
 		this.thePlayer = thePlayerIn;
 		this.theMerchant = theMerchantIn;

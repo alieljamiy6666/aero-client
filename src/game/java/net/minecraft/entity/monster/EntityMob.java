@@ -20,9 +20,53 @@ import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 
 public abstract class EntityMob extends EntityCreature implements IMob {
+	/** Aero Client (Minecraft 1.20): raiders' state (see {@link AeroRaider}); unused by other mobs. */
+	public int aeroRaidId, aeroWave, aeroTicksOutsideRaid, aeroSpawnType;
+	public boolean aeroCanJoinRaid, aeroPatrolLeader, aeroPatrolling, aeroCelebrating;
+	public BlockPos aeroPatrolTarget;
+
 	public EntityMob(World worldIn) {
 		super(worldIn);
 		this.experienceValue = 5;
+	}
+
+	/** 1.20's setNoActionTime(0). */
+	public void aeroResetIdle() {
+		this.entityAge = 0;
+	}
+
+	public void onDeath(net.minecraft.util.DamageSource cause) {
+		if (!this.world.isRemote && AeroRaider.isRaider(this)) {
+			AeroRaider.die(this, cause);
+		}
+
+		super.onDeath(cause);
+	}
+
+	protected void despawnEntity() {
+		if (!this.world.isRemote && AeroRaider.isRaider(this) && AeroRaider.despawn(this)) {
+			return;
+		}
+
+		super.despawnEntity();
+	}
+
+	public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound compound) {
+		super.writeEntityToNBT(compound);
+		AeroRaider.writeNBT(this, compound);
+	}
+
+	public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
+		super.readEntityFromNBT(compound);
+		AeroRaider.readNBT(this, compound);
+	}
+
+	@javax.annotation.Nullable
+	public net.minecraft.entity.IEntityLivingData onInitialSpawn(net.minecraft.world.DifficultyInstance difficulty,
+			@javax.annotation.Nullable net.minecraft.entity.IEntityLivingData livingdata) {
+		livingdata = super.onInitialSpawn(difficulty, livingdata);
+		AeroRaider.onInitialSpawn(this);
+		return livingdata;
 	}
 
 	public SoundCategory getSoundCategory() {
@@ -43,6 +87,10 @@ public abstract class EntityMob extends EntityCreature implements IMob {
 		}
 
 		super.onLivingUpdate();
+
+		if (!this.world.isRemote && AeroRaider.isRaider(this)) {
+			AeroRaider.tick(this);
+		}
 	}
 
 	/**
@@ -140,10 +188,29 @@ public abstract class EntityMob extends EntityCreature implements IMob {
 	/**
 	 * Checks to make sure the light is not too bright where the mob is spawning
 	 */
+	/** Aero Client (1.18): set while a monster spawner asks whether its mob can spawn. */
+	public static boolean aeroFromSpawner;
+
+	/**
+	 * Aero Client (Minecraft 1.18's isDarkEnoughToSpawn): monsters only spawn where the light from blocks is 0
+	 * (any block light in the Nether); sky light still stops them as before, and in the Nether the light test is
+	 * a fixed 7. The zombie, skeleton, spider and cave spider spawners of dungeons and mineshafts spawn up to
+	 * block light 11 (their CustomSpawnRules).
+	 */
 	protected boolean isValidLightLevel() {
 		BlockPos blockpos = new BlockPos(this.posX, this.getEntityBoundingBox().minY, this.posZ);
+		Class<?> c = this.getClass();
+
+		if (aeroFromSpawner && (c == EntityZombie.class || c == EntitySkeleton.class || c == EntitySpider.class
+				|| c == EntityCaveSpider.class)) {
+			return this.world.getLightFor(EnumSkyBlock.BLOCK, blockpos) <= 11;
+		}
+
+		boolean nether = this.world.provider.getDimensionType() == net.minecraft.world.DimensionType.NETHER;
 
 		if (this.world.getLightFor(EnumSkyBlock.SKY, blockpos) > this.rand.nextInt(32)) {
+			return false;
+		} else if (!nether && this.world.getLightFor(EnumSkyBlock.BLOCK, blockpos) > 0) {
 			return false;
 		} else {
 			int i = this.world.getLightFromNeighbors(blockpos);
@@ -155,7 +222,7 @@ public abstract class EntityMob extends EntityCreature implements IMob {
 				this.world.setSkylightSubtracted(j);
 			}
 
-			return i <= this.rand.nextInt(8);
+			return i <= (nether ? 7 : this.rand.nextInt(8));
 		}
 	}
 

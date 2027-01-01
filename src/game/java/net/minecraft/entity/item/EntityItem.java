@@ -20,12 +20,13 @@ import net.minecraft.util.datafix.FixTypes;
 import net.minecraft.util.datafix.walkers.ItemStackData;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.text.translation.I18n;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class EntityItem extends Entity {
+	/** Aero Client (Minecraft 1.20): thrown by an allay (an advancement). */
+	public boolean aeroThrownByAllay;
 	private static final Logger LOGGER = LogManager.getLogger();
 	private static final DataParameter<ItemStack> ITEM = EntityDataManager.<ItemStack>createKey(6,
 			DataSerializers.OPTIONAL_ITEM_STACK);
@@ -106,7 +107,15 @@ public class EntityItem extends Entity {
 			double d1 = this.motionY;
 			double d2 = this.motionZ;
 
-			if (!this.hasNoGravity()) {
+			if (this.aeroInWaterAt(0.1D)) {
+				// Aero Client (Minecraft 1.13+): items float up in water (setUnderwaterMovement)
+				this.motionX *= 0.9900000095367432D;
+				this.motionZ *= 0.9900000095367432D;
+
+				if (this.motionY < 0.05999999865889549D) {
+					this.motionY += 5.000000237487257E-4D;
+				}
+			} else if (!this.hasNoGravity()) {
 				this.motionY -= 0.03999999910593033D;
 			}
 
@@ -358,6 +367,11 @@ public class EntityItem extends Entity {
 					&& entityIn.inventory.addItemStackToInventory(itemstack)) {
 				entityIn.onItemPickup(this, i);
 
+				// Aero Client (Minecraft 1.20): You've Got a Friend in Me (an item an allay threw)
+				if (this.aeroThrownByAllay) {
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire(entityIn, "husbandry/allay_deliver_item_to_player");
+				}
+
 				if (itemstack.func_190926_b()) {
 					this.setDead();
 					itemstack.func_190920_e(i);
@@ -372,8 +386,9 @@ public class EntityItem extends Entity {
 	 * Get the name of this object. For players this returns their username
 	 */
 	public String getName() {
-		return this.hasCustomName() ? this.getCustomNameTag()
-				: I18n.translateToLocal("item." + this.getEntityItem().getUnlocalizedName());
+		// Aero Client (1.13): an item on the ground is called by its item's name ("Killed Rotten Flesh"), not
+		// 1.12's untranslated "item.item.rottenFlesh"
+		return this.hasCustomName() ? this.getCustomNameTag() : this.getEntityItem().getDisplayName();
 	}
 
 	/**

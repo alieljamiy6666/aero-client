@@ -1,0 +1,14 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:raw_copper_block",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:raw_copper",
+        "count": 9,
+        "data": 0
+    }
+}

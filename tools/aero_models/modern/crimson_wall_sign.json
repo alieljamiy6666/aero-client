@@ -1,0 +1,7 @@
+{
+  "parent": "block/template_wall_sign",
+  "textures": {
+    "all": "blocks/crimson_sign",
+    "particle": "blocks/crimson_planks"
+  }
+}

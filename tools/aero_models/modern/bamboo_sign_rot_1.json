@@ -1,0 +1,7 @@
+{
+  "parent": "block/template_sign_rot_1",
+  "textures": {
+    "all": "blocks/bamboo_sign",
+    "particle": "blocks/bamboo_planks"
+  }
+}

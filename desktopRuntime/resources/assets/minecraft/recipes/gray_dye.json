@@ -1,14 +1,26 @@
 {
   "type": "crafting_shapeless",
   "ingredients": [
-    {
-      "item": "minecraft:dye",
-      "data": 0
-    },
-    {
-      "item": "minecraft:dye",
-      "data": 15
-    }
+    [
+      {
+        "item": "minecraft:dye",
+        "data": 0
+      },
+      {
+        "item": "minecraft:black_dye",
+        "data": 0
+      }
+    ],
+    [
+      {
+        "item": "minecraft:dye",
+        "data": 15
+      },
+      {
+        "item": "minecraft:white_dye",
+        "data": 0
+      }
+    ]
   ],
   "result": {
     "item": "minecraft:dye",

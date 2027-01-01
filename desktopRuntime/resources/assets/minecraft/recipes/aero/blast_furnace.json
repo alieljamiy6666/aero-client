@@ -1,0 +1,27 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "III",
+        "IXI",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:smooth_stone",
+            "data": 0
+        },
+        "X": {
+            "item": "minecraft:furnace",
+            "data": 0
+        },
+        "I": {
+            "item": "minecraft:iron_ingot",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:blast_furnace",
+        "count": 1,
+        "data": 0
+    }
+}

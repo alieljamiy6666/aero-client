@@ -1,0 +1,32 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.husbandry.ride_a_boat_with_a_goat.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:boat",
+      "data": 0
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.husbandry.ride_a_boat_with_a_goat.title"
+    }
+  },
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "ride_a_boat_with_a_goat": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "husbandry/ride_a_boat_with_a_goat"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ride_a_boat_with_a_goat"
+    ]
+  ]
+}

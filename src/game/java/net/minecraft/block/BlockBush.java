@@ -41,8 +41,9 @@ public class BlockBush extends Block {
 	 * Return true if the block can sustain a Bush
 	 */
 	protected boolean canSustainBush(IBlockState state) {
+		// (Aero Client, Minecraft 1.20: the dirt tag: also mud, muddy mangrove roots, moss, rooted dirt and mycelium)
 		return state.getBlock() == Blocks.GRASS || state.getBlock() == Blocks.DIRT
-				|| state.getBlock() == Blocks.FARMLAND;
+				|| state.getBlock() == Blocks.FARMLAND || BlockMangrove.isDirtLike(state.getBlock());
 	}
 
 	/**

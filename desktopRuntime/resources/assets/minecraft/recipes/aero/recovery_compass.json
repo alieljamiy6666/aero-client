@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "SSS",
+        "SCS",
+        "SSS"
+    ],
+    "key": {
+        "S": {
+            "item": "minecraft:echo_shard",
+            "data": 0
+        },
+        "C": {
+            "item": "minecraft:compass",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:recovery_compass",
+        "count": 1,
+        "data": 0
+    }
+}

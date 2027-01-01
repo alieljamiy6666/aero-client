@@ -1503,7 +1503,8 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 				Block block = this.theWorld.getBlockState(blockpos).getBlock();
 
 				if (!(block instanceof BlockChest) && !(block instanceof BlockEnderChest)
-						&& !(block instanceof BlockSign) && !(block instanceof BlockSkull)) {
+						&& (!(block instanceof BlockSign) || net.minecraft.block.AeroWoodSigns.isModelSign(block))
+						&& !(block instanceof BlockSkull)) {
 					if (d6 * d6 + d7 * d7 + d8 * d8 > 1024.0D) {
 						iterator.remove();
 					} else {
@@ -1915,6 +1916,17 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 		EaglercraftRandom random = this.theWorld.rand;
 
 		switch (type) {
+		// Aero Client (Minecraft 1.20): the wither's spawn, the dragon's death and the end portal opening,
+		// heard only nearby when the globalSoundEvents game rule is off
+		case 1023:
+			this.theWorld.playSound(blockPosIn, SoundEvents.ENTITY_WITHER_SPAWN, SoundCategory.HOSTILE, 1.0F, 1.0F, false);
+			break;
+		case 1028:
+			this.theWorld.playSound(blockPosIn, SoundEvents.ENTITY_ENDERDRAGON_DEATH, SoundCategory.HOSTILE, 5.0F, 1.0F, false);
+			break;
+		case 1038:
+			this.theWorld.playSound(blockPosIn, SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.HOSTILE, 1.0F, 1.0F, false);
+			break;
 		case 1000:
 			this.theWorld.playSound(blockPosIn, SoundEvents.BLOCK_DISPENSER_DISPENSE, SoundCategory.BLOCKS, 1.0F, 1.0F,
 					false);
@@ -2238,6 +2250,11 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 		case 3001:
 			this.theWorld.playSound(blockPosIn, SoundEvents.ENTITY_ENDERDRAGON_GROWL, SoundCategory.HOSTILE, 64.0F,
 					0.8F + this.theWorld.rand.nextFloat() * 0.3F, false);
+			break;
+		case 3006:
+		case 3007:
+			// Aero Client (1.20): sculk charges and shrieks
+			net.minecraft.client.particle.ParticleAeroSculk.levelEvent(this.theWorld, type, blockPosIn, data);
 		}
 	}
 

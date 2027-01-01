@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/wall_inventory",
+    "textures": {
+        "wall": "blocks/blackstone"
+    }
+}

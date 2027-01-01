@@ -18,9 +18,31 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ItemSign extends Item {
+	/** Aero Client (Minecraft 1.20): the signs this item places (vanilla's oak signs by default). */
+	private final net.minecraft.block.Block standing, wall;
+
 	public ItemSign() {
+		this(null, null);
+	}
+
+	public ItemSign(net.minecraft.block.Block standing, net.minecraft.block.Block wall) {
+		this.standing = standing;
+		this.wall = wall;
 		this.maxStackSize = 16;
 		this.setCreativeTab(CreativeTabs.DECORATIONS);
+	}
+
+	/** The standing sign it places. */
+	public net.minecraft.block.Block standingBlock() {
+		return this.standing();
+	}
+
+	private net.minecraft.block.Block standing() {
+		return this.standing != null ? this.standing : Blocks.STANDING_SIGN;
+	}
+
+	private net.minecraft.block.Block wall() {
+		return this.wall != null ? this.wall : Blocks.WALL_SIGN;
 	}
 
 	/**
@@ -37,7 +59,7 @@ public class ItemSign extends Item {
 			ItemStack itemstack = stack.getHeldItem(pos);
 
 			if (stack.canPlayerEdit(worldIn, hand, itemstack)
-					&& Blocks.STANDING_SIGN.canPlaceBlockAt(playerIn, worldIn)) {
+					&& this.standing().canPlaceBlockAt(playerIn, worldIn)) {
 				if (playerIn.isRemote) {
 					return EnumActionResult.SUCCESS;
 				} else {
@@ -45,11 +67,11 @@ public class ItemSign extends Item {
 
 					if (hand == EnumFacing.UP) {
 						int i = MathHelper.floor((double) ((stack.rotationYaw + 180.0F) * 16.0F / 360.0F) + 0.5D) & 15;
-						playerIn.setBlockState(worldIn, Blocks.STANDING_SIGN.getDefaultState()
+						playerIn.setBlockState(worldIn, this.standing().getDefaultState()
 								.withProperty(BlockStandingSign.ROTATION, Integer.valueOf(i)), 11);
 					} else {
 						playerIn.setBlockState(worldIn,
-								Blocks.WALL_SIGN.getDefaultState().withProperty(BlockWallSign.FACING, hand), 11);
+								this.wall().getDefaultState().withProperty(BlockWallSign.FACING, hand), 11);
 					}
 
 					TileEntity tileentity = playerIn.getTileEntity(worldIn);

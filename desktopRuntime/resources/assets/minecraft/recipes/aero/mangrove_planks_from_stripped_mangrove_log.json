@@ -1,0 +1,15 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:stripped_mangrove_log",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:mangrove_planks",
+        "count": 4,
+        "data": 0
+    },
+    "group": "planks"
+}

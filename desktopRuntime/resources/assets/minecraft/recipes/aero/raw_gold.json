@@ -1,0 +1,14 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:raw_gold_block",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:raw_gold",
+        "count": 9,
+        "data": 0
+    }
+}

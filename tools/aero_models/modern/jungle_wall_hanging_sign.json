@@ -1,0 +1,7 @@
+{
+  "parent": "block/template_wall_hanging_sign",
+  "textures": {
+    "all": "blocks/jungle_hanging_sign",
+    "particle": "blocks/stripped_jungle_log"
+  }
+}

@@ -43,7 +43,7 @@ public class EntitySelector {
 	 * This matches the at-tokens introduced for command blocks, including their
 	 * arguments, if any.
 	 */
-	private static final Pattern TOKEN_PATTERN = Pattern.compile("^@([pares])(?:\\[([^ ]*)\\])?$");
+	private static final Pattern TOKEN_PATTERN = Pattern.compile("^@([pares])(?:\\[(.*)\\])?$", Pattern.DOTALL);
 	private static final Splitter field_190828_b = Splitter.on(',').omitEmptyStrings();
 	private static final Splitter field_190829_c = Splitter.on('=').limit(2);
 	private static final Set<String> field_190830_d = Sets.<String>newHashSet();
@@ -126,6 +126,12 @@ public class EntitySelector {
 		Matcher matcher = TOKEN_PATTERN.matcher(token);
 
 		if (matcher.matches() && sender.canCommandSenderUseCommand(1, "@")) {
+			List<String[]> aeroOpts = AeroSelector.split(matcher.group(2));
+
+			if (!AeroSelector.is112(aeroOpts)) {
+				return AeroSelector.<T>match(sender, matcher.group(1).charAt(0), aeroOpts, targetClass);
+			}
+
 			Map<String, String> map = getArgumentMap(matcher.group(2));
 
 			if (!isEntityTypeValid(sender, map)) {
@@ -659,6 +665,12 @@ public class EntitySelector {
 		if (!matcher.matches()) {
 			return false;
 		} else {
+			List<String[]> aeroOpts = AeroSelector.split(matcher.group(2));
+
+			if (!AeroSelector.is112(aeroOpts)) {
+				return AeroSelector.multiple(matcher.group(1).charAt(0), aeroOpts);
+			}
+
 			Map<String, String> map = getArgumentMap(matcher.group(2));
 			String s = matcher.group(1);
 			int i = !"a".equals(s) && !"e".equals(s) ? 1 : 0;
@@ -687,7 +699,14 @@ public class EntitySelector {
 					throw new CommandException("commands.generic.selector_argument", new Object[] { s });
 				}
 
-				map.put(s1, iterator.hasNext() ? (String) iterator.next() : "");
+				String aeroValue = iterator.hasNext() ? (String) iterator.next() : "";
+
+				if (s1.equals("type") && !aeroValue.isEmpty()) {
+					boolean aeroNot = aeroValue.startsWith("!");
+					aeroValue = (aeroNot ? "!" : "") + AeroSelector.id(aeroNot ? aeroValue.substring(1) : aeroValue);
+				}
+
+				map.put(s1, aeroValue);
 			}
 
 			return map;

@@ -1,0 +1,19 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:cobblestone",
+            "data": 0
+        },
+        {
+            "item": "minecraft:moss_block",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:mossy_cobblestone",
+        "count": 1,
+        "data": 0
+    },
+    "group": "mossy_cobblestone"
+}

@@ -1,12 +1,15 @@
 {
   "type": "crafting_shaped",
   "pattern": [
-    "###",
-    "###"
+    "W#W",
+    "W#W"
   ],
   "key": {
-    "#": {
+    "W": {
       "item": "minecraft:nether_brick"
+    },
+    "#": {
+      "item": "minecraft:netherbrick"
     }
   },
   "result": {

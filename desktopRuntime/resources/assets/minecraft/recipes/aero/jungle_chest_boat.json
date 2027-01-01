@@ -1,0 +1,19 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:chest",
+            "data": 0
+        },
+        {
+            "item": "minecraft:jungle_boat",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:jungle_chest_boat",
+        "count": 1,
+        "data": 0
+    },
+    "group": "chest_boat"
+}

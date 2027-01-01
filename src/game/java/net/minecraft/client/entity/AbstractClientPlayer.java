@@ -136,6 +136,11 @@ public abstract class AbstractClientPlayer extends EntityPlayer {
 	}
 
 	public float getFovModifier() {
+		if (net.minecraft.item.ItemSpyglass.isScoping(this)
+				&& net.minecraft.client.Minecraft.getMinecraft().gameSettings.thirdPersonView == 0) {
+			return 0.1F; // Aero Client (1.20): the spyglass zooms in 10x
+		}
+
 		float f = 1.0F;
 
 		if (this.capabilities.isFlying) {

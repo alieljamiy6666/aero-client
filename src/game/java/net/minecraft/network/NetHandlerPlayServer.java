@@ -1250,12 +1250,20 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 			}
 
 			String[] astring = packetIn.getLines();
+			// Aero Client (1.20): a sign's back side has its own lines; a waxed sign can't change
+			if (tileentitysign.waxed) {
+				return;
+			}
+
+			net.minecraft.util.text.ITextComponent[] lines = tileentitysign.getText(tileentitysign.editingBack);
+			tileentitysign.editingBack = false;
 
 			for (int i = 0; i < astring.length; ++i) {
-				tileentitysign.signText[i] = new TextComponentString(
+				lines[i] = new TextComponentString(
 						TextFormatting.getTextWithoutFormattingCodes(astring[i]));
 			}
 
+			tileentitysign.setEditable(false);
 			tileentitysign.markDirty();
 			worldserver.notifyBlockUpdate(blockpos, iblockstate, iblockstate, 3);
 		}
@@ -1384,9 +1392,62 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 
 				if (container instanceof ContainerMerchant) {
 					((ContainerMerchant) container).setCurrentRecipeIndex(k);
+					((ContainerMerchant) container).aeroTryMoveItems(k); // (1.20: the payment moved in from the inventory)
 				}
 			} catch (Exception exception5) {
 				LOGGER.error("Couldn't select trade", (Throwable) exception5);
+			}
+		} else if ("AERO|Jigsaw".equals(s)) {
+			// Aero Client (Minecraft 1.20 batch 17): the jigsaw block's editor (operators only)
+			try {
+				PacketBuffer b = packetIn.getBufferData();
+				BlockPos pos = b.readBlockPos();
+				String pool = b.readStringFromBuffer(128), name = b.readStringFromBuffer(128), target = b.readStringFromBuffer(128),
+						finalState = b.readStringFromBuffer(256), joint = b.readStringFromBuffer(16);
+				boolean generate = b.readBoolean();
+				int levels = b.readVarIntFromBuffer();
+				boolean keep = b.readBoolean();
+				TileEntity te = this.playerEntity.world.getTileEntity(pos);
+
+				if (this.playerEntity.canUseCommandBlock() && te instanceof net.minecraft.tileentity.TileEntityJigsaw) {
+					net.minecraft.tileentity.TileEntityJigsaw j = (net.minecraft.tileentity.TileEntityJigsaw) te;
+
+					if (generate) {
+						j.generate(levels, keep);
+					} else {
+						j.pool = pool;
+						j.name = name;
+						j.target = target;
+						j.finalState = finalState;
+						j.joint = "aligned".equals(joint) ? "aligned" : "rollable";
+						j.sync();
+					}
+				}
+			} catch (Exception e) {
+				LOGGER.error("Couldn't set the jigsaw block", (Throwable) e);
+			}
+		} else if (net.minecraft.world.storage.AeroDataPackNet.LIST.equals(s) || net.minecraft.world.storage.AeroDataPackNet.UPLOAD.equals(s)) {
+			// Aero Client (Minecraft 1.20 batch 18): the Data Packs screen
+			try {
+				net.minecraft.world.storage.AeroDataPackNet.handle(this.playerEntity, s, packetIn.getBufferData());
+			} catch (Exception e) {
+				LOGGER.error("Couldn't handle the Data Packs screen", (Throwable) e);
+			}
+		} else if (net.minecraft.inventory.ContainerFurnace.AERO_SMELT_CHANNEL.equals(s)) {
+			// Aero Client (Minecraft 1.20 batch 17): the furnace recipe book puts an ingredient in the input slot
+			try {
+				PacketBuffer b = packetIn.getBufferData();
+				int windowId = b.readInt();
+				net.minecraft.item.Item item = net.minecraft.item.Item.getItemById(b.readVarIntFromBuffer());
+				int meta = b.readInt();
+				boolean full = b.readBoolean();
+				Container container = this.playerEntity.openContainer;
+
+				if (container instanceof net.minecraft.inventory.ContainerFurnace && container.windowId == windowId && item != null) {
+					((net.minecraft.inventory.ContainerFurnace) container).aeroPlaceIngredient(this.playerEntity, item, meta, full);
+				}
+			} catch (Exception e) {
+				LOGGER.error("Couldn't place a cooking recipe", (Throwable) e);
 			}
 		} else if ("MC|AdvCmd".equals(s)) {
 			if (!this.serverController.isCommandBlockEnabled()) {

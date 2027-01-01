@@ -1,0 +1,52 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.nether.loot_bastion.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:chest"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.nether.loot_bastion.title"
+    }
+  },
+  "parent": "minecraft:nether/find_bastion",
+  "criteria": {
+    "loot_bastion_bridge": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "loot:chests/bastion_bridge"
+      }
+    },
+    "loot_bastion_hoglin_stable": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "loot:chests/bastion_hoglin_stable"
+      }
+    },
+    "loot_bastion_other": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "loot:chests/bastion_other"
+      }
+    },
+    "loot_bastion_treasure": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "loot:chests/bastion_treasure"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "loot_bastion_other",
+      "loot_bastion_treasure",
+      "loot_bastion_hoglin_stable",
+      "loot_bastion_bridge"
+    ]
+  ]
+}

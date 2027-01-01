@@ -47,6 +47,25 @@ public class ItemHoe extends Item {
 			IBlockState iblockstate = playerIn.getBlockState(worldIn);
 			Block block = iblockstate.getBlock();
 
+			// Aero Client (Minecraft 1.20): rooted dirt becomes dirt and drops hanging
+			// roots from the clicked face (any face, block above or not)
+			if (block == net.minecraft.block.AeroBlocks.ROOTED_DIRT) {
+				this.setBlock(itemstack, stack, playerIn, worldIn,
+						Blocks.DIRT.getDefaultState().withProperty(BlockDirt.VARIANT, BlockDirt.DirtType.DIRT));
+
+				if (!playerIn.isRemote) {
+					double x = (double) worldIn.getX() + 0.5D + (double) hand.getFrontOffsetX() * 0.75D;
+					double y = (double) worldIn.getY() + 0.5D + (double) hand.getFrontOffsetY() * 0.75D - 0.125D;
+					double z = (double) worldIn.getZ() + 0.5D + (double) hand.getFrontOffsetZ() * 0.75D;
+					net.minecraft.entity.item.EntityItem drop = new net.minecraft.entity.item.EntityItem(playerIn, x, y,
+							z, new ItemStack(net.minecraft.block.AeroBlocks.HANGING_ROOTS));
+					drop.setDefaultPickupDelay();
+					playerIn.spawnEntityInWorld(drop);
+				}
+
+				return EnumActionResult.SUCCESS;
+			}
+
 			if (hand != EnumFacing.DOWN && playerIn.getBlockState(worldIn.up()).getMaterial() == Material.AIR) {
 				if (block == Blocks.GRASS || block == Blocks.GRASS_PATH) {
 					this.setBlock(itemstack, stack, playerIn, worldIn, Blocks.FARMLAND.getDefaultState());

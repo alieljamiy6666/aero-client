@@ -1,0 +1,19 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "###",
+        "###"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:planks",
+            "data": 3
+        }
+    },
+    "result": {
+        "item": "minecraft:jungle_trapdoor",
+        "count": 2,
+        "data": 0
+    },
+    "group": "wooden_trapdoor"
+}

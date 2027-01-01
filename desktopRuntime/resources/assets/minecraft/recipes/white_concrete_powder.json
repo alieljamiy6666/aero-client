@@ -2,10 +2,16 @@
   "type": "crafting_shapeless",
   "group": "concrete_powder",
   "ingredients": [
-    {
-      "item": "minecraft:dye",
-      "data": 15
-    },
+    [
+      {
+        "item": "minecraft:dye",
+        "data": 15
+      },
+      {
+        "item": "minecraft:white_dye",
+        "data": 0
+      }
+    ],
     {
       "item": "minecraft:sand",
       "data": 0

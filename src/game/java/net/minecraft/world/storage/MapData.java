@@ -22,6 +22,8 @@ public class MapData extends WorldSavedData {
 	public byte dimension;
 	public boolean trackingPosition;
 	public boolean field_191096_f;
+	/** Aero Client (Minecraft 1.14+): locked at the cartography table (it no longer changes). */
+	public boolean locked;
 	public byte scale;
 
 	/** colours */
@@ -59,6 +61,7 @@ public class MapData extends WorldSavedData {
 		}
 
 		this.field_191096_f = nbt.getBoolean("unlimitedTracking");
+		this.locked = nbt.getBoolean("locked");
 		int i = nbt.getShort("width");
 		int j = nbt.getShort("height");
 
@@ -96,6 +99,7 @@ public class MapData extends WorldSavedData {
 		compound.setByteArray("colors", this.colors);
 		compound.setBoolean("trackingPosition", this.trackingPosition);
 		compound.setBoolean("unlimitedTracking", this.field_191096_f);
+		compound.setBoolean("locked", this.locked);
 		return compound;
 	}
 
@@ -286,11 +290,12 @@ public class MapData extends WorldSavedData {
 				this.isDirty = false;
 				return new SPacketMaps(stack.getMetadata(), MapData.this.scale, MapData.this.trackingPosition,
 						MapData.this.mapDecorations.values(), MapData.this.colors, this.minX, this.minY,
-						this.maxX + 1 - this.minX, this.maxY + 1 - this.minY);
+						this.maxX + 1 - this.minX, this.maxY + 1 - this.minY).aeroLocked(MapData.this.locked);
 			} else {
 				return this.tick++ % 5 == 0
 						? new SPacketMaps(stack.getMetadata(), MapData.this.scale, MapData.this.trackingPosition,
 								MapData.this.mapDecorations.values(), MapData.this.colors, 0, 0, 0, 0)
+										.aeroLocked(MapData.this.locked)
 						: null;
 			}
 		}

@@ -73,6 +73,11 @@ public abstract class AbstractHorse extends EntityAnimal implements IInventoryCh
 	public int tailCounter;
 	public int sprintCounter;
 	protected boolean horseJumping;
+	/** Aero Client (Minecraft 1.20 batch 17): for /item and /loot. */
+	public ContainerHorseChest aeroHorseChest() {
+		return this.horseChest;
+	}
+
 	protected ContainerHorseChest horseChest;
 
 	/**

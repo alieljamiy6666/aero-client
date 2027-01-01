@@ -1,0 +1,18 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "##",
+        "##"
+    ],
+    "key": {
+        "#": {
+            "item": "minecraft:cobbled_deepslate",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:polished_deepslate",
+        "count": 4,
+        "data": 0
+    }
+}

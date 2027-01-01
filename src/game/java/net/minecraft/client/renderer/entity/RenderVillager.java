@@ -7,21 +7,13 @@ import net.minecraft.entity.passive.EntityVillager;
 import net.minecraft.util.ResourceLocation;
 
 public class RenderVillager extends RenderLiving<EntityVillager> {
+	/** Aero Client (1.20): the bare villager; its clothes are LayerAeroVillagerClothes. */
 	private static final ResourceLocation VILLAGER_TEXTURES = new ResourceLocation(
-			"textures/entity/villager/villager.png");
-	private static final ResourceLocation FARMER_VILLAGER_TEXTURES = new ResourceLocation(
-			"textures/entity/villager/farmer.png");
-	private static final ResourceLocation LIBRARIAN_VILLAGER_TEXTURES = new ResourceLocation(
-			"textures/entity/villager/librarian.png");
-	private static final ResourceLocation PRIEST_VILLAGER_TEXTURES = new ResourceLocation(
-			"textures/entity/villager/priest.png");
-	private static final ResourceLocation SMITH_VILLAGER_TEXTURES = new ResourceLocation(
-			"textures/entity/villager/smith.png");
-	private static final ResourceLocation BUTCHER_VILLAGER_TEXTURES = new ResourceLocation(
-			"textures/entity/villager/butcher.png");
+			"textures/entity/aero_villager/villager.png");
 
 	public RenderVillager(RenderManager renderManagerIn) {
-		super(renderManagerIn, new ModelVillager(0.0F), 0.5F);
+		super(renderManagerIn, new net.minecraft.client.model.ModelAeroVillager(), 0.5F);
+		this.addLayer(new net.minecraft.client.renderer.entity.layers.LayerAeroVillagerClothes(this, false));
 		this.addLayer(new LayerCustomHead(this.getMainModel().villagerHead));
 	}
 
@@ -29,30 +21,45 @@ public class RenderVillager extends RenderLiving<EntityVillager> {
 		return (ModelVillager) super.getMainModel();
 	}
 
-	/**
-	 * Returns the location of an entity's texture. Doesn't seem to be called unless
-	 * you call Render.bindEntityTexture.
-	 */
 	protected ResourceLocation getEntityTexture(EntityVillager entity) {
-		switch (entity.getProfession()) {
-		case 0:
-			return FARMER_VILLAGER_TEXTURES;
+		return VILLAGER_TEXTURES;
+	}
 
-		case 1:
-			return LIBRARIAN_VILLAGER_TEXTURES;
+	/** Aero Client (1.20): the way its bed faces, while it sleeps in it. */
+	private static net.minecraft.util.EnumFacing bedFacing(EntityVillager e) {
+		net.minecraft.util.math.BlockPos bed = e.aeroSleepingPos();
 
-		case 2:
-			return PRIEST_VILLAGER_TEXTURES;
+		if (bed == null) {
+			return null;
+		}
 
-		case 3:
-			return SMITH_VILLAGER_TEXTURES;
+		net.minecraft.block.state.IBlockState st = e.world.getBlockState(bed);
+		return st.getBlock() instanceof net.minecraft.block.BlockBed ? st.getValue(net.minecraft.block.BlockBed.FACING) : null;
+	}
 
-		case 4:
-			return BUTCHER_VILLAGER_TEXTURES;
+	/** 1.20's LivingEntityRenderer: a sleeping villager lies with its head on the pillow. */
+	protected void renderLivingAt(EntityVillager e, double x, double y, double z) {
+		net.minecraft.util.EnumFacing dir = bedFacing(e);
 
-		case 5:
-		default:
-			return VILLAGER_TEXTURES;
+		if (dir != null) {
+			float f = e.getEyeHeight() - 0.1F;
+			super.renderLivingAt(e, x - dir.getFrontOffsetX() * f, y, z - dir.getFrontOffsetZ() * f);
+		} else {
+			super.renderLivingAt(e, x, y, z);
+		}
+	}
+
+	protected void rotateCorpse(EntityVillager e, float ageInTicks, float rotationYaw, float partialTicks) {
+		net.minecraft.util.EnumFacing dir = bedFacing(e);
+
+		if (dir != null && e.deathTime <= 0) {
+			float r = dir == net.minecraft.util.EnumFacing.SOUTH ? 90.0F
+					: dir == net.minecraft.util.EnumFacing.WEST ? 0.0F : dir == net.minecraft.util.EnumFacing.NORTH ? 270.0F : 180.0F;
+			GlStateManager.rotate(r, 0.0F, 1.0F, 0.0F);
+			GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
+			GlStateManager.rotate(270.0F, 0.0F, 1.0F, 0.0F);
+		} else {
+			super.rotateCorpse(e, ageInTicks, rotationYaw, partialTicks);
 		}
 	}
 

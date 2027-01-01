@@ -1,0 +1,125 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.husbandry.complete_catalogue.description"
+    },
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:fish",
+      "data": 0
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.husbandry.complete_catalogue.title"
+    }
+  },
+  "parent": "minecraft:husbandry/tame_an_animal",
+  "rewards": {
+    "experience": 50
+  },
+  "criteria": {
+    "minecraft:all_black": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:all_black"
+      }
+    },
+    "minecraft:black": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:black"
+      }
+    },
+    "minecraft:british_shorthair": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:british_shorthair"
+      }
+    },
+    "minecraft:calico": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:calico"
+      }
+    },
+    "minecraft:jellie": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:jellie"
+      }
+    },
+    "minecraft:persian": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:persian"
+      }
+    },
+    "minecraft:ragdoll": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:ragdoll"
+      }
+    },
+    "minecraft:red": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:red"
+      }
+    },
+    "minecraft:siamese": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:siamese"
+      }
+    },
+    "minecraft:tabby": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:tabby"
+      }
+    },
+    "minecraft:white": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "tame_cat:white"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "minecraft:all_black"
+    ],
+    [
+      "minecraft:black"
+    ],
+    [
+      "minecraft:british_shorthair"
+    ],
+    [
+      "minecraft:calico"
+    ],
+    [
+      "minecraft:jellie"
+    ],
+    [
+      "minecraft:persian"
+    ],
+    [
+      "minecraft:ragdoll"
+    ],
+    [
+      "minecraft:red"
+    ],
+    [
+      "minecraft:siamese"
+    ],
+    [
+      "minecraft:tabby"
+    ],
+    [
+      "minecraft:white"
+    ]
+  ]
+}

@@ -181,6 +181,12 @@ public class PotionHelper {
 		func_193357_a(PotionTypes.STRENGTH, Items.GLOWSTONE_DUST, PotionTypes.STRONG_STRENGTH);
 		func_193357_a(PotionTypes.WATER, Items.FERMENTED_SPIDER_EYE, PotionTypes.WEAKNESS);
 		func_193357_a(PotionTypes.WEAKNESS, Items.REDSTONE, PotionTypes.LONG_WEAKNESS);
+		// Aero Client (Minecraft 1.20): the Potion of the Turtle Master
+		func_193357_a(PotionTypes.AWKWARD, net.minecraft.item.AeroItems.TURTLE_HELMET, net.minecraft.init.AeroPotions.TURTLE_MASTER);
+		func_193357_a(net.minecraft.init.AeroPotions.TURTLE_MASTER, Items.REDSTONE, net.minecraft.init.AeroPotions.LONG_TURTLE_MASTER);
+		func_193357_a(net.minecraft.init.AeroPotions.TURTLE_MASTER, Items.GLOWSTONE_DUST, net.minecraft.init.AeroPotions.STRONG_TURTLE_MASTER);
+		func_193357_a(PotionTypes.AWKWARD, net.minecraft.item.AeroItems.PHANTOM_MEMBRANE, net.minecraft.init.AeroPotions.SLOW_FALLING_TYPE);
+		func_193357_a(net.minecraft.init.AeroPotions.SLOW_FALLING_TYPE, Items.REDSTONE, net.minecraft.init.AeroPotions.LONG_SLOW_FALLING);
 	}
 
 	private static void func_193355_a(ItemPotion p_193355_0_, Item p_193355_1_, ItemPotion p_193355_2_) {
@@ -198,6 +204,17 @@ public class PotionHelper {
 
 	private static void func_193356_a(PotionType p_193356_0_, Ingredient p_193356_1_, PotionType p_193356_2_) {
 		POTION_TYPE_CONVERSIONS.add(new PotionHelper.MixPredicate(p_193356_0_, p_193356_1_, p_193356_2_));
+	}
+
+	/** Aero Client (1.20's PotionBrewing.isBrewablePotion): a brewing stand can make it. */
+	public static boolean aeroIsBrewable(PotionType type) {
+		for (int i = 0; i < POTION_TYPE_CONVERSIONS.size(); ++i) {
+			if (POTION_TYPE_CONVERSIONS.get(i).output == type) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	static class MixPredicate<T> {

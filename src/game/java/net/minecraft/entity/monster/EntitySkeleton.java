@@ -17,8 +17,94 @@ import net.minecraft.world.World;
 import net.minecraft.world.storage.loot.LootTableList;
 
 public class EntitySkeleton extends AbstractSkeleton {
+	/** Aero Client (Minecraft 1.20): turning into a stray (it shakes meanwhile). */
+	private static final net.minecraft.network.datasync.DataParameter<Boolean> AERO_CONVERTING = net.minecraft.network.datasync.EntityDataManager
+			.<Boolean>createKey(13, net.minecraft.network.datasync.DataSerializers.BOOLEAN);
+	private int aeroInPowderSnowTime = -1;
+	private int aeroConversionTime;
+
 	public EntitySkeleton(World worldIn) {
 		super(worldIn);
+	}
+
+	protected void entityInit() {
+		super.entityInit();
+		this.dataManager.register(AERO_CONVERTING, Boolean.FALSE);
+	}
+
+	public boolean aeroIsConverting() {
+		return this.dataManager.get(AERO_CONVERTING).booleanValue();
+	}
+
+	/**
+	 * Aero Client (Minecraft 1.20): 7 seconds in powder snow start a skeleton
+	 * turning into a stray, which takes 15 more.
+	 */
+	public void onUpdate() {
+		if (!this.world.isRemote && this.isEntityAlive() && !this.isAIDisabled()) {
+			if (this.aeroInPowderSnow || this.aeroWasInPowderSnow) {
+				if (this.aeroIsConverting()) {
+					if (--this.aeroConversionTime < 0) {
+						this.aeroConvertToStray();
+						return;
+					}
+				} else if (++this.aeroInPowderSnowTime >= 140) {
+					this.aeroConversionTime = 300;
+					this.dataManager.set(AERO_CONVERTING, Boolean.TRUE);
+				}
+			} else {
+				this.aeroInPowderSnowTime = -1;
+				this.dataManager.set(AERO_CONVERTING, Boolean.FALSE);
+			}
+		}
+
+		super.onUpdate();
+	}
+
+	private void aeroConvertToStray() {
+		EntityStray stray = new EntityStray(this.world);
+		stray.copyLocationAndAnglesFrom(this);
+		stray.setNoAI(this.isAIDisabled());
+
+		if (this.hasCustomName()) {
+			stray.setCustomNameTag(this.getCustomNameTag());
+			stray.setAlwaysRenderNameTag(this.getAlwaysRenderNameTag());
+		}
+
+		if (this.isNoDespawnRequired()) {
+			stray.enablePersistence();
+		}
+
+		for (EntityEquipmentSlot slot : EntityEquipmentSlot.values()) {
+			ItemStack st = this.getItemStackFromSlot(slot);
+
+			if (!st.func_190926_b()) {
+				stray.setItemStackToSlot(slot, st.copy());
+			}
+		}
+
+		this.world.removeEntity(this);
+		this.world.spawnEntityInWorld(stray);
+
+		if (!this.isSilent()) {
+			this.world.playSound((net.minecraft.entity.player.EntityPlayer) null, stray.posX, stray.posY, stray.posZ,
+					net.minecraft.init.AeroSounds.SKELETON_CONVERTED_TO_STRAY, this.getSoundCategory(), 2.0F,
+					(this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 1.0F);
+		}
+	}
+
+	public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound compound) {
+		super.writeEntityToNBT(compound);
+		compound.setInteger("StrayConversionTime", this.aeroIsConverting() ? this.aeroConversionTime : -1);
+	}
+
+	public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound compound) {
+		super.readEntityFromNBT(compound);
+
+		if (compound.hasKey("StrayConversionTime", 99) && compound.getInteger("StrayConversionTime") > -1) {
+			this.aeroConversionTime = compound.getInteger("StrayConversionTime");
+			this.dataManager.set(AERO_CONVERTING, Boolean.TRUE);
+		}
 	}
 
 	public static void registerFixesSkeleton(DataFixer fixer) {

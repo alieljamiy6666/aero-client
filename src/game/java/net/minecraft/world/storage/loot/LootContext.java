@@ -23,6 +23,9 @@ public class LootContext {
 	@Nullable
 	private final DamageSource damageSource;
 	private final Set<LootTable> lootTables = Sets.<LootTable>newLinkedHashSet();
+	/** Aero Client (Minecraft 1.20's ORIGIN): where the loot is (a chest), or null. */
+	@javax.annotation.Nullable
+	public net.minecraft.util.math.BlockPos aeroOrigin;
 
 	public LootContext(float luckIn, WorldServer worldIn, LootTableManager lootTableManagerIn,
 			@Nullable Entity lootedEntityIn, @Nullable EntityPlayer playerIn, @Nullable DamageSource damageSourceIn) {
@@ -55,6 +58,16 @@ public class LootContext {
 
 	public void removeLootTable(LootTable lootTableIn) {
 		this.lootTables.remove(lootTableIn);
+	}
+
+	/** Aero Client: the world the loot is made in. */
+	/** Aero Client (Minecraft 1.20 batch 18): what killed the looted entity, for data pack loot tables. */
+	public DamageSource aeroDamageSource() {
+		return this.damageSource;
+	}
+
+	public WorldServer aeroWorld() {
+		return this.worldObj;
 	}
 
 	public LootTableManager getLootTableManager() {

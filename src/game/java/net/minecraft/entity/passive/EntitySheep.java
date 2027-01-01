@@ -370,8 +370,8 @@ public class EntitySheep extends EntityAnimal {
 		ItemStack itemstack = CraftingManager.findMatchingRecipe(this.inventoryCrafting, ((EntitySheep) father).world);
 		int k;
 
-		if (itemstack.getItem() == Items.DYE) {
-			k = itemstack.getMetadata();
+		if (net.minecraft.item.AeroDyes.isDye(itemstack)) {
+			k = net.minecraft.item.AeroDyes.dyeDamage(itemstack);
 		} else {
 			k = this.world.rand.nextBoolean() ? i : j;
 		}

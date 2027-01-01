@@ -70,7 +70,7 @@ public class ItemEnderEye extends Item {
 						}
 					}
 
-					playerIn.playBroadcastSound(1038, blockpos.add(1, 0, 1), 0);
+					playerIn.aeroGlobalEvent(1038, blockpos.add(1, 0, 1), 0);
 				}
 
 				return EnumActionResult.SUCCESS;

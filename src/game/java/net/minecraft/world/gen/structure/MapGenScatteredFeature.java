@@ -15,7 +15,9 @@ import net.minecraft.world.biome.Biome;
 
 public class MapGenScatteredFeature extends MapGenStructure {
 	private static final List<Biome> BIOMELIST = Arrays.<Biome>asList(Biomes.DESERT, Biomes.DESERT_HILLS, Biomes.JUNGLE,
-			Biomes.JUNGLE_HILLS, Biomes.SWAMPLAND, Biomes.ICE_PLAINS, Biomes.COLD_TAIGA);
+			Biomes.JUNGLE_HILLS, Biomes.SWAMPLAND, Biomes.ICE_PLAINS, Biomes.COLD_TAIGA,
+			// Aero Client (Minecraft 1.20 batch 16): bamboo jungles have jungle temples too (they were jungles)
+			net.minecraft.world.biome.AeroBiomes16.BAMBOO_JUNGLE, net.minecraft.world.biome.AeroBiomes16.BAMBOO_JUNGLE_HILLS);
 	private final List<Biome.SpawnListEntry> scatteredFeatureSpawnList;
 
 	/** the maximum distance between scattered features */
@@ -121,7 +123,8 @@ public class MapGenScatteredFeature extends MapGenStructure {
 		public Start(World worldIn, EaglercraftRandom random, int chunkX, int chunkZ, Biome biomeIn) {
 			super(chunkX, chunkZ);
 
-			if (biomeIn != Biomes.JUNGLE && biomeIn != Biomes.JUNGLE_HILLS) {
+			if (biomeIn != Biomes.JUNGLE && biomeIn != Biomes.JUNGLE_HILLS
+					&& !(biomeIn instanceof net.minecraft.world.biome.AeroBiomes16.BiomeBambooJungle)) {
 				if (biomeIn == Biomes.SWAMPLAND) {
 					ComponentScatteredFeaturePieces.SwampHut componentscatteredfeaturepieces$swamphut = new ComponentScatteredFeaturePieces.SwampHut(
 							random, chunkX * 16, chunkZ * 16);

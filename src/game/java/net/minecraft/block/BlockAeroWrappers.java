@@ -67,4 +67,26 @@ public final class BlockAeroWrappers {
 			super(Material.WOOD, BlockPressurePlate.Sensitivity.EVERYTHING);
 		}
 	}
+
+	/** Minecraft 1.20: a stone-type button (polished blackstone). */
+	public static class StoneButton extends BlockButtonStone {
+		public StoneButton() {
+			super();
+		}
+	}
+
+	/** Minecraft 1.20: a stone-type pressure plate (polished blackstone: only mobs press it). */
+	public static class StonePressurePlate extends BlockPressurePlate {
+		public StonePressurePlate() {
+			super(Material.ROCK, BlockPressurePlate.Sensitivity.MOBS);
+		}
+	}
+
+	/** Minecraft 1.20: a block with an axis (basalt, polished basalt). */
+	public static class Pillar extends BlockRotatedPillar {
+		public Pillar(Material material, net.minecraft.block.material.MapColor color) {
+			super(material, color);
+			this.setCreativeTab(net.minecraft.creativetab.CreativeTabs.BUILDING_BLOCKS);
+		}
+	}
 }

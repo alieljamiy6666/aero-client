@@ -16,6 +16,10 @@ import net.minecraft.world.World;
 public class RecipesBanners {
 	public static class RecipeAddPattern implements IRecipe {
 		public boolean matches(InventoryCrafting inv, World worldIn) {
+			if (inv != null) {
+				return false; // Aero Client (Minecraft 1.14+): banner patterns are made in the loom
+			}
+
 			boolean flag = false;
 
 			for (int i = 0; i < inv.getSizeInventory(); ++i) {
@@ -62,8 +66,8 @@ public class RecipesBanners {
 				for (int j = 0; j < inv.getSizeInventory(); ++j) {
 					ItemStack itemstack2 = inv.getStackInSlot(j);
 
-					if (itemstack2.getItem() == Items.DYE) {
-						k = itemstack2.getMetadata();
+					if (net.minecraft.item.AeroDyes.isDye(itemstack2)) {
+						k = net.minecraft.item.AeroDyes.dyeDamage(itemstack2);
 						break;
 					}
 				}
@@ -100,6 +104,10 @@ public class RecipesBanners {
 
 				if (itemstack.getItem().hasContainerItem()) {
 					nonnulllist.set(i, new ItemStack(itemstack.getItem().getContainerItem()));
+				} else if (BannerPattern.isPatternItem(itemstack)) {
+					ItemStack keep = itemstack.copy();
+					keep.func_190920_e(1);
+					nonnulllist.set(i, keep);
 				}
 			}
 
@@ -120,7 +128,7 @@ public class RecipesBanners {
 							ItemStack itemstack = p_190933_1_.getStackInSlot(i);
 
 							if (!itemstack.func_190926_b() && itemstack.getItem() != Items.BANNER) {
-								if (itemstack.getItem() == Items.DYE) {
+								if (net.minecraft.item.AeroDyes.isDye(itemstack)) {
 									if (flag2) {
 										flag = false;
 										break;
@@ -151,12 +159,12 @@ public class RecipesBanners {
 							ItemStack itemstack1 = p_190933_1_.getStackInSlot(k);
 
 							if (!itemstack1.func_190926_b() && itemstack1.getItem() != Items.BANNER) {
-								if (itemstack1.getItem() != Items.DYE) {
+								if (!net.minecraft.item.AeroDyes.isDye(itemstack1)) {
 									flag = false;
 									break;
 								}
 
-								if (j != -1 && j != itemstack1.getMetadata()) {
+								if (j != -1 && j != net.minecraft.item.AeroDyes.dyeDamage(itemstack1)) {
 									flag = false;
 									break;
 								}
@@ -166,7 +174,7 @@ public class RecipesBanners {
 									break;
 								}
 
-								j = itemstack1.getMetadata();
+								j = net.minecraft.item.AeroDyes.dyeDamage(itemstack1);
 							} else if (bannerpattern.func_190996_c()[l].charAt(i1) != ' ') {
 								flag = false;
 								break;

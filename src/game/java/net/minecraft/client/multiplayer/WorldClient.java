@@ -186,6 +186,9 @@ public class WorldClient extends World {
 		if (flag) {
 			if (entityIn instanceof EntityMinecart) {
 				this.mc.getSoundHandler().playSound(new MovingSoundMinecart((EntityMinecart) entityIn));
+			} else if (entityIn instanceof net.minecraft.entity.passive.EntityBee) {
+				// Aero Client (1.20): the buzzing follows the bee
+				net.minecraft.client.audio.BeeFlyingSound.start((net.minecraft.entity.passive.EntityBee) entityIn);
 			}
 		} else {
 			this.entitySpawnQueue.add(entityIn);
@@ -270,7 +273,14 @@ public class WorldClient extends World {
 		int j = pos.getY();
 		int k = pos.getZ();
 		this.invalidateBlockReceiveRegion(i, j, k, i, j, k);
-		return super.setBlockState(pos, state, 3);
+		boolean raw = this.aeroRawSet;
+		this.aeroRawSet = true; // (Aero Client: the server already decided where water goes)
+
+		try {
+			return super.setBlockState(pos, state, 3);
+		} finally {
+			this.aeroRawSet = raw;
+		}
 	}
 
 	/**
@@ -289,7 +299,8 @@ public class WorldClient extends World {
 	protected void playMoodSoundAndCheckLight(int p_147467_1_, int p_147467_2_, Chunk chunkIn) {
 		super.playMoodSoundAndCheckLight(p_147467_1_, p_147467_2_, chunkIn);
 
-		if (this.ambienceTicks == 0) {
+		// Aero Client (Minecraft 1.20): the Nether biomes have their own mood sounds instead of the cave sounds
+		if (this.ambienceTicks == 0 && !(this.provider instanceof net.minecraft.world.WorldProviderHell)) {
 			this.updateLCG = this.updateLCG * 3 + 1013904223;
 			int i = this.updateLCG >> 2;
 			int j = i & 15;
@@ -313,6 +324,8 @@ public class WorldClient extends World {
 		}
 	}
 
+	private boolean aeroMarkLights;
+
 	public void doVoidFogParticles(int posX, int posY, int posZ) {
 		int i = 32;
 		EaglercraftRandom random = new EaglercraftRandom();
@@ -320,6 +333,11 @@ public class WorldClient extends World {
 		boolean flag = this.mc.playerController.getCurrentGameType() == GameType.CREATIVE && !itemstack.func_190926_b()
 				&& itemstack.getItem() == Item.getItemFromBlock(Blocks.BARRIER);
 		BlockPos blockpos$mutableblockpos = new BlockPos();
+		// Aero Client (Minecraft 1.20): holding a light, light blocks can be pointed at (and, in Creative, are marked)
+		net.minecraft.block.BlockLight.holdingLight = !itemstack.func_190926_b()
+				&& itemstack.getItem() == Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.LIGHT);
+		this.aeroMarkLights = net.minecraft.block.BlockLight.holdingLight
+				&& this.mc.playerController.getCurrentGameType() == GameType.CREATIVE;
 
 		for (int j = 0; j < 667; ++j) {
 			this.showBarrierParticles(posX, posY, posZ, 16, random, flag, blockpos$mutableblockpos);
@@ -335,6 +353,23 @@ public class WorldClient extends World {
 		pos.setPos(i, j, k);
 		IBlockState iblockstate = this.getBlockState(pos);
 		iblockstate.getBlock().randomDisplayTick(iblockstate, this, pos, random);
+
+		// Aero Client (Minecraft 1.20): the Nether biomes' spores and ash drift in the air
+		if (this.provider.getDimensionType() == net.minecraft.world.DimensionType.NETHER && !iblockstate.isFullCube()) {
+			net.minecraft.world.biome.BiomeNether120.Kind kind = net.minecraft.world.biome.BiomeNether120
+					.kindOf(this.getBiome(pos));
+
+			if (kind.particle != null && random.nextFloat() <= kind.particleChance) {
+				this.spawnParticle(kind.particle, (double) i + random.nextDouble(), (double) j + random.nextDouble(),
+						(double) k + random.nextDouble(), 0.0D, 0.0D, 0.0D, new int[0]);
+			}
+		}
+
+		if (this.aeroMarkLights && iblockstate.getBlock() == net.minecraft.block.AeroBlocks16.LIGHT) {
+			int level = ((Integer) iblockstate.getValue(net.minecraft.block.BlockLight.LEVEL)).intValue();
+			this.mc.effectRenderer.addEffect(new net.minecraft.client.particle.Barrier.LightMarker(this,
+					(double) ((float) i + 0.5F), (double) ((float) j + 0.5F), (double) ((float) k + 0.5F), 15 - level));
+		}
 
 		if (p_184153_6_ && iblockstate.getBlock() == Blocks.BARRIER) {
 			this.spawnParticle(EnumParticleTypes.BARRIER, (double) ((float) i + 0.5F), (double) ((float) j + 0.5F),

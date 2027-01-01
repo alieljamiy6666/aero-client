@@ -1,100 +1,298 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:golden_carrot"
-        },
-        "title": {
-            "translate": "advancements.husbandry.breed_all_animals.title"
-        },
-        "description": {
-            "translate": "advancements.husbandry.breed_all_animals.description"
-        },
-        "frame": "challenge"
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.husbandry.breed_all_animals.description"
     },
-    "parent": "husbandry/breed_an_animal",
-    "rewards": {
-        "experience": 100
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:golden_carrot"
     },
-    "criteria": {
-        "bred_horse": {
-            "trigger": "bred_animals",
-            "conditions": {
-                "parent": {
-                    "type": "horse"
-                }
-            }
-        },
-        "bred_sheep": {
-            "trigger": "bred_animals",
-            "conditions": {
-                "parent": {
-                    "type": "sheep"
-                }
-            }
-        },
-        "bred_cow": {
-            "trigger": "bred_animals",
-            "conditions": {
-                "parent": {
-                    "type": "cow"
-                }
-            }
-        },
-        "bred_mooshroom": {
-            "trigger": "bred_animals",
-            "conditions": {
-                "parent": {
-                    "type": "mooshroom"
-                }
-            }
-        },
-        "bred_pig": {
-            "trigger": "bred_animals",
-            "conditions": {
-                "parent": {
-                    "type": "pig"
-                }
-            }
-        },
-        "bred_chicken": {
-            "trigger": "bred_animals",
-            "conditions": {
-                "parent": {
-                    "type": "chicken"
-                }
-            }
-        },
-        "bred_wolf": {
-            "trigger": "bred_animals",
-            "conditions": {
-                "parent": {
-                    "type": "wolf"
-                }
-            }
-        },
-        "bred_ocelot": {
-            "trigger": "bred_animals",
-            "conditions": {
-                "parent": {
-                    "type": "ocelot"
-                }
-            }
-        },
-        "bred_rabbit": {
-            "trigger": "bred_animals",
-            "conditions": {
-                "parent": {
-                    "type": "rabbit"
-                }
-            }
-        },
-        "bred_llama": {
-            "trigger": "bred_animals",
-            "conditions": {
-                "parent": {
-                    "type": "llama"
-                }
-            }
-        }
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.husbandry.breed_all_animals.title"
     }
+  },
+  "parent": "minecraft:husbandry/breed_an_animal",
+  "rewards": {
+    "experience": 100
+  },
+  "criteria": {
+    "minecraft:axolotl": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:axolotl"
+        }
+      }
+    },
+    "minecraft:bee": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:bee"
+        }
+      }
+    },
+    "minecraft:camel": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:camel"
+        }
+      }
+    },
+    "minecraft:cat": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:cat"
+        }
+      }
+    },
+    "minecraft:chicken": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:chicken"
+        }
+      }
+    },
+    "minecraft:cow": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:cow"
+        }
+      }
+    },
+    "minecraft:donkey": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:donkey"
+        }
+      }
+    },
+    "minecraft:fox": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:fox"
+        }
+      }
+    },
+    "minecraft:frog": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "parent": {
+          "type": "minecraft:frog"
+        },
+        "partner": {
+          "type": "minecraft:frog"
+        }
+      }
+    },
+    "minecraft:goat": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:goat"
+        }
+      }
+    },
+    "minecraft:hoglin": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:hoglin"
+        }
+      }
+    },
+    "minecraft:horse": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:horse"
+        }
+      }
+    },
+    "minecraft:llama": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:llama"
+        }
+      }
+    },
+    "minecraft:mooshroom": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:mooshroom"
+        }
+      }
+    },
+    "minecraft:mule": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:mule"
+        }
+      }
+    },
+    "minecraft:ocelot": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:ocelot"
+        }
+      }
+    },
+    "minecraft:panda": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:panda"
+        }
+      }
+    },
+    "minecraft:pig": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:pig"
+        }
+      }
+    },
+    "minecraft:rabbit": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:rabbit"
+        }
+      }
+    },
+    "minecraft:sheep": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:sheep"
+        }
+      }
+    },
+    "minecraft:sniffer": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "parent": {
+          "type": "minecraft:sniffer"
+        },
+        "partner": {
+          "type": "minecraft:sniffer"
+        }
+      }
+    },
+    "minecraft:strider": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:strider"
+        }
+      }
+    },
+    "minecraft:turtle": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "parent": {
+          "type": "minecraft:turtle"
+        },
+        "partner": {
+          "type": "minecraft:turtle"
+        }
+      }
+    },
+    "minecraft:wolf": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "child": {
+          "type": "minecraft:wolf"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "minecraft:horse"
+    ],
+    [
+      "minecraft:donkey"
+    ],
+    [
+      "minecraft:mule"
+    ],
+    [
+      "minecraft:sheep"
+    ],
+    [
+      "minecraft:cow"
+    ],
+    [
+      "minecraft:mooshroom"
+    ],
+    [
+      "minecraft:pig"
+    ],
+    [
+      "minecraft:chicken"
+    ],
+    [
+      "minecraft:wolf"
+    ],
+    [
+      "minecraft:ocelot"
+    ],
+    [
+      "minecraft:rabbit"
+    ],
+    [
+      "minecraft:llama"
+    ],
+    [
+      "minecraft:cat"
+    ],
+    [
+      "minecraft:panda"
+    ],
+    [
+      "minecraft:fox"
+    ],
+    [
+      "minecraft:bee"
+    ],
+    [
+      "minecraft:hoglin"
+    ],
+    [
+      "minecraft:strider"
+    ],
+    [
+      "minecraft:goat"
+    ],
+    [
+      "minecraft:axolotl"
+    ],
+    [
+      "minecraft:camel"
+    ],
+    [
+      "minecraft:turtle"
+    ],
+    [
+      "minecraft:frog"
+    ],
+    [
+      "minecraft:sniffer"
+    ]
+  ]
 }

@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/door_top_left_open",
+    "textures": {
+        "bottom": "blocks/warped_door_bottom",
+        "top": "blocks/warped_door_top"
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/cube_column",
+    "textures": {
+        "end": "blocks/poplar_log",
+        "side": "blocks/poplar_log"
+    }
+}

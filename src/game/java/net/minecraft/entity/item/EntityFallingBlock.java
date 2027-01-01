@@ -48,7 +48,7 @@ public class EntityFallingBlock extends Entity {
 
 	public EntityFallingBlock(World worldIn, double x, double y, double z, IBlockState fallingBlockState) {
 		super(worldIn);
-		this.fallTile = fallingBlockState;
+		this.fallTile = net.minecraft.block.AeroWaterlogging.dry(fallingBlockState); // (1.20: water stays behind)
 		this.preventEntitySpawning = true;
 		this.setSize(0.98F, 0.98F);
 		this.setPosition(x, y + (double) ((1.0F - this.height) / 2.0F), z);
@@ -169,7 +169,20 @@ public class EntityFallingBlock extends Entity {
 					if (iblockstate.getBlock() != Blocks.PISTON_EXTENSION) {
 						this.setDead();
 
-						if (!this.canSetAsBlock) {
+						if (block instanceof net.minecraft.block.BlockSuspicious) {
+							// Aero Client (Minecraft 1.20): falling suspicious sand/gravel breaks on landing
+							this.world.playEvent(2001, blockpos1, Block.getStateId(this.fallTile));
+						} else if (block instanceof net.minecraft.block.BlockPointedDripstone) {
+							// Aero Client (Minecraft 1.20): a falling stalactite breaks on landing and drops itself
+							this.world.playSound((net.minecraft.entity.player.EntityPlayer) null, blockpos1,
+									net.minecraft.init.AeroSounds.POINTED_DRIPSTONE_LAND,
+									net.minecraft.util.SoundCategory.BLOCKS, 2.0F,
+									0.95F + this.rand.nextFloat() * 0.1F);
+
+							if (this.shouldDropItem && this.world.getGameRules().getBoolean("doEntityDrops")) {
+								this.entityDropItem(new ItemStack(block, 1, 0), 0.0F);
+							}
+						} else if (!this.canSetAsBlock) {
 							if (this.world.func_190527_a(block, blockpos1, true, EnumFacing.UP, (Entity) null)
 									&& (flag1
 											|| !BlockFalling.canFallThrough(this.world.getBlockState(blockpos1.down())))
@@ -223,7 +236,10 @@ public class EntityFallingBlock extends Entity {
 				List<Entity> list = Lists.newArrayList(
 						this.world.getEntitiesWithinAABBExcludingEntity(this, this.getEntityBoundingBox()));
 				boolean flag = block == Blocks.ANVIL;
-				DamageSource damagesource = flag ? DamageSource.anvil : DamageSource.fallingBlock;
+				DamageSource damagesource = flag ? DamageSource.anvil
+						: block instanceof net.minecraft.block.BlockPointedDripstone
+								? net.minecraft.block.BlockPointedDripstone.FALLING_STALACTITE
+								: DamageSource.fallingBlock;
 
 				for (Entity entity : list) {
 					entity.attackEntityFrom(damagesource,
@@ -242,6 +258,12 @@ public class EntityFallingBlock extends Entity {
 				}
 			}
 		}
+	}
+
+	/** Aero Client (Minecraft 1.20's setHurtsEntities): damage per block fallen, and the most. */
+	public void aeroFallHurt(float perBlock, int max) {
+		this.fallHurtAmount = perBlock;
+		this.fallHurtMax = max;
 	}
 
 	public static void registerFixesFallingBlock(DataFixer fixer) {

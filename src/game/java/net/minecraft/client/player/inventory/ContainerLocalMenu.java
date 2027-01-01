@@ -14,9 +14,13 @@ public class ContainerLocalMenu extends InventoryBasic implements ILockableConta
 	private final String guiID;
 	private final Map<Integer, Integer> dataValues = Maps.<Integer, Integer>newHashMap();
 
+	/** Aero Client (batch 17): the title as the server sent it (a smoker's says "container.smoker"). */
+	public final ITextComponent aeroTitle;
+
 	public ContainerLocalMenu(String id, ITextComponent title, int slotCount) {
 		super(title, slotCount);
 		this.guiID = id;
+		this.aeroTitle = title;
 	}
 
 	public int getField(int id) {

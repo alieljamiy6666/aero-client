@@ -69,6 +69,15 @@ public class Barrier extends Particle {
 				.lightmap(j, k).endVertex();
 	}
 
+	/** Aero Client (Minecraft 1.20): the light block's marker (its item's picture for its level). */
+	public static class LightMarker extends Barrier {
+		public LightMarker(World worldIn, double x, double y, double z, int itemDamage) {
+			super(worldIn, x, y, z, Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.LIGHT));
+			this.setParticleTexture(Minecraft.getMinecraft().getRenderItem().getItemModelMesher()
+					.getParticleIcon(Item.getItemFromBlock(net.minecraft.block.AeroBlocks16.LIGHT), itemDamage));
+		}
+	}
+
 	public static class Factory implements IParticleFactory {
 		public Particle createParticle(int particleID, World worldIn, double xCoordIn, double yCoordIn, double zCoordIn,
 				double xSpeedIn, double ySpeedIn, double zSpeedIn, int... p_178902_15_) {

@@ -14,9 +14,11 @@ public class WorldGenPumpkin extends WorldGenerator {
 					rand.nextInt(8) - rand.nextInt(8));
 
 			if (worldIn.isAirBlock(blockpos) && worldIn.getBlockState(blockpos.down()).getBlock() == Blocks.GRASS
-					&& Blocks.PUMPKIN.canPlaceBlockAt(worldIn, blockpos)) {
-				worldIn.setBlockState(blockpos, Blocks.PUMPKIN.getDefaultState().withProperty(BlockPumpkin.FACING,
-						EnumFacing.Plane.HORIZONTAL.random(rand)), 2);
+					&& net.minecraft.block.AeroBlocks16.PUMPKIN.canPlaceBlockAt(worldIn, blockpos)) {
+				// Aero Client (Minecraft 1.20): 1.13's plain pumpkins (the facing 1.12 drew is still drawn, so the
+				// rest of the chunk's random numbers stay the same)
+				EnumFacing.Plane.HORIZONTAL.random(rand);
+				worldIn.setBlockState(blockpos, net.minecraft.block.AeroBlocks16.PUMPKIN.getDefaultState(), 2);
 			}
 		}
 

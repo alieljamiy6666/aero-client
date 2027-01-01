@@ -1,0 +1,19 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:stonebrick",
+            "data": 0
+        },
+        {
+            "item": "minecraft:moss_block",
+            "data": 0
+        }
+    ],
+    "result": {
+        "item": "minecraft:stonebrick",
+        "count": 1,
+        "data": 1
+    },
+    "group": "mossy_stone_bricks"
+}

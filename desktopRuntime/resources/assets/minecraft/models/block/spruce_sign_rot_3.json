@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/template_sign_rot_3",
+    "textures": {
+        "all": "blocks/spruce_sign",
+        "particle": "blocks/planks_spruce"
+    }
+}

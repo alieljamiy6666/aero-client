@@ -200,6 +200,13 @@ public class ItemArmor extends Item {
 	/**
 	 * Return whether this item is repairable in an anvil.
 	 */
+	/** Aero Client (Minecraft 1.20): show the armor trim, like 1.20. */
+	public void addInformation(ItemStack stack, @javax.annotation.Nullable net.minecraft.world.World playerIn,
+			List<String> tooltip, net.minecraft.client.util.ITooltipFlag advanced) {
+		super.addInformation(stack, playerIn, tooltip, advanced);
+		AeroTrims.addTooltip(stack, tooltip);
+	}
+
 	public boolean getIsRepairable(ItemStack toRepair, ItemStack repair) {
 		return this.material.getRepairItem() == repair.getItem() ? true : super.getIsRepairable(toRepair, repair);
 	}
@@ -245,7 +252,9 @@ public class ItemArmor extends Item {
 		DIAMOND("diamond", 33, new int[] { 3, 6, 8, 3 }, 10, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, 2.0F),
 		// Aero Client: Netherite (added last so existing ordinals never change).
 		// 0.1 knockback resistance per piece, like modern Minecraft.
-		NETHERITE("netherite", 37, new int[] { 3, 6, 8, 3 }, 15, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, 3.0F, 0.1F);
+		NETHERITE("netherite", 37, new int[] { 3, 6, 8, 3 }, 15, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND, 3.0F, 0.1F),
+		// Aero Client (Minecraft 1.20): the turtle shell (275 durability, like 1.20)
+		TURTLE("turtle", 25, new int[] { 2, 5, 6, 2 }, 9, net.minecraft.init.AeroSounds.ARMOR_EQUIP_TURTLE, 0.0F);
 
 		private final String name;
 		private final int maxDamageFactor;
@@ -299,6 +308,8 @@ public class ItemArmor extends Item {
 				return Items.IRON_INGOT;
 			} else if (this == NETHERITE) {
 				return Items.NETHERITE_INGOT;
+			} else if (this == TURTLE) {
+				return net.minecraft.item.AeroItems.SCUTE;
 			} else {
 				return this == DIAMOND ? Items.DIAMOND : null;
 			}

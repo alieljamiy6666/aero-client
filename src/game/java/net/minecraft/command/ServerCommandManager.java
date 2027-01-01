@@ -77,6 +77,24 @@ public class ServerCommandManager extends CommandHandler implements ICommandList
 		this.registerCommand(new CommandLocate());
 		this.registerCommand(new CommandReload());
 		this.registerCommand(new CommandFunction());
+		// Aero Client (Minecraft 1.20 batch 17): 1.13+'s commands
+		this.registerCommand(new CommandAeroData());
+		this.registerCommand(new CommandAeroTag());
+		this.registerCommand(new CommandAeroTeam());
+		this.registerCommand(new CommandAeroBossbar());
+		this.registerCommand(new CommandAeroSchedule());
+		this.registerCommand(new CommandAeroForceload());
+		this.registerCommand(new CommandAeroItem());
+		this.registerCommand(new CommandAeroDatapack()); // Aero Client (Minecraft 1.20 batch 18)
+		this.registerCommand(new CommandAeroLoot());
+		this.registerCommand(new CommandAeroAttribute());
+		this.registerCommand(new CommandAeroDamage());
+		this.registerCommand(new CommandAeroRide());
+		this.registerCommand(new CommandAeroPlace());
+		this.registerCommand(new CommandAeroFillbiome());
+		this.registerCommand(new CommandAeroSpectate());
+		this.registerCommand(new CommandAeroTeamMsg());
+		this.registerCommand(new CommandAeroExperience());
 
 		if (serverIn.isDedicatedServer()) {
 			this.registerCommand(new CommandStop());

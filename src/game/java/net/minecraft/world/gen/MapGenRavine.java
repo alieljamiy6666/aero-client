@@ -153,6 +153,7 @@ public class MapGenRavine extends MapGenBase {
 											}
 
 											if (iblockstate1.getBlock() == Blocks.STONE
+													|| iblockstate1.getBlock() == net.minecraft.block.AeroBlocks.DEEPSLATE
 													|| iblockstate1.getBlock() == Blocks.DIRT
 													|| iblockstate1.getBlock() == Blocks.GRASS) {
 												if (j2 - 1 < 10) {

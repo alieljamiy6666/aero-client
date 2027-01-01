@@ -59,7 +59,10 @@ public class BlockDynamicLiquid extends BlockLiquid {
 				}
 			}
 
-			if (this.adjacentSourceBlocks >= 2 && this.blockMaterial == Material.WATER) {
+			// Aero Client (Minecraft 1.20): the waterSourceConversion and lavaSourceConversion game rules
+			if (this.adjacentSourceBlocks >= 2 && (this.blockMaterial == Material.WATER
+					? worldIn.getGameRules().getBoolean("waterSourceConversion")
+					: this.blockMaterial == Material.LAVA && worldIn.getGameRules().getBoolean("lavaSourceConversion"))) {
 				IBlockState iblockstate = worldIn.getBlockState(pos.down());
 
 				if (iblockstate.getMaterial().isSolid()) {
@@ -209,8 +212,11 @@ public class BlockDynamicLiquid extends BlockLiquid {
 	private boolean isBlocked(World worldIn, BlockPos pos, IBlockState state) {
 		Block block = worldIn.getBlockState(pos).getBlock();
 
-		if (!(block instanceof BlockDoor) && block != Blocks.STANDING_SIGN && block != Blocks.LADDER
-				&& block != Blocks.REEDS) {
+		// (Aero Client, Minecraft 1.20: blocks that can hold water stop flowing liquids
+		// instead of being washed away, like rails, glow lichen, dripleaves and candles)
+		if (!(block instanceof BlockDoor) && !(block instanceof BlockStandingSign) && block != Blocks.LADDER
+				&& block != Blocks.REEDS && block.aeroWetMode == AeroWaterlogging.NONE
+				&& !(block instanceof BlockPowderSnow)) {
 			return block.blockMaterial != Material.PORTAL && block.blockMaterial != Material.STRUCTURE_VOID
 					? block.blockMaterial.blocksMovement()
 					: true;

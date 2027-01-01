@@ -67,7 +67,27 @@ public class ModelBakery {
 			new ResourceLocation("blocks/shulker_top_silver"), new ResourceLocation("blocks/shulker_top_cyan"),
 			new ResourceLocation("blocks/shulker_top_purple"), new ResourceLocation("blocks/shulker_top_blue"),
 			new ResourceLocation("blocks/shulker_top_brown"), new ResourceLocation("blocks/shulker_top_green"),
-			new ResourceLocation("blocks/shulker_top_red"), new ResourceLocation("blocks/shulker_top_black"));
+			new ResourceLocation("blocks/shulker_top_red"), new ResourceLocation("blocks/shulker_top_black"),
+			// Aero Client (1.20): the plain shulker box's top (its break particles), and the light's pictures
+			new ResourceLocation("blocks/shulker_top_plain"), new ResourceLocation("items/light_00"),
+			new ResourceLocation("items/light_01"), new ResourceLocation("items/light_02"),
+			new ResourceLocation("items/light_03"), new ResourceLocation("items/light_04"),
+			new ResourceLocation("items/light_05"), new ResourceLocation("items/light_06"),
+			new ResourceLocation("items/light_07"), new ResourceLocation("items/light_08"),
+			new ResourceLocation("items/light_09"), new ResourceLocation("items/light_10"),
+			new ResourceLocation("items/light_11"), new ResourceLocation("items/light_12"),
+			new ResourceLocation("items/light_13"), new ResourceLocation("items/light_14"),
+			new ResourceLocation("items/light_15"),
+			// Aero Client (1.20): the smithing screen's empty-slot icons
+			new ResourceLocation("items/empty_slot_smithing_template_armor_trim"),
+			new ResourceLocation("items/empty_slot_smithing_template_netherite_upgrade"),
+			new ResourceLocation("items/empty_slot_sword"), new ResourceLocation("items/empty_slot_pickaxe"),
+			new ResourceLocation("items/empty_slot_axe"), new ResourceLocation("items/empty_slot_hoe"),
+			new ResourceLocation("items/empty_slot_shovel"), new ResourceLocation("items/empty_slot_ingot"),
+			new ResourceLocation("items/empty_slot_redstone_dust"), new ResourceLocation("items/empty_slot_quartz"),
+			new ResourceLocation("items/empty_slot_emerald"), new ResourceLocation("items/empty_slot_diamond"),
+			new ResourceLocation("items/empty_slot_lapis_lazuli"),
+			new ResourceLocation("items/empty_slot_amethyst_shard"));
 	private static final Logger LOGGER = LogManager.getLogger();
 	protected static final ModelResourceLocation MODEL_MISSING = new ModelResourceLocation("builtin/missing",
 			"missing");
@@ -181,6 +201,11 @@ public class ModelBakery {
 		ModelBlockDefinition modelblockdefinition = this.getModelBlockDefinition(resourcelocation);
 		this.registerVariant(modelblockdefinition, new ModelResourceLocation(resourcelocation, "normal"));
 		this.registerVariant(modelblockdefinition, new ModelResourceLocation(resourcelocation, "map"));
+		// Aero Client (Minecraft 1.20): the glow item frame
+		ResourceLocation glow = new ResourceLocation("glow_item_frame");
+		ModelBlockDefinition glowDefinition = this.getModelBlockDefinition(glow);
+		this.registerVariant(glowDefinition, new ModelResourceLocation(glow, "normal"));
+		this.registerVariant(glowDefinition, new ModelResourceLocation(glow, "map"));
 	}
 
 	private void registerVariant(ModelBlockDefinition blockstateDefinition, ModelResourceLocation location) {
@@ -429,7 +454,7 @@ public class ModelBakery {
 						"dye_magenta", "dye_orange", "dye_white"));
 		this.variantNames.put(Items.POTIONITEM, Lists.newArrayList("bottle_drinkable"));
 		this.variantNames.put(Items.SKULL, Lists.newArrayList("skull_skeleton", "skull_wither", "skull_zombie",
-				"skull_char", "skull_creeper", "skull_dragon"));
+				"skull_char", "skull_creeper", "skull_dragon", "skull_piglin"));
 		this.variantNames.put(Items.SPLASH_POTION, Lists.newArrayList("bottle_splash"));
 		this.variantNames.put(Items.LINGERING_POTION, Lists.newArrayList("bottle_lingering"));
 		this.variantNames.put(Item.getItemFromBlock(Blocks.CONCRETE),

@@ -37,6 +37,8 @@ public class BlockFluidRenderer {
 
 	public boolean renderFluid(IBlockAccess blockAccess, IBlockState blockStateIn, BlockPos blockPosIn,
 			WorldRenderer worldRendererIn) {
+		// Aero Client (Minecraft 1.20): waterlogged blocks are water to the water next to them
+		blockAccess = net.minecraft.block.AeroWaterlogging.fluidView(blockAccess);
 		BlockLiquid blockliquid = (BlockLiquid) blockStateIn.getBlock();
 		boolean flag = blockStateIn.getMaterial() == Material.LAVA;
 		TextureAtlasSprite[] atextureatlassprite = flag ? this.atlasSpritesLava : this.atlasSpritesWater;

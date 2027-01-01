@@ -17,6 +17,13 @@ public abstract class StateMapperBase implements IStateMapper {
 		StringBuilder stringbuilder = new StringBuilder();
 
 		for (Entry<IProperty<?>, Comparable<?>> entry : values.entrySet()) {
+			// Aero Client (Minecraft 1.20): water in a block doesn't change its model
+			// (except sea pickles, which glow only in water: their dry model is the dead one)
+			if (entry.getKey() == net.minecraft.block.AeroWaterlogging.WATERLOGGED
+					&& !(values.containsKey(net.minecraft.block.BlockAeroOcean.SeaPickle.PICKLES))) {
+				continue;
+			}
+
 			if (stringbuilder.length() != 0) {
 				stringbuilder.append(",");
 			}

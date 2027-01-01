@@ -1,0 +1,31 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.spyglass_at_ghast.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:spyglass"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.spyglass_at_ghast.title"
+    }
+  },
+  "parent": "minecraft:adventure/spyglass_at_parrot",
+  "criteria": {
+    "spyglass_at_ghast": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "adventure/spyglass_at_ghast"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "spyglass_at_ghast"
+    ]
+  ]
+}

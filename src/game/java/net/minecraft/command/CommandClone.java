@@ -44,6 +44,11 @@ public class CommandClone extends CommandBase {
 	 * Callback for when the command is executed
 	 */
 	public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+		// Aero Client (Minecraft 1.20 batch 17): 1.13's "filtered <block predicate>"
+		String aeroFilter = AeroCommandSyntax.marked(args, "filter");
+		args = AeroCommandSyntax.unmarked(args);
+		AeroCommandSyntax.BlockTest aeroTest = aeroFilter == null ? null : AeroCommandSyntax.blockPredicate(aeroFilter);
+
 		if (args.length < 9) {
 			throw new WrongUsageException("commands.clone.usage", new Object[0]);
 		} else {
@@ -56,8 +61,10 @@ public class CommandClone extends CommandBase {
 					blockpos2.add(structureboundingbox.getLength()));
 			int i = structureboundingbox.getXSize() * structureboundingbox.getYSize() * structureboundingbox.getZSize();
 
-			if (i > 32768) {
-				throw new CommandException("commands.clone.tooManyBlocks", new Object[] { i, Integer.valueOf(32768) });
+			int aeroLimit = sender.getEntityWorld().getGameRules().getInt("commandModificationBlockLimit"); // Aero Client (1.20's game rule)
+
+			if (i > aeroLimit) {
+				throw new CommandException("commands.clone.tooManyBlocks", new Object[] { i, Integer.valueOf(aeroLimit) });
 			} else {
 				boolean flag = false;
 				Block block = null;
@@ -81,7 +88,7 @@ public class CommandClone extends CommandBase {
 							if (args.length >= 10) {
 								if ("masked".equals(args[9])) {
 									flag1 = true;
-								} else if ("filtered".equals(args[9])) {
+								} else if ("filtered".equals(args[9]) && aeroTest == null) {
 									if (args.length < 12) {
 										throw new WrongUsageException("commands.clone.usage", new Object[0]);
 									}
@@ -111,7 +118,8 @@ public class CommandClone extends CommandBase {
 
 										if ((!flag1 || iblockstate.getBlock() != Blocks.AIR)
 												&& (block == null || iblockstate.getBlock() == block
-														&& (predicate == null || predicate.apply(iblockstate)))) {
+														&& (predicate == null || predicate.apply(iblockstate)))
+												&& (aeroTest == null || aeroTest.test(iblockstate, world.getTileEntity(blockpos4)))) {
 											TileEntity tileentity = world.getTileEntity(blockpos4);
 
 											if (tileentity != null) {
@@ -142,11 +150,11 @@ public class CommandClone extends CommandBase {
 										((IInventory) tileentity1).clear();
 									}
 
-									world.setBlockState(blockpos6, Blocks.BARRIER.getDefaultState(), 2);
+									world.aeroSetRaw(blockpos6, Blocks.BARRIER.getDefaultState(), 2);
 								}
 
 								for (BlockPos blockpos7 : deque) {
-									world.setBlockState(blockpos7, Blocks.AIR.getDefaultState(), 3);
+									world.aeroSetRaw(blockpos7, Blocks.AIR.getDefaultState(), 3);
 								}
 							}
 
@@ -164,14 +172,14 @@ public class CommandClone extends CommandBase {
 									((IInventory) tileentity2).clear();
 								}
 
-								world.setBlockState(commandclone$staticclonedata.pos, Blocks.BARRIER.getDefaultState(),
+								world.aeroSetRaw(commandclone$staticclonedata.pos, Blocks.BARRIER.getDefaultState(),
 										2);
 							}
 
 							i = 0;
 
 							for (CommandClone.StaticCloneData commandclone$staticclonedata1 : list3) {
-								if (world.setBlockState(commandclone$staticclonedata1.pos,
+								if (world.aeroSetRaw(commandclone$staticclonedata1.pos,
 										commandclone$staticclonedata1.blockState, 2)) {
 									++i;
 								}
@@ -191,7 +199,7 @@ public class CommandClone extends CommandBase {
 									tileentity3.markDirty();
 								}
 
-								world.setBlockState(commandclone$staticclonedata2.pos,
+								world.aeroSetRaw(commandclone$staticclonedata2.pos,
 										commandclone$staticclonedata2.blockState, 2);
 							}
 

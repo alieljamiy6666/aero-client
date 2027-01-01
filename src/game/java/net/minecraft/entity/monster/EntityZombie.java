@@ -67,6 +67,11 @@ public class EntityZombie extends EntityMob {
 			DataSerializers.VARINT);
 	private static final DataParameter<Boolean> ARMS_RAISED = EntityDataManager.<Boolean>createKey(14,
 			DataSerializers.BOOLEAN);
+	/** Aero Client (Minecraft 1.20): turning into a drowned (or a husk into a zombie) under water. */
+	private static final DataParameter<Boolean> AERO_DROWNED_CONVERSION = EntityDataManager.<Boolean>createKey(17,
+			DataSerializers.BOOLEAN);
+	private int aeroInWaterTime;
+	private int aeroConversionTime;
 	private final EntityAIBreakDoor breakDoor = new EntityAIBreakDoor(this);
 	private boolean isBreakDoorsTaskSet;
 
@@ -88,6 +93,8 @@ public class EntityZombie extends EntityMob {
 		this.tasks.addTask(7, new EntityAIWanderAvoidWater(this, 1.0D));
 		this.tasks.addTask(8, new EntityAIWatchClosest(this, EntityPlayer.class, 8.0F));
 		this.tasks.addTask(8, new EntityAILookIdle(this));
+		// Aero Client (Minecraft 1.20): zombies stomp turtle eggs
+		this.tasks.addTask(4, new net.minecraft.entity.ai.AeroAIRemoveTurtleEgg(this, 1.0D, 3));
 		this.applyEntityAI();
 	}
 
@@ -97,6 +104,9 @@ public class EntityZombie extends EntityMob {
 		this.targetTasks.addTask(2, new EntityAINearestAttackableTarget(this, EntityPlayer.class, true));
 		this.targetTasks.addTask(3, new EntityAINearestAttackableTarget(this, EntityVillager.class, false));
 		this.targetTasks.addTask(3, new EntityAINearestAttackableTarget(this, EntityIronGolem.class, true));
+		// Aero Client (Minecraft 1.20): baby turtles on land
+		this.targetTasks.addTask(5, new EntityAINearestAttackableTarget<net.minecraft.entity.passive.EntityTurtle>(this,
+				net.minecraft.entity.passive.EntityTurtle.class, 10, true, false, net.minecraft.entity.passive.EntityTurtle.BABY_ON_LAND));
 	}
 
 	protected void applyEntityAttributes() {
@@ -114,6 +124,90 @@ public class EntityZombie extends EntityMob {
 		this.getDataManager().register(IS_CHILD, Boolean.valueOf(false));
 		this.getDataManager().register(VILLAGER_TYPE, Integer.valueOf(0));
 		this.getDataManager().register(ARMS_RAISED, Boolean.valueOf(false));
+		this.getDataManager().register(AERO_DROWNED_CONVERSION, Boolean.FALSE);
+	}
+
+	// ------------------------------------------------------------------ Aero Client (Minecraft 1.20): drowning
+
+	/** 1.20's convertsInWater: zombies (and husks, zombie villagers) do; zombie pigmen and drowned don't. */
+	protected boolean aeroConvertsInWater() {
+		return !(this instanceof EntityPigZombie);
+	}
+
+	public boolean aeroIsUnderWaterConverting() {
+		return ((Boolean) this.getDataManager().get(AERO_DROWNED_CONVERSION)).booleanValue();
+	}
+
+	private void aeroStartUnderWaterConversion(int ticks) {
+		this.aeroConversionTime = ticks;
+		this.getDataManager().set(AERO_DROWNED_CONVERSION, Boolean.TRUE);
+	}
+
+	public void onUpdate() {
+		// 1.20's Zombie.tick: 30 seconds with its eyes under water starts it turning (15 seconds more)
+		if (!this.world.isRemote && this.isEntityAlive() && !this.isAIDisabled()) {
+			if (this.aeroIsUnderWaterConverting()) {
+				--this.aeroConversionTime;
+
+				if (this.aeroConversionTime < 0) {
+					this.aeroDoUnderWaterConversion();
+				}
+			} else if (this.aeroConvertsInWater()) {
+				if (this.isInsideOfMaterial(net.minecraft.block.material.Material.WATER)) {
+					++this.aeroInWaterTime;
+
+					if (this.aeroInWaterTime >= 600) {
+						this.aeroStartUnderWaterConversion(300);
+					}
+				} else {
+					this.aeroInWaterTime = -1;
+				}
+			}
+		}
+
+		super.onUpdate();
+	}
+
+	/** A zombie becomes a drowned, a husk a zombie (keeping its equipment, name and so on). */
+	protected void aeroDoUnderWaterConversion() {
+		EntityZombie into = this instanceof EntityHusk ? new EntityZombie(this.world) : new EntityDrowned(this.world);
+		into.copyLocationAndAnglesFrom(this);
+		into.setChild(this.isChild());
+		into.setNoAI(this.isAIDisabled());
+
+		if (this.hasCustomName()) {
+			into.setCustomNameTag(this.getCustomNameTag());
+			into.setAlwaysRenderNameTag(this.getAlwaysRenderNameTag());
+		}
+
+		if (this.isNoDespawnRequired()) {
+			into.enablePersistence();
+		}
+
+		into.setEntityInvulnerable(this.func_190530_aW());
+		into.setCanPickUpLoot(this.canPickUpLoot());
+
+		for (EntityEquipmentSlot slot : EntityEquipmentSlot.values()) {
+			ItemStack st = this.getItemStackFromSlot(slot);
+
+			if (!st.func_190926_b()) {
+				into.setItemStackToSlot(slot, st.copy());
+				float chance = slot.getSlotType() == EntityEquipmentSlot.Type.HAND
+						? this.inventoryHandsDropChances[slot.getIndex()]
+						: this.inventoryArmorDropChances[slot.getIndex()];
+				into.setDropChance(slot, chance);
+			}
+		}
+
+		this.world.removeEntity(this);
+		this.world.spawnEntityInWorld(into);
+
+		if (!this.isSilent()) {
+			this.world.playSound((EntityPlayer) null, into.posX, into.posY, into.posZ,
+					this instanceof EntityHusk ? net.minecraft.init.AeroSounds.HUSK_CONVERTED_TO_ZOMBIE
+							: net.minecraft.init.AeroSounds.ZOMBIE_CONVERTED_TO_DROWNED,
+					this.getSoundCategory(), 2.0F, (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 1.0F);
+		}
 	}
 
 	public void setArmsRaised(boolean armsRaised) {
@@ -361,6 +455,8 @@ public class EntityZombie extends EntityMob {
 		}
 
 		compound.setBoolean("CanBreakDoors", this.isBreakDoorsTaskSet());
+		compound.setInteger("InWaterTime", this.isInWater() ? this.aeroInWaterTime : -1);
+		compound.setInteger("DrownedConversionTime", this.aeroIsUnderWaterConverting() ? this.aeroConversionTime : -1);
 	}
 
 	/**
@@ -374,6 +470,11 @@ public class EntityZombie extends EntityMob {
 		}
 
 		this.setBreakDoorsAItask(compound.getBoolean("CanBreakDoors"));
+		this.aeroInWaterTime = compound.getInteger("InWaterTime");
+
+		if (compound.hasKey("DrownedConversionTime", 99) && compound.getInteger("DrownedConversionTime") > -1) {
+			this.aeroStartUnderWaterConversion(compound.getInteger("DrownedConversionTime"));
+		}
 	}
 
 	/**
@@ -395,6 +496,7 @@ public class EntityZombie extends EntityMob {
 			entityzombievillager.onInitialSpawn(this.world.getDifficultyForLocation(new BlockPos(entityzombievillager)),
 					new EntityZombie.GroupData(false));
 			entityzombievillager.func_190733_a(entityvillager.getProfession());
+			entityzombievillager.aeroSetVillagerData(entityvillager.aeroVillagerData()); // (1.20 keeps its job, trades and type)
 			entityzombievillager.setChild(entityvillager.isChild());
 			entityzombievillager.setNoAI(entityvillager.isAIDisabled());
 

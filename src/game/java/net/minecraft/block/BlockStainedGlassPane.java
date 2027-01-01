@@ -114,7 +114,7 @@ public class BlockStainedGlassPane extends BlockPane {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { NORTH, EAST, WEST, SOUTH, COLOR });
+		return AeroWaterlogging.container(this, NORTH, EAST, WEST, SOUTH, COLOR);
 	}
 
 	/**

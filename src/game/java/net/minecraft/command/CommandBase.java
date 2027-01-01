@@ -202,6 +202,10 @@ public abstract class CommandBase implements ICommand {
 	public static EntityPlayerMP getCommandSenderAsPlayer(ICommandSender sender) throws PlayerNotFoundException {
 		if (sender instanceof EntityPlayerMP) {
 			return (EntityPlayerMP) sender;
+		} else if (sender.getCommandSenderEntity() instanceof EntityPlayerMP) {
+			// Aero Client (1.13's CommandSourceStack.getPlayerOrException): a command run as a player, such as
+			// "/execute as @p run gamemode creative", is that player's
+			return (EntityPlayerMP) sender.getCommandSenderEntity();
 		} else {
 			throw new PlayerNotFoundException("commands.generic.player.unspecified");
 		}

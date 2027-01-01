@@ -1,25 +1,33 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:totem_of_undying"
-        },
-        "title": {
-            "translate": "advancements.adventure.totem_of_undying.title"
-        },
-        "description": {
-            "translate": "advancements.adventure.totem_of_undying.description"
-        },
-        "frame": "goal"
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.totem_of_undying.description"
     },
-    "parent": "adventure/kill_a_mob",
-    "criteria": {
-        "used_totem": {
-            "trigger": "minecraft:used_totem",
-            "conditions": {
-                "item": {
-                    "item": "minecraft:totem_of_undying"
-                }
-            }
-        }
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:totem_of_undying"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.totem_of_undying.title"
     }
+  },
+  "parent": "minecraft:adventure/kill_a_mob",
+  "criteria": {
+    "used_totem": {
+      "trigger": "minecraft:used_totem",
+      "conditions": {
+        "item": {
+          "item": "minecraft:totem_of_undying"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "used_totem"
+    ]
+  ]
 }

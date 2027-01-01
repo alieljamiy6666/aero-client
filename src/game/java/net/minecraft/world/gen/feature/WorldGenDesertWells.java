@@ -81,6 +81,8 @@ public class WorldGenDesertWells extends WorldGenerator {
 				worldIn.setBlockState(position.add(1, k1, 1), this.sandstone, 2);
 			}
 
+			// Aero Client (Minecraft 1.20): suspicious sand under the well
+			AeroArchaeology.desertWell(worldIn, position);
 			return true;
 		}
 	}

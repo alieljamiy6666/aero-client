@@ -1,0 +1,29 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        [
+            {
+                "item": "minecraft:crimson_stem",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_crimson_stem",
+                "data": 0
+            },
+            {
+                "item": "minecraft:crimson_hyphae",
+                "data": 0
+            },
+            {
+                "item": "minecraft:stripped_crimson_hyphae",
+                "data": 0
+            }
+        ]
+    ],
+    "result": {
+        "item": "minecraft:crimson_planks",
+        "count": 4,
+        "data": 0
+    },
+    "group": "planks"
+}

@@ -1,0 +1,23 @@
+{
+    "type": "crafting_shaped",
+    "pattern": [
+        "NNN",
+        "NTN",
+        "NNN"
+    ],
+    "key": {
+        "N": {
+            "item": "minecraft:iron_nugget",
+            "data": 0
+        },
+        "T": {
+            "item": "minecraft:torch",
+            "data": 0
+        }
+    },
+    "result": {
+        "item": "minecraft:lantern",
+        "count": 1,
+        "data": 0
+    }
+}

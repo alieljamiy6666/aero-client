@@ -1,0 +1,16 @@
+{
+    "variants": {
+        "axis=x": {
+            "model": "spruce_wood"
+        },
+        "axis=y": {
+            "model": "spruce_wood"
+        },
+        "axis=z": {
+            "model": "spruce_wood"
+        },
+        "axis=none": {
+            "model": "spruce_wood"
+        }
+    }
+}

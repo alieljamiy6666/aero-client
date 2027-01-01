@@ -1,134 +1,75 @@
 {
     "parent": "block/block",
     "textures": {
-        "particle": "blocks/wool_colored_magenta",
-        "wool": "blocks/wool_colored_magenta"
+        "particle": "blocks/cushion_magenta",
+        "pad": "blocks/cushion_magenta"
     },
     "elements": [
         {
             "from": [
-                1,
                 0,
-                1
+                0,
+                0
             ],
             "to": [
-                15,
+                16,
                 4,
-                15
+                16
             ],
             "faces": {
                 "up": {
-                    "texture": "#wool",
+                    "texture": "#pad",
                     "uv": [
-                        1,
-                        1,
-                        15,
-                        15
+                        4,
+                        0,
+                        8,
+                        4
                     ]
                 },
                 "down": {
-                    "texture": "#wool",
+                    "texture": "#pad",
                     "uv": [
-                        1,
-                        1,
-                        15,
-                        15
+                        8,
+                        0,
+                        12,
+                        4
                     ],
                     "cullface": "down"
                 },
                 "north": {
-                    "texture": "#wool",
+                    "texture": "#pad",
                     "uv": [
-                        1,
-                        12,
-                        15,
-                        16
+                        4,
+                        4,
+                        8,
+                        5
                     ]
                 },
                 "south": {
-                    "texture": "#wool",
+                    "texture": "#pad",
                     "uv": [
-                        1,
                         12,
-                        15,
-                        16
-                    ]
-                },
-                "east": {
-                    "texture": "#wool",
-                    "uv": [
-                        1,
-                        12,
-                        15,
-                        16
+                        4,
+                        16,
+                        5
                     ]
                 },
                 "west": {
-                    "texture": "#wool",
+                    "texture": "#pad",
                     "uv": [
-                        1,
-                        12,
-                        15,
-                        16
-                    ]
-                }
-            }
-        },
-        {
-            "from": [
-                3,
-                4,
-                3
-            ],
-            "to": [
-                13,
-                5,
-                13
-            ],
-            "faces": {
-                "up": {
-                    "texture": "#wool",
-                    "uv": [
-                        3,
-                        3,
-                        13,
-                        13
-                    ]
-                },
-                "north": {
-                    "texture": "#wool",
-                    "uv": [
-                        3,
-                        11,
-                        13,
-                        12
-                    ]
-                },
-                "south": {
-                    "texture": "#wool",
-                    "uv": [
-                        3,
-                        11,
-                        13,
-                        12
+                        0,
+                        4,
+                        4,
+                        5
                     ]
                 },
                 "east": {
-                    "texture": "#wool",
+                    "texture": "#pad",
                     "uv": [
-                        3,
-                        11,
-                        13,
-                        12
-                    ]
-                },
-                "west": {
-                    "texture": "#wool",
-                    "uv": [
-                        3,
-                        11,
-                        13,
-                        12
+                        8,
+                        4,
+                        12,
+                        5
                     ]
                 }
             }

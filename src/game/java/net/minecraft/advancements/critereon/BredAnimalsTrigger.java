@@ -60,6 +60,16 @@ public class BredAnimalsTrigger implements ICriterionTrigger<BredAnimalsTrigger.
 		return new BredAnimalsTrigger.Instance(entitypredicate, entitypredicate1, entitypredicate2);
 	}
 
+	/** Aero Client (Minecraft 1.20): for animals that aren't EntityAnimals here (hoglins). */
+	public void aeroTrigger(EntityPlayerMP player, net.minecraft.entity.Entity parent, net.minecraft.entity.Entity partner,
+			net.minecraft.entity.Entity child) {
+		BredAnimalsTrigger.Listeners l = this.field_192172_b.get(player.func_192039_O());
+
+		if (l != null) {
+			l.func_192342_a(player, parent, partner, child);
+		}
+	}
+
 	public void func_192168_a(EntityPlayerMP p_192168_1_, EntityAnimal p_192168_2_, EntityAnimal p_192168_3_,
 			EntityAgeable p_192168_4_) {
 		BredAnimalsTrigger.Listeners bredanimalstrigger$listeners = this.field_192172_b
@@ -82,8 +92,8 @@ public class BredAnimalsTrigger implements ICriterionTrigger<BredAnimalsTrigger.
 			this.field_192249_c = p_i47408_3_;
 		}
 
-		public boolean func_192246_a(EntityPlayerMP p_192246_1_, EntityAnimal p_192246_2_, EntityAnimal p_192246_3_,
-				EntityAgeable p_192246_4_) {
+		public boolean func_192246_a(EntityPlayerMP p_192246_1_, net.minecraft.entity.Entity p_192246_2_, net.minecraft.entity.Entity p_192246_3_,
+				net.minecraft.entity.Entity p_192246_4_) {
 			if (!this.field_192249_c.func_192482_a(p_192246_1_, p_192246_4_)) {
 				return false;
 			} else {
@@ -115,8 +125,8 @@ public class BredAnimalsTrigger implements ICriterionTrigger<BredAnimalsTrigger.
 			this.field_192345_b.remove(p_192340_1_);
 		}
 
-		public void func_192342_a(EntityPlayerMP p_192342_1_, EntityAnimal p_192342_2_, EntityAnimal p_192342_3_,
-				EntityAgeable p_192342_4_) {
+		public void func_192342_a(EntityPlayerMP p_192342_1_, net.minecraft.entity.Entity p_192342_2_, net.minecraft.entity.Entity p_192342_3_,
+				net.minecraft.entity.Entity p_192342_4_) {
 			List<ICriterionTrigger.Listener<BredAnimalsTrigger.Instance>> list = null;
 
 			for (ICriterionTrigger.Listener<BredAnimalsTrigger.Instance> listener : this.field_192345_b) {

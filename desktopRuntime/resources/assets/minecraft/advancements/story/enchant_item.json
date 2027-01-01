@@ -1,19 +1,28 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:enchanted_book"
-        },
-        "title": {
-            "translate": "advancements.story.enchant_item.title"
-        },
-        "description": {
-            "translate": "advancements.story.enchant_item.description"
-        }
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.story.enchant_item.description"
     },
-    "parent": "minecraft:story/mine_diamond",
-    "criteria": {
-        "enchanted_item": {
-            "trigger": "minecraft:enchanted_item"
-        }
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:enchanted_book"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.story.enchant_item.title"
     }
+  },
+  "parent": "minecraft:story/mine_diamond",
+  "criteria": {
+    "enchanted_item": {
+      "trigger": "minecraft:enchanted_item"
+    }
+  },
+  "requirements": [
+    [
+      "enchanted_item"
+    ]
+  ]
 }

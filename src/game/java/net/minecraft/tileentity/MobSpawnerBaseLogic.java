@@ -144,7 +144,16 @@ public abstract class MobSpawnerBaseLogic {
 					entity.setLocationAndAngles(entity.posX, entity.posY, entity.posZ, world.rand.nextFloat() * 360.0F,
 							0.0F);
 
-					if (entityliving == null || entityliving.getCanSpawnHere() && entityliving.isNotColliding()) {
+					net.minecraft.entity.monster.EntityMob.aeroFromSpawner = true;
+					boolean aeroCanSpawn;
+
+					try {
+						aeroCanSpawn = entityliving == null || entityliving.getCanSpawnHere() && entityliving.isNotColliding();
+					} finally {
+						net.minecraft.entity.monster.EntityMob.aeroFromSpawner = false;
+					}
+
+					if (aeroCanSpawn) {
 						if (this.randomEntity.getNbt().getSize() == 1 && this.randomEntity.getNbt().hasKey("id", 8)
 								&& entity instanceof EntityLiving) {
 							((EntityLiving) entity).onInitialSpawn(world.getDifficultyForLocation(new BlockPos(entity)),

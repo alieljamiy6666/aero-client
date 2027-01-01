@@ -142,6 +142,9 @@ public class StatList {
 			new TextComponentTranslation("stat.sleepInBed", new Object[0]))).registerStat();
 	public static final StatBase field_191272_ae = (new StatBasic("stat.shulkerBoxOpened",
 			new TextComponentTranslation("stat.shulkerBoxOpened", new Object[0]))).registerStat();
+	/** Aero Client (Minecraft 1.20): dyed shulker boxes washed in a cauldron. */
+	public static final StatBase AERO_SHULKER_BOX_CLEANED = (new StatBasic("stat.cleanShulkerBox",
+			new TextComponentTranslation("stat.cleanShulkerBox", new Object[0]))).registerStat();
 	private static final StatBase[] BLOCKS_STATS = new StatBase[4096];
 	private static final StatBase[] CRAFTS_STATS = new StatBase[32000];
 	private static final StatBase[] OBJECT_USE_STATS = new StatBase[32000];

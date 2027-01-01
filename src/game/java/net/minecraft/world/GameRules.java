@@ -32,6 +32,30 @@ public class GameRules {
 		this.addGameRule("maxCommandChainLength", "65536", GameRules.ValueType.NUMERICAL_VALUE);
 		this.addGameRule("announceAdvancements", "true", GameRules.ValueType.BOOLEAN_VALUE);
 		this.addGameRule("gameLoopFunction", "-", GameRules.ValueType.FUNCTION);
+		// Aero Client (Minecraft 1.20)
+		this.addGameRule("doInsomnia", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("doPatrolSpawning", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("disableRaids", "false", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("doWardenSpawning", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("doTraderSpawning", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		// Aero Client (Minecraft 1.20 batch 16): the rest of 1.20's game rules, with its defaults
+		this.addGameRule("blockExplosionDropDecay", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("commandModificationBlockLimit", "32768", GameRules.ValueType.NUMERICAL_VALUE);
+		this.addGameRule("doImmediateRespawn", "false", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("doVinesSpread", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("drowningDamage", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("fallDamage", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("fireDamage", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("forgiveDeadPlayers", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("freezeDamage", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("globalSoundEvents", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("lavaSourceConversion", "false", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("mobExplosionDropDecay", "true", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("playersSleepingPercentage", "100", GameRules.ValueType.NUMERICAL_VALUE);
+		this.addGameRule("snowAccumulationHeight", "1", GameRules.ValueType.NUMERICAL_VALUE);
+		this.addGameRule("tntExplosionDropDecay", "false", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("universalAnger", "false", GameRules.ValueType.BOOLEAN_VALUE);
+		this.addGameRule("waterSourceConversion", "true", GameRules.ValueType.BOOLEAN_VALUE);
 	}
 
 	public void addGameRule(String key, String value, GameRules.ValueType type) {

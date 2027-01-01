@@ -26,4 +26,13 @@ public class RenderZombie extends RenderBiped<EntityZombie> {
 	protected ResourceLocation getEntityTexture(EntityZombie entity) {
 		return ZOMBIE_TEXTURES;
 	}
+
+	/** Aero Client (Minecraft 1.20): shaking while it turns into a drowned under water. */
+	protected void rotateCorpse(EntityZombie entity, float ageInTicks, float rotationYaw, float partialTicks) {
+		if (entity.aeroIsUnderWaterConverting()) {
+			rotationYaw += (float) (Math.cos((double) entity.ticksExisted * 3.25D) * Math.PI * 0.25D);
+		}
+
+		super.rotateCorpse(entity, ageInTicks, rotationYaw, partialTicks);
+	}
 }

@@ -474,6 +474,11 @@ public class EntityFishHook extends Entity {
 					if (item == Items.FISH || item == Items.COOKED_FISH) {
 						this.angler.addStat(StatList.FISH_CAUGHT, 1);
 					}
+
+					// Aero Client (Minecraft 1.20): fishing_rod_hooked, for its advancements
+					if (item == Items.FISH) {
+						net.minecraft.advancements.critereon.AeroEventTrigger.fire(this.angler, "fished:" + new String[] { "cod", "salmon", "tropical_fish", "pufferfish" }[Math.min(3, itemstack.getMetadata())]);
+					}
 				}
 
 				i = 1;

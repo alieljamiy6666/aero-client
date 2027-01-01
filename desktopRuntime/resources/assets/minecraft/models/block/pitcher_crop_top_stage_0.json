@@ -1,0 +1,31 @@
+{
+    "ambientocclusion": false,
+    "textures": {
+        "particle": "blocks/pitcher_crop_top"
+    },
+    "elements": [
+        {
+            "from": [
+                8,
+                8,
+                8
+            ],
+            "to": [
+                8,
+                8,
+                8
+            ],
+            "faces": {
+                "up": {
+                    "uv": [
+                        0,
+                        0,
+                        0,
+                        0
+                    ],
+                    "texture": "#particle"
+                }
+            }
+        }
+    ]
+}

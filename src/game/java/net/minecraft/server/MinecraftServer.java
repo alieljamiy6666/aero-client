@@ -304,6 +304,7 @@ public abstract class MinecraftServer implements ICommandSender {
 	 */
 	public void stopServer() {
 		LOG.info("Stopping server");
+		net.minecraft.world.storage.AeroDataPacks.unload(); // Aero Client (batch 18)
 
 		if (this.playerList != null) {
 			LOG.info("Saving players");
@@ -409,6 +410,8 @@ public abstract class MinecraftServer implements ICommandSender {
 		EaglerIntegratedServerWorker.tick();
 		this.playerList.onTick();
 		this.func_193030_aL().update();
+		// Aero Client (Minecraft 1.20 batch 17): /schedule, /bossbar and /forceload
+		net.minecraft.command.AeroCommandData.get(this).tick(this);
 
 		for (int k = 0; k < this.tickables.size(); ++k) {
 			((ITickable) this.tickables.get(k)).update();
@@ -874,6 +877,13 @@ public abstract class MinecraftServer implements ICommandSender {
 	}
 
 	public void func_193031_aM() {
+		// Aero Client (Minecraft 1.20 batch 18): /reload reads the world's data packs again
+		net.minecraft.world.storage.AeroDataPacks packs = net.minecraft.world.storage.AeroDataPacks.current();
+
+		if (packs != null) {
+			packs.reload();
+		}
+
 		this.getPlayerList().saveAllPlayerData();
 		this.worldServers[0].getLootTableManager().reloadLootTables();
 		this.func_191949_aK().func_192779_a();

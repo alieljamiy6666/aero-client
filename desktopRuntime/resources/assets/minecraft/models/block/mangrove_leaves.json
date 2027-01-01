@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/leaves",
+    "textures": {
+        "all": "blocks/mangrove_leaves"
+    }
+}

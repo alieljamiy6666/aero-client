@@ -47,6 +47,11 @@ public class ItemRecord extends Item {
 				playerIn.playEvent((EntityPlayer) null, 1010, worldIn, Item.getIdFromItem(this));
 				itemstack.func_190918_g(1);
 				stack.addStat(StatList.RECORD_PLAYED);
+
+				// Aero Client (Minecraft 1.20): Sound of Music, a disc in a jukebox in a meadow
+				if (playerIn.getBiome(worldIn) == net.minecraft.world.biome.AeroBiomes16.MEADOW) {
+					net.minecraft.advancements.critereon.AeroEventTrigger.fire(stack, "adventure/play_jukebox_in_meadows");
+				}
 			}
 
 			return EnumActionResult.SUCCESS;

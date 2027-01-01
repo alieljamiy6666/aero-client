@@ -26,6 +26,9 @@ public class RenderItemFrame extends Render<EntityItemFrame> {
 	private final Minecraft mc = Minecraft.getMinecraft();
 	private final ModelResourceLocation itemFrameModel = new ModelResourceLocation("item_frame", "normal");
 	private final ModelResourceLocation mapModel = new ModelResourceLocation("item_frame", "map");
+	/** Aero Client (Minecraft 1.20): the glow item frame's models. */
+	private final ModelResourceLocation glowFrameModel = new ModelResourceLocation("glow_item_frame", "normal");
+	private final ModelResourceLocation glowMapModel = new ModelResourceLocation("glow_item_frame", "map");
 	private final RenderItem itemRenderer;
 
 	public RenderItemFrame(RenderManager renderManagerIn, RenderItem itemRendererIn) {
@@ -49,10 +52,12 @@ public class RenderItemFrame extends Render<EntityItemFrame> {
 		ModelManager modelmanager = blockrendererdispatcher.getBlockModelShapes().getModelManager();
 		IBakedModel ibakedmodel;
 
+		boolean glow = entity instanceof net.minecraft.entity.item.EntityGlowItemFrame;
+
 		if (entity.getDisplayedItem().getItem() == Items.FILLED_MAP) {
-			ibakedmodel = modelmanager.getModel(this.mapModel);
+			ibakedmodel = modelmanager.getModel(glow ? this.glowMapModel : this.mapModel);
 		} else {
-			ibakedmodel = modelmanager.getModel(this.itemFrameModel);
+			ibakedmodel = modelmanager.getModel(glow ? this.glowFrameModel : this.itemFrameModel);
 		}
 
 		GlStateManager.pushMatrix();
@@ -97,6 +102,12 @@ public class RenderItemFrame extends Render<EntityItemFrame> {
 			boolean flag = itemstack.getItem() == Items.FILLED_MAP;
 			int i = flag ? itemFrame.getRotation() % 4 * 2 : itemFrame.getRotation();
 			GlStateManager.rotate((float) i * 360.0F / 8.0F, 0.0F, 0.0F, 1.0F);
+
+			// Aero Client (1.20): a glow item frame shows its item at full brightness
+			if (itemFrame instanceof net.minecraft.entity.item.EntityGlowItemFrame) {
+				net.minecraft.client.renderer.OpenGlHelper.setLightmapTextureCoords(
+						net.minecraft.client.renderer.OpenGlHelper.lightmapTexUnit, 210.0F, 240.0F);
+			}
 
 			if (flag) {
 				this.renderManager.renderEngine.bindTexture(MAP_BACKGROUND_TEXTURES);

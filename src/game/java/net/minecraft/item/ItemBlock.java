@@ -38,10 +38,21 @@ public class ItemBlock extends Item {
 		IBlockState iblockstate = playerIn.getBlockState(worldIn);
 		Block block = iblockstate.getBlock();
 
+		if (this.block instanceof net.minecraft.block.BlockJigsaw && !stack.canUseCommandBlock()) {
+			// Aero Client (1.20's GameMasterBlockItem): only an operator in Creative places a jigsaw block
+			return EnumActionResult.FAIL;
+		}
+
 		if (!block.isReplaceable(playerIn, worldIn)) {
 			worldIn = worldIn.offset(hand);
 		}
 
+		return this.aeroPlaceAt(stack, playerIn, worldIn, pos, hand, facing, hitX, hitY);
+	}
+
+	/** Aero Client: {@link #onItemUse}'s placing, right at {@code worldIn} (scaffolding chooses its own spot). */
+	protected EnumActionResult aeroPlaceAt(EntityPlayer stack, World playerIn, BlockPos worldIn, EnumHand pos,
+			EnumFacing hand, float facing, float hitX, float hitY) {
 		ItemStack itemstack = stack.getHeldItem(pos);
 
 		if (!itemstack.func_190926_b() && stack.canPlayerEdit(worldIn, hand, itemstack)

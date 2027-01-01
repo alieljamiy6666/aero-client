@@ -15,7 +15,7 @@ public class GuiKeyBindingList extends GuiListExtended {
 	private int maxListLabelWidth;
 
 	public GuiKeyBindingList(GuiControls controls, Minecraft mcIn) {
-		super(mcIn, controls.width + 45, controls.height, 63, controls.height - 32, 20);
+		super(mcIn, controls.width + 45, controls.height, GuiControls.aeroListTop(), controls.height - 32, 20);
 		this.controlsScreen = controls;
 		this.mc = mcIn;
 		KeyBinding[] akeybinding = (KeyBinding[]) ArrayUtils.clone(mcIn.gameSettings.keyBindings);

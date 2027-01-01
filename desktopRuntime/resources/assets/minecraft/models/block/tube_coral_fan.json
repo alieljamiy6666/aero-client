@@ -1,0 +1,6 @@
+{
+    "parent": "block/aero_modern/coral_fan",
+    "textures": {
+        "fan": "blocks/tube_coral_fan"
+    }
+}

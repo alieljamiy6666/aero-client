@@ -1,0 +1,289 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.salvage_sherd.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:brush",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.salvage_sherd.title"
+    }
+  },
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "desert_pyramid": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "loot:archaeology/desert_pyramid"
+      }
+    },
+    "desert_well": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "loot:archaeology/desert_well"
+      }
+    },
+    "has_sherd": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:angler_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:archer_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:arms_up_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:blade_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#4": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:brewer_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#5": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:burn_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#6": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:danger_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#7": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:explorer_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#8": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:friend_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#9": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:heart_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#10": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:heartbreak_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#11": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:howl_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#12": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:miner_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#13": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:mourner_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#14": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:plenty_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#15": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:prize_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#16": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:sheaf_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#17": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:shelter_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#18": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:skull_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "has_sherd#19": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:snort_pottery_sherd"
+          }
+        ]
+      }
+    },
+    "ocean_ruin_cold": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "loot:archaeology/ocean_ruin_cold"
+      }
+    },
+    "ocean_ruin_warm": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "loot:archaeology/ocean_ruin_warm"
+      }
+    },
+    "trail_ruins_common": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "loot:archaeology/trail_ruins_common"
+      }
+    },
+    "trail_ruins_rare": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "loot:archaeology/trail_ruins_rare"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "desert_pyramid",
+      "desert_well",
+      "ocean_ruin_cold",
+      "ocean_ruin_warm",
+      "trail_ruins_rare",
+      "trail_ruins_common"
+    ],
+    [
+      "has_sherd",
+      "has_sherd#1",
+      "has_sherd#2",
+      "has_sherd#3",
+      "has_sherd#4",
+      "has_sherd#5",
+      "has_sherd#6",
+      "has_sherd#7",
+      "has_sherd#8",
+      "has_sherd#9",
+      "has_sherd#10",
+      "has_sherd#11",
+      "has_sherd#12",
+      "has_sherd#13",
+      "has_sherd#14",
+      "has_sherd#15",
+      "has_sherd#16",
+      "has_sherd#17",
+      "has_sherd#18",
+      "has_sherd#19"
+    ]
+  ]
+}

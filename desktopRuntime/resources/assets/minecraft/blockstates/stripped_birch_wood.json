@@ -1,0 +1,16 @@
+{
+    "variants": {
+        "axis=x": {
+            "model": "stripped_birch_wood"
+        },
+        "axis=y": {
+            "model": "stripped_birch_wood"
+        },
+        "axis=z": {
+            "model": "stripped_birch_wood"
+        },
+        "axis=none": {
+            "model": "stripped_birch_wood"
+        }
+    }
+}

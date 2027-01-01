@@ -79,7 +79,7 @@ public class EntityPigZombie extends EntityZombie {
 		}
 
 		if (this.randomSoundDelay > 0 && --this.randomSoundDelay == 0) {
-			this.playSound(SoundEvents.ENTITY_ZOMBIE_PIG_ANGRY, this.getSoundVolume() * 2.0F,
+			this.playSound(net.minecraft.init.AeroSounds.ZOMBIFIED_PIGLIN_ANGRY, this.getSoundVolume() * 2.0F,
 					((this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F + 1.0F) * 1.8F);
 		}
 
@@ -182,16 +182,30 @@ public class EntityPigZombie extends EntityZombie {
 		return this.angerLevel > 0;
 	}
 
+	/** Aero Client (Minecraft 1.20): for AeroNeutralMobs. */
+	public boolean aeroIsAngry() {
+		return this.angerLevel > 0;
+	}
+
+	public boolean aeroIsAngryAt(EntityPlayer player) {
+		return this.angerLevel > 0 && player.getUniqueID().equals(this.angerTargetUUID);
+	}
+
+	public void aeroForgive() {
+		this.angerLevel = 0;
+		this.angerTargetUUID = null;
+	}
+
 	protected SoundEvent getAmbientSound() {
-		return SoundEvents.ENTITY_ZOMBIE_PIG_AMBIENT;
+		return net.minecraft.init.AeroSounds.ZOMBIFIED_PIGLIN_AMBIENT;
 	}
 
 	protected SoundEvent getHurtSound(DamageSource p_184601_1_) {
-		return SoundEvents.ENTITY_ZOMBIE_PIG_HURT;
+		return net.minecraft.init.AeroSounds.ZOMBIFIED_PIGLIN_HURT;
 	}
 
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.ENTITY_ZOMBIE_PIG_DEATH;
+		return net.minecraft.init.AeroSounds.ZOMBIFIED_PIGLIN_DEATH;
 	}
 
 	@Nullable
@@ -237,8 +251,30 @@ public class EntityPigZombie extends EntityZombie {
 			super(p_i45829_1_, EntityPlayer.class, true);
 		}
 
+		/**
+		 * Aero Client (Minecraft 1.20): angry zombified piglins go after the
+		 * player they're angry at, or (universalAnger game rule) the nearest.
+		 */
 		public boolean shouldExecute() {
-			return ((EntityPigZombie) this.taskOwner).isAngry() && super.shouldExecute();
+			EntityPigZombie z = (EntityPigZombie) this.taskOwner;
+
+			if (!z.isAngry()) {
+				return false;
+			}
+
+			if (z.world.getGameRules().getBoolean("universalAnger")) {
+				return super.shouldExecute();
+			}
+
+			EntityPlayer p = z.angerTargetUUID == null ? null : z.world.getPlayerEntityByUUID(z.angerTargetUUID);
+
+			if (p == null || z.getDistanceSqToEntity(p) > this.getTargetDistance() * this.getTargetDistance()
+					|| !this.isSuitableTarget(p, false)) {
+				return false;
+			}
+
+			this.targetEntity = p;
+			return true;
 		}
 	}
 }

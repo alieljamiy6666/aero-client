@@ -13,6 +13,11 @@ public class ItemAppleGold extends ItemFood {
 		this.setHasSubtypes(true);
 	}
 
+	/** Aero Client (Minecraft 1.20): the enchanted golden apple has its own name. */
+	public String getUnlocalizedName(ItemStack stack) {
+		return stack.getMetadata() > 0 ? "item.appleGoldEnchanted" : super.getUnlocalizedName(stack);
+	}
+
 	public boolean hasEffect(ItemStack stack) {
 		return super.hasEffect(stack) || stack.getMetadata() > 0;
 	}

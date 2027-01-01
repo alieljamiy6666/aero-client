@@ -368,6 +368,6 @@ public class BlockRailPowered extends BlockRailBase {
 	}
 
 	protected BlockStateContainer createBlockState() {
-		return new BlockStateContainer(this, new IProperty[] { SHAPE, POWERED });
+		return AeroWaterlogging.container(this, SHAPE, POWERED);
 	}
 }

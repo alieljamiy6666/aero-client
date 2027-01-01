@@ -565,6 +565,15 @@ public class SoundEvent {
 		registerSound("ui.toast.challenge_complete");
 		registerSound("weather.rain");
 		registerSound("weather.rain.above");
+		net.minecraft.init.AeroSounds.register(); // Aero Client: 1.20 sounds, after every vanilla one
+	}
+
+	/** Aero Client: registers one more sound event (see {@link net.minecraft.init.AeroSounds}). */
+	public static SoundEvent registerAeroSound(String soundNameIn) {
+		ResourceLocation resourcelocation = new ResourceLocation(soundNameIn);
+		SoundEvent event = new SoundEvent(resourcelocation);
+		REGISTRY.register(soundEventId++, resourcelocation, event);
+		return event;
 	}
 
 	private static void registerSound(String soundNameIn) {

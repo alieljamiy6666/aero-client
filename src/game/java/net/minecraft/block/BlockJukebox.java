@@ -54,9 +54,67 @@ public class BlockJukebox extends BlockContainer {
 		TileEntity tileentity = worldIn.getTileEntity(pos);
 
 		if (tileentity instanceof BlockJukebox.TileEntityJukebox) {
-			((BlockJukebox.TileEntityJukebox) tileentity).setRecord(recordStack.copy());
+			ItemStack one = recordStack.copy();
+			one.func_190920_e(1);
+			((BlockJukebox.TileEntityJukebox) tileentity).setRecord(one);
 			worldIn.setBlockState(pos, state.withProperty(HAS_RECORD, Boolean.valueOf(true)), 2);
+			net.minecraft.entity.passive.EntityAllay.hearJukebox(worldIn, pos, true); // (1.20: allays dance)
+			((BlockJukebox.TileEntityJukebox) tileentity).aeroStartPlaying();
 		}
+	}
+
+	// ---- Aero Client (Minecraft 1.20 batch 17): 1.19.4's jukebox gives a redstone signal of 15 while it plays
+
+	public boolean canProvidePower(IBlockState state) {
+		return true;
+	}
+
+	public int getWeakPower(IBlockState blockState, net.minecraft.world.IBlockAccess blockAccess, BlockPos pos, EnumFacing side) {
+		TileEntity te = blockAccess.getTileEntity(pos);
+		return te instanceof BlockJukebox.TileEntityJukebox && ((BlockJukebox.TileEntityJukebox) te).aeroPlaying ? 15 : 0;
+	}
+
+	/** How long a disc plays, in ticks (1.20's lengths). */
+	public static int aeroLengthTicks(Item disc) {
+		int seconds;
+
+		if (disc == Items.RECORD_13) {
+			seconds = 178;
+		} else if (disc == Items.RECORD_CAT) {
+			seconds = 185;
+		} else if (disc == Items.RECORD_BLOCKS) {
+			seconds = 345;
+		} else if (disc == Items.RECORD_CHIRP) {
+			seconds = 185;
+		} else if (disc == Items.RECORD_FAR) {
+			seconds = 174;
+		} else if (disc == Items.RECORD_MALL) {
+			seconds = 197;
+		} else if (disc == Items.RECORD_MELLOHI) {
+			seconds = 96;
+		} else if (disc == Items.RECORD_STAL) {
+			seconds = 150;
+		} else if (disc == Items.RECORD_STRAD) {
+			seconds = 188;
+		} else if (disc == Items.RECORD_WARD) {
+			seconds = 251;
+		} else if (disc == Items.RECORD_11) {
+			seconds = 71;
+		} else if (disc == Items.RECORD_WAIT) {
+			seconds = 238;
+		} else if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_PIGSTEP) {
+			seconds = 149;
+		} else if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_OTHERSIDE) {
+			seconds = 195;
+		} else if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_5) {
+			seconds = 178;
+		} else if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_RELIC) {
+			seconds = 218;
+		} else {
+			seconds = 180;
+		}
+
+		return seconds * 20;
 	}
 
 	private void dropRecord(World worldIn, BlockPos pos, IBlockState state) {
@@ -71,6 +129,8 @@ public class BlockJukebox extends BlockContainer {
 					worldIn.playEvent(1010, pos, 0);
 					worldIn.playRecord(pos, (SoundEvent) null);
 					blockjukebox$tileentityjukebox.setRecord(ItemStack.field_190927_a);
+					blockjukebox$tileentityjukebox.aeroStopPlaying();
+					net.minecraft.entity.passive.EntityAllay.hearJukebox(worldIn, pos, false);
 					float f = 0.7F;
 					double d0 = (double) (worldIn.rand.nextFloat() * 0.7F) + 0.15000000596046448D;
 					double d1 = (double) (worldIn.rand.nextFloat() * 0.7F) + 0.06000000238418579D + 0.6D;
@@ -122,6 +182,18 @@ public class BlockJukebox extends BlockContainer {
 			ItemStack itemstack = ((BlockJukebox.TileEntityJukebox) tileentity).getRecord();
 
 			if (!itemstack.func_190926_b()) {
+				// Aero Client (1.20): the discs 1.12 doesn't have
+				Item disc = itemstack.getItem();
+
+				if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_PIGSTEP) {
+					return 13;
+				} else if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_OTHERSIDE
+						|| disc == net.minecraft.item.AeroItems.MUSIC_DISC_RELIC) {
+					return 14;
+				} else if (disc == net.minecraft.item.AeroItems.MUSIC_DISC_5) {
+					return 15;
+				}
+
 				return Item.getIdFromItem(itemstack.getItem()) + 1 - Item.getIdFromItem(Items.RECORD_13);
 			}
 		}
@@ -156,8 +228,14 @@ public class BlockJukebox extends BlockContainer {
 		return new BlockStateContainer(this, new IProperty[] { HAS_RECORD });
 	}
 
-	public static class TileEntityJukebox extends TileEntity {
+	/**
+	 * Aero Client (Minecraft 1.20 batch 17): the jukebox plays a disc for as long as the disc lasts (giving a
+	 * redstone signal and note particles meanwhile), and hoppers and droppers can put discs in and take them out.
+	 */
+	public static class TileEntityJukebox extends TileEntity implements net.minecraft.util.ITickable, net.minecraft.inventory.IInventory {
 		private ItemStack record = ItemStack.field_190927_a;
+		public boolean aeroPlaying;
+		private long aeroTickCount, aeroStartTick, aeroSinceEvent;
 
 		public void readFromNBT(NBTTagCompound compound) {
 			super.readFromNBT(compound);
@@ -167,6 +245,10 @@ public class BlockJukebox extends BlockContainer {
 			} else if (compound.getInteger("Record") > 0) {
 				this.setRecord(new ItemStack(Item.getItemById(compound.getInteger("Record"))));
 			}
+
+			this.aeroPlaying = compound.getBoolean("IsPlaying");
+			this.aeroStartTick = compound.getLong("RecordStartTick");
+			this.aeroTickCount = compound.getLong("TickCount");
 		}
 
 		public NBTTagCompound writeToNBT(NBTTagCompound compound) {
@@ -176,7 +258,163 @@ public class BlockJukebox extends BlockContainer {
 				compound.setTag("RecordItem", this.getRecord().writeToNBT(new NBTTagCompound()));
 			}
 
+			compound.setBoolean("IsPlaying", this.aeroPlaying);
+			compound.setLong("RecordStartTick", this.aeroStartTick);
+			compound.setLong("TickCount", this.aeroTickCount);
 			return compound;
+		}
+
+		public void aeroStartPlaying() {
+			this.aeroStartTick = this.aeroTickCount;
+			this.aeroSinceEvent = 20;
+			this.aeroSetPlaying(true);
+		}
+
+		public void aeroStopPlaying() {
+			this.aeroSetPlaying(false);
+		}
+
+		private void aeroSetPlaying(boolean on) {
+			if (this.aeroPlaying != on) {
+				this.aeroPlaying = on;
+				this.markDirty();
+
+				if (this.world != null && !this.world.isRemote) {
+					this.world.notifyNeighborsOfStateChange(this.pos, this.getBlockType(), false);
+				}
+			}
+		}
+
+		/** 1.20's JukeboxBlockEntity.tick: note particles each second while the disc plays, then it stops. */
+		public void update() {
+			if (this.world == null || this.world.isRemote) {
+				return;
+			}
+
+			++this.aeroSinceEvent;
+
+			if (this.aeroPlaying) {
+				if (this.record.func_190926_b()) {
+					this.aeroStopPlaying();
+				} else if (this.aeroTickCount >= this.aeroStartTick + aeroLengthTicks(this.record.getItem()) + 20) {
+					this.aeroStopPlaying();
+					net.minecraft.entity.passive.EntityAllay.hearJukebox(this.world, this.pos, false);
+				} else if (this.aeroSinceEvent >= 20) {
+					this.aeroSinceEvent = 0;
+
+					if (this.world instanceof net.minecraft.world.WorldServer) {
+						float f = (float) this.world.rand.nextInt(4) / 24.0F;
+						((net.minecraft.world.WorldServer) this.world).spawnParticle(net.minecraft.util.EnumParticleTypes.NOTE,
+								(double) this.pos.getX() + 0.5D, (double) this.pos.getY() + 1.2D, (double) this.pos.getZ() + 0.5D, 0,
+								(double) f, 0.0D, 0.0D, 1.0D);
+					}
+				}
+			}
+
+			++this.aeroTickCount;
+		}
+
+		// ---- the disc, for hoppers and droppers (1.19.4)
+
+		public int getSizeInventory() {
+			return 1;
+		}
+
+		public boolean func_191420_l() {
+			return this.record.func_190926_b();
+		}
+
+		public ItemStack getStackInSlot(int index) {
+			return index == 0 ? this.record : ItemStack.field_190927_a;
+		}
+
+		public ItemStack decrStackSize(int index, int count) {
+			return index == 0 && count > 0 ? this.removeStackFromSlot(0) : ItemStack.field_190927_a;
+		}
+
+		public ItemStack removeStackFromSlot(int index) {
+			if (index != 0 || this.record.func_190926_b()) {
+				return ItemStack.field_190927_a;
+			}
+
+			ItemStack r = this.record;
+			this.setRecord(ItemStack.field_190927_a);
+			this.aeroStopPlaying();
+
+			if (this.world != null && !this.world.isRemote) {
+				this.world.playEvent(1010, this.pos, 0);
+				IBlockState state = this.world.getBlockState(this.pos);
+
+				if (state.getBlock() instanceof BlockJukebox) {
+					this.world.setBlockState(this.pos, state.withProperty(HAS_RECORD, Boolean.valueOf(false)), 2);
+				}
+
+				net.minecraft.entity.passive.EntityAllay.hearJukebox(this.world, this.pos, false);
+			}
+
+			return r;
+		}
+
+		public void setInventorySlotContents(int index, ItemStack stack) {
+			if (index != 0) {
+				return;
+			}
+
+			if (stack.func_190926_b()) {
+				this.removeStackFromSlot(0);
+			} else if (stack.getItem() instanceof net.minecraft.item.ItemRecord && this.world != null && !this.world.isRemote) {
+				IBlockState state = this.world.getBlockState(this.pos);
+
+				if (state.getBlock() instanceof BlockJukebox) {
+					((BlockJukebox) state.getBlock()).insertRecord(this.world, this.pos, state, stack);
+					this.world.playEvent((EntityPlayer) null, 1010, this.pos, Item.getIdFromItem(stack.getItem()));
+				}
+			}
+		}
+
+		public int getInventoryStackLimit() {
+			return 1;
+		}
+
+		public boolean isUsableByPlayer(EntityPlayer player) {
+			return false;
+		}
+
+		public void openInventory(EntityPlayer player) {
+		}
+
+		public void closeInventory(EntityPlayer player) {
+		}
+
+		public boolean isItemValidForSlot(int index, ItemStack stack) {
+			return index == 0 && stack.getItem() instanceof net.minecraft.item.ItemRecord && this.record.func_190926_b();
+		}
+
+		public int getField(int id) {
+			return 0;
+		}
+
+		public void setField(int id, int value) {
+		}
+
+		public int getFieldCount() {
+			return 0;
+		}
+
+		public void clear() {
+			this.removeStackFromSlot(0);
+		}
+
+		public String getName() {
+			return "container.jukebox";
+		}
+
+		public boolean hasCustomName() {
+			return false;
+		}
+
+		public net.minecraft.util.text.ITextComponent getDisplayName() {
+			return new net.minecraft.util.text.TextComponentTranslation(this.getName());
 		}
 
 		public ItemStack getRecord() {

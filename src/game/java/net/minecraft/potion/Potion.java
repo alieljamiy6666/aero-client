@@ -370,5 +370,11 @@ public class Potion {
 				(new Potion(true, 12624973)).setPotionName("effect.unluck").setIconIndex(6, 2)
 						.registerPotionAttributeModifier(SharedMonsterAttributes.LUCK,
 								"CC5AF142-2BD2-4215-B636-2605AED11727", -1.0D, 0));
+		net.minecraft.init.AeroPotions.register(); // Aero Client (Minecraft 1.20)
+	}
+
+	/** Aero Client: the 1.20 icon of an effect 1.12 doesn't have, or null. */
+	public static ResourceLocation aeroIconOf(Potion potion) {
+		return potion instanceof PotionAero ? ((PotionAero) potion).aeroIcon : null;
 	}
 }

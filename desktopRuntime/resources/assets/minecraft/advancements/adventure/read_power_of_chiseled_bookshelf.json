@@ -1,0 +1,38 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.read_power_from_chiseled_bookshelf.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:chiseled_bookshelf"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.read_power_from_chiseled_bookshelf.title"
+    }
+  },
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "chiseled_bookshelf": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "adventure/read_power_of_chiseled_bookshelf:chiseled_bookshelf"
+      }
+    },
+    "comparator": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "adventure/read_power_of_chiseled_bookshelf:comparator"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "chiseled_bookshelf",
+      "comparator"
+    ]
+  ]
+}

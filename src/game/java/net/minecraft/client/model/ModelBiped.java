@@ -184,6 +184,31 @@ public class ModelBiped extends ModelBase {
 		case ITEM:
 			this.bipedLeftArm.rotateAngleX = this.bipedLeftArm.rotateAngleX * 0.5F - ((float) Math.PI / 10F);
 			this.bipedLeftArm.rotateAngleY = 0.0F;
+			break;
+
+		case BRUSH:
+			this.bipedLeftArm.rotateAngleX = this.bipedLeftArm.rotateAngleX * 0.5F - ((float) Math.PI / 5F);
+			this.bipedLeftArm.rotateAngleY = 0.0F;
+			break;
+
+		case THROW_SPEAR:
+			this.bipedLeftArm.rotateAngleX = this.bipedLeftArm.rotateAngleX * 0.5F - (float) Math.PI;
+			this.bipedLeftArm.rotateAngleY = 0.0F;
+			break;
+
+		case TOOT_HORN:
+			this.bipedLeftArm.rotateAngleX = MathHelper.clamp(this.bipedHead.rotateAngleX, -1.2F, 1.2F) - 1.4835298F;
+			this.bipedLeftArm.rotateAngleY = this.bipedHead.rotateAngleY + ((float) Math.PI / 6F);
+			break;
+
+		case SPYGLASS:
+			this.bipedLeftArm.rotateAngleX = MathHelper.clamp(
+					this.bipedHead.rotateAngleX - 1.9198622F - (this.isSneak ? 0.2617994F : 0.0F), -2.4F, 3.3F);
+			this.bipedLeftArm.rotateAngleY = this.bipedHead.rotateAngleY + 0.2617994F;
+			break;
+
+		default:
+			break;
 		}
 
 		switch (this.rightArmPose) {
@@ -199,6 +224,31 @@ public class ModelBiped extends ModelBase {
 		case ITEM:
 			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - ((float) Math.PI / 10F);
 			this.bipedRightArm.rotateAngleY = 0.0F;
+			break;
+
+		case BRUSH:
+			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - ((float) Math.PI / 5F);
+			this.bipedRightArm.rotateAngleY = 0.0F;
+			break;
+
+		case THROW_SPEAR:
+			this.bipedRightArm.rotateAngleX = this.bipedRightArm.rotateAngleX * 0.5F - (float) Math.PI;
+			this.bipedRightArm.rotateAngleY = 0.0F;
+			break;
+
+		case TOOT_HORN:
+			this.bipedRightArm.rotateAngleX = MathHelper.clamp(this.bipedHead.rotateAngleX, -1.2F, 1.2F) - 1.4835298F;
+			this.bipedRightArm.rotateAngleY = this.bipedHead.rotateAngleY - ((float) Math.PI / 6F);
+			break;
+
+		case SPYGLASS:
+			this.bipedRightArm.rotateAngleX = MathHelper.clamp(
+					this.bipedHead.rotateAngleX - 1.9198622F - (this.isSneak ? 0.2617994F : 0.0F), -2.4F, 3.3F);
+			this.bipedRightArm.rotateAngleY = this.bipedHead.rotateAngleY - 0.2617994F;
+			break;
+
+		default:
+			break;
 		}
 
 		if (this.swingProgress > 0.0F) {
@@ -266,7 +316,131 @@ public class ModelBiped extends ModelBase {
 			this.bipedLeftArm.rotateAngleX = -((float) Math.PI / 2F) + this.bipedHead.rotateAngleX;
 		}
 
+		// Aero Client (Minecraft 1.20): AnimationUtils.animateCrossbowCharge / animateCrossbowHold
+		if (this.rightArmPose == ModelBiped.ArmPose.CROSSBOW_CHARGE || this.leftArmPose == ModelBiped.ArmPose.CROSSBOW_CHARGE) {
+			this.crossbowCharge(this.rightArmPose == ModelBiped.ArmPose.CROSSBOW_CHARGE, entityIn);
+		} else if (this.rightArmPose == ModelBiped.ArmPose.CROSSBOW_HOLD || this.leftArmPose == ModelBiped.ArmPose.CROSSBOW_HOLD) {
+			this.crossbowHold(this.rightArmPose == ModelBiped.ArmPose.CROSSBOW_HOLD);
+		}
+
+		if (this.aeroSwimAmount > 0.0F) {
+			this.aeroSwim(limbSwing, headPitch, entityIn);
+		}
+
 		copyModelAngles(this.bipedHead, this.bipedHeadwear);
+	}
+
+	/** Aero Client (Minecraft 1.20): how far into the swimming pose, and whether in it (swimming or crawling). */
+	public float aeroSwimAmount;
+	public boolean aeroSwimPose;
+
+	public void setLivingAnimations(EntityLivingBase entitylivingbaseIn, float limbSwing, float limbSwingAmount,
+			float partialTickTime) {
+		super.setLivingAnimations(entitylivingbaseIn, limbSwing, limbSwingAmount, partialTickTime);
+
+		if (entitylivingbaseIn instanceof net.minecraft.entity.player.EntityPlayer) {
+			net.minecraft.entity.player.EntityPlayer p = (net.minecraft.entity.player.EntityPlayer) entitylivingbaseIn;
+			this.aeroSwimAmount = p.aeroGetSwimAmount(partialTickTime);
+			this.aeroSwimPose = p.aeroSwimPose;
+		} else {
+			this.aeroSwimAmount = 0.0F;
+			this.aeroSwimPose = false;
+		}
+	}
+
+	/** 1.20's HumanoidModel.setupAnim with swimAmount: the head tips, the arms do the breaststroke, the legs kick. */
+	private void aeroSwim(float limbSwing, float headPitch, Entity entityIn) {
+		float t = this.aeroSwimAmount;
+		this.bipedHead.rotateAngleX = rotLerpRad(t, this.bipedHead.rotateAngleX,
+				this.aeroSwimPose ? -((float) Math.PI / 4F) : headPitch * 0.017453292F);
+		float cycle = limbSwing % 26.0F;
+		EnumHandSide attackSide = this.getMainHand(entityIn);
+		float r = attackSide == EnumHandSide.RIGHT && this.swingProgress > 0.0F ? 0.0F : t;
+		float l = attackSide == EnumHandSide.LEFT && this.swingProgress > 0.0F ? 0.0F : t;
+		boolean using = entityIn instanceof EntityLivingBase && ((EntityLivingBase) entityIn).isHandActive();
+		float pi = (float) Math.PI;
+
+		if (!using) {
+			if (cycle < 14.0F) {
+				float k = 1.8707964F * armQuad(cycle) / armQuad(14.0F);
+				this.bipedLeftArm.rotateAngleX = rotLerpRad(l, this.bipedLeftArm.rotateAngleX, 0.0F);
+				this.bipedRightArm.rotateAngleX = lerp(r, this.bipedRightArm.rotateAngleX, 0.0F);
+				this.bipedLeftArm.rotateAngleY = rotLerpRad(l, this.bipedLeftArm.rotateAngleY, pi);
+				this.bipedRightArm.rotateAngleY = lerp(r, this.bipedRightArm.rotateAngleY, pi);
+				this.bipedLeftArm.rotateAngleZ = rotLerpRad(l, this.bipedLeftArm.rotateAngleZ, pi + k);
+				this.bipedRightArm.rotateAngleZ = lerp(r, this.bipedRightArm.rotateAngleZ, pi - k);
+			} else if (cycle < 22.0F) {
+				float f = (cycle - 14.0F) / 8.0F;
+				this.bipedLeftArm.rotateAngleX = rotLerpRad(l, this.bipedLeftArm.rotateAngleX, (pi / 2F) * f);
+				this.bipedRightArm.rotateAngleX = lerp(r, this.bipedRightArm.rotateAngleX, (pi / 2F) * f);
+				this.bipedLeftArm.rotateAngleY = rotLerpRad(l, this.bipedLeftArm.rotateAngleY, pi);
+				this.bipedRightArm.rotateAngleY = lerp(r, this.bipedRightArm.rotateAngleY, pi);
+				this.bipedLeftArm.rotateAngleZ = rotLerpRad(l, this.bipedLeftArm.rotateAngleZ, 5.012389F - 1.8707964F * f);
+				this.bipedRightArm.rotateAngleZ = lerp(r, this.bipedRightArm.rotateAngleZ, 1.2707963F + 1.8707964F * f);
+			} else {
+				float f = (cycle - 22.0F) / 4.0F;
+				this.bipedLeftArm.rotateAngleX = rotLerpRad(l, this.bipedLeftArm.rotateAngleX, (pi / 2F) - (pi / 2F) * f);
+				this.bipedRightArm.rotateAngleX = lerp(r, this.bipedRightArm.rotateAngleX, (pi / 2F) - (pi / 2F) * f);
+				this.bipedLeftArm.rotateAngleY = rotLerpRad(l, this.bipedLeftArm.rotateAngleY, pi);
+				this.bipedRightArm.rotateAngleY = lerp(r, this.bipedRightArm.rotateAngleY, pi);
+				this.bipedLeftArm.rotateAngleZ = rotLerpRad(l, this.bipedLeftArm.rotateAngleZ, pi);
+				this.bipedRightArm.rotateAngleZ = lerp(r, this.bipedRightArm.rotateAngleZ, pi);
+			}
+		}
+
+		this.bipedLeftLeg.rotateAngleX = lerp(t, this.bipedLeftLeg.rotateAngleX, 0.3F * MathHelper.cos(limbSwing * 0.33333334F + pi));
+		this.bipedRightLeg.rotateAngleX = lerp(t, this.bipedRightLeg.rotateAngleX, 0.3F * MathHelper.cos(limbSwing * 0.33333334F));
+	}
+
+	private static float armQuad(float f) {
+		return -65.0F * f + f * f;
+	}
+
+	private static float lerp(float t, float a, float b) {
+		return a + t * (b - a);
+	}
+
+	private static float rotLerpRad(float t, float a, float b) {
+		float f = (b - a) % ((float) Math.PI * 2F);
+
+		if (f < -(float) Math.PI) {
+			f += (float) Math.PI * 2F;
+		}
+
+		if (f >= (float) Math.PI) {
+			f -= (float) Math.PI * 2F;
+		}
+
+		return a + t * f;
+	}
+
+	/** 1.20's AnimationUtils.animateCrossbowHold: both arms up, aiming where the head looks. */
+	public void crossbowHold(boolean rightHanded) {
+		ModelRenderer main = rightHanded ? this.bipedRightArm : this.bipedLeftArm;
+		ModelRenderer off = rightHanded ? this.bipedLeftArm : this.bipedRightArm;
+		main.rotateAngleY = (rightHanded ? -0.3F : 0.3F) + this.bipedHead.rotateAngleY;
+		off.rotateAngleY = (rightHanded ? 0.6F : -0.6F) + this.bipedHead.rotateAngleY;
+		main.rotateAngleX = -((float) Math.PI / 2F) + this.bipedHead.rotateAngleX + 0.1F;
+		off.rotateAngleX = -1.5F + this.bipedHead.rotateAngleX;
+	}
+
+	/** 1.20's AnimationUtils.animateCrossbowCharge: the other hand pulls the string back. */
+	public void crossbowCharge(boolean rightHanded, Entity entityIn) {
+		ModelRenderer main = rightHanded ? this.bipedRightArm : this.bipedLeftArm;
+		ModelRenderer off = rightHanded ? this.bipedLeftArm : this.bipedRightArm;
+		main.rotateAngleY = rightHanded ? -0.8F : 0.8F;
+		main.rotateAngleX = -0.97079635F;
+		off.rotateAngleX = main.rotateAngleX;
+		float progress = 0.0F;
+
+		if (entityIn instanceof net.minecraft.entity.EntityLivingBase) {
+			net.minecraft.entity.EntityLivingBase living = (net.minecraft.entity.EntityLivingBase) entityIn;
+			float duration = (float) net.minecraft.item.ItemCrossbow.chargeDuration(living.getActiveItemStack());
+			progress = MathHelper.clamp((float) living.getItemInUseMaxCount(), 0.0F, duration) / duration;
+		}
+
+		off.rotateAngleY = (0.4F + progress * 0.45F) * (float) (rightHanded ? 1 : -1);
+		off.rotateAngleX = off.rotateAngleX + progress * (-((float) Math.PI / 2F) - off.rotateAngleX);
 	}
 
 	public void setModelAttributes(ModelBase model) {
@@ -309,6 +483,18 @@ public class ModelBiped extends ModelBase {
 	}
 
 	public static enum ArmPose {
-		EMPTY, ITEM, BLOCK, BOW_AND_ARROW;
+		EMPTY, ITEM, BLOCK, BOW_AND_ARROW,
+		/** Aero Client (Minecraft 1.20): brushing */
+		BRUSH,
+		/** Aero Client (Minecraft 1.20): a spyglass held up to the eye */
+		SPYGLASS,
+		/** Aero Client (Minecraft 1.20): a goat horn held to the mouth */
+		TOOT_HORN,
+		/** Aero Client (Minecraft 1.20): loading a crossbow */
+		CROSSBOW_CHARGE,
+		/** Aero Client (Minecraft 1.20): aiming a loaded crossbow */
+		CROSSBOW_HOLD,
+		/** Aero Client (Minecraft 1.20): a trident raised to throw */
+		THROW_SPEAR;
 	}
 }

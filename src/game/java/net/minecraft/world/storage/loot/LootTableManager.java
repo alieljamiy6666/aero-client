@@ -52,6 +52,13 @@ public class LootTableManager {
 						(Object) p_load_1_);
 				return LootTable.EMPTY_LOOT_TABLE;
 			} else {
+				// Aero Client (Minecraft 1.20 batch 18): a data pack's table of this name wins (1.20's format)
+				org.json.JSONObject pack = AeroLoot.packTable(p_load_1_);
+
+				if (pack != null) {
+					return new AeroLoot.PackTable(p_load_1_, pack);
+				}
+
 				LootTable loottable = this.loadLootTable(p_load_1_);
 
 				if (loottable == null) {

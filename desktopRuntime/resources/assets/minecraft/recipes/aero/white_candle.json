@@ -1,0 +1,25 @@
+{
+    "type": "crafting_shapeless",
+    "ingredients": [
+        {
+            "item": "minecraft:candle",
+            "data": 0
+        },
+        [
+            {
+                "item": "minecraft:dye",
+                "data": 15
+            },
+            {
+                "item": "minecraft:white_dye",
+                "data": 0
+            }
+        ]
+    ],
+    "result": {
+        "item": "minecraft:white_candle",
+        "count": 1,
+        "data": 0
+    },
+    "group": "dyed_candle"
+}

@@ -192,6 +192,9 @@ public class ServerNotificationManager {
 	}
 
 	public void runTick() {
+		if(sortedNotifList == null) {
+			return; // (Aero Client: destroyed already, e.g. the integrated server stopped mid-tick; don't crash the client)
+		}
 		long millis = EagRuntime.steadyTimeMillis();
 		if(millis - lastCleanup > 2500l) {
 			lastCleanup = millis;

@@ -66,7 +66,11 @@ public class SwimNodeProcessor extends NodeProcessor {
 				for (int k = p_186327_3_; k < p_186327_3_ + this.entitySizeZ; ++k) {
 					IBlockState iblockstate = this.blockaccess.getBlockState(blockpos$mutableblockpos.setPos(i, j, k));
 
-					if (iblockstate.getMaterial() != Material.WATER) {
+					// Aero Client (Minecraft 1.20): fish swim through seagrass, kelp, coral...
+					if (iblockstate.getMaterial() != Material.WATER
+							&& !(net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate)
+									&& iblockstate.getCollisionBoundingBox(this.blockaccess,
+											blockpos$mutableblockpos) == net.minecraft.block.Block.NULL_AABB)) {
 						return PathNodeType.BLOCKED;
 					}
 				}

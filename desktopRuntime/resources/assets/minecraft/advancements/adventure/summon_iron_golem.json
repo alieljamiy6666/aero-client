@@ -1,25 +1,34 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:pumpkin"
-        },
-        "title": {
-            "translate": "advancements.adventure.summon_iron_golem.title"
-        },
-        "description": {
-            "translate": "advancements.adventure.summon_iron_golem.description"
-        },
-        "frame": "goal"
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.summon_iron_golem.description"
     },
-    "parent": "adventure/trade",
-    "criteria": {
-        "summoned_golem": {
-            "trigger": "minecraft:summoned_entity",
-            "conditions": {
-                "entity": {
-                    "type": "minecraft:villager_golem"
-                }
-            }
-        }
+    "frame": "goal",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:pumpkin",
+      "data": 0
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.summon_iron_golem.title"
     }
+  },
+  "parent": "minecraft:adventure/trade",
+  "criteria": {
+    "summoned_golem": {
+      "trigger": "minecraft:summoned_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:villager_golem"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "summoned_golem"
+    ]
+  ]
 }

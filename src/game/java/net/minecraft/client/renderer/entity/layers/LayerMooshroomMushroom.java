@@ -20,6 +20,9 @@ public class LayerMooshroomMushroom implements LayerRenderer<EntityMooshroom> {
 			float partialTicks, float ageInTicks, float netHeadYaw, float headPitch, float scale) {
 		if (!entitylivingbaseIn.isChild() && !entitylivingbaseIn.isInvisible()) {
 			BlockRendererDispatcher blockrendererdispatcher = Minecraft.getMinecraft().getBlockRendererDispatcher();
+			// Aero Client (Minecraft 1.20 batch 18): brown mooshrooms grow brown mushrooms
+			net.minecraft.block.state.IBlockState mushroom = (entitylivingbaseIn.isBrown() ? Blocks.BROWN_MUSHROOM : Blocks.RED_MUSHROOM)
+					.getDefaultState();
 			this.mooshroomRenderer.bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
 			GlStateManager.enableCull();
 			GlStateManager.cullFace(RealOpenGLEnums.GL_FRONT);
@@ -29,13 +32,13 @@ public class LayerMooshroomMushroom implements LayerRenderer<EntityMooshroom> {
 			GlStateManager.rotate(42.0F, 0.0F, 1.0F, 0.0F);
 			GlStateManager.pushMatrix();
 			GlStateManager.translate(-0.5F, -0.5F, 0.5F);
-			blockrendererdispatcher.renderBlockBrightness(Blocks.RED_MUSHROOM.getDefaultState(), 1.0F);
+			blockrendererdispatcher.renderBlockBrightness(mushroom, 1.0F);
 			GlStateManager.popMatrix();
 			GlStateManager.pushMatrix();
 			GlStateManager.translate(0.1F, 0.0F, -0.6F);
 			GlStateManager.rotate(42.0F, 0.0F, 1.0F, 0.0F);
 			GlStateManager.translate(-0.5F, -0.5F, 0.5F);
-			blockrendererdispatcher.renderBlockBrightness(Blocks.RED_MUSHROOM.getDefaultState(), 1.0F);
+			blockrendererdispatcher.renderBlockBrightness(mushroom, 1.0F);
 			GlStateManager.popMatrix();
 			GlStateManager.popMatrix();
 			GlStateManager.pushMatrix();
@@ -44,7 +47,7 @@ public class LayerMooshroomMushroom implements LayerRenderer<EntityMooshroom> {
 			GlStateManager.translate(0.0F, 0.7F, -0.2F);
 			GlStateManager.rotate(12.0F, 0.0F, 1.0F, 0.0F);
 			GlStateManager.translate(-0.5F, -0.5F, 0.5F);
-			blockrendererdispatcher.renderBlockBrightness(Blocks.RED_MUSHROOM.getDefaultState(), 1.0F);
+			blockrendererdispatcher.renderBlockBrightness(mushroom, 1.0F);
 			GlStateManager.popMatrix();
 			GlStateManager.cullFace(RealOpenGLEnums.GL_BACK);
 			GlStateManager.disableCull();

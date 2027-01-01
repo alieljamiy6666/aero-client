@@ -1,26 +1,59 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:wooden_pickaxe"
-        },
-        "title": {
-            "translate": "advancements.story.mine_stone.title"
-        },
-        "description": {
-            "translate": "advancements.story.mine_stone.description"
-        }
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.story.mine_stone.description"
     },
-    "parent": "minecraft:story/root",
-    "criteria": {
-        "get_stone": {
-            "trigger": "minecraft:inventory_changed",
-            "conditions": {
-                "items": [
-                    {
-                        "item": "minecraft:cobblestone"
-                    }
-                ]
-            }
-        }
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:wooden_pickaxe",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.story.mine_stone.title"
     }
+  },
+  "parent": "minecraft:story/root",
+  "criteria": {
+    "get_stone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:cobblestone",
+            "data": 0
+          }
+        ]
+      }
+    },
+    "get_stone#1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:blackstone"
+          }
+        ]
+      }
+    },
+    "get_stone#2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "minecraft:cobbled_deepslate"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "get_stone",
+      "get_stone#1",
+      "get_stone#2"
+    ]
+  ]
 }

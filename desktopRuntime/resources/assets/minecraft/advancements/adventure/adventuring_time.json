@@ -1,236 +1,678 @@
 {
-    "display": {
-        "icon": {
-            "item": "minecraft:diamond_boots"
-        },
-        "title": {
-            "translate": "advancements.adventure.adventuring_time.title"
-        },
-        "description": {
-            "translate": "advancements.adventure.adventuring_time.description"
-        },
-        "frame": "challenge"
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.adventuring_time.description"
     },
-    "parent": "adventure/sleep_in_bed",
-    "rewards": {
-        "experience": 500
+    "frame": "challenge",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:diamond_boots",
+      "nbt": "{Damage:0}"
     },
-    "criteria": {
-        "birch_forest_hills": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:birch_forest_hills"
-            }
-        },
-        "river": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:river"
-            }
-        },
-        "swampland": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:swampland"
-            }
-        },
-        "desert": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:desert"
-            }
-        },
-        "forest_hills": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:forest_hills"
-            }
-        },
-        "redwood_taiga_hills": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:redwood_taiga_hills"
-            }
-        },
-        "taiga_cold": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:taiga_cold"
-            }
-        },
-        "mesa": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:mesa"
-            }
-        },
-        "forest": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:forest"
-            }
-        },
-        "stone_beach": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:stone_beach"
-            }
-        },
-        "ice_flats": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:ice_flats"
-            }
-        },
-        "taiga_hills": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:taiga_hills"
-            }
-        },
-        "ice_mountains": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:ice_mountains"
-            }
-        },
-        "mesa_rock": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:mesa_rock"
-            }
-        },
-        "savanna": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:savanna"
-            }
-        },
-        "plains": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:plains"
-            }
-        },
-        "frozen_river": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:frozen_river"
-            }
-        },
-        "redwood_taiga": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:redwood_taiga"
-            }
-        },
-        "cold_beach": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:cold_beach"
-            }
-        },
-        "deep_ocean": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:deep_ocean"
-            }
-        },
-        "jungle_hills": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:jungle_hills"
-            }
-        },
-        "jungle_edge": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:jungle_edge"
-            }
-        },
-        "ocean": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:ocean"
-            }
-        },
-        "mushroom_island_shore": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:mushroom_island_shore"
-            }
-        },
-        "extreme_hills": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:extreme_hills"
-            }
-        },
-        "desert_hills": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:desert_hills"
-            }
-        },
-        "jungle": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:jungle"
-            }
-        },
-        "beaches": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:beaches"
-            }
-        },
-        "savanna_rock": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:savanna_rock"
-            }
-        },
-        "taiga_cold_hills": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:taiga_cold_hills"
-            }
-        },
-        "mesa_clear_rock": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:mesa_clear_rock"
-            }
-        },
-        "roofed_forest": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:roofed_forest"
-            }
-        },
-        "taiga": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:taiga"
-            }
-        },
-        "birch_forest": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:birch_forest"
-            }
-        },
-        "mushroom_island": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:mushroom_island"
-            }
-        },
-        "extreme_hills_with_trees": {
-            "trigger": "minecraft:location",
-            "conditions": {
-                "biome": "minecraft:extreme_hills_with_trees"
-            }
-        }
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.adventuring_time.title"
     }
+  },
+  "parent": "minecraft:adventure/sleep_in_bed",
+  "rewards": {
+    "experience": 500
+  },
+  "criteria": {
+    "minecraft:badlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mesa"
+      }
+    },
+    "minecraft:badlands#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mesa_clear_rock"
+      }
+    },
+    "minecraft:badlands#2": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_mesa_clear_rock"
+      }
+    },
+    "minecraft:bamboo_jungle": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:bamboo_jungle"
+      }
+    },
+    "minecraft:bamboo_jungle#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:bamboo_jungle_hills"
+      }
+    },
+    "minecraft:beach": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:beaches"
+      }
+    },
+    "minecraft:birch_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:birch_forest"
+      }
+    },
+    "minecraft:birch_forest#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:birch_forest_hills"
+      }
+    },
+    "minecraft:cherry_grove": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:cherry_grove"
+      }
+    },
+    "minecraft:cold_ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:cold_ocean"
+      }
+    },
+    "minecraft:dark_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:roofed_forest"
+      }
+    },
+    "minecraft:dark_forest#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_roofed_forest"
+      }
+    },
+    "minecraft:deep_cold_ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:deep_cold_ocean"
+      }
+    },
+    "minecraft:deep_dark": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:deep_dark"
+      }
+    },
+    "minecraft:deep_frozen_ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:deep_frozen_ocean"
+      }
+    },
+    "minecraft:deep_lukewarm_ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:deep_lukewarm_ocean"
+      }
+    },
+    "minecraft:deep_ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:deep_ocean"
+      }
+    },
+    "minecraft:desert": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:desert"
+      }
+    },
+    "minecraft:desert#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:desert_hills"
+      }
+    },
+    "minecraft:desert#2": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_desert"
+      }
+    },
+    "minecraft:dripstone_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:dripstone_caves"
+      }
+    },
+    "minecraft:eroded_badlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_mesa"
+      }
+    },
+    "minecraft:flower_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_forest"
+      }
+    },
+    "minecraft:forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:forest"
+      }
+    },
+    "minecraft:forest#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:forest_hills"
+      }
+    },
+    "minecraft:frozen_ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:frozen_ocean"
+      }
+    },
+    "minecraft:frozen_peaks": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:frozen_peaks"
+      }
+    },
+    "minecraft:frozen_river": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:frozen_river"
+      }
+    },
+    "minecraft:grove": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:grove"
+      }
+    },
+    "minecraft:ice_spikes": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_ice_flats"
+      }
+    },
+    "minecraft:jagged_peaks": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:jagged_peaks"
+      }
+    },
+    "minecraft:jungle": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:jungle"
+      }
+    },
+    "minecraft:jungle#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:jungle_hills"
+      }
+    },
+    "minecraft:jungle#2": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_jungle"
+      }
+    },
+    "minecraft:lukewarm_ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:lukewarm_ocean"
+      }
+    },
+    "minecraft:lush_caves": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:lush_caves"
+      }
+    },
+    "minecraft:mangrove_swamp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mangrove_swamp"
+      }
+    },
+    "minecraft:meadow": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:meadow"
+      }
+    },
+    "minecraft:mushroom_fields": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mushroom_island"
+      }
+    },
+    "minecraft:mushroom_fields#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mushroom_island_shore"
+      }
+    },
+    "minecraft:ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:ocean"
+      }
+    },
+    "minecraft:old_growth_birch_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_birch_forest"
+      }
+    },
+    "minecraft:old_growth_birch_forest#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_birch_forest_hills"
+      }
+    },
+    "minecraft:old_growth_pine_taiga": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:redwood_taiga"
+      }
+    },
+    "minecraft:old_growth_pine_taiga#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:redwood_taiga_hills"
+      }
+    },
+    "minecraft:old_growth_spruce_taiga": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_redwood_taiga"
+      }
+    },
+    "minecraft:old_growth_spruce_taiga#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_redwood_taiga_hills"
+      }
+    },
+    "minecraft:plains": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:plains"
+      }
+    },
+    "minecraft:river": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:river"
+      }
+    },
+    "minecraft:savanna": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:savanna"
+      }
+    },
+    "minecraft:savanna_plateau": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:savanna_rock"
+      }
+    },
+    "minecraft:snowy_beach": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:cold_beach"
+      }
+    },
+    "minecraft:snowy_plains": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:ice_flats"
+      }
+    },
+    "minecraft:snowy_plains#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:ice_mountains"
+      }
+    },
+    "minecraft:snowy_slopes": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:snowy_slopes"
+      }
+    },
+    "minecraft:snowy_taiga": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:taiga_cold"
+      }
+    },
+    "minecraft:snowy_taiga#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:taiga_cold_hills"
+      }
+    },
+    "minecraft:snowy_taiga#2": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_taiga_cold"
+      }
+    },
+    "minecraft:sparse_jungle": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:jungle_edge"
+      }
+    },
+    "minecraft:sparse_jungle#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_jungle_edge"
+      }
+    },
+    "minecraft:stony_peaks": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:stony_peaks"
+      }
+    },
+    "minecraft:stony_shore": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:stone_beach"
+      }
+    },
+    "minecraft:sunflower_plains": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_plains"
+      }
+    },
+    "minecraft:swamp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:swampland"
+      }
+    },
+    "minecraft:swamp#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_swampland"
+      }
+    },
+    "minecraft:taiga": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:taiga"
+      }
+    },
+    "minecraft:taiga#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:taiga_hills"
+      }
+    },
+    "minecraft:taiga#2": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_taiga"
+      }
+    },
+    "minecraft:warm_ocean": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:warm_ocean"
+      }
+    },
+    "minecraft:windswept_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:extreme_hills_with_trees"
+      }
+    },
+    "minecraft:windswept_gravelly_hills": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_extreme_hills"
+      }
+    },
+    "minecraft:windswept_gravelly_hills#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_extreme_hills_with_trees"
+      }
+    },
+    "minecraft:windswept_hills": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:extreme_hills"
+      }
+    },
+    "minecraft:windswept_hills#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:smaller_extreme_hills"
+      }
+    },
+    "minecraft:windswept_savanna": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_savanna"
+      }
+    },
+    "minecraft:windswept_savanna#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_savanna_rock"
+      }
+    },
+    "minecraft:wooded_badlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mesa_rock"
+      }
+    },
+    "minecraft:wooded_badlands#1": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "biome": "minecraft:mutated_mesa_rock"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "minecraft:badlands",
+      "minecraft:badlands#1",
+      "minecraft:badlands#2"
+    ],
+    [
+      "minecraft:bamboo_jungle",
+      "minecraft:bamboo_jungle#1"
+    ],
+    [
+      "minecraft:beach"
+    ],
+    [
+      "minecraft:birch_forest",
+      "minecraft:birch_forest#1"
+    ],
+    [
+      "minecraft:cherry_grove"
+    ],
+    [
+      "minecraft:cold_ocean"
+    ],
+    [
+      "minecraft:dark_forest",
+      "minecraft:dark_forest#1"
+    ],
+    [
+      "minecraft:deep_cold_ocean"
+    ],
+    [
+      "minecraft:deep_dark"
+    ],
+    [
+      "minecraft:deep_frozen_ocean"
+    ],
+    [
+      "minecraft:deep_lukewarm_ocean"
+    ],
+    [
+      "minecraft:deep_ocean"
+    ],
+    [
+      "minecraft:desert",
+      "minecraft:desert#1",
+      "minecraft:desert#2"
+    ],
+    [
+      "minecraft:dripstone_caves"
+    ],
+    [
+      "minecraft:eroded_badlands"
+    ],
+    [
+      "minecraft:flower_forest"
+    ],
+    [
+      "minecraft:forest",
+      "minecraft:forest#1"
+    ],
+    [
+      "minecraft:frozen_ocean"
+    ],
+    [
+      "minecraft:frozen_peaks"
+    ],
+    [
+      "minecraft:frozen_river"
+    ],
+    [
+      "minecraft:grove"
+    ],
+    [
+      "minecraft:ice_spikes"
+    ],
+    [
+      "minecraft:jagged_peaks"
+    ],
+    [
+      "minecraft:jungle",
+      "minecraft:jungle#1",
+      "minecraft:jungle#2"
+    ],
+    [
+      "minecraft:lukewarm_ocean"
+    ],
+    [
+      "minecraft:lush_caves"
+    ],
+    [
+      "minecraft:mangrove_swamp"
+    ],
+    [
+      "minecraft:meadow"
+    ],
+    [
+      "minecraft:mushroom_fields",
+      "minecraft:mushroom_fields#1"
+    ],
+    [
+      "minecraft:ocean"
+    ],
+    [
+      "minecraft:old_growth_birch_forest",
+      "minecraft:old_growth_birch_forest#1"
+    ],
+    [
+      "minecraft:old_growth_pine_taiga",
+      "minecraft:old_growth_pine_taiga#1"
+    ],
+    [
+      "minecraft:old_growth_spruce_taiga",
+      "minecraft:old_growth_spruce_taiga#1"
+    ],
+    [
+      "minecraft:plains"
+    ],
+    [
+      "minecraft:river"
+    ],
+    [
+      "minecraft:savanna"
+    ],
+    [
+      "minecraft:savanna_plateau"
+    ],
+    [
+      "minecraft:snowy_beach"
+    ],
+    [
+      "minecraft:snowy_plains",
+      "minecraft:snowy_plains#1"
+    ],
+    [
+      "minecraft:snowy_slopes"
+    ],
+    [
+      "minecraft:snowy_taiga",
+      "minecraft:snowy_taiga#1",
+      "minecraft:snowy_taiga#2"
+    ],
+    [
+      "minecraft:sparse_jungle",
+      "minecraft:sparse_jungle#1"
+    ],
+    [
+      "minecraft:stony_peaks"
+    ],
+    [
+      "minecraft:stony_shore"
+    ],
+    [
+      "minecraft:sunflower_plains"
+    ],
+    [
+      "minecraft:swamp",
+      "minecraft:swamp#1"
+    ],
+    [
+      "minecraft:taiga",
+      "minecraft:taiga#1",
+      "minecraft:taiga#2"
+    ],
+    [
+      "minecraft:warm_ocean"
+    ],
+    [
+      "minecraft:windswept_forest"
+    ],
+    [
+      "minecraft:windswept_gravelly_hills",
+      "minecraft:windswept_gravelly_hills#1"
+    ],
+    [
+      "minecraft:windswept_hills",
+      "minecraft:windswept_hills#1"
+    ],
+    [
+      "minecraft:windswept_savanna",
+      "minecraft:windswept_savanna#1"
+    ],
+    [
+      "minecraft:wooded_badlands",
+      "minecraft:wooded_badlands#1"
+    ]
+  ]
 }

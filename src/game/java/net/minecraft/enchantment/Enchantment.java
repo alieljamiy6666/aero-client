@@ -136,6 +136,15 @@ public abstract class Enchantment {
 	 * Determines if the enchantment passed can be applyied together with this
 	 * enchantment.
 	 */
+	/**
+	 * Aero Client (1.20's Enchantment.isDiscoverable): Soul Speed only comes from
+	 * bastion loot and bartering, never from enchanting, fishing, villagers or a
+	 * random enchantment.
+	 */
+	public boolean isDiscoverable() {
+		return true;
+	}
+
 	protected boolean canApplyTogether(Enchantment ench) {
 		return this != ench;
 	}
@@ -225,6 +234,17 @@ public abstract class Enchantment {
 				new EnchantmentWaterWalker(Enchantment.Rarity.RARE, aentityequipmentslot));
 		REGISTRY.register(9, new ResourceLocation("frost_walker"), new EnchantmentFrostWalker(Enchantment.Rarity.RARE,
 				new EntityEquipmentSlot[] { EntityEquipmentSlot.FEET }));
+		// Aero Client (1.20): Soul Speed (11), and the crossbow's Multishot (52), Quick Charge (53), Piercing (54)
+		REGISTRY.register(11, new ResourceLocation("soul_speed"), new EnchantmentAero120.SoulSpeed());
+		REGISTRY.register(12, new ResourceLocation("swift_sneak"), new EnchantmentAero120.SwiftSneak());
+		REGISTRY.register(52, new ResourceLocation("multishot"), new EnchantmentAero120.Multishot());
+		REGISTRY.register(53, new ResourceLocation("quick_charge"), new EnchantmentAero120.QuickCharge());
+		REGISTRY.register(54, new ResourceLocation("piercing"), new EnchantmentAero120.Piercing());
+		// (Aero Client, Minecraft 1.20 batch 9: the trident's enchantments)
+		REGISTRY.register(65, new ResourceLocation("loyalty"), new EnchantmentAero120.Loyalty());
+		REGISTRY.register(66, new ResourceLocation("impaling"), new EnchantmentAero120.Impaling());
+		REGISTRY.register(67, new ResourceLocation("riptide"), new EnchantmentAero120.Riptide());
+		REGISTRY.register(68, new ResourceLocation("channeling"), new EnchantmentAero120.Channeling());
 		REGISTRY.register(10, new ResourceLocation("binding_curse"),
 				new EnchantmentBindingCurse(Enchantment.Rarity.VERY_RARE, aentityequipmentslot));
 		REGISTRY.register(16, new ResourceLocation("sharpness"), new EnchantmentDamage(Enchantment.Rarity.COMMON, 0,

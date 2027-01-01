@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/cube_column",
+    "textures": {
+        "end": "blocks/lodestone_top",
+        "side": "blocks/lodestone_side"
+    }
+}

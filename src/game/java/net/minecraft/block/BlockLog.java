@@ -44,6 +44,43 @@ public abstract class BlockLog extends BlockRotatedPillar {
 	}
 
 	/**
+	 * Aero Client (1.20): the stripped log an axe turns this into (keeping the
+	 * axis), or null if it can't be stripped.
+	 */
+	@javax.annotation.Nullable
+	public Block getStrippedBlock(IBlockState state) {
+		return null;
+	}
+
+	/** Aero Client (1.20): right-click with an axe to strip the log. */
+	public boolean onBlockActivated(World worldIn, BlockPos pos, IBlockState state,
+			net.minecraft.entity.player.EntityPlayer playerIn, net.minecraft.util.EnumHand hand, EnumFacing facing,
+			float hitX, float hitY, float hitZ) {
+		Block stripped = this.getStrippedBlock(state);
+		net.minecraft.item.ItemStack held = playerIn.getHeldItem(hand);
+
+		if (stripped == null || !(held.getItem() instanceof net.minecraft.item.ItemAxe)) {
+			return false;
+		}
+
+		if (worldIn.isRemote && net.minecraft.init.AeroClientState.multiplayer) {
+			// a vanilla server can't strip logs: don't pretend to
+			return false;
+		}
+
+		worldIn.playSound(playerIn, pos, net.minecraft.init.AeroSounds.AXE_STRIP,
+				net.minecraft.util.SoundCategory.BLOCKS, 1.0F, 1.0F);
+
+		if (!worldIn.isRemote) {
+			worldIn.setBlockState(pos, stripped.getDefaultState().withProperty(LOG_AXIS, state.getValue(LOG_AXIS)),
+					11);
+			held.damageItem(1, playerIn);
+		}
+
+		return true;
+	}
+
+	/**
 	 * Called by ItemBlocks just before a block is actually set in the world, to
 	 * allow for adjustments to the IBlockstate
 	 */

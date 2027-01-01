@@ -31,6 +31,8 @@ public class ModelOcelot extends ModelBase {
 	/** The body model for the Ocelot. */
 	private final ModelRenderer ocelotBody;
 	private int state = 1;
+	/** Aero Client (1.20's CatModel): how far it lies down, and its relaxed head. */
+	private float lieDown, lieDownTail, relaxOne;
 
 	public ModelOcelot() {
 		this.setTextureOffset("head.main", 0, 0);
@@ -114,6 +116,46 @@ public class ModelOcelot extends ModelBase {
 			float headPitch, float scaleFactor, Entity entityIn) {
 		this.ocelotHead.rotateAngleX = headPitch * 0.017453292F;
 		this.ocelotHead.rotateAngleY = netHeadYaw * 0.017453292F;
+		this.aeroBodyAngles(limbSwing, limbSwingAmount);
+
+		// 1.20's CatModel: lying down (on its side, the renderer turns it) and the relaxed head
+		if (this.lieDown > 0.0F) {
+			this.ocelotHead.rotateAngleZ = rotlerp(this.ocelotHead.rotateAngleZ, -1.2707963F, this.lieDown);
+			this.ocelotHead.rotateAngleY = rotlerp(this.ocelotHead.rotateAngleY, 1.2707963F, this.lieDown);
+			this.ocelotFrontLeftLeg.rotateAngleX = -1.2707963F;
+			this.ocelotFrontRightLeg.rotateAngleX = -0.47079635F;
+			this.ocelotFrontRightLeg.rotateAngleZ = -0.2F;
+			this.ocelotFrontRightLeg.rotationPointX = -0.2F;
+			this.ocelotBackLeftLeg.rotateAngleX = -0.4F;
+			this.ocelotBackRightLeg.rotateAngleX = 0.5F;
+			this.ocelotBackRightLeg.rotateAngleZ = -0.5F;
+			this.ocelotBackRightLeg.rotationPointX = -0.3F;
+			this.ocelotBackRightLeg.rotationPointY = 20.0F;
+			this.ocelotTail.rotateAngleX = rotlerp(this.ocelotTail.rotateAngleX, 0.8F, this.lieDownTail);
+			this.ocelotTail2.rotateAngleX = rotlerp(this.ocelotTail2.rotateAngleX, -0.4F, this.lieDownTail);
+		}
+
+		if (this.relaxOne > 0.0F) {
+			this.ocelotHead.rotateAngleX = rotlerp(this.ocelotHead.rotateAngleX, -0.58177644F, this.relaxOne);
+		}
+	}
+
+	/** 1.20's ModelUtils.rotlerpRad. */
+	private static float rotlerp(float from, float to, float t) {
+		float d = to - from;
+
+		while (d < -(float) Math.PI) {
+			d += ((float) Math.PI * 2F);
+		}
+
+		while (d >= (float) Math.PI) {
+			d -= ((float) Math.PI * 2F);
+		}
+
+		return from + t * d;
+	}
+
+	private void aeroBodyAngles(float limbSwing, float limbSwingAmount) {
 
 		if (this.state != 3) {
 			this.ocelotBody.rotateAngleX = ((float) Math.PI / 2F);
@@ -153,7 +195,25 @@ public class ModelOcelot extends ModelBase {
 	 */
 	public void setLivingAnimations(EntityLivingBase entitylivingbaseIn, float p_78086_2_, float p_78086_3_,
 			float partialTickTime) {
-		EntityOcelot entityocelot = (EntityOcelot) entitylivingbaseIn;
+		net.minecraft.entity.passive.EntityTameable entityocelot = (net.minecraft.entity.passive.EntityTameable) entitylivingbaseIn;
+
+		if (entityocelot instanceof net.minecraft.entity.passive.EntityCat) {
+			net.minecraft.entity.passive.EntityCat cat = (net.minecraft.entity.passive.EntityCat) entityocelot;
+			this.lieDown = cat.getLieDownAmount(partialTickTime);
+			this.lieDownTail = cat.getLieDownAmountTail(partialTickTime);
+			this.relaxOne = cat.getRelaxStateOneAmount(partialTickTime);
+		} else {
+			this.lieDown = this.lieDownTail = this.relaxOne = 0.0F;
+		}
+
+		if (this.lieDown <= 0.0F) {
+			this.ocelotHead.rotateAngleZ = 0.0F;
+			this.ocelotFrontRightLeg.rotateAngleZ = 0.0F;
+			this.ocelotFrontRightLeg.rotationPointX = -1.2F;
+			this.ocelotBackRightLeg.rotateAngleZ = 0.0F;
+			this.ocelotBackRightLeg.rotationPointX = -1.1F;
+		}
+
 		this.ocelotBody.rotationPointY = 12.0F;
 		this.ocelotBody.rotationPointZ = -10.0F;
 		this.ocelotHead.rotationPointY = 15.0F;

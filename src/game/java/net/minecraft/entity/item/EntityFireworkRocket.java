@@ -27,6 +27,10 @@ public class EntityFireworkRocket extends Entity {
 			DataSerializers.OPTIONAL_ITEM_STACK);
 	private static final DataParameter<Integer> field_191512_b = EntityDataManager.<Integer>createKey(7,
 			DataSerializers.VARINT);
+	/** Aero Client (1.20): shot from a crossbow: it flies straight and explodes on what it hits. */
+	private static final DataParameter<Boolean> SHOT_AT_ANGLE = EntityDataManager.<Boolean>createKey(8,
+			DataSerializers.BOOLEAN);
+	private Entity aeroShooter;
 
 	/** The age of the firework in ticks. */
 	private int fireworkAge;
@@ -46,6 +50,18 @@ public class EntityFireworkRocket extends Entity {
 	protected void entityInit() {
 		this.dataManager.register(FIREWORK_ITEM, ItemStack.field_190927_a);
 		this.dataManager.register(field_191512_b, Integer.valueOf(0));
+		this.dataManager.register(SHOT_AT_ANGLE, Boolean.valueOf(false));
+	}
+
+	/** Aero Client (1.20): a rocket shot from a crossbow by {@code shooter}. */
+	public EntityFireworkRocket(World worldIn, ItemStack stack, Entity shooter, double x, double y, double z) {
+		this(worldIn, x, y, z, stack);
+		this.aeroShooter = shooter;
+		this.dataManager.set(SHOT_AT_ANGLE, Boolean.valueOf(true));
+	}
+
+	public boolean isShotAtAngle() {
+		return ((Boolean) this.dataManager.get(SHOT_AT_ANGLE)).booleanValue();
 	}
 
 	/**
@@ -137,6 +153,34 @@ public class EntityFireworkRocket extends Entity {
 				this.motionX = this.field_191513_e.motionX;
 				this.motionY = this.field_191513_e.motionY;
 				this.motionZ = this.field_191513_e.motionZ;
+			}
+		} else if (this.isShotAtAngle()) {
+			// 1.20: a crossbow's rocket keeps its speed and explodes when it hits a block or a mob
+			Vec3d from = new Vec3d(this.posX, this.posY, this.posZ);
+			Vec3d to = new Vec3d(this.posX + this.motionX, this.posY + this.motionY, this.posZ + this.motionZ);
+			net.minecraft.util.math.RayTraceResult hit = this.world.rayTraceBlocks(from, to, false, true, false);
+			Entity hitEntity = null;
+			double best = Double.MAX_VALUE;
+
+			for (Entity e : this.world.getEntitiesWithinAABBExcludingEntity(this,
+					this.getEntityBoundingBox().addCoord(this.motionX, this.motionY, this.motionZ).expandXyz(1.0D))) {
+				if (e == this.aeroShooter && this.fireworkAge < 5 || !e.canBeCollidedWith()) {
+					continue;
+				}
+
+				net.minecraft.util.math.RayTraceResult r = e.getEntityBoundingBox().expandXyz(0.3D)
+						.calculateIntercept(from, to);
+
+				if (r != null && from.squareDistanceTo(r.hitVec) < best) {
+					best = from.squareDistanceTo(r.hitVec);
+					hitEntity = e;
+				}
+			}
+
+			this.moveEntity(MoverType.SELF, this.motionX, this.motionY, this.motionZ);
+
+			if ((hit != null || hitEntity != null || this.isCollided) && !this.world.isRemote) {
+				this.fireworkAge = this.lifetime + 1;
 			}
 		} else {
 			this.motionX *= 1.15D;

@@ -40,6 +40,14 @@ public class CommandClearInventory extends CommandBase {
 	public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
 		EntityPlayerMP entityplayermp = args.length == 0 ? getCommandSenderAsPlayer(sender)
 				: getPlayer(server, sender, args[0]);
+
+		if (args.length >= 2 && args[1].startsWith("#")) {
+			// Aero Client (Minecraft 1.20 batch 18): 1.13's /clear <player> #<item tag> [<maxCount>] (1.20's tags and
+			// the data packs')
+			this.aeroClearTag(entityplayermp, sender, AeroCommandSyntax.itemPredicate(args[1]), args.length >= 3 ? parseInt(args[2], -1) : -1);
+			return;
+		}
+
 		Item item = args.length >= 2 ? getItemByText(sender, args[1]) : null;
 		int i = args.length >= 3 ? parseInt(args[2], -1) : -1;
 		int j = args.length >= 4 ? parseInt(args[3], -1) : -1;
@@ -76,6 +84,49 @@ public class CommandClearInventory extends CommandBase {
 							new Object[] { entityplayermp.getName(), k });
 				}
 			}
+		}
+	}
+
+	private void aeroClearTag(EntityPlayerMP p, ICommandSender sender, AeroCommandSyntax.ItemTest test, int max) throws CommandException {
+		int k = 0;
+		java.util.List<net.minecraft.util.NonNullList<net.minecraft.item.ItemStack>> lists = java.util.Arrays.asList(p.inventory.mainInventory,
+				p.inventory.armorInventory, p.inventory.offHandInventory);
+
+		for (net.minecraft.util.NonNullList<net.minecraft.item.ItemStack> l : lists) {
+			for (int i = 0; i < l.size(); ++i) {
+				net.minecraft.item.ItemStack st = l.get(i);
+
+				if (st.func_190926_b() || !test.test(st)) {
+					continue;
+				}
+
+				int take = max < 0 ? st.func_190916_E() : Math.min(st.func_190916_E(), max - k);
+				k += max == 0 ? st.func_190916_E() : take;
+
+				if (max != 0) {
+					st.func_190918_g(take);
+				}
+
+				if (max > 0 && k >= max) {
+					break;
+				}
+			}
+		}
+
+		p.inventoryContainer.detectAndSendChanges();
+
+		if (!p.capabilities.isCreativeMode) {
+			p.updateHeldItem();
+		}
+
+		sender.setCommandStat(CommandResultStats.Type.AFFECTED_ITEMS, k);
+
+		if (k == 0) {
+			throw new CommandException("commands.clear.failure", new Object[] { p.getName() });
+		} else if (max == 0) {
+			sender.addChatMessage(new TextComponentTranslation("commands.clear.testing", new Object[] { p.getName(), k }));
+		} else {
+			notifyCommandListener(sender, this, "commands.clear.success", new Object[] { p.getName(), k });
 		}
 	}
 

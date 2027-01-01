@@ -84,6 +84,9 @@ public class CriteriaTriggers {
 	public static final UsedTotemTrigger field_193130_A = (UsedTotemTrigger) func_192118_a(new UsedTotemTrigger());
 	public static final NetherTravelTrigger field_193131_B = (NetherTravelTrigger) func_192118_a(
 			new NetherTravelTrigger());
+	/** Aero Client (Minecraft 1.20 batch 16): 1.20's other advancement criteria, fired by name. */
+	public static final net.minecraft.advancements.critereon.AeroEventTrigger AERO_EVENT = (net.minecraft.advancements.critereon.AeroEventTrigger) func_192118_a(
+			new net.minecraft.advancements.critereon.AeroEventTrigger());
 
 	private static <T extends ICriterionTrigger> T func_192118_a(T p_192118_0_) {
 		if (field_192139_s.containsKey(p_192118_0_.func_192163_a())) {

@@ -1,0 +1,32 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.adventure.very_very_frightening.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:trident",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.adventure.very_very_frightening.title"
+    }
+  },
+  "parent": "minecraft:adventure/throw_trident",
+  "criteria": {
+    "very_very_frightening": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "adventure/very_very_frightening"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "very_very_frightening"
+    ]
+  ]
+}

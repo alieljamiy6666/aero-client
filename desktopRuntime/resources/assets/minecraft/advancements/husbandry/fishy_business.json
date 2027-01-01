@@ -1,0 +1,53 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.husbandry.fishy_business.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:fishing_rod",
+      "nbt": "{Damage:0}"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.husbandry.fishy_business.title"
+    }
+  },
+  "parent": "minecraft:husbandry/root",
+  "criteria": {
+    "cod": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "fished:cod"
+      }
+    },
+    "pufferfish": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "fished:pufferfish"
+      }
+    },
+    "salmon": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "fished:salmon"
+      }
+    },
+    "tropical_fish": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "fished:tropical_fish"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cod",
+      "tropical_fish",
+      "pufferfish",
+      "salmon"
+    ]
+  ]
+}

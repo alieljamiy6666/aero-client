@@ -43,7 +43,25 @@ public class MapGenVillage extends MapGenStructure {
 		return "Village";
 	}
 
+	/** Aero Client (1.20): the old villages (for AeroOldVillages). */
+	public java.util.Collection<StructureStart> aeroStarts(World worldIn) {
+		this.initializeStructureData(worldIn);
+		return new java.util.ArrayList<StructureStart>(this.structureListing);
+	}
+
+	/** Aero Client (1.20): saves an old village after AeroOldVillages changed it. */
+	public void aeroSave(StructureStart start) {
+		this.aeroSetStructureStart(start);
+	}
+
+	/** Aero Client (1.20): no new 1.12 villages. */
+	public static boolean AERO_NO_NEW_VILLAGES = true;
+
 	protected boolean canSpawnStructureAtCoords(int chunkX, int chunkZ) {
+		if (AERO_NO_NEW_VILLAGES) {
+			return false; // (Aero Client: 1.20's villages are built instead; old worlds keep the 1.12 ones they have)
+		}
+
 		int i = chunkX;
 		int j = chunkZ;
 

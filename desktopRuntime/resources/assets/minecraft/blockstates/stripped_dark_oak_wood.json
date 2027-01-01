@@ -1,0 +1,16 @@
+{
+    "variants": {
+        "axis=x": {
+            "model": "stripped_dark_oak_wood"
+        },
+        "axis=y": {
+            "model": "stripped_dark_oak_wood"
+        },
+        "axis=z": {
+            "model": "stripped_dark_oak_wood"
+        },
+        "axis=none": {
+            "model": "stripped_dark_oak_wood"
+        }
+    }
+}

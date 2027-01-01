@@ -1,0 +1,7 @@
+{
+    "parent": "block/aero_modern/template_wall_hanging_sign",
+    "textures": {
+        "all": "blocks/acacia_hanging_sign",
+        "particle": "blocks/stripped_acacia_log"
+    }
+}

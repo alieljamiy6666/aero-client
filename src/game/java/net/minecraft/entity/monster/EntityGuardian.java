@@ -60,6 +60,11 @@ public class EntityGuardian extends EntityMob {
 		this.clientSideTailAnimationO = this.clientSideTailAnimation;
 	}
 
+	/** Aero Client (Minecraft 1.20): a water animal (Impaling hurts it more). */
+	public net.minecraft.entity.EnumCreatureAttribute getCreatureAttribute() {
+		return net.minecraft.entity.EnumCreatureAttribute.WATER;
+	}
+
 	protected void initEntityAI() {
 		EntityAIMoveTowardsRestriction entityaimovetowardsrestriction = new EntityAIMoveTowardsRestriction(this, 1.0D);
 		this.wander = new EntityAIWander(this, 1.0D, 80);

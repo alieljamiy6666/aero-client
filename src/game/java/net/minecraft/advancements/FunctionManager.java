@@ -3,6 +3,8 @@ package net.minecraft.advancements;
 import com.google.common.collect.Maps;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
@@ -74,6 +76,22 @@ public class FunctionManager implements ITickable {
 	 * Like the old updateEntity(), except more generic.
 	 */
 	public void update() {
+		// Aero Client (Minecraft 1.20 batch 18): the data packs' #minecraft:load functions once after the functions
+		// are (re)loaded, and their #minecraft:tick functions every tick
+		if (this.aeroPostReload) {
+			this.aeroPostReload = false;
+
+			for (FunctionObject f : this.aeroTag(new ResourceLocation("minecraft", "load"))) {
+				this.func_194019_a(f, this.aeroSender);
+			}
+		}
+
+		List<FunctionObject> tick = this.aeroTag(new ResourceLocation("minecraft", "tick"));
+
+		for (FunctionObject f : tick) {
+			this.func_194019_a(f, this.aeroSender);
+		}
+
 		String s = this.field_193069_c.worldServers[0].getGameRules().getString("gameLoopFunction");
 
 		if (!s.equals(this.field_193071_e)) {
@@ -138,6 +156,77 @@ public class FunctionManager implements ITickable {
 		this.field_193072_f = null;
 		this.field_193071_e = "-";
 		this.func_193061_h();
+		this.aeroPostReload = true;
+	}
+
+	/** Set when the functions are (re)loaded: the load functions run on the next tick. */
+	private boolean aeroPostReload;
+
+	/** Who the load and tick functions run as: the server, at the world's spawn (1.20's function source). */
+	private final ICommandSender aeroSender = new ICommandSender() {
+		public String getName() {
+			return "Server";
+		}
+
+		public boolean canCommandSenderUseCommand(int permLevel, String commandName) {
+			return permLevel <= 2;
+		}
+
+		public World getEntityWorld() {
+			return FunctionManager.this.field_193069_c.worldServers[0];
+		}
+
+		public net.minecraft.util.math.BlockPos getPosition() {
+			return FunctionManager.this.field_193069_c.worldServers[0].getSpawnPoint();
+		}
+
+		public net.minecraft.util.math.Vec3d getPositionVector() {
+			net.minecraft.util.math.BlockPos p = this.getPosition();
+			return new net.minecraft.util.math.Vec3d(p.getX() + 0.5D, p.getY(), p.getZ() + 0.5D);
+		}
+
+		public MinecraftServer getServer() {
+			return FunctionManager.this.field_193069_c;
+		}
+	};
+
+	/**
+	 * Aero Client (batch 18): a function tag's functions (the data packs' tags/functions, nested tags resolved), or
+	 * an empty list.
+	 */
+	public List<FunctionObject> aeroTag(ResourceLocation id) {
+		List<FunctionObject> out = new ArrayList<FunctionObject>();
+		this.aeroTag(id, out, new java.util.HashSet<String>());
+		return out;
+	}
+
+	private void aeroTag(ResourceLocation id, List<FunctionObject> out, java.util.Set<String> seen) {
+		net.minecraft.world.storage.AeroDataPacks packs = net.minecraft.world.storage.AeroDataPacks.current();
+		net.minecraft.world.storage.AeroDataPacks.Tag t = packs == null ? null : packs.tag("functions", id.toString());
+
+		if (t == null || !seen.add(id.toString())) {
+			return;
+		}
+
+		for (String v : t.values) {
+			if (v.startsWith("#")) {
+				this.aeroTag(new ResourceLocation(v.substring(1)), out, seen);
+			} else {
+				FunctionObject f = this.func_193058_a(new ResourceLocation(v));
+
+				if (f != null && !out.contains(f)) {
+					out.add(f);
+				} else if (f == null) {
+					field_193067_a.warn("Function tag #{} names a function that isn't there: {}", id, v);
+				}
+			}
+		}
+	}
+
+	/** Whether the data packs have this function tag. */
+	public boolean aeroHasTag(ResourceLocation id) {
+		net.minecraft.world.storage.AeroDataPacks packs = net.minecraft.world.storage.AeroDataPacks.current();
+		return packs != null && packs.tag("functions", id.toString()) != null;
 	}
 
 	// TODO: Support for custom functions
@@ -146,6 +235,67 @@ public class FunctionManager implements ITickable {
 	 * custom functions when the resource pack is added to the client
 	 */
 	private void func_193061_h() {
+		// Aero Client (Minecraft 1.20 batch 17): the world's own functions (data/functions/<namespace>/<path>.mcfunction),
+		// for /function and /schedule
+		if (this.field_193068_b != null) {
+			try {
+				String base = this.field_193068_b.getPath();
+
+				for (VFile2 file1 : this.field_193068_b.listFiles(true)) {
+					String path = file1.getPath();
+
+					if (!path.endsWith(".mcfunction") || !path.startsWith(base)) {
+						continue;
+					}
+
+					String rel = path.substring(base.length());
+
+					while (rel.startsWith("/")) {
+						rel = rel.substring(1);
+					}
+
+					String[] astring = rel.substring(0, rel.length() - ".mcfunction".length()).split("/", 2);
+
+					if (astring.length == 2) {
+						ResourceLocation resourcelocation = new ResourceLocation(astring[0], astring[1]);
+
+						try {
+							this.field_193070_d.put(resourcelocation,
+									FunctionObject.func_193527_a(this, java.util.Arrays.asList(file1.getAllLines())));
+						} catch (Throwable throwable) {
+							field_193067_a.error("Couldn't read custom function " + resourcelocation + " from " + file1, throwable);
+						}
+					}
+				}
+			} catch (Throwable t) {
+				field_193067_a.error("Couldn't list the world's functions", t);
+			}
+
+			if (!this.field_193070_d.isEmpty()) {
+				field_193067_a.info("Loaded " + this.field_193070_d.size() + " custom command functions");
+			}
+		}
+
+		// Aero Client (Minecraft 1.20 batch 18): the data packs' functions (data/<namespace>/functions/...)
+		net.minecraft.world.storage.AeroDataPacks packs = net.minecraft.world.storage.AeroDataPacks.current();
+
+		if (packs != null) {
+			int n = 0;
+
+			for (Map.Entry<ResourceLocation, byte[]> e : packs.all("functions", ".mcfunction").entrySet()) {
+				try {
+					String text = new String(e.getValue(), java.nio.charset.StandardCharsets.UTF_8);
+					this.field_193070_d.put(e.getKey(), FunctionObject.func_193527_a(this, java.util.Arrays.asList(text.split("\\r?\\n"))));
+					++n;
+				} catch (Throwable throwable) {
+					field_193067_a.error("Couldn't read function " + e.getKey() + " from a data pack", throwable);
+				}
+			}
+
+			if (n > 0) {
+				field_193067_a.info("Loaded " + n + " functions from data packs");
+			}
+		}
 //        if (this.field_193068_b != null)
 //        {
 //            for (VFile2 file1 : field_193068_b.listFilesToArrayEndsWith(true, "mcfunction"))

@@ -80,7 +80,7 @@ public class ActiveRenderInfo {
 	public static IBlockState getBlockStateAtEntityViewpoint(World worldIn, Entity entityIn, float p_186703_2_) {
 		Vec3d vec3d = projectViewFromEntity(entityIn, (double) p_186703_2_);
 		BlockPos blockpos = new BlockPos(vec3d);
-		IBlockState iblockstate = worldIn.getBlockState(blockpos);
+		IBlockState iblockstate = net.minecraft.block.AeroWaterlogging.asFluid(worldIn.getBlockState(blockpos));
 
 		if (iblockstate.getMaterial().isLiquid()) {
 			float f = 0.0F;
@@ -93,7 +93,7 @@ public class ActiveRenderInfo {
 			float f1 = (float) (blockpos.getY() + 1) - f;
 
 			if (vec3d.yCoord >= (double) f1) {
-				iblockstate = worldIn.getBlockState(blockpos.up());
+				iblockstate = net.minecraft.block.AeroWaterlogging.asFluid(worldIn.getBlockState(blockpos.up()));
 			}
 		}
 

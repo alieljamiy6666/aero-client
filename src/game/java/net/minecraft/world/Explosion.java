@@ -42,6 +42,21 @@ public class Explosion {
 	private final List<BlockPos> affectedBlockPositions;
 	private final Map<EntityPlayer, Vec3d> playerKnockbackMap;
 
+	/**
+	 * Aero Client (Minecraft 1.20): the chance a destroyed block drops. 1.20's
+	 * blockExplosionDropDecay (beds, respawn anchors, end crystals: no entity),
+	 * tntExplosionDropDecay (TNT, TNT minecarts) and mobExplosionDropDecay
+	 * (creepers, ghast fireballs, withers): with decay 1 in the explosion's
+	 * size, as 1.12; without it every block drops.
+	 */
+	float aeroDropChance() {
+		String rule = this.exploder == null ? "blockExplosionDropDecay"
+				: this.exploder instanceof net.minecraft.entity.item.EntityTNTPrimed
+						|| this.exploder instanceof net.minecraft.entity.item.EntityMinecartTNT ? "tntExplosionDropDecay"
+								: "mobExplosionDropDecay";
+		return this.worldObj.getGameRules().getBoolean(rule) ? 1.0F / this.explosionSize : 1.0F;
+	}
+
 	public Explosion(World worldIn, Entity entityIn, double x, double y, double z, float size,
 			List<BlockPos> affectedPositions) {
 		this(worldIn, entityIn, x, y, z, size, false, true, affectedPositions);
@@ -72,6 +87,9 @@ public class Explosion {
 	 * Does the first part of the explosion (destroy blocks)
 	 */
 	public void doExplosionA() {
+		// Aero Client (1.20): an explosion is a vibration
+		net.minecraft.world.AeroVibrations.emit(this.worldObj, this.explosionX, this.explosionY, this.explosionZ, net.minecraft.world.AeroVibrations.EXPLODE,
+				this.exploder, null);
 		Set<BlockPos> set = Sets.<BlockPos>newHashSet();
 		int i = 16;
 
@@ -100,6 +118,12 @@ public class Explosion {
 										? this.exploder.getExplosionResistance(this, this.worldObj, blockpos,
 												iblockstate)
 										: iblockstate.getBlock().getExplosionResistance((Entity) null);
+
+								// (Aero Client, 1.20: the water in a waterlogged block shields it like water)
+								if (net.minecraft.block.AeroWaterlogging.isWaterlogged(iblockstate)) {
+									f2 = Math.max(f2, net.minecraft.init.Blocks.WATER.getExplosionResistance((Entity) null));
+								}
+
 								f -= (f2 + 0.3F) * 0.3F;
 							}
 
@@ -217,8 +241,22 @@ public class Explosion {
 
 				if (iblockstate.getMaterial() != Material.AIR) {
 					if (block.canDropFromExplosion(this)) {
-						block.dropBlockAsItemWithChance(this.worldObj, blockpos, this.worldObj.getBlockState(blockpos),
-								1.0F / this.explosionSize, 0);
+						// Aero Client (Minecraft 1.20 batch 18): a data pack's loot table for the block, with the
+						// explosion's radius when drops decay
+						java.util.List<net.minecraft.item.ItemStack> pack = this.worldObj instanceof net.minecraft.world.WorldServer
+								? net.minecraft.world.storage.loot.AeroLoot.blockDrops((net.minecraft.world.WorldServer) this.worldObj,
+										this.exploder, blockpos, iblockstate, this.worldObj.getTileEntity(blockpos),
+										net.minecraft.item.ItemStack.field_190927_a, this.aeroDropChance() < 1.0F ? this.explosionSize : 0.0F)
+								: null;
+
+						if (pack != null) {
+							for (net.minecraft.item.ItemStack st : pack) {
+								Block.spawnAsEntity(this.worldObj, blockpos, st);
+							}
+						} else {
+							block.dropBlockAsItemWithChance(this.worldObj, blockpos, this.worldObj.getBlockState(blockpos),
+									this.aeroDropChance(), 0);
+						}
 					}
 
 					this.worldObj.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 3);

@@ -244,7 +244,11 @@ public class BlockStateContainer {
 		}
 
 		public int getLightOpacity() {
-			return this.block.getLightOpacity(this);
+			int opacity = this.block.getLightOpacity(this);
+
+			// Aero Client (Minecraft 1.20): water in a block dims light like water does
+			return opacity < 1 && this.block.aeroWetMode == net.minecraft.block.AeroWaterlogging.PROPERTY
+					&& net.minecraft.block.AeroWaterlogging.isWaterlogged(this) ? 1 : opacity;
 		}
 
 		public int getLightValue() {

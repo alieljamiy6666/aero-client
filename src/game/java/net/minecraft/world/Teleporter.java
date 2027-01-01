@@ -19,6 +19,7 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public class Teleporter {
 	private final WorldServer worldServerInstance;
@@ -120,6 +121,10 @@ public class Teleporter {
 
 			double d5 = (double) blockpos.getX() + 0.5D;
 			double d7 = (double) blockpos.getZ() + 0.5D;
+			// (Aero Client, the bug sweep: something sent through without walking into a portal, like /spectate into
+			// another dimension, has no portal place or direction; it arrives in the middle of the portal facing north)
+			Vec3d aeroPortalVec = entityIn.getLastPortalVec() != null ? entityIn.getLastPortalVec() : new Vec3d(0.5D, 0.0D, 0.0D);
+			EnumFacing aeroPortalDir = entityIn.getTeleportDirection() != null ? entityIn.getTeleportDirection() : EnumFacing.NORTH;
 			BlockPattern.PatternHelper blockpattern$patternhelper = Blocks.PORTAL
 					.createPatternHelper(this.worldServerInstance, blockpos);
 			boolean flag1 = blockpattern$patternhelper.getForwards().rotateY()
@@ -128,17 +133,17 @@ public class Teleporter {
 					? (double) blockpattern$patternhelper.getFrontTopLeft().getZ()
 					: (double) blockpattern$patternhelper.getFrontTopLeft().getX();
 			double d6 = (double) (blockpattern$patternhelper.getFrontTopLeft().getY() + 1)
-					- entityIn.getLastPortalVec().yCoord * (double) blockpattern$patternhelper.getHeight();
+					- aeroPortalVec.yCoord * (double) blockpattern$patternhelper.getHeight();
 
 			if (flag1) {
 				++d2;
 			}
 
 			if (blockpattern$patternhelper.getForwards().getAxis() == EnumFacing.Axis.X) {
-				d7 = d2 + (1.0D - entityIn.getLastPortalVec().xCoord) * (double) blockpattern$patternhelper.getWidth()
+				d7 = d2 + (1.0D - aeroPortalVec.xCoord) * (double) blockpattern$patternhelper.getWidth()
 						* (double) blockpattern$patternhelper.getForwards().rotateY().getAxisDirection().getOffset();
 			} else {
-				d5 = d2 + (1.0D - entityIn.getLastPortalVec().xCoord) * (double) blockpattern$patternhelper.getWidth()
+				d5 = d2 + (1.0D - aeroPortalVec.xCoord) * (double) blockpattern$patternhelper.getWidth()
 						* (double) blockpattern$patternhelper.getForwards().rotateY().getAxisDirection().getOffset();
 			}
 
@@ -147,14 +152,14 @@ public class Teleporter {
 			float f2 = 0.0F;
 			float f3 = 0.0F;
 
-			if (blockpattern$patternhelper.getForwards().getOpposite() == entityIn.getTeleportDirection()) {
+			if (blockpattern$patternhelper.getForwards().getOpposite() == aeroPortalDir) {
 				f = 1.0F;
 				f1 = 1.0F;
-			} else if (blockpattern$patternhelper.getForwards().getOpposite() == entityIn.getTeleportDirection()
+			} else if (blockpattern$patternhelper.getForwards().getOpposite() == aeroPortalDir
 					.getOpposite()) {
 				f = -1.0F;
 				f1 = -1.0F;
-			} else if (blockpattern$patternhelper.getForwards().getOpposite() == entityIn.getTeleportDirection()
+			} else if (blockpattern$patternhelper.getForwards().getOpposite() == aeroPortalDir
 					.rotateY()) {
 				f2 = 1.0F;
 				f3 = -1.0F;
@@ -168,7 +173,7 @@ public class Teleporter {
 			entityIn.motionX = d3 * (double) f + d4 * (double) f3;
 			entityIn.motionZ = d3 * (double) f2 + d4 * (double) f1;
 			entityIn.rotationYaw = rotationYaw
-					- (float) (entityIn.getTeleportDirection().getOpposite().getHorizontalIndex() * 90)
+					- (float) (aeroPortalDir.getOpposite().getHorizontalIndex() * 90)
 					+ (float) (blockpattern$patternhelper.getForwards().getHorizontalIndex() * 90);
 
 			if (entityIn instanceof EntityPlayerMP) {

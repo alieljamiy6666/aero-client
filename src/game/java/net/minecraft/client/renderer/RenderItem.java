@@ -156,6 +156,30 @@ public class RenderItem implements IResourceManagerReloadListener {
 		}
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 17): Glint Speed (50% is 1.12's speed): the time the glint moves by. */
+	public static long aeroGlintTime() {
+		return (long) ((double) Minecraft.getSystemTime() * (double) Minecraft.getMinecraft().gameSettings.aeroGlintSpeed * 2.0D);
+	}
+
+	/** Glint Speed as a factor (1 at 50%). */
+	public static float aeroGlintSpeedFactor() {
+		return Minecraft.getMinecraft().gameSettings.aeroGlintSpeed * 2.0F;
+	}
+
+	/** Glint Strength (75% is 1.12's): how bright the glint is, as a factor. */
+	public static float aeroGlintStrengthFactor() {
+		return Minecraft.getMinecraft().gameSettings.aeroGlintStrength / 0.75F;
+	}
+
+	/** A glint colour at Glint Strength. */
+	public static int aeroGlintColor(int argb) {
+		float k = aeroGlintStrengthFactor();
+		int r = Math.min(255, (int) ((float) (argb >> 16 & 255) * k));
+		int g = Math.min(255, (int) ((float) (argb >> 8 & 255) * k));
+		int b = Math.min(255, (int) ((float) (argb & 255) * k));
+		return argb & 0xFF000000 | r << 16 | g << 8 | b;
+	}
+
 	private void func_191966_a(IBakedModel p_191966_1_) {
 		if (!Config.isCustomItems() || CustomItems.isUseGlint()) {
 			GlStateManager.depthMask(false);
@@ -166,17 +190,17 @@ public class RenderItem implements IResourceManagerReloadListener {
 			GlStateManager.matrixMode(5890);
 			GlStateManager.pushMatrix();
 			GlStateManager.scale(8.0F, 8.0F, 8.0F);
-			float f = (float) (Minecraft.getSystemTime() % 3000L) / 3000.0F / 8.0F;
+			float f = (float) (aeroGlintTime() % 3000L) / 3000.0F / 8.0F;
 			GlStateManager.translate(f, 0.0F, 0.0F);
 			GlStateManager.rotate(-50.0F, 0.0F, 0.0F, 1.0F);
-			this.func_191965_a(p_191966_1_, -8372020);
+			this.func_191965_a(p_191966_1_, aeroGlintColor(-8372020));
 			GlStateManager.popMatrix();
 			GlStateManager.pushMatrix();
 			GlStateManager.scale(8.0F, 8.0F, 8.0F);
-			float f1 = (float) (Minecraft.getSystemTime() % 4873L) / 4873.0F / 8.0F;
+			float f1 = (float) (aeroGlintTime() % 4873L) / 4873.0F / 8.0F;
 			GlStateManager.translate(-f1, 0.0F, 0.0F);
 			GlStateManager.rotate(10.0F, 0.0F, 0.0F, 1.0F);
-			this.func_191965_a(p_191966_1_, -8372020);
+			this.func_191965_a(p_191966_1_, aeroGlintColor(-8372020));
 			GlStateManager.popMatrix();
 			GlStateManager.matrixMode(5888);
 			GlStateManager.blendFunc(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA);
@@ -266,6 +290,32 @@ public class RenderItem implements IResourceManagerReloadListener {
 		if (!stack.func_190926_b() && entitylivingbaseIn != null) {
 			IBakedModel ibakedmodel = this.getItemModelWithOverrides(stack, entitylivingbaseIn.world,
 					entitylivingbaseIn);
+
+			if (stack.getItem() instanceof net.minecraft.item.ItemSpyglass) {
+				// Aero Client (1.20): the 3D spyglass in hands, the flat icon everywhere else
+				IBakedModel inHand = this.itemModelMesher.getModelManager().getModel(
+						new net.minecraft.client.renderer.block.model.ModelResourceLocation("spyglass_in_hand",
+								"inventory"));
+
+				if (inHand != null && inHand != this.itemModelMesher.getModelManager().getMissingModel()) {
+					ibakedmodel = inHand;
+				}
+			}
+
+			if (stack.getItem() instanceof net.minecraft.item.ItemTrident) {
+				// Aero Client (1.20): the 3D trident in hands (turned round while charging), the flat icon elsewhere
+				IBakedModel inHand = this.itemModelMesher.getModelManager().getModel(
+						new net.minecraft.client.renderer.block.model.ModelResourceLocation("trident_in_hand",
+								"inventory"));
+
+				if (inHand != null && inHand != this.itemModelMesher.getModelManager().getMissingModel()) {
+					ResourceLocation thrown = inHand.getOverrides().applyOverride(stack, entitylivingbaseIn.world,
+							entitylivingbaseIn);
+					ibakedmodel = thrown == null ? inHand
+							: this.itemModelMesher.getModelManager().getModel(new ModelResourceLocation(thrown, "inventory"));
+				}
+			}
+
 			this.renderItemModel(stack, ibakedmodel, transform, leftHanded);
 		}
 	}
@@ -1028,6 +1078,7 @@ public class RenderItem implements IResourceManagerReloadListener {
 		this.registerItem(Items.SKULL, 3, "skull_char");
 		this.registerItem(Items.SKULL, 4, "skull_creeper");
 		this.registerItem(Items.SKULL, 5, "skull_dragon");
+		this.registerItem(Items.SKULL, 6, "skull_piglin"); // (Aero Client: 1.20's piglin head)
 		this.registerItem(Items.CARROT_ON_A_STICK, "carrot_on_a_stick");
 		this.registerItem(Items.NETHER_STAR, "nether_star");
 		this.registerItem(Items.END_CRYSTAL, "end_crystal");

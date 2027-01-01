@@ -34,7 +34,7 @@ public class RecipeFireworks implements IRecipe {
 					++j;
 				} else if (itemstack.getItem() == Items.FIREWORK_CHARGE) {
 					++l;
-				} else if (itemstack.getItem() == Items.DYE) {
+				} else if (net.minecraft.item.AeroDyes.isDye(itemstack)) {
 					++k;
 				} else if (itemstack.getItem() == Items.PAPER) {
 					++i;
@@ -96,8 +96,8 @@ public class RecipeFireworks implements IRecipe {
 					ItemStack itemstack2 = inv.getStackInSlot(l1);
 
 					if (!itemstack2.func_190926_b()) {
-						if (itemstack2.getItem() == Items.DYE) {
-							list.add(Integer.valueOf(ItemDye.DYE_COLORS[itemstack2.getMetadata() & 15]));
+						if (net.minecraft.item.AeroDyes.isDye(itemstack2)) {
+							list.add(Integer.valueOf(ItemDye.DYE_COLORS[net.minecraft.item.AeroDyes.dyeDamage(itemstack2) & 15]));
 						} else if (itemstack2.getItem() == Items.GLOWSTONE_DUST) {
 							nbttagcompound2.setBoolean("Flicker", true);
 						} else if (itemstack2.getItem() == Items.DIAMOND) {
@@ -132,8 +132,8 @@ public class RecipeFireworks implements IRecipe {
 					ItemStack itemstack1 = inv.getStackInSlot(i2);
 
 					if (!itemstack1.func_190926_b()) {
-						if (itemstack1.getItem() == Items.DYE) {
-							list1.add(Integer.valueOf(ItemDye.DYE_COLORS[itemstack1.getMetadata() & 15]));
+						if (net.minecraft.item.AeroDyes.isDye(itemstack1)) {
+							list1.add(Integer.valueOf(ItemDye.DYE_COLORS[net.minecraft.item.AeroDyes.dyeDamage(itemstack1) & 15]));
 						} else if (itemstack1.getItem() == Items.FIREWORK_CHARGE) {
 							this.resultItem = itemstack1.copy();
 							this.resultItem.func_190920_e(1);

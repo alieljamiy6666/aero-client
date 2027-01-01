@@ -104,6 +104,13 @@ public class BossInfoServer extends BossInfo {
 		}
 	}
 
+	/** Aero Client (1.20's ServerBossEvent.removeAllPlayers). */
+	public void removeAllPlayers() {
+		for (EntityPlayerMP p : new java.util.ArrayList<EntityPlayerMP>(this.players)) {
+			this.removePlayer(p);
+		}
+	}
+
 	public void setVisible(boolean visibleIn) {
 		if (visibleIn != this.visible) {
 			this.visible = visibleIn;
@@ -114,6 +121,11 @@ public class BossInfoServer extends BossInfo {
 						this));
 			}
 		}
+	}
+
+	/** Aero Client (Minecraft 1.20 batch 17): for /bossbar. */
+	public boolean aeroIsVisible() {
+		return this.visible;
 	}
 
 	public Collection<EntityPlayerMP> getPlayers() {

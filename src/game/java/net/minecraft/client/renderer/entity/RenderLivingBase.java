@@ -279,6 +279,12 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
 	}
 
 	protected void rotateCorpse(T entityLiving, float p_77043_2_, float p_77043_3_, float partialTicks) {
+		// Aero Client (Minecraft 1.20): frozen mobs (and skeletons turning into strays) shake
+		if (entityLiving.aeroFullyFrozen() || entityLiving instanceof net.minecraft.entity.monster.EntitySkeleton
+				&& ((net.minecraft.entity.monster.EntitySkeleton) entityLiving).aeroIsConverting()) {
+			p_77043_3_ += (float) (Math.cos((double) entityLiving.ticksExisted * 3.25D) * Math.PI * 0.4D);
+		}
+
 		GlStateManager.rotate(180.0F - p_77043_3_, 0.0F, 1.0F, 0.0F);
 
 		if (entityLiving.deathTime > 0) {

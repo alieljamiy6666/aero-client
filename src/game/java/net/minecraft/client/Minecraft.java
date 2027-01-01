@@ -243,6 +243,8 @@ public class Minecraft implements IThreadListener {
 	private boolean wasPaused;
 	private float field_193996_ah;
 	private int dontPauseTimer = 0;
+	/** Aero Client (Minecraft 1.20): the world's doImmediateRespawn game rule, from its server. */
+	public boolean aeroImmediateRespawn;
 
 	/** The font renderer used for displaying and measuring text */
 	public FontRenderer fontRendererObj;
@@ -330,6 +332,8 @@ public class Minecraft implements IThreadListener {
 	private TextureMap textureMapBlocks;
 	private SoundHandler mcSoundHandler;
 	private MusicTicker mcMusicTicker;
+	/** Aero Client (Minecraft 1.20): the Nether biomes' sounds. */
+	public final net.minecraft.client.audio.AeroBiomeAmbience aeroAmbience = new net.minecraft.client.audio.AeroBiomeAmbience(this);
 	private ResourceLocation mojangLogo;
 	private final List<FutureTask<?>> scheduledTasks = new LinkedList();
 	private ModelManager modelManager;
@@ -786,7 +790,12 @@ public class Minecraft implements IThreadListener {
 		if (guiScreenIn == null && this.world == null) {
 			guiScreenIn = new GuiMainMenu();
 		} else if (guiScreenIn == null && this.player.getHealth() <= 0.0F) {
-			guiScreenIn = new GuiGameOver((ITextComponent) null);
+			if (this.aeroImmediateRespawn) {
+				// Aero Client (Minecraft 1.20): the doImmediateRespawn game rule, no death screen
+				this.player.respawnPlayer();
+			} else {
+				guiScreenIn = new GuiGameOver((ITextComponent) null);
+			}
 		}
 
 		// Aero Client: show the Aero main menu instead of the classic one (unless Classic Menu was picked)
@@ -1486,11 +1495,11 @@ public class Minecraft implements IThreadListener {
 				if (flag1) {
 					KeyBinding.setKeyBindState(i, false);
 				} else {
-					KeyBinding.setKeyBindState(i, true);
+					KeyBinding.aeroInput(i, true, this.currentScreen == null); // Aero Client: 1.20's toggle sneak/sprint
 					KeyBinding.onTick(i);
 				}
 			} else {
-				KeyBinding.setKeyBindState(i, false);
+				KeyBinding.aeroInput(i, false, this.currentScreen == null);
 
 				if (i == 61) {
 					if (this.actionKeyF3) {
@@ -1695,7 +1704,7 @@ public class Minecraft implements IThreadListener {
 				net.aeroclient.AeroClient.EVENTS
 						.post(net.aeroclient.event.MouseEvent.INSTANCE.set(i, Mouse.getEventButtonState()));
 			}
-			KeyBinding.setKeyBindState(i - 100, Mouse.getEventButtonState());
+			KeyBinding.aeroInput(i - 100, Mouse.getEventButtonState(), this.currentScreen == null); // Aero Client: 1.20's toggle keys
 
 			if (Mouse.getEventButtonState()) {
 				if (this.player.isSpectator() && i == 2) {
@@ -1783,6 +1792,8 @@ public class Minecraft implements IThreadListener {
 	 * world first
 	 */
 	public void loadWorld(WorldClient worldClientIn, String loadingMessage) {
+		this.aeroAmbience.reset();
+
 		if (worldClientIn == null) {
 			NetHandlerPlayClient nethandlerplayclient = this.getConnection();
 
@@ -1953,7 +1964,8 @@ public class Minecraft implements IThreadListener {
 					ItemStack itemstack1 = entityitemframe.getDisplayedItem();
 
 					if (itemstack1.func_190926_b()) {
-						itemstack = new ItemStack(Items.ITEM_FRAME);
+						itemstack = new ItemStack(entityitemframe instanceof net.minecraft.entity.item.EntityGlowItemFrame
+								? net.minecraft.item.AeroItems.GLOW_ITEM_FRAME : Items.ITEM_FRAME);
 					} else {
 						itemstack = itemstack1.copy();
 					}
@@ -2235,14 +2247,28 @@ public class Minecraft implements IThreadListener {
 			return MusicTicker.MusicType.CREDITS;
 		} else if (this.player != null) {
 			if (this.player.world.provider instanceof WorldProviderHell) {
-				return MusicTicker.MusicType.NETHER;
+				// Aero Client (Minecraft 1.20): each Nether biome has its own music
+				return MusicTicker.MusicType.nether(net.minecraft.world.biome.BiomeNether120
+						.kindOf(this.player.world.getBiome(new net.minecraft.util.math.BlockPos(this.player))));
 			} else if (this.player.world.provider instanceof WorldProviderEnd) {
 				return this.ingameGUI.getBossOverlay().shouldPlayEndBossMusic() ? MusicTicker.MusicType.END_BOSS
 						: MusicTicker.MusicType.END;
 			} else {
+				// Aero Client (Minecraft 1.20 batch 18): 1.20's Minecraft.getSituationalMusic: underwater music with
+				// your head in the water of an ocean or river (it plays to its end), then creative, then the biome's
+				// own music
+				net.minecraft.util.math.BlockPos pos = new net.minecraft.util.math.BlockPos(this.player);
+				net.minecraft.world.biome.Biome biome = this.player.world.getBiome(pos);
+				boolean underwaterPlaying = this.mcMusicTicker != null && this.mcMusicTicker.aeroPlayingType == MusicTicker.MusicType.UNDER_WATER;
+
+				if (underwaterPlaying || this.player.isInsideOfMaterial(net.minecraft.block.material.Material.WATER)
+						&& MusicTicker.MusicType.playsUnderwaterMusic(biome)) {
+					return MusicTicker.MusicType.UNDER_WATER;
+				}
+
 				return this.player.capabilities.isCreativeMode && this.player.capabilities.allowFlying
 						? MusicTicker.MusicType.CREATIVE
-						: MusicTicker.MusicType.GAME;
+						: MusicTicker.MusicType.overworld(biome);
 			}
 		} else {
 			return MusicTicker.MusicType.MENU;

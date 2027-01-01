@@ -1,0 +1,31 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.husbandry.axolotl_in_a_bucket.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:axolotl_bucket"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.husbandry.axolotl_in_a_bucket.title"
+    }
+  },
+  "parent": "minecraft:husbandry/tactical_fishing",
+  "criteria": {
+    "axolotl_bucket": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "filled_bucket:axolotl_bucket"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "axolotl_bucket"
+    ]
+  ]
+}

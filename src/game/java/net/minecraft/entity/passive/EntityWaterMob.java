@@ -10,6 +10,11 @@ public abstract class EntityWaterMob extends EntityLiving implements IAnimals {
 		super(worldIn);
 	}
 
+	/** Aero Client (Minecraft 1.20): a water animal (Impaling hurts it more). */
+	public net.minecraft.entity.EnumCreatureAttribute getCreatureAttribute() {
+		return net.minecraft.entity.EnumCreatureAttribute.WATER;
+	}
+
 	public boolean canBreatheUnderwater() {
 		return true;
 	}

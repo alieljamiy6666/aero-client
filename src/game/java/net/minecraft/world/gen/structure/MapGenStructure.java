@@ -198,6 +198,13 @@ public abstract class MapGenStructure extends MapGenBase {
 		}
 	}
 
+	/** Aero Client: saves a start that was changed after it was made. */
+	protected void aeroSetStructureStart(StructureStart start) {
+		if (this.structureData != null) {
+			this.setStructureStart(start.getChunkPosX(), start.getChunkPosZ(), start);
+		}
+	}
+
 	private void setStructureStart(int chunkX, int chunkZ, StructureStart start) {
 		this.structureData.writeInstance(start.writeStructureComponentsToNBT(chunkX, chunkZ), chunkX, chunkZ);
 		this.structureData.markDirty();
@@ -206,6 +213,16 @@ public abstract class MapGenStructure extends MapGenBase {
 	protected abstract boolean canSpawnStructureAtCoords(int chunkX, int chunkZ);
 
 	protected abstract StructureStart getStructureStart(int chunkX, int chunkZ);
+
+	/** Aero Client (Minecraft 1.20 batch 17): this structure started at a chunk, for /place structure. */
+	public StructureStart aeroStartAt(World w, int chunkX, int chunkZ) {
+		this.worldObj = w;
+		this.rand.setSeed(w.getSeed());
+		long a = this.rand.nextLong();
+		long b = this.rand.nextLong();
+		this.rand.setSeed((long) chunkX * a ^ (long) chunkZ * b ^ w.getSeed());
+		return this.getStructureStart(chunkX, chunkZ);
+	}
 
 	protected static BlockPos func_191069_a(World p_191069_0_, MapGenStructure p_191069_1_, BlockPos p_191069_2_,
 			int p_191069_3_, int p_191069_4_, int p_191069_5_, boolean p_191069_6_, int p_191069_7_,

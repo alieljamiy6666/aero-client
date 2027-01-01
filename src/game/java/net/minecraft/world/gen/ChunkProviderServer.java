@@ -39,6 +39,11 @@ public class ChunkProviderServer implements IChunkProvider {
 	private final List<Chunk> id2ChunkListing = new ArrayList<Chunk>();
 	private final WorldServer worldObj;
 
+	/** Aero Client: the world's chunk generator. */
+	public IChunkGenerator aeroGenerator() {
+		return this.chunkGenerator;
+	}
+
 	public ChunkProviderServer(WorldServer worldObjIn, IChunkLoader chunkLoaderIn, IChunkGenerator chunkGeneratorIn) {
 		this.worldObj = worldObjIn;
 		this.chunkLoader = chunkLoaderIn;
@@ -53,7 +58,8 @@ public class ChunkProviderServer implements IChunkProvider {
 	 * Unloads a chunk
 	 */
 	public void unload(Chunk chunkIn) {
-		if (this.worldObj.provider.canDropChunk(chunkIn.xPosition, chunkIn.zPosition)) {
+		if (this.worldObj.provider.canDropChunk(chunkIn.xPosition, chunkIn.zPosition)
+				&& !net.minecraft.command.AeroCommandData.keepsLoaded(this.worldObj, chunkIn.xPosition, chunkIn.zPosition)) {
 			this.droppedChunksSet.add(Long.valueOf(ChunkPos.asLong(chunkIn.xPosition, chunkIn.zPosition)));
 			chunkIn.unloaded = true;
 		}
@@ -94,6 +100,14 @@ public class ChunkProviderServer implements IChunkProvider {
 				this.id2ChunkMap.put(ChunkPos.asLong(x, z), chunk);
 				this.id2ChunkListing.add(chunk);
 				chunk.onChunkLoad();
+
+				if (!chunk.aeroPoiScanned) {
+					// (saved before 1.20's POIs: its beds, bells and job blocks are looked up once)
+					net.minecraft.world.AeroPoi.get(this.worldObj).scanChunk(chunk);
+					chunk.aeroPoiScanned = true;
+					chunk.setChunkModified();
+				}
+
 				chunk.populateChunk(this, this.chunkGenerator);
 			}
 		}
@@ -124,6 +138,7 @@ public class ChunkProviderServer implements IChunkProvider {
 
 			this.id2ChunkMap.put(i, chunk);
 			this.id2ChunkListing.add(chunk);
+			chunk.aeroPoiScanned = true; // (new: its POIs are added as they're placed)
 			chunk.onChunkLoad();
 			chunk.populateChunk(this, this.chunkGenerator);
 		} else {

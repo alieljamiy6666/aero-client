@@ -1,0 +1,7 @@
+{
+  "parent": "block/template_sign_rot_1",
+  "textures": {
+    "all": "blocks/dark_oak_sign",
+    "particle": "blocks/planks_big_oak"
+  }
+}

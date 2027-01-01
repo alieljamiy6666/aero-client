@@ -138,6 +138,14 @@ public class PlayerInteractionManager {
 	 * first. tryHarvestBlock can also be the result of this call.
 	 */
 	public void onBlockClicked(BlockPos pos, EnumFacing side) {
+		// Aero Client (Minecraft 1.20 batch 17): attacking with the debug stick picks a property, and breaks nothing
+		if (net.minecraft.item.ItemDebugStick.is(this.thisPlayerMP.getHeldItemMainhand())) {
+			net.minecraft.item.ItemDebugStick.handle(this.thisPlayerMP, this.theWorld.getBlockState(pos), this.theWorld, pos, false,
+					this.thisPlayerMP.getHeldItemMainhand());
+			this.thisPlayerMP.connection.sendPacket(new net.minecraft.network.play.server.SPacketBlockChange(this.theWorld, pos));
+			return;
+		}
+
 		if (this.isCreative()) {
 			if (!this.theWorld.extinguishFire((EntityPlayer) null, pos, side)) {
 				this.tryHarvestBlock(pos);
@@ -235,8 +243,11 @@ public class PlayerInteractionManager {
 	 * Attempts to harvest a block
 	 */
 	public boolean tryHarvestBlock(BlockPos pos) {
-		if (this.gameType.isCreative() && !this.thisPlayerMP.getHeldItemMainhand().func_190926_b()
-				&& this.thisPlayerMP.getHeldItemMainhand().getItem() instanceof ItemSword) {
+		if (net.minecraft.item.ItemDebugStick.is(this.thisPlayerMP.getHeldItemMainhand())) {
+			return false;
+		} else if (this.gameType.isCreative() && !this.thisPlayerMP.getHeldItemMainhand().func_190926_b()
+				&& (this.thisPlayerMP.getHeldItemMainhand().getItem() instanceof ItemSword
+						|| this.thisPlayerMP.getHeldItemMainhand().getItem() instanceof net.minecraft.item.ItemTrident)) {
 			return false;
 		} else {
 			IBlockState iblockstate = this.theWorld.getBlockState(pos);
@@ -269,6 +280,18 @@ public class PlayerInteractionManager {
 				this.theWorld.playEvent(this.thisPlayerMP, 2001, pos, Block.getStateId(iblockstate));
 				boolean flag1 = this.removeBlock(pos);
 
+				if (flag1) {
+					// Aero Client (1.20): breaking a block is a vibration
+					net.minecraft.world.AeroVibrations.emit(this.theWorld, pos, net.minecraft.world.AeroVibrations.BLOCK_DESTROY,
+							this.thisPlayerMP, iblockstate);
+				}
+
+				// Aero Client (1.20): piglins guard their gold
+				if (flag1 && (block == net.minecraft.init.Blocks.GOLD_BLOCK || block == net.minecraft.init.Blocks.GOLD_ORE
+						|| block == net.minecraft.block.AeroBlocks.GILDED_BLACKSTONE)) {
+					net.minecraft.entity.monster.EntityPiglin.angerNearby(this.thisPlayerMP);
+				}
+
 				if (this.isCreative()) {
 					this.thisPlayerMP.connection.sendPacket(new SPacketBlockChange(this.theWorld, pos));
 				} else {
@@ -281,8 +304,26 @@ public class PlayerInteractionManager {
 					}
 
 					if (flag1 && flag) {
-						iblockstate.getBlock().harvestBlock(this.theWorld, this.thisPlayerMP, pos, iblockstate,
-								tileentity, itemstack2);
+						// Aero Client (Minecraft 1.20 batch 18): a data pack's loot table for the block drops in place
+						// of its own drops (stats, hunger and experience as usual)
+						java.util.List<ItemStack> pack = this.theWorld instanceof net.minecraft.world.WorldServer
+								? net.minecraft.world.storage.loot.AeroLoot.blockDrops((net.minecraft.world.WorldServer) this.theWorld,
+										this.thisPlayerMP, pos, iblockstate, tileentity, itemstack2)
+								: null;
+						net.minecraft.world.storage.loot.AeroLoot.suppressDrops = pack != null;
+
+						try {
+							iblockstate.getBlock().harvestBlock(this.theWorld, this.thisPlayerMP, pos, iblockstate,
+									tileentity, itemstack2);
+						} finally {
+							net.minecraft.world.storage.loot.AeroLoot.suppressDrops = false;
+						}
+
+						if (pack != null) {
+							for (ItemStack st : pack) {
+								Block.spawnAsEntity(this.theWorld, pos, st);
+							}
+						}
 					}
 				}
 
@@ -333,6 +374,21 @@ public class PlayerInteractionManager {
 	}
 
 	public EnumActionResult processRightClickBlock(EntityPlayer player, World worldIn, ItemStack stack, EnumHand hand,
+			BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ) {
+		// Aero Client (1.20): placing a block, opening a door, flipping a lever... are vibrations
+		BlockPos side = pos.offset(facing);
+		IBlockState before = net.minecraft.world.AeroVibrations.actual(worldIn, pos),
+				beforeSide = net.minecraft.world.AeroVibrations.actual(worldIn, side);
+		EnumActionResult r = this.aeroRightClickBlock(player, worldIn, stack, hand, pos, facing, hitX, hitY, hitZ);
+
+		if (r == EnumActionResult.SUCCESS && this.gameType != GameType.SPECTATOR) {
+			net.minecraft.world.AeroVibrations.afterUse(worldIn, player, pos, before, side, beforeSide);
+		}
+
+		return r;
+	}
+
+	private EnumActionResult aeroRightClickBlock(EntityPlayer player, World worldIn, ItemStack stack, EnumHand hand,
 			BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ) {
 		if (this.gameType == GameType.SPECTATOR) {
 			TileEntity tileentity = worldIn.getTileEntity(pos);

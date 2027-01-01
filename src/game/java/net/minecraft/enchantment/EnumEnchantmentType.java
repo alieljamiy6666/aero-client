@@ -79,6 +79,18 @@ public enum EnumEnchantmentType {
 			boolean flag = itemIn instanceof ItemBlock && ((ItemBlock) itemIn).getBlock() instanceof BlockPumpkin;
 			return itemIn instanceof ItemArmor || itemIn instanceof ItemElytra || itemIn instanceof ItemSkull || flag;
 		}
+	},
+	/** Aero Client (1.20): Multishot, Quick Charge, Piercing. */
+	CROSSBOW {
+		public boolean canEnchantItem(Item itemIn) {
+			return itemIn instanceof net.minecraft.item.ItemCrossbow;
+		}
+	},
+	/** Aero Client (1.20): Loyalty, Impaling, Riptide, Channeling. */
+	TRIDENT {
+		public boolean canEnchantItem(Item itemIn) {
+			return itemIn instanceof net.minecraft.item.ItemTrident;
+		}
 	};
 
 	private EnumEnchantmentType() {

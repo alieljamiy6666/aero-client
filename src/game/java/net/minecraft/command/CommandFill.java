@@ -42,6 +42,12 @@ public class CommandFill extends CommandBase {
 	 * Callback for when the command is executed
 	 */
 	public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+		// Aero Client (Minecraft 1.20 batch 17): 1.13's "replace <block predicate>" and block{nbt}
+		String aeroFilter = AeroCommandSyntax.marked(args, "filter");
+		String aeroNbt = AeroCommandSyntax.marked(args, "nbt");
+		args = AeroCommandSyntax.unmarked(args);
+		AeroCommandSyntax.BlockTest aeroTest = aeroFilter == null ? null : AeroCommandSyntax.blockPredicate(aeroFilter);
+
 		if (args.length < 7) {
 			throw new WrongUsageException("commands.fill.usage", new Object[0]);
 		} else {
@@ -64,8 +70,10 @@ public class CommandFill extends CommandBase {
 			int i = (blockpos3.getX() - blockpos2.getX() + 1) * (blockpos3.getY() - blockpos2.getY() + 1)
 					* (blockpos3.getZ() - blockpos2.getZ() + 1);
 
-			if (i > 32768) {
-				throw new CommandException("commands.fill.tooManyBlocks", new Object[] { i, Integer.valueOf(32768) });
+			int aeroLimit = sender.getEntityWorld().getGameRules().getInt("commandModificationBlockLimit"); // Aero Client (1.20's game rule)
+
+			if (i > aeroLimit) {
+				throw new CommandException("commands.fill.tooManyBlocks", new Object[] { i, Integer.valueOf(aeroLimit) });
 			} else if (blockpos2.getY() >= 0 && blockpos3.getY() < 256) {
 				World world = sender.getEntityWorld();
 
@@ -80,7 +88,10 @@ public class CommandFill extends CommandBase {
 				NBTTagCompound nbttagcompound = new NBTTagCompound();
 				boolean flag = false;
 
-				if (args.length >= 10 && block.hasTileEntity()) {
+				if (aeroNbt != null && block.hasTileEntity()) {
+					nbttagcompound = AeroCommandSyntax.parseNbt(aeroNbt);
+					flag = true;
+				} else if (args.length >= 10 && block.hasTileEntity() && aeroTest == null) {
 					String s = buildString(args, 9);
 
 					try {
@@ -108,6 +119,10 @@ public class CommandFill extends CommandBase {
 										if (!world.isAirBlock(blockpos4)) {
 											continue;
 										}
+									} else if ("replace".equals(args[8]) && aeroTest != null) {
+										if (!aeroTest.test(world.getBlockState(blockpos4), world.getTileEntity(blockpos4))) {
+											continue;
+										}
 									} else if ("replace".equals(args[8]) && !block.hasTileEntity() && args.length > 9) {
 										Block block1 = CommandBase.getBlockByText(sender, args[9]);
 
@@ -121,7 +136,7 @@ public class CommandFill extends CommandBase {
 								} else if (j1 != blockpos2.getX() && j1 != blockpos3.getX() && i1 != blockpos2.getY()
 										&& i1 != blockpos3.getY() && l != blockpos2.getZ() && l != blockpos3.getZ()) {
 									if ("hollow".equals(args[8])) {
-										world.setBlockState(blockpos4, Blocks.AIR.getDefaultState(), 2);
+										world.aeroSetRaw(blockpos4, Blocks.AIR.getDefaultState(), 2);
 										list.add(blockpos4);
 									}
 
@@ -135,7 +150,7 @@ public class CommandFill extends CommandBase {
 								((IInventory) tileentity1).clear();
 							}
 
-							if (world.setBlockState(blockpos4, iblockstate, 2)) {
+							if (world.aeroSetRaw(blockpos4, iblockstate, 2)) {
 								list.add(blockpos4);
 								++i;
 

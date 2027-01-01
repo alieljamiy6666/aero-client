@@ -6,10 +6,16 @@
       "item": "minecraft:bed",
       "data": 0
     },
-    {
-      "item": "minecraft:dye",
-      "data": 0
-    }
+    [
+      {
+        "item": "minecraft:dye",
+        "data": 0
+      },
+      {
+        "item": "minecraft:black_dye",
+        "data": 0
+      }
+    ]
   ],
   "result": {
     "item": "minecraft:bed",

@@ -1,26 +1,112 @@
 {
     "variants": {
-        "contents=empty":            { "model": "flower_pot" },
-        "contents=rose":             { "model": "flower_pot_rose" },
-        "contents=blue_orchid":      { "model": "flower_pot_orchid" },
-        "contents=allium":           { "model": "flower_pot_allium" },
-        "contents=houstonia":        { "model": "flower_pot_houstonia" },
-        "contents=red_tulip":        { "model": "flower_pot_tulip_red" },
-        "contents=orange_tulip":     { "model": "flower_pot_tulip_orange" },
-        "contents=white_tulip":      { "model": "flower_pot_tulip_white" },
-        "contents=pink_tulip":       { "model": "flower_pot_tulip_pink" },
-        "contents=oxeye_daisy":      { "model": "flower_pot_daisy" },
-        "contents=dandelion":        { "model": "flower_pot_dandelion" },
-        "contents=oak_sapling":      { "model": "flower_pot_oak" },
-        "contents=spruce_sapling":   { "model": "flower_pot_spruce" },
-        "contents=birch_sapling":    { "model": "flower_pot_birch" },
-        "contents=jungle_sapling":   { "model": "flower_pot_jungle" },
-        "contents=acacia_sapling":   { "model": "flower_pot_acacia" },
-        "contents=dark_oak_sapling": { "model": "flower_pot_dark_oak" },
-        "contents=mushroom_red":     { "model": "flower_pot_mushroom_red" },
-        "contents=mushroom_brown":   { "model": "flower_pot_mushroom_brown" },
-        "contents=dead_bush":        { "model": "flower_pot_dead_bush" },
-        "contents=fern":             { "model": "flower_pot_fern" },
-        "contents=cactus":           { "model": "flower_pot_cactus" }
+        "contents=empty": {
+            "model": "flower_pot"
+        },
+        "contents=rose": {
+            "model": "flower_pot_rose"
+        },
+        "contents=blue_orchid": {
+            "model": "flower_pot_orchid"
+        },
+        "contents=allium": {
+            "model": "flower_pot_allium"
+        },
+        "contents=houstonia": {
+            "model": "flower_pot_houstonia"
+        },
+        "contents=red_tulip": {
+            "model": "flower_pot_tulip_red"
+        },
+        "contents=orange_tulip": {
+            "model": "flower_pot_tulip_orange"
+        },
+        "contents=white_tulip": {
+            "model": "flower_pot_tulip_white"
+        },
+        "contents=pink_tulip": {
+            "model": "flower_pot_tulip_pink"
+        },
+        "contents=oxeye_daisy": {
+            "model": "flower_pot_daisy"
+        },
+        "contents=dandelion": {
+            "model": "flower_pot_dandelion"
+        },
+        "contents=oak_sapling": {
+            "model": "flower_pot_oak"
+        },
+        "contents=spruce_sapling": {
+            "model": "flower_pot_spruce"
+        },
+        "contents=birch_sapling": {
+            "model": "flower_pot_birch"
+        },
+        "contents=jungle_sapling": {
+            "model": "flower_pot_jungle"
+        },
+        "contents=acacia_sapling": {
+            "model": "flower_pot_acacia"
+        },
+        "contents=dark_oak_sapling": {
+            "model": "flower_pot_dark_oak"
+        },
+        "contents=mushroom_red": {
+            "model": "flower_pot_mushroom_red"
+        },
+        "contents=mushroom_brown": {
+            "model": "flower_pot_mushroom_brown"
+        },
+        "contents=dead_bush": {
+            "model": "flower_pot_dead_bush"
+        },
+        "contents=fern": {
+            "model": "flower_pot_fern"
+        },
+        "contents=cactus": {
+            "model": "flower_pot_cactus"
+        },
+        "contents=cornflower": {
+            "model": "potted_cornflower"
+        },
+        "contents=lily_of_the_valley": {
+            "model": "potted_lily_of_the_valley"
+        },
+        "contents=torchflower": {
+            "model": "potted_torchflower"
+        },
+        "contents=cherry_sapling": {
+            "model": "potted_cherry_sapling"
+        },
+        "contents=poplar_sapling": {
+            "model": "potted_poplar_sapling"
+        },
+        "contents=bamboo": {
+            "model": "potted_bamboo"
+        },
+        "contents=crimson_fungus": {
+            "model": "potted_crimson_fungus"
+        },
+        "contents=warped_fungus": {
+            "model": "potted_warped_fungus"
+        },
+        "contents=crimson_roots": {
+            "model": "potted_crimson_roots"
+        },
+        "contents=warped_roots": {
+            "model": "potted_warped_roots"
+        },
+        "contents=azalea": {
+            "model": "potted_azalea_bush"
+        },
+        "contents=flowering_azalea": {
+            "model": "potted_flowering_azalea_bush"
+        },
+        "contents=mangrove_propagule": {
+            "model": "potted_mangrove_propagule"
+        },
+        "contents=wither_rose": {
+            "model": "potted_wither_rose"
+        }
     }
 }

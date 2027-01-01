@@ -20,6 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.scoreboard.Score;
 import net.minecraft.scoreboard.ScoreObjective;
 import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
@@ -46,6 +47,7 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 		this.addLayer(new LayerCustomHead(this.getMainModel().bipedHead));
 		this.addLayer(new LayerElytra(this));
 		this.addLayer(new LayerEntityOnShoulder(renderManager));
+		this.addLayer(new net.minecraft.client.renderer.entity.layers.LayerRiptide(this));
 	}
 
 	protected RenderPlayer(RenderManager renderManager, ModelBase modelBase, float size) {
@@ -71,6 +73,22 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 			this.setModelVisibilities(entity);
 			super.doRender(entity, x, d0, z, entityYaw, partialTicks);
 		}
+	}
+
+	/** 1.20's PlayerRenderer.getArmPose for crossbows: loading, or held up when loaded. */
+	private static ModelBiped.ArmPose crossbowPose(AbstractClientPlayer player, net.minecraft.item.ItemStack stack,
+			EnumHand hand, ModelBiped.ArmPose pose) {
+		if (!(stack.getItem() instanceof net.minecraft.item.ItemCrossbow)) {
+			return pose;
+		}
+
+		if (player.isHandActive() && player.getActiveHand() == hand) {
+			return ModelBiped.ArmPose.CROSSBOW_CHARGE;
+		}
+
+		return !player.isSwingInProgress && net.minecraft.item.ItemCrossbow.isCharged(stack)
+				? ModelBiped.ArmPose.CROSSBOW_HOLD
+				: pose;
 	}
 
 	private void setModelVisibilities(AbstractClientPlayer clientPlayer) {
@@ -107,6 +125,14 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 						modelbiped$armpose = ModelBiped.ArmPose.BLOCK;
 					} else if (enumaction == EnumAction.BOW) {
 						modelbiped$armpose = ModelBiped.ArmPose.BOW_AND_ARROW;
+					} else if (enumaction == EnumAction.BRUSH) {
+						modelbiped$armpose = ModelBiped.ArmPose.BRUSH;
+					} else if (enumaction == EnumAction.SPYGLASS) {
+						modelbiped$armpose = ModelBiped.ArmPose.SPYGLASS;
+					} else if (enumaction == EnumAction.SPEAR) {
+						modelbiped$armpose = ModelBiped.ArmPose.THROW_SPEAR;
+					} else if (enumaction == EnumAction.TOOT_HORN) {
+						modelbiped$armpose = ModelBiped.ArmPose.TOOT_HORN;
 					}
 				}
 			}
@@ -119,9 +145,21 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 
 					if (enumaction1 == EnumAction.BLOCK) {
 						modelbiped$armpose1 = ModelBiped.ArmPose.BLOCK;
+					} else if (enumaction1 == EnumAction.BRUSH) {
+						modelbiped$armpose1 = ModelBiped.ArmPose.BRUSH;
+					} else if (enumaction1 == EnumAction.SPYGLASS) {
+						modelbiped$armpose1 = ModelBiped.ArmPose.SPYGLASS;
+					} else if (enumaction1 == EnumAction.SPEAR) {
+						modelbiped$armpose1 = ModelBiped.ArmPose.THROW_SPEAR;
+					} else if (enumaction1 == EnumAction.TOOT_HORN) {
+						modelbiped$armpose1 = ModelBiped.ArmPose.TOOT_HORN;
 					}
 				}
 			}
+
+			// Aero Client (Minecraft 1.20): crossbows are held up with both hands
+			modelbiped$armpose = crossbowPose(clientPlayer, itemstack, EnumHand.MAIN_HAND, modelbiped$armpose);
+			modelbiped$armpose1 = crossbowPose(clientPlayer, itemstack1, EnumHand.OFF_HAND, modelbiped$armpose1);
 
 			if (clientPlayer.getPrimaryHand() == EnumHandSide.RIGHT) {
 				modelplayer.rightArmPose = modelbiped$armpose;
@@ -229,6 +267,11 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 			GlStateManager.rotate(entityLiving.getBedOrientationInDegrees(), 0.0F, 1.0F, 0.0F);
 			GlStateManager.rotate(this.getDeathMaxRotation(entityLiving), 0.0F, 0.0F, 1.0F);
 			GlStateManager.rotate(270.0F, 0.0F, 1.0F, 0.0F);
+		} else if (entityLiving.aeroIsSpinAttacking()) {
+			// Aero Client (Minecraft 1.20): spinning head first from Riptide
+			super.rotateCorpse(entityLiving, p_77043_2_, p_77043_3_, partialTicks);
+			GlStateManager.rotate(-90.0F - entityLiving.rotationPitch, 1.0F, 0.0F, 0.0F);
+			GlStateManager.rotate(((float) entityLiving.ticksExisted + partialTicks) * -75.0F, 0.0F, 1.0F, 0.0F);
 		} else if (entityLiving.isElytraFlying()) {
 			super.rotateCorpse(entityLiving, p_77043_2_, p_77043_3_, partialTicks);
 			float f = (float) entityLiving.getTicksElytraFlying() + partialTicks;
@@ -244,6 +287,16 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 				double d3 = entityLiving.motionX * vec3d.zCoord - entityLiving.motionZ * vec3d.xCoord;
 				GlStateManager.rotate((float) (Math.signum(d3) * Math.acos(d2)) * 180.0F / (float) Math.PI, 0.0F, 1.0F,
 						0.0F);
+			}
+		} else if (entityLiving.aeroGetSwimAmount(partialTicks) > 0.0F) {
+			// Aero Client (Minecraft 1.20): swimming (lying along where you look) and crawling (flat)
+			super.rotateCorpse(entityLiving, p_77043_2_, p_77043_3_, partialTicks);
+			float swim = entityLiving.aeroGetSwimAmount(partialTicks);
+			float angle = entityLiving.isInWater() ? -90.0F - entityLiving.rotationPitch : -90.0F;
+			GlStateManager.rotate(swim * angle, 1.0F, 0.0F, 0.0F);
+
+			if (entityLiving.aeroSwimPose) {
+				GlStateManager.translate(0.0F, -1.0F, 0.3F);
 			}
 		} else {
 			super.rotateCorpse(entityLiving, p_77043_2_, p_77043_3_, partialTicks);

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.nether.charge_respawn_anchor.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "minecraft:respawn_anchor"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.nether.charge_respawn_anchor.title"
+    }
+  },
+  "parent": "minecraft:nether/obtain_crying_obsidian",
+  "criteria": {
+    "charge_respawn_anchor": {
+      "trigger": "aero:event",
+      "conditions": {
+        "event": "nether/charge_respawn_anchor"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "charge_respawn_anchor"
+    ]
+  ]
+}

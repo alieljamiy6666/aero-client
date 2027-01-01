@@ -63,6 +63,10 @@ public class LootFunctionManager {
 		registerFunction(new LootingEnchantBonus.Serializer());
 		registerFunction(new SetDamage.Serializer());
 		registerFunction(new SetAttributes.Serializer());
+		// Aero Client (Minecraft 1.20)
+		registerFunction(new AeroLootFunctions.ExplorationMap.Serializer());
+		registerFunction(new AeroLootFunctions.SetName.Serializer());
+		registerFunction(new AeroLootFunctions.SetStewEffect.Serializer());
 	}
 
 	public static class Serializer

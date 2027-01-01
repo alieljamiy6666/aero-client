@@ -50,19 +50,23 @@ public class BlockMagma extends Block {
 		return 15728880;
 	}
 
+	/**
+	 * Aero Client (Minecraft 1.20): water above a magma block no longer boils
+	 * away; it fills with a bubble column that drags things down.
+	 */
 	public void updateTick(World worldIn, BlockPos pos, IBlockState state, EaglercraftRandom rand) {
-		BlockPos blockpos = pos.up();
-		IBlockState iblockstate = worldIn.getBlockState(blockpos);
+		BlockBubbleColumn.updateColumn(worldIn, pos.up(), state);
+	}
 
-		if (iblockstate.getBlock() == Blocks.WATER || iblockstate.getBlock() == Blocks.FLOWING_WATER) {
-			worldIn.setBlockToAir(blockpos);
-			worldIn.playSound((EntityPlayer) null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.5F,
-					2.6F + (worldIn.rand.nextFloat() - worldIn.rand.nextFloat()) * 0.8F);
+	public void onBlockAdded(World worldIn, BlockPos pos, IBlockState state) {
+		if (!worldIn.isRemote && BlockBubbleColumn.canExistIn(worldIn.getBlockState(pos.up()))) {
+			worldIn.scheduleUpdate(pos, this, 20);
+		}
+	}
 
-			if (worldIn instanceof WorldServer) {
-				((WorldServer) worldIn).spawnParticle(EnumParticleTypes.SMOKE_LARGE, (double) blockpos.getX() + 0.5D,
-						(double) blockpos.getY() + 0.25D, (double) blockpos.getZ() + 0.5D, 8, 0.5D, 0.25D, 0.5D, 0.0D);
-			}
+	public void neighborChanged(IBlockState state, World worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
+		if (!worldIn.isRemote && fromPos.equals(pos.up()) && BlockBubbleColumn.canExistIn(worldIn.getBlockState(fromPos))) {
+			worldIn.scheduleUpdate(pos, this, 20);
 		}
 	}
 

@@ -120,6 +120,12 @@ public class WorldInfo {
 		});
 	}
 
+	/**
+	 * Aero Client (Minecraft 1.20 batch 18): 1.20's "DataPacks" in level.dat: {Enabled: [ids], Disabled: [ids]} (null:
+	 * never set, so every pack in the world's datapacks folder is on).
+	 */
+	public NBTTagCompound aeroDataPacks;
+
 	public WorldInfo(NBTTagCompound nbt) {
 		if (nbt.hasKey("Version", 10)) {
 			NBTTagCompound nbttagcompound = nbt.getCompoundTag("Version");
@@ -196,6 +202,10 @@ public class WorldInfo {
 		if (nbt.hasKey("Player", 10)) {
 			this.playerTag = nbt.getCompoundTag("Player");
 			this.dimension = this.playerTag.getInteger("Dimension");
+		}
+
+		if (nbt.hasKey("DataPacks", 10)) {
+			this.aeroDataPacks = nbt.getCompoundTag("DataPacks"); // Aero Client (Minecraft 1.20 batch 18)
 		}
 
 		if (nbt.hasKey("GameRules", 10)) {
@@ -310,6 +320,7 @@ public class WorldInfo {
 		this.borderDamagePerBlock = worldInformation.borderDamagePerBlock;
 		this.borderWarningTime = worldInformation.borderWarningTime;
 		this.borderWarningDistance = worldInformation.borderWarningDistance;
+		this.aeroDataPacks = worldInformation.aeroDataPacks;
 	}
 
 	/**
@@ -372,6 +383,10 @@ public class WorldInfo {
 
 		nbt.setBoolean("DifficultyLocked", this.difficultyLocked);
 		nbt.setTag("GameRules", this.theGameRules.writeToNBT());
+
+		if (this.aeroDataPacks != null) {
+			nbt.setTag("DataPacks", this.aeroDataPacks.copy());
+		}
 		NBTTagCompound nbttagcompound1 = new NBTTagCompound();
 
 		for (Entry<DimensionType, NBTTagCompound> entry : this.dimensionData.entrySet()) {
