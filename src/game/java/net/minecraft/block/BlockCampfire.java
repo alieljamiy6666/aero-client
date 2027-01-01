@@ -170,7 +170,7 @@ public class BlockCampfire extends BlockContainer {
 				if (!worldIn.isRemote) {
 					ItemStack food = playerIn.capabilities.isCreativeMode ? held.copy() : held;
 
-					if (((TileEntityCampfire) te).placeFood(food, TileEntityCampfire.COOK_TIME)) {
+					if (((TileEntityCampfire) te).placeFood(food, TileEntityCampfire.cookTime(food))) {
 						playerIn.addStat(StatList.getObjectUseStats(held.getItem()));
 					}
 				}

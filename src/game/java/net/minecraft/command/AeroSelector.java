@@ -245,11 +245,13 @@ public class AeroSelector {
 				final Set<String> names = new HashSet<String>();
 
 				if (bare.startsWith("#")) {
-					for (String n : AeroCommandSyntax.entityTag(bare.substring(1))) {
+					List<String> tag = AeroCommandSyntax.entityTag(bare.substring(1));
+
+					for (String n : tag == null ? java.util.Collections.<String>emptyList() : tag) {
 						names.add(id(n));
 					}
 
-					if (names.isEmpty()) {
+					if (tag == null) {
 						throw new CommandException("arguments.entity.tag.unknown", new Object[] { bare.substring(1) });
 					}
 				} else {
@@ -365,8 +367,17 @@ public class AeroSelector {
 				});
 				break;
 			}
-			case "predicate":
-				throw new CommandException("aero.commands.predicate.unsupported", new Object[0]);
+			case "predicate": {
+				// Aero Client (Minecraft 1.20 batch 18): a data pack's predicate about each entity, where it is
+				final ResourceLocation pid = new ResourceLocation(bare);
+
+				if (!net.minecraft.world.storage.loot.AeroLoot.hasPredicate(pid)) {
+					throw new CommandException("predicate.unknown", new Object[] { pid });
+				}
+
+				tests.add(e -> AeroExecute.predicate(pid, e, e.getPositionVector(), e.world) != not);
+				break;
+			}
 			default:
 				throw new CommandException("commands.generic.selector_argument", new Object[] { k + "=" + v });
 			}

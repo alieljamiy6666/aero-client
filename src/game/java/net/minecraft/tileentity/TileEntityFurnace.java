@@ -254,7 +254,9 @@ public class TileEntityFurnace extends TileEntityLockable implements ITickable, 
 	}
 
 	public int getCookTime(ItemStack stack) {
-		return 200;
+		// Aero Client (Minecraft 1.20 batch 18): a data pack smelting recipe's cooking time
+		net.minecraft.item.crafting.AeroPackRecipes.Cooking pack = net.minecraft.item.crafting.AeroPackRecipes.cooking("smelting", stack);
+		return pack != null ? pack.time : 200;
 	}
 
 	/**

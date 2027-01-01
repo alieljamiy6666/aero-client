@@ -35,7 +35,7 @@ public class CommandAeroFillbiome extends CommandAeroBase {
 		BlockPos a = parseBlockPos(sender, args, 0, false);
 		BlockPos b = parseBlockPos(sender, args, 3, false);
 		Biome biome = biome(args[6]);
-		Biome filter = args.length > 8 && args[7].equals("replace") ? biome(args[8]) : null;
+		java.util.Set<Biome> filter = args.length > 8 && args[7].equals("replace") ? biomes(args[8]) : null;
 		World w = sender.getEntityWorld();
 		int x0 = Math.min(a.getX(), b.getX()), x1 = Math.max(a.getX(), b.getX());
 		int y0 = Math.min(a.getY(), b.getY()), y1 = Math.max(a.getY(), b.getY());
@@ -68,7 +68,7 @@ public class CommandAeroFillbiome extends CommandAeroBase {
 					for (int z = Math.max(z0, cz << 4); z <= Math.min(z1, (cz << 4) + 15); ++z) {
 						int i = (z & 15) << 4 | (x & 15);
 
-						if (filter != null && Biome.getBiome(arr[i] & 255) != filter || arr[i] == id) {
+						if (filter != null && !filter.contains(Biome.getBiome(arr[i] & 255)) || arr[i] == id) {
 							continue;
 						}
 
@@ -90,11 +90,32 @@ public class CommandAeroFillbiome extends CommandAeroBase {
 				new Object[] { Integer.valueOf(n), x0, y0, z0, x1, y1, z1 });
 	}
 
-	private static Biome biome(String name) throws CommandException {
+	/** The biomes a filter names: one, or a biome tag's (batch 18: 1.20's own tags and the data packs'). */
+	private static java.util.Set<Biome> biomes(String name) throws CommandException {
+		java.util.Set<Biome> out = new java.util.HashSet<Biome>();
+
 		if (name.startsWith("#")) {
-			throw new CommandException("aero.commands.biometag.unsupported", new Object[] { name });
+			java.util.List<String> tag = AeroCommandSyntax.biomeTag(name);
+
+			if (tag == null) {
+				throw new CommandException("argument.resource_tag.not_found", new Object[] { name.substring(1), "worldgen/biome" });
+			}
+
+			for (String t : tag) {
+				Biome b = AeroCommandSyntax.biome(t);
+
+				if (b != null) {
+					out.add(b);
+				}
+			}
+		} else {
+			out.add(biome(name));
 		}
 
+		return out;
+	}
+
+	private static Biome biome(String name) throws CommandException {
 		Biome b = AeroCommandSyntax.biome(name);
 
 		if (b == null) {

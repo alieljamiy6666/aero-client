@@ -72,10 +72,11 @@ public class CommandAeroSchedule extends CommandAeroBase {
 		}
 
 		if (id.startsWith("#")) {
-			throw new CommandException("arguments.function.tag.unknown", new Object[] { id.substring(1) });
-		}
-
-		if (server.func_193030_aL().func_193058_a(new ResourceLocation(id)) == null) {
+			// (batch 18: a data pack's function tag)
+			if (!server.func_193030_aL().aeroHasTag(new ResourceLocation(id.substring(1)))) {
+				throw new CommandException("arguments.function.tag.unknown", new Object[] { id.substring(1) });
+			}
+		} else if (server.func_193030_aL().func_193058_a(new ResourceLocation(id)) == null) {
 			throw new CommandException("arguments.function.unknown", new Object[] { id });
 		}
 

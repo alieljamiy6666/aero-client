@@ -6,6 +6,7 @@ Writes desktopRuntime/resources/assets/minecraft/aero/command_names.json:
   block_tags:  1.20 block tag -> 1.20 block names (nested tags resolved)
   item_tags:   1.20 item tag -> 1.20 item names
   entity_tags: 1.20 entity type tag -> 1.20 entity names
+  biome_tags:  1.20 biome tag -> 1.20 biome names (batch 18)
   items:       1.20 item name -> [1.12 item, metadata, NBT or ""] for items 1.13 renamed or split
                (block items come from flattening.json; names this client already has are left out)
 
@@ -101,13 +102,15 @@ def main(assets120, data120):
             if mob + "_spawn_egg" not in ITEMS112:
                 items[mob + "_spawn_egg"] = ["spawn_egg", 0, '{EntityTag:{id:"minecraft:%s"}}' % MOBS112.get(mob, mob)]
     out = {"props": props, "block_tags": tags(data120, "blocks"), "item_tags": tags(data120, "items"),
-           "entity_tags": tags(data120, "entity_types"), "items": items}
+           "entity_tags": tags(data120, "entity_types"), "biome_tags": tags(data120, os.path.join("worldgen", "biome")),
+           "items": items}
     path = os.path.join(HERE, "..", "desktopRuntime", "resources", "assets", "minecraft", "aero", "command_names.json")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as fp:
         json.dump(out, fp, sort_keys=True, separators=(",", ":"))
-    print("command names: %d blocks with properties, %d block tags, %d item tags, %d entity tags, %d renamed items" % (
-        len(props), len(out["block_tags"]), len(out["item_tags"]), len(out["entity_tags"]), len(items)))
+    print("command names: %d blocks with properties, %d block tags, %d item tags, %d entity tags, %d biome tags, "
+          "%d renamed items" % (len(props), len(out["block_tags"]), len(out["item_tags"]), len(out["entity_tags"]),
+                                len(out["biome_tags"]), len(items)))
 
 
 if __name__ == "__main__":

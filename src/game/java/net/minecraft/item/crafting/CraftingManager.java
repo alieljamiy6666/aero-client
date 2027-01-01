@@ -126,19 +126,25 @@ public class CraftingManager {
 	 * Retrieves an ItemStack that has multiple recipes for it.
 	 */
 	public static ItemStack findMatchingRecipe(InventoryCrafting p_82787_0_, World craftMatrix) {
-		for (IRecipe irecipe : field_193380_a) {
-			if (irecipe.matches(p_82787_0_, craftMatrix)) {
-				return irecipe.getCraftingResult(p_82787_0_);
-			}
-		}
-
-		return ItemStack.field_190927_a;
+		IRecipe irecipe = func_192413_b(p_82787_0_, craftMatrix);
+		return irecipe == null ? ItemStack.field_190927_a : irecipe.getCraftingResult(p_82787_0_);
 	}
 
 	@Nullable
 	public static IRecipe func_192413_b(InventoryCrafting p_192413_0_, World p_192413_1_) {
+		// Aero Client (Minecraft 1.20 batch 18): the world's data pack recipes first; a pack recipe with one of the
+		// game's recipe names replaces it
+		IRecipe pack = AeroPackRecipes.match(p_192413_0_, p_192413_1_);
+
+		if (pack != null) {
+			return pack;
+		}
+
+		boolean packs = AeroPackRecipes.applies(p_192413_1_);
+
 		for (IRecipe irecipe : field_193380_a) {
-			if (irecipe.matches(p_192413_0_, p_192413_1_)) {
+			if (irecipe.matches(p_192413_0_, p_192413_1_)
+					&& !(packs && AeroPackRecipes.replaced(field_193380_a.getNameForObject(irecipe)))) {
 				return irecipe;
 			}
 		}
@@ -147,10 +153,10 @@ public class CraftingManager {
 	}
 
 	public static NonNullList<ItemStack> getRemainingItems(InventoryCrafting p_180303_0_, World craftMatrix) {
-		for (IRecipe irecipe : field_193380_a) {
-			if (irecipe.matches(p_180303_0_, craftMatrix)) {
-				return irecipe.getRemainingItems(p_180303_0_);
-			}
+		IRecipe irecipe = func_192413_b(p_180303_0_, craftMatrix);
+
+		if (irecipe != null) {
+			return irecipe.getRemainingItems(p_180303_0_);
 		}
 
 		NonNullList<ItemStack> nonnulllist = NonNullList.<ItemStack>func_191197_a(p_180303_0_.getSizeInventory(),

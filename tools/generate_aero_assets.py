@@ -602,7 +602,7 @@ COMMAND_LANG_117 = [
     "commands.bossbar.usage=/bossbar <add|get|list|remove|set> ...",
     "commands.schedule.usage=/schedule <function <function> <time> [append|replace]|clear <function>>",
     "commands.forceload.usage=/forceload <add|remove|query> [<from>] [<to>] OR /forceload remove all",
-    "commands.item.usage=/item replace <block <pos>|entity <targets>> <slot> <with <item> [count]|from <block <pos>|entity <source>> <slot>>",
+    "commands.item.usage=/item <replace <block <pos>|entity <targets>> <slot> <with <item> [count]|from <block <pos>|entity <source>> <slot> [modifier]>|modify <block <pos>|entity <targets>> <slot> <modifier>>",
     "commands.loot.usage=/loot <give <players>|insert <pos>|spawn <pos>|replace ...> <loot <table>|fish <table> <pos>|kill <target>|mine <pos>> [tool]",
     "commands.attribute.usage=/attribute <target> <attribute> <get [scale]|base get [scale]|base set <value>|modifier ...>",
     "commands.damage.usage=/damage <target> <amount> [<damageType> [by <entity> [from <cause>]]]",
@@ -612,9 +612,15 @@ COMMAND_LANG_117 = [
     "commands.spectate.usage=/spectate [<target>] [<player>]",
     "commands.teammsg.usage=/teammsg <message>",
     "commands.experience.usage=/experience <add|set|query> <targets> [amount] [points|levels]",
-    "aero.commands.predicate.unsupported=Predicates come from data packs, which this version doesn't have",
-    "aero.commands.biometag.unsupported=Biome tags like %s aren't in this version",
-    "aero.commands.item.modify.unsupported=Item modifiers come from data packs, which this version doesn't have",
+    # batch 18: data packs
+    "commands.datapack.usage=/datapack <list [available|enabled]|enable <pack> [first|last|before <pack>|after <pack>]|disable <pack>>",
+    "aero.commands.datapack.vanilla=The vanilla pack can't be turned off",
+    "aero.datapack.add=Add Data Pack...",
+    "aero.datapack.uploading=Adding %s...",
+    "aero.datapack.upload.failed=The data pack didn't arrive whole: try again",
+    "aero.datapack.upload.notapack=That file isn't a data pack (it has no pack.mcmeta)",
+    "aero.datapack.upload.toobig=That file is too big for a data pack here (8 MB at most)",
+    "aero.datapack.hint=Click a pack to turn it on or off: the world's data reloads",
     "aero.commands.loot.unknown=Unknown loot table %s",
     "aero.commands.place.unsupported=%s can't be placed with /place in this version",
 ]
@@ -3435,6 +3441,10 @@ def make_lang():
         L += ["%s=%s" % (k, v.replace("\n", " ")) for k, v in sorted(lang120.items())
               if k.startswith(prefixes) and k not in have]
         # batch 17 (part 3): 1.20's creative tab names and the Operator Items Tab option
+        # batch 18: the Select Data Packs screen, and unknown predicates and item modifiers
+        L += ["%s=%s" % (k, lang120[k]) for k in ("dataPack.title", "pack.available.title", "pack.selected.title", "pack.incompatible",
+                                                  "selectWorld.dataPacks", "predicate.unknown", "item_modifier.unknown")
+              if k in lang120]
         L += ["%s=%s" % (k, v) for k, v in sorted(lang120.items()) if k.startswith("itemGroup.") or k == "options.operatorItemsTab"
               or k.startswith("gui.recipebook.")]
         # batch 17 (part 4): 1.20's Controls and Accessibility options, the debug stick and the jigsaw block

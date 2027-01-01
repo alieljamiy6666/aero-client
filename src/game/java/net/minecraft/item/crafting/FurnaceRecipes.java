@@ -201,6 +201,13 @@ public class FurnaceRecipes {
 	 * Returns the smelting result of an item.
 	 */
 	public ItemStack getSmeltingResult(ItemStack stack) {
+		// Aero Client (Minecraft 1.20 batch 18): the world's data pack smelting recipes first
+		AeroPackRecipes.Cooking pack = AeroPackRecipes.cooking("smelting", stack);
+		return pack != null ? pack.out : this.aeroOwnResult(stack);
+	}
+
+	/** The game's own smelting result (no data pack recipes), for smokers and blast furnaces. */
+	public ItemStack aeroOwnResult(ItemStack stack) {
 		for (Entry<ItemStack, ItemStack> entry : this.smeltingList.entrySet()) {
 			if (this.compareItemStacks(stack, entry.getKey())) {
 				return entry.getValue();
@@ -224,6 +231,12 @@ public class FurnaceRecipes {
 	}
 
 	public float getSmeltingExperience(ItemStack stack) {
+		float pack = AeroPackRecipes.experience(stack); // (batch 18)
+
+		if (pack >= 0.0F) {
+			return pack;
+		}
+
 		for (Entry<ItemStack, Float> entry : this.experienceList.entrySet()) {
 			if (this.compareItemStacks(stack, entry.getKey())) {
 				return ((Float) entry.getValue()).floatValue();

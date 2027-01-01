@@ -100,6 +100,12 @@ public class GuiOptions extends GuiScreen {
 		// Aero Client (Minecraft 1.20 batch 17): 1.20's Accessibility Settings
 		this.buttonList.add(new GuiButton(301, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20,
 				I18n.format("options.accessibility.title")));
+		// Aero Client (Minecraft 1.20 batch 18): the world's data packs (singleplayer, for a player who may use /datapack)
+		if (this.mc.world != null && this.mc.isSingleplayer() && this.mc.player != null && this.mc.player.canCommandSenderUseCommand(2, "datapack")) {
+			this.buttonList.add(new GuiButton(302, this.width / 2 - 155, this.height / 6 + 144 - 6, 150, 20,
+					I18n.format("selectWorld.dataPacks")));
+		}
+
 		this.buttonList.add(new GuiButton(200, this.width / 2 - 100, this.height / 6 + 168, I18n.format("gui.done")));
 	}
 
@@ -196,6 +202,11 @@ public class GuiOptions extends GuiScreen {
 			if (button.id == 200) {
 				this.mc.gameSettings.saveOptions();
 				this.mc.displayGuiScreen(this.lastScreen);
+			}
+
+			if (button.id == 302) {
+				this.mc.gameSettings.saveOptions();
+				this.mc.displayGuiScreen(new GuiAeroDataPacks(this));
 			}
 
 			if (button.id == 301) {

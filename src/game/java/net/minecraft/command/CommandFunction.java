@@ -33,6 +33,27 @@ public class CommandFunction extends CommandBase {
 	 * Callback for when the command is executed
 	 */
 	public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
+		if (args.length == 1 && args[0].startsWith("#")) {
+			// Aero Client (Minecraft 1.20 batch 18): a function tag runs all its functions
+			ResourceLocation id = new ResourceLocation(args[0].substring(1));
+
+			if (!server.func_193030_aL().aeroHasTag(id)) {
+				throw new CommandException("arguments.function.tag.unknown", new Object[] { id });
+			}
+
+			java.util.List<FunctionObject> fs = server.func_193030_aL().aeroTag(id);
+			int n = 0;
+
+			for (FunctionObject f : fs) {
+				n += server.func_193030_aL().func_194019_a(f, CommandSenderWrapper.func_193998_a(sender).func_194000_i().func_193999_a(2)
+						.func_194001_a(false));
+			}
+
+			sender.setCommandStat(CommandResultStats.Type.QUERY_RESULT, n);
+			notifyCommandListener(sender, this, "commands.function.success.multiple", new Object[] { n, fs.size() });
+			return;
+		}
+
 		if (args.length != 1 && args.length != 3) {
 			throw new WrongUsageException("commands.function.usage", new Object[0]);
 		} else {
@@ -79,7 +100,21 @@ public class CommandFunction extends CommandBase {
 	public List<String> getTabCompletionOptions(MinecraftServer server, ICommandSender sender, String[] args,
 			@Nullable BlockPos pos) {
 		if (args.length == 1) {
-			return getListOfStringsMatchingLastWord(args, server.func_193030_aL().func_193066_d().keySet());
+			java.util.List<String> names = new java.util.ArrayList<String>();
+
+			for (ResourceLocation r : server.func_193030_aL().func_193066_d().keySet()) {
+				names.add(r.toString());
+			}
+
+			net.minecraft.world.storage.AeroDataPacks packs = net.minecraft.world.storage.AeroDataPacks.current();
+
+			if (packs != null) {
+				for (String t : packs.tagIds("functions")) {
+					names.add("#" + t);
+				}
+			}
+
+			return getListOfStringsMatchingLastWord(args, names);
 		} else if (args.length == 2) {
 			return getListOfStringsMatchingLastWord(args, new String[] { "if", "unless" });
 		} else {

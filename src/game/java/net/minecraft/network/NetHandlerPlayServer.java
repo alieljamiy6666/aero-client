@@ -1426,6 +1426,13 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 			} catch (Exception e) {
 				LOGGER.error("Couldn't set the jigsaw block", (Throwable) e);
 			}
+		} else if (net.minecraft.world.storage.AeroDataPackNet.LIST.equals(s) || net.minecraft.world.storage.AeroDataPackNet.UPLOAD.equals(s)) {
+			// Aero Client (Minecraft 1.20 batch 18): the Data Packs screen
+			try {
+				net.minecraft.world.storage.AeroDataPackNet.handle(this.playerEntity, s, packetIn.getBufferData());
+			} catch (Exception e) {
+				LOGGER.error("Couldn't handle the Data Packs screen", (Throwable) e);
+			}
 		} else if (net.minecraft.inventory.ContainerFurnace.AERO_SMELT_CHANNEL.equals(s)) {
 			// Aero Client (Minecraft 1.20 batch 17): the furnace recipe book puts an ingredient in the input slot
 			try {

@@ -511,7 +511,22 @@ public class AeroExecute {
 			String name = this.next();
 
 			if (name.startsWith("#")) {
-				throw new CommandException("aero.commands.biometag.unsupported", new Object[] { name });
+				// (batch 18: biome tags, 1.20's own and the data packs')
+				List<String> tag = AeroCommandSyntax.biomeTag(name);
+
+				if (tag == null) {
+					throw new CommandException("argument.resource_tag.not_found", new Object[] { name.substring(1), "worldgen/biome" });
+				}
+
+				net.minecraft.world.biome.Biome here = w.getBiome(p);
+
+				for (String t : tag) {
+					if (AeroCommandSyntax.biome(t) == here) {
+						return 1;
+					}
+				}
+
+				return 0;
 			}
 
 			net.minecraft.world.biome.Biome b = AeroCommandSyntax.biome(name);
@@ -522,11 +537,41 @@ public class AeroExecute {
 
 			return w.getBiome(p) == b ? 1 : 0;
 		}
-		case "predicate":
-			throw new CommandException("aero.commands.predicate.unsupported", new Object[0]);
+		case "predicate": {
+			// Aero Client (Minecraft 1.20 batch 18): a data pack's predicate, at the position, as the entity
+			net.minecraft.util.ResourceLocation id = new net.minecraft.util.ResourceLocation(this.next());
+
+			if (!net.minecraft.world.storage.loot.AeroLoot.hasPredicate(id)) {
+				throw new CommandException("predicate.unknown", new Object[] { id });
+			}
+
+			return predicate(id, src.entity, src.pos, w) ? 1 : 0;
+		}
 		default:
 			throw new WrongUsageException("commands.execute.usage", new Object[0]);
 		}
+	}
+
+	/** A data pack's predicate with "this" the entity (if any) and the origin the position (1.20's LootContext). */
+	public static boolean predicate(net.minecraft.util.ResourceLocation id, @javax.annotation.Nullable Entity e, Vec3d pos, World w) {
+		if (!(w instanceof net.minecraft.world.WorldServer)) {
+			return false;
+		}
+
+		net.minecraft.world.storage.loot.AeroLoot.Ctx c = new net.minecraft.world.storage.loot.AeroLoot.Ctx((net.minecraft.world.WorldServer) w,
+				w.rand);
+		c.thisEntity = e;
+		c.origin = pos;
+
+		if (e instanceof net.minecraft.entity.EntityLivingBase) {
+			c.tool = ((net.minecraft.entity.EntityLivingBase) e).getHeldItemMainhand();
+		}
+
+		if (e instanceof net.minecraft.entity.player.EntityPlayer) {
+			c.luck = ((net.minecraft.entity.player.EntityPlayer) e).getLuck();
+		}
+
+		return net.minecraft.world.storage.loot.AeroLoot.predicate(id, c);
 	}
 
 	private Integer score(Scoreboard sb, AeroCommandSource src, String holder, String objective) throws CommandException {

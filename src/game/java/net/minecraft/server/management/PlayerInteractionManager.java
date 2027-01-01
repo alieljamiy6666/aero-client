@@ -304,8 +304,26 @@ public class PlayerInteractionManager {
 					}
 
 					if (flag1 && flag) {
-						iblockstate.getBlock().harvestBlock(this.theWorld, this.thisPlayerMP, pos, iblockstate,
-								tileentity, itemstack2);
+						// Aero Client (Minecraft 1.20 batch 18): a data pack's loot table for the block drops in place
+						// of its own drops (stats, hunger and experience as usual)
+						java.util.List<ItemStack> pack = this.theWorld instanceof net.minecraft.world.WorldServer
+								? net.minecraft.world.storage.loot.AeroLoot.blockDrops((net.minecraft.world.WorldServer) this.theWorld,
+										this.thisPlayerMP, pos, iblockstate, tileentity, itemstack2)
+								: null;
+						net.minecraft.world.storage.loot.AeroLoot.suppressDrops = pack != null;
+
+						try {
+							iblockstate.getBlock().harvestBlock(this.theWorld, this.thisPlayerMP, pos, iblockstate,
+									tileentity, itemstack2);
+						} finally {
+							net.minecraft.world.storage.loot.AeroLoot.suppressDrops = false;
+						}
+
+						if (pack != null) {
+							for (ItemStack st : pack) {
+								Block.spawnAsEntity(this.theWorld, pos, st);
+							}
+						}
 					}
 				}
 

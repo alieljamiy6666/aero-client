@@ -119,9 +119,15 @@ public class AeroCommandData extends WorldSavedData {
 			this.schedules.values().removeIf(l -> l.isEmpty());
 
 			for (String id : due) {
-				net.minecraft.command.FunctionObject f = server.func_193030_aL().func_193058_a(new ResourceLocation(id));
+				List<net.minecraft.command.FunctionObject> fs = new ArrayList<net.minecraft.command.FunctionObject>();
 
-				if (f != null) {
+				if (id.startsWith("#")) {
+					fs.addAll(server.func_193030_aL().aeroTag(new ResourceLocation(id.substring(1)))); // (batch 18)
+				} else if (server.func_193030_aL().func_193058_a(new ResourceLocation(id)) != null) {
+					fs.add(server.func_193030_aL().func_193058_a(new ResourceLocation(id)));
+				}
+
+				for (net.minecraft.command.FunctionObject f : fs) {
 					server.func_193030_aL().func_194019_a(f, CommandSenderWrapper.func_193998_a(server).func_193999_a(2).func_194001_a(false));
 				}
 

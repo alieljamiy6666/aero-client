@@ -42,7 +42,15 @@ public class TileEntityAeroFurnace extends TileEntityFurnace {
 	}
 
 	public ItemStack aeroResult(ItemStack stack) {
-		ItemStack r = FurnaceRecipes.instance().getSmeltingResult(stack);
+		// Aero Client (Minecraft 1.20 batch 18): the world's data pack blasting or smoking recipes first
+		net.minecraft.item.crafting.AeroPackRecipes.Cooking pack = net.minecraft.item.crafting.AeroPackRecipes
+				.cooking(this.isBlast() ? "blasting" : "smoking", stack);
+
+		if (pack != null) {
+			return pack.out;
+		}
+
+		ItemStack r = FurnaceRecipes.instance().aeroOwnResult(stack);
 		return r.func_190926_b() || accepts(this.isBlast(), stack, r) ? r : ItemStack.field_190927_a;
 	}
 
@@ -63,7 +71,9 @@ public class TileEntityAeroFurnace extends TileEntityFurnace {
 	}
 
 	public int getCookTime(ItemStack stack) {
-		return 100;
+		net.minecraft.item.crafting.AeroPackRecipes.Cooking pack = net.minecraft.item.crafting.AeroPackRecipes
+				.cooking(this.isBlast() ? "blasting" : "smoking", stack);
+		return pack != null ? pack.time : 100;
 	}
 
 	public String getName() {

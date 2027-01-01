@@ -57,7 +57,32 @@ public class AdvancementManager {
 	 * custom advancements when the resource pack is added to the client
 	 */
 	private Map<ResourceLocation, Advancement.Builder> func_192781_c() {
-		return Maps.<ResourceLocation, Advancement.Builder>newHashMap();
+		// Aero Client (Minecraft 1.20 batch 18): the world's data packs' advancements (1.20.1's format, made
+		// readable here by AeroAdvancementJson); one with a built-in advancement's name replaces it
+		Map<ResourceLocation, Advancement.Builder> map = Maps.<ResourceLocation, Advancement.Builder>newHashMap();
+		net.minecraft.world.storage.AeroDataPacks packs = net.minecraft.world.storage.AeroDataPacks.current();
+
+		if (packs != null) {
+			for (Map.Entry<ResourceLocation, byte[]> e : packs.all("advancements", ".json").entrySet()) {
+				try {
+					JSONObject j = AeroAdvancementJson.upgrade(new JSONObject(new String(e.getValue(), StandardCharsets.UTF_8)));
+					Advancement.Builder b = (Advancement.Builder) JSONTypeProvider.deserialize(j, Advancement.Builder.class);
+
+					if (b != null) {
+						map.put(e.getKey(), b);
+					}
+				} catch (Throwable t) {
+					field_192782_a.error("Couldn't load advancement " + e.getKey() + " from a data pack: " + t);
+					this.field_193768_e = true;
+				}
+			}
+
+			if (!map.isEmpty()) {
+				field_192782_a.info("Loaded " + map.size() + " advancements from data packs");
+			}
+		}
+
+		return map;
 //    	if (this.field_192785_d == null)
 //        {
 //            return Maps.<ResourceLocation, Advancement.Builder>newHashMap();

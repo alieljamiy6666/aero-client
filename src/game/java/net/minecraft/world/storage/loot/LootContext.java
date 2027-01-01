@@ -61,6 +61,11 @@ public class LootContext {
 	}
 
 	/** Aero Client: the world the loot is made in. */
+	/** Aero Client (Minecraft 1.20 batch 18): what killed the looted entity, for data pack loot tables. */
+	public DamageSource aeroDamageSource() {
+		return this.damageSource;
+	}
+
 	public WorldServer aeroWorld() {
 		return this.worldObj;
 	}

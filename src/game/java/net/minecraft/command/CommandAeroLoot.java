@@ -34,7 +34,7 @@ import net.minecraft.world.storage.loot.LootTable;
 
 /**
  * Aero Client (Minecraft 1.20 batch 17): 1.14's /loot (give, insert, spawn, replace) from (loot, fish, kill,
- * mine). Blocks drop what they drop when broken, since this version keeps no loot tables for blocks.
+ * mine). Blocks drop what they drop when broken (or a data pack's loot table for them, batch 18).
  */
 public class CommandAeroLoot extends CommandAeroBase {
 	public String getCommandName() {
@@ -155,7 +155,10 @@ public class CommandAeroLoot extends CommandAeroBase {
 			BlockPos p = parseBlockPos(sender, args, i, false);
 			i += 3;
 			ItemStack tool = i < args.length ? this.tool(sender, args[i++]) : ItemStack.field_190927_a;
-			items = drops(world, p, world.getBlockState(p), tool);
+			// Aero Client (batch 18): a data pack's loot table for the block, if there is one
+			List<ItemStack> pack = net.minecraft.world.storage.loot.AeroLoot.blockDrops((WorldServer) world, sender.getCommandSenderEntity(), p,
+					world.getBlockState(p), world.getTileEntity(p), tool);
+			items = pack != null ? pack : drops(world, p, world.getBlockState(p), tool);
 			break;
 		}
 		default:

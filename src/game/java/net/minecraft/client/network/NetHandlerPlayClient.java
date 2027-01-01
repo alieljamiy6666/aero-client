@@ -1822,6 +1822,12 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 			net.minecraft.item.ItemRecoveryCompass.handle(packetIn.getBufferData());
 			return;
 		}
+		if (net.minecraft.world.storage.AeroDataPackNet.LIST.equals(packetIn.getChannelName())) {
+			// Aero Client (Minecraft 1.20 batch 18): the Data Packs screen's answer
+			net.minecraft.client.gui.GuiAeroDataPacks.handle(packetIn.getBufferData());
+			return;
+		}
+
 		if (net.minecraft.command.CommandAeroFillbiome.CHANNEL.equals(packetIn.getChannelName())) {
 			// Aero Client (Minecraft 1.20 batch 17): /fillbiome changed a chunk's biomes
 			PacketBuffer b = packetIn.getBufferData();

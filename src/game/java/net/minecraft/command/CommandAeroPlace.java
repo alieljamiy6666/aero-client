@@ -190,7 +190,8 @@ public class CommandAeroPlace extends CommandAeroBase {
 		}
 		case "template": {
 			String ns = id.substring(0, id.indexOf(':')), path = id.substring(id.indexOf(':') + 1);
-			Template t = null;
+			// (batch 18: a data pack's structure of this name first)
+			Template t = ((WorldServer) w).getStructureTemplateManager().aeroPackTemplate(new ResourceLocation(ns, path));
 
 			for (String p : ns.equals("minecraft") ? new String[] { templatePath(path), path } : new String[] { path }) {
 				if (t == null && p != null) {

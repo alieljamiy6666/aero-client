@@ -147,6 +147,9 @@ public class WorldServer extends World implements IThreadListener {
 
 		scoreboardsavedata.setScoreboard(this.worldScoreboard);
 		((ServerScoreboard) this.worldScoreboard).addDirtyRunnable(new WorldSavedDataCallableSave(scoreboardsavedata));
+		// Aero Client (Minecraft 1.20 batch 18): the world's data packs, before the loot tables, advancements and
+		// functions that read them
+		net.minecraft.world.storage.AeroDataPacks.load(this.saveHandler.getWorldDirectory(), this.worldInfo);
 		this.lootTable = new LootTableManager(
 				new VFile2(new VFile2(this.saveHandler.getWorldDirectory(), "data"), "loot_tables"));
 		this.field_191951_C = new AdvancementManager(

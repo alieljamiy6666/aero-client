@@ -34,12 +34,25 @@ public class TileEntityCampfire extends TileEntityAero implements ITickable {
 
 	/** What a raw food cooks into on a campfire (1.20 cooks the same foods as the furnace), or empty. */
 	public static ItemStack cookResult(ItemStack raw) {
+		// Aero Client (Minecraft 1.20 batch 18): the world's data pack campfire recipes first (any item)
+		net.minecraft.item.crafting.AeroPackRecipes.Cooking pack = net.minecraft.item.crafting.AeroPackRecipes.cooking("campfire_cooking", raw);
+
+		if (pack != null) {
+			return pack.out;
+		}
+
 		if (raw.func_190926_b() || !(raw.getItem() instanceof ItemFood)) {
 			return ItemStack.field_190927_a;
 		}
 
-		ItemStack out = FurnaceRecipes.instance().getSmeltingResult(raw);
+		ItemStack out = FurnaceRecipes.instance().aeroOwnResult(raw);
 		return out.getItem() instanceof ItemFood ? out : ItemStack.field_190927_a;
+	}
+
+	/** How long an item cooks here: a data pack recipe's time, or 1.20's 30 seconds (batch 18). */
+	public static int cookTime(ItemStack raw) {
+		net.minecraft.item.crafting.AeroPackRecipes.Cooking pack = net.minecraft.item.crafting.AeroPackRecipes.cooking("campfire_cooking", raw);
+		return pack != null ? pack.time : COOK_TIME;
 	}
 
 	/** Puts one of the food on a free spot; false if it's full. */

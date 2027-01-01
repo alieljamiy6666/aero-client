@@ -241,8 +241,22 @@ public class Explosion {
 
 				if (iblockstate.getMaterial() != Material.AIR) {
 					if (block.canDropFromExplosion(this)) {
-						block.dropBlockAsItemWithChance(this.worldObj, blockpos, this.worldObj.getBlockState(blockpos),
-								this.aeroDropChance(), 0);
+						// Aero Client (Minecraft 1.20 batch 18): a data pack's loot table for the block, with the
+						// explosion's radius when drops decay
+						java.util.List<net.minecraft.item.ItemStack> pack = this.worldObj instanceof net.minecraft.world.WorldServer
+								? net.minecraft.world.storage.loot.AeroLoot.blockDrops((net.minecraft.world.WorldServer) this.worldObj,
+										this.exploder, blockpos, iblockstate, this.worldObj.getTileEntity(blockpos),
+										net.minecraft.item.ItemStack.field_190927_a, this.aeroDropChance() < 1.0F ? this.explosionSize : 0.0F)
+								: null;
+
+						if (pack != null) {
+							for (net.minecraft.item.ItemStack st : pack) {
+								Block.spawnAsEntity(this.worldObj, blockpos, st);
+							}
+						} else {
+							block.dropBlockAsItemWithChance(this.worldObj, blockpos, this.worldObj.getBlockState(blockpos),
+									this.aeroDropChance(), 0);
+						}
 					}
 
 					this.worldObj.setBlockState(blockpos, Blocks.AIR.getDefaultState(), 3);

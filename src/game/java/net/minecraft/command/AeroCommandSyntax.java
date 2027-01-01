@@ -93,20 +93,105 @@ public final class AeroCommandSyntax {
 	/** A 1.20 block tag's blocks (1.20 names), or null if there's no such tag. */
 	@Nullable
 	public static List<String> blockTag(String tag) {
-		JSONObject o = names().optJSONObject("block_tags");
-		return o != null && o.has(strip(tag)) ? list("block_tags", tag) : null;
+		return tag("blocks", "block_tags", tag, new HashSet<String>());
 	}
 
 	@Nullable
 	public static List<String> itemTag(String tag) {
-		JSONObject o = names().optJSONObject("item_tags");
-		return o != null && o.has(strip(tag)) ? list("item_tags", tag) : null;
+		return tag("items", "item_tags", tag, new HashSet<String>());
 	}
 
 	@Nullable
 	public static List<String> entityTag(String tag) {
-		JSONObject o = names().optJSONObject("entity_tags");
-		return o != null && o.has(strip(tag)) ? list("entity_tags", tag) : null;
+		return tag("entity_types", "entity_tags", tag, new HashSet<String>());
+	}
+
+	/** A 1.20 biome tag's biomes (1.20 names), or null if there's no such tag (batch 18). */
+	@Nullable
+	public static List<String> biomeTag(String tag) {
+		return tag("worldgen/biome", "biome_tags", tag, new HashSet<String>());
+	}
+
+	/**
+	 * A tag's values: 1.20's own (from aero/command_names.json, for minecraft: tags) with what the world's data
+	 * packs add (batch 18; a pack's "replace" drops 1.20's own), nested tags resolved. Null if neither has it.
+	 */
+	@Nullable
+	private static List<String> tag(String packType, String section, String tag, Set<String> seen) {
+		String bare = tag.startsWith("#") ? tag.substring(1) : tag;
+		ResourceLocation id;
+
+		try {
+			id = new ResourceLocation(bare);
+		} catch (Throwable t) {
+			return null;
+		}
+
+		net.minecraft.world.storage.AeroDataPacks packs = net.minecraft.world.storage.AeroDataPacks.current();
+		net.minecraft.world.storage.AeroDataPacks.Tag pt = packs == null ? null : packs.tag(packType, id.toString());
+		JSONObject o = names().optJSONObject(section);
+		boolean own = id.getResourceDomain().equals("minecraft") && o != null && o.has(id.getResourcePath());
+
+		if (pt == null && !own) {
+			return null;
+		}
+
+		List<String> out = new ArrayList<String>();
+
+		if (own && (pt == null || !pt.replace)) {
+			out.addAll(list(section, id.getResourcePath()));
+		}
+
+		if (pt != null) {
+			for (String v : pt.values) {
+				if (v.startsWith("#")) {
+					if (seen.add(v)) {
+						List<String> sub = tag(packType, section, v, seen);
+
+						if (sub != null) {
+							for (String x : sub) {
+								if (!out.contains(x)) {
+									out.add(x);
+								}
+							}
+						}
+					}
+				} else {
+					String x = strip(v);
+
+					if (!out.contains(x)) {
+						out.add(x);
+					}
+				}
+			}
+		}
+
+		return out;
+	}
+
+	/** The tags that can be written (1.20's own and the data packs'), for tab completion. */
+	public static List<String> tagNames(String packType, String section) {
+		List<String> out = new ArrayList<String>();
+		JSONObject o = names().optJSONObject(section);
+
+		if (o != null) {
+			for (String k : o.keySet()) {
+				out.add("minecraft:" + k);
+			}
+		}
+
+		net.minecraft.world.storage.AeroDataPacks packs = net.minecraft.world.storage.AeroDataPacks.current();
+
+		if (packs != null) {
+			for (String k : packs.tagIds(packType)) {
+				if (!out.contains(k)) {
+					out.add(k);
+				}
+			}
+		}
+
+		java.util.Collections.sort(out);
+		return out;
 	}
 
 	/** The properties a 1.20 block has itself (a predicate for it leaves them free). */
@@ -589,7 +674,7 @@ public final class AeroCommandSyntax {
 	}
 
 	/** An item's 1.13 tag as 1.12's: Enchantments by name become ench by id, display text from JSON. */
-	static NBTTagCompound upgradeItemTag(ItemStack stack, NBTTagCompound t) {
+	public static NBTTagCompound upgradeItemTag(ItemStack stack, NBTTagCompound t) {
 		for (String key : new String[] { "Enchantments", "StoredEnchantments" }) {
 			if (t.hasKey(key, 9)) {
 				NBTTagList in = t.getTagList(key, 10);
@@ -809,7 +894,7 @@ public final class AeroCommandSyntax {
 		}
 
 		if (!mode(c, "say", "me", "tell", "msg", "w", "tellraw", "title", "teammsg", "tm", "kick", "ban", "ban-ip", "trigger", "scoreboard", "team",
-				"bossbar", "tag", "schedule", "function")) {
+				"bossbar", "tag", "schedule", "function", "datapack")) {
 			a = localCoordinates(sender, a);
 		}
 

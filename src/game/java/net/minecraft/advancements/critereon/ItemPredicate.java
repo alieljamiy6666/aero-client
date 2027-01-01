@@ -47,7 +47,14 @@ public class ItemPredicate {
 		this.field_193445_h = p_i47540_7_;
 	}
 
+	/** Aero Client (Minecraft 1.20 batch 18): 1.20's "items" list and "tag" (data pack advancements). */
+	private net.minecraft.command.AeroCommandSyntax.ItemTest aeroItems;
+
 	public boolean func_192493_a(ItemStack p_192493_1_) {
+		if (this.aeroItems != null && !this.aeroItems.test(p_192493_1_)) {
+			return false;
+		}
+
 		if (this.field_192496_b != null && p_192493_1_.getItem() != this.field_192496_b) {
 			return false;
 		} else if (this.field_192497_c != null && p_192493_1_.getMetadata() != this.field_192497_c.intValue()) {
@@ -112,8 +119,43 @@ public class ItemPredicate {
 				potiontype = PotionType.REGISTRY.getObject(resourcelocation1);
 			}
 
-			return new ItemPredicate(item, integer, minmaxbounds, minmaxbounds1, aenchantmentpredicate, potiontype,
+			ItemPredicate out = new ItemPredicate(item, integer, minmaxbounds, minmaxbounds1, aenchantmentpredicate, potiontype,
 					nbtpredicate);
+
+			// Aero Client (Minecraft 1.20 batch 18): 1.20's "items": [...] and "tag", with 1.20 names
+			if (jsonobject.has("items") || jsonobject.has("tag")) {
+				final java.util.List<net.minecraft.command.AeroCommandSyntax.ItemTest> any = new java.util.ArrayList<net.minecraft.command.AeroCommandSyntax.ItemTest>();
+
+				try {
+					if (jsonobject.has("tag")) {
+						any.add(net.minecraft.command.AeroCommandSyntax.itemPredicate("#" + jsonobject.getString("tag")));
+					}
+
+					JSONArray items = jsonobject.optJSONArray("items");
+
+					for (int i = 0; items != null && i < items.length(); ++i) {
+						try {
+							any.add(net.minecraft.command.AeroCommandSyntax.itemPredicate(items.getString(i)));
+						} catch (net.minecraft.command.CommandException e) {
+							// (an item this version doesn't have)
+						}
+					}
+				} catch (net.minecraft.command.CommandException e) {
+					throw new JSONException("Unknown item tag " + jsonobject.opt("tag"));
+				}
+
+				out.aeroItems = stack -> {
+					for (net.minecraft.command.AeroCommandSyntax.ItemTest t : any) {
+						if (t.test(stack)) {
+							return true;
+						}
+					}
+
+					return false;
+				};
+			}
+
+			return out;
 		} else {
 			return field_192495_a;
 		}
