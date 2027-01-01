@@ -8,8 +8,17 @@ works well on your own headset: SideQuest reviews the first submit, and later up
 - **APK:** `AeroClient-Quest.apk` from the newest release on GitHub
   (https://github.com/alieljamiy6666/aero-client/releases). Every release has a new one, signed with the same key,
   so it installs over the old version.
-- **Icon:** `site/icon-512.png` (512x512).
-- **Pictures:** the VR pictures from the release report (checked: no glitched blocks).
+- **Banner:** `quest/sidequest-banner.png` (2048x370, the logo stays in the middle 500x300).
+- **Icon:** `quest/sidequest-icon.png` (580x470). Both are made by `tools/sidequest_art.py` from the pixel logo.
+- **Pictures:** screenshots taken in the headset (check them: no glitched blocks).
+
+## Version and download
+
+- **Version Code:** `40400` (4.4.0). Each release adds one step (4.4.1 is 40401); a bigger number tells SideQuest
+  to update people.
+- **Version Name:** `4.4.0`
+- **App Download Url:** `https://github.com/alieljamiy6666/aero-client/releases/download/v4.4.0/AeroClient-Quest.apk`
+  (change the version in the link for each release, or connect GitHub Releases on the listing).
 
 ## App details
 
