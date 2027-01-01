@@ -446,7 +446,7 @@ public class AeroExtras {
 			+ " isFire ? \"Fire tablet\" : isSamsung ? (deviceKind === \"tablet\" ? \"Samsung Galaxy tablet\" : \"Samsung Gal"
 			+ "axy phone\") : deviceMaker === \"Google\" ? (deviceKind === \"tablet\" ? \"Pixel tablet\" : \"Pixel phone\") :"
 			+ " isAndroid ? (deviceKind === \"tablet\" ? \"Android tablet\" : \"Android phone\") : isChromebook ? \"Chromeboo"
-			+ "k\" : deviceKind === \"computer\" ? \"computer\" : deviceKind; var homeScreen = false; try { homeScreen = navi"
+			+ "k\" : deviceKind === \"computer\" ? \"computer\" : deviceKind; if (/OculusBrowser|Quest|Pico/.test(userAgentText)) { var rememberedModel = \"\"; try { rememberedModel = localStorage.getItem(\"aero.vrModel\") || \"\"; } catch (storeErr) { } deviceKind = \"headset\"; deviceMaker = /Pico/i.test(userAgentText) ? \"Pico\" : \"Meta\"; deviceName = /Quest Pro/.test(userAgentText) ? \"Meta Quest Pro\" : /Quest 3/.test(userAgentText) ? (/^Meta Quest 3S?$/.test(rememberedModel) ? rememberedModel : \"Meta Quest 3 or 3S\") : /Quest 2/.test(userAgentText) ? \"Meta Quest 2\" : /Quest/.test(userAgentText) ? \"Meta Quest\" : \"VR headset\"; } var homeScreen = false; try { homeScreen = navi"
 			+ "gator.standalone === true || window.matchMedia(\"(display-mode: standalone)\").matches || window.matchMedia(\""
 			+ "(display-mode: fullscreen)\").matches; } catch (standaloneErr) { } return deviceKind + \"|\" + deviceMaker + \""
 			+ "|\" + deviceName + \"|\" + (homeScreen ? \"1\" : \"0\");")
@@ -1108,6 +1108,9 @@ public class AeroExtras {
 
 	@JSBody(params = { "vrHand", "vrStrength", "vrMillis" }, script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.haptic(vrHand, vrStrength, vrMillis); }")
 	public static native void vrHaptic(int vrHand, float vrStrength, int vrMillis);
+
+	@JSBody(script = "var aeroVrApi = window.aeroVR; return aeroVrApi && aeroVrApi.model ? aeroVrApi.model() : '';")
+	public static native String vrModel();
 
 	@JSBody(script = "var aeroVrApi = window.aeroVR; return aeroVrApi ? aeroVrApi.info() : '{}';")
 	public static native String vrInfo();

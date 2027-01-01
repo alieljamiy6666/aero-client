@@ -10,12 +10,12 @@ import net.minecraft.client.gui.GuiScreen;
  */
 final class VRPanels {
 
-	static final float MENU_WIDTH = 1.35F, MENU_DISTANCE = 1.5F, HUD_WIDTH = 1.55F, HUD_DISTANCE = 1.6F;
+	static final float HUD_WIDTH = 1.55F, HUD_DISTANCE = 1.6F;
 
 	// the menu screen, once placed
 	private static boolean placed;
 	private static double mx, my, mz;
-	private static float myaw;
+	private static float myaw, placedWidth;
 	private static GuiScreen lastScreen;
 	// the HUD, following slowly
 	private static boolean hudStarted;
@@ -55,13 +55,15 @@ final class VRPanels {
 		menu = s != null;
 		visible = true;
 		if (menu) {
-			if (!placed || lastScreen == null || Math.abs(wrap(headYaw - myaw)) > 100.0F) {
+			float[] size = VRModule.screenSize(); // (the Screen Size setting: Big is like a movie screen)
+			if (!placed || lastScreen == null || Math.abs(wrap(headYaw - myaw)) > 100.0F || size[0] != placedWidth) {
 				myaw = headYaw;
 				double r = Math.toRadians(myaw);
-				mx = head[0] - Math.sin(r) * MENU_DISTANCE;
+				mx = head[0] - Math.sin(r) * size[1];
 				my = head[1] - 0.12D;
-				mz = head[2] + Math.cos(r) * MENU_DISTANCE;
+				mz = head[2] + Math.cos(r) * size[1];
 				placed = true;
+				placedWidth = size[0];
 			}
 			lastScreen = s;
 			cx = mx;
@@ -69,7 +71,7 @@ final class VRPanels {
 			cz = mz;
 			yaw = myaw;
 			pitch = 0.0F;
-			width = MENU_WIDTH;
+			width = placedWidth;
 		} else {
 			lastScreen = null;
 			placed = false;

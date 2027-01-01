@@ -29,6 +29,7 @@
   class FakeLayer {
     constructor(session, gl) {
       this.gl = gl;
+      this.session = session;
       this.framebufferWidth = EYE_W * 2;
       this.framebufferHeight = EYE_H;
       const prevTex = gl.getParameter(gl.TEXTURE_BINDING_2D), prevFb = gl.getParameter(gl.FRAMEBUFFER_BINDING);
@@ -87,13 +88,16 @@
       return { transform: transform(h.p, h.q), views: [eye(-1), eye(1)] };
     }
     tick() {
+      const selects = [];
       for (let i = 0; i < 2; i++) {
         const g = this.inputSources[i].gamepad, hand = S.hands[i];
+        const was = g.buttons[0].pressed;
         for (let b = 0; b < 6; b++) {
           g.buttons[b].value = hand.buttons[b];
           g.buttons[b].pressed = hand.buttons[b] > 0.5;
         }
         for (let a = 0; a < 4; a++) g.axes[a] = hand.axes[a];
+        if (g.buttons[0].pressed && !was) selects.push(this.inputSources[i]);
       }
       const frame = {
         session: this,
@@ -106,12 +110,19 @@
       for (const cb of list) {
         try { cb(performance.now(), frame); } catch (e) { console.error('fake headset frame: ' + e); }
       }
+      for (const src of selects) { // (a trigger pull is a "select", like on a real headset)
+        const e = new Event('select');
+        e.inputSource = src;
+        e.frame = frame;
+        this.dispatchEvent(e);
+      }
       if (S.wanted && S.layer && S.frames >= S.requested + 3) this.capture();
     }
     capture() {
-      const gl = S.layer.gl, w = EYE_W * 2, h = EYE_H;
+      const layer = this.renderState.baseLayer || S.layer;
+      const gl = layer.gl, w = EYE_W * 2, h = EYE_H;
       const prevFb = gl.getParameter(gl.FRAMEBUFFER_BINDING);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, S.layer.framebuffer);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
       const px = new Uint8Array(w * h * 4);
       gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
       gl.bindFramebuffer(gl.FRAMEBUFFER, prevFb);

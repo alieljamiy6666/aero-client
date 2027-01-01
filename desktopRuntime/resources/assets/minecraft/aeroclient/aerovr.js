@@ -14,9 +14,39 @@
 	var st = {
 		supported: false, session: null, space: null, layer: null, gl: null, waiter: null, inFrame: false,
 		views: [], copies: [null, null], copyW: [0, 0], copyH: [0, 0], fresh: [false, false], hasCopy: [false, false],
-		scale: 0.75, frames: 0, starting: false, lastError: "", sources: [null, null], button: null, prompt: null, ended: 0,
+		scale: -1, nativeEye: 0, frames: 0, starting: false, lastError: "", sources: [null, null], button: null, prompt: null, ended: 0,
 		onTime: 0, late: 0
 	};
+
+	// ---------------- which headset (a Quest 3S says "Quest 3" like a Quest 3: VR tells them apart) ----------------
+
+	function model() {
+		var ua = navigator.userAgent || "", remembered = "";
+		try { remembered = localStorage.getItem("aero.vrModel") || ""; } catch (e) { }
+		if (/Quest Pro/.test(ua)) return "Meta Quest Pro";
+		if (/Quest 3/.test(ua)) return /^Meta Quest 3S?$/.test(remembered) ? remembered : "Meta Quest 3 or 3S";
+		if (/Quest 2/.test(ua)) return "Meta Quest 2";
+		if (/Quest/.test(ua)) return "Meta Quest";
+		return /Pico/i.test(ua) ? "Pico" : "";
+	}
+
+	/** Sharpness for this headset when it's on Auto: a little lower on a Quest 2 so it stays smooth. */
+	function autoScale() {
+		var m = model();
+		return m === "Meta Quest 2" ? 0.6 : m === "Meta Quest 3" ? 0.8 : m === "Meta Quest Pro" ? 0.75 : 0.7;
+	}
+
+	function detectModel(session, layer, scale) {
+		try {
+			var nat = window.XRWebGLLayer && XRWebGLLayer.getNativeFramebufferScaleFactor ? XRWebGLLayer.getNativeFramebufferScaleFactor(session) : 0;
+			if (nat > 0) {
+				st.nativeEye = Math.round(layer.framebufferWidth / 2 / scale * nat); // 2064 across on a Quest 3, 1832 on a 3S or 2
+				if (/Quest 3/.test(navigator.userAgent || "")) {
+					localStorage.setItem("aero.vrModel", st.nativeEye >= 1950 ? "Meta Quest 3" : "Meta Quest 3S");
+				}
+			}
+		} catch (e) { }
+	}
 
 	function check() {
 		if (!xr || !xr.isSessionSupported) {
@@ -121,9 +151,11 @@
 			var gl = st.gl;
 			var ready = gl.makeXRCompatible ? gl.makeXRCompatible() : Promise.resolve();
 			return ready.then(function () {
-				var layer = new XRWebGLLayer(session, gl, { framebufferScaleFactor: st.scale, antialias: false, depth: false, stencil: false, alpha: false });
+				var scale = st.scale > 0 ? st.scale : autoScale();
+				var layer = new XRWebGLLayer(session, gl, { framebufferScaleFactor: scale, antialias: false, depth: false, stencil: false, alpha: false });
 				session.updateRenderState({ baseLayer: layer, depthNear: 0.05, depthFar: 1000.0 });
 				st.layer = layer;
+				detectModel(session, layer, scale);
 				return session.requestReferenceSpace("local-floor").catch(function () {
 					return session.requestReferenceSpace("local");
 				}).then(function (space) {
@@ -140,6 +172,41 @@
 			st.starting = false;
 			st.lastError = String(e && e.message || e);
 			showButton(true);
+		});
+	}
+
+	/** The launcher was already in VR: take its headset over (no second Enter VR). */
+	function adopt(session) {
+		if (st.session || st.starting || !st.gl) {
+			return;
+		}
+		st.starting = true;
+		var gl = st.gl, handle = window.__aeroLauncherXR;
+		(gl.makeXRCompatible ? gl.makeXRCompatible() : Promise.resolve()).then(function () {
+			var scale = st.scale > 0 ? st.scale : autoScale();
+			var layer = new XRWebGLLayer(session, gl, { framebufferScaleFactor: scale, antialias: false, depth: false, stencil: false, alpha: false });
+			if (handle && handle.stop) {
+				handle.stop();
+			}
+			session.updateRenderState({ baseLayer: layer, depthNear: 0.05, depthFar: 1000.0 });
+			st.layer = layer;
+			detectModel(session, layer, scale);
+			return session.requestReferenceSpace("local-floor").catch(function () {
+				return session.requestReferenceSpace("local");
+			});
+		}).then(function (space) {
+			st.space = space;
+			st.session = session;
+			st.starting = false;
+			st.frames = 0;
+			st.adopted = true;
+			session.addEventListener("end", ended);
+			session.addEventListener("inputsourceschange", function () { st.sources = [null, null]; });
+			session.requestAnimationFrame(onFrame);
+			showButton(false);
+		}).catch(function (e) {
+			st.starting = false;
+			st.lastError = String(e && e.message || e);
 		});
 	}
 
@@ -318,13 +385,20 @@
 	}
 
 	window.aeroVR = {
-		setGL: function (gl) { st.gl = gl; },
+		setGL: function (gl) {
+			st.gl = gl;
+			var launcher = window.__aeroLauncherXR;
+			if (launcher && launcher.session) {
+				adopt(launcher.session);
+			}
+		},
+		model: model,
 		supported: function () { return st.supported; },
 		active: function () { return !!st.session; },
 		starting: function () { return st.starting; },
 		showButton: showButton,
 		showPrompt: showPrompt,
-		setScale: function (s) { st.scale = Math.max(0.3, Math.min(1.2, s)); },
+		setScale: function (s) { st.scale = s > 0 ? Math.max(0.3, Math.min(1.2, s)) : -1; },
 		waitFrame: function (cb) {
 			if (!st.session) { cb(); return; }
 			st.waiter = cb;
@@ -343,7 +417,7 @@
 		start: start,
 		info: function () {
 			return JSON.stringify({ supported: st.supported, active: !!st.session, frames: st.frames, error: st.lastError, ended: st.ended,
-				onTime: st.onTime, late: st.late });
+				onTime: st.onTime, late: st.late, model: model(), nativeEye: st.nativeEye, adopted: !!st.adopted });
 		}
 	};
 	check();

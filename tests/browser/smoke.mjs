@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { vrTest } from './vrtest.mjs';
+import { vrTest, vrLauncherTest } from './vrtest.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..', '..');
@@ -959,6 +959,9 @@ async function testBrowser(b) {
     }
     if (b.name === 'Chrome') {
       result.notes.push(await vrTest(browser, { url: URL, picture: async (label, buf) => pictureLog(label, buf) }));
+      if (LAUNCHER_URL !== URL) {
+        result.notes.push(await vrLauncherTest(browser, { url: LAUNCHER_URL, picture: async (label, buf) => pictureLog(label, buf) }));
+      }
     }
     result.started = await firstStart(page, logs, b.name, result, URL, true);
     const gl = await page.evaluate(() => {

@@ -455,6 +455,10 @@ public class AeroExtras {
 		return "{}";
 	}
 
+	public static String vrModel() {
+		return "";
+	}
+
 	public static boolean vrFrame(float[] out) {
 		return false;
 	}

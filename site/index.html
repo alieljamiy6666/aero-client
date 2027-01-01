@@ -18,6 +18,10 @@
 <style>
 @font-face { font-family: "Aero Pixel"; src: url("aero-pixel.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Aero Pixel"; src: url("aero-pixel-bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+.vr-enter { position: fixed; right: 18px; bottom: 18px; z-index: 100000; padding: 12px 22px; border: 0; border-radius: 14px; background: var(--accent, #38bdf8);
+	color: #07101c; font: 700 17px "Aero Pixel", system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.45); cursor: pointer; }
+.vr-enter:hover { background: var(--accent-2, #7dd3fc); }
+.vr-enter[hidden] { display: none; }
 :root {
 	--bg: #070a10;
 	--panel: rgba(11, 16, 25, 0.84);
@@ -775,6 +779,15 @@ var deviceName = isIPhone ? "iPhone" : isIPad ? "iPad" : isFire ? "Fire tablet"
 	: deviceMaker === "Google" ? (deviceKind === "tablet" ? "Pixel tablet" : "Pixel phone")
 	: isAndroid ? (deviceKind === "tablet" ? "Android tablet" : "Android phone")
 	: isChromebook ? "Chromebook" : deviceKind === "computer" ? "computer" : deviceKind;
+/* VR headsets: the Quest Browser says "Quest 2" or "Quest 3" (a Quest 3S says "Quest 3" too: VR tells them apart, see aerovr.js) */
+if (/OculusBrowser|Quest|Pico/.test(userAgentText)) {
+	var rememberedModel = "";
+	try { rememberedModel = localStorage.getItem("aero.vrModel") || ""; } catch (storeErr) { }
+	deviceKind = "headset";
+	deviceMaker = /Pico/i.test(userAgentText) ? "Pico" : "Meta";
+	deviceName = /Quest Pro/.test(userAgentText) ? "Meta Quest Pro" : /Quest 3/.test(userAgentText) ? (/^Meta Quest 3S?$/.test(rememberedModel) ? rememberedModel : "Meta Quest 3 or 3S")
+		: /Quest 2/.test(userAgentText) ? "Meta Quest 2" : /Quest/.test(userAgentText) ? "Meta Quest" : "VR headset";
+}
 var homeScreen = false;
 try { homeScreen = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches; } catch (standaloneErr) { }
 return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "1" : "0");
@@ -784,14 +797,15 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 		var parts = String(window.aeroDeviceInfo()).split("|");
 		window.AERO_DEVICE = { kind: parts[0], maker: parts[1], name: parts[2], home: parts[3] === "1" };
 		var root = document.documentElement, kind = parts[0];
-		["dev-phone", "dev-tablet", "dev-computer", "dev-touch", "dev-apple", "dev-samsung", "dev-android"].forEach(function (c) { root.classList.remove(c); });
+		["dev-phone", "dev-tablet", "dev-computer", "dev-headset", "dev-touch", "dev-apple", "dev-samsung", "dev-android"].forEach(function (c) { root.classList.remove(c); });
 		root.classList.add("dev-" + kind);
-		if (kind !== "computer") root.classList.add("dev-touch");
+		if (kind !== "computer" && kind !== "headset") root.classList.add("dev-touch");
 		if (parts[1] === "Apple") root.classList.add("dev-apple");
 		if (parts[1] === "Samsung") root.classList.add("dev-samsung");
 		if (/Android|Samsung|Google|Amazon/.test(parts[1])) root.classList.add("dev-android");
 		if (typeof window.aeroDeviceChanged === "function") window.aeroDeviceChanged();
 	}
+	window.aeroDeviceRefresh = apply;
 	apply();
 	// Chrome on Android hides the phone's model from the page unless asked (a Samsung phone looks like any Android phone)
 	try {
@@ -1164,6 +1178,10 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 	function showDevice() {
 		var d = window.AERO_DEVICE, el = $("h-dev");
 		if (!el || !d || d.kind === "computer") return;
+		if (d.kind === "headset") {
+			el.innerHTML = "<b>" + d.name.replace(/[<>&"]/g, "") + " found.</b> Press Enter VR to play in VR: here in the launcher, or in the game.";
+			return;
+		}
 		var html = "<b>Playing on your " + d.name.replace(/[<>&"]/g, "") + ".</b> Touch controls are ready: a stick to move, drag to look, tap to use.";
 		if (d.maker === "Apple" && d.kind === "phone" && !d.home) {
 			html += '<span class="tipline">For full screen: tap Share, then Add to Home Screen, and open Aero Client from there.</span>';
@@ -3162,6 +3180,548 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 		}, 40);
 	}
 	start();
+	// ---------------- VR: the launcher in a headset (our own code) ----------------
+	// On a VR headset an Enter VR button shows. In VR: a big floating launcher screen (point with a controller and pull
+	// the trigger) and the chosen version's place all around you in 3D (sky, sun or moon, clouds, hills in layers, trees
+	// and flowers near you). Play starts the game without leaving VR: the game's VR (aerovr.js) takes over the headset.
+	var vrl = (function () {
+		var S = { session: null, gl: null, layer: null, space: null, prog: null, texProg: null, kind: "", scene: null, count: 0,
+			snow: null, snowBuf: null, lineBuf: null, quadBuf: null, panelCanvas: null, panelTex: null, dirty: true, regions: [],
+			hover: null, panel: null, handedOff: false, light: 1, lastT: 0, button: null, thumbs: {}, lastRedraw: 0, scale: 0.8 };
+		var PANEL_W = 2.6, PANEL_H = 2.6 * 9 / 16, PANEL_D = 2.1, PW = 1600, PH = 900;
+
+		function hex(c) {
+			var n = parseInt(String(c).slice(1), 16);
+			return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+		}
+		function model() {
+			var ua = navigator.userAgent || "", remembered = store("aero.vrModel") || "";
+			if (/Quest Pro/.test(ua)) return "Meta Quest Pro";
+			if (/Quest 3/.test(ua)) return /^Meta Quest 3S?$/.test(remembered) ? remembered : "Meta Quest 3 or 3S";
+			if (/Quest 2/.test(ua)) return "Meta Quest 2";
+			return /Quest/.test(ua) ? "Meta Quest" : "VR headset";
+		}
+		function detectModel(session, layer, scale) {
+			try {
+				var nat = window.XRWebGLLayer && XRWebGLLayer.getNativeFramebufferScaleFactor ? XRWebGLLayer.getNativeFramebufferScaleFactor(session) : 0;
+				if (nat > 0 && /Quest 3/.test(navigator.userAgent || "")) {
+					var eye = layer.framebufferWidth / 2 / scale * nat; // this headset's screen: 2064 across on a Quest 3, 1832 on a 3S
+					store("aero.vrModel", eye >= 1950 ? "Meta Quest 3" : "Meta Quest 3S");
+					if (typeof window.aeroDeviceRefresh === "function") window.aeroDeviceRefresh();
+				}
+			} catch (e) { }
+		}
+
+		function showButton() {
+			var d = window.AERO_DEVICE;
+			if (!navigator.xr || !navigator.xr.isSessionSupported || !d || d.kind !== "headset" || S.handedOff) {
+				if (S.button) S.button.hidden = true;
+				return;
+			}
+			navigator.xr.isSessionSupported("immersive-vr").then(function (ok) {
+				if (!ok) return;
+				if (!S.button) {
+					var b = document.createElement("button");
+					b.type = "button"; b.className = "vr-enter"; b.textContent = "Enter VR";
+					b.setAttribute("aria-label", "Enter VR in the launcher");
+					b.addEventListener("click", function (e) { e.preventDefault(); start(); });
+					document.body.appendChild(b);
+					S.button = b;
+				}
+				S.button.hidden = !!S.session || launching || S.handedOff;
+			}).catch(function () { });
+		}
+
+		function start() {
+			if (S.session || !navigator.xr) return;
+			if (S.button) S.button.hidden = true;
+			navigator.xr.requestSession("immersive-vr", { requiredFeatures: ["local-floor"] }).catch(function () {
+				return navigator.xr.requestSession("immersive-vr", { optionalFeatures: ["local-floor"] });
+			}).then(function (session) {
+				S.session = session;
+				var canvas = document.createElement("canvas");
+				var gl = canvas.getContext("webgl2", { xrCompatible: true, antialias: false, alpha: false });
+				if (!gl) throw new Error("no WebGL 2");
+				S.gl = gl;
+				return (gl.makeXRCompatible ? gl.makeXRCompatible() : Promise.resolve()).then(function () {
+					var m = model();
+					S.scale = m === "Meta Quest 2" ? 0.7 : m === "Meta Quest 3" ? 0.9 : 0.8;
+					S.layer = new XRWebGLLayer(session, gl, { framebufferScaleFactor: S.scale, antialias: true });
+					session.updateRenderState({ baseLayer: S.layer, depthNear: 0.1, depthFar: 450 });
+					detectModel(session, S.layer, S.scale);
+					setup(gl);
+					session.addEventListener("end", ended);
+					session.addEventListener("select", onSelect);
+					window.__aeroLauncherXR = { session: session, stop: function () { handOff(); } };
+					return session.requestReferenceSpace("local-floor").catch(function () { return session.requestReferenceSpace("local"); });
+				}).then(function (space) {
+					S.space = space;
+					S.panel = null;
+					S.kind = "";
+					session.requestAnimationFrame(frame);
+				});
+			}).catch(function (e) {
+				console.warn("Launcher VR couldn't start: " + e);
+				if (S.session) { try { S.session.end(); } catch (x) { } }
+				S.session = null;
+				showButton();
+			});
+		}
+		function ended() {
+			S.session = null;
+			S.layer = null;
+			if (window.__aeroLauncherXR) window.__aeroLauncherXR.session = null;
+			showButton();
+		}
+		/** The game's VR took the headset: stop drawing here (the session goes on). */
+		function handOff() {
+			S.handedOff = true;
+			if (S.button) S.button.hidden = true;
+			console.log("Launcher VR: the game took over the headset");
+		}
+
+		// ---------------- drawing setup ----------------
+		function shader(gl, vs, fs) {
+			var p = gl.createProgram();
+			[[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (x) {
+				var s = gl.createShader(x[0]);
+				gl.shaderSource(s, x[1]);
+				gl.compileShader(s);
+				gl.attachShader(p, s);
+			});
+			gl.linkProgram(p);
+			return p;
+		}
+		function setup(gl) {
+			S.prog = shader(gl,
+				"#version 300 es\nin vec3 p; in vec4 c; uniform mat4 proj; uniform mat4 view; uniform vec3 eye; out vec4 vc; out float vd;\n" +
+				"void main() { vc = c; vd = distance(p, eye); gl_PointSize = 3.0; gl_Position = proj * view * vec4(p, 1.0); }",
+				"#version 300 es\nprecision mediump float; in vec4 vc; in float vd; uniform vec3 fog; uniform float light; uniform float fogFar; out vec4 o;\n" +
+				"void main() { float f = smoothstep(fogFar * 0.35, fogFar, vd); o = vec4(mix(vc.rgb * light, fog * light, f * 0.75), vc.a); }");
+			S.texProg = shader(gl,
+				"#version 300 es\nin vec3 p; in vec2 t; uniform mat4 proj; uniform mat4 view; uniform mat4 model; out vec2 vt;\n" +
+				"void main() { vt = t; gl_Position = proj * view * model * vec4(p, 1.0); }",
+				"#version 300 es\nprecision mediump float; in vec2 vt; uniform sampler2D tex; out vec4 o; void main() { o = texture(tex, vt); }");
+			S.quadBuf = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, S.quadBuf);
+			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5, -0.5, 0, 0, 1, 0.5, -0.5, 0, 1, 1, 0.5, 0.5, 0, 1, 0, -0.5, -0.5, 0, 0, 1, 0.5, 0.5, 0, 1, 0, -0.5, 0.5, 0, 0, 0]), gl.STATIC_DRAW);
+			S.lineBuf = gl.createBuffer();
+			S.snowBuf = gl.createBuffer();
+			S.panelCanvas = document.createElement("canvas");
+			S.panelCanvas.width = PW;
+			S.panelCanvas.height = PH;
+			S.panelTex = gl.createTexture();
+			gl.bindTexture(gl.TEXTURE_2D, S.panelTex);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+			S.dirty = true;
+		}
+
+		// ---------------- the place around you (built from the version card's colors) ----------------
+		function buildScene(kind, seed) {
+			var p = PALETTES[kind] || PALETTES.forest, r = rng(seed || 7), v = [];
+			function vert(x, y, z, c, s, a) { v.push(x, y, z, c[0] * s, c[1] * s, c[2] * s, a == null ? 1 : a); }
+			function quad(a, b, c2, d, col, s, al) { vert(a[0], a[1], a[2], col, s, al); vert(b[0], b[1], b[2], col, s, al); vert(c2[0], c2[1], c2[2], col, s, al); vert(a[0], a[1], a[2], col, s, al); vert(c2[0], c2[1], c2[2], col, s, al); vert(d[0], d[1], d[2], col, s, al); }
+			function box(x0, y0, z0, x1, y1, z1, color, al) {
+				var c = typeof color === "string" ? hex(color) : color;
+				quad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], c, 1.0, al);
+				quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], c, 0.86, al);
+				quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], c, 0.86, al);
+				quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], c, 0.74, al);
+				quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], c, 0.74, al);
+				quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], c, 0.55, al);
+			}
+			function facing(cx, cy, cz, size, color, al) { // a flat square facing you (sun, moon, stars)
+				var len = Math.sqrt(cx * cx + cz * cz) || 1, rx = cz / len, rz = -cx / len, s = size / 2;
+				quad([cx - rx * s, cy - s, cz - rz * s], [cx + rx * s, cy - s, cz + rz * s], [cx + rx * s, cy + s, cz + rz * s], [cx - rx * s, cy + s, cz - rz * s], hex(color), 1, al);
+			}
+			// the sky: a tall ring of color bands, from the horizon up
+			var bands = [[-12, p.sky[3]], [18, p.sky[3]], [55, p.sky[2]], [105, p.sky[1]], [170, p.sky[0]]], SEG = 64, R = 230;
+			for (var i = 0; i < SEG; i++) {
+				var a0 = i / SEG * Math.PI * 2, a1 = (i + 1) / SEG * Math.PI * 2;
+				var x0 = Math.cos(a0) * R, z0 = Math.sin(a0) * R, x1 = Math.cos(a1) * R, z1 = Math.sin(a1) * R;
+				for (var b = 0; b < bands.length - 1; b++) {
+					var ca = hex(bands[b][1]), cb = hex(bands[b + 1][1]), ya = bands[b][0], yb = bands[b + 1][0];
+					vert(x0, ya, z0, ca, 1); vert(x1, ya, z1, ca, 1); vert(x1, yb, z1, cb, 1);
+					vert(x0, ya, z0, ca, 1); vert(x1, yb, z1, cb, 1); vert(x0, yb, z0, cb, 1);
+				}
+				var top = hex(p.sky[0]);
+				vert(x0, 170, z0, top, 1); vert(x1, 170, z1, top, 1); vert(0, 190, 0, top, 1);
+			}
+			// the sun (or moon), stars and clouds
+			var night = kind === "night" || kind === "nether" || p.stars;
+			var sunA = kind === "nether" ? -2.3 : -1.0, sunE = 0.55;
+			facing(Math.sin(sunA) * 190 * Math.cos(sunE), 190 * Math.sin(sunE), -Math.cos(sunA) * 190 * Math.cos(sunE), night ? 14 : 20, p.sun, kind === "nether" ? 0.4 : 1);
+			if (night) {
+				for (var st = 0; st < 420; st++) {
+					var sa = r() * Math.PI * 2, se = 0.12 + r() * 1.3, sd = 200;
+					var col = kind === "nether" ? (r() < 0.5 ? "#ff8a3d" : "#7a2a1a") : (r() < 0.2 ? "#ffffff" : p.stars ? "#9b84c9" : "#8fa3c4");
+					facing(Math.cos(sa) * sd * Math.cos(se), sd * Math.sin(se), Math.sin(sa) * sd * Math.cos(se), 0.7 + r() * 0.8, col, 1);
+				}
+			} else {
+				var cloud = hex(p.cloud);
+				for (var k = 0; k < 16; k++) {
+					var ca2 = r() * Math.PI * 2, cd = 40 + r() * 120, cy = 55 + r() * 25, cw = 10 + r() * 24, cl = 6 + r() * 14;
+					var cx = Math.cos(ca2) * cd, cz = Math.sin(ca2) * cd;
+					box(cx - cw / 2, cy, cz - cl / 2, cx + cw / 2, cy + 3, cz + cl / 2, cloud, kind === "dusk" ? 0.6 : 0.9);
+				}
+			}
+			// mountains far away
+			if (p.peaks) {
+				for (var m = 0; m < 7; m++) {
+					var ma = (m + r() * 0.5) / 7 * Math.PI * 2, md = 120 + r() * 30, mh = 45 + r() * 35, mw = 50 + r() * 25;
+					var mx = Math.cos(ma) * md, mz = Math.sin(ma) * md;
+					for (var step = 0; step < 10; step++) {
+						var w = mw * (1 - step / 10), y0 = mh * step / 10, y1 = mh * (step + 1) / 10;
+						box(mx - w / 2, y0, mz - w / 2, mx + w / 2, y1, mz + w / 2, step >= 7 ? "#f4f8fc" : (m % 2 ? p.far : p.mid));
+					}
+				}
+			}
+			// hills in layers all around you (the far ones are lighter)
+			function ring(radius, color, base, amp, cols) {
+				var c = hex(color), hgt = base, d = 2 * Math.PI * radius / cols;
+				for (var j = 0; j < cols; j++) {
+					hgt = Math.max(base - amp, Math.min(base + amp, hgt + (r() - 0.5) * amp * 0.9));
+					var a0 = j / cols * Math.PI * 2, a1 = (j + 1) / cols * Math.PI * 2;
+					var ix0 = Math.cos(a0) * radius, iz0 = Math.sin(a0) * radius, ix1 = Math.cos(a1) * radius, iz1 = Math.sin(a1) * radius;
+					var o = radius + d * 3, ox0 = Math.cos(a0) * o, oz0 = Math.sin(a0) * o, ox1 = Math.cos(a1) * o, oz1 = Math.sin(a1) * o;
+					var shade = 0.92 + r() * 0.08;
+					quad([ix0, -1, iz0], [ix1, -1, iz1], [ix1, hgt, iz1], [ix0, hgt, iz0], c, 0.82 * shade);
+					quad([ix0, hgt, iz0], [ix1, hgt, iz1], [ox1, hgt, oz1], [ox0, hgt, oz0], c, shade);
+				}
+			}
+			ring(150, p.far, 20, 9, 120);
+			ring(95, p.mid, 11, 6, 110);
+			if (!p.water) ring(55, p.near, 5, 3, 100);
+			// the ground: blocky tiles near you, then flat
+			var grass = hex(p.grass), near = hex(p.water ? p.water[0] : p.near), dirt = hex(p.dirt);
+			quad([-300, -0.02, -300], [300, -0.02, -300], [300, -0.02, 300], [-300, -0.02, 300], near, 1);
+			var TILE = 1, RAD = p.water ? 22 : 30;
+			for (var tx = -RAD; tx < RAD; tx += TILE) {
+				for (var tz = -RAD; tz < RAD; tz += TILE) {
+					var dist = Math.sqrt((tx + 0.5) * (tx + 0.5) + (tz + 0.5) * (tz + 0.5));
+					if (dist > RAD) continue;
+					var sh = 0.9 + r() * 0.12, gc = dist > RAD - 2 && p.water ? dirt : grass;
+					quad([tx, 0, tz], [tx + TILE, 0, tz], [tx + TILE, 0, tz + TILE], [tx, 0, tz + TILE], gc, sh);
+				}
+			}
+			if (p.water) { // little waves on the sea
+				var wc = hex(p.water[2]);
+				for (var wv = 0; wv < 160; wv++) {
+					var wa = r() * Math.PI * 2, wd = 25 + r() * 120, wx = Math.cos(wa) * wd, wz = Math.sin(wa) * wd;
+					quad([wx, 0.01, wz], [wx + 2.5, 0.01, wz], [wx + 2.5, 0.01, wz + 0.4], [wx, 0.01, wz + 0.4], wc, 1, 0.7);
+				}
+			}
+			if (kind === "nether") { // lava pools
+				for (var lv = 0; lv < 10; lv++) {
+					var la = r() * Math.PI * 2, ld = 8 + r() * 20, lx = Math.cos(la) * ld, lz = Math.sin(la) * ld, lw = 2 + r() * 4;
+					quad([lx, 0.02, lz], [lx + lw, 0.02, lz], [lx + lw, 0.02, lz + lw], [lx, 0.02, lz + lw], hex(p.lava[lv % 3]), 1.15);
+				}
+			}
+			// trees and flowers around you (not in front of the screen)
+			function clearSpot(x, z) { var ang = Math.atan2(x, -z); return Math.abs(ang) < 0.75 && x * x + z * z < 18 * 18; }
+			for (var t = 0; t < 30; t++) {
+				var ta = r() * Math.PI * 2, td = 8 + r() * 24, tx2 = Math.sin(ta) * td, tz2 = -Math.cos(ta) * td;
+				if (clearSpot(tx2, tz2)) continue;
+				var h = 3 + r() * 2, lf = p.leaf;
+				if (kind === "nether") {
+					box(tx2 - 0.5, 0, tz2 - 0.5, tx2 + 0.5, h * 1.3, tz2 + 0.5, p.trunk);
+					box(tx2 - 0.4, h * 1.3, tz2 - 0.4, tx2 + 0.4, h * 1.3 + 0.5, tz2 + 0.4, p.flower[1]);
+				} else if (p.spruce) {
+					box(tx2 - 0.25, 0, tz2 - 0.25, tx2 + 0.25, 2, tz2 + 0.25, p.trunk);
+					for (var sl = 0; sl < 5; sl++) {
+						var sw = 1.8 - sl * 0.34, sy = 1.4 + sl * 0.9;
+						box(tx2 - sw, sy, tz2 - sw, tx2 + sw, sy + 0.9, tz2 + sw, sl % 2 ? lf[0] : lf[1]);
+						box(tx2 - sw * 0.9, sy + 0.9, tz2 - sw * 0.9, tx2 + sw * 0.9, sy + 1.0, tz2 + sw * 0.9, "#eef4fa");
+					}
+				} else if (p.palm) {
+					box(tx2 - 0.2, 0, tz2 - 0.2, tx2 + 0.2, h + 2, tz2 + 0.2, p.trunk);
+					box(tx2 - 2.4, h + 2, tz2 - 0.4, tx2 + 2.4, h + 2.35, tz2 + 0.4, lf[0]);
+					box(tx2 - 0.4, h + 2, tz2 - 2.4, tx2 + 0.4, h + 2.35, tz2 + 2.4, lf[1]);
+				} else if (p.cactus) {
+					box(tx2 - 0.35, 0, tz2 - 0.35, tx2 + 0.35, 2.6, tz2 + 0.35, p.trunk);
+					box(tx2 - 1.1, 1.2, tz2 - 0.2, tx2 - 0.35, 1.5, tz2 + 0.2, p.trunk);
+					box(tx2 - 1.1, 1.2, tz2 - 0.2, tx2 - 0.8, 2.1, tz2 + 0.2, p.trunk);
+					box(tx2 + 0.35, 0.9, tz2 - 0.2, tx2 + 1.0, 1.2, tz2 + 0.2, p.trunk);
+					box(tx2 + 0.7, 0.9, tz2 - 0.2, tx2 + 1.0, 1.8, tz2 + 0.2, p.trunk);
+				} else if (p.chorus) {
+					box(tx2 - 0.3, 0, tz2 - 0.3, tx2 + 0.3, 3, tz2 + 0.3, p.trunk);
+					box(tx2 - 1.2, 1.6, tz2 - 0.3, tx2 - 0.3, 2.2, tz2 + 0.3, p.trunk);
+					box(tx2 + 0.3, 1.2, tz2 - 0.3, tx2 + 1.2, 1.8, tz2 + 0.3, p.trunk);
+					box(tx2 - 0.45, 3, tz2 - 0.45, tx2 + 0.45, 3.6, tz2 + 0.45, lf[1]);
+					box(tx2 - 1.35, 2.2, tz2 - 0.4, tx2 - 0.65, 2.7, tz2 + 0.4, lf[0]);
+				} else {
+					var hh = p.tall ? h * 1.7 : h;
+					box(tx2 - 0.3, 0, tz2 - 0.3, tx2 + 0.3, hh, tz2 + 0.3, p.trunk);
+					box(tx2 - 1.6, hh - 0.6, tz2 - 1.6, tx2 + 1.6, hh + 1.2, tz2 + 1.6, lf[0]);
+					box(tx2 - 1.0, hh + 1.2, tz2 - 1.0, tx2 + 1.0, hh + 1.9, tz2 + 1.0, lf[1]);
+					if (p.tall) { box(tx2 - 1.55, hh - 2.2, tz2 - 1.55, tx2 - 1.4, hh - 0.6, tz2 - 1.4, lf[2]); box(tx2 + 1.4, hh - 1.8, tz2 + 1.4, tx2 + 1.55, hh - 0.6, tz2 + 1.55, lf[2]); }
+				}
+			}
+			for (var f = 0; f < 70; f++) {
+				var fa = r() * Math.PI * 2, fd = 2 + r() * 24, fx = Math.sin(fa) * fd, fz = -Math.cos(fa) * fd;
+				if (clearSpot(fx, fz) && fd < 6) continue;
+				box(fx - 0.09, 0, fz - 0.09, fx + 0.09, 0.32, fz + 0.09, p.flower[f % 3]);
+			}
+			return { data: new Float32Array(v), count: v.length / 7, fog: hex(p.sky[3]), snow: !!p.snowfall };
+		}
+
+		function ensureScene() {
+			var v = current();
+			if (S.kind === v.art && S.scene) return;
+			S.kind = v.art;
+			var sc = buildScene(v.art, 11 + versions.indexOf(v));
+			var gl = S.gl;
+			if (!S.scene) S.scene = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, S.scene);
+			gl.bufferData(gl.ARRAY_BUFFER, sc.data, gl.STATIC_DRAW);
+			S.count = sc.count;
+			S.fog = sc.fog;
+			S.snow = null;
+			if (sc.snow) {
+				S.snow = new Float32Array(700 * 7);
+				for (var i = 0; i < 700; i++) { S.snow.set([(Math.random() - 0.5) * 50, Math.random() * 22, (Math.random() - 0.5) * 50, 1, 1, 1, 0.9], i * 7); }
+			}
+			S.light = 0; // (fade the new place in)
+		}
+
+		// ---------------- the launcher screen (drawn like the launcher, into a picture) ----------------
+		function thumb(v) {
+			if (!S.thumbs[v.id]) { var c = document.createElement("canvas"); drawScene(c, v.art, 128, 72, 11 + versions.indexOf(v)); S.thumbs[v.id] = c; }
+			return S.thumbs[v.id];
+		}
+		function rrect(c, x, y, w, h, rad) { c.beginPath(); c.moveTo(x + rad, y); c.arcTo(x + w, y, x + w, y + h, rad); c.arcTo(x + w, y + h, x, y + h, rad); c.arcTo(x, y + h, x, y, rad); c.arcTo(x, y, x + w, y, rad); c.closePath(); }
+		var logoImg = new Image();
+		logoImg.src = "logo.png";
+		function drawPanel() {
+			var c = S.panelCanvas.getContext("2d"), v = current(), ready = v.status === "ready";
+			var FONT = '"Aero Pixel", system-ui, sans-serif';
+			S.regions = [];
+			c.clearRect(0, 0, PW, PH);
+			c.imageSmoothingEnabled = false;
+			rrect(c, 6, 6, PW - 12, PH - 12, 40); c.fillStyle = "rgba(8,12,20,0.94)"; c.fill();
+			c.lineWidth = 5; c.strokeStyle = "rgba(56,189,248,0.75)"; c.stroke();
+			if (logoImg.complete && logoImg.naturalWidth) { var lh = 64, lw = lh * logoImg.naturalWidth / logoImg.naturalHeight; c.drawImage(logoImg, 48, 36, lw, lh); }
+			// Exit VR (top right)
+			var hov = function (id) { return S.hover && S.hover.id === id; };
+			function button(id, x, y, w, h, text, primary, enabled, act) {
+				rrect(c, x, y, w, h, 18);
+				c.fillStyle = !enabled ? "#1b2433" : primary ? (hov(id) ? "#7dd3fc" : "#38bdf8") : (hov(id) ? "#243247" : "#151e2c"); c.fill();
+				c.lineWidth = 3; c.strokeStyle = primary ? "rgba(255,255,255,0.25)" : hov(id) ? "#38bdf8" : "#2b3a52"; c.stroke();
+				c.fillStyle = !enabled ? "#6b7280" : primary ? "#07101c" : "#e5eefb";
+				c.font = "700 " + Math.round(h * 0.42) + "px " + FONT; c.textAlign = "center"; c.textBaseline = "middle";
+				c.fillText(text, x + w / 2, y + h / 2 + 2);
+				if (enabled) S.regions.push({ id: id, x: x, y: y, w: w, h: h, act: act });
+			}
+			button("exit", PW - 260, 40, 210, 70, "Exit VR", false, true, function () { if (S.session) S.session.end(); });
+			// the chosen version
+			c.textAlign = "left"; c.textBaseline = "alphabetic";
+			c.fillStyle = "#38bdf8"; c.font = "700 30px " + FONT;
+			c.fillText(ready ? "PLAYS NOW" : "COMING SOON", 60, 185);
+			c.fillStyle = "#ffffff"; c.font = "700 110px " + FONT;
+			c.fillText(v.label, 56, 300);
+			c.fillStyle = "#b8c6da"; c.font = "36px " + FONT;
+			c.fillText(v.name + (ready && build.version ? " \u00b7 Aero Client " + build.version : ""), 60, 356);
+			c.fillStyle = "#8fa3bd"; c.font = "30px " + FONT;
+			c.fillText(ready ? (v.tagline || "") : "This version is still being built. 1.12.2 plays now.", 60, 404);
+			button("play", 60, 440, 420, 104, launching ? "Starting\u2026" : ready ? "Play" : "Coming soon", true, ready && !launching, function () { if (current().status === "ready" && !launching) launch(); });
+			// the version's picture
+			var art = thumb(v);
+			c.save(); rrect(c, 900, 140, 640, 360, 24); c.clip(); c.drawImage(art, 900, 140, 640, 360); c.restore();
+			rrect(c, 900, 140, 640, 360, 24); c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,0.15)"; c.stroke();
+			// every version's card
+			var cw = 192, ch = 108, gap = 18, perRow = 7, x0 = (PW - (perRow * cw + (perRow - 1) * gap)) / 2, y0 = 590;
+			versions.forEach(function (ver, i) {
+				var x = x0 + (i % perRow) * (cw + gap), y = y0 + Math.floor(i / perRow) * (ch + 42);
+				c.save(); rrect(c, x, y, cw, ch, 14); c.clip(); c.drawImage(thumb(ver), x, y, cw, ch);
+				if (ver.status !== "ready") { c.fillStyle = "rgba(0,0,0,0.35)"; c.fillRect(x, y, cw, ch); }
+				c.restore();
+				var on = i === selected, over = hov("v" + i);
+				rrect(c, x, y, cw, ch, 14); c.lineWidth = on ? 6 : 3; c.strokeStyle = on ? "#38bdf8" : over ? "#7dd3fc" : "rgba(255,255,255,0.18)"; c.stroke();
+				c.fillStyle = on ? "#ffffff" : "#b8c6da"; c.font = "700 26px " + FONT; c.textAlign = "center";
+				c.fillText(ver.label + (ver.status === "ready" ? "" : " \u00b7 soon"), x + cw / 2, y + ch + 30);
+				S.regions.push({ id: "v" + i, x: x, y: y, w: cw, h: ch + 36, act: function () { select(i); } });
+			});
+			c.fillStyle = "#6b7f99"; c.font = "24px " + FONT; c.textAlign = "center";
+			c.fillText("Point with your controller and pull the trigger to click", PW / 2, PH - 30);
+			// starting the game: how far it is
+			if (launching) {
+				rrect(c, 6, 6, PW - 12, PH - 12, 40); c.fillStyle = "rgba(6,10,18,0.9)"; c.fill();
+				var title = ($("st-title") || {}).textContent || "Loading", text = ($("st-text") || {}).textContent || "";
+				var bar = parseFloat((($("st-bar") || {}).style || {}).width) || 0;
+				c.fillStyle = "#ffffff"; c.font = "700 64px " + FONT; c.textAlign = "center";
+				c.fillText(title, PW / 2, 380);
+				c.fillStyle = "#b8c6da"; c.font = "34px " + FONT; c.fillText(text, PW / 2, 440);
+				rrect(c, 400, 490, 800, 26, 13); c.fillStyle = "#151e2c"; c.fill();
+				if (bar > 0) { rrect(c, 400, 490, Math.max(26, 800 * bar / 100), 26, 13); c.fillStyle = "#38bdf8"; c.fill(); }
+				c.fillStyle = "#6b7f99"; c.font = "26px " + FONT; c.fillText("You stay in VR: the game opens around you", PW / 2, 580);
+			}
+			var gl = S.gl;
+			gl.bindTexture(gl.TEXTURE_2D, S.panelTex);
+			gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, S.panelCanvas);
+			S.dirty = false;
+			S.lastRedraw = performance.now();
+		}
+
+		// ---------------- pointing ----------------
+		function rot(q, v) {
+			var x = q.x, y = q.y, z = q.z, w = q.w, tx = 2 * (y * v[2] - z * v[1]), ty = 2 * (z * v[0] - x * v[2]), tz = 2 * (x * v[1] - y * v[0]);
+			return [v[0] + w * tx + (y * tz - z * ty), v[1] + w * ty + (z * tx - x * tz), v[2] + w * tz + (x * ty - y * tx)];
+		}
+		function panelHit(pose) {
+			if (!S.panel || !pose) return null;
+			var o = pose.transform.position, d = rot(pose.transform.orientation, [0, 0, -1]), P = S.panel;
+			var dn = d[0] * P.f[0] + d[2] * P.f[2];
+			if (dn < 0.0001) return null;
+			var t = ((P.c[0] - o.x) * P.f[0] + (P.c[2] - o.z) * P.f[2]) / dn;
+			if (t <= 0 || t > 30) return null;
+			var hx = o.x + d[0] * t - P.c[0], hy = o.y + d[1] * t - P.c[1], hz = o.z + d[2] * t - P.c[2];
+			var across = (hx * P.r[0] + hz * P.r[2]) / PANEL_W + 0.5, down = 0.5 - hy / PANEL_H;
+			return { o: [o.x, o.y, o.z], d: d, t: t, across: across, down: down, on: across >= 0 && across <= 1 && down >= 0 && down <= 1 };
+		}
+		function regionAt(hit) {
+			if (!hit || !hit.on) return null;
+			var x = hit.across * PW, y = hit.down * PH;
+			for (var i = 0; i < S.regions.length; i++) { var g = S.regions[i]; if (x >= g.x && x < g.x + g.w && y >= g.y && y < g.y + g.h) return g; }
+			return null;
+		}
+		var lastPoses = {};
+		function onSelect(e) {
+			if (S.handedOff) return;
+			var hit = lastPoses[e.inputSource.handedness || "none"];
+			var g = regionAt(hit);
+			if (g) {
+				try { var gp = e.inputSource.gamepad; if (gp && gp.hapticActuators && gp.hapticActuators[0]) gp.hapticActuators[0].pulse(0.3, 20); } catch (x) { }
+				g.act();
+				S.dirty = true;
+			}
+		}
+
+		// ---------------- each headset frame ----------------
+		function frame(time, xf) {
+			if (!S.session || S.handedOff) return;
+			S.session.requestAnimationFrame(frame);
+			var pose = xf.getViewerPose(S.space);
+			if (!pose) return;
+			var gl = S.gl, layer = S.layer, dt = S.lastT ? Math.min(0.1, (time - S.lastT) / 1000) : 0.014;
+			S.lastT = time;
+			if (!versions.length) { // (the version list is still on its way)
+				gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+				gl.clearColor(0.03, 0.05, 0.09, 1);
+				gl.clear(gl.COLOR_BUFFER_BIT);
+				return;
+			}
+			if (!S.panel) { // the screen appears in front of you, at eye height
+				var hp = pose.transform.position, f = rot(pose.transform.orientation, [0, 0, -1]), len = Math.hypot(f[0], f[2]) || 1;
+				var fx = f[0] / len, fz = f[2] / len;
+				S.panel = { c: [hp.x + fx * PANEL_D, hp.y - 0.15, hp.z + fz * PANEL_D], f: [fx, 0, fz], r: [-fz, 0, fx], yaw: Math.atan2(-fx, -fz) };
+			}
+			ensureScene();
+			S.light = Math.min(1, S.light + dt * 2.5);
+			// where the controllers point
+			var hover = null, rays = [];
+			S.session.inputSources.forEach(function (src) {
+				var p2 = src.targetRaySpace ? xf.getPose(src.targetRaySpace, S.space) : null;
+				var hit = panelHit(p2);
+				lastPoses[src.handedness || "none"] = hit;
+				if (p2) {
+					var o = p2.transform.position, d = rot(p2.transform.orientation, [0, 0, -1]), L = hit && hit.on ? hit.t : 2.5;
+					rays.push([o.x, o.y, o.z, o.x + d[0] * L, o.y + d[1] * L, o.z + d[2] * L, hit && hit.on ? 1 : 0.35]);
+				}
+				hover = hover || regionAt(hit);
+			});
+			if ((hover && hover.id) !== (S.hover && S.hover.id)) { S.hover = hover; S.dirty = true; }
+			if (launching && performance.now() - S.lastRedraw > 250) S.dirty = true;
+			if (S.dirty) drawPanel();
+			// snow
+			if (S.snow) {
+				for (var i = 0; i < 700; i++) { var yy = S.snow[i * 7 + 1] - dt * 1.6; if (yy < 0) yy += 22; S.snow[i * 7 + 1] = yy; }
+				gl.bindBuffer(gl.ARRAY_BUFFER, S.snowBuf);
+				gl.bufferData(gl.ARRAY_BUFFER, S.snow, gl.DYNAMIC_DRAW);
+			}
+			var lines = [];
+			rays.forEach(function (r2) { lines.push(r2[0], r2[1], r2[2], 0.22, 0.74, 0.97, r2[6], r2[3], r2[4], r2[5], 0.22, 0.74, 0.97, r2[6] * 0.3); });
+			gl.bindBuffer(gl.ARRAY_BUFFER, S.lineBuf);
+			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lines), gl.DYNAMIC_DRAW);
+
+			gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
+			gl.clearColor(S.fog[0] * S.light, S.fog[1] * S.light, S.fog[2] * S.light, 1);
+			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+			gl.enable(gl.DEPTH_TEST);
+			gl.enable(gl.BLEND);
+			gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+			var model = panelMatrix();
+			pose.views.forEach(function (view) {
+				var vp = layer.getViewport(view);
+				gl.viewport(vp.x, vp.y, vp.width, vp.height);
+				var viewM = viewMatrix(view.transform), e = view.transform.position;
+				gl.useProgram(S.prog);
+				gl.uniformMatrix4fv(gl.getUniformLocation(S.prog, "proj"), false, view.projectionMatrix);
+				gl.uniformMatrix4fv(gl.getUniformLocation(S.prog, "view"), false, viewM);
+				gl.uniform3f(gl.getUniformLocation(S.prog, "eye"), e.x, e.y, e.z);
+				gl.uniform3f(gl.getUniformLocation(S.prog, "fog"), S.fog[0], S.fog[1], S.fog[2]);
+				gl.uniform1f(gl.getUniformLocation(S.prog, "light"), S.light);
+				gl.uniform1f(gl.getUniformLocation(S.prog, "fogFar"), 240);
+				drawColored(gl, S.scene, S.count, gl.TRIANGLES);
+				if (S.snow) drawColored(gl, S.snowBuf, 700, gl.POINTS);
+				// the launcher screen
+				gl.useProgram(S.texProg);
+				gl.uniformMatrix4fv(gl.getUniformLocation(S.texProg, "proj"), false, view.projectionMatrix);
+				gl.uniformMatrix4fv(gl.getUniformLocation(S.texProg, "view"), false, viewM);
+				gl.uniformMatrix4fv(gl.getUniformLocation(S.texProg, "model"), false, model);
+				gl.activeTexture(gl.TEXTURE0);
+				gl.bindTexture(gl.TEXTURE_2D, S.panelTex);
+				gl.uniform1i(gl.getUniformLocation(S.texProg, "tex"), 0);
+				gl.bindBuffer(gl.ARRAY_BUFFER, S.quadBuf);
+				var lp = gl.getAttribLocation(S.texProg, "p"), lt = gl.getAttribLocation(S.texProg, "t");
+				gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 20, 0);
+				gl.enableVertexAttribArray(lt); gl.vertexAttribPointer(lt, 2, gl.FLOAT, false, 20, 12);
+				gl.disable(gl.DEPTH_TEST);
+				gl.drawArrays(gl.TRIANGLES, 0, 6);
+				gl.disableVertexAttribArray(lt);
+				// the pointers
+				gl.useProgram(S.prog);
+				gl.uniform1f(gl.getUniformLocation(S.prog, "light"), 1);
+				gl.uniform1f(gl.getUniformLocation(S.prog, "fogFar"), 100000);
+				drawColored(gl, S.lineBuf, lines.length / 7, gl.LINES);
+				gl.enable(gl.DEPTH_TEST);
+			});
+		}
+		function viewMatrix(t) { // the eye's view (the inverse of where the eye is)
+			var q = t.orientation, p = t.position, x = -q.x, y = -q.y, z = -q.z, w = q.w;
+			var m = new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0, 2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0,
+				2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0, 0, 0, 0, 1]);
+			m[12] = -(m[0] * p.x + m[4] * p.y + m[8] * p.z);
+			m[13] = -(m[1] * p.x + m[5] * p.y + m[9] * p.z);
+			m[14] = -(m[2] * p.x + m[6] * p.y + m[10] * p.z);
+			return m;
+		}
+		function drawColored(gl, buf, count, mode) {
+			if (!count) return;
+			gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+			var lp = gl.getAttribLocation(S.prog, "p"), lc = gl.getAttribLocation(S.prog, "c");
+			gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 3, gl.FLOAT, false, 28, 0);
+			gl.enableVertexAttribArray(lc); gl.vertexAttribPointer(lc, 4, gl.FLOAT, false, 28, 12);
+			gl.drawArrays(mode, 0, count);
+			gl.disableVertexAttribArray(lc);
+		}
+		function panelMatrix() { // place, turn (toward you) and size of the screen
+			var P = S.panel, cs = Math.cos(P.yaw), sn = Math.sin(P.yaw);
+			return new Float32Array([cs * PANEL_W, 0, -sn * PANEL_W, 0, 0, PANEL_H, 0, 0, sn, 0, cs, 0, P.c[0], P.c[1], P.c[2], 1]);
+		}
+
+		window.aeroLauncherVR = { start: start, info: function () { return { active: !!S.session, handedOff: S.handedOff, kind: S.kind, regions: S.regions.length }; } };
+		return { showButton: showButton };
+	})();
+	if (vrl) {
+		vrl.showButton();
+		window.addEventListener("load", function () { vrl.showButton(); });
+		var prevChanged = window.aeroDeviceChanged;
+		window.aeroDeviceChanged = function () { if (prevChanged) prevChanged(); vrl.showButton(); };
+	}
 })();
 </script>
 <!--AERO_GAME-->

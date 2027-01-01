@@ -30,7 +30,8 @@ In VR:
   Reach is the same as with a mouse, so it's fair on servers.
 - Your items are in your hands, and you can swing your sword to hit mobs.
 - Your hotbar, hearts and food are on your wrist, like a watch. Touch a slot to pick it.
-- Menus float in front of you. Point at them with a laser and pull the trigger to click.
+- Menus float in front of you on a big screen. Point at them with a laser and pull the trigger to click.
+- The launcher works in VR too: each version's place is all around you in 3D, and Play keeps you in VR.
 - Comfort settings: seated mode, left-handed, a comfort vignette while moving, snap turn angle,
   and height reset.
 

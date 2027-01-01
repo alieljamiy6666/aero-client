@@ -393,6 +393,42 @@ final class VRTest {
 			AeroExtras.testHeadYaw = 0;
 		});
 		pause(20);
+		// ---------------- Save and Quit with the laser: the title screen, with Aero Client's place around you ----------------
+		press(AeroExtras.testB, 0);
+		until("the pause menu again", () -> mc.currentScreen instanceof GuiIngameMenu, 60);
+		pause(10);
+		then(() -> {
+			int w = mc.scaledResolution.getScaledWidth(), h = mc.scaledResolution.getScaledHeight();
+			double[] spot = VR.testScreenSpot(0.5D, (h / 4.0D + 120 - 16 + 10) / h, 1.0F); // "Save and Quit to Title"
+			aimAt(spot[0], spot[1], spot[2]);
+		});
+		pause(6);
+		then(() -> AeroExtras.testTrigger[1] = 1.0F);
+		pause(3);
+		then(() -> AeroExtras.testTrigger[1] = 0.0F);
+		until("the title screen", () -> mc.world == null && mc.currentScreen != null
+				&& mc.currentScreen.getClass().getSimpleName().contains("MainMenu"), 600);
+		pause(40);
+		then(() -> {
+			expect("still in VR on the title screen", VR.on());
+			double[] spot = VR.testScreenSpot(0.5D, 0.5D, 1.0F);
+			aimAt(spot[0], spot[1], spot[2]);
+		});
+		pause(6);
+		then(() -> log("SHOW VR title screen"));
+		pause(16);
+		then(() -> {
+			AeroExtras.testHeadYaw = 150.0F; // look behind you: Aero Client's place all around
+			AeroExtras.testHeadPitch = 10.0F;
+		});
+		pause(10);
+		then(() -> log("SHOW VR title screen behind you"));
+		pause(16);
+		then(() -> {
+			AeroExtras.testHeadYaw = 0.0F;
+			AeroExtras.testHeadPitch = 0.0F;
+		});
+		pause(6);
 		then(() -> AeroExtras.vrExit());
 		until("VR to end", () -> !VR.on(), 60);
 		pause(10);

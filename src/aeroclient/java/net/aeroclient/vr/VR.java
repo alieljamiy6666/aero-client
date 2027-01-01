@@ -183,6 +183,11 @@ public final class VR {
 			AeroExtras.vrInstall(new String(out.toByteArray(), StandardCharsets.UTF_8));
 			AeroExtras.vrSetScale(VRModule.sharpness());
 			AeroExtras.vrShowButton(VRModule.showButton());
+			String[] dev = AeroExtras.deviceInfo().split("\\|");
+			if (dev.length > 2 && "headset".equals(dev[0]) && !AeroExtras.vrActive()) {
+				AeroClient.LOGGER.info("VR headset found: " + dev[2]);
+				Toasts.info(dev[2] + " found", "Press Enter VR (bottom right) to play in VR.");
+			}
 		} catch (Throwable t) {
 			AeroClient.LOGGER.warn("Couldn't load VR: " + t);
 		}
@@ -213,8 +218,9 @@ public final class VR {
 		mc.aeroResize(GUI_W, GUI_H);
 		VRInput.reset();
 		VRPanels.reset();
-		AeroClient.LOGGER.info("VR started");
-		Toasts.info("VR is on", "Left stick walks, right stick turns. Y opens the menu.");
+		String model = AeroExtras.vrModel();
+		AeroClient.LOGGER.info("VR started" + (model.isEmpty() ? "" : " on a " + model));
+		Toasts.info(model.isEmpty() ? "VR is on" : "VR is on: " + model, "Left stick walks, right stick turns. Y opens the menu.");
 	}
 
 	private static void stop(Minecraft mc) {

@@ -118,16 +118,116 @@ export async function vrTest(browser, { url, picture }) {
   return 'vr: ' + out.join(', ');
 }
 
+/**
+ * The launcher in VR: its Enter VR button on a headset, the chosen version's place around you (1.12.2's forest),
+ * clicking another version's card with the laser (26.4: snow), then Play: the game starts and takes the headset over
+ * without leaving VR.
+ */
+export async function vrLauncherTest(browser, { url, picture, skipPlay }) {
+  let context;
+  try {
+    context = await browser.newContext({ viewport: { width: W, height: H }, userAgent: QUEST_UA });
+  } catch (e) {
+    return 'vr launcher: could not start (' + e.message.split('\n')[0].slice(0, 60) + ')';
+  }
+  await context.addInitScript({ path: FAKE_XR });
+  const page = await context.newPage();
+  const logs = [];
+  const errors = [];
+  page.on('dialog', (d) => d.accept().catch(() => {}));
+  page.on('console', (m) => {
+    logs.push(m.text());
+    if (m.type() === 'error' && !/favicon|ERR_NAME_NOT_RESOLVED|net::ERR|WebSocket connection|Null returned as 'hitResult'/i.test(m.text())) {
+      errors.push(m.text().slice(0, 200));
+    }
+  });
+  page.on('pageerror', (e) => errors.push('page error: ' + String(e.message || e).slice(0, 200)));
+  const out = [];
+  const waitFor = async (test, ms) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      if (await test()) return true;
+      await sleep(500);
+    }
+    return false;
+  };
+  const launcherInfo = () => page.evaluate(() => (window.aeroLauncherVR ? window.aeroLauncherVR.info() : {})).catch(() => ({}));
+  // points the right controller at a spot on the launcher screen (x, y in its 1600x900 picture) and pulls the trigger
+  const clickPanel = async (x, y) => {
+    await page.evaluate(([px, py]) => {
+      const P = { w: 2.6, h: 2.6 * 9 / 16, d: 2.1 };
+      const across = px / 1600 - 0.5, down = 0.5 - py / 900;
+      const spot = [across * P.w, 1.6 - 0.15 + down * P.h, -P.d]; // (the screen is in front of where you looked first)
+      const hand = window.__fakeXR.hands[1].p;
+      const dx = spot[0] - hand[0], dy = spot[1] - hand[1], dz = spot[2] - hand[2];
+      const yaw = Math.atan2(-dx, -dz), pitch = Math.atan2(dy, Math.hypot(dx, dz));
+      const cy = Math.cos(yaw / 2), sy = Math.sin(yaw / 2), cp = Math.cos(pitch / 2), sp = Math.sin(pitch / 2);
+      window.__fakeXR.hands[1].q = [cy * sp, sy * cp, -sy * sp, cy * cp];
+    }, [x, y]);
+    await sleep(600);
+    await page.evaluate(() => { window.__fakeXR.hands[1].buttons[0] = 1; });
+    await sleep(300);
+    await page.evaluate(() => { window.__fakeXR.hands[1].buttons[0] = 0; });
+    await sleep(800);
+  };
+  try {
+    await page.goto(url, { waitUntil: 'load', timeout: 120000 });
+    await sleep(3000);
+    const device = await page.evaluate(() => window.AERO_DEVICE && window.AERO_DEVICE.name);
+    out.push(device && /Meta Quest/.test(device) ? 'found ' + device : 'VR PROBLEM: the headset was not found (' + device + ')');
+    const button = await page.waitForSelector('button[aria-label="Enter VR in the launcher"]', { state: 'visible', timeout: 20000 }).catch(() => null);
+    out.push(button ? 'the launcher has Enter VR' : 'VR PROBLEM: no Enter VR button in the launcher');
+    if (!button) return 'vr launcher: ' + out.join(', ');
+    await button.click();
+    const on = await waitFor(async () => (await launcherInfo()).active, 15000);
+    out.push(on ? 'launcher in VR' : 'VR PROBLEM: the launcher did not go into VR');
+    if (!on) return 'vr launcher: ' + out.join(', ');
+    await sleep(3000);
+    const forest = await page.evaluate(() => window.__fakeXR.capture());
+    await picture('VR L1 launcher in VR (1.12.2)', Buffer.from(forest.png.split(',')[1], 'base64'));
+    out.push((await launcherInfo()).kind === 'forest' ? "1.12.2's forest around you" : 'VR PROBLEM: not the 1.12.2 place');
+    // the 26.4 card (the second): snow around you
+    await clickPanel(74 + 210 + 96, 590 + 54);
+    await sleep(1500);
+    const kind = (await launcherInfo()).kind;
+    const snow = await page.evaluate(() => window.__fakeXR.capture());
+    await picture('VR L2 launcher 26.4 snow', Buffer.from(snow.png.split(',')[1], 'base64'));
+    out.push(kind === 'snow' ? 'clicking 26.4 puts its snowy place around you' : 'VR PROBLEM: clicking 26.4 did nothing (' + kind + ')');
+    // back to 1.12.2, and Play: the game takes the headset over
+    await clickPanel(74 + 96, 590 + 54);
+    if (skipPlay) {
+      out.push(errors.length ? 'VR PROBLEM: errors: ' + errors[0] : 'no errors');
+      return 'vr launcher: ' + out.join(', ');
+    }
+    await clickPanel(60 + 210, 440 + 52);
+    const taken = await waitFor(async () => (await launcherInfo()).handedOff, 180000);
+    out.push(taken ? 'Play: the game took over the headset (still in VR)' : 'VR PROBLEM: the game did not take the headset over');
+    if (taken) {
+      const gameOn = await waitFor(() => logs.some((l) => /VR started/.test(l)), 30000);
+      out.push(gameOn ? 'the game is in VR' : 'VR PROBLEM: the game did not start VR');
+      await sleep(12000);
+      const game = await page.evaluate(() => window.__fakeXR.capture());
+      await picture('VR L3 the game in VR after Play', Buffer.from(game.png.split(',')[1], 'base64'));
+      out.push(game.colors > 20 ? 'the game shows in the headset' : 'VR PROBLEM: the headset is empty after Play');
+    }
+    out.push(errors.length ? 'VR PROBLEM: errors: ' + errors[0] : 'no errors');
+  } catch (e) {
+    out.push('VR PROBLEM: ' + e.message.split('\n')[0].slice(0, 100));
+  } finally {
+    await context.close().catch(() => {});
+  }
+  return 'vr launcher: ' + out.join(', ');
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const url = process.argv[2] || 'http://localhost:8080/play.html';
   const dir = process.env.VR_SHOTS || '/tmp/vrshots';
   fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch({ headless: false, executablePath: process.env.CHROME || undefined,
     args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
-  const result = await vrTest(browser, {
-    url,
-    picture: async (label, buf) => fs.writeFileSync(path.join(dir, label.replace(/\s+/g, '_') + '.png'), buf),
-  });
+  const save = async (label, buf) => fs.writeFileSync(path.join(dir, label.replace(/\s+/g, '_') + '.png'), buf);
+  const result = /index\.html$/.test(url) ? await vrLauncherTest(browser, { url, picture: save, skipPlay: process.env.SKIP_PLAY === '1' })
+    : await vrTest(browser, { url, picture: save });
   console.log(result);
   await browser.close();
   process.exit(/VR PROBLEM/.test(result) ? 1 : 0);

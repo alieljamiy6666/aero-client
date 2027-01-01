@@ -111,8 +111,11 @@ final class VRDraw {
 		GlStateManager.enableBlend();
 		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 		if (!world) {
-			VR.loadCamera(far);
-			floorGrid();
+			VR.loadCamera(300.0F);
+			GlStateManager.pushMatrix();
+			GlStateManager.rotate(VR.worldYaw, 0.0F, 1.0F, 0.0F); // (lined up with your room: the aurora is in front of you)
+			VRBackground.draw(VR.heightOffset); // (Aero Client's own place around you in the menus)
+			GlStateManager.popMatrix();
 		} else {
 			if (VR.eyeInWall(mc, pt)) {
 				fullView(0.0F, 0.0F, 0.0F, 1.0F); // (inside a block: you can't look through it)
@@ -187,42 +190,6 @@ final class VRDraw {
 		t.draw();
 		GlStateManager.enableTexture2D();
 		GlStateManager.enableDepth();
-	}
-
-	/** A faint grid on your room's floor (so the menus don't float in nothing). */
-	private static void floorGrid() {
-		double[] head = new double[3];
-		VR.offsetAt(VR.HEAD, head);
-		float y = VR.heightOffset;
-		GlStateManager.disableTexture2D();
-		Tessellator t = Tessellator.getInstance();
-		WorldRenderer w = t.getWorldRenderer();
-		w.begin(7, DefaultVertexFormats.POSITION_COLOR);
-		int n = 8;
-		float cx = (float) Math.floor(head[0]), cz = (float) Math.floor(head[2]), th = 0.005F;
-		for (int i = -n; i <= n; i++) {
-			float fade = 1.0F - Math.abs(i) / (float) (n + 1);
-			float a = 0.22F * fade;
-			w.pos(cx + i - th, y, cz - n).color(0.22F, 0.74F, 0.97F, 0.0F).endVertex();
-			w.pos(cx + i + th, y, cz - n).color(0.22F, 0.74F, 0.97F, 0.0F).endVertex();
-			w.pos(cx + i + th, y, cz).color(0.22F, 0.74F, 0.97F, a).endVertex();
-			w.pos(cx + i - th, y, cz).color(0.22F, 0.74F, 0.97F, a).endVertex();
-			w.pos(cx + i - th, y, cz).color(0.22F, 0.74F, 0.97F, a).endVertex();
-			w.pos(cx + i + th, y, cz).color(0.22F, 0.74F, 0.97F, a).endVertex();
-			w.pos(cx + i + th, y, cz + n).color(0.22F, 0.74F, 0.97F, 0.0F).endVertex();
-			w.pos(cx + i - th, y, cz + n).color(0.22F, 0.74F, 0.97F, 0.0F).endVertex();
-			w.pos(cx - n, y, cz + i - th).color(0.22F, 0.74F, 0.97F, 0.0F).endVertex();
-			w.pos(cx - n, y, cz + i + th).color(0.22F, 0.74F, 0.97F, 0.0F).endVertex();
-			w.pos(cx, y, cz + i + th).color(0.22F, 0.74F, 0.97F, a).endVertex();
-			w.pos(cx, y, cz + i - th).color(0.22F, 0.74F, 0.97F, a).endVertex();
-			w.pos(cx, y, cz + i - th).color(0.22F, 0.74F, 0.97F, a).endVertex();
-			w.pos(cx, y, cz + i + th).color(0.22F, 0.74F, 0.97F, a).endVertex();
-			w.pos(cx + n, y, cz + i + th).color(0.22F, 0.74F, 0.97F, 0.0F).endVertex();
-			w.pos(cx + n, y, cz + i - th).color(0.22F, 0.74F, 0.97F, 0.0F).endVertex();
-		}
-		GlStateManager.disableCull();
-		t.draw();
-		GlStateManager.enableTexture2D();
 	}
 
 	/** The floating screen (menus or HUD), with a thin blue edge around menus. */

@@ -33,10 +33,21 @@ physics, an item list and ambience.
   with your other hand to pick it (or put them in front: VR > Hotbar).
 - Menus float in front of you; point at them with a laser and pull the
   trigger to click. The controllers buzz a little for clicks and hits.
-- VR settings: Sharpness, Snap or Smooth turning, Snap Angle, Height (Real
+- VR settings: Sharpness (Auto picks for your headset), Screen Size (Big, like
+  a movie screen, by default), Snap or Smooth turning, Snap Angle, Height (Real
   Size, Steve's Height, Seated), Reset Height, Walk Direction, Left-Handed,
   Swing to Hit, Comfort Vignette and Vibration. An Enter VR button shows on
   headsets, and VR / Exit VR is in the pause menu.
+- Finds your headset: Meta Quest 2, 3 or 3S (a 3S tells the browser it's a
+  Quest 3, so the first time in VR it checks how sharp the screens are, and
+  remembers). The launcher and the game say "Meta Quest 3S found".
+- **The launcher in VR**: press Enter VR in the launcher for a big floating
+  launcher screen, with the chosen version's place all around you in 3D
+  (1.12.2's forest, 26.4's snow, the beach, the End...). Point and click the
+  version cards, and Play starts the game without leaving VR.
+- In VR menus, Aero Client's title-screen place is around you in 3D: the
+  night sky, stars, the square moon, the aurora, blocky hills and glowing
+  motes.
 - **Quest app**: AeroClient-Quest.apk, made with Meta's Bubblewrap and
   signed with the same key every time, so new versions install over the old
   one (see quest/README.md and docs/SIDEQUEST.md).

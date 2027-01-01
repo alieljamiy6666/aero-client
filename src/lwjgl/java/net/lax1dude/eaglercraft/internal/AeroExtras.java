@@ -631,6 +631,10 @@ public class AeroExtras {
 		testHaptics++;
 	}
 
+	public static String vrModel() {
+		return testVR ? "Pretend headset" : "";
+	}
+
 	public static String vrInfo() {
 		return "{\"supported\":" + testVR + ",\"active\":" + vrActive() + ",\"frames\":" + testVrFrames + "}";
 	}

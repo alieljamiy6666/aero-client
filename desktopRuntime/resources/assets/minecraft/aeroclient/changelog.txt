@@ -6,7 +6,10 @@
 + VR: play in a Meta Quest 2, 3 or 3S at real size (press Enter VR in the headset's browser or the Quest app)
 + VR: walk around your room, your items in your hands, swing to hit, menus with a laser pointer
 + VR: your hotbar, hearts and food on your wrist (touch a slot to pick it)
-+ VR settings: snap or smooth turning, seated, left-handed, comfort vignette, height reset
++ VR settings: snap or smooth turning, seated, left-handed, comfort vignette, height reset, screen size
++ Finds your headset: Meta Quest 2, 3 or 3S
++ The launcher in VR: the version's place around you in 3D, and Play keeps you in VR
++ VR menus: Aero Client's night sky, aurora and hills all around you
 + A Quest app (AeroClient-Quest.apk) for SideQuest
 + Sound Physics: caves echo, sounds behind walls are muffled, muffled underwater
 + Item List: every item beside your inventory; click one for its recipe

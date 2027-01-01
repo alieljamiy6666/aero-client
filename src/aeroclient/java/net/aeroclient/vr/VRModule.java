@@ -21,9 +21,12 @@ public class VRModule extends Module {
 			VR::askToEnter));
 	private final BooleanSetting button = add(new BooleanSetting("Show Enter VR Button",
 			"On a VR headset, show a blue Enter VR button in the corner of the screen.", true));
-	private final NumberSetting sharpness = add(new NumberSetting("Sharpness (%)",
-			"How many pixels the headset gets. Lower is smoother on a Quest 2. (Used the next time you enter VR.)",
-			70, 40, 120, 5));
+	private final ModeSetting sharpness = add(new ModeSetting("Sharpness",
+			"How many pixels the headset gets. Auto picks for your headset (a bit lower on a Quest 2 so it stays smooth). "
+					+ "Used the next time you enter VR.",
+			"Auto", "Auto", "Smooth", "Balanced", "Sharp", "Sharpest"));
+	private final ModeSetting screen = add(new ModeSetting("Screen Size",
+			"How big the floating menu screen is.", "Big", "Small", "Medium", "Big", "Huge"));
 	private final ModeSetting turning = add(new ModeSetting("Turning",
 			"How the right stick turns you. Snap turns in steps (easiest on your stomach).", "Snap", "Snap", "Smooth"));
 	private final NumberSetting snapAngle = add(new NumberSetting("Snap Angle", "Degrees for each snap turn.", 30, 15, 90, 15));
@@ -78,8 +81,17 @@ public class VRModule extends Module {
 		return instance == null || (instance.isEnabled() && instance.button.get());
 	}
 
+	/** The headset's pixels (a scale), or -1 for Auto (the headset picks). */
 	static float sharpness() {
-		return instance == null ? 0.7F : instance.sharpness.getFloat() / 100.0F;
+		String s = instance == null ? "Auto" : instance.sharpness.get();
+		return "Smooth".equals(s) ? 0.5F : "Balanced".equals(s) ? 0.7F : "Sharp".equals(s) ? 0.85F : "Sharpest".equals(s) ? 1.0F : -1.0F;
+	}
+
+	/** The floating menu screen: width and distance (meters). */
+	static float[] screenSize() {
+		String s = instance == null ? "Big" : instance.screen.get();
+		return "Small".equals(s) ? new float[] { 1.2F, 1.6F } : "Medium".equals(s) ? new float[] { 1.5F, 1.7F }
+				: "Huge".equals(s) ? new float[] { 2.9F, 2.4F } : new float[] { 2.0F, 1.9F };
 	}
 
 	static boolean snapTurn() {
