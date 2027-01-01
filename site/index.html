@@ -3682,7 +3682,10 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 				hover = hover || regionAt(hit);
 			});
 			if ((hover && hover.id) !== (S.hover && S.hover.id)) { S.hover = hover; S.dirty = true; }
-			if ((launching || S.app) && performance.now() - S.lastRedraw > 250) S.dirty = true;
+			if ((launching || S.app) && performance.now() - S.lastRedraw > 250) { // (the loading text and bar: redrawn only when they change, so loading gets the headset's time)
+				var stKey = (($("st-title") || {}).textContent || "") + "|" + (($("st-text") || {}).textContent || "") + "|" + Math.round(parseFloat((($("st-bar") || {}).style || {}).width) || 0) + "|" + versions.length + "|" + launching;
+				if (stKey !== S.stKey) { S.stKey = stKey; S.dirty = true; } else S.lastRedraw = performance.now();
+			}
 			if (S.dirty) drawPanel();
 			// snow
 			if (S.snow) {
