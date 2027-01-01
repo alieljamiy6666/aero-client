@@ -11,6 +11,7 @@ public class RenderIronGolem extends RenderLiving<EntityIronGolem> {
 
 	public RenderIronGolem(RenderManager renderManagerIn) {
 		super(renderManagerIn, new ModelIronGolem(), 0.5F);
+		this.addLayer(new net.minecraft.client.renderer.entity.layers.LayerIronGolemCracks(this)); // Aero Client (batch 18)
 		this.addLayer(new LayerIronGolemFlower(this));
 	}
 

@@ -21359,5 +21359,130 @@
       }
     ],
     "subtitle": "subtitles.entity.zombified_piglin.hurt"
+  },
+  "entity.mooshroom.convert": {
+    "sounds": [
+      {
+        "name": "mob/mooshroom/convert1",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/mooshroom/convert2",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.entity.mooshroom.convert"
+  },
+  "entity.mooshroom.eat": {
+    "sounds": [
+      {
+        "name": "mob/mooshroom/eat1"
+      },
+      {
+        "name": "mob/mooshroom/eat1",
+        "pitch": 0.95
+      },
+      {
+        "name": "mob/mooshroom/eat1",
+        "pitch": 1.05
+      },
+      {
+        "name": "mob/mooshroom/eat2"
+      },
+      {
+        "name": "mob/mooshroom/eat2",
+        "pitch": 0.95
+      },
+      {
+        "name": "mob/mooshroom/eat2",
+        "pitch": 1.05
+      }
+    ],
+    "subtitle": "subtitles.entity.mooshroom.eat"
+  },
+  "entity.mooshroom.milk": {
+    "sounds": [
+      {
+        "name": "mob/mooshroom/milk1"
+      },
+      {
+        "name": "mob/mooshroom/milk1",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/mooshroom/milk1",
+        "pitch": 1.1
+      },
+      {
+        "name": "mob/mooshroom/milk2"
+      },
+      {
+        "name": "mob/mooshroom/milk2",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/mooshroom/milk2",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.entity.mooshroom.milk"
+  },
+  "entity.mooshroom.suspicious_milk": {
+    "sounds": [
+      {
+        "name": "mob/mooshroom/milk1"
+      },
+      {
+        "name": "mob/mooshroom/milk1",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/mooshroom/milk1",
+        "pitch": 1.1
+      },
+      {
+        "name": "mob/mooshroom/milk2"
+      },
+      {
+        "name": "mob/mooshroom/milk2",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/mooshroom/milk2",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.entity.mooshroom.suspicious_milk"
+  },
+  "entity.iron_golem.repair": {
+    "sounds": [
+      {
+        "name": "mob/irongolem/repair"
+      }
+    ],
+    "subtitle": "subtitles.entity.iron_golem.repair"
+  },
+  "entity.iron_golem.damage": {
+    "sounds": [
+      {
+        "name": "mob/irongolem/damage1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/irongolem/damage1",
+        "volume": 0.8,
+        "pitch": 0.8
+      },
+      {
+        "name": "mob/irongolem/damage2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/irongolem/damage2",
+        "volume": 0.8,
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.iron_golem.damage"
   }
 }

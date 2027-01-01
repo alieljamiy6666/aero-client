@@ -8419,6 +8419,137 @@
     "subtitle": "subtitles.entity.wandering_trader.drink_potion",
     "subtitle_text": "Wandering Trader drinks potion"
   },
+  "entity.mooshroom.convert": {
+    "sounds": [
+      {
+        "name": "mob/mooshroom/convert1",
+        "volume": 0.75
+      },
+      {
+        "name": "mob/mooshroom/convert2",
+        "volume": 0.75
+      }
+    ],
+    "subtitle": "subtitles.entity.mooshroom.convert",
+    "subtitle_text": "Mooshroom transforms"
+  },
+  "entity.mooshroom.eat": {
+    "sounds": [
+      {
+        "name": "mob/mooshroom/eat1"
+      },
+      {
+        "name": "mob/mooshroom/eat1",
+        "pitch": 0.95
+      },
+      {
+        "name": "mob/mooshroom/eat1",
+        "pitch": 1.05
+      },
+      {
+        "name": "mob/mooshroom/eat2"
+      },
+      {
+        "name": "mob/mooshroom/eat2",
+        "pitch": 0.95
+      },
+      {
+        "name": "mob/mooshroom/eat2",
+        "pitch": 1.05
+      }
+    ],
+    "subtitle": "subtitles.entity.mooshroom.eat",
+    "subtitle_text": "Mooshroom eats"
+  },
+  "entity.mooshroom.milk": {
+    "sounds": [
+      {
+        "name": "mob/mooshroom/milk1"
+      },
+      {
+        "name": "mob/mooshroom/milk1",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/mooshroom/milk1",
+        "pitch": 1.1
+      },
+      {
+        "name": "mob/mooshroom/milk2"
+      },
+      {
+        "name": "mob/mooshroom/milk2",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/mooshroom/milk2",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.entity.mooshroom.milk",
+    "subtitle_text": "Mooshroom gets milked"
+  },
+  "entity.mooshroom.suspicious_milk": {
+    "sounds": [
+      {
+        "name": "mob/mooshroom/milk1"
+      },
+      {
+        "name": "mob/mooshroom/milk1",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/mooshroom/milk1",
+        "pitch": 1.1
+      },
+      {
+        "name": "mob/mooshroom/milk2"
+      },
+      {
+        "name": "mob/mooshroom/milk2",
+        "pitch": 0.9
+      },
+      {
+        "name": "mob/mooshroom/milk2",
+        "pitch": 1.1
+      }
+    ],
+    "subtitle": "subtitles.entity.mooshroom.suspicious_milk",
+    "subtitle_text": "Mooshroom gets milked suspiciously"
+  },
+  "entity.iron_golem.repair": {
+    "sounds": [
+      {
+        "name": "mob/irongolem/repair"
+      }
+    ],
+    "subtitle": "subtitles.entity.iron_golem.repair",
+    "subtitle_text": "Iron Golem repaired"
+  },
+  "entity.iron_golem.damage": {
+    "sounds": [
+      {
+        "name": "mob/irongolem/damage1",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/irongolem/damage1",
+        "volume": 0.8,
+        "pitch": 0.8
+      },
+      {
+        "name": "mob/irongolem/damage2",
+        "volume": 0.8
+      },
+      {
+        "name": "mob/irongolem/damage2",
+        "volume": 0.8,
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.entity.iron_golem.damage",
+    "subtitle_text": "Iron Golem breaks"
+  },
   "block.amethyst_block.break": {
     "sounds": [
       {

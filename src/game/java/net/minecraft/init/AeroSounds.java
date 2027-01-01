@@ -118,6 +118,9 @@ public final class AeroSounds {
 	public static SoundEvent WANDERING_TRADER_AMBIENT, WANDERING_TRADER_DEATH, WANDERING_TRADER_HURT,
 			WANDERING_TRADER_NO, WANDERING_TRADER_YES, WANDERING_TRADER_TRADE, WANDERING_TRADER_DISAPPEARED,
 			WANDERING_TRADER_REAPPEARED, WANDERING_TRADER_DRINK_MILK, WANDERING_TRADER_DRINK_POTION;
+	// Minecraft 1.20 batch 18: brown mooshrooms and iron golem cracks
+	public static SoundEvent MOOSHROOM_CONVERT, MOOSHROOM_EAT, MOOSHROOM_MILK, MOOSHROOM_SUSPICIOUS_MILK, IRON_GOLEM_REPAIR,
+			IRON_GOLEM_DAMAGE;
 
 	private AeroSounds() {
 	}
@@ -670,6 +673,13 @@ public final class AeroSounds {
 		WANDERING_TRADER_REAPPEARED = sound("entity.wandering_trader.reappeared");
 		WANDERING_TRADER_DRINK_MILK = sound("entity.wandering_trader.drink_milk");
 		WANDERING_TRADER_DRINK_POTION = sound("entity.wandering_trader.drink_potion");
+		// Minecraft 1.20 batch 18
+		MOOSHROOM_CONVERT = sound("entity.mooshroom.convert");
+		MOOSHROOM_EAT = sound("entity.mooshroom.eat");
+		MOOSHROOM_MILK = sound("entity.mooshroom.milk");
+		MOOSHROOM_SUSPICIOUS_MILK = sound("entity.mooshroom.suspicious_milk");
+		IRON_GOLEM_REPAIR = sound("entity.iron_golem.repair");
+		IRON_GOLEM_DAMAGE = sound("entity.iron_golem.damage");
 	}
 
 	/** The hanging sign sounds for a wood ("bamboo" and "cherry" have their own, like 1.20). */

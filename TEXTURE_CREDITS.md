@@ -36,7 +36,8 @@ Minecraft assets are © Mojang Studios / Microsoft.
   wood, glow lichen, big and small dripleaves, the respawn anchor, the potted
   plants, the zoglin, the axolotl and tropical fish (with their patterns),
   the axolotl and tropical fish buckets, the Relic disc, infested and
-  reinforced deepslate): Mojang's 1.20.1 textures and models. Hanging signs and
+  reinforced deepslate, red and brown mooshrooms, the iron golem's cracks):
+  Mojang's 1.20.1 textures and models. Hanging signs and
   the standing and wall signs of the other woods use the block models and sign
   textures of Minecraft 26.3 (1.20.1 drew them with a block entity renderer;
   the look is the same, pixel for pixel). The poplar sign's picture on the sign
@@ -72,8 +73,8 @@ Nether woods and plants, nylium, soul sand and soul soil, netherrack, nether
 bricks, bone blocks, wart blocks, Nether ores, shroomlight, lodestone, moss,
 azaleas, cave vines, spore blossoms, rooted dirt, hanging roots, the
 crossbow, the strider, Soul Speed and Pigstep, glow lichen, dripleaves, the
-respawn anchor, zoglins, axolotls, tropical fish and their buckets, and the
-Relic disc) are Mojang's **Minecraft 1.20.1** sound files and
+respawn anchor, zoglins, axolotls, tropical fish and their buckets,
+mooshrooms and iron golems, and the Relic disc) are Mojang's **Minecraft 1.20.1** sound files and
 sounds.json entries (at most 6 variations per sound, to keep the download
 small), copied by the same script. The Nether biomes' ambience (loops, moods
 and extra sounds) and music (Lena Raine's Rubedo, Chrysopoeia and So Below and

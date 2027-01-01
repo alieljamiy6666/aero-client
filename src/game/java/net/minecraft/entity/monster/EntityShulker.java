@@ -493,12 +493,50 @@ public class EntityShulker extends EntityGolem implements IMob {
 		if (super.attackEntityFrom(source, amount)) {
 			if ((double) this.getHealth() < (double) this.getMaxHealth() * 0.5D && this.rand.nextInt(4) == 0) {
 				this.tryTeleportToNewPosition();
+			} else if (source.isProjectile() && source.getSourceOfDamage() instanceof EntityShulkerBullet) {
+				// Aero Client (Minecraft 1.20 batch 18): 1.17+ shulker duplication
+				this.aeroHitByShulkerBullet();
 			}
 
 			return true;
 		} else {
 			return false;
 		}
+	}
+
+	/**
+	 * Aero Client (Minecraft 1.20 batch 18): 1.20's Shulker.hitByShulkerBullet. An open shulker hit by a shulker
+	 * bullet teleports away and may leave a new shulker of its color where it was: less likely the more shulkers
+	 * there are around it (none with 6 or more others within 8 blocks).
+	 */
+	private void aeroHitByShulkerBullet() {
+		if (this.world.isRemote || this.isClosed() || this.isAIDisabled() || !this.isEntityAlive()) {
+			return;
+		}
+
+		double x = this.posX, y = this.posY, z = this.posZ;
+		AxisAlignedBB box = this.getEntityBoundingBox();
+
+		if (!this.tryTeleportToNewPosition()) {
+			return;
+		}
+
+		int near = 0;
+
+		for (EntityShulker s : this.world.getEntitiesWithinAABB(EntityShulker.class, box.expandXyz(8.0D))) {
+			if (s.isEntityAlive()) {
+				++near;
+			}
+		}
+
+		if (this.world.rand.nextFloat() < (float) (near - 1) / 5.0F) {
+			return;
+		}
+
+		EntityShulker shulker = new EntityShulker(this.world);
+		shulker.dataManager.set(field_190770_bw, this.dataManager.get(field_190770_bw));
+		shulker.setLocationAndAngles(x, y, z, 0.0F, 0.0F);
+		this.world.spawnEntityInWorld(shulker);
 	}
 
 	private boolean isClosed() {

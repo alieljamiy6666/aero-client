@@ -588,6 +588,9 @@ BATCH17_OTHER_TEXTURES = ["gui/container/villager2",
                           "gui/recipe_book", "gui/recipe_button",
                           # part 4: nausea's haze when Distortion Effects is turned down
                           "misc/nausea"]
+# batch 18: red and brown mooshrooms, and the iron golem's cracks
+BATCH18_OTHER_TEXTURES = ["entity/cow/red_mooshroom", "entity/cow/brown_mooshroom"] + [
+    "entity/iron_golem/iron_golem_crackiness_" + _c for _c in ("low", "medium", "high")]
 BATCH17_BLOCK_TEXTURES = ["jigsaw_top", "jigsaw_bottom", "jigsaw_side", "jigsaw_lock"]
 
 # batch 17 (part 2): usage lines of 1.13+'s commands, and what this version can't do
@@ -773,6 +776,8 @@ def real_texture_map():
     for t in BATCH16_OTHER_TEXTURES:
         m[t] = t
     for t in BATCH17_OTHER_TEXTURES:
+        m[t] = t
+    for t in BATCH18_OTHER_TEXTURES:
         m[t] = t
     for b in BATCH17_BLOCK_TEXTURES:
         m["blocks/" + b] = "block/" + b

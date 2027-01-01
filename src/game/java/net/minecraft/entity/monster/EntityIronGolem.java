@@ -182,6 +182,57 @@ public class EntityIronGolem extends EntityGolem {
 		this.setPlayerCreated(compound.getBoolean("PlayerCreated"));
 	}
 
+	/**
+	 * Aero Client (Minecraft 1.20 batch 18): how cracked the golem looks (1.20's IronGolem.Crackiness): 0 none, 1 low
+	 * (under 3/4 health), 2 medium (under half), 3 high (under a quarter).
+	 */
+	public int aeroCrackiness() {
+		float f = this.getHealth() / this.getMaxHealth();
+		return f < 0.25F ? 3 : f < 0.5F ? 2 : f < 0.75F ? 1 : 0;
+	}
+
+	/** Aero Client (batch 18): 1.20 plays a cracking sound when a hit cracks the golem more. */
+	public boolean attackEntityFrom(DamageSource source, float amount) {
+		int before = this.aeroCrackiness();
+		boolean hurt = super.attackEntityFrom(source, amount);
+
+		if (hurt && this.aeroCrackiness() != before) {
+			this.playSound(net.minecraft.init.AeroSounds.IRON_GOLEM_DAMAGE, 1.0F, 1.0F);
+		}
+
+		return hurt;
+	}
+
+	/** Aero Client (batch 18): 1.20 mends an iron golem with iron ingots (25 health each). */
+	public boolean processInteract(EntityPlayer player, net.minecraft.util.EnumHand hand) {
+		net.minecraft.item.ItemStack stack = player.getHeldItem(hand);
+
+		if (stack.getItem() != net.minecraft.init.Items.IRON_INGOT) {
+			return super.processInteract(player, hand);
+		}
+
+		float before = this.getHealth();
+
+		if (this.world.isRemote) {
+			return before < this.getMaxHealth();
+		}
+
+		this.heal(25.0F);
+
+		if (this.getHealth() == before) {
+			return false;
+		}
+
+		float pitch = 1.0F + (this.rand.nextFloat() - this.rand.nextFloat()) * 0.2F;
+		this.playSound(net.minecraft.init.AeroSounds.IRON_GOLEM_REPAIR, 1.0F, pitch);
+
+		if (!player.capabilities.isCreativeMode) {
+			stack.func_190918_g(1);
+		}
+
+		return true;
+	}
+
 	public boolean attackEntityAsMob(Entity entityIn) {
 		this.attackTimer = 10;
 		this.world.setEntityState(this, (byte) 4);
