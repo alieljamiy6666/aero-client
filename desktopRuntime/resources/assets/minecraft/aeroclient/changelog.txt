@@ -2,6 +2,12 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.4.2 | VR fixes from the Quest 3S
+x VR: near blocks now hide far ones (no more seeing caves and mobs through the ground and walls)
+x VR: the pause menu doesn't open again by itself after you close it
+x Back to the launcher leaves VR first (it could crash the headset's browser)
+* Quest app: the main menu's leave button quits the app
+
 # 4.4.1 | The Quest app goes straight into VR
 + Quest app: tap it and you're in VR (Aero Client's logo, then the game), no browser window
 + VR keyboard: point and type in chat, signing in and server addresses (it comes up by itself)

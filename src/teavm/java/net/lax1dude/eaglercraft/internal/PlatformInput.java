@@ -552,6 +552,9 @@ public class PlatformInput {
 					Window.setTimeout(new TimerHandler() {
 						@Override
 						public void onTimer() {
+							if(aeroVrPresenting()) {
+								return; // Aero Client: going into VR lets go of the mouse; the game still has its "grab"
+							}
 							boolean grab = isPointerLockedImpl();
 							if(!grab) {
 								if(pointerLockFlag) {
@@ -790,8 +793,12 @@ public class PlatformInput {
 	}
 
 	public static boolean getWindowFocused() {
-		return isWindowFocused || isPointerLocked();
+		return isWindowFocused || isPointerLocked() || aeroVrPresenting(); // Aero Client: in VR the page isn't focused, the headset is
 	}
+
+	/** Aero Client: true while the game is showing in a VR headset (the page loses focus then, and has no mouse). */
+	@JSBody(script = "var aeroVrApi = window.aeroVR; return !!(aeroVrApi && aeroVrApi.active && aeroVrApi.active());")
+	private static native boolean aeroVrPresenting();
 
 	public static boolean isCloseRequested() {
 		return false;
@@ -1223,7 +1230,7 @@ public class PlatformInput {
 	}
 
 	public static void mouseSetGrabbed(boolean grab) {
-		if(aeroTouchMode) { // Aero Client: touch screens have no pointer lock: just remember it
+		if(aeroTouchMode || aeroVrPresenting()) { // Aero Client: touch screens and VR have no pointer lock: just remember it
 			pointerLockFlag = grab;
 			mouseDX = 0.0D;
 			mouseDY = 0.0D;
@@ -1330,7 +1337,7 @@ public class PlatformInput {
 	}
 
 	public static boolean isPointerLocked() {
-		if(aeroTouchMode) return pointerLockFlag; // Aero Client: touch screens
+		if(aeroTouchMode || aeroVrPresenting()) return pointerLockFlag; // Aero Client: touch screens and VR
 		if(pointerLockWaiting) return true; // workaround for chrome bug
 		return isPointerLockedImpl();
 	}

@@ -282,9 +282,10 @@ public final class SelfTest {
 				&& !(mc.currentScreen instanceof net.lax1dude.eaglercraft.sp.gui.GuiScreenIntegratedServerStartup), 1200);
 		then(() -> {
 			log("making the world");
-			WorldSettings ws = new WorldSettings(4242L, GameType.CREATIVE, false, false, WorldType.FLAT);
+			boolean caves = "vrworld".equals(System.getProperty("aero.selftest")); // (a normal world with caves)
+			WorldSettings ws = new WorldSettings(4242L, GameType.CREATIVE, false, false, caves ? WorldType.DEFAULT : WorldType.FLAT);
 			ws.enableCommands();
-			mc.launchIntegratedServer("aeroselftest", "Aero Self Test", ws);
+			mc.launchIntegratedServer(caves ? "aeroselftestcaves" : "aeroselftest", "Aero Self Test", ws);
 		});
 		until("the world", () -> {
 			if (mc.player != null && mc.currentScreen instanceof net.minecraft.client.gui.GuiGameOver) {
@@ -366,6 +367,10 @@ public final class SelfTest {
 		}
 		if ("v44".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=v44: Sound Physics, Item List, Ambience)
 			V44Test.plan();
+			return;
+		}
+		if ("vrworld".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=vrworld: VR in a world with caves)
+			VRWorldTest.plan();
 			return;
 		}
 		if ("vr".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=vr: VR with a pretend headset)

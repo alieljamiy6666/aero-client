@@ -1035,7 +1035,7 @@ public class Minecraft implements IThreadListener {
 	 * focus. Also clears any GUI screen currently displayed
 	 */
 	public void setIngameFocus() {
-		if (Display.isActive()) {
+		if (Display.isActive() || net.aeroclient.vr.VR.on()) { // Aero Client: in VR the headset has the focus, not the page
 			if (!this.inGameHasFocus) {
 				if (!IS_RUNNING_ON_MAC) {
 					KeyBinding.updateKeyBindState();
@@ -1295,7 +1295,7 @@ public class Minecraft implements IThreadListener {
 				this.displayGuiScreen(new GuiSleepMP());
 			}
 			if (this.currentScreen == null && this.dontPauseTimer <= 0) {
-				if (!Mouse.isMouseGrabbed()) {
+				if (!Mouse.isMouseGrabbed() && !net.aeroclient.vr.VR.on()) { // Aero Client: VR has no mouse to let go of
 					this.setIngameNotInFocus();
 					this.displayInGameMenu();
 				}

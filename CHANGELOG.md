@@ -13,6 +13,20 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.4.2] - 2027-01-01
+
+VR fixes from the first test on a real Meta Quest 3S.
+
+### Fixed
+- VR looked like x-ray: far things were drawn over near ones, so caves showed
+  through the ground and mobs and players through walls, and near blocks and
+  NPCs seemed to be missing. The game draws depth the other way round, and VR's
+  camera now does too.
+- VR: closing the pause menu opened it again by itself (there's no mouse in VR,
+  and the page isn't focused while the headset shows the game).
+- Back to the launcher leaves VR first (a headset's browser could crash).
+- The Quest app: the main menu's leave button quits the app.
+
 ## [4.4.1] - 2027-01-01
 
 The Quest app is now a real VR app: tap it and you're in VR.

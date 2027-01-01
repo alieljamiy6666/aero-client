@@ -97,6 +97,11 @@ public final class VR {
 		return AeroExtras.vrAppMode();
 	}
 
+	/** Self-test: the eye being drawn (-1 outside). */
+	public static int testEye() {
+		return eye;
+	}
+
 	/** Self-test: how many eye pictures were made. */
 	public static int eyesDrawn;
 
@@ -509,8 +514,11 @@ public final class VR {
 		for (int i = 0; i < 16; i++) {
 			tmp[i] = d[b + i];
 		}
-		tmp[10] = (far + near) / (near - far);
-		tmp[14] = 2.0F * far * near / (near - far);
+		// (this game draws depth the other way round: near is 1, far is 0, and the depth test keeps the bigger one,
+		// like GlStateManager.gluPerspective. The headset's lens shape uses the usual way, so its depth part is
+		// turned round here; otherwise far things would be drawn over near ones: caves and mobs through the ground)
+		tmp[10] = (far + near) / (far - near);
+		tmp[14] = 2.0F * far * near / (far - near);
 		GlStateManager.multMatrix(tmp);
 	}
 

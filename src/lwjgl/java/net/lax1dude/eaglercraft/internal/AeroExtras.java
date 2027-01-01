@@ -738,8 +738,14 @@ public class AeroExtras {
 			org.lwjgl.opengles.GLES30.glEnable(0x0C11);
 		}
 		org.lwjgl.opengles.GLES30.glBindFramebuffer(0x8D40, ((OpenGLObjects.FramebufferGL) fb).ptr);
+		java.nio.ByteBuffer px = org.lwjgl.BufferUtils.createByteBuffer(4); // (the middle of this eye's view, for the depth test)
+		org.lwjgl.opengles.GLES30.glReadPixels(w / 2, h / 2, 1, 1, 0x1908, 0x1401, px);
+		testCenterColor[eye & 1] = (px.get(0) & 255) << 16 | (px.get(1) & 255) << 8 | (px.get(2) & 255);
 		testVrEyes++;
 	}
+
+	/** Self-test: the color in the middle of each eye's last picture (0xRRGGBB). */
+	public static final int[] testCenterColor = new int[2];
 
 	/** The preview window shows what was drawn (and reads the keyboard and mouse). */
 	public static void vrPresent() {

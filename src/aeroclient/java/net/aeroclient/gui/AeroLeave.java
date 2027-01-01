@@ -26,6 +26,8 @@ public final class AeroLeave {
 		}
 		if (EagRuntime.getPlatformType() == EnumPlatformType.DESKTOP) {
 			mc.shutdown();
+		} else if (net.aeroclient.vr.VR.appMode()) {
+			AeroExtras.vrExit(); // the Quest app has no launcher to go back to: leaving VR closes the app
 		} else {
 			AeroExtras.backToLauncher();
 		}

@@ -652,10 +652,11 @@ public class AeroMainMenu extends GuiMainMenu {
 					: i == 3 ? FULLSCREEN : PixelIcons.CLOSE;
 			icon.drawCentered(x + 8, y + 8, 1.0F, 0xFFE5E7EB);
 			if (over) {
-				int tw = this.fontRendererObj.getStringWidth(CORNER_TIPS[i]);
+				String tip = quit && net.aeroclient.vr.VR.appMode() ? "Quit Aero Client" : CORNER_TIPS[i]; // (the Quest app)
+				int tw = this.fontRendererObj.getStringWidth(tip);
 				int tx = Math.min(this.width - tw - 6, x + 8 - tw / 2);
 				RenderUtil.roundedRect(tx - 4, y + 20, tw + 8, 13, 3.0F, 0xF0101722);
-				this.fontRendererObj.drawString(CORNER_TIPS[i], tx, y + 23, 0xFFE5E7EB, false);
+				this.fontRendererObj.drawString(tip, tx, y + 23, 0xFFE5E7EB, false);
 			}
 		}
 	}

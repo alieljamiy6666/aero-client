@@ -480,7 +480,12 @@ public class AeroExtras {
 		}
 	}
 
-	@JSBody(script = "try { if (window.AERO_DATA) { window.location.reload(); } else { window.location.href = \"index.html\"; } } catch (e) {}")
+	/** Back to the launcher: leaves VR first (a headset's browser can crash when a page goes away while it's in VR). */
+	@JSBody(script = "try {"
+			+ " var aeroGo = function () { try { if (window.AERO_DATA) { window.location.reload(); } else { window.location.href = \"index.html\"; } } catch (e2) {} };"
+			+ " var aeroVrApi = window.aeroVR; var aeroInVr = !!(aeroVrApi && aeroVrApi.active && aeroVrApi.active());"
+			+ " if (aeroInVr) { try { aeroVrApi.end(); } catch (e3) {} setTimeout(aeroGo, 500); } else { aeroGo(); }"
+			+ " } catch (e) { try { window.location.reload(); } catch (e5) {} }")
 	private static native void toLauncherImpl();
 
 	/** Leaves the game for the Aero Launcher (this page's own launcher, or the website's). */
