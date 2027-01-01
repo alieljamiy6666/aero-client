@@ -2254,9 +2254,21 @@ public class Minecraft implements IThreadListener {
 				return this.ingameGUI.getBossOverlay().shouldPlayEndBossMusic() ? MusicTicker.MusicType.END_BOSS
 						: MusicTicker.MusicType.END;
 			} else {
+				// Aero Client (Minecraft 1.20 batch 18): 1.20's Minecraft.getSituationalMusic: underwater music with
+				// your head in the water of an ocean or river (it plays to its end), then creative, then the biome's
+				// own music
+				net.minecraft.util.math.BlockPos pos = new net.minecraft.util.math.BlockPos(this.player);
+				net.minecraft.world.biome.Biome biome = this.player.world.getBiome(pos);
+				boolean underwaterPlaying = this.mcMusicTicker != null && this.mcMusicTicker.aeroPlayingType == MusicTicker.MusicType.UNDER_WATER;
+
+				if (underwaterPlaying || this.player.isInsideOfMaterial(net.minecraft.block.material.Material.WATER)
+						&& MusicTicker.MusicType.playsUnderwaterMusic(biome)) {
+					return MusicTicker.MusicType.UNDER_WATER;
+				}
+
 				return this.player.capabilities.isCreativeMode && this.player.capabilities.allowFlying
 						? MusicTicker.MusicType.CREATIVE
-						: MusicTicker.MusicType.GAME;
+						: MusicTicker.MusicType.overworld(biome);
 			}
 		} else {
 			return MusicTicker.MusicType.MENU;

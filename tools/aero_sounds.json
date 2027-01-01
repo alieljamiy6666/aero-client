@@ -8550,6 +8550,905 @@
     "subtitle": "subtitles.entity.iron_golem.damage",
     "subtitle_text": "Iron Golem breaks"
   },
+  "music.overworld.badlands": {
+    "sounds": [
+      {
+        "name": "music/game/crescent_dunes",
+        "volume": 0.4,
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/echo_in_the_wind",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.bamboo_jungle": {
+    "sounds": [
+      {
+        "name": "music/game/bromeliad",
+        "volume": 0.4,
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.cherry_grove": {
+    "sounds": [
+      {
+        "name": "music/game/bromeliad",
+        "volume": 0.4,
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/calm1",
+        "stream": true
+      },
+      {
+        "name": "music/game/calm2",
+        "stream": true
+      },
+      {
+        "name": "music/game/calm3",
+        "stream": true
+      },
+      {
+        "name": "music/game/echo_in_the_wind",
+        "volume": 0.4,
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.deep_dark": {
+    "sounds": [
+      {
+        "name": "music/game/ancestry",
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.desert": {
+    "sounds": [
+      {
+        "name": "music/game/crescent_dunes",
+        "volume": 0.4,
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.dripstone_caves": {
+    "sounds": [
+      {
+        "name": "music/game/an_ordinary_day",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/infinite_amethyst",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/wending",
+        "volume": 0.4,
+        "weight": 2,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.flower_forest": {
+    "sounds": [
+      {
+        "name": "music/game/bromeliad",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/echo_in_the_wind",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.forest": {
+    "sounds": [
+      {
+        "name": "music/game/bromeliad",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/calm1",
+        "stream": true
+      },
+      {
+        "name": "music/game/calm2",
+        "stream": true
+      },
+      {
+        "name": "music/game/calm3",
+        "stream": true
+      },
+      {
+        "name": "music/game/comforting_memories",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/floating_dream",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/aerie",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/firebugs",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/labyrinthine",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.frozen_peaks": {
+    "sounds": [
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      },
+      {
+        "name": "music/game/stand_tall",
+        "volume": 0.4,
+        "weight": 2,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.grove": {
+    "sounds": [
+      {
+        "name": "music/game/calm1",
+        "stream": true
+      },
+      {
+        "name": "music/game/calm2",
+        "stream": true
+      },
+      {
+        "name": "music/game/calm3",
+        "stream": true
+      },
+      {
+        "name": "music/game/comforting_memories",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/infinite_amethyst",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      },
+      {
+        "name": "music/game/wending",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.jagged_peaks": {
+    "sounds": [
+      {
+        "name": "music/game/floating_dream",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      },
+      {
+        "name": "music/game/stand_tall",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/wending",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.jungle": {
+    "sounds": [
+      {
+        "name": "music/game/bromeliad",
+        "volume": 0.4,
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.lush_caves": {
+    "sounds": [
+      {
+        "name": "music/game/an_ordinary_day",
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/calm1",
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/calm2",
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/calm3",
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/echo_in_the_wind",
+        "volume": 0.4,
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/floating_dream",
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4,
+        "weight": 4,
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "volume": 0.4,
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/aerie",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/firebugs",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/labyrinthine",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.meadow": {
+    "sounds": [
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "volume": 0.4,
+        "weight": 2,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.old_growth_taiga": {
+    "sounds": [
+      {
+        "name": "music/game/calm1",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/calm2",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/calm3",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/comforting_memories",
+        "volume": 0.4,
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/floating_dream",
+        "volume": 0.4,
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4,
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "volume": 0.4,
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "weight": 3,
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/aerie",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/firebugs",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/labyrinthine",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.snowy_slopes": {
+    "sounds": [
+      {
+        "name": "music/game/an_ordinary_day",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/stand_tall",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.sparse_jungle": {
+    "sounds": [
+      {
+        "name": "music/game/bromeliad",
+        "volume": 0.4,
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.stony_peaks": {
+    "sounds": [
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      },
+      {
+        "name": "music/game/stand_tall",
+        "volume": 0.4,
+        "weight": 2,
+        "stream": true
+      },
+      {
+        "name": "music/game/wending",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "music.overworld.swamp": {
+    "sounds": [
+      {
+        "name": "music/game/swamp/aerie",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/firebugs",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/swamp/labyrinthine",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
+  "music.under_water": {
+    "sounds": [
+      {
+        "name": "music/game/water/axolotl",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/water/dragon_fish",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/water/shuniji",
+        "volume": 0.4,
+        "stream": true
+      }
+    ]
+  },
   "block.amethyst_block.break": {
     "sounds": [
       {
@@ -17460,6 +18359,344 @@
       },
       {
         "name": "block/powder_snow/step6"
+      }
+    ]
+  },
+  "music.game": {
+    "sounds": [
+      {
+        "name": "music/game/a_familiar_room",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/calm1",
+        "stream": true
+      },
+      {
+        "name": "music/game/calm2",
+        "stream": true
+      },
+      {
+        "name": "music/game/calm3",
+        "stream": true
+      },
+      {
+        "name": "music/game/comforting_memories",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/floating_dream",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      }
+    ]
+  },
+  "music.menu": {
+    "sounds": [
+      {
+        "name": "music/game/a_familiar_room",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/bromeliad",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/crescent_dunes",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/echo_in_the_wind",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/menu/menu1",
+        "stream": true
+      },
+      {
+        "name": "music/menu/menu2",
+        "stream": true
+      },
+      {
+        "name": "music/menu/menu3",
+        "stream": true
+      },
+      {
+        "name": "music/menu/menu4",
+        "stream": true
+      }
+    ]
+  },
+  "music.creative": {
+    "sounds": [
+      {
+        "name": "music/game/a_familiar_room",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/calm1",
+        "stream": true
+      },
+      {
+        "name": "music/game/calm2",
+        "stream": true
+      },
+      {
+        "name": "music/game/calm3",
+        "stream": true
+      },
+      {
+        "name": "music/game/comforting_memories",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/floating_dream",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/hal1",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal2",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal3",
+        "stream": true
+      },
+      {
+        "name": "music/game/hal4",
+        "stream": true
+      },
+      {
+        "name": "music/game/left_to_bloom",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance1",
+        "stream": true
+      },
+      {
+        "name": "music/game/nuance2",
+        "stream": true
+      },
+      {
+        "name": "music/game/one_more_day",
+        "volume": 0.4,
+        "stream": true
+      },
+      {
+        "name": "music/game/piano1",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano2",
+        "stream": true
+      },
+      {
+        "name": "music/game/piano3",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/creative1",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/creative2",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/creative3",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/creative4",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/creative5",
+        "stream": true
+      },
+      {
+        "name": "music/game/creative/creative6",
+        "stream": true
+      }
+    ]
+  },
+  "music.end": {
+    "sounds": [
+      {
+        "name": "music/game/end/end",
+        "stream": true
+      }
+    ]
+  },
+  "music.credits": {
+    "sounds": [
+      {
+        "name": "music/game/end/credits",
+        "stream": true
+      }
+    ]
+  },
+  "music.dragon": {
+    "sounds": [
+      {
+        "name": "music/game/end/boss",
+        "stream": true
+      }
+    ]
+  },
+  "record.13": {
+    "sounds": [
+      {
+        "name": "records/13",
+        "stream": true
+      }
+    ]
+  },
+  "record.cat": {
+    "sounds": [
+      {
+        "name": "records/cat",
+        "stream": true
+      }
+    ]
+  },
+  "record.blocks": {
+    "sounds": [
+      {
+        "name": "records/blocks",
+        "stream": true
+      }
+    ]
+  },
+  "record.chirp": {
+    "sounds": [
+      {
+        "name": "records/chirp",
+        "stream": true
+      }
+    ]
+  },
+  "record.far": {
+    "sounds": [
+      {
+        "name": "records/far",
+        "stream": true
+      }
+    ]
+  },
+  "record.mall": {
+    "sounds": [
+      {
+        "name": "records/mall",
+        "stream": true
+      }
+    ]
+  },
+  "record.mellohi": {
+    "sounds": [
+      {
+        "name": "records/mellohi",
+        "stream": true
+      }
+    ]
+  },
+  "record.stal": {
+    "sounds": [
+      {
+        "name": "records/stal",
+        "stream": true
+      }
+    ]
+  },
+  "record.strad": {
+    "sounds": [
+      {
+        "name": "records/strad",
+        "stream": true
+      }
+    ]
+  },
+  "record.ward": {
+    "sounds": [
+      {
+        "name": "records/ward",
+        "stream": true
+      }
+    ]
+  },
+  "record.11": {
+    "sounds": [
+      {
+        "name": "records/11",
+        "stream": true
+      }
+    ]
+  },
+  "record.wait": {
+    "sounds": [
+      {
+        "name": "records/wait",
+        "stream": true
       }
     ]
   }

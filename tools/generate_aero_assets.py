@@ -2262,6 +2262,24 @@ MAX_SOUND_VARIANTS = 6  # keeps the download small; 1.20 has up to 14 of some
 SMALLER_SOUNDS = ("music/", "ambient/nether/", "records/relic", "records/5", "records/otherside")
 
 
+# Minecraft 1.20 batch 18: the overworld, menu, creative, End and underwater music and the old music discs, smaller
+# still (mono, 22 kHz, quality 0: about 23 kbit/s) so the 4 hours of them add about 40 MB, not 350
+LOW_SOUNDS = ("music/game/", "music/menu/", "records/")
+KEEP_SOUNDS = ("music/game/nether/", "records/relic", "records/5", "records/otherside", "records/pigstep")
+# 1.12's own music and disc events, filled from 1.20.1's (1.12 name, 1.20 name)
+DISCS112 = ["13", "cat", "blocks", "chirp", "far", "mall", "mellohi", "stal", "strad", "ward", "11", "wait"]
+LEGACY_MUSIC = [(n, n) for n in ("music.game", "music.menu", "music.creative", "music.end", "music.credits", "music.dragon")] + [
+    ("record." + d, "music_disc." + d) for d in DISCS112]
+
+
+def low_ogg(src, dst):
+    import subprocess
+    if os.path.exists(dst) and os.path.getsize(dst) < os.path.getsize(src):
+        return  # (already made smaller, or the base build's own, smaller file)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-map_metadata", "-1", "-ac", "1", "-ar", "22050", "-c:a", "libvorbis",
+                    "-q:a", "0", dst], check=True)
+
+
 def smaller_ogg(src, dst):
     import subprocess
     if os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src) and os.path.getsize(dst) < os.path.getsize(src):
@@ -2331,8 +2349,8 @@ def make_sounds():
         with open(os.path.join(REAL120_DIR, "lang", "en_us.json"), encoding="utf-8") as f:
             lang120 = json.load(f)
         entries = OrderedDict()
-        for n in names:
-            e = sj[n]
+        for n, n120 in [(x, x) for x in names] + LEGACY_MUSIC:
+            e = sj[n120]
             out = {"sounds": []}
             variants = []
             for snd in e["sounds"]:
@@ -2354,7 +2372,9 @@ def make_sounds():
                 step = n.rsplit(".", 1)[0] + ".step"
                 first = sj[step]["sounds"][0]
                 variants = [{"name": first if isinstance(first, str) else first["name"], "volume": 0.001}]
-            if n.startswith("ambient.") and len(variants) > MAX_SOUND_VARIANTS:
+            if n.startswith("music") or n.startswith("record."):
+                picked = variants  # (every song)
+            elif n.startswith("ambient.") and len(variants) > MAX_SOUND_VARIANTS:
                 # (the Nether's extra sounds come in kinds: take some of each kind)
                 step = len(variants) / float(MAX_SOUND_VARIANTS)
                 picked = [variants[int(i * step)] for i in range(MAX_SOUND_VARIANTS)]
@@ -2367,7 +2387,9 @@ def make_sounds():
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 if snd["name"].startswith("random/") and os.path.exists(dst):
                     continue  # 1.12's own sound (e.g. random/click): keep it
-                if snd["name"].startswith(SMALLER_SOUNDS):
+                if snd["name"].startswith(LOW_SOUNDS) and not snd["name"].startswith(KEEP_SOUNDS):
+                    low_ogg(src, dst)
+                elif snd["name"].startswith(SMALLER_SOUNDS):
                     smaller_ogg(src, dst)
                 else:
                     shutil.copyfile(src, dst)

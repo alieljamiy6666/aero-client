@@ -121,6 +121,10 @@ public final class AeroSounds {
 	// Minecraft 1.20 batch 18: brown mooshrooms and iron golem cracks
 	public static SoundEvent MOOSHROOM_CONVERT, MOOSHROOM_EAT, MOOSHROOM_MILK, MOOSHROOM_SUSPICIOUS_MILK, IRON_GOLEM_REPAIR,
 			IRON_GOLEM_DAMAGE;
+	// Minecraft 1.20 batch 18: the overworld biomes' music (OVERWORLD_MUSIC_NAMES' order) and the underwater music
+	public static final String[] OVERWORLD_MUSIC_NAMES = { "badlands", "bamboo_jungle", "cherry_grove", "deep_dark", "desert", "dripstone_caves", "flower_forest", "forest", "frozen_peaks", "grove", "jagged_peaks", "jungle", "lush_caves", "meadow", "old_growth_taiga", "snowy_slopes", "sparse_jungle", "stony_peaks", "swamp" };
+	public static SoundEvent[] OVERWORLD_MUSIC;
+	public static SoundEvent UNDER_WATER_MUSIC;
 
 	private AeroSounds() {
 	}
@@ -680,6 +684,27 @@ public final class AeroSounds {
 		MOOSHROOM_SUSPICIOUS_MILK = sound("entity.mooshroom.suspicious_milk");
 		IRON_GOLEM_REPAIR = sound("entity.iron_golem.repair");
 		IRON_GOLEM_DAMAGE = sound("entity.iron_golem.damage");
+		OVERWORLD_MUSIC = new SoundEvent[19];
+		OVERWORLD_MUSIC[0] = sound("music.overworld.badlands");
+		OVERWORLD_MUSIC[1] = sound("music.overworld.bamboo_jungle");
+		OVERWORLD_MUSIC[2] = sound("music.overworld.cherry_grove");
+		OVERWORLD_MUSIC[3] = sound("music.overworld.deep_dark");
+		OVERWORLD_MUSIC[4] = sound("music.overworld.desert");
+		OVERWORLD_MUSIC[5] = sound("music.overworld.dripstone_caves");
+		OVERWORLD_MUSIC[6] = sound("music.overworld.flower_forest");
+		OVERWORLD_MUSIC[7] = sound("music.overworld.forest");
+		OVERWORLD_MUSIC[8] = sound("music.overworld.frozen_peaks");
+		OVERWORLD_MUSIC[9] = sound("music.overworld.grove");
+		OVERWORLD_MUSIC[10] = sound("music.overworld.jagged_peaks");
+		OVERWORLD_MUSIC[11] = sound("music.overworld.jungle");
+		OVERWORLD_MUSIC[12] = sound("music.overworld.lush_caves");
+		OVERWORLD_MUSIC[13] = sound("music.overworld.meadow");
+		OVERWORLD_MUSIC[14] = sound("music.overworld.old_growth_taiga");
+		OVERWORLD_MUSIC[15] = sound("music.overworld.snowy_slopes");
+		OVERWORLD_MUSIC[16] = sound("music.overworld.sparse_jungle");
+		OVERWORLD_MUSIC[17] = sound("music.overworld.stony_peaks");
+		OVERWORLD_MUSIC[18] = sound("music.overworld.swamp");
+		UNDER_WATER_MUSIC = sound("music.under_water");
 	}
 
 	/** The hanging sign sounds for a wood ("bamboo" and "cherry" have their own, like 1.20). */

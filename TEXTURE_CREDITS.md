@@ -80,7 +80,11 @@ small), copied by the same script. The Nether biomes' ambience (loops, moods
 and extra sounds) and music (Lena Raine's Rubedo, Chrysopoeia and So Below and
 C418's four Nether tracks) and the Relic disc (Aaron Cherof) are 1.20.1's
 files made smaller (Ogg Vorbis quality
-0) by the same script. © Mojang Studios / Microsoft.
+0) by the same script. The rest of 1.20.1's music (the overworld songs and the
+biome songs of 1.18-1.20, the title screen, creative, End and underwater
+music, by C418, Lena Raine, Kumi Tanioka and Aaron Cherof) and the old music
+discs (C418) are 1.20.1's files made smaller still (mono, 22 kHz, Ogg Vorbis
+quality 0). © Mojang Studios / Microsoft.
 
 ## Kept from "Backport Everything"
 
