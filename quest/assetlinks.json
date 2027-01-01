@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.alieljamiy6666.aeroclient",
+      "sha256_cert_fingerprints": [
+        "9B:83:2C:92:A0:0C:AF:45:24:2B:8C:7C:3B:EF:87:EC:E3:89:A7:B6:F8:20:27:EC:F1:1A:4D:46:F6:04:DF:81"
+      ]
+    }
+  }
+]

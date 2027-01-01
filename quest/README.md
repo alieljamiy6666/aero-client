@@ -27,3 +27,15 @@ get Aero Client only from this project's releases or its SideQuest page.
 The app runs in "2D" mode (a window). Without Digital Asset Links the Quest may show a thin bar with the web
 address at the top of the window; everything still works. (Hiding it needs an `assetlinks.json` file with the
 SHA-256 above at `https://alieljamiy6666.github.io/.well-known/assetlinks.json`, which is the owner's user site.)
+
+## Making the app open without the browser bar
+
+The Quest only trusts the website as the app's own when `https://alieljamiy6666.github.io/.well-known/assetlinks.json`
+exists (it has to be at the top of the domain, not under `/aero-client/`). Without it the app still works, but it opens
+like a web page with the address bar. To set it up:
+
+1. Make a new public GitHub repository named exactly `alieljamiy6666.github.io`.
+2. Put `quest/assetlinks.json` in it as `.well-known/assetlinks.json`, and add an empty file named `.nojekyll`
+   (so GitHub Pages serves the `.well-known` folder).
+3. Turn on GitHub Pages for it (Settings > Pages > Deploy from a branch > main). The Aero Client site at
+   `/aero-client/` keeps working the same.
