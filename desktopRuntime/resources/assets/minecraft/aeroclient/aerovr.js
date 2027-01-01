@@ -221,6 +221,10 @@
 		if (w) {
 			try { w(); } catch (e) { }
 		}
+		if (window.AERO_QUEST_APP) { // the Quest app has no window to go back to: VR ending closes it
+			setTimeout(function () { try { window.close(); } catch (e) { } }, 400);
+			return;
+		}
 		showButton(true);
 	}
 

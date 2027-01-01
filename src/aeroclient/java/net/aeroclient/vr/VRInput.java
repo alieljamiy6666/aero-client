@@ -124,11 +124,11 @@ public final class VRInput {
 	}
 
 	static boolean pointing() {
-		return onScreen;
+		return onScreen || VRKeyboard.pointing();
 	}
 
 	static double pointDistance() {
-		return pointDistance;
+		return VRKeyboard.pointing() ? VRKeyboard.distance() : pointDistance;
 	}
 
 	static void buzz(int hand, float strength, int ms) {
@@ -171,6 +171,11 @@ public final class VRInput {
 				down = out[1];
 				pointDistance = out[2];
 			}
+			if (VRKeyboard.hit(origin, dir) && (!onScreen || VRKeyboard.distance() < pointDistance)) {
+				onScreen = false; // (the keyboard is in front of the menu: it gets the pointer)
+			}
+		} else {
+			VRKeyboard.notPointing();
 		}
 
 		GuiScreen s = mc.currentScreen;
@@ -199,7 +204,20 @@ public final class VRInput {
 
 	private static void menu(Minecraft mc, GuiScreen s, int m, int o, float rsy) {
 		int x = pointerX(mc), y = pointerY(mc);
-		if (pressed(m, TRIGGER)) {
+		if (VRKeyboard.pointing() && !menuLeft) { // typing on the keyboard
+			if (pressed(m, TRIGGER)) {
+				VRKeyboard.press(mc, s);
+				buzz(m, 0.2F, 12);
+			} else if (held[m][TRIGGER]) {
+				VRKeyboard.held(s);
+			}
+		}
+		if (released(m, TRIGGER)) {
+			VRKeyboard.released();
+		}
+		if (VRKeyboard.pointing() && !menuLeft) {
+			// (the menu doesn't get this trigger)
+		} else if (pressed(m, TRIGGER)) {
 			if (onScreen) {
 				menuLeft = true;
 				menuLeftAt = System.currentTimeMillis();

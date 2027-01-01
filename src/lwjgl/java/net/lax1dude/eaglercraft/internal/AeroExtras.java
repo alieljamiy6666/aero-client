@@ -625,6 +625,13 @@ public class AeroExtras {
 		testVrOn = false;
 	}
 
+	/** Self-test: pretend to be the Quest app. */
+	public static boolean testAppMode;
+
+	public static boolean vrAppMode() {
+		return testAppMode;
+	}
+
 	public static int testHaptics;
 
 	public static void vrHaptic(int hand, float strength, int millis) {

@@ -13,6 +13,18 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.4.1] - 2027-01-01
+
+The Quest app is now a real VR app: tap it and you're in VR.
+
+### Added
+- Quest app: opens straight into VR (Aero Client's logo, then the game), with no
+  browser window. Press the Meta button to quit it.
+- VR keyboard: floats under the menu and comes up by itself when there's typing
+  (chat, signing in, a server's address). A small Keyboard tab opens it any time.
+- The Quest app's website link (assetlinks.json), so the Quest trusts the site
+  as the app's own.
+
 ## [4.4.0] - 2027-01-01
 
 VR: play Aero Client in a Meta Quest 2, 3 or 3S. Also a Quest app, sound

@@ -219,6 +219,74 @@ export async function vrLauncherTest(browser, { url, picture, skipPlay }) {
   return 'vr launcher: ' + out.join(', ');
 }
 
+/**
+ * The Quest app (the page opened with ?app=quest): it goes into VR by itself, with Aero Client's logo in Aero's night
+ * place (no Enter VR button, no launcher screen), then starts the game, which takes the headset over.
+ */
+export async function vrAppTest(browser, { url, picture, skipPlay }) {
+  let context;
+  try {
+    context = await browser.newContext({ viewport: { width: W, height: H }, userAgent: QUEST_UA });
+  } catch (e) {
+    return 'vr app: could not start (' + e.message.split('\n')[0].slice(0, 60) + ')';
+  }
+  await context.addInitScript({ path: FAKE_XR });
+  const page = await context.newPage();
+  const logs = [];
+  const errors = [];
+  page.on('dialog', (d) => d.accept().catch(() => {}));
+  page.on('console', (m) => {
+    logs.push(m.text());
+    if (m.type() === 'error' && !/favicon|ERR_NAME_NOT_RESOLVED|net::ERR|WebSocket connection|Null returned as 'hitResult'/i.test(m.text())) {
+      errors.push(m.text().slice(0, 200));
+    }
+  });
+  page.on('pageerror', (e) => errors.push('page error: ' + String(e.message || e).slice(0, 200)));
+  const out = [];
+  const waitFor = async (test, ms) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      if (await test()) return true;
+      await sleep(500);
+    }
+    return false;
+  };
+  const info = () => page.evaluate(() => (window.aeroLauncherVR ? window.aeroLauncherVR.info() : {})).catch(() => ({}));
+  try {
+    await page.goto(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'app=quest', { waitUntil: 'load', timeout: 120000 });
+    const on = await waitFor(async () => { const i = await info(); return i.active && i.app; }, 15000);
+    out.push(on ? 'the app goes into VR by itself' : 'VR PROBLEM: the app did not go into VR by itself');
+    if (!on) return 'vr app: ' + out.join(', ');
+    await sleep(1200);
+    const splash = await page.evaluate(() => window.__fakeXR.capture());
+    await picture("VR A1 the Quest app's logo", Buffer.from(splash.png.split(',')[1], 'base64'));
+    const i1 = await info();
+    out.push(i1.kind === 'night' && splash.colors > 20 ? "Aero Client's logo in the night place" : 'VR PROBLEM: no logo place (' + i1.kind + ')');
+    const launcher2d = await page.evaluate(() => { const b = document.querySelector('button[aria-label="Enter VR in the launcher"]'); return !!(b && !b.hidden); });
+    out.push(!launcher2d ? 'no Enter VR button needed' : 'VR PROBLEM: the app shows an Enter VR button');
+    if (skipPlay) {
+      out.push(errors.length ? 'VR PROBLEM: errors: ' + errors[0] : 'no errors');
+      return 'vr app: ' + out.join(', ');
+    }
+    const taken = await waitFor(async () => (await info()).handedOff, 180000);
+    out.push(taken ? 'the game started by itself and took over the headset' : 'VR PROBLEM: the game did not start in the app');
+    if (taken) {
+      const gameOn = await waitFor(() => logs.some((l) => /VR started/.test(l)), 30000);
+      out.push(gameOn ? 'the game is in VR' : 'VR PROBLEM: the game did not start VR');
+      await sleep(12000);
+      const game = await page.evaluate(() => window.__fakeXR.capture());
+      await picture('VR A2 the Quest app in the game', Buffer.from(game.png.split(',')[1], 'base64'));
+      out.push(game.colors > 20 ? 'the game shows in the headset' : 'VR PROBLEM: the headset is empty in the app');
+    }
+    out.push(errors.length ? 'VR PROBLEM: errors: ' + errors[0] : 'no errors');
+  } catch (e) {
+    out.push('VR PROBLEM: ' + e.message.split('\n')[0].slice(0, 100));
+  } finally {
+    await context.close().catch(() => {});
+  }
+  return 'vr app: ' + out.join(', ');
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const url = process.argv[2] || 'http://localhost:8080/play.html';
   const dir = process.env.VR_SHOTS || '/tmp/vrshots';
@@ -226,7 +294,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const browser = await chromium.launch({ headless: false, executablePath: process.env.CHROME || undefined,
     args: ['--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
   const save = async (label, buf) => fs.writeFileSync(path.join(dir, label.replace(/\s+/g, '_') + '.png'), buf);
-  const result = /index\.html$/.test(url) ? await vrLauncherTest(browser, { url, picture: save, skipPlay: process.env.SKIP_PLAY === '1' })
+  const result = process.env.VR_APP === '1' ? await vrAppTest(browser, { url, picture: save, skipPlay: process.env.SKIP_PLAY === '1' })
+    : /index\.html$/.test(url) ? await vrLauncherTest(browser, { url, picture: save, skipPlay: process.env.SKIP_PLAY === '1' })
     : await vrTest(browser, { url, picture: save });
   console.log(result);
   await browser.close();

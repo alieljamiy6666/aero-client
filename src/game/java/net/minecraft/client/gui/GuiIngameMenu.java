@@ -92,7 +92,9 @@ public class GuiIngameMenu extends GuiScreen {
 		this.buttonList.add(new GuiButton(313, 96, this.height - 26, 70, 20, "Replays")); // Aero Client: Replays
 		this.buttonList.add(new GuiButton(314, 170, this.height - 26, 60, 20, "Photo")); // Aero Client: Photo Mode
 		if (net.aeroclient.vr.VR.on() || net.aeroclient.vr.VR.supported()) { // Aero Client: VR
-			this.buttonList.add(new GuiButton(315, 234, this.height - 26, 60, 20, net.aeroclient.vr.VR.on() ? "Exit VR" : "VR"));
+			if (!net.aeroclient.vr.VR.appMode()) { // (the Quest app is VR only: press the Meta button to quit it)
+				this.buttonList.add(new GuiButton(315, 234, this.height - 26, 60, 20, net.aeroclient.vr.VR.on() ? "Exit VR" : "VR"));
+			}
 		}
 	}
 

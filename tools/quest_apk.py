@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
 Builds the Meta Quest app (AeroClient-Quest.apk) with Meta's Bubblewrap (@meta-quest/bubblewrap-cli): an Android
-app that opens the Aero Client website in its own window on the Quest (2D mode), where Enter VR starts VR. It needs
-the website to be up (it reads the app manifest from it). Run in CI (GitHub Actions) where Node, JDK 17 and the
+app that opens the Aero Client website as a VR app on the Quest (immersive mode): tapping it shows Aero Client's logo
+in VR, then the game, with no browser window. It needs the website to be up (it reads the app manifest from it), and
+https://alieljamiy6666.github.io/.well-known/assetlinks.json (see quest/README.md): without it an immersive app
+doesn't start. Run in CI (GitHub Actions) where Node, JDK 17 and the
 Android SDK are there:
 
     python3 tools/quest_apk.py OUT_DIR
@@ -50,7 +52,7 @@ def main():
         "backgroundColor": dark,
         "enableNotifications": False,
         "enableMicrophone": True,  # (voice calls with friends ask first, in the game)
-        "startUrl": "/aero-client/",
+        "startUrl": "/aero-client/?app=quest",  # (the page goes straight into VR when it sees this)
         "iconUrl": SITE + "icon-512.png",
         "maskableIconUrl": SITE + "icon-maskable-512.png",
         "splashScreenFadeOutDuration": 300,
@@ -67,7 +69,7 @@ def main():
         "enableSiteSettingsShortcut": False,
         "isChromeOSOnly": False,
         "isMetaQuest": True,
-        "horizonOSAppMode": "2D",  # a window on the Quest; the game's Enter VR button starts VR
+        "horizonOSAppMode": "immersive",  # a VR app: straight into VR when you tap it (no window)
         "minSdkVersion": 23,
         "fingerprints": [],
         "additionalTrustedOrigins": [],
@@ -94,8 +96,12 @@ def main():
             if fn.endswith(".gradle"):
                 p = os.path.join(dirpath, fn)
                 s = open(p, encoding="utf-8").read()
-                if "jcenter()" in s:
-                    open(p, "w", encoding="utf-8").write(s.replace("jcenter()", "mavenCentral()"))
+                s2 = s.replace("jcenter()", "mavenCentral()")
+                # (Meta: a Quest web app targets Android API 32 or lower)
+                s2 = re.sub(r"targetSdkVersion\s+\d+", "targetSdkVersion 32", s2)
+                s2 = re.sub(r"targetSdk\s*=\s*\d+", "targetSdk = 32", s2)
+                if s2 != s:
+                    open(p, "w", encoding="utf-8").write(s2)
     subprocess.run(["bubblewrap", "build"], cwd=work, env=env, stdin=nothing, check=True)
     apk = os.path.join(work, "app-release-signed.apk")
     if not os.path.exists(apk):

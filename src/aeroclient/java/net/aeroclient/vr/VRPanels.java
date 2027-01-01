@@ -98,6 +98,11 @@ final class VRPanels {
 
 	/** The screen's forward (away from you), right and up directions. */
 	static void basis(double[] fwd, double[] right, double[] up) {
+		basisOf(yaw, pitch, fwd, right, up);
+	}
+
+	/** Forward (away from you), right and up for a flat screen turned by yaw and tipped by pitch (+ looks down). */
+	static void basisOf(float yaw, float pitch, double[] fwd, double[] right, double[] up) {
 		double sy = Math.sin(Math.toRadians(yaw)), cyw = Math.cos(Math.toRadians(yaw));
 		double sp = Math.sin(Math.toRadians(pitch)), cp = Math.cos(Math.toRadians(pitch));
 		fwd[0] = -sy * cp;
@@ -116,8 +121,14 @@ final class VRPanels {
 		if (!visible) {
 			return false;
 		}
+		return hitOf(cx, cy, cz, yaw, pitch, width, height, origin, dir, out);
+	}
+
+	/** Where a ray hits a flat screen (center, turn, tip, size): out = {across 0..1, down 0..1, distance}. */
+	static boolean hitOf(double cx, double cy, double cz, float yaw, float pitch, double width, double height,
+			double[] origin, double[] dir, double[] out) {
 		double[] fw = new double[3], r = new double[3], u = new double[3];
-		basis(fw, r, u);
+		basisOf(yaw, pitch, fw, r, u);
 		double dn = dir[0] * fw[0] + dir[1] * fw[1] + dir[2] * fw[2];
 		if (dn < 1e-4D) {
 			return false;
@@ -136,5 +147,26 @@ final class VRPanels {
 		out[1] = down;
 		out[2] = t;
 		return true;
+	}
+
+	/** Where the menu screen was put: your head then (offsets from your feet) and the way you faced. */
+	static double placedHeadX() {
+		return mx + Math.sin(Math.toRadians(myaw)) * distanceNow();
+	}
+
+	static double placedHeadY() {
+		return my + 0.12D;
+	}
+
+	static double placedHeadZ() {
+		return mz - Math.cos(Math.toRadians(myaw)) * distanceNow();
+	}
+
+	static float placedYaw() {
+		return myaw;
+	}
+
+	private static double distanceNow() {
+		return VRModule.screenSize()[1];
 	}
 }

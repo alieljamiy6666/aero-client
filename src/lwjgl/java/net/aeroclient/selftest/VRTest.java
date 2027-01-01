@@ -10,8 +10,10 @@ import java.util.List;
 
 import net.aeroclient.vr.VR;
 import net.aeroclient.vr.VRInput;
+import net.aeroclient.vr.VRKeyboard;
 import net.lax1dude.eaglercraft.internal.AeroExtras;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.monster.EntityHusk;
@@ -69,6 +71,36 @@ final class VRTest {
 	private static EntityHusk zombie() {
 		List<EntityHusk> list = mc.world.getEntitiesWithinAABB(EntityHusk.class, mc.player.getEntityBoundingBox().expandXyz(8.0D));
 		return list.isEmpty() ? null : list.get(0);
+	}
+
+	/** Points at a key on the VR keyboard and pulls the trigger. */
+	private static void typeKey(String key) {
+		then(() -> {
+			double[] spot = VRKeyboard.testSpot(key);
+			if (spot == null) {
+				problem("no key " + key);
+				return;
+			}
+			aimAt(spot[0], spot[1], spot[2]);
+		});
+		pause(4);
+		then(() -> AeroExtras.testTrigger[1] = 1.0F);
+		pause(3);
+		then(() -> AeroExtras.testTrigger[1] = 0.0F);
+		pause(4);
+	}
+
+	private static String chatText() {
+		if (!(mc.currentScreen instanceof GuiChat)) {
+			return "(no chat)";
+		}
+		try {
+			java.lang.reflect.Field f = GuiChat.class.getDeclaredField("inputField");
+			f.setAccessible(true);
+			return ((net.minecraft.client.gui.GuiTextField) f.get(mc.currentScreen)).getText();
+		} catch (Exception e) {
+			return "(" + e + ")";
+		}
 	}
 
 	private static void press(boolean[] buttons, int hand) {
@@ -379,6 +411,30 @@ final class VRTest {
 		press(AeroExtras.testB, 1); // B: back
 		pause(6);
 		then(() -> expect("B closes the inventory", mc.currentScreen == null));
+
+		// ---------------- the VR keyboard: typing in chat with the laser ----------------
+		then(() -> mc.displayGuiScreen(new GuiChat()));
+		pause(10);
+		then(() -> expect("the keyboard comes up by itself for chat", VRKeyboard.testFull()));
+		typeKey("h");
+		typeKey("i");
+		then(() -> expect("the keyboard typed \"hi\" into chat (" + chatText() + ")", "hi".equals(chatText())));
+		then(() -> {
+			double[] spot = VRKeyboard.testSpot("j");
+			aimAt(spot[0], spot[1], spot[2]);
+		});
+		pause(6);
+		then(() -> log("SHOW VR keyboard"));
+		pause(16);
+		typeKey("BACK");
+		then(() -> expect("Del takes a letter away (" + chatText() + ")", "h".equals(chatText())));
+		typeKey("HIDE");
+		then(() -> expect("Hide puts the keyboard away (the small tab stays)", !VRKeyboard.testFull() && VRKeyboard.testShown()));
+		typeKey("TAB");
+		then(() -> expect("the Keyboard tab opens it again", VRKeyboard.testFull()));
+		press(AeroExtras.testB, 1); // B: close chat
+		pause(6);
+		then(() -> expect("B closes chat, and the keyboard goes with it", mc.currentScreen == null && !VRKeyboard.testShown()));
 
 		// ---------------- the HUD follows, out of VR ----------------
 		then(() -> {

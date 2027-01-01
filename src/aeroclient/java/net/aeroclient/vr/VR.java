@@ -92,6 +92,11 @@ public final class VR {
 		VRDraw.hands(mc, itemRenderer, pt);
 	}
 
+	/** True in the Quest app: it's VR only (there's no window to leave VR to). */
+	public static boolean appMode() {
+		return AeroExtras.vrAppMode();
+	}
+
 	/** Self-test: how many eye pictures were made. */
 	public static int eyesDrawn;
 
@@ -234,6 +239,8 @@ public final class VR {
 		eyes[1].destroy();
 		gui.destroy();
 		wrist.destroy();
+		VRKeyboard.buffer.destroy();
+		VRKeyboard.reset();
 		AeroClient.LOGGER.info("VR ended");
 		Toasts.info("VR is off", "You're back on the flat screen.");
 	}
@@ -293,6 +300,7 @@ public final class VR {
 		net.aeroclient.replay.ReplayViewer.frame();
 		VRInput.frame(mc, pt);
 		VRPanels.frame(mc, pt);
+		VRKeyboard.frame(mc); // (the keyboard under the menu, when there's typing to do)
 
 		// the menus and HUD (the HUD alone every other frame: it's on a screen in front of you, and that saves time)
 		boolean hudFrame = (guiFrames++ & 1) == 0;
@@ -305,6 +313,7 @@ public final class VR {
 				PlatformOpenGL._wglSetDefaultFramebuffer(null);
 			}
 		}
+		VRKeyboard.draw(mc);
 		// the hotbar, hearts, food and XP on your wrist (like a watch)
 		wristShown = wristHud() && mc.world != null && mc.player != null && mc.currentScreen == null
 				&& !mc.gameSettings.hideGUI && !net.aeroclient.photo.PhotoMode.active() && !net.aeroclient.replay.ReplayViewer.active();

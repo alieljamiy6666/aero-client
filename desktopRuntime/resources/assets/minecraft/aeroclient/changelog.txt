@@ -2,6 +2,11 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.4.1 | The Quest app goes straight into VR
++ Quest app: tap it and you're in VR (Aero Client's logo, then the game), no browser window
++ VR keyboard: point and type in chat, signing in and server addresses (it comes up by itself)
+* Quest app: press the Meta button to quit
+
 # 4.4.0 | VR on Meta Quest
 + VR: play in a Meta Quest 2, 3 or 3S at real size (press Enter VR in the headset's browser or the Quest app)
 + VR: walk around your room, your items in your hands, swing to hit, menus with a laser pointer

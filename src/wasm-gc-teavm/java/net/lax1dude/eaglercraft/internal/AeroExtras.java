@@ -448,6 +448,10 @@ public class AeroExtras {
 	public static void vrExit() {
 	}
 
+	public static boolean vrAppMode() {
+		return false;
+	}
+
 	public static void vrHaptic(int hand, float strength, int millis) {
 	}
 

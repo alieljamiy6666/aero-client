@@ -1106,6 +1106,10 @@ public class AeroExtras {
 	@JSBody(script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.end(); }")
 	public static native void vrExit();
 
+	/** Aero Client: true in the Quest app (it's VR only: there's no window to leave VR to). */
+	@JSBody(script = "return !!window.AERO_QUEST_APP;")
+	public static native boolean vrAppMode();
+
 	@JSBody(params = { "vrHand", "vrStrength", "vrMillis" }, script = "var aeroVrApi = window.aeroVR; if (aeroVrApi) { aeroVrApi.haptic(vrHand, vrStrength, vrMillis); }")
 	public static native void vrHaptic(int vrHand, float vrStrength, int vrMillis);
 

@@ -359,6 +359,11 @@ public final class TouchInput {
 				.append((int) (h * k));
 	}
 
+	/** Whether the menu open now wants typing (a text box in use, chat, a sign or a book): for VR's keyboard too. */
+	public static boolean typingWanted(Minecraft mc) {
+		return wantsKeyboard(mc);
+	}
+
 	private static boolean wantsKeyboard(Minecraft mc) {
 		GuiScreen s = mc.currentScreen;
 		if (s == null) {

@@ -132,6 +132,9 @@ final class VRDraw {
 		if (VRPanels.visible && VR.gui.framebuffer != null) {
 			panel();
 		}
+		if (VRPanels.menu) {
+			VRKeyboard.place(mc);
+		}
 		if (world && VR.wristShown && VR.wrist.framebuffer != null) {
 			wrist(mc);
 		}
