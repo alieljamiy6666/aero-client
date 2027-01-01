@@ -593,7 +593,9 @@ public class PlatformInput {
 		// Aero Client: phones and tablets the browser doesn't say "mobile" for (an iPad says it's a Mac, Android tablets say nothing)
 		String aeroDevice = AeroExtras.deviceInfo();
 		PlatformRuntime.logger.info("Aero Client device: {}", aeroDevice);
-		if(!aeroDevice.startsWith("computer")) {
+		if(aeroDevice.startsWith("headset")) {
+			isLikelyMobileBrowser = false; // (a VR headset's browser works like a computer's: the controllers are the mouse)
+		}else if(!aeroDevice.startsWith("computer")) {
 			isLikelyMobileBrowser = true;
 		}
 
@@ -1537,7 +1539,7 @@ public class PlatformInput {
 	private static native HTMLElement aeroStartBox(String deviceInfo);
 
 	// Aero Client: full screen and sideways on Android phones and tablets (iPhones can't; it must happen inside the tap)
-	@JSBody(params = { "deviceInfo" }, script = "var infoParts = String(deviceInfo || \"\").split(\"|\"); if (infoParts[0] === \"computer\" || (infoParts[1] =="
+	@JSBody(params = { "deviceInfo" }, script = "var infoParts = String(deviceInfo || \"\").split(\"|\"); if (infoParts[0] === \"computer\" || infoParts[0] === \"headset\" || (infoParts[1] =="
 			+ "= \"Apple\" && infoParts[0] === \"phone\")) { return; } var pageRoot = document.documentElement; var askFull ="
 			+ " pageRoot.requestFullscreen || pageRoot.webkitRequestFullscreen; if (!askFull || document.fullscreenElement ||"
 			+ " document.webkitFullscreenElement) { return; } try { var fullPromise = askFull.call(pageRoot, { navigationUI: "
