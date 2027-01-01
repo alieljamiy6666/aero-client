@@ -59,6 +59,17 @@ Made by AliEljamiy6666. Based on Eaglercraft 1.12 by PeytonPlayz595.
 - **Website / source:** https://github.com/alieljamiy6666/aero-client
 - **Tags:** Games, Sandbox, Multiplayer, Building
 
+## Making the listing, step by step
+
+1. Test the APK on your own headset first (install it with SideQuest, then App Library > Unknown Sources).
+2. Go to the Developer Portal: https://sdq.st/submit and make a new app.
+3. Upload the banner and the icon, then fill in the fields from "App details" and "Version and download" above.
+4. Turn on **Private Listing** while friends test it: you make invite keys to share, and you can take them back.
+5. Add the headset screenshots, then pick the devices, the comfort level and Free from "Settings on the listing".
+   The app isn't seated-only.
+6. Press **Create Listing** at the top of the page to save, then send it for approval.
+7. Later: connect **GitHub Releases** on the listing, so each new Aero release updates SideQuest by itself.
+
 ## Installing (for the listing's "how to install" text)
 
 ```
