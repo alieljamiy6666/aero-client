@@ -664,6 +664,12 @@ public class AeroExtras {
 		return new float[] { (float) (x * Math.cos(a) + z * Math.sin(a)), y, (float) (-x * Math.sin(a) + z * Math.cos(a)) };
 	}
 
+	/** Trailer clips: one eye filling the window (not two side by side), and its field of view (degrees, up to down). */
+	public static boolean testOneEye;
+	public static float testEyeFov = 90.0F;
+	/** Trailer clips: runs every frame (a smooth camera). */
+	public static Runnable testEachFrame;
+
 	/** Self-test: runs before each VR frame's poses (to move the hands smoothly, like a real swing). */
 	public static Runnable testVrEachFrame;
 
@@ -676,12 +682,13 @@ public class AeroExtras {
 			testVrEachFrame.run();
 		}
 		java.util.Arrays.fill(d, 0.0F);
-		int ew = Math.max(1, PlatformInput.getWindowWidth() / 2), eh = Math.max(1, PlatformInput.getWindowHeight());
+		int views = testOneEye ? 1 : 2; // (trailer clips: one eye filling the window)
+		int ew = Math.max(1, PlatformInput.getWindowWidth() / views), eh = Math.max(1, PlatformInput.getWindowHeight());
 		d[0] = 1;
-		d[1] = 2;
+		d[1] = views;
 		putPose(d, 2, testHeadX, testHeadY, testHeadZ, testHeadYaw, testHeadPitch);
-		float f = (float) (1.0D / Math.tan(Math.toRadians(45.0D))), n = 0.05F, far = 1000.0F, aspect = (float) ew / (float) eh;
-		for (int i = 0; i < 2; i++) {
+		float f = (float) (1.0D / Math.tan(Math.toRadians(testEyeFov * 0.5D))), n = 0.05F, far = 1000.0F, aspect = (float) ew / (float) eh;
+		for (int i = 0; i < views; i++) {
 			int b = 10 + i * 30;
 			d[b] = i * ew;
 			d[b + 1] = 0;
@@ -732,7 +739,7 @@ public class AeroExtras {
 
 	/** The preview: each eye's picture on its half of the window. */
 	public static void vrEyeDone(int eye, IFramebufferGL fb, int w, int h) {
-		int ew = Math.max(1, PlatformInput.getWindowWidth() / 2), eh = Math.max(1, PlatformInput.getWindowHeight());
+		int ew = Math.max(1, PlatformInput.getWindowWidth() / (testOneEye ? 1 : 2)), eh = Math.max(1, PlatformInput.getWindowHeight());
 		org.lwjgl.opengles.GLES30.glBindFramebuffer(0x8CA8, ((OpenGLObjects.FramebufferGL) fb).ptr);
 		org.lwjgl.opengles.GLES30.glBindFramebuffer(0x8CA9, 0);
 		boolean scissor = org.lwjgl.opengles.GLES30.glIsEnabled(0x0C11);

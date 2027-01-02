@@ -795,7 +795,8 @@ public abstract class MinecraftServer implements ICommandSender {
 	}
 
 	public static long getCurrentTimeMillis() {
-		return EagRuntime.steadyTimeMillis();
+		long aeroClock = net.minecraft.util.Timer.aeroTestClock; // Aero Client: trailer clips (the game's steady clock)
+		return aeroClock >= 0L ? aeroClock : EagRuntime.steadyTimeMillis();
 	}
 
 	public int getMaxPlayerIdleMinutes() {

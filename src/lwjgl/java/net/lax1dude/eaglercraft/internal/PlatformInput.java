@@ -309,6 +309,10 @@ public class PlatformInput {
 	private static long syncTimer = 0l;
 
 	public static void update(int limitFps) {
+		if (AeroExtras.testEachFrame != null) { // (trailer clips: a smooth camera, moved every frame)
+			AeroExtras.testEachFrame.run();
+		}
+		net.aeroclient.selftest.Recorder.frame(); // (trailer clips: this frame to the video, the clock a step on)
 		glfwPollEvents();
 		if (vsync != glfwVSyncState) {
 			glfwSwapInterval(vsync ? 1 : 0);

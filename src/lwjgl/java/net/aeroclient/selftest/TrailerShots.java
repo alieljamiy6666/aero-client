@@ -77,7 +77,15 @@ final class TrailerShots {
 		pause(500); // (the world around gets built)
 		then(() -> clean());
 		pause(10);
-		if ("vr".equals(kind)) {
+		if (Boolean.getBoolean("aero.trailer.clips")) { // (moving clips for a screen recorder, not pictures)
+			if ("vr".equals(kind)) {
+				TrailerClips.vr();
+			} else if ("phone".equals(kind)) {
+				TrailerClips.phone();
+			} else {
+				TrailerClips.computer();
+			}
+		} else if ("vr".equals(kind)) {
 			vr();
 		} else if ("phone".equals(kind)) {
 			phone();

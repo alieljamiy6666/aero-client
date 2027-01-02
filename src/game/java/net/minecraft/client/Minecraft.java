@@ -2212,7 +2212,8 @@ public class Minecraft implements IThreadListener {
 	 * Gets the system time in milliseconds.
 	 */
 	public static long getSystemTime() {
-		return EagRuntime.steadyTimeMillis();
+		long aeroClock = net.minecraft.util.Timer.aeroTestClock; // Aero Client: trailer clips (the game's steady clock)
+		return aeroClock >= 0L ? aeroClock : EagRuntime.steadyTimeMillis();
 	}
 
 	/**

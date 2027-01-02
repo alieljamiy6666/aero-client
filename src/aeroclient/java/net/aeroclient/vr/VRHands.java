@@ -120,7 +120,7 @@ public final class VRHands {
 			System.arraycopy(now, 0, pos[h], 0, 3);
 			had[h] = true;
 		}
-		long t = System.currentTimeMillis();
+		long t = VR.now();
 		if (!VRModule.handUse()) {
 			stopEating(mc);
 			return;
@@ -241,7 +241,7 @@ public final class VRHands {
 	/** Remembers a container you opened with the trigger or grip (pointing), so it opens in the world too. */
 	static void usedBlock(BlockPos bp) {
 		openedPos = bp == null ? null : copy(bp);
-		openedAt = System.currentTimeMillis();
+		openedAt = VR.now();
 	}
 
 	/** (A block position the game won't change later.) */

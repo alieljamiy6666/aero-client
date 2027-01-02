@@ -25,8 +25,11 @@ public class Timer {
 	/**
 	 * Updates all fields of the Timer using the current time
 	 */
+	/** Aero Client: trailer clips run on a clock that moves a fixed step per frame (smooth video); -1 = real time. */
+	public static long aeroTestClock = -1L;
+
 	public void updateTimer() {
-		long i = Minecraft.getSystemTime();
+		long i = aeroTestClock >= 0L ? aeroTestClock : Minecraft.getSystemTime();
 		this.field_194148_c = (float) (i - this.lastSyncSysClock) / this.field_194149_e;
 		this.lastSyncSysClock = i;
 		this.field_194147_b += this.field_194148_c;

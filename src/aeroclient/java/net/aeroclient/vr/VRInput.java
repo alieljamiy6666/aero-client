@@ -227,12 +227,12 @@ public final class VRInput {
 		} else if (pressed(m, TRIGGER)) {
 			if (onScreen) {
 				menuLeft = true;
-				menuLeftAt = System.currentTimeMillis();
+				menuLeftAt = VR.now();
 				AeroScreenInput.press(s, x, y, 0);
 				buzz(m, 0.25F, 15);
 			}
 		} else if (held[m][TRIGGER] && menuLeft && onScreen && (x != lastX || y != lastY)) {
-			AeroScreenInput.drag(s, x, y, 0, System.currentTimeMillis() - menuLeftAt);
+			AeroScreenInput.drag(s, x, y, 0, VR.now() - menuLeftAt);
 		} else if (released(m, TRIGGER) && menuLeft) {
 			menuLeft = false;
 			if (mc.currentScreen == s) {
@@ -328,7 +328,7 @@ public final class VRInput {
 			VR.turn(turnSpeed * VR.frameSeconds);
 		}
 		// (up and down on the right stick: the next or last slot; hold it to keep going)
-		long t = System.currentTimeMillis();
+		long t = VR.now();
 		if (Math.abs(rsy) > 0.6F && rsx == 0) {
 			if (hotbarReady || t >= hotbarRepeatAt) {
 				hotbarRepeatAt = t + (hotbarReady ? 450L : 160L);
@@ -341,7 +341,7 @@ public final class VRInput {
 		}
 		wristTouch(p, m, o);
 		// a little buzz while mining, and when a hit lands
-		long now = System.currentTimeMillis();
+		long now = VR.now();
 		if (mc.playerController != null && mc.playerController.getIsHittingBlock() && now - lastMineBuzz > 200L) {
 			lastMineBuzz = now;
 			buzz(m, 0.12F, 15);
@@ -413,7 +413,7 @@ public final class VRInput {
 		double speed = Math.sqrt(dx * dx + dy * dy + dz * dz) / Math.max(0.001F, VR.frameSeconds);
 		Vec3d from = new Vec3d(lastTip[0], lastTip[1], lastTip[2]), to = new Vec3d(tip[0], tip[1], tip[2]);
 		System.arraycopy(tip, 0, lastTip, 0, 3);
-		long now = System.currentTimeMillis();
+		long now = VR.now();
 		if (speed < 2.2D || now - lastSwingHit < 500L) {
 			return;
 		}

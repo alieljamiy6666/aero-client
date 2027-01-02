@@ -127,7 +127,7 @@ public final class VRContainers {
 			return false;
 		}
 		BlockPos bp = null;
-		if (VRHands.openedPos != null && System.currentTimeMillis() - VRHands.openedAt < 2500L) {
+		if (VRHands.openedPos != null && VR.now() - VRHands.openedAt < 2500L) {
 			bp = VRHands.openedPos;
 		} else if (mc.objectMouseOver != null && mc.objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK) {
 			bp = mc.objectMouseOver.getBlockPos();

@@ -139,6 +139,12 @@ public final class VR {
 		return new double[] { c[0] + r[0] * a + u[0] * b, c[1] + r[1] * a + u[1] * b, c[2] + r[2] * a + u[2] * b };
 	}
 
+	/** The time in milliseconds (a trailer recording's steady clock when there is one). */
+	static long now() {
+		long c = net.minecraft.util.Timer.aeroTestClock;
+		return c >= 0L ? c : System.currentTimeMillis();
+	}
+
 	/** Self-test: how much the watch showed last frame (0 hidden, 1 fully). */
 	public static float testWatchAlpha() {
 		return VRDraw.watchAlpha;
@@ -348,7 +354,7 @@ public final class VR {
 		if (!AeroExtras.vrFrame(d) || d[0] < 0.5F) {
 			return; // (the headset lost tracking for a moment: nothing to draw)
 		}
-		long now = System.currentTimeMillis();
+		long now = now();
 		frameSeconds = lastFrameMs == 0 ? 0.014F : Math.max(0.001F, Math.min(0.1F, (now - lastFrameMs) / 1000.0F));
 		lastFrameMs = now;
 		if (!calibrated) {

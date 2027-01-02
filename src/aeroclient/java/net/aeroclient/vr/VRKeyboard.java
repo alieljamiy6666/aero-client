@@ -174,7 +174,7 @@ public final class VRKeyboard {
 			return;
 		}
 		heldKey = hoverKey;
-		heldSince = System.currentTimeMillis();
+		heldSince = VR.now();
 		type(s, hoverKey);
 	}
 
@@ -183,10 +183,10 @@ public final class VRKeyboard {
 		if (heldKey == null || heldKey != hoverKey || (heldKey != BACK && heldKey != LEFT && heldKey != RIGHT)) {
 			return;
 		}
-		long t = System.currentTimeMillis() - heldSince;
+		long t = VR.now() - heldSince;
 		if (t > 450L) {
 			type(s, heldKey);
-			heldSince = System.currentTimeMillis() - 450L + 70L;
+			heldSince = VR.now() - 450L + 70L;
 		}
 	}
 

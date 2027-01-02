@@ -134,7 +134,7 @@ public final class VRBody {
 			System.arraycopy(now, 0, pos[h], 0, 3);
 			had[h] = true;
 		}
-		long t = System.currentTimeMillis();
+		long t = VR.now();
 		bow(mc, pt, m, o, trigger, triggerPressed, t);
 		mine(mc, pt, m, trigger[m], t);
 		armMoves(mc, p, m, o, squeeze, dt, t);
@@ -389,11 +389,11 @@ public final class VRBody {
 
 	/** In a boat: which paddles your arms are rowing (left, right). */
 	static boolean rowingLeft(int m) {
-		return System.currentTimeMillis() < rowUntil[0];
+		return VR.now() < rowUntil[0];
 	}
 
 	static boolean rowingRight(int m) {
-		return System.currentTimeMillis() < rowUntil[1];
+		return VR.now() < rowUntil[1];
 	}
 
 	/** True while your hands hold a ladder (the grip then grabs, not uses). */
@@ -566,7 +566,7 @@ public final class VRBody {
 		if (bowDrawing) {
 			return bowDir.clone();
 		}
-		if (System.currentTimeMillis() < faceUntil) {
+		if (VR.now() < faceUntil) {
 			return faceDir.clone();
 		}
 		return null;
