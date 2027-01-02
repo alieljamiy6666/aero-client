@@ -54,10 +54,19 @@ public final class VRBody {
 	/** Self-test: how many blocks a swing has started mining (and the fastest the tool's end moved, where it is). */
 	public static int swingMines;
 	public static double testTopSpeed, testRowBack;
+	public static int testWantFrames;
+	public static float testMaxEnergy;
+	/** Self-test: no walking by arm swings (the pretend hands jump around, which real hands don't). */
+	public static boolean testNoArmWalk;
+	public static String testWhy = "";
 	public static Vec3d testLastTip;
 
 	// arm moves: walking/running, swimming, rowing, climbing
 	private static float armEnergy;
+	private static boolean armWalking, armSprinting;
+	private static final int[] lastSign = new int[2];
+	private static final long[] turns = new long[6];
+	private static int turnAt;
 	static boolean sprint, jump, sneak;
 	private static double wantX, wantZ, wantAmount;
 	private static final long[] rowUntil = new long[2];
@@ -87,6 +96,7 @@ public final class VRBody {
 		hasTip = false;
 		mineTarget = null;
 		armEnergy = 0;
+		armWalking = armSprinting = false;
 		sprint = jump = sneak = false;
 		wantAmount = 0;
 		bowDrawing = false;
@@ -137,6 +147,7 @@ public final class VRBody {
 		sprint = jump = sneak = false;
 		wantAmount = 0;
 		armEnergy = 0;
+		armWalking = armSprinting = false;
 		bowDrawing = false;
 		throwReady = false;
 		grabbingLadder = false;
@@ -224,7 +235,7 @@ public final class VRBody {
 
 	/** True while your arms swing to walk or run. */
 	static boolean running() {
-		return armEnergy > 0.35F;
+		return armWalking || armEnergy > 0.35F;
 	}
 
 	// ---------------- walking, running, swimming, rowing and climbing with your arms ----------------
@@ -234,6 +245,7 @@ public final class VRBody {
 		wantAmount = 0;
 		if (!VRModule.armMoves() || !had[0] || !had[1]) {
 			armEnergy = 0;
+		armWalking = armSprinting = false;
 			grabbingLadder = false;
 			return;
 		}
@@ -253,6 +265,7 @@ public final class VRBody {
 				}
 			}
 			armEnergy = 0;
+		armWalking = armSprinting = false;
 			return;
 		}
 
@@ -272,6 +285,7 @@ public final class VRBody {
 				sneak = true; // (hanging on: you don't slide down)
 			}
 			armEnergy = 0;
+		armWalking = armSprinting = false;
 			return;
 		}
 
@@ -300,23 +314,48 @@ public final class VRBody {
 				jump = swimUp;
 			}
 			armEnergy = 0;
+		armWalking = armSprinting = false;
 			return;
 		}
 
 		// on land: swinging both arms up and down (one up while the other goes down), like running
 		double a = vel[0][1], b = vel[1][1];
+		// (a real swing goes up and down: count each hand turning around; one quick reach isn't running)
+		for (int h = 0; h < 2; h++) {
+			double v = vel[h][1];
+			int sign = v > 0.3D * s ? 1 : v < -0.3D * s ? -1 : 0;
+			if (sign != 0 && lastSign[h] != 0 && sign != lastSign[h]) {
+				turns[turnAt++ % turns.length] = t;
+			}
+			if (sign != 0) {
+				lastSign[h] = sign;
+			}
+		}
+		int recent = 0;
+		for (long when : turns) {
+			if (t - when < 1200L) {
+				recent++;
+			}
+		}
 		double energy = 0;
-		if (a * b < 0 && Math.min(Math.abs(a), Math.abs(b)) > 0.3D * s) {
+		if (recent >= 2 && a * b < 0 && Math.min(Math.abs(a), Math.abs(b)) > 0.3D * s
+				&& Math.max(Math.abs(a), Math.abs(b)) < 4.5D * s) {
 			energy = (Math.abs(a) + Math.abs(b)) * 0.5D / s;
 		}
-		float k = energy > armEnergy ? Math.min(1.0F, dt * 8.0F) : Math.min(1.0F, dt * 2.5F);
+		// (it takes a few swings to get going, so reaching for something with one hand doesn't walk you)
+		float k = energy > armEnergy ? Math.min(1.0F, dt * 3.0F) : Math.min(1.0F, dt * 2.5F);
 		armEnergy += (float) ((energy - armEnergy) * k);
-		if (mining() || bowDrawing || p.isElytraFlying() || p.isRiding()) {
+		if (mining() || bowDrawing || p.isElytraFlying() || p.isRiding() || testNoArmWalk) {
 			armEnergy = 0;
+		armWalking = armSprinting = false;
 		}
-		if (armEnergy > 0.45F) {
-			double amount = Math.min(1.0D, (armEnergy - 0.2D) / 0.6D);
-			sprint = armEnergy > 1.25F && p.getFoodStats().getFoodLevel() > 6;
+		testMaxEnergy = Math.max(testMaxEnergy, armEnergy);
+		// (walking starts at a steady swing and keeps going through each swing's slow moment; faster swings sprint)
+		armWalking = armEnergy > (armWalking ? 0.3F : 0.45F);
+		armSprinting = armWalking && armEnergy > (armSprinting ? 0.75F : 1.0F) && p.getFoodStats().getFoodLevel() > 6;
+		if (armWalking) {
+			double amount = Math.min(1.0D, (armEnergy - 0.15D) / 0.5D);
+			sprint = armSprinting;
 			want(fx, fz, sprint ? 1.0D : amount);
 		}
 	}
@@ -336,6 +375,8 @@ public final class VRBody {
 	}
 
 	private static void want(double x, double z, double amount) {
+		testWantFrames++;
+		testWhy = "energy " + armEnergy + " ladder " + grabbingLadder;
 		wantX = x;
 		wantZ = z;
 		wantAmount = amount;

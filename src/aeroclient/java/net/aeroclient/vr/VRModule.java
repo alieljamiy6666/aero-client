@@ -59,6 +59,12 @@ public class VRModule extends Module {
 					+ "arms, and hold the grip on a ladder to hang on (pull down to climb).", true));
 	private final BooleanSetting bow = add(new BooleanSetting("Two-Hand Bow",
 			"Hold a bow, pull its string back with your other hand's trigger, and let go to shoot.", true));
+	private final BooleanSetting handUse = add(new BooleanSetting("Use Things With Your Hands",
+			"Push doors and gates open, flip levers, eat and drink at your mouth, put armor on where it goes, dip a bucket, "
+					+ "feed and pet animals, and reach over your shoulder for your backpack (squeeze the grip there).", true));
+	private final BooleanSetting handContainers = add(new BooleanSetting("Chests and Tables in the World",
+			"Chests, crafting tables, furnaces and enchanting tables open right there in the world: lift a chest's lid or "
+					+ "touch a table and pull the trigger; then touch or point at a slot and pull the trigger.", true));
 	private final BooleanSetting throwing = add(new BooleanSetting("Throwing",
 			"Hold the grip and throw to throw snowballs, eggs, ender pearls and potions (tools and weapons fly out of your "
 					+ "hand). Flick a fishing rod to cast it, and yank it to reel in.", true));
@@ -141,20 +147,19 @@ public class VRModule extends Module {
 		return instance == null || instance.bow.isOn();
 	}
 
-	// (ImmersiveMC-style hands and chests in the world come in 4.6.0, once they're tested: off until then)
 	private static boolean immersiveTest;
 
-	/** Self-test: turns the 4.6.0 hand features on. */
+	/** Self-test: turns the hand features on even if their settings are off. */
 	public static void testImmersive(boolean on) {
 		immersiveTest = on;
 	}
 
 	static boolean handUse() {
-		return immersiveTest;
+		return immersiveTest || instance == null || instance.handUse.isOn();
 	}
 
 	static boolean handContainers() {
-		return immersiveTest;
+		return immersiveTest || instance == null || instance.handContainers.isOn();
 	}
 
 	static boolean throwing() {

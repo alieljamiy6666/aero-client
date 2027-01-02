@@ -2,6 +2,17 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.6.0 | VR: use things with your hands, like ImmersiveMC
++ VR: push doors and gates open, flip levers and press buttons by touching them
++ VR: lift a chest's lid and its items float over it: touch one and pull the trigger
++ VR: crafting tables, furnaces and enchanting tables open right there in the world
++ VR: eat and drink by bringing food to your mouth
++ VR: put armor on by holding it where it goes
++ VR: dip a bucket into water to scoop it
++ VR: feed animals by holding their food to them, and pet them (hearts)
++ VR: reach over your shoulder for your backpack
+* VR: arm-swing walking needs a real swing, and sprinting starts at a running swing
+
 # 4.5.0 | VR: use your body, like Vivecraft
 + VR: swing your tool or fist into a block to mine it (wood, stone, grass)
 + VR: swing your arms like running to walk, faster to sprint

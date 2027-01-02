@@ -152,6 +152,13 @@ public final class VR {
 		return new double[] { f[0] + o[0], f[1] + o[1], f[2] + o[2] };
 	}
 
+	/** Self-test: where the front of the pointing controller is in the world. */
+	public static double[] testFrontWorld() {
+		double[] f = new double[3], o = testHandFront();
+		feet(Minecraft.getMinecraft(), 1.0F, f);
+		return new double[] { f[0] + o[0], f[1] + o[1], f[2] + o[2] };
+	}
+
 	/** Self-test: where your head is in the world. */
 	public static double[] testHead() {
 		double[] f = new double[3], o = new double[3];

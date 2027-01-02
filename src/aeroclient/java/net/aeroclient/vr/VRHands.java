@@ -64,6 +64,7 @@ public final class VRHands {
 	private static final Map<BlockPos, Long> blockCooldown = new HashMap<>();
 	private static final Map<Integer, Long> entityCooldown = new HashMap<>();
 	private static long armorAt, bucketAt, backpackAt;
+	private static final boolean[] touching = new boolean[2];
 	private static final long[] eatRetryAt = new long[2];
 	private static float lastWorldYaw = Float.NaN;
 	/** The hand eating or drinking right now (-1 none): the use key is held quietly while it's at your mouth. */
@@ -73,6 +74,7 @@ public final class VRHands {
 	static long openedAt;
 	/** Self-test: what happened last with an animal. */
 	public static String testInfo = "";
+	public static double testMaxUp;
 	/** Self-test: how many times each thing happened. */
 	public static int doorsUsed, opened, eats, armorOn, scoops, feeds, pets, backpacks;
 
@@ -131,6 +133,7 @@ public final class VRHands {
 		VR.directionAt(VR.HEAD + 3, 0, 0, -1, look);
 		eat(mc, p, m, head, look, t);
 		for (int h = 0; h < 2; h++) {
+			touching[h] = false;
 			if (!had[h]) {
 				continue;
 			}
@@ -193,19 +196,24 @@ public final class VRHands {
 		if (!box.isVecInside(at)) {
 			return;
 		}
+		touching[h] = true; // (this hand's trigger opens it: no attack on it)
 		Long until = blockCooldown.get(bp);
 		if (until != null && t < until) {
 			return;
+		}
+		if (container) {
+			testMaxUp = Math.max(testMaxUp, vel[h][1]);
 		}
 		boolean go;
 		if (push) {
 			go = speed(h) > 0.4D; // (a push, not a hand resting there)
 		} else if (b instanceof BlockChest || b instanceof BlockEnderChest || b instanceof BlockShulkerBox) {
-			go = vel[h][1] / VR.scale > 0.5D || triggerPressed; // (lift the lid, or pull the trigger at it)
+			go = vel[h][1] / VR.scale > 0.4D || triggerPressed; // (lift the lid, or pull the trigger at it)
 		} else {
 			go = triggerPressed;
 		}
 		if (!go || !reachable(mc, bp, at)) {
+			testInfo = "touched " + b + " go " + go + " reachable " + reachable(mc, bp, at) + " up " + vel[h][1];
 			return;
 		}
 		blockCooldown.put(copy(bp), t + 700L);
@@ -218,6 +226,7 @@ public final class VRHands {
 			openedAt = t;
 		}
 		EnumActionResult r = mc.playerController.processRightClickBlock(p, mc.world, bp, side, at, hand(h, m));
+		testInfo = "used " + b + ": " + r;
 		if (r == EnumActionResult.SUCCESS) {
 			p.swingArm(hand(h, m));
 			VRInput.buzz(h, 0.5F, 30);
@@ -374,15 +383,14 @@ public final class VRHands {
 			if (food) {
 				entityCooldown.put(e.getEntityId(), t + 1000L);
 				faceAt(mc, new Vec3d(e.posX, e.posY + e.height * 0.5D, e.posZ));
-				EnumActionResult r = mc.playerController.interactWithEntity(p, e, hand(h, m));
-				testInfo = "fed " + e + " with " + s + ": " + r;
-				if (r == EnumActionResult.SUCCESS) {
-					feeds++;
-					p.swingArm(hand(h, m));
-					VRInput.buzz(h, 0.5F, 40);
-				}
+				// (like right-clicking it: the server feeds it; the game here often says "pass" for animals)
+				mc.playerController.interactWithEntity(p, e, hand(h, m));
+				feeds++;
+				p.swingArm(hand(h, m));
+				VRInput.buzz(h, 0.5F, 40);
 				return;
 			}
+			testInfo = "animal " + e.getName() + " empty hand " + s.func_190926_b() + " speed " + speed(h);
 			if (s.func_190926_b() && (e instanceof EntityAnimal || e instanceof EntityTameable) && speed(h) > 0.25D) {
 				entityCooldown.put(e.getEntityId(), t + 600L); // petting: hearts, only for you
 				for (int i = 0; i < 3; i++) {
@@ -410,6 +418,7 @@ public final class VRHands {
 			}
 			double dx = pos[h][0] - head[0], dy = pos[h][1] - head[1], dz = pos[h][2] - head[2];
 			double behind = -(dx * fx + dz * fz), side = Math.abs(dx * fz - dz * fx);
+			testInfo = "grip at shoulder? up " + dy + " behind " + behind + " side " + side;
 			if (dy > -0.35D * VR.scale && dy < 0.25D * VR.scale && behind > 0.0D && behind < 0.4D * VR.scale
 					&& side < 0.45D * VR.scale) { // (over your shoulder, behind your head)
 				backpackAt = t + 500L;
@@ -421,8 +430,8 @@ public final class VRHands {
 		}
 	}
 
-	/** True while a hand is touching something it would use (so its trigger isn't an attack). */
-	static boolean busy() {
-		return eatingHand >= 0;
+	/** True while this hand is in a door, lever, chest or table it uses by touch (its trigger opens, not attacks). */
+	static boolean touching(int h) {
+		return touching[h] && VRModule.handUse();
 	}
 }

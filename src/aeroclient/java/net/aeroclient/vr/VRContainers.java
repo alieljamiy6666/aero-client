@@ -97,6 +97,7 @@ public final class VRContainers {
 	/** Self-test: how many panel actions there were, and the last one. */
 	public static int actions;
 	public static String lastAction = "";
+	public static String testLog = "";
 
 	private VRContainers() {
 	}
@@ -133,8 +134,10 @@ public final class VRContainers {
 		}
 		if (bp == null || !matches(mc.world.getBlockState(bp).getBlock(), t)
 				|| mc.player.getDistanceSq(bp.getX() + 0.5D, bp.getY() + 0.5D, bp.getZ() + 0.5D) > 49.0D) {
+			testLog = "not taken: " + s.getClass().getSimpleName() + " at " + bp;
 			return false;
 		}
+		testLog = "taken: " + s.getClass().getSimpleName() + " at " + bp;
 		mc.player.openContainer = c; // (what the screen would have done; the game then sets its window id)
 		container = c;
 		type = t;
@@ -271,6 +274,8 @@ public final class VRContainers {
 		if (container != null && (p.openContainer != container || at == null
 				|| p.getDistanceSq(at.getX() + 0.5D, at.getY() + 0.5D, at.getZ() + 0.5D) > 30.0D
 				|| !matches(mc.world.getBlockState(at).getBlock(), type))) {
+			testLog += "; closed: open " + (p.openContainer == container) + " at " + at + " block "
+					+ (at == null ? "-" : mc.world.getBlockState(at).getBlock().toString());
 			close(mc, p.openContainer == container); // (the server closed it, you walked away, or it's gone)
 		}
 		double[] feet = new double[3];

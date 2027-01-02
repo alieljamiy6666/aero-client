@@ -13,6 +13,37 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.6.0] - 2027-01-02
+
+VR: use things with your hands, like ImmersiveMC (all our own code).
+
+### Added
+- VR: push doors, trapdoors and gates open, flip levers and press buttons by
+  touching them.
+- VR: chests open in the world: lift the lid with your hand, and the items float
+  over the chest. Touch (or point at) an item and pull the trigger to take it;
+  an empty slot takes what's in your hand.
+- VR: crafting tables show their 3x3 grid on top (one item at a time from your
+  hand), furnaces their slots on the front, and enchanting tables their three
+  choices above the book. Touch the table and pull the trigger to open it; the X
+  or walking away closes it. Menus from servers that look like chests still open
+  as screens.
+- VR: eat and drink by holding food, a potion or milk to your mouth.
+- VR: put armor on by holding it where it goes (a helmet to your head).
+- VR: dip an empty bucket into water or lava to scoop it.
+- VR: hold an animal's food to it to feed it, and stroke animals to pet them
+  (hearts, only for you).
+- VR: reach over your shoulder and squeeze the grip for your backpack: your
+  inventory and 2x2 crafting float above your other hand; touch an item to take
+  it into your hand.
+- VR settings: Use Things With Your Hands, Chests and Tables in the World.
+
+### Changed
+- VR: walking by swinging your arms needs a real back-and-forth swing (a quick
+  reach with one hand doesn't walk you), and sprinting starts at a running swing.
+- VR: swinging into a door, chest or table doesn't break it (the trigger still
+  does).
+
 ## [4.5.0] - 2027-01-01
 
 VR: your body does things, like Vivecraft, VR Swing Sprint and VR throwing (all

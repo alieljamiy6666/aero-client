@@ -456,7 +456,8 @@ final class VRTest {
 			double dx = mc.player.posX - x0, dz = mc.player.posZ - z0;
 			double fx = -Math.sin(Math.toRadians(yaw0)), fz = Math.cos(Math.toRadians(yaw0));
 			double along = dx * fx + dz * fz;
-			log("vr arm-swing ran " + along + " forward, sprinting " + mc.player.isSprinting());
+			log("vr arm-swing ran " + along + " forward, sprinting " + mc.player.isSprinting() + ", strongest swing "
+					+ net.aeroclient.vr.VRBody.testMaxEnergy);
 			expect("swinging your arms runs forward", along > 2.5D);
 			expect("fast swings sprint", mc.player.isSprinting());
 			stopMotion();

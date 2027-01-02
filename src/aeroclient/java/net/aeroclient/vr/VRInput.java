@@ -286,8 +286,9 @@ public final class VRInput {
 		VRHands.frame(mc, pt, m, o, trigPressed, gripPressed); // (doors, eating, armor, buckets, animals, the backpack)
 		boolean tap = VRBody.takeTapUse();
 		attack = hold(mc.gameSettings.keyBindAttack, attack, (held[m][TRIGGER] && !VRBody.triggerForBow(m)
-				&& !VRContainers.onPanel(m)) || VRBody.mining());
-		use = hold(mc.gameSettings.keyBindUseItem, use, (held[o][TRIGGER] && !VRBody.triggerForBow(o) && !VRContainers.onPanel(o))
+				&& !VRContainers.onPanel(m) && !VRHands.touching(m)) || VRBody.mining());
+		use = hold(mc.gameSettings.keyBindUseItem, use, (held[o][TRIGGER] && !VRBody.triggerForBow(o) && !VRContainers.onPanel(o)
+				&& !VRHands.touching(o))
 				|| (held[m][SQUEEZE] && !VRBody.grabbing() && !VRBody.gripForThrow()) || VRBody.bowDrawing || tap);
 		jump = hold(mc.gameSettings.keyBindJump, jump, held[m][BUTTON_A] || VRBody.jump);
 		sneak = hold(mc.gameSettings.keyBindSneak, sneak, held[m][BUTTON_B] || VRBody.sneak);

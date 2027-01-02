@@ -38,7 +38,9 @@ final class VRHandsTest {
 	}
 
 	private static void expect(String what, boolean ok) {
-		log("vr hands check: " + what + " = " + (ok ? "yes" : "NO"));
+		log("vr hands check: " + what + " = " + (ok ? "yes" : "NO") + String.format(java.util.Locale.ROOT, " (you at z %.2f)", mc.player.posZ)
+				+ " arm moves " + net.aeroclient.vr.VRBody.testWantFrames + " " + net.aeroclient.vr.VRBody.testWhy + " stick "
+				+ mc.player.movementInput.field_192832_b);
 		if (!ok) {
 			problem(what);
 		}
@@ -73,7 +75,7 @@ final class VRHandsTest {
 	 * (along `from`, a world direction) to it in a fifth of a second, then it stays there.
 	 */
 	private static void reach(int h, double[] target, double[] from, double back, boolean front) {
-		double[] g = front ? VR.testHandFront() : VR.testGrip(h);
+		double[] g = front ? VR.testFrontWorld() : VR.testGrip(h);
 		float ox = AeroExtras.testHandX[h], oy = AeroExtras.testHandY[h], oz = AeroExtras.testHandZ[h];
 		double[] end = { target[0] - g[0], target[1] - g[1], target[2] - g[2] };
 		double[] start = { end[0] - from[0] * back, end[1] - from[1] * back, end[2] - from[2] * back };
@@ -92,6 +94,12 @@ final class VRHandsTest {
 	}
 
 	private static final double[] FORWARD = { 0, 0, 1 }, UP = { 0, 1, 0 };
+
+	private static void where() {
+		double[] head = VR.testHead();
+		log(String.format(java.util.Locale.ROOT, "vr hands: you at %.2f %.2f %.2f yaw %.1f, head %.2f %.2f %.2f, world yaw %.1f, start %d %d %d",
+				mc.player.posX, mc.player.posY, mc.player.posZ, mc.player.rotationYaw, head[0], head[1], head[2], VR.testWorldYaw(), bx, by, bz));
+	}
 
 	/** Touches a slot of the open panel with the right hand and pulls the trigger. */
 	private static void tapCell(boolean backpack, int index, int kind) {
@@ -124,6 +132,7 @@ final class VRHandsTest {
 			mc.player.rotationYaw = mc.player.prevRotationYaw = 0.0F; // (facing south: "ahead" is +Z)
 			mc.ingameGUI.getChatGUI().clearChatMessages(true);
 			VRModule.testImmersive(true);
+			net.aeroclient.vr.VRBody.testNoArmWalk = true;
 		});
 		pause(30);
 		then(() -> {
@@ -263,6 +272,9 @@ final class VRHandsTest {
 		});
 		pause(6);
 		then(() -> {
+			give(4, ItemStack.field_190927_a);
+			mc.player.inventory.currentItem = 4;
+			log("vr hands: petting with " + mc.player.getHeldItemMainhand() + " / " + mc.player.getHeldItemOffhand());
 			int pets0 = VRHands.pets;
 			motionStart = System.nanoTime();
 			double[] g = VR.testGrip(1);
@@ -278,6 +290,7 @@ final class VRHandsTest {
 		});
 		pause(30);
 		then(() -> {
+			log("vr hands: " + VRHands.testInfo);
 			expect("stroking the cow pets it (hearts)", VRHands.pets > count0);
 			log("SHOW VR petting");
 		});
@@ -329,6 +342,7 @@ final class VRHandsTest {
 		then(() -> AeroExtras.testGrip[1] = 0.0F);
 		pause(4);
 		then(() -> {
+			log("vr hands: " + VRHands.testInfo);
 			expect("and again closes it", !VRContainers.testBackpackShown());
 			rest();
 		});
@@ -341,9 +355,12 @@ final class VRHandsTest {
 			mc.player.sendChatMessage("/setblock " + bx + " " + by + " " + (bz + 2) + " chest 2 replace {Items:[{Slot:0b,id:\"minecraft:gold_ingot\",Count:5b}]}");
 		});
 		pause(14);
-		then(() -> reach(1, center(bx, by, bz + 2, 0.75D), UP, 0.35D, false)); // (lift the lid)
+		then(() -> reach(1, center(bx, by, bz + 2, 0.45D), FORWARD, 0.3D, false)); // (your hand at the lid)
+		pause(16);
+		then(() -> reach(1, center(bx, by, bz + 2, 1.05D), UP, 0.6D, false)); // (lift it)
 		pause(20);
 		then(() -> {
+			log("vr hands: " + VRHands.testInfo + ", fastest up in a chest " + VRHands.testMaxUp);
 			double[] g = VR.testGrip(1);
 			log("vr hands: opened " + VRHands.opened + ", open in the world " + VRContainers.testOpenType() + ", hand " + g[0] + " "
 					+ g[1] + " " + g[2] + ", chest at " + bx + " " + by + " " + (bz + 2) + " " + mc.world.getBlockState(new BlockPos(bx, by, bz + 2)));
@@ -352,7 +369,7 @@ final class VRHandsTest {
 			AeroExtras.testHeadPitch = -30.0F;
 		});
 		pause(14);
-		then(() -> log("SHOW VR chest"));
+		then(() -> { where(); log("SHOW VR chest"); });
 		pause(10);
 		tapCell(false, 0, VRContainers.TEST_SLOT);
 		pause(6);
@@ -386,6 +403,8 @@ final class VRHandsTest {
 		then(() -> AeroExtras.testTrigger[1] = 0.0F);
 		pause(16);
 		then(() -> {
+			log("vr hands: " + VRHands.testInfo + ", opened " + VRHands.opened + ", screen " + mc.currentScreen + ", containers: "
+					+ VRContainers.testLog);
 			expect("a crafting table opens in the world", VRContainers.testOpenType() == 1);
 			rest();
 			AeroExtras.testHeadPitch = -40.0F;
@@ -393,7 +412,7 @@ final class VRHandsTest {
 		pause(10);
 		tapCell(false, 2, VRContainers.TEST_SLOT); // (the top middle)
 		tapCell(false, 5, VRContainers.TEST_SLOT); // (the middle)
-		then(() -> log("SHOW VR crafting table"));
+		then(() -> { where(); log("SHOW VR crafting table"); });
 		pause(10);
 		tapCell(false, 0, VRContainers.TEST_RESULT);
 		then(() -> {
@@ -456,6 +475,7 @@ final class VRHandsTest {
 		// ---------------- done ----------------
 		then(() -> {
 			VRModule.testImmersive(false);
+			net.aeroclient.vr.VRBody.testNoArmWalk = false;
 			AeroExtras.vrExit();
 		});
 		until("VR to end", () -> !VR.on(), 60);
