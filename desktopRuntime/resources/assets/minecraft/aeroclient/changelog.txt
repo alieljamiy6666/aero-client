@@ -11,7 +11,7 @@
 + VR: flick a fishing rod to cast it
 + VR: your HUD mods (FPS, CPS, TPS...) on a watch on your sword hand
 + VR: a Chat button in the pause menu
-* VR: the hotbar lies flat on your arm, at your arm's angle (and your arms are always there)
+* VR: the hotbar lies flat and straight on top of your arm (and your arms are always there)
 * Quest app: the 3D launcher first, then Aero Client's logo while the game loads
 x VR: the right stick scrolls the hotbar again
 x Better Grass: mining grass no longer shows door or random textures

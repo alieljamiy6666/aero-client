@@ -71,6 +71,8 @@ public final class VRHands {
 	/** Where the last thing you opened by hand is, and when (so the world version of its screen knows where to go). */
 	static BlockPos openedPos;
 	static long openedAt;
+	/** Self-test: what happened last with an animal. */
+	public static String testInfo = "";
 	/** Self-test: how many times each thing happened. */
 	public static int doorsUsed, opened, eats, armorOn, scoops, feeds, pets, backpacks;
 
@@ -165,6 +167,14 @@ public final class VRHands {
 	}
 
 	// ---------------- doors, trapdoors, gates, levers, buttons, and opening containers ----------------
+
+	/** True for blocks your hand uses by touching them (so swinging into them doesn't break them). */
+	static boolean usesByHand(Block b) {
+		return VRModule.handUse() && (b instanceof BlockDoor || b instanceof BlockTrapDoor || b instanceof BlockFenceGate
+				|| b instanceof BlockLever || b instanceof BlockButton || b instanceof BlockChest || b instanceof BlockEnderChest
+				|| b instanceof BlockShulkerBox || b instanceof BlockWorkbench || b instanceof BlockFurnace
+				|| b instanceof BlockEnchantmentTable);
+	}
 
 	private static void touchBlocks(Minecraft mc, EntityPlayerSP p, int h, int m, boolean triggerPressed, long t) {
 		Vec3d at = new Vec3d(pos[h][0], pos[h][1], pos[h][2]);
@@ -365,6 +375,7 @@ public final class VRHands {
 				entityCooldown.put(e.getEntityId(), t + 1000L);
 				faceAt(mc, new Vec3d(e.posX, e.posY + e.height * 0.5D, e.posZ));
 				EnumActionResult r = mc.playerController.interactWithEntity(p, e, hand(h, m));
+				testInfo = "fed " + e + " with " + s + ": " + r;
 				if (r == EnumActionResult.SUCCESS) {
 					feeds++;
 					p.swingArm(hand(h, m));

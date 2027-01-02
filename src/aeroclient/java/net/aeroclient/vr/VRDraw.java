@@ -304,9 +304,9 @@ final class VRDraw {
 	}
 
 	/**
-	 * Where the hotbar is on your other forearm (offsets from your feet): its middle, and its right, up and toward-you
-	 * directions. It lies along the arm (the same angle as the arm you see), turned around the arm to face your eyes.
-	 * False if that controller isn't tracked.
+	 * Where the hotbar is on your other forearm (offsets from your feet): its middle, and its right, up and out-of-the-arm
+	 * directions. It lies flat on the top of the arm, centered and straight along it (the same angle as the arm you
+	 * see). False if that controller isn't tracked.
 	 */
 	static boolean hotbarFrame(double[] c, double[] r, double[] u, double[] n) {
 		int h = 1 - VRInput.mainHand();
@@ -325,26 +325,10 @@ final class VRDraw {
 		for (int i = 0; i < 3; i++) {
 			mid[i] += pos[i];
 		}
-		VR.offsetAt(VR.HEAD, head);
-		double vx = head[0] - mid[0], vy = head[1] - mid[1], vz = head[2] - mid[2];
-		// lying flat on the side of the arm that faces your eyes most (usually its top), like a sticker on the arm
-		double best = -2.0D, half = ARM_TOP;
-		Minecraft mc = Minecraft.getMinecraft();
-		boolean slim = mc.player != null && "slim".equals(mc.player.getSkinType());
-		double[] face = new double[3];
-		for (int f = 0; f < 4; f++) {
-			double fx = f == 2 ? 1 : f == 3 ? -1 : 0, fy = f == 0 ? 1 : f == 1 ? -1 : 0;
-			armToGrip(fx, fy, 0, g);
-			VR.rotate(qq[0], qq[1], qq[2], qq[3], g[0], g[1], g[2], face);
-			double dot = face[0] * vx + face[1] * vy + face[2] * vz;
-			if (dot > best) {
-				best = dot;
-				n[0] = face[0];
-				n[1] = face[1];
-				n[2] = face[2];
-				half = f < 2 ? ARM_TOP : slim ? 0.0375D : 0.05D;
-			}
-		}
+		// flat on the top of the arm, centered and straight along it (the same angle as the arm)
+		armToGrip(0, 1, 0, g);
+		VR.rotate(qq[0], qq[1], qq[2], qq[3], g[0], g[1], g[2], n);
+		double half = ARM_TOP;
 		double side = h == 0 ? -1.0D : 1.0D; // (the left arm reads from elbow to hand; the right arm the other way)
 		r[0] = axis[0] * side;
 		r[1] = axis[1] * side;

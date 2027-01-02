@@ -144,6 +144,22 @@ public final class VR {
 		return VRDraw.watchAlpha;
 	}
 
+	/** Self-test: where a controller's grip is in the world. */
+	public static double[] testGrip(int h) {
+		double[] f = new double[3], o = new double[3];
+		feet(Minecraft.getMinecraft(), 1.0F, f);
+		offsetAt(HAND0 + h * HAND_STRIDE + H_GRIP, o);
+		return new double[] { f[0] + o[0], f[1] + o[1], f[2] + o[2] };
+	}
+
+	/** Self-test: where your head is in the world. */
+	public static double[] testHead() {
+		double[] f = new double[3], o = new double[3];
+		feet(Minecraft.getMinecraft(), 1.0F, f);
+		offsetAt(HEAD, o);
+		return new double[] { f[0] + o[0], f[1] + o[1], f[2] + o[2] };
+	}
+
 	public static double[] testHandFront() {
 		int c = HAND0 + VRInput.mainHand() * HAND_STRIDE;
 		double[] pos = new double[3], fwd = new double[3];

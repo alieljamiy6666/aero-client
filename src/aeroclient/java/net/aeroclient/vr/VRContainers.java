@@ -763,6 +763,12 @@ public final class VRContainers {
 		return container == null ? -1 : type;
 	}
 
+	/** Self-test: what the hands touch or point at on the panels right now. */
+	public static String testHover() {
+		return "world " + world.shown + " hovered " + world.hovered + " touching " + world.touching + ", pack " + pack.shown
+				+ " hovered " + pack.hovered + " touching " + pack.touching + ", on panel " + onPanel[0] + "/" + onPanel[1];
+	}
+
 	public static boolean testBackpackShown() {
 		return pack.shown;
 	}

@@ -195,6 +195,9 @@ public final class VRBody {
 		if (r.hitVec.distanceTo(eye) > reach || !seen(mc, eye, bp)) {
 			return; // (vanilla reach from your eyes, and nothing behind a wall)
 		}
+		if (VRHands.usesByHand(mc.world.getBlockState(bp).getBlock())) {
+			return; // (doors, levers, chests and tables: your hand uses them; the trigger still breaks them)
+		}
 		if (mineTarget == null || !mineTarget.getBlockPos().equals(bp)) {
 			mineTarget = new RayTraceResult(r.hitVec, r.sideHit, bp);
 			swingMines++;

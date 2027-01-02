@@ -378,6 +378,10 @@ public final class SelfTest {
 			VRWorldTest.plan();
 			return;
 		}
+		if ("vrhands".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=vrhands: ImmersiveMC-style hands)
+			VRHandsTest.plan();
+			return;
+		}
 		if ("vr".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=vr: VR with a pretend headset)
 			VRTest.plan();
 			return;

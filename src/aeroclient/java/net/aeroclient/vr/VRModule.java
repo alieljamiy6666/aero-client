@@ -142,12 +142,19 @@ public class VRModule extends Module {
 	}
 
 	// (ImmersiveMC-style hands and chests in the world come in 4.6.0, once they're tested: off until then)
+	private static boolean immersiveTest;
+
+	/** Self-test: turns the 4.6.0 hand features on. */
+	public static void testImmersive(boolean on) {
+		immersiveTest = on;
+	}
+
 	static boolean handUse() {
-		return false;
+		return immersiveTest;
 	}
 
 	static boolean handContainers() {
-		return false;
+		return immersiveTest;
 	}
 
 	static boolean throwing() {
