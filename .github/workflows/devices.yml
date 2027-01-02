@@ -1,0 +1,54 @@
+name: Check for glitched blocks on each device
+
+# Takes the web build of the latest successful "Build Aero Client" run and checks it in each browser engine and as
+# each kind of device (computer, Android phone, iPhone, iPad, Meta Quest VR headset): every texture loads, and no
+# picture of the game shows the purple-and-black missing texture. See tests/browser/decode.mjs and devices.mjs.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/browser/decode.mjs'
+      - 'tests/browser/devices.mjs'
+      - 'tests/browser/wall_blocks.json'
+      - '.github/workflows/devices.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  devices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Get the latest web build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch "$GITHUB_REF_NAME" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          echo "Testing the web build from run $RUN"
+          gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name aero-client-web --dir web
+          ls -la web
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install the test browsers
+        run: |
+          npm install --no-save playwright@1.63.0 pngjs@7.0.0
+          npx playwright install --with-deps chromium firefox webkit
+
+      - name: Every texture in each browser engine
+        run: node tests/browser/decode.mjs desktopRuntime/resources
+
+      - name: The game on each kind of device
+        run: |
+          (cd web && python3 -m http.server 8080 > /dev/null 2>&1 &)
+          sleep 2
+          xvfb-run -a -s "-screen 0 1920x1080x24" node tests/browser/devices.mjs http://localhost:8080/index.html
