@@ -282,10 +282,11 @@ public final class SelfTest {
 				&& !(mc.currentScreen instanceof net.lax1dude.eaglercraft.sp.gui.GuiScreenIntegratedServerStartup), 1200);
 		then(() -> {
 			log("making the world");
-			boolean caves = "vrworld".equals(System.getProperty("aero.selftest")); // (a normal world with caves)
+			String mode = System.getProperty("aero.selftest");
+			boolean caves = "vrworld".equals(mode) || "trailer".equals(mode); // (a normal world with caves)
 			WorldSettings ws = new WorldSettings(4242L, GameType.CREATIVE, false, false, caves ? WorldType.DEFAULT : WorldType.FLAT);
 			ws.enableCommands();
-			mc.launchIntegratedServer(caves ? "aeroselftestcaves" : "aeroselftest", "Aero Self Test", ws);
+			mc.launchIntegratedServer("trailer".equals(mode) ? "aerotrailer" : caves ? "aeroselftestcaves" : "aeroselftest", "Aero Self Test", ws);
 		});
 		until("the world", () -> {
 			if (mc.player != null && mc.currentScreen instanceof net.minecraft.client.gui.GuiGameOver) {
@@ -367,6 +368,10 @@ public final class SelfTest {
 		}
 		if ("v44".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=v44: Sound Physics, Item List, Ambience)
 			V44Test.plan();
+			return;
+		}
+		if ("trailer".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=trailer: clean pictures for trailers)
+			TrailerShots.plan();
 			return;
 		}
 		if ("vrworld".equals(System.getProperty("aero.selftest"))) { // (-Daero.selftest=vrworld: VR in a world with caves)
