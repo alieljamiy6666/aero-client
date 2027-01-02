@@ -59,6 +59,9 @@ public final class VR {
 	/** The hotbar, hearts, food and XP, for your wrist. */
 	static final VRBuffer wrist = new VRBuffer();
 	static boolean wristShown;
+	/** The HUD mods (FPS, CPS, TPS...) for the watch on your pointing hand's wrist. */
+	static final VRBuffer watch = new VRBuffer();
+	static boolean watchShown;
 
 	private static final float[] tmp = new float[16];
 	private static final float[] q = new float[4];
@@ -126,14 +129,14 @@ public final class VR {
 
 	/** Self-test: the middle of a hotbar slot on your wrist, and the front of your pointing hand (offsets from feet). */
 	public static double[] testWristSlot(int slot) {
-		int c = HAND0 + (1 - VRInput.mainHand()) * HAND_STRIDE;
-		float side = VRInput.mainHand() == 1 ? -1.0F : 1.0F;
+		int o = 1 - VRInput.mainHand();
+		int c = HAND0 + o * HAND_STRIDE;
 		double across = ((slot + 0.5D) * 20.0D + (VRDraw.WRIST_UNITS_W * 0.5D - 91.0D)) / VRDraw.WRIST_UNITS_W;
 		double down = 0.85D;
-		double lz = (across - 0.5D) * VRDraw.WRIST_W * side, lx = (0.5D - down) * VRDraw.WRIST_H * side;
-		double[] out = new double[3], pos = new double[3];
+		double[] out = new double[3], pos = new double[3], g = new double[3];
+		VRDraw.hotbarToGrip((across - 0.5D) * VRDraw.WRIST_W, (0.5D - down) * VRDraw.WRIST_H, g);
 		worldQuat(c + H_GRIP + 3, q);
-		rotate(q[0], q[1], q[2], q[3], lx, VRDraw.WRIST_Y, VRDraw.WRIST_Z + lz, out);
+		rotate(q[0], q[1], q[2], q[3], g[0], g[1], g[2], out);
 		offsetAt(c + H_GRIP, pos);
 		out[0] += pos[0];
 		out[1] += pos[1];
@@ -244,10 +247,35 @@ public final class VR {
 		eyes[1].destroy();
 		gui.destroy();
 		wrist.destroy();
+		watch.destroy();
+		watchShown = false;
+		net.aeroclient.hud.HudWatch.on = false;
 		VRKeyboard.buffer.destroy();
 		VRKeyboard.reset();
 		AeroClient.LOGGER.info("VR ended");
 		Toasts.info("VR is off", "You're back on the flat screen.");
+	}
+
+	/** The HUD mods, in a column from the top left, into the watch's picture. */
+	private static void drawWatch(Minecraft mc) {
+		GlStateManager.viewport(0, 0, mc.displayWidth, mc.displayHeight);
+		GlStateManager.colorMask(true, true, true, true);
+		GlStateManager.clearColor(0.0F, 0.0F, 0.0F, 0.0F);
+		GlStateManager.clear(RealOpenGLEnums.GL_COLOR_BUFFER_BIT | RealOpenGLEnums.GL_DEPTH_BUFFER_BIT);
+		GlStateManager.enableTexture2D();
+		mc.entityRenderer.setupOverlayRendering();
+		GlStateManager.alphaFunc(RealOpenGLEnums.GL_GREATER, 0.1F);
+		GlStateManager.enableOverlayFramebufferBlending();
+		try {
+			GlStateManager.enableBlend();
+			GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+			GlStateManager.disableLighting();
+			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+			net.aeroclient.hud.HudWatch.draw();
+		} finally {
+			GlStateManager.disableOverlayFramebufferBlending();
+			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		}
 	}
 
 	/** Sets your height again from where your head is now (Steve's height and seated). */
@@ -307,6 +335,11 @@ public final class VR {
 		VRPanels.frame(mc, pt);
 		VRKeyboard.frame(mc); // (the keyboard under the menu, when there's typing to do)
 
+		// the HUD mods go on the watch on your wrist (not the screen in front of you)
+		watchShown = VRModule.hudWatch() && mc.world != null && mc.player != null && !mc.gameSettings.hideGUI
+				&& !net.aeroclient.photo.PhotoMode.active() && !net.aeroclient.replay.ReplayViewer.active();
+		net.aeroclient.hud.HudWatch.on = watchShown;
+
 		// the menus and HUD (the HUD alone every other frame: it's on a screen in front of you, and that saves time)
 		boolean hudFrame = (guiFrames++ & 1) == 0;
 		if (mc.currentScreen != null || hudFrame || gui.framebuffer == null) {
@@ -327,6 +360,15 @@ public final class VR {
 			PlatformOpenGL._wglSetDefaultFramebuffer(wrist.framebuffer);
 			try {
 				mc.entityRenderer.aeroVrDrawWrist(pt);
+			} finally {
+				PlatformOpenGL._wglSetDefaultFramebuffer(null);
+			}
+		}
+		if (watchShown && (!hudFrame || watch.framebuffer == null)) { // (on the other frames: half the work each frame)
+			watch.begin(mc.displayWidth, mc.displayHeight);
+			PlatformOpenGL._wglSetDefaultFramebuffer(watch.framebuffer);
+			try {
+				drawWatch(mc);
 			} finally {
 				PlatformOpenGL._wglSetDefaultFramebuffer(null);
 			}

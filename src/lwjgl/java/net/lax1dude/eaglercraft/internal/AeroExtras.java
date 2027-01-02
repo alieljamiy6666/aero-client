@@ -664,10 +664,16 @@ public class AeroExtras {
 		return new float[] { (float) (x * Math.cos(a) + z * Math.sin(a)), y, (float) (-x * Math.sin(a) + z * Math.cos(a)) };
 	}
 
+	/** Self-test: runs before each VR frame's poses (to move the hands smoothly, like a real swing). */
+	public static Runnable testVrEachFrame;
+
 	public static boolean vrFrame(float[] d) {
 		if (!vrActive()) {
 			d[0] = 0;
 			return false;
+		}
+		if (testVrEachFrame != null) {
+			testVrEachFrame.run();
 		}
 		java.util.Arrays.fill(d, 0.0F);
 		int ew = Math.max(1, PlatformInput.getWindowWidth() / 2), eh = Math.max(1, PlatformInput.getWindowHeight());

@@ -798,6 +798,13 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		if (entity == null || this.mc.world == null) {
 			return;
 		}
+		RayTraceResult aeroSwing = net.aeroclient.vr.VRBody.swingTarget();
+		if (aeroSwing != null) { // (the block you're mining by swinging your tool into it)
+			this.mc.objectMouseOver = aeroSwing;
+			this.mc.pointedEntity = null;
+			this.pointedEntity = null;
+			return;
+		}
 		double[] o = new double[3], dir = new double[3];
 		if (!net.aeroclient.vr.VR.aim(this.mc, partialTicks, o, dir)) {
 			return;

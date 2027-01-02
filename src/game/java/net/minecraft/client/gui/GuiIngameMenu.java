@@ -95,6 +95,9 @@ public class GuiIngameMenu extends GuiScreen {
 			if (!net.aeroclient.vr.VR.appMode()) { // (the Quest app is VR only: press the Meta button to quit it)
 				this.buttonList.add(new GuiButton(315, 234, this.height - 26, 60, 20, net.aeroclient.vr.VR.on() ? "Exit VR" : "VR"));
 			}
+			if (net.aeroclient.vr.VR.on()) { // (in VR: type in chat with the floating keyboard)
+				this.buttonList.add(new GuiButton(316, net.aeroclient.vr.VR.appMode() ? 234 : 298, this.height - 26, 50, 20, "Chat"));
+			}
 		}
 	}
 
@@ -120,6 +123,10 @@ public class GuiIngameMenu extends GuiScreen {
 			} else {
 				net.aeroclient.vr.VR.askToEnter();
 			}
+			return;
+		}
+		if (button.id == 316) { // Aero Client: VR, chat
+			this.mc.displayGuiScreen(new GuiChat());
 			return;
 		}
 		if (button.id == 314) { // Aero Client: Photo Mode (for keyboards without an easy F6, like Chromebooks)

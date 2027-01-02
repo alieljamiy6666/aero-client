@@ -143,4 +143,9 @@ public class BossBarModule extends HudModule {
 			}
 		}
 	}
+
+	@Override
+	public boolean onVrWatch() {
+		return false; // (VR: it stays in front of you, with the chat)
+	}
 }

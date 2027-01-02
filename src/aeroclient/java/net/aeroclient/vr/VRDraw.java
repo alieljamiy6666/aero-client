@@ -57,6 +57,11 @@ final class VRDraw {
 			GlStateManager.pushMatrix();
 			GlStateManager.translate((float) pos[0], (float) pos[1], (float) pos[2]);
 			VR.worldQuat(c + VR.H_GRIP + 3, q);
+			int bowHand = VRBody.bowHand();
+			boolean stringHand = bowHand >= 0 && h == 1 - bowHand;
+			if (h == bowHand || stringHand) {
+				facing(VRBody.bowDirection(), q); // (drawing the bow: the bow and the arrow point where it'll fly)
+			}
 			VR.quatMatrix(q[0], q[1], q[2], q[3], m);
 			GlStateManager.multMatrix(m);
 			boolean isMain = h == main;
@@ -66,7 +71,7 @@ final class VRDraw {
 				float swing = MathHelper.sin(MathHelper.sqrt(p.getSwingProgress(pt)) * (float) Math.PI);
 				GlStateManager.rotate(-swing * 35.0F, 1.0F, 0.0F, 0.0F);
 			}
-			ItemStack stack = p.getHeldItem(hand);
+			ItemStack stack = stringHand ? ARROW : p.getHeldItem(hand);
 			boolean right = h == 1;
 			if (!stack.func_190926_b()) {
 				GlStateManager.translate(0.0F, -0.07F, 0.04F); // (the handle in your fist)
@@ -80,6 +85,18 @@ final class VRDraw {
 		}
 		GlStateManager.disableRescaleNormal();
 		RenderHelper.disableStandardItemLighting();
+	}
+
+	private static final ItemStack ARROW = new ItemStack(net.minecraft.init.Items.ARROW);
+
+	/** A rotation (world quaternion) that points forward (-Z) along this direction, level (no roll). */
+	static void facing(double[] dir, float[] out) {
+		double yaw = Math.atan2(-dir[0], -dir[2]), pitch = Math.atan2(dir[1], Math.sqrt(dir[0] * dir[0] + dir[2] * dir[2]));
+		double cy = Math.cos(yaw * 0.5D), sy = Math.sin(yaw * 0.5D), cp = Math.cos(pitch * 0.5D), sp = Math.sin(pitch * 0.5D);
+		out[0] = (float) (cy * sp);
+		out[1] = (float) (sy * cp);
+		out[2] = (float) (-sy * sp);
+		out[3] = (float) (cy * cp);
 	}
 
 	/** Your forearm (skin and sleeve), reaching back and down from your hand toward your elbow. */
@@ -137,6 +154,9 @@ final class VRDraw {
 		}
 		if (world && VR.wristShown && VR.wrist.framebuffer != null) {
 			wrist(mc);
+		}
+		if (world && VR.watchShown && VR.watch.framebuffer != null && net.aeroclient.hud.HudWatch.count > 0) {
+			watch(mc);
 		}
 		pointer(mc, pt, world);
 		GlStateManager.depthMask(true);
@@ -225,16 +245,117 @@ final class VRDraw {
 		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 	}
 
-	// the hotbar on your wrist: where it sits on the other hand's forearm (controller space), and how big it is
-	static final float WRIST_W = 0.30F, WRIST_UNITS_W = 244.0F, WRIST_UNITS_H = 72.0F;
-	static final float WRIST_H = WRIST_W * WRIST_UNITS_H / WRIST_UNITS_W;
-	static final float WRIST_Y = 0.045F, WRIST_Z = 0.10F;
+	// your forearm, in a controller's space: the arm model runs from the controller back to the elbow (+Z), tilted down
+	static final float ARM_TILT = 25.0F, ARM_TOP = 0.05F, ARM_LEN = 0.30F;
+	private static final double TILT_C = Math.cos(Math.toRadians(ARM_TILT)), TILT_S = Math.sin(Math.toRadians(ARM_TILT));
 
-	/** The hotbar, hearts, food and XP lying along your other forearm, like a watch (look at your wrist). */
+	// the hotbar above your other hand (like QuestCraft): a flat panel over the controller, reading left to right
+	// across your hand, tilted up to face you. Panel space: across (meters, right is +), up (toward the far edge)
+	static final float WRIST_W = 0.28F, WRIST_UNITS_W = 244.0F, WRIST_UNITS_H = 72.0F;
+	static final float WRIST_H = WRIST_W * WRIST_UNITS_H / WRIST_UNITS_W;
+	static final float HOTBAR_TILT = 50.0F;
+	private static final double HB_Y = 0.075D, HB_Z = 0.01D;
+	private static final double HB_S = Math.sin(Math.toRadians(HOTBAR_TILT)), HB_C = Math.cos(Math.toRadians(HOTBAR_TILT));
+
+	/** A point on the hotbar panel (across, up; meters from its middle) in the controller's space. */
+	static void hotbarToGrip(double across, double up, double out[]) {
+		out[0] = across;
+		out[1] = HB_Y + up * HB_S;
+		out[2] = HB_Z - up * HB_C;
+	}
+
+	/** A point in the controller's space on the hotbar panel: {across, up, distance in front of it}. */
+	static void gripToHotbar(double x, double y, double z, double[] out) {
+		double dy = y - HB_Y, dz = z - HB_Z;
+		out[0] = x;
+		out[1] = dy * HB_S - dz * HB_C;
+		out[2] = dy * HB_C + dz * HB_S;
+	}
+
+	/** Across the arm: the middle of the arm model (a little off the controller's middle; thinner for slim skins). */
+	static double armMiddle(int h) {
+		Minecraft mc = Minecraft.getMinecraft();
+		boolean slim = mc.player != null && "slim".equals(mc.player.getSkinType());
+		double off = slim ? 0.0125D : 0.025D;
+		return h == 1 ? -off : off;
+	}
+
+	/** A point in arm space (across, up, along toward the elbow), in the controller's space. */
+	static void armToGrip(double x, double y, double z, double[] out) {
+		out[0] = x;
+		out[1] = y * TILT_C - z * TILT_S;
+		out[2] = y * TILT_S + z * TILT_C;
+	}
+
+	/** A point in the controller's space, in arm space. */
+	static void gripToArm(double x, double y, double z, double[] out) {
+		out[0] = x;
+		out[1] = y * TILT_C + z * TILT_S;
+		out[2] = -y * TILT_S + z * TILT_C;
+	}
+
+	/** The hotbar, hearts, food and XP above your other hand, facing you (like QuestCraft). No box behind it. */
 	private static void wrist(Minecraft mc) {
 		int h = 1 - VRInput.mainHand();
 		int c = VR.HAND0 + h * VR.HAND_STRIDE;
-		if (VR.d[c] < 0.5F) {
+		if (VR.d[c] < 0.5F || VR.wrist.color < 0) {
+			return;
+		}
+		int sw = mc.scaledResolution.getScaledWidth(), sh = mc.scaledResolution.getScaledHeight();
+		double u0 = (sw * 0.5D - WRIST_UNITS_W * 0.5D) / sw, u1 = (sw * 0.5D + WRIST_UNITS_W * 0.5D) / sw;
+		double v0 = 0.0D, v1 = WRIST_UNITS_H / sh, hw = WRIST_W * 0.5D, hh = WRIST_H * 0.5D;
+		double[] pos = new double[3], a = new double[3], b = new double[3], cc = new double[3], dd = new double[3];
+		VR.offsetAt(c + VR.H_GRIP, pos);
+		GlStateManager.pushMatrix();
+		GlStateManager.translate((float) pos[0], (float) pos[1], (float) pos[2]);
+		VR.worldQuat(c + VR.H_GRIP + 3, q);
+		VR.quatMatrix(q[0], q[1], q[2], q[3], m);
+		GlStateManager.multMatrix(m);
+		hotbarToGrip(-hw, hh, a);
+		hotbarToGrip(-hw, -hh, b);
+		hotbarToGrip(hw, -hh, cc);
+		hotbarToGrip(hw, hh, dd);
+		Tessellator t = Tessellator.getInstance();
+		WorldRenderer w = t.getWorldRenderer();
+		GlStateManager.disableCull();
+		GlStateManager.enableTexture2D();
+		GlStateManager.bindTexture(VR.wrist.color);
+		GlStateManager.blendFunc(RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA);
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		w.begin(7, DefaultVertexFormats.POSITION_TEX);
+		w.pos(a[0], a[1], a[2]).tex(u0, v1).endVertex();
+		w.pos(b[0], b[1], b[2]).tex(u0, v0).endVertex();
+		w.pos(cc[0], cc[1], cc[2]).tex(u1, v0).endVertex();
+		w.pos(dd[0], dd[1], dd[2]).tex(u1, v1).endVertex();
+		t.draw();
+		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+		GlStateManager.popMatrix();
+	}
+
+	// the watch on your pointing hand's wrist: meters per GUI unit, and the most it may take up
+	private static final double WATCH_UNIT = 0.0011D, WATCH_MAX_ALONG = 0.20D, WATCH_MAX_ACROSS = 0.11D;
+
+	/** The HUD mods (FPS, CPS, TPS...) on a watch on your pointing hand's wrist, near the hand. */
+	private static void watch(Minecraft mc) {
+		float w = net.aeroclient.hud.HudWatch.width, hgt = net.aeroclient.hud.HudWatch.height;
+		if (w < 1.0F || hgt < 1.0F) {
+			return;
+		}
+		double k = Math.min(WATCH_UNIT, Math.min(WATCH_MAX_ALONG / w, WATCH_MAX_ACROSS / hgt));
+		double along = w * k, across = hgt * k;
+		int sw = mc.scaledResolution.getScaledWidth(), sh = mc.scaledResolution.getScaledHeight();
+		armPanel(VRInput.mainHand(), VR.watch.color, 0.035D + along * 0.5D, along * 0.5D, across * 0.5D, 0.0D, w / sw,
+				1.0D - hgt / (double) sh, 1.0D);
+	}
+
+	/**
+	 * A picture lying flat on top of a forearm: centered on the arm, "along" meters from the controller toward the
+	 * elbow. It reads left to right when you hold that arm across you (the left arm's elbow is on the left).
+	 */
+	private static void armPanel(int h, int texture, double along, double hw, double hh, double u0, double u1, double v0,
+			double v1) {
+		int c = VR.HAND0 + h * VR.HAND_STRIDE;
+		if (VR.d[c] < 0.5F || texture < 0) {
 			return;
 		}
 		double[] pos = new double[3];
@@ -244,22 +365,15 @@ final class VRDraw {
 		VR.worldQuat(c + VR.H_GRIP + 3, q);
 		VR.quatMatrix(q[0], q[1], q[2], q[3], m);
 		GlStateManager.multMatrix(m);
-		float side = h == 0 ? -1.0F : 1.0F; // (left arm: reads from elbow to hand; right arm: the mirror)
-		double[] r = { 0, 0, side }, u = { side, 0, 0 }, f = { 0, -1, 0 };
-		double cx = 0, cy = WRIST_Y, cz = WRIST_Z, hw = WRIST_W * 0.5D, hh = WRIST_H * 0.5D;
+		GlStateManager.rotate(ARM_TILT, 1.0F, 0.0F, 0.0F); // (along the arm, like the arm is drawn)
+		float side = h == 0 ? -1.0F : 1.0F;
+		double[] r = { 0, 0, side }, u = { side, 0, 0 };
+		double cx = armMiddle(h), cy = ARM_TOP + 0.003D, cz = along;
 		Tessellator t = Tessellator.getInstance();
 		WorldRenderer w = t.getWorldRenderer();
 		GlStateManager.disableCull();
-		GlStateManager.disableTexture2D();
-		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-		w.begin(7, DefaultVertexFormats.POSITION_COLOR);
-		quadColor(w, cx, cy, cz, r, u, hw + 0.006D, hh + 0.006D, f, 0.002D, 0.04F, 0.06F, 0.10F, 0.35F);
-		t.draw();
 		GlStateManager.enableTexture2D();
-		int sw = mc.scaledResolution.getScaledWidth(), sh = mc.scaledResolution.getScaledHeight();
-		double u0 = (sw * 0.5D - WRIST_UNITS_W * 0.5D) / sw, u1 = (sw * 0.5D + WRIST_UNITS_W * 0.5D) / sw;
-		double v0 = 0.0D, v1 = WRIST_UNITS_H / sh;
-		GlStateManager.bindTexture(VR.wrist.color);
+		GlStateManager.bindTexture(texture);
 		GlStateManager.blendFunc(RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA);
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		w.begin(7, DefaultVertexFormats.POSITION_TEX);

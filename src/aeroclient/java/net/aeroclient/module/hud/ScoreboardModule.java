@@ -217,4 +217,9 @@ public class ScoreboardModule extends HudModule {
 			font.drawString(text, (int) x, (int) y, 0xFFFFFFFF);
 		}
 	}
+
+	@Override
+	public boolean onVrWatch() {
+		return false; // (VR: it stays in front of you, with the chat)
+	}
 }

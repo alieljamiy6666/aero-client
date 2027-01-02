@@ -13,6 +13,40 @@ How to make a release is in [docs/RELEASING.md](docs/RELEASING.md).
 ### Fixed
 - 
 
+## [4.5.0] - 2027-01-01
+
+VR: your body does things, like Vivecraft, VR Swing Sprint and VR throwing (all
+our own code), and the fixes from the Quest 3S test.
+
+### Added
+- VR: swing your tool (or fist) into a block to mine it: wood, stone, grass. The
+  same speed and reach as holding attack, never through walls.
+- VR: swing both arms like running to walk, and faster to sprint (VR Swing
+  Sprint style).
+- VR: swim with breaststrokes, row boats with your arms, and hold the grip on a
+  ladder to hang on (pull down to climb).
+- VR: a two-hand bow: the trigger at the bow grabs the string, pull back, let go
+  to shoot where the arrow points.
+- VR: throwing: hold the grip and throw snowballs, eggs, ender pearls and
+  potions (swords and axes fly out of your hand). Flick a fishing rod to cast
+  it, yank it to reel in.
+- VR: the HUD mods (FPS, CPS, TPS, ping, coordinates...) are on a watch on the
+  wrist of the hand you point with.
+- VR: a Chat button in the pause menu (the keyboard comes up).
+- VR settings: Swing to Mine, Move With Your Arms, Two-Hand Bow, Throwing, HUD
+  Mods (On Your Watch or In Front).
+
+### Changed
+- VR: the hotbar, hearts and food float above your other hand, facing you (like
+  QuestCraft), with no box behind them.
+- The Quest app opens the 3D launcher first; Play shows Aero Client's logo while
+  the game loads.
+
+### Fixed
+- VR: the right stick scrolls the hotbar again (hold it to keep going), and a
+  hand resting on the hotbar doesn't undo it.
+- Better Grass: mining a grass block showed door or other random textures.
+
 ## [4.4.2] - 2027-01-01
 
 VR fixes from the first test on a real Meta Quest 3S.

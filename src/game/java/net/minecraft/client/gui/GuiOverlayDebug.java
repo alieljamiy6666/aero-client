@@ -75,6 +75,38 @@ public class GuiOverlayDebug extends Gui {
 		}
 	}
 	
+	/**
+	 * Aero Client: VR, the FPS, coordinates and TPS lines on the watch on your wrist, from the top left. Returns
+	 * {width, height} (0 when there's nothing to show).
+	 */
+	public int[] aeroWatchLines() {
+		int y = 0, w = 0;
+		if (this.mc.gameSettings.showDebugInfo) {
+			return new int[] { 0, 0 };
+		}
+		if (this.mc.gameSettings.hudFps && !net.aeroclient.module.hud.FpsModule.hidesVanilla()) {
+			drawFPS(0, y);
+			w = Math.max(w, this.fontRenderer.getStringWidth(this.mc.renderGlobal.getDebugInfoShort()));
+			y += 9;
+		}
+		if (this.mc.gameSettings.hudCoords && !net.aeroclient.module.hud.CoordinatesModule.hidesVanilla()
+				&& !net.aeroclient.module.hud.FpsModule.hidesVanilla()) {
+			drawXYZ(0, y);
+			w = Math.max(w, 110);
+			y += 9;
+		}
+		if (this.mc.gameSettings.hudFps && !net.aeroclient.module.hud.ServerInfoModule.replacesTpsText()
+				&& SingleplayerServerController.isWorldRunning() && SingleplayerServerController.getTPSAge() < 20000L) {
+			List<String> strs = SingleplayerServerController.getTPS();
+			if (!strs.isEmpty() && !StringUtils.isAllEmpty(strs.get(0))) { // (just "TPS: 20/20": the tiny lines can't be read there)
+				this.fontRenderer.drawStringWithShadow(strs.get(0), 0, y, 0xFFFFFF);
+				w = Math.max(w, this.fontRenderer.getStringWidth(strs.get(0)));
+				y += 9;
+			}
+		}
+		return new int[] { w, y };
+	}
+
 	private void drawFPS(int x, int y) {
 		this.fontRenderer.drawStringWithShadow(this.mc.renderGlobal.getDebugInfoShort(), x, y, 0xFFFFFF);
 	}

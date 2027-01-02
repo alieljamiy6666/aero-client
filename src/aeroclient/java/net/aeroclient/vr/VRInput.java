@@ -21,11 +21,13 @@ import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * VR controllers. Playing: left stick walks, right stick turns (left/right) and changes the hotbar (up/down), right
- * trigger attacks or mines, left trigger (or right grip) uses or places, A jumps, B sneaks, X opens the inventory,
- * Y the pause menu, left stick click sprints, right stick click swaps hands. Swinging at a mob hits it (same reach and
- * cooldown as clicking). In menus: point with the right controller, trigger clicks, grip (or left trigger)
- * right-clicks, A moves a stack across, B/X/Y go back, right stick scrolls. Left-handed swaps the two hands.
+ * VR controllers. Playing: left stick walks, right stick turns (left/right) and changes the hotbar (up/down, hold to
+ * keep going), right trigger attacks or mines, left trigger (or right grip) uses or places, A jumps, B sneaks, X opens
+ * the inventory, Y the pause menu (it has a Chat button), left stick click sprints, right stick click swaps hands.
+ * Swinging at a mob hits it (same reach and cooldown as clicking); the rest of what your body does (swinging into
+ * blocks, running with your arms, swimming, rowing, ladders, the two-hand bow, throwing) is in {@link VRBody}. In
+ * menus: point with the right controller, trigger clicks, grip (or left trigger) right-clicks, A moves a stack across,
+ * B/X/Y go back, right stick scrolls. Left-handed swaps the two hands.
  */
 public final class VRInput {
 
@@ -33,6 +35,8 @@ public final class VRInput {
 	private static final boolean[][] held = new boolean[2][5], was = new boolean[2][5];
 	private static boolean attack, use, jump, sneak, sprint, swap;
 	private static boolean snapReady = true, hotbarReady = true;
+	private static int touchedSlot = -1;
+	private static long hotbarRepeatAt;
 	private static float scrollLeft;
 	/** Left stick (for walking). */
 	static float walkX, walkY;
@@ -66,6 +70,7 @@ public final class VRInput {
 			}
 		}
 		attack = use = jump = sneak = sprint = swap = false;
+		VRBody.reset();
 		onScreen = false;
 		menuLeft = menuRight = false;
 		hasLastTip = false;
@@ -180,6 +185,7 @@ public final class VRInput {
 
 		GuiScreen s = mc.currentScreen;
 		if (s != null) {
+			VRBody.stop();
 			if (attack || use || jump || sneak || sprint || swap) {
 				releaseGameKeys(mc);
 			}
@@ -270,11 +276,25 @@ public final class VRInput {
 		if (p == null) {
 			return;
 		}
-		attack = hold(mc.gameSettings.keyBindAttack, attack, held[m][TRIGGER]);
-		use = hold(mc.gameSettings.keyBindUseItem, use, held[o][TRIGGER] || held[m][SQUEEZE]);
-		jump = hold(mc.gameSettings.keyBindJump, jump, held[m][BUTTON_A]);
-		sneak = hold(mc.gameSettings.keyBindSneak, sneak, held[m][BUTTON_B]);
-		sprint = hold(mc.gameSettings.keyBindSprint, sprint, held[o][CLICK]);
+		// your body first (Vivecraft-style: swinging, arm moves, the bow, throwing), then the buttons
+		boolean[] trig = { held[0][TRIGGER], held[1][TRIGGER] }, grip = { held[0][SQUEEZE], held[1][SQUEEZE] };
+		boolean[] trigPressed = { pressed(0, TRIGGER), pressed(1, TRIGGER) };
+		VRBody.frame(mc, pt, m, o, trig, grip, trigPressed);
+		boolean tap = VRBody.takeTapUse();
+		attack = hold(mc.gameSettings.keyBindAttack, attack, (held[m][TRIGGER] && !VRBody.triggerForBow(m)) || VRBody.mining());
+		use = hold(mc.gameSettings.keyBindUseItem, use, (held[o][TRIGGER] && !VRBody.triggerForBow(o))
+				|| (held[m][SQUEEZE] && !VRBody.grabbing() && !VRBody.gripForThrow()) || VRBody.bowDrawing || tap);
+		jump = hold(mc.gameSettings.keyBindJump, jump, held[m][BUTTON_A] || VRBody.jump);
+		sneak = hold(mc.gameSettings.keyBindSneak, sneak, held[m][BUTTON_B] || VRBody.sneak);
+		sprint = hold(mc.gameSettings.keyBindSprint, sprint, held[o][CLICK] || VRBody.sprint);
+		if (VRBody.takeTapDrop()) { // (a thrown tool or weapon: it flies where you threw it)
+			double[] toward = VRBody.actionDirection(mc, pt);
+			if (toward != null) {
+				face(mc, VR.yawOf(toward), VR.pitchOf(toward));
+			}
+			p.dropItem(false);
+			p.swingArm(EnumHand.MAIN_HAND);
+		}
 		swap = hold(mc.gameSettings.keyBindSwapHands, swap, held[m][CLICK]);
 		if (pressed(o, BUTTON_A)) {
 			bind(mc.gameSettings.keyBindInventory, true);
@@ -287,6 +307,9 @@ public final class VRInput {
 		}
 		// right stick: turning, and the hotbar
 		turnSpeed = 0;
+		if (Math.abs(rsy) > Math.abs(rsx) * 1.25F) {
+			rsx = 0; // (mostly up or down: that's the hotbar, not turning)
+		}
 		if (VRModule.snapTurn()) {
 			if (Math.abs(rsx) > 0.7F && snapReady) {
 				snapReady = false;
@@ -298,10 +321,15 @@ public final class VRInput {
 			turnSpeed = rsx * VRModule.smoothSpeed();
 			VR.turn(turnSpeed * VR.frameSeconds);
 		}
-		if (Math.abs(rsy) > 0.7F && Math.abs(rsy) > Math.abs(rsx) && hotbarReady) {
-			hotbarReady = false;
-			p.inventory.currentItem = (p.inventory.currentItem + (rsy > 0 ? 1 : 8)) % 9;
-			buzz(m, 0.15F, 10);
+		// (up and down on the right stick: the next or last slot; hold it to keep going)
+		long t = System.currentTimeMillis();
+		if (Math.abs(rsy) > 0.6F && rsx == 0) {
+			if (hotbarReady || t >= hotbarRepeatAt) {
+				hotbarRepeatAt = t + (hotbarReady ? 450L : 160L);
+				hotbarReady = false;
+				p.inventory.currentItem = (p.inventory.currentItem + (rsy > 0 ? 1 : 8)) % 9;
+				buzz(m, 0.15F, 10);
+			}
 		} else if (Math.abs(rsy) < 0.3F) {
 			hotbarReady = true;
 		}
@@ -318,41 +346,48 @@ public final class VRInput {
 		swing(mc, pt, m);
 	}
 
-	/** Touching a slot of the hotbar on your wrist with your pointing hand picks it. */
+	/**
+	 * Touching a slot of the hotbar above your other hand with your pointing hand picks it. Only moving onto a slot picks it, so a
+	 * hand resting there doesn't undo the stick (and sliding along the arm goes slot by slot).
+	 */
 	private static void wristTouch(EntityPlayerSP p, int m, int o) {
 		float[] d = VR.d;
 		int cm = VR.HAND0 + m * VR.HAND_STRIDE, co = VR.HAND0 + o * VR.HAND_STRIDE;
 		if (!VR.wristShown || d[cm] < 0.5F || d[co] < 0.5F) {
+			touchedSlot = -1;
 			return;
 		}
-		double[] pm = new double[3], po = new double[3], fwd = new double[3], local = new double[3];
+		double[] pm = new double[3], po = new double[3], fwd = new double[3], local = new double[3], arm = new double[3];
 		float[] q = new float[4];
 		VR.offsetAt(cm + VR.H_GRIP, pm);
 		VR.directionAt(cm + VR.H_GRIP + 3, 0, 0, -1, fwd);
 		VR.offsetAt(co + VR.H_GRIP, po);
 		VR.worldQuat(co + VR.H_GRIP + 3, q);
-		// (the front of the pointing controller, in the other controller's space)
+		// (the front of the pointing controller, in the other hand's space)
 		VR.rotate(-q[0], -q[1], -q[2], q[3], pm[0] + fwd[0] * 0.05D - po[0], pm[1] + fwd[1] * 0.05D - po[1],
 				pm[2] + fwd[2] * 0.05D - po[2], local);
-		float side = o == 0 ? -1.0F : 1.0F;
-		double lx = local[0], ly = local[1] - VRDraw.WRIST_Y, lz = local[2] - VRDraw.WRIST_Z;
-		double across = (lz * side) / VRDraw.WRIST_W + 0.5D, down = 0.5D - (lx * side) / VRDraw.WRIST_H;
-		if (Math.abs(ly) > 0.06D || across < 0.0D || across > 1.0D || down < 0.55D || down > 1.0D) {
-			return;
+		VRDraw.gripToHotbar(local[0], local[1], local[2], arm);
+		double across = arm[0] / VRDraw.WRIST_W + 0.5D, down = 0.5D - arm[1] / VRDraw.WRIST_H, front = arm[2];
+		int slot = -1;
+		if (front > -0.05D && front < 0.07D && across >= 0.0D && across <= 1.0D && down > 0.45D && down < 1.25D) {
+			double units = across * VRDraw.WRIST_UNITS_W - (VRDraw.WRIST_UNITS_W * 0.5D - 91.0D);
+			slot = (int) Math.floor(units / 20.0D);
+			if (slot < 0 || slot > 8) {
+				slot = -1;
+			}
 		}
-		double units = across * VRDraw.WRIST_UNITS_W - (VRDraw.WRIST_UNITS_W * 0.5D - 91.0D);
-		int slot = (int) Math.floor(units / 20.0D);
-		if (slot >= 0 && slot <= 8 && slot != p.inventory.currentItem) {
+		if (slot >= 0 && slot != touchedSlot && slot != p.inventory.currentItem) {
 			p.inventory.currentItem = slot;
 			buzz(m, 0.3F, 20);
 			buzz(o, 0.2F, 20);
 		}
+		touchedSlot = slot;
 	}
 
 	/** Swinging your hand at a mob hits it: vanilla reach (from your eyes), at most twice a second, facing it. */
 	private static void swing(Minecraft mc, float pt, int m) {
 		int c = VR.HAND0 + m * VR.HAND_STRIDE;
-		if (!VRModule.swingToHit() || VR.d[c] < 0.5F || mc.player == null || mc.world == null) {
+		if (!VRModule.swingToHit() || VR.d[c] < 0.5F || mc.player == null || mc.world == null || VRBody.running()) {
 			hasLastTip = false;
 			return;
 		}
@@ -432,6 +467,11 @@ public final class VRInput {
 		if (!VR.on() || mc.player == null) {
 			return;
 		}
+		double[] act = VRBody.actionDirection(mc, 1.0F); // (the block you swing at, the bow's arrow, a throw)
+		if (act != null) {
+			face(mc, VR.yawOf(act), VR.pitchOf(act));
+			return;
+		}
 		double[] o = new double[3], dir = new double[3];
 		if (VR.aim(mc, 1.0F, o, dir)) {
 			face(mc, VR.yawOf(dir), VR.pitchOf(dir));
@@ -446,7 +486,10 @@ public final class VRInput {
 		}
 		double[] dir = new double[3], o = new double[3];
 		boolean aiming = mc.currentScreen == null && (attack || use || p.isHandActive());
-		if (aiming && VR.aim(mc, pt, o, dir)) {
+		double[] act = mc.currentScreen == null ? VRBody.actionDirection(mc, pt) : null;
+		if (act != null) {
+			dir = act;
+		} else if (aiming && VR.aim(mc, pt, o, dir)) {
 			// (set above)
 		} else {
 			VR.directionAt(VR.HEAD + 3, 0, 0, -1, dir);
@@ -455,26 +498,51 @@ public final class VRInput {
 		p.rotationPitch = MathHelper.clamp(VR.pitchOf(dir), -90.0F, 90.0F);
 	}
 
-	/** Called by the game's movement code: the left stick walks where you look (or where the left hand points). */
+	/**
+	 * Called by the game's movement code: the left stick walks where you look (or where the left hand points), and your
+	 * arms walk, run, swim, climb and row (the same as the movement keys).
+	 */
 	public static void move(MovementInput in) {
-		if (!VR.on() || (walkX == 0 && walkY == 0)) {
+		if (!VR.on()) {
 			return;
 		}
 		Minecraft mc = Minecraft.getMinecraft();
 		if (mc.currentScreen != null || mc.player == null) {
 			return;
 		}
-		double[] dir = new double[3];
-		int o = 1 - mainHand();
-		if (VRModule.walkWithController() && VR.d[VR.HAND0 + o * VR.HAND_STRIDE] > 0.5F) {
-			VR.directionAt(VR.HAND0 + o * VR.HAND_STRIDE + VR.H_AIM + 3, 0, 0, -1, dir);
-		} else {
-			VR.directionAt(VR.HEAD + 3, 0, 0, -1, dir);
+		float s2 = 0, f2 = 0;
+		double now = Math.toRadians(mc.player.rotationYaw);
+		if (walkX != 0 || walkY != 0) {
+			double[] dir = new double[3];
+			int o = 1 - mainHand();
+			if (VRModule.walkWithController() && VR.d[VR.HAND0 + o * VR.HAND_STRIDE] > 0.5F) {
+				VR.directionAt(VR.HAND0 + o * VR.HAND_STRIDE + VR.H_AIM + 3, 0, 0, -1, dir);
+			} else {
+				VR.directionAt(VR.HEAD + 3, 0, 0, -1, dir);
+			}
+			double dr = Math.toRadians(VR.yawOf(dir)) - now;
+			float s = -walkX, f = -walkY;
+			s2 += (float) (s * Math.cos(dr) - f * Math.sin(dr));
+			f2 += (float) (s * Math.sin(dr) + f * Math.cos(dr));
 		}
-		double ref = Math.toRadians(VR.yawOf(dir)), now = Math.toRadians(mc.player.rotationYaw);
-		double dr = ref - now;
-		float s = -walkX, f = -walkY;
-		float s2 = (float) (s * Math.cos(dr) - f * Math.sin(dr)), f2 = (float) (s * Math.sin(dr) + f * Math.cos(dr));
+		double[] arms = VRBody.wantedMove();
+		if (arms != null) { // (a world direction: forward is (-sin yaw, cos yaw), left is (cos yaw, sin yaw))
+			f2 += (float) ((arms[0] * -Math.sin(now) + arms[1] * Math.cos(now)) * arms[2]);
+			s2 += (float) ((arms[0] * Math.cos(now) + arms[1] * Math.sin(now)) * arms[2]);
+		}
+		if (mc.player.getRidingEntity() instanceof net.minecraft.entity.item.EntityBoat) { // rowing
+			int m = mainHand();
+			boolean l = VRBody.rowingLeft(m), r = VRBody.rowingRight(m);
+			in.forwardKeyDown |= l && r;
+			in.rightKeyDown |= l && !r; // (the left paddle turns you right)
+			in.leftKeyDown |= r && !l;
+			if (l && r) {
+				f2 += 1.0F;
+			}
+		}
+		if (s2 == 0 && f2 == 0) {
+			return;
+		}
 		in.moveStrafe = MathHelper.clamp(in.moveStrafe + s2, -1.0F, 1.0F);
 		in.field_192832_b = MathHelper.clamp(in.field_192832_b + f2, -1.0F, 1.0F);
 		in.forwardKeyDown |= f2 > 0.5F;

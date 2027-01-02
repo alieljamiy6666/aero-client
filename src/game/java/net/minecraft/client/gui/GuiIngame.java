@@ -160,6 +160,11 @@ public class GuiIngame extends Gui {
 	 */
 	public static int aeroVrPart = 0;
 
+	/** Aero Client: VR, the FPS/coordinates/TPS lines (drawn on the watch). */
+	public GuiOverlayDebug aeroOverlayDebug() {
+		return this.overlayDebug;
+	}
+
 	public void renderGameOverlay(float partialTicks) {
 		final boolean aeroArm = aeroVrPart != 1, aeroFront = aeroVrPart != 2; // Aero Client: (VR parts)
 		ScaledResolution scaledresolution = mc.scaledResolution;
@@ -266,7 +271,9 @@ public class GuiIngame extends Gui {
 
 		this.renderPotionEffects(scaledresolution);
 
-		this.overlayDebug.renderDebugInfo(scaledresolution);
+		if (!net.aeroclient.hud.HudWatch.on || this.mc.gameSettings.showDebugInfo) { // Aero Client: VR, these lines are on the watch
+			this.overlayDebug.renderDebugInfo(scaledresolution);
+		}
 
 		if (this.recordPlayingUpFor > 0) {
 			float f2 = (float) this.recordPlayingUpFor - partialTicks;

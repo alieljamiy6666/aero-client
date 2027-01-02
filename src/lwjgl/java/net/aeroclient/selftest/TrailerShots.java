@@ -126,7 +126,52 @@ final class TrailerShots {
 			mc.gameSettings.thirdPersonView = 0;
 			mc.gameSettings.hideGUI = false;
 		});
+		// Better Grass: mining a grass block shows the cracks, not door or other random textures
+		then(() -> {
+			net.aeroclient.module.Module bg = net.aeroclient.AeroClient.MODULES.getModule("Better Grass");
+			if (bg != null) {
+				bg.setEnabled(true);
+			} else {
+				SelfTest.problem("no Better Grass mod");
+			}
+			mc.player.sendChatMessage("/gamemode survival");
+			mc.player.rotationYaw = mc.player.prevRotationYaw = 0.0F;
+			mc.player.rotationPitch = mc.player.prevRotationPitch = 62.0F;
+			mc.player.inventory.currentItem = 4; // (bread: no tool, so it mines slowly)
+			mc.renderGlobal.loadRenderers();
+		});
+		pause(40);
+		then(() -> {
+			net.minecraft.util.math.RayTraceResult r = mc.objectMouseOver;
+			if (r == null || r.typeOfHit != net.minecraft.util.math.RayTraceResult.Type.BLOCK) {
+				SelfTest.problem("not looking at a block for the Better Grass test");
+				return;
+			}
+			minePos = r.getBlockPos();
+			mineSide = r.sideHit;
+			log("better grass: mining " + mc.world.getBlockState(minePos).getBlock().getLocalizedName());
+			mc.playerController.clickBlock(minePos, mineSide);
+		});
+		for (int i = 0; i < 9; i++) {
+			then(() -> {
+				if (minePos != null) {
+					mc.playerController.onPlayerDamageBlock(minePos, mineSide);
+				}
+			});
+		}
+		then(() -> log("SHOW Better Grass mining"));
+		pause(2);
+		then(() -> {
+			if (minePos != null) {
+				mc.playerController.resetBlockRemoving();
+			}
+			mc.player.sendChatMessage("/gamemode creative");
+		});
+		pause(10);
 	}
+
+	private static net.minecraft.util.math.BlockPos minePos;
+	private static net.minecraft.util.EnumFacing mineSide;
 
 	private static void phone() {
 		then(() -> clean());

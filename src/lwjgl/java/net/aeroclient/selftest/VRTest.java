@@ -31,7 +31,11 @@ final class VRTest {
 	private static final Minecraft mc = Minecraft.getMinecraft();
 	private static double x0, z0;
 	private static float yaw0;
-	private static int eyes0, hits0, wallZ;
+	private static int eyes0, hits0, wallZ, slotBefore, mines0, throws0, arrows0;
+	private static int[] mineAt;
+	private static double y0;
+	private static int climbY;
+	private static int[] pool;
 
 	private VRTest() {
 	}
@@ -101,6 +105,42 @@ final class VRTest {
 		} catch (Exception e) {
 			return "(" + e + ")";
 		}
+	}
+
+	/** Puts an item in a hotbar slot on both sides (creative mode: like picking it from the creative inventory). */
+	private static void give(int slot, net.minecraft.item.ItemStack stack) {
+		mc.player.inventory.setInventorySlotContents(slot, stack);
+		mc.playerController.sendSlotPacket(stack, 36 + slot);
+	}
+
+	private static long motionStart;
+
+	/** Moves the pretend controllers every frame (seconds since now), like a real swing or throw. */
+	private static void motion(java.util.function.DoubleConsumer f) {
+		motionStart = System.nanoTime();
+		AeroExtras.testVrEachFrame = () -> f.accept((System.nanoTime() - motionStart) / 1.0E9D);
+	}
+
+	private static void stopMotion() {
+		AeroExtras.testVrEachFrame = null;
+		for (int h = 0; h < 2; h++) {
+			AeroExtras.testHandX[h] = AeroExtras.testHandY[h] = AeroExtras.testHandZ[h] = 0.0F;
+			AeroExtras.testTrigger[h] = AeroExtras.testGrip[h] = 0.0F;
+		}
+		AeroExtras.testAimYaw = 0.0F;
+		AeroExtras.testAimPitch = -10.0F;
+		AeroExtras.testLeftYaw = 0.0F;
+		AeroExtras.testLeftPitch = -10.0F;
+	}
+
+	/** Room offsets (for testHandX/Z) that move a hand by this much in the world. */
+	private static double[] roomDelta(double dx, double dz) {
+		double a = -Math.toRadians(VR.testWorldYaw());
+		return new double[] { dx * Math.cos(a) + dz * Math.sin(a), -dx * Math.sin(a) + dz * Math.cos(a) };
+	}
+
+	private static <T extends net.minecraft.entity.Entity> int count(Class<T> type) {
+		return mc.world.getEntitiesWithinAABB(type, mc.player.getEntityBoundingBox().expandXyz(24.0D)).size();
 	}
 
 	private static void press(boolean[] buttons, int hand) {
@@ -262,12 +302,12 @@ final class VRTest {
 			mc.player.inventory.setInventorySlotContents(2, new net.minecraft.item.ItemStack(net.minecraft.init.Blocks.CRAFTING_TABLE));
 			mc.player.inventory.setInventorySlotContents(3, new net.minecraft.item.ItemStack(net.minecraft.init.Items.BREAD, 12));
 			mc.player.inventory.currentItem = 0;
-			AeroExtras.testHeadPitch = -40.0F; // look down at your left wrist
-			AeroExtras.testLeftYaw = -90.0F; // the left controller across you, pointing right
+			AeroExtras.testHeadPitch = -35.0F; // look down at your left hand, held out in front of you
+			AeroExtras.testLeftYaw = 0.0F;
 			AeroExtras.testLeftPitch = 0.0F;
-			AeroExtras.testHandX[0] = 0.22F;
-			AeroExtras.testHandY[0] = 0.12F;
-			AeroExtras.testHandZ[0] = 0.0F;
+			AeroExtras.testHandX[0] = 0.12F;
+			AeroExtras.testHandY[0] = 0.1F;
+			AeroExtras.testHandZ[0] = -0.05F;
 			AeroExtras.testAimPitch = -60.0F;
 		});
 		pause(30);
@@ -296,6 +336,364 @@ final class VRTest {
 			mc.player.sendChatMessage("/gamemode creative");
 		});
 		pause(10);
+
+		// ---------------- the hotbar: the right stick scrolls it (and a hand resting on it doesn't undo that) ----------------
+		then(() -> {
+			mc.player.inventory.currentItem = 0;
+			AeroExtras.testStickY[1] = 1.0F;
+		});
+		pause(4);
+		then(() -> {
+			expect("pushing the right stick down picks the next slot", mc.player.inventory.currentItem == 1);
+			expect("and doesn't turn you", Math.abs(MathHelper.wrapDegrees(mc.player.rotationYaw - yaw0)) < 45.0F);
+		});
+		pause(16);
+		then(() -> {
+			log("vr hotbar after holding the stick: " + mc.player.inventory.currentItem);
+			expect("holding the stick keeps going", mc.player.inventory.currentItem >= 3);
+			AeroExtras.testStickY[1] = 0.0F;
+		});
+		pause(4);
+		then(() -> {
+			AeroExtras.testStickY[1] = -1.0F;
+			slotBefore = mc.player.inventory.currentItem;
+		});
+		pause(3);
+		then(() -> {
+			AeroExtras.testStickY[1] = 0.0F;
+			expect("pushing it up goes back a slot", mc.player.inventory.currentItem == (slotBefore + 8) % 9);
+		});
+
+		// ---------------- the HUD mods on a watch on your pointing hand ----------------
+		then(() -> {
+			net.aeroclient.module.Module fps = net.aeroclient.AeroClient.MODULES.getModule("FPS");
+			net.aeroclient.module.Module cps = net.aeroclient.AeroClient.MODULES.getModule("CPS Counter");
+			net.aeroclient.module.Module tps = net.aeroclient.AeroClient.MODULES.getModule("Server TPS");
+			for (net.aeroclient.module.Module mod : new net.aeroclient.module.Module[] { fps, cps, tps }) {
+				if (mod != null) {
+					mod.setEnabled(true);
+				}
+			}
+			expect("the FPS mod is there", fps != null);
+			AeroExtras.testHeadPitch = -45.0F; // look down at your right wrist, held across you
+			AeroExtras.testAimYaw = 80.0F;
+			AeroExtras.testAimPitch = 5.0F;
+			AeroExtras.testHandX[1] = -0.12F;
+			AeroExtras.testHandY[1] = 0.12F;
+			AeroExtras.testHandZ[1] = -0.05F;
+		});
+		pause(20);
+		then(() -> {
+			log("vr watch: " + net.aeroclient.hud.HudWatch.count + " HUD mods, " + net.aeroclient.hud.HudWatch.width + "x"
+					+ net.aeroclient.hud.HudWatch.height);
+			expect("the HUD mods are on the watch", net.aeroclient.hud.HudWatch.on && net.aeroclient.hud.HudWatch.count >= 2);
+			log("SHOW VR watch");
+		});
+		pause(16);
+		then(() -> {
+			AeroExtras.testHeadPitch = 0.0F;
+			stopMotion();
+		});
+		pause(6);
+
+		// ---------------- swing your pickaxe into a block to mine it ----------------
+		then(() -> mc.player.sendChatMessage("/fill ~-5 ~ ~-3 ~5 ~4 ~16 air")); // (a clear space ahead, you face +Z)
+		pause(8);
+		then(() -> {
+			mc.player.inventory.currentItem = 1; // (the iron pickaxe)
+			double[] b = ahead(1.6D);
+			mineAt = new int[] { MathHelper.floor(b[0]), MathHelper.floor(mc.player.posY + 1.0D), MathHelper.floor(b[2]) };
+			// (three blocks side by side, so your right hand's swing goes into one of them wherever you stand)
+			mc.player.sendChatMessage("/fill " + (mineAt[0] - 1) + " " + mineAt[1] + " " + mineAt[2] + " " + (mineAt[0] + 1) + " "
+					+ mineAt[1] + " " + mineAt[2] + " stone");
+		});
+		pause(10);
+		then(() -> {
+			mines0 = net.aeroclient.vr.VRBody.swingMines;
+			net.aeroclient.vr.VRBody.testTopSpeed = 0;
+			// (a quick stab forward from your chest into the stone)
+			motion(t -> {
+				double reach = Math.min(1.0D, t * 4.0D);
+				float yaw = (float) Math.toRadians(AeroExtras.testHeadYaw);
+				AeroExtras.testHandZ[1] = (float) (-Math.cos(yaw) * reach);
+				AeroExtras.testHandX[1] = (float) (-Math.sin(yaw) * reach);
+				AeroExtras.testHandY[1] = 0.25F;
+				AeroExtras.testAimPitch = 0.0F;
+			});
+		});
+		pause(16);
+		then(() -> {
+			boolean gone = false;
+			for (int dx = -1; dx <= 1; dx++) {
+				gone |= mc.world.isAirBlock(new net.minecraft.util.math.BlockPos(mineAt[0] + dx, mineAt[1], mineAt[2]));
+			}
+			log("vr swing mines " + (net.aeroclient.vr.VRBody.swingMines - mines0) + ", block gone " + gone + ", tool speed "
+					+ net.aeroclient.vr.VRBody.testTopSpeed + ", tool end " + net.aeroclient.vr.VRBody.testLastTip + ", block "
+					+ mineAt[0] + " " + mineAt[1] + " " + mineAt[2] + ", you " + mc.player.posX + " " + mc.player.posY + " "
+					+ mc.player.posZ + " yaw " + mc.player.rotationYaw);
+			expect("swinging your pickaxe into a block mines it", net.aeroclient.vr.VRBody.swingMines > mines0 && gone);
+			stopMotion();
+			mc.player.sendChatMessage("/fill " + (mineAt[0] - 1) + " " + mineAt[1] + " " + mineAt[2] + " " + (mineAt[0] + 1) + " "
+					+ mineAt[1] + " " + mineAt[2] + " air");
+		});
+		pause(6);
+
+		// ---------------- swinging both arms runs (VR swing sprint) ----------------
+		then(() -> {
+			x0 = mc.player.posX;
+			z0 = mc.player.posZ;
+			yaw0 = mc.player.rotationYaw;
+			motion(t -> {
+				float a = (float) (Math.sin(t * Math.PI * 2.0D * 1.7D) * 0.24D);
+				AeroExtras.testHandY[0] = a;
+				AeroExtras.testHandY[1] = -a;
+			});
+		});
+		pause(30);
+		then(() -> {
+			double dx = mc.player.posX - x0, dz = mc.player.posZ - z0;
+			double fx = -Math.sin(Math.toRadians(yaw0)), fz = Math.cos(Math.toRadians(yaw0));
+			double along = dx * fx + dz * fz;
+			log("vr arm-swing ran " + along + " forward, sprinting " + mc.player.isSprinting());
+			expect("swinging your arms runs forward", along > 2.5D);
+			expect("fast swings sprint", mc.player.isSprinting());
+			stopMotion();
+		});
+		pause(10);
+		then(() -> {
+			x0 = mc.player.posX;
+			z0 = mc.player.posZ;
+		});
+		pause(10);
+		then(() -> expect("and you stop when your arms stop",
+				Math.abs(mc.player.posX - x0) + Math.abs(mc.player.posZ - z0) < 0.3D));
+
+		// ---------------- throwing a snowball ----------------
+		then(() -> {
+			give(5, new net.minecraft.item.ItemStack(net.minecraft.init.Items.SNOWBALL, 16));
+			mc.player.inventory.currentItem = 5;
+			throws0 = count(net.minecraft.entity.projectile.EntitySnowball.class);
+			AeroExtras.testGrip[1] = 1.0F;
+		});
+		pause(4);
+		then(() -> motion(t -> {
+			double d = Math.min(0.7D, t * 5.0D);
+			float yaw = (float) Math.toRadians(AeroExtras.testHeadYaw);
+			AeroExtras.testHandZ[1] = (float) (-Math.cos(yaw) * d);
+			AeroExtras.testHandX[1] = (float) (-Math.sin(yaw) * d);
+			AeroExtras.testHandY[1] = (float) (0.3D + d * 0.3D);
+			if (t > 0.1D) {
+				AeroExtras.testGrip[1] = 0.0F; // (let go while the hand moves)
+			}
+		}));
+		until("a thrown snowball", () -> count(net.minecraft.entity.projectile.EntitySnowball.class) > throws0, 30);
+		then(() -> {
+			int n = count(net.minecraft.entity.projectile.EntitySnowball.class);
+			log("vr snowballs flying: " + n + " (were " + throws0 + "), throws " + net.aeroclient.vr.VRBody.throwsDone);
+			expect("throwing with the grip throws a snowball", n > throws0);
+			stopMotion();
+		});
+		pause(6);
+
+		// ---------------- the two-hand bow ----------------
+		then(() -> {
+			give(6, new net.minecraft.item.ItemStack(net.minecraft.init.Items.BOW));
+			give(7, new net.minecraft.item.ItemStack(net.minecraft.init.Items.ARROW, 16));
+			mc.player.inventory.currentItem = 6;
+			arrows0 = count(net.minecraft.entity.projectile.EntityArrow.class);
+			AeroExtras.testHandX[0] = 0.36F; // (the left hand goes to the bow in your right hand)
+			AeroExtras.testHandY[0] = 0.02F;
+		});
+		pause(6);
+		then(() -> AeroExtras.testTrigger[0] = 1.0F); // grab the string
+		pause(3);
+		then(() -> {
+			expect("the trigger at the bow grabs the string", net.aeroclient.vr.VRBody.testBowDrawing());
+			float yaw = (float) Math.toRadians(AeroExtras.testHeadYaw);
+			AeroExtras.testHandZ[0] = (float) (Math.cos(yaw) * 0.45D); // pull it back toward you
+			AeroExtras.testHandX[0] = 0.36F + (float) (Math.sin(yaw) * 0.45D);
+		});
+		pause(8);
+		then(() -> {
+			log("SHOW VR bow drawn");
+			expect("drawing the string pulls the bow", mc.player.isHandActive());
+		});
+		pause(20);
+		then(() -> AeroExtras.testTrigger[0] = 0.0F); // let go
+		pause(6);
+		then(() -> {
+			List<net.minecraft.entity.projectile.EntityArrow> list = mc.world.getEntitiesWithinAABB(
+					net.minecraft.entity.projectile.EntityArrow.class, mc.player.getEntityBoundingBox().expandXyz(40.0D));
+			log("vr arrows: " + list.size() + " (were " + arrows0 + ")");
+			expect("letting go of the string shoots an arrow", list.size() > arrows0);
+			if (!list.isEmpty()) {
+				net.minecraft.entity.projectile.EntityArrow a = list.get(list.size() - 1);
+				double fx = -Math.sin(Math.toRadians(mc.player.rotationYaw)), fz = Math.cos(Math.toRadians(mc.player.rotationYaw));
+				double along = (a.posX - mc.player.posX) * fx + (a.posZ - mc.player.posZ) * fz;
+				log("vr arrow " + along + " blocks ahead");
+				expect("the arrow flies forward (from the string through the bow)", along > 3.0D);
+			}
+			stopMotion();
+			mc.player.sendChatMessage("/kill @e[type=arrow]");
+			mc.player.sendChatMessage("/kill @e[type=item]");
+		});
+		pause(6);
+
+		// ---------------- flick a fishing rod to cast it ----------------
+		then(() -> {
+			give(8, new net.minecraft.item.ItemStack(net.minecraft.init.Items.FISHING_ROD));
+			mc.player.inventory.currentItem = 8;
+		});
+		pause(4);
+		then(() -> motion(t -> {
+			double d = Math.min(0.6D, t * 5.0D);
+			float yaw = (float) Math.toRadians(AeroExtras.testHeadYaw);
+			AeroExtras.testHandZ[1] = (float) (-Math.cos(yaw) * d);
+			AeroExtras.testHandX[1] = (float) (-Math.sin(yaw) * d);
+			AeroExtras.testHandY[1] = (float) (d * 0.4D);
+		}));
+		pause(8);
+		then(() -> {
+			log("vr fishing: casts " + net.aeroclient.vr.VRBody.casts + ", bobber " + (mc.player.fishEntity != null));
+			expect("flicking a fishing rod casts it", mc.player.fishEntity != null);
+			stopMotion();
+		});
+		pause(6);
+		then(() -> {
+			if (mc.player.fishEntity != null) {
+				mc.player.fishEntity.setDead();
+				mc.player.fishEntity = null;
+			}
+			mc.player.inventory.currentItem = 0;
+		});
+		pause(4);
+
+		// ---------------- climbing a ladder: hold the grip and pull down ----------------
+		then(() -> {
+			int bx = MathHelper.floor(mc.player.posX), by = MathHelper.floor(mc.player.posY), bz = MathHelper.floor(mc.player.posZ) + 2;
+			mc.player.sendChatMessage("/fill " + (bx - 1) + " " + by + " " + (bz - 1) + " " + (bx + 1) + " " + (by + 6) + " " + (bz + 1) + " air");
+			mc.player.sendChatMessage("/fill " + bx + " " + by + " " + (bz + 1) + " " + bx + " " + (by + 6) + " " + (bz + 1) + " stone");
+			mc.player.sendChatMessage("/fill " + bx + " " + by + " " + bz + " " + bx + " " + (by + 5) + " " + bz + " ladder 2");
+			mc.player.sendChatMessage(String.format(java.util.Locale.ROOT, "/tp @p %.1f %d %.1f 0 0", bx + 0.5D, by, bz + 0.5D));
+			climbY = by;
+		});
+		pause(20);
+		then(() -> {
+			y0 = mc.player.posY;
+			expect("you're on the ladder", mc.player.isOnLadder());
+			AeroExtras.testGrip[0] = AeroExtras.testGrip[1] = 1.0F;
+			motion(t -> { // (hand over hand: each pulls down, then reaches up again)
+				double a = (t * 1.6D) % 1.0D, b = (t * 1.6D + 0.5D) % 1.0D;
+				AeroExtras.testHandY[0] = (float) (0.3D - a * 0.5D);
+				AeroExtras.testHandY[1] = (float) (0.3D - b * 0.5D);
+			});
+		});
+		pause(50);
+		then(() -> {
+			log("vr climbed " + (mc.player.posY - y0));
+			expect("pulling down on a ladder climbs it", mc.player.posY - y0 > 1.2D);
+			AeroExtras.testVrEachFrame = null; // (still holding on, not pulling)
+		});
+		pause(10);
+		then(() -> y0 = mc.player.posY);
+		pause(20);
+		then(() -> {
+			log("vr holding the ladder: moved " + (mc.player.posY - y0));
+			expect("holding the grip on a ladder hangs on (no sliding)", Math.abs(mc.player.posY - y0) < 0.2D);
+			stopMotion();
+		});
+		pause(40);
+		then(() -> {
+			expect("letting go slides you back down", mc.player.posY < y0 - 0.5D);
+			int bx = MathHelper.floor(mc.player.posX), bz = MathHelper.floor(mc.player.posZ);
+			mc.player.sendChatMessage("/fill " + (bx - 1) + " " + climbY + " " + (bz - 1) + " " + (bx + 1) + " " + (climbY + 6) + " " + (bz + 1) + " air");
+			mc.player.sendChatMessage(String.format(java.util.Locale.ROOT, "/tp @p %.1f %d %.1f 0 0", bx + 0.5D, climbY, bz - 1.5D));
+		});
+		pause(20);
+
+		// ---------------- swimming with breaststrokes, rowing a boat ----------------
+		then(() -> {
+			pool = new int[] { MathHelper.floor(mc.player.posX), MathHelper.floor(mc.player.posY), MathHelper.floor(mc.player.posZ) };
+			int x = pool[0], y = pool[1], z = pool[2];
+			mc.player.sendChatMessage("/fill " + (x - 3) + " " + y + " " + (z - 2) + " " + (x + 3) + " " + (y + 3) + " " + (z + 24) + " air");
+			mc.player.sendChatMessage("/fill " + (x - 3) + " " + (y - 3) + " " + (z - 2) + " " + (x + 3) + " " + (y - 1) + " " + (z + 24) + " stone");
+			mc.player.sendChatMessage("/fill " + (x - 2) + " " + (y - 2) + " " + (z - 1) + " " + (x + 2) + " " + (y - 1) + " " + (z + 23) + " water");
+		});
+		pause(30);
+		then(() -> {
+			x0 = mc.player.posX;
+			z0 = mc.player.posZ;
+			expect("you're in the water", mc.player.isInWater());
+			motion(t -> { // (both hands sweep back, then glide forward again)
+				double a = (t * 1.5D) % 1.0D;
+				float back = (float) (a < 0.6D ? a / 0.6D * 0.5D : 0.5D - (a - 0.6D) / 0.4D * 0.5D);
+				float yaw = (float) Math.toRadians(AeroExtras.testHeadYaw);
+				AeroExtras.testHandZ[0] = AeroExtras.testHandZ[1] = (float) (Math.cos(yaw) * back);
+				AeroExtras.testHandX[0] = AeroExtras.testHandX[1] = (float) (Math.sin(yaw) * back);
+			});
+		});
+		pause(50);
+		then(() -> {
+			double moved = (mc.player.posZ - z0) * Math.cos(Math.toRadians(mc.player.rotationYaw))
+					- (mc.player.posX - x0) * Math.sin(Math.toRadians(mc.player.rotationYaw));
+			log("vr swam " + moved + " forward");
+			expect("breaststrokes swim you forward", moved > 1.0D);
+			stopMotion();
+			// (on the water, not in it: a boat under water throws you out after 3 seconds)
+			mc.player.sendChatMessage(String.format(java.util.Locale.ROOT, "/summon boat %.2f %d %.2f {Rotation:[0f,0f]}",
+					mc.player.posX, pool[1], mc.player.posZ + 1.5D));
+		});
+		pause(20);
+		then(() -> {
+			List<net.minecraft.entity.item.EntityBoat> boats = mc.world.getEntitiesWithinAABB(net.minecraft.entity.item.EntityBoat.class,
+					mc.player.getEntityBoundingBox().expandXyz(6.0D));
+			if (boats.isEmpty()) {
+				problem("no boat");
+				return;
+			}
+			mc.playerController.interactWithEntity(mc.player, boats.get(0), net.minecraft.util.EnumHand.MAIN_HAND);
+		});
+		pause(20);
+		then(() -> {
+			expect("you sit in the boat", mc.player.getRidingEntity() instanceof net.minecraft.entity.item.EntityBoat);
+			if (mc.player.getRidingEntity() != null) {
+				x0 = mc.player.getRidingEntity().posX;
+				z0 = mc.player.getRidingEntity().posZ;
+			}
+			motion(t -> { // (both arms pull the oars back, then reach forward again)
+				double a = (t * 1.2D) % 1.0D;
+				float back = (float) (a < 0.5D ? a / 0.5D * 0.5D : 0.5D - (a - 0.5D) / 0.5D * 0.5D);
+				float yaw = (float) Math.toRadians(AeroExtras.testHeadYaw);
+				AeroExtras.testHandZ[0] = AeroExtras.testHandZ[1] = (float) (Math.cos(yaw) * back);
+				AeroExtras.testHandX[0] = AeroExtras.testHandX[1] = (float) (Math.sin(yaw) * back);
+			});
+		});
+		pause(40);
+		then(() -> {
+			net.minecraft.entity.Entity boat = mc.player.getRidingEntity();
+			double moved = boat == null ? 0 : Math.sqrt((boat.posX - x0) * (boat.posX - x0) + (boat.posZ - z0) * (boat.posZ - z0));
+			log("vr rowed " + moved + " (riding " + mc.player.getRidingEntity() + ", fastest pull back "
+					+ net.aeroclient.vr.VRBody.testRowBack + ")");
+			expect("rowing with both arms moves the boat", moved > 1.5D);
+			stopMotion();
+			AeroExtras.testB[1] = true; // (B: sneak, to get out)
+		});
+		pause(6);
+		then(() -> {
+			AeroExtras.testB[1] = false;
+			mc.player.sendChatMessage("/kill @e[type=boat]");
+			mc.player.sendChatMessage("/kill @e[type=item]");
+		});
+		pause(6);
+		then(() -> { // (the pool back to ground, and you back on it)
+			int x = pool[0], y = pool[1], z = pool[2];
+			mc.player.sendChatMessage("/fill " + (x - 3) + " " + (y - 3) + " " + (z - 2) + " " + (x + 3) + " " + (y - 2) + " " + (z + 24) + " dirt");
+			mc.player.sendChatMessage("/fill " + (x - 3) + " " + (y - 1) + " " + (z - 2) + " " + (x + 3) + " " + (y - 1) + " " + (z + 24) + " grass");
+			mc.player.sendChatMessage(String.format(java.util.Locale.ROOT, "/tp @p %.1f %d %.1f 0 0", x + 0.5D, y, z + 0.5D));
+		});
+		pause(6);
+		then(() -> mc.player.sendChatMessage("/fill ~-4 ~-1 ~-20 ~4 ~3 ~20 air 0 replace flowing_water"));
+		pause(30);
 
 		// ---------------- walking with the stick, turning ----------------
 		then(() -> {
@@ -356,7 +754,7 @@ final class VRTest {
 			expect("and your view stays out of the wall", !VR.testEyeInWall());
 			double[] w = ahead(0.0D);
 			log("vr (" + w[0] + ")");
-			mc.player.sendChatMessage("/fill ~-4 ~ ~-4 ~4 ~3 ~4 air");
+			mc.player.sendChatMessage("/fill ~-6 ~ ~-4 ~6 ~3 ~4 air");
 		});
 		pause(10);
 
@@ -397,6 +795,29 @@ final class VRTest {
 		then(() -> AeroExtras.testTrigger[1] = 0.0F);
 		pause(10);
 		then(() -> expect("clicking Back to Game with the pointer closes the menu", mc.currentScreen == null));
+
+		// the Chat button in the pause menu (VR has no T key)
+		press(AeroExtras.testB, 0);
+		until("the pause menu again", () -> mc.currentScreen instanceof GuiIngameMenu, 60);
+		pause(10);
+		then(() -> {
+			int w = mc.scaledResolution.getScaledWidth(), h = mc.scaledResolution.getScaledHeight();
+			double bx = (VR.appMode() ? 234 : 298) + 25, by = h - 16; // "Chat"
+			double[] spot = VR.testScreenSpot(bx / w, by / h, 1.0F);
+			aimAt(spot[0], spot[1], spot[2]);
+		});
+		pause(6);
+		then(() -> AeroExtras.testTrigger[1] = 1.0F);
+		pause(3);
+		then(() -> AeroExtras.testTrigger[1] = 0.0F);
+		pause(10);
+		then(() -> {
+			expect("the pause menu's Chat button opens chat", mc.currentScreen instanceof GuiChat);
+			expect("with the keyboard up", VRKeyboard.testFull());
+		});
+		press(AeroExtras.testB, 1);
+		pause(6);
+		then(() -> expect("B closes chat", mc.currentScreen == null));
 
 		press(AeroExtras.testA, 0); // X: the inventory
 		until("the inventory", () -> mc.currentScreen instanceof GuiContainer, 60);

@@ -3176,11 +3176,11 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 				clearInterval(iv);
 				$("load-text").textContent = "Ready";
 				setTimeout(function () {
-					if (QUEST_APP) { // the Quest app: straight into the game (signing in happens in the game, with the VR keyboard)
+					if (QUEST_APP) { // the Quest app: the 3D launcher first, around you (signing in happens in the game, with the VR keyboard)
 						var pick = -1;
 						versions.forEach(function (v, i) { if (v.status === "ready" && (pick < 0 || v.id === "1.12.2")) pick = i; });
 						if (pick >= 0) selected = pick;
-						launch();
+						openLauncher();
 						return;
 					}
 					var a = account();
@@ -3481,10 +3481,11 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 		}
 
 		function ensureScene() {
-			var v = S.app ? { art: "night" } : current();
+			var night = S.app && (launching || !versions.length);
+			var v = night ? { art: "night" } : current();
 			if (S.kind === v.art && S.scene) return;
 			S.kind = v.art;
-			var sc = buildScene(v.art, S.app ? 11 : 11 + versions.indexOf(v));
+			var sc = buildScene(v.art, night ? 11 : 11 + versions.indexOf(v));
 			var gl = S.gl;
 			if (!S.scene) S.scene = gl.createBuffer();
 			gl.bindBuffer(gl.ARRAY_BUFFER, S.scene);
@@ -3534,7 +3535,7 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 		}
 		function drawPanel() {
 			var c = S.panelCanvas.getContext("2d");
-			if (S.app) {
+			if (S.app && (launching || /^Couldn/.test((($("st-title") || {}).textContent || "")) || !versions.length)) { // (the app: Aero's logo while the game loads)
 				drawSplash(c);
 				var g2 = S.gl;
 				g2.bindTexture(g2.TEXTURE_2D, S.panelTex);
@@ -3563,7 +3564,7 @@ return deviceKind + "|" + deviceMaker + "|" + deviceName + "|" + (homeScreen ? "
 				c.fillText(text, x + w / 2, y + h / 2 + 2);
 				if (enabled) S.regions.push({ id: id, x: x, y: y, w: w, h: h, act: act });
 			}
-			button("exit", PW - 260, 40, 210, 70, "Exit VR", false, true, function () { if (S.session) S.session.end(); });
+			button("exit", PW - 260, 40, 210, 70, S.app ? "Quit" : "Exit VR", false, true, function () { if (S.session) S.session.end(); }); // (the app: leaving VR closes it)
 			// the chosen version
 			c.textAlign = "left"; c.textBaseline = "alphabetic";
 			c.fillStyle = "#38bdf8"; c.font = "700 30px " + FONT;

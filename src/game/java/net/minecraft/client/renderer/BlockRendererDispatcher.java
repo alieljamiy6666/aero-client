@@ -39,8 +39,13 @@ public class BlockRendererDispatcher implements IResourceManagerReloadListener {
 			IBakedModel ibakedmodel = this.blockModelShapes.getModelForState(state);
 			IBakedModel ibakedmodel1 = (new SimpleBakedModel.Builder(state, ibakedmodel, texture, pos))
 					.makeBakedModel();
-			this.blockModelRenderer.renderModel(blockAccess, ibakedmodel1, state, pos,
-					Tessellator.getInstance().getBuffer(), true);
+			net.aeroclient.module.render.BetterGrassModule.crackPass = true; // Aero Client: the cracks keep the block's own shape
+			try {
+				this.blockModelRenderer.renderModel(blockAccess, ibakedmodel1, state, pos,
+						Tessellator.getInstance().getBuffer(), true);
+			} finally {
+				net.aeroclient.module.render.BetterGrassModule.crackPass = false;
+			}
 		}
 	}
 

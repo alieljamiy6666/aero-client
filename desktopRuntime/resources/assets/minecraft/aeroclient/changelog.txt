@@ -2,6 +2,20 @@
 // "# version | title" starts a version (newest first).
 // "+ " is something new, "* " something better, "x " a fix. Lines starting with // are skipped.
 
+# 4.5.0 | VR: use your body, like Vivecraft
++ VR: swing your tool or fist into a block to mine it (wood, stone, grass)
++ VR: swing your arms like running to walk, faster to sprint
++ VR: swim with breaststrokes, row boats with your arms, hold the grip on ladders
++ VR: a two-hand bow: grab the string with the trigger, pull back, let go
++ VR: throw snowballs, eggs, ender pearls and potions (hold the grip and throw)
++ VR: flick a fishing rod to cast it
++ VR: your HUD mods (FPS, CPS, TPS...) on a watch on your sword hand
++ VR: a Chat button in the pause menu
+* VR: the hotbar floats above your other hand, facing you (like QuestCraft)
+* Quest app: the 3D launcher first, then Aero Client's logo while the game loads
+x VR: the right stick scrolls the hotbar again
+x Better Grass: mining grass no longer shows door or random textures
+
 # 4.4.2 | VR fixes from the Quest 3S
 x VR: near blocks now hide far ones (no more seeing caves and mobs through the ground and walls)
 x VR: the pause menu doesn't open again by itself after you close it

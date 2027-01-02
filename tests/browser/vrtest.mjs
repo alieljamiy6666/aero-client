@@ -220,8 +220,8 @@ export async function vrLauncherTest(browser, { url, picture, skipPlay }) {
 }
 
 /**
- * The Quest app (the page opened with ?app=quest): it goes into VR by itself, with Aero Client's logo in Aero's night
- * place (no Enter VR button, no launcher screen), then starts the game, which takes the headset over.
+ * The Quest app (the page opened with ?app=quest): it goes into VR by itself, with the 3D launcher around you (no
+ * Enter VR button); Play shows Aero Client's logo while the game loads, then the game takes the headset over.
  */
 export async function vrAppTest(browser, { url, picture, skipPlay }) {
   let context;
@@ -257,25 +257,44 @@ export async function vrAppTest(browser, { url, picture, skipPlay }) {
     const on = await waitFor(async () => { const i = await info(); return i.active && i.app; }, 15000);
     out.push(on ? 'the app goes into VR by itself' : 'VR PROBLEM: the app did not go into VR by itself');
     if (!on) return 'vr app: ' + out.join(', ');
-    await sleep(1200);
-    const splash = await page.evaluate(() => window.__fakeXR.capture());
-    await picture("VR A1 the Quest app's logo", Buffer.from(splash.png.split(',')[1], 'base64'));
+    await sleep(3000);
+    const first = await page.evaluate(() => window.__fakeXR.capture());
+    await picture("VR A1 the Quest app's launcher", Buffer.from(first.png.split(',')[1], 'base64'));
     const i1 = await info();
-    out.push(i1.kind === 'night' && splash.colors > 20 ? "Aero Client's logo in the night place" : 'VR PROBLEM: no logo place (' + i1.kind + ')');
+    out.push(i1.kind === 'forest' && first.colors > 20 ? 'the 3D launcher first (1.12.2\'s forest around you)' : 'VR PROBLEM: not the launcher first (' + i1.kind + ')');
     const launcher2d = await page.evaluate(() => { const b = document.querySelector('button[aria-label="Enter VR in the launcher"]'); return !!(b && !b.hidden); });
     out.push(!launcher2d ? 'no Enter VR button needed' : 'VR PROBLEM: the app shows an Enter VR button');
     if (skipPlay) {
       out.push(errors.length ? 'VR PROBLEM: errors: ' + errors[0] : 'no errors');
       return 'vr app: ' + out.join(', ');
     }
+    // Play (the same spot as in the launcher): Aero's logo while it loads, then the game
+    await page.evaluate(([px, py]) => {
+      const P = { w: 2.6, h: 2.6 * 9 / 16, d: 2.1 };
+      const across = px / 1600 - 0.5, down = 0.5 - py / 900;
+      const spot = [across * P.w, 1.6 - 0.15 + down * P.h, -P.d];
+      const hand = window.__fakeXR.hands[1].p;
+      const dx = spot[0] - hand[0], dy = spot[1] - hand[1], dz = spot[2] - hand[2];
+      const yaw = Math.atan2(-dx, -dz), pitch = Math.atan2(dy, Math.hypot(dx, dz));
+      const cy = Math.cos(yaw / 2), sy = Math.sin(yaw / 2), cp = Math.cos(pitch / 2), sp = Math.sin(pitch / 2);
+      window.__fakeXR.hands[1].q = [cy * sp, sy * cp, -sy * sp, cy * cp];
+    }, [60 + 210, 440 + 52]);
+    await sleep(600);
+    await page.evaluate(() => { window.__fakeXR.hands[1].buttons[0] = 1; });
+    await sleep(300);
+    await page.evaluate(() => { window.__fakeXR.hands[1].buttons[0] = 0; });
+    await sleep(1500);
+    const splash = await page.evaluate(() => window.__fakeXR.capture());
+    await picture("VR A2 the Quest app's logo while it loads", Buffer.from(splash.png.split(',')[1], 'base64'));
+    out.push((await info()).kind === 'night' ? "Play: Aero Client's logo while it loads" : 'VR PROBLEM: no logo while loading');
     const taken = await waitFor(async () => (await info()).handedOff, 180000);
-    out.push(taken ? 'the game started by itself and took over the headset' : 'VR PROBLEM: the game did not start in the app');
+    out.push(taken ? 'the game took over the headset' : 'VR PROBLEM: the game did not start in the app');
     if (taken) {
       const gameOn = await waitFor(() => logs.some((l) => /VR started/.test(l)), 30000);
       out.push(gameOn ? 'the game is in VR' : 'VR PROBLEM: the game did not start VR');
       await sleep(12000);
       const game = await page.evaluate(() => window.__fakeXR.capture());
-      await picture('VR A2 the Quest app in the game', Buffer.from(game.png.split(',')[1], 'base64'));
+      await picture('VR A3 the Quest app in the game', Buffer.from(game.png.split(',')[1], 'base64'));
       out.push(game.colors > 20 ? 'the game shows in the headset' : 'VR PROBLEM: the headset is empty in the app');
     }
     out.push(errors.length ? 'VR PROBLEM: errors: ' + errors[0] : 'no errors');

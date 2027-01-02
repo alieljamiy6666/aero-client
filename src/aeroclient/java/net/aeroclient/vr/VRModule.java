@@ -38,15 +38,30 @@ public class VRModule extends Module {
 	private final ButtonSetting resetHeight = add(new ButtonSetting("Reset Height",
 			"Stand (or sit) the way you'll play, then press this while in VR.", VR::resetHeight));
 	private final ModeSetting hotbar = add(new ModeSetting("Hotbar",
-			"On Your Wrist: the hotbar, hearts, food and XP are on your other arm (look at your wrist; touch a slot with "
-					+ "your pointing hand to pick it). In Front: they float in front of you with the rest of the HUD.",
+			"On Your Wrist: the hotbar, hearts, food and XP float above your other hand, facing you (touch a slot with "
+					+ "your pointing hand to pick it, or push the right stick up or down). In Front: they float in front of you "
+					+ "with the rest of the HUD.",
 			"On Your Wrist", "On Your Wrist", "In Front"));
+	private final ModeSetting hudMods = add(new ModeSetting("HUD Mods",
+			"On Your Watch: FPS, CPS, TPS, ping, coordinates and the other HUD mods are on the wrist of the hand you "
+					+ "point with (look at it like a watch). In Front: on the floating screen, where you placed them.",
+			"On Your Watch", "On Your Watch", "In Front"));
 	private final ModeSetting walk = add(new ModeSetting("Walk Direction",
 			"The left stick walks where you look, or where your left controller points.", "Head", "Head", "Controller"));
 	private final BooleanSetting leftHanded = add(new BooleanSetting("Left-Handed",
 			"Swap the hands: the left controller attacks and points.", false));
 	private final BooleanSetting swing = add(new BooleanSetting("Swing to Hit",
 			"Swing your hand at a mob to hit it (same reach and cooldown as clicking).", true));
+	private final BooleanSetting swingMine = add(new BooleanSetting("Swing to Mine",
+			"Swing your tool (or fist) into a block to mine it, the same speed and reach as holding attack on it.", true));
+	private final BooleanSetting armMoves = add(new BooleanSetting("Move With Your Arms",
+			"Swing both arms like running to walk (faster swings sprint), swim with breaststrokes, row boats with your "
+					+ "arms, and hold the grip on a ladder to hang on (pull down to climb).", true));
+	private final BooleanSetting bow = add(new BooleanSetting("Two-Hand Bow",
+			"Hold a bow, pull its string back with your other hand's trigger, and let go to shoot.", true));
+	private final BooleanSetting throwing = add(new BooleanSetting("Throwing",
+			"Hold the grip and throw to throw snowballs, eggs, ender pearls and potions (tools and weapons fly out of your "
+					+ "hand). Flick a fishing rod to cast it, and yank it to reel in.", true));
 	private final BooleanSetting vignette = add(new BooleanSetting("Comfort Vignette",
 			"Darken the edges of your view while the stick moves or turns you. Helps with motion sickness.", true));
 	private final BooleanSetting haptics = add(new BooleanSetting("Vibration",
@@ -112,6 +127,26 @@ public class VRModule extends Module {
 
 	static boolean wristHotbar() {
 		return instance == null || instance.hotbar.is("On Your Wrist");
+	}
+
+	static boolean swingToMine() {
+		return instance == null || instance.swingMine.isOn();
+	}
+
+	static boolean armMoves() {
+		return instance == null || instance.armMoves.isOn();
+	}
+
+	static boolean twoHandBow() {
+		return instance == null || instance.bow.isOn();
+	}
+
+	static boolean throwing() {
+		return instance == null || instance.throwing.isOn();
+	}
+
+	static boolean hudWatch() {
+		return instance == null || instance.hudMods.is("On Your Watch");
 	}
 
 	static boolean walkWithController() {

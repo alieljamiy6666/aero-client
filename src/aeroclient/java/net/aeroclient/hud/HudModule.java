@@ -123,14 +123,14 @@ public abstract class HudModule extends Module {
 		tab("Designer", this.backgroundColor, this.cornerRounding, this.border, this.borderColor);
 		listen(Render2DEvent.class, e -> {
 			// The HUD editor draws HUD elements itself
-			if (!(this.mc.currentScreen instanceof HudEditorScreen) && isShownNow()) {
+			if (!(this.mc.currentScreen instanceof HudEditorScreen) && isShownNow() && !HudWatch.takes(this)) {
 				render(e.getWidth(), e.getHeight(), false);
 			}
 		});
 	}
 
 	/** The Designer tab's "when it shows" choices, for right now. */
-	private boolean isShownNow() {
+	boolean isShownNow() {
 		if (this.mc.gameSettings.showDebugInfo && !this.showInF3.isOn()) {
 			return false; // steps aside for the F3 screen
 		}
@@ -145,6 +145,14 @@ public abstract class HudModule extends Module {
 				return false;
 			}
 		}
+		return true;
+	}
+
+	/**
+	 * VR: true puts it on the watch on your pointing hand's wrist (FPS, CPS, TPS and the like); false keeps it on the
+	 * screen in front of you with the chat (the boss bar and the scoreboard).
+	 */
+	public boolean onVrWatch() {
 		return true;
 	}
 
@@ -370,12 +378,22 @@ public abstract class HudModule extends Module {
 		if (!editing && !hasContent()) {
 			return;
 		}
-		float s = getScale();
 		float x = getX(screenW), y = getY(screenH);
 		float pixels = this.mc.displayWidth / Math.max(1.0F, screenW); // screen pixels per GUI unit
 		x = Math.round(x * pixels) / pixels;
 		y = Math.round(y * pixels) / pixels;
+		drawAt(x, y, editing);
+	}
 
+	/** VR: draws it with its top-left corner here (on the watch on your wrist), not at its place on the screen. */
+	final void renderAt(float x, float y) {
+		if (hasContent()) {
+			drawAt(x, y, false);
+		}
+	}
+
+	private void drawAt(float x, float y, boolean editing) {
+		float s = getScale();
 		GlStateManager.pushMatrix();
 		try {
 			GlStateManager.translate(x, y, 0.0F);

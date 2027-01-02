@@ -39,6 +39,9 @@ public class BetterGrassModule extends Module {
 
 	private static BetterGrassModule instance;
 
+	/** True while the cracks on a block you're mining are drawn: those are left alone. */
+	public static boolean crackPass;
+
 	private final ModeSetting mode = add(new ModeSetting("Mode",
 			"Fancy: only where the grass carries on down the slope. Fast: every side.", "Fancy", "Fancy", "Fast"));
 
@@ -84,7 +87,10 @@ public class BetterGrassModule extends Module {
 	 */
 	public static IBakedModel wrap(IBlockAccess world, IBakedModel model, IBlockState state, BlockPos pos) {
 		BetterGrassModule m = instance;
-		if (m == null || !m.isEnabled()) {
+		if (m == null || !m.isEnabled() || crackPass) {
+			// (the cracks while you mine are drawn with their own texture already in the faces: turning those faces
+			// green again read the crack texture as the grass's, which pointed into the wrong part of the
+			// texture sheet and showed doors and other random textures)
 			return model;
 		}
 		Block block = state.getBlock();
