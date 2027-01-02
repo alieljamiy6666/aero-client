@@ -302,12 +302,12 @@ final class VRTest {
 			mc.player.inventory.setInventorySlotContents(2, new net.minecraft.item.ItemStack(net.minecraft.init.Blocks.CRAFTING_TABLE));
 			mc.player.inventory.setInventorySlotContents(3, new net.minecraft.item.ItemStack(net.minecraft.init.Items.BREAD, 12));
 			mc.player.inventory.currentItem = 0;
-			AeroExtras.testHeadPitch = -35.0F; // look down at your left hand, held out in front of you
-			AeroExtras.testLeftYaw = 0.0F;
+			AeroExtras.testHeadPitch = -40.0F; // look down at your left arm, held across you like a watch
+			AeroExtras.testLeftYaw = -90.0F; // (the left controller pointing right)
 			AeroExtras.testLeftPitch = 0.0F;
-			AeroExtras.testHandX[0] = 0.12F;
-			AeroExtras.testHandY[0] = 0.1F;
-			AeroExtras.testHandZ[0] = -0.05F;
+			AeroExtras.testHandX[0] = 0.22F;
+			AeroExtras.testHandY[0] = 0.12F;
+			AeroExtras.testHandZ[0] = 0.0F;
 			AeroExtras.testAimPitch = -60.0F;
 		});
 		pause(30);

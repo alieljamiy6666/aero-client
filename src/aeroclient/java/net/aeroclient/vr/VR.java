@@ -129,19 +129,14 @@ public final class VR {
 
 	/** Self-test: the middle of a hotbar slot on your wrist, and the front of your pointing hand (offsets from feet). */
 	public static double[] testWristSlot(int slot) {
-		int o = 1 - VRInput.mainHand();
-		int c = HAND0 + o * HAND_STRIDE;
 		double across = ((slot + 0.5D) * 20.0D + (VRDraw.WRIST_UNITS_W * 0.5D - 91.0D)) / VRDraw.WRIST_UNITS_W;
 		double down = 0.85D;
-		double[] out = new double[3], pos = new double[3], g = new double[3];
-		VRDraw.hotbarToGrip((across - 0.5D) * VRDraw.WRIST_W, (0.5D - down) * VRDraw.WRIST_H, g);
-		worldQuat(c + H_GRIP + 3, q);
-		rotate(q[0], q[1], q[2], q[3], g[0], g[1], g[2], out);
-		offsetAt(c + H_GRIP, pos);
-		out[0] += pos[0];
-		out[1] += pos[1];
-		out[2] += pos[2];
-		return out;
+		double[] c = new double[3], r = new double[3], u = new double[3], n = new double[3], feet = new double[3];
+		if (!VRDraw.hotbarFrame(c, r, u, n)) {
+			return feet;
+		}
+		double a = (across - 0.5D) * VRDraw.WRIST_W, b = (0.5D - down) * VRDraw.WRIST_H;
+		return new double[] { c[0] + r[0] * a + u[0] * b, c[1] + r[1] * a + u[1] * b, c[2] + r[2] * a + u[2] * b };
 	}
 
 	/** Self-test: how much the watch showed last frame (0 hidden, 1 fully). */
@@ -254,6 +249,8 @@ public final class VR {
 		wrist.destroy();
 		watch.destroy();
 		watchShown = false;
+		VRContainers.stop(mc);
+		VRHands.reset();
 		net.aeroclient.hud.HudWatch.on = false;
 		VRKeyboard.buffer.destroy();
 		VRKeyboard.reset();
@@ -368,6 +365,9 @@ public final class VR {
 			} finally {
 				PlatformOpenGL._wglSetDefaultFramebuffer(null);
 			}
+		}
+		if (mc.player != null && mc.world != null && hudFrame && VRContainers.anyShown()) {
+			VRContainers.drawBuffers(mc); // (only what's open: a chest or table in the world, the backpack)
 		}
 		if (watchShown && (!hudFrame || watch.framebuffer == null)) { // (on the other frames: half the work each frame)
 			watch.begin(mc.displayWidth, mc.displayHeight);

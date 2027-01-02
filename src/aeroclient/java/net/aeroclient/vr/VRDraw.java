@@ -73,13 +73,17 @@ final class VRDraw {
 			}
 			ItemStack stack = stringHand ? ARROW : p.getHeldItem(hand);
 			boolean right = h == 1;
+			if (!p.isInvisible()) { // your arm (skin and sleeve) is always there, holding things or not
+				GlStateManager.pushMatrix();
+				arm(mc, p, right);
+				GlStateManager.popMatrix();
+				mc.getTextureManager().bindTexture(net.minecraft.client.renderer.texture.TextureMap.LOCATION_BLOCKS_TEXTURE);
+			}
 			if (!stack.func_190926_b()) {
 				GlStateManager.translate(0.0F, -0.07F, 0.04F); // (the handle in your fist)
 				GlStateManager.scale(0.75F, 0.75F, 0.75F);
 				itemRenderer.renderItemSide(p, stack, right ? ItemCameraTransforms.TransformType.FIRST_PERSON_RIGHT_HAND
 						: ItemCameraTransforms.TransformType.FIRST_PERSON_LEFT_HAND, !right);
-			} else if (!p.isInvisible()) {
-				arm(mc, p, right);
 			}
 			GlStateManager.popMatrix();
 		}
@@ -157,6 +161,9 @@ final class VRDraw {
 		}
 		if (world && VR.watchShown && VR.watch.framebuffer != null && net.aeroclient.hud.HudWatch.count > 0) {
 			watch(mc);
+		}
+		if (world) {
+			VRContainers.draw(mc); // (a chest or table open in the world, the backpack)
 		}
 		pointer(mc, pt, world);
 		GlStateManager.depthMask(true);
@@ -249,10 +256,12 @@ final class VRDraw {
 	static final float ARM_TILT = 25.0F, ARM_TOP = 0.05F, ARM_LEN = 0.30F;
 	private static final double TILT_C = Math.cos(Math.toRadians(ARM_TILT)), TILT_S = Math.sin(Math.toRadians(ARM_TILT));
 
-	// the hotbar above your other hand (like QuestCraft): a flat panel over the controller, reading left to right
-	// across your hand, tilted up to face you. Panel space: across (meters, right is +), up (toward the far edge)
-	static final float WRIST_W = 0.28F, WRIST_UNITS_W = 244.0F, WRIST_UNITS_H = 72.0F;
+	// the hotbar lies along your other forearm (see hotbarFrame); the backpack's place above that hand: a flat panel over
+	// the controller, tilted up to face you. Panel space: across (meters, right is +), up (toward the far edge)
+	static final float WRIST_W = 0.30F, WRIST_UNITS_W = 244.0F, WRIST_UNITS_H = 72.0F;
 	static final float WRIST_H = WRIST_W * WRIST_UNITS_H / WRIST_UNITS_W;
+	static final float WRIST_Z = ARM_LEN * 0.5F;
+	// the backpack floats above that hand, tilted to face you
 	static final float HOTBAR_TILT = 50.0F;
 	private static final double HB_Y = 0.075D, HB_Z = 0.01D;
 	private static final double HB_S = Math.sin(Math.toRadians(HOTBAR_TILT)), HB_C = Math.cos(Math.toRadians(HOTBAR_TILT));
@@ -294,27 +303,71 @@ final class VRDraw {
 		out[2] = -y * TILT_S + z * TILT_C;
 	}
 
-	/** The hotbar, hearts, food and XP above your other hand, facing you (like QuestCraft). No box behind it. */
-	private static void wrist(Minecraft mc) {
+	/**
+	 * Where the hotbar is on your other forearm (offsets from your feet): its middle, and its right, up and toward-you
+	 * directions. It lies along the arm (the same angle as the arm you see), turned around the arm to face your eyes.
+	 * False if that controller isn't tracked.
+	 */
+	static boolean hotbarFrame(double[] c, double[] r, double[] u, double[] n) {
 		int h = 1 - VRInput.mainHand();
-		int c = VR.HAND0 + h * VR.HAND_STRIDE;
-		if (VR.d[c] < 0.5F || VR.wrist.color < 0) {
-			return;
+		int ci = VR.HAND0 + h * VR.HAND_STRIDE;
+		if (VR.d[ci] < 0.5F) {
+			return false;
+		}
+		float[] qq = new float[4];
+		double[] pos = new double[3], g = new double[3], axis = new double[3], mid = new double[3], head = new double[3];
+		VR.offsetAt(ci + VR.H_GRIP, pos);
+		VR.worldQuat(ci + VR.H_GRIP + 3, qq);
+		armToGrip(0, 0, 1, g); // (along the arm, toward the elbow)
+		VR.rotate(qq[0], qq[1], qq[2], qq[3], g[0], g[1], g[2], axis);
+		armToGrip(armMiddle(h), 0, WRIST_Z, g); // (the middle of the arm, halfway along it)
+		VR.rotate(qq[0], qq[1], qq[2], qq[3], g[0], g[1], g[2], mid);
+		for (int i = 0; i < 3; i++) {
+			mid[i] += pos[i];
+		}
+		VR.offsetAt(VR.HEAD, head);
+		double vx = head[0] - mid[0], vy = head[1] - mid[1], vz = head[2] - mid[2];
+		// lying flat on the side of the arm that faces your eyes most (usually its top), like a sticker on the arm
+		double best = -2.0D, half = ARM_TOP;
+		Minecraft mc = Minecraft.getMinecraft();
+		boolean slim = mc.player != null && "slim".equals(mc.player.getSkinType());
+		double[] face = new double[3];
+		for (int f = 0; f < 4; f++) {
+			double fx = f == 2 ? 1 : f == 3 ? -1 : 0, fy = f == 0 ? 1 : f == 1 ? -1 : 0;
+			armToGrip(fx, fy, 0, g);
+			VR.rotate(qq[0], qq[1], qq[2], qq[3], g[0], g[1], g[2], face);
+			double dot = face[0] * vx + face[1] * vy + face[2] * vz;
+			if (dot > best) {
+				best = dot;
+				n[0] = face[0];
+				n[1] = face[1];
+				n[2] = face[2];
+				half = f < 2 ? ARM_TOP : slim ? 0.0375D : 0.05D;
+			}
+		}
+		double side = h == 0 ? -1.0D : 1.0D; // (the left arm reads from elbow to hand; the right arm the other way)
+		r[0] = axis[0] * side;
+		r[1] = axis[1] * side;
+		r[2] = axis[2] * side;
+		u[0] = n[1] * r[2] - n[2] * r[1]; // (toward you x right)
+		u[1] = n[2] * r[0] - n[0] * r[2];
+		u[2] = n[0] * r[1] - n[1] * r[0];
+		double lift = half + 0.004D; // (on the arm's skin, on the side facing you)
+		c[0] = mid[0] + n[0] * lift;
+		c[1] = mid[1] + n[1] * lift;
+		c[2] = mid[2] + n[2] * lift;
+		return true;
+	}
+
+	/** The hotbar, hearts, food and XP on your other forearm, facing you. No box behind them. */
+	private static void wrist(Minecraft mc) {
+		double[] c = new double[3], r = new double[3], u = new double[3], n = new double[3];
+		if (VR.wrist.color < 0 || VRContainers.backpackOpen() || !hotbarFrame(c, r, u, n)) {
+			return; // (or the backpack is open there)
 		}
 		int sw = mc.scaledResolution.getScaledWidth(), sh = mc.scaledResolution.getScaledHeight();
 		double u0 = (sw * 0.5D - WRIST_UNITS_W * 0.5D) / sw, u1 = (sw * 0.5D + WRIST_UNITS_W * 0.5D) / sw;
 		double v0 = 0.0D, v1 = WRIST_UNITS_H / sh, hw = WRIST_W * 0.5D, hh = WRIST_H * 0.5D;
-		double[] pos = new double[3], a = new double[3], b = new double[3], cc = new double[3], dd = new double[3];
-		VR.offsetAt(c + VR.H_GRIP, pos);
-		GlStateManager.pushMatrix();
-		GlStateManager.translate((float) pos[0], (float) pos[1], (float) pos[2]);
-		VR.worldQuat(c + VR.H_GRIP + 3, q);
-		VR.quatMatrix(q[0], q[1], q[2], q[3], m);
-		GlStateManager.multMatrix(m);
-		hotbarToGrip(-hw, hh, a);
-		hotbarToGrip(-hw, -hh, b);
-		hotbarToGrip(hw, -hh, cc);
-		hotbarToGrip(hw, hh, dd);
 		Tessellator t = Tessellator.getInstance();
 		WorldRenderer w = t.getWorldRenderer();
 		GlStateManager.disableCull();
@@ -323,13 +376,12 @@ final class VRDraw {
 		GlStateManager.blendFunc(RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA);
 		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 		w.begin(7, DefaultVertexFormats.POSITION_TEX);
-		w.pos(a[0], a[1], a[2]).tex(u0, v1).endVertex();
-		w.pos(b[0], b[1], b[2]).tex(u0, v0).endVertex();
-		w.pos(cc[0], cc[1], cc[2]).tex(u1, v0).endVertex();
-		w.pos(dd[0], dd[1], dd[2]).tex(u1, v1).endVertex();
+		w.pos(c[0] - r[0] * hw + u[0] * hh, c[1] - r[1] * hw + u[1] * hh, c[2] - r[2] * hw + u[2] * hh).tex(u0, v1).endVertex();
+		w.pos(c[0] - r[0] * hw - u[0] * hh, c[1] - r[1] * hw - u[1] * hh, c[2] - r[2] * hw - u[2] * hh).tex(u0, v0).endVertex();
+		w.pos(c[0] + r[0] * hw - u[0] * hh, c[1] + r[1] * hw - u[1] * hh, c[2] + r[2] * hw - u[2] * hh).tex(u1, v0).endVertex();
+		w.pos(c[0] + r[0] * hw + u[0] * hh, c[1] + r[1] * hw + u[1] * hh, c[2] + r[2] * hw + u[2] * hh).tex(u1, v1).endVertex();
 		t.draw();
 		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-		GlStateManager.popMatrix();
 	}
 
 	// the watch on your pointing hand's wrist: meters per GUI unit, and the most it may take up

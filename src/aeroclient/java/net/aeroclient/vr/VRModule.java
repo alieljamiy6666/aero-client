@@ -38,7 +38,7 @@ public class VRModule extends Module {
 	private final ButtonSetting resetHeight = add(new ButtonSetting("Reset Height",
 			"Stand (or sit) the way you'll play, then press this while in VR.", VR::resetHeight));
 	private final ModeSetting hotbar = add(new ModeSetting("Hotbar",
-			"On Your Wrist: the hotbar, hearts, food and XP float above your other hand, facing you (touch a slot with "
+			"On Your Wrist: the hotbar, hearts, food and XP lie on your other arm, facing you (touch a slot with "
 					+ "your pointing hand to pick it, or push the right stick up or down). In Front: they float in front of you "
 					+ "with the rest of the HUD.",
 			"On Your Wrist", "On Your Wrist", "In Front"));
@@ -139,6 +139,15 @@ public class VRModule extends Module {
 
 	static boolean twoHandBow() {
 		return instance == null || instance.bow.isOn();
+	}
+
+	// (ImmersiveMC-style hands and chests in the world come in 4.6.0, once they're tested: off until then)
+	static boolean handUse() {
+		return false;
+	}
+
+	static boolean handContainers() {
+		return false;
 	}
 
 	static boolean throwing() {

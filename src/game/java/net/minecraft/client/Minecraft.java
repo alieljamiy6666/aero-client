@@ -782,6 +782,9 @@ public class Minecraft implements IThreadListener {
 	 * Sets the argument GuiScreen as the main (topmost visible) screen.
 	 */
 	public void displayGuiScreen(GuiScreen guiScreenIn) {
+		if (net.aeroclient.vr.VRContainers.takeOver(this, guiScreenIn)) {
+			return; // Aero Client: VR, a chest or table you opened opens in the world (not on a screen)
+		}
 		if (this.currentScreen != null) {
 			this.currentScreen.onGuiClosed();
 		}

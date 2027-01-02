@@ -38,8 +38,9 @@ our own code), and the fixes from the Quest 3S test.
   Mods (On Your Watch or In Front).
 
 ### Changed
-- VR: the hotbar, hearts and food float above your other hand, facing you (like
-  QuestCraft), with no box behind them.
+- VR: the hotbar, hearts and food lie flat on your other arm, at your arm's angle,
+  on the side facing you, with no box behind them. Your arms are always there
+  now, holding things or not.
 - The Quest app opens the 3D launcher first; Play shows Aero Client's logo while
   the game loads.
 

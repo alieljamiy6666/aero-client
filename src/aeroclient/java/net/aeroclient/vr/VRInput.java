@@ -71,6 +71,7 @@ public final class VRInput {
 		}
 		attack = use = jump = sneak = sprint = swap = false;
 		VRBody.reset();
+		VRHands.reset();
 		onScreen = false;
 		menuLeft = menuRight = false;
 		hasLastTip = false;
@@ -279,10 +280,14 @@ public final class VRInput {
 		// your body first (Vivecraft-style: swinging, arm moves, the bow, throwing), then the buttons
 		boolean[] trig = { held[0][TRIGGER], held[1][TRIGGER] }, grip = { held[0][SQUEEZE], held[1][SQUEEZE] };
 		boolean[] trigPressed = { pressed(0, TRIGGER), pressed(1, TRIGGER) };
+		boolean[] gripPressed = { pressed(0, SQUEEZE), pressed(1, SQUEEZE) };
 		VRBody.frame(mc, pt, m, o, trig, grip, trigPressed);
+		VRContainers.frame(mc, pt, m, o, trigPressed); // (chests and tables in the world, the backpack)
+		VRHands.frame(mc, pt, m, o, trigPressed, gripPressed); // (doors, eating, armor, buckets, animals, the backpack)
 		boolean tap = VRBody.takeTapUse();
-		attack = hold(mc.gameSettings.keyBindAttack, attack, (held[m][TRIGGER] && !VRBody.triggerForBow(m)) || VRBody.mining());
-		use = hold(mc.gameSettings.keyBindUseItem, use, (held[o][TRIGGER] && !VRBody.triggerForBow(o))
+		attack = hold(mc.gameSettings.keyBindAttack, attack, (held[m][TRIGGER] && !VRBody.triggerForBow(m)
+				&& !VRContainers.onPanel(m)) || VRBody.mining());
+		use = hold(mc.gameSettings.keyBindUseItem, use, (held[o][TRIGGER] && !VRBody.triggerForBow(o) && !VRContainers.onPanel(o))
 				|| (held[m][SQUEEZE] && !VRBody.grabbing() && !VRBody.gripForThrow()) || VRBody.bowDrawing || tap);
 		jump = hold(mc.gameSettings.keyBindJump, jump, held[m][BUTTON_A] || VRBody.jump);
 		sneak = hold(mc.gameSettings.keyBindSneak, sneak, held[m][BUTTON_B] || VRBody.sneak);
@@ -353,21 +358,21 @@ public final class VRInput {
 	private static void wristTouch(EntityPlayerSP p, int m, int o) {
 		float[] d = VR.d;
 		int cm = VR.HAND0 + m * VR.HAND_STRIDE, co = VR.HAND0 + o * VR.HAND_STRIDE;
-		if (!VR.wristShown || d[cm] < 0.5F || d[co] < 0.5F) {
+		if (!VR.wristShown || d[cm] < 0.5F || d[co] < 0.5F || VRContainers.backpackOpen()) {
 			touchedSlot = -1;
 			return;
 		}
-		double[] pm = new double[3], po = new double[3], fwd = new double[3], local = new double[3], arm = new double[3];
-		float[] q = new float[4];
+		double[] pm = new double[3], fwd = new double[3], c = new double[3], r = new double[3], u = new double[3], n = new double[3];
+		if (!VRDraw.hotbarFrame(c, r, u, n)) {
+			touchedSlot = -1;
+			return;
+		}
 		VR.offsetAt(cm + VR.H_GRIP, pm);
 		VR.directionAt(cm + VR.H_GRIP + 3, 0, 0, -1, fwd);
-		VR.offsetAt(co + VR.H_GRIP, po);
-		VR.worldQuat(co + VR.H_GRIP + 3, q);
-		// (the front of the pointing controller, in the other hand's space)
-		VR.rotate(-q[0], -q[1], -q[2], q[3], pm[0] + fwd[0] * 0.05D - po[0], pm[1] + fwd[1] * 0.05D - po[1],
-				pm[2] + fwd[2] * 0.05D - po[2], local);
-		VRDraw.gripToHotbar(local[0], local[1], local[2], arm);
-		double across = arm[0] / VRDraw.WRIST_W + 0.5D, down = 0.5D - arm[1] / VRDraw.WRIST_H, front = arm[2];
+		// (the front of the pointing controller, on the hotbar)
+		double dx = pm[0] + fwd[0] * 0.05D - c[0], dy = pm[1] + fwd[1] * 0.05D - c[1], dz = pm[2] + fwd[2] * 0.05D - c[2];
+		double across = (dx * r[0] + dy * r[1] + dz * r[2]) / VRDraw.WRIST_W + 0.5D;
+		double down = 0.5D - (dx * u[0] + dy * u[1] + dz * u[2]) / VRDraw.WRIST_H, front = dx * n[0] + dy * n[1] + dz * n[2];
 		int slot = -1;
 		if (front > -0.05D && front < 0.07D && across >= 0.0D && across <= 1.0D && down > 0.45D && down < 1.25D) {
 			double units = across * VRDraw.WRIST_UNITS_W - (VRDraw.WRIST_UNITS_W * 0.5D - 91.0D);
@@ -447,6 +452,22 @@ public final class VRInput {
 		p.swingArm(EnumHand.MAIN_HAND);
 		swingHits++;
 		buzz(m, 0.8F, 60);
+	}
+
+	/** Turns you toward a world direction (like moving the mouse there) before using something your hand touches. */
+	static void faceToward(Minecraft mc, double[] dir) {
+		face(mc, VR.yawOf(dir), VR.pitchOf(dir));
+	}
+
+	/**
+	 * Holds the use key down without a new click (eating at your mouth: the game keeps eating while it's held, and
+	 * stops when it lets go).
+	 */
+	static void holdUseQuietly(Minecraft mc, boolean down) {
+		int code = mc.gameSettings.keyBindUseItem.getKeyCode();
+		if (code != 0 && !use) {
+			KeyBinding.setKeyBindState(code, down);
+		}
 	}
 
 	/** Turns you to this direction and tells the server (before an action, the same as moving the mouse there). */
