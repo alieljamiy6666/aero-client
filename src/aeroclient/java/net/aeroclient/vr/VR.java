@@ -144,6 +144,11 @@ public final class VR {
 		return out;
 	}
 
+	/** Self-test: how much the watch showed last frame (0 hidden, 1 fully). */
+	public static float testWatchAlpha() {
+		return VRDraw.watchAlpha;
+	}
+
 	public static double[] testHandFront() {
 		int c = HAND0 + VRInput.mainHand() * HAND_STRIDE;
 		double[] pos = new double[3], fwd = new double[3];

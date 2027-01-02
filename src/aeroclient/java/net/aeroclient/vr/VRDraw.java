@@ -335,18 +335,81 @@ final class VRDraw {
 	// the watch on your pointing hand's wrist: meters per GUI unit, and the most it may take up
 	private static final double WATCH_UNIT = 0.0011D, WATCH_MAX_ALONG = 0.20D, WATCH_MAX_ACROSS = 0.11D;
 
-	/** The HUD mods (FPS, CPS, TPS...) on a watch on your pointing hand's wrist, near the hand. */
+	/**
+	 * The HUD mods (FPS, CPS, TPS...) on a watch on your pointing hand's wrist. It turns to face you and shows when you
+	 * look at it (like checking a watch), so it's always easy to read and never in the way.
+	 */
 	private static void watch(Minecraft mc) {
 		float w = net.aeroclient.hud.HudWatch.width, hgt = net.aeroclient.hud.HudWatch.height;
-		if (w < 1.0F || hgt < 1.0F) {
+		int h = VRInput.mainHand();
+		int c = VR.HAND0 + h * VR.HAND_STRIDE;
+		if (w < 1.0F || hgt < 1.0F || VR.d[c] < 0.5F || VR.watch.color < 0) {
 			return;
 		}
 		double k = Math.min(WATCH_UNIT, Math.min(WATCH_MAX_ALONG / w, WATCH_MAX_ACROSS / hgt));
-		double along = w * k, across = hgt * k;
+		double hw = w * k * 0.5D, hh = hgt * k * 0.5D;
+		// where: just above the back of your wrist
+		double[] g = new double[3], pos = new double[3], at = new double[3], head = new double[3], look = new double[3];
+		armToGrip(armMiddle(h), ARM_TOP + 0.02D + hh, 0.07D, g);
+		VR.worldQuat(c + VR.H_GRIP + 3, q);
+		VR.rotate(q[0], q[1], q[2], q[3], g[0], g[1], g[2], at);
+		VR.offsetAt(c + VR.H_GRIP, pos);
+		at[0] += pos[0];
+		at[1] += pos[1];
+		at[2] += pos[2];
+		VR.offsetAt(VR.HEAD, head);
+		VR.directionAt(VR.HEAD + 3, 0, 0, -1, look);
+		double nx = head[0] - at[0], ny = head[1] - at[1], nz = head[2] - at[2];
+		double dist = Math.sqrt(nx * nx + ny * ny + nz * nz);
+		if (dist < 0.05D) {
+			return;
+		}
+		nx /= dist;
+		ny /= dist;
+		nz /= dist;
+		// shows when you look at it (within about 30 degrees), fading out by 45
+		double cos = -(nx * look[0] + ny * look[1] + nz * look[2]);
+		float alpha = (float) Math.max(0.0D, Math.min(1.0D, (cos - Math.cos(Math.toRadians(45.0D)))
+				/ (Math.cos(Math.toRadians(30.0D)) - Math.cos(Math.toRadians(45.0D)))));
+		watchAlpha = alpha;
+		if (alpha <= 0.01F) {
+			return;
+		}
+		// facing you, level with the world (right = up x toward you, up = toward you x right)
+		double rx = nz, rz = -nx, rl = Math.sqrt(rx * rx + rz * rz);
+		if (rl < 1e-4D) {
+			rx = 1;
+			rz = 0;
+			rl = 1;
+		}
+		rx /= rl;
+		rz /= rl;
+		double ux = ny * rz, uy = nz * rx - nx * rz, uz = -ny * rx; // (toward you x right)
+		double ul = Math.sqrt(ux * ux + uy * uy + uz * uz);
+		ux /= ul;
+		uy /= ul;
+		uz /= ul;
 		int sw = mc.scaledResolution.getScaledWidth(), sh = mc.scaledResolution.getScaledHeight();
-		armPanel(VRInput.mainHand(), VR.watch.color, 0.035D + along * 0.5D, along * 0.5D, across * 0.5D, 0.0D, w / sw,
-				1.0D - hgt / (double) sh, 1.0D);
+		double u0 = 0.0D, u1 = w / (double) sw, v0 = 1.0D - hgt / (double) sh, v1 = 1.0D;
+		Tessellator t = Tessellator.getInstance();
+		WorldRenderer wr = t.getWorldRenderer();
+		GlStateManager.disableCull();
+		GlStateManager.enableTexture2D();
+		GlStateManager.bindTexture(VR.watch.color);
+		GlStateManager.blendFunc(RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA);
+		GlStateManager.color(alpha, alpha, alpha, alpha);
+		wr.begin(7, DefaultVertexFormats.POSITION_TEX);
+		wr.pos(at[0] - rx * hw + ux * hh, at[1] + uy * hh, at[2] - rz * hw + uz * hh).tex(u0, v1).endVertex(); // (top left)
+		wr.pos(at[0] - rx * hw - ux * hh, at[1] - uy * hh, at[2] - rz * hw - uz * hh).tex(u0, v0).endVertex();
+		wr.pos(at[0] + rx * hw - ux * hh, at[1] - uy * hh, at[2] + rz * hw - uz * hh).tex(u1, v0).endVertex();
+		wr.pos(at[0] + rx * hw + ux * hh, at[1] + uy * hh, at[2] + rz * hw + uz * hh).tex(u1, v1).endVertex();
+		t.draw();
+		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+		GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
 	}
+
+	/** Self-test: how much the watch showed last frame (0 hidden, 1 fully). */
+	static float watchAlpha;
 
 	/**
 	 * A picture lying flat on top of a forearm: centered on the arm, "along" meters from the controller toward the

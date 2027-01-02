@@ -31,7 +31,8 @@ our own code), and the fixes from the Quest 3S test.
   potions (swords and axes fly out of your hand). Flick a fishing rod to cast
   it, yank it to reel in.
 - VR: the HUD mods (FPS, CPS, TPS, ping, coordinates...) are on a watch on the
-  wrist of the hand you point with.
+  wrist of the hand you point with. It turns to face you and shows when you look
+  at it.
 - VR: a Chat button in the pause menu (the keyboard comes up).
 - VR settings: Swing to Mine, Move With Your Arms, Two-Hand Bow, Throwing, HUD
   Mods (On Your Watch or In Front).

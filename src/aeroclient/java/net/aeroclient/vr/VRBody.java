@@ -259,7 +259,7 @@ public final class VRBody {
 		if (grabbingLadder) {
 			for (int h = 0; h < 2; h++) {
 				if (squeeze[h] && vel[h][1] < -0.35D * s) {
-					climbUntil = t + 150L;
+					climbUntil = t + 250L;
 				}
 			}
 			if (t < climbUntil) {

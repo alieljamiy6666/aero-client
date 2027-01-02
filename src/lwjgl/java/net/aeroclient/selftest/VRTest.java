@@ -375,18 +375,20 @@ final class VRTest {
 				}
 			}
 			expect("the FPS mod is there", fps != null);
-			AeroExtras.testHeadPitch = -45.0F; // look down at your right wrist, held across you
-			AeroExtras.testAimYaw = 80.0F;
-			AeroExtras.testAimPitch = 5.0F;
-			AeroExtras.testHandX[1] = -0.12F;
+			mc.player.inventory.currentItem = 0;
+			AeroExtras.testHeadPitch = -30.0F; // look at your right wrist, raised across in front of you like a watch
+			AeroExtras.testAimYaw = 75.0F;
+			AeroExtras.testAimPitch = 10.0F;
+			AeroExtras.testHandX[1] = -0.18F;
 			AeroExtras.testHandY[1] = 0.12F;
-			AeroExtras.testHandZ[1] = -0.05F;
+			AeroExtras.testHandZ[1] = 0.02F;
 		});
 		pause(20);
 		then(() -> {
 			log("vr watch: " + net.aeroclient.hud.HudWatch.count + " HUD mods, " + net.aeroclient.hud.HudWatch.width + "x"
 					+ net.aeroclient.hud.HudWatch.height);
 			expect("the HUD mods are on the watch", net.aeroclient.hud.HudWatch.on && net.aeroclient.hud.HudWatch.count >= 2);
+			expect("looking at your wrist shows the watch", VR.testWatchAlpha() > 0.5F);
 			log("SHOW VR watch");
 		});
 		pause(16);
@@ -571,9 +573,10 @@ final class VRTest {
 		// ---------------- climbing a ladder: hold the grip and pull down ----------------
 		then(() -> {
 			int bx = MathHelper.floor(mc.player.posX), by = MathHelper.floor(mc.player.posY), bz = MathHelper.floor(mc.player.posZ) + 2;
-			mc.player.sendChatMessage("/fill " + (bx - 1) + " " + by + " " + (bz - 1) + " " + (bx + 1) + " " + (by + 6) + " " + (bz + 1) + " air");
-			mc.player.sendChatMessage("/fill " + bx + " " + by + " " + (bz + 1) + " " + bx + " " + (by + 6) + " " + (bz + 1) + " stone");
-			mc.player.sendChatMessage("/fill " + bx + " " + by + " " + bz + " " + bx + " " + (by + 5) + " " + bz + " ladder 2");
+			// (a tall ladder, so you're still on it after climbing)
+			mc.player.sendChatMessage("/fill " + (bx - 1) + " " + by + " " + (bz - 1) + " " + (bx + 1) + " " + (by + 12) + " " + (bz + 1) + " air");
+			mc.player.sendChatMessage("/fill " + bx + " " + by + " " + (bz + 1) + " " + bx + " " + (by + 12) + " " + (bz + 1) + " stone");
+			mc.player.sendChatMessage("/fill " + bx + " " + by + " " + bz + " " + bx + " " + (by + 11) + " " + bz + " ladder 2");
 			mc.player.sendChatMessage(String.format(java.util.Locale.ROOT, "/tp @p %.1f %d %.1f 0 0", bx + 0.5D, by, bz + 0.5D));
 			climbY = by;
 		});
@@ -606,7 +609,7 @@ final class VRTest {
 		then(() -> {
 			expect("letting go slides you back down", mc.player.posY < y0 - 0.5D);
 			int bx = MathHelper.floor(mc.player.posX), bz = MathHelper.floor(mc.player.posZ);
-			mc.player.sendChatMessage("/fill " + (bx - 1) + " " + climbY + " " + (bz - 1) + " " + (bx + 1) + " " + (climbY + 6) + " " + (bz + 1) + " air");
+			mc.player.sendChatMessage("/fill " + (bx - 1) + " " + climbY + " " + (bz - 1) + " " + (bx + 1) + " " + (climbY + 12) + " " + (bz + 1) + " air");
 			mc.player.sendChatMessage(String.format(java.util.Locale.ROOT, "/tp @p %.1f %d %.1f 0 0", bx + 0.5D, climbY, bz - 1.5D));
 		});
 		pause(20);
